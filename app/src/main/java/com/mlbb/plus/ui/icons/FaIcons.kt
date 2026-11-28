@@ -162,11 +162,14 @@ fun FaIcon(
 ) {
     val color = if (tint == Color.Unspecified) LocalContentColor.current else tint
     val fontFamily = rememberFaFontFamily(icon.style)
+    // Note the explicit `this.` qualifiers: inside the semantics lambda the bare
+    // name contentDescription resolves to the function parameter (a val), not the
+    // SemanticsPropertyReceiver property.
     val desc = contentDescription
     val semanticsModifier = if (desc != null) {
         Modifier.semantics {
-            contentDescription = desc
-            role = Role.Image
+            this.contentDescription = desc
+            this.role = Role.Image
         }
     } else {
         Modifier.clearAndSetSemantics {}

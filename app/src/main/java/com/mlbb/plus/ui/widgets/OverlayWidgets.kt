@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -455,7 +456,7 @@ private fun computeObjective(
  * The roam guide card, in two rows.
  *
  * Row 1, the header: timer | role and plan (e.g. "E4") | turtle or lord timer ("T 00:23") |
- * guide + / - | voice On / Off | x exit | > spell tracker.
+ * guide + / - | voice On / Off | > spell tracker.
  * The spell tracker is hidden by default. Opening it widens the card sideways to 70% of the screen;
  * it never makes the card taller.
  *
@@ -471,7 +472,6 @@ private fun computeObjective(
 fun RoamGuideWidget(
     role: String = "Roam",
     roleType: String = "",
-    onBack: () -> Unit,
     // Voice Guide coach. Null (the default) keeps previews and existing callers working,
     // and hides the On / Off control.
     voice: VoiceGuideManager? = null,
@@ -657,9 +657,9 @@ fun RoamGuideWidget(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             // ---- Row 1: the header ----
-            // Fixed-width controls must fit the compact 360dp card: 338dp of children
-            // + gaps inside 344dp of usable width. The spell toggle keeps a 42dp
-            // accent pill so the expand affordance is obvious and easy to tap.
+            // Fixed-width controls must fit the compact 360dp card's 344dp content area
+            // (311dp of children + gaps today); the trailing spacer absorbs the slack and
+            // keeps the 42dp accent spell toggle pinned to the right edge.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -895,19 +895,8 @@ fun RoamGuideWidget(
                     onClick = onCollapseToBubble
                 )
 
-                // x: exit the widget (stops the overlay service) (Font Awesome xmark).
-                GuideControl(
-                    FaIcons.Xmark.glyph,
-                    GuideMuted,
-                    Modifier
-                        .width(24.dp)
-                        .testTag("overlay_close_button"),
-                    fontSize = 14.sp,
-                    fontFamily = faSolid,
-                    compact = true,
-                    onClick = onBack,
-                    contentDescription = "Exit the widget"
-                )
+                // x exit is gone: the bubble is dismissed by dragging it onto the trash
+                // target at the bottom of the screen (see FloatingGuide / JetOverlay).
 
                 // Spell tracker. It stays composed while hidden, so its cooldowns survive
                 // the toggle; only its slot is zero-width while closed.
@@ -924,6 +913,12 @@ fun RoamGuideWidget(
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+
+                // While the tracker is closed its slot collapses, so this spacer takes the
+                // slack and keeps the spell toggle pinned to the card's right edge.
+                if (!trackerOpen) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
 
                 // Chevron opens the spell tracker, the other way closes it. This is the

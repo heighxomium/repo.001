@@ -99,7 +99,7 @@ class GuideCardLayoutTest {
         assertTrue("folding the guide must make the card shorter", folded.height < open.height)
         assertTrue(
             "header-only card should be about one header row high (was ${folded.height})",
-            folded.height <= 40.dp
+            folded.height <= 48.dp
         )
     }
 

@@ -54,31 +54,7 @@ jobs:
 
       # Debug builds need no keystore: AGP signs them with its default debug key.
       - name: Unit tests, lint and debug build
-        shell: bash
-        run: |
-          set -o pipefail
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-debug.log"
-
-      - name: Surface failure details
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          import glob, os, xml.etree.ElementTree as ET
-          lines = []
-          log = os.path.join(os.environ["RUNNER_TEMP"], "gradle-debug.log")
-          if os.path.isfile(log):
-              with open(log, errors="replace") as f:
-                  all_lines = [l.rstrip() for l in f]
-              err_lines = [l for l in all_lines if any(k in l for k in ("e: ", "FAILURE:", " What went wrong", "> ", "Exception", "Error", "FAILED"))]
-              lines.extend(err_lines[-40:] if err_lines else all_lines[-40:])
-          for xml_path in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
-              tree = ET.parse(xml_path)
-              for tc in tree.findall(".//testcase"):
-                  for fail in list(tc.findall("failure")) + list(tc.findall("error")):
-                      lines.append(f"TEST {tc.get('classname')}.{tc.get('name')}: {(fail.text or fail.get('message') or '')[:500]}")
-          msg = "%0A".join(lines[-50:])[:3500]
-          print(f"::error title=Gradle Failure::{msg}")
-          PY
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       # Release signing: with the upload-key secrets the release is signed with that key.
       # Without them it is signed with the committed TEST key (app/keystore/), whose password

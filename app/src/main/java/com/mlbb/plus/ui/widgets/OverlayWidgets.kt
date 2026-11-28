@@ -77,8 +77,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.tts.SpokenStep
 import com.mlbb.plus.tts.VoiceGuideManager
-import com.mlbb.plus.tts.VoiceGuideTransitions
-import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import kotlinx.coroutines.delay

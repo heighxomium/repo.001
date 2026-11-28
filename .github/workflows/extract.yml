@@ -47,7 +47,11 @@ jobs:
         working-directory: ${{ github.workspace }}
 
       - name: Delete extracted archive files
-        run: rm -f *.zip *.tar.gz
+        run: |
+          rm -f *.zip *.tar.gz
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+          fi
         working-directory: ${{ github.workspace }}
 
       - name: Commit and push changes to main branch

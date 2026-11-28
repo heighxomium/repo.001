@@ -20,6 +20,7 @@ data class AppUiState(
     val selectedRole: String = "Roam",
     val selectedRoleType: String = RoleTypes.defaultTypeFor("Roam"),
     val autoStartLastRole: Boolean = false,
+    val autoStartFromBackground: Boolean = false,
     val preferencesLoaded: Boolean = false,
     val overlayGranted: Boolean = false,
     val overlayRunning: Boolean = false
@@ -40,11 +41,13 @@ class AppViewModel : ViewModel() {
             ?: RoleTypes.defaultTypeFor(validRole)
         val validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()
         val autoStart = prefs.getBoolean(KEY_AUTO_START, false)
+        val autoStartFromBackground = prefs.getBoolean(KEY_AUTO_START_FROM_BACKGROUND, false)
         _uiState.update {
             it.copy(
                 selectedRole = validRole,
                 selectedRoleType = validType,
                 autoStartLastRole = autoStart,
+                autoStartFromBackground = autoStartFromBackground,
                 preferencesLoaded = true
             )
         }
@@ -74,6 +77,14 @@ class AppViewModel : ViewModel() {
         context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             ?.edit {
                 putBoolean(KEY_AUTO_START, enabled)
+            }
+    }
+
+    fun setAutoStartFromBackground(enabled: Boolean, context: Context? = null) {
+        _uiState.update { it.copy(autoStartFromBackground = enabled) }
+        context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit {
+                putBoolean(KEY_AUTO_START_FROM_BACKGROUND, enabled)
             }
     }
 
@@ -111,5 +122,6 @@ class AppViewModel : ViewModel() {
         const val KEY_LAST_ROLE = "last_role"
         const val KEY_LAST_ROLE_TYPE = "last_role_type"
         const val KEY_AUTO_START = "auto_start_last_role"
+        const val KEY_AUTO_START_FROM_BACKGROUND = "auto_start_from_background"
     }
 }

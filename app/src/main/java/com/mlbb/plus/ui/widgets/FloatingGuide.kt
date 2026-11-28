@@ -87,7 +87,8 @@ fun FloatingGuide(
                 onBack = onBack,
                 voice = voice,
                 spellsOpen = spellsOpen,
-                onSpellsOpenChange = { spellsOpen = it }
+                onSpellsOpenChange = { spellsOpen = it },
+                onCollapseToBubble = { expanded = false }
             )
         }
 

@@ -40,7 +40,6 @@ class GuideCardLayoutTest {
                 RoamGuideWidget(
                     role = "Roam",
                     roleType = "",
-                    onBack = {},
                     screenWidthDp = screenWidthDp
                 )
             }
@@ -102,7 +101,6 @@ class GuideCardLayoutTest {
             "overlay_objective_button",
             "overlay_guide_toggle",
             "overlay_collapse_button",
-            "overlay_close_button",
             "overlay_spell_toggle"
         ).forEach { tag ->
             val control = composeRule.onNodeWithTag(tag).getBoundsInRoot()

@@ -48,4 +48,19 @@ class FloatingGuideTest {
         assertEquals(220, resizedWindowOffset(300, 360, 560, 1000))
         assertEquals(-220, resizedWindowOffset(-400, 360, 560, 1000))
     }
+
+    @Test
+    fun dismissArmsOnlyNearTheTrashTarget() {
+        // Bubble right on the target centre: armed. Far away: not armed.
+        assertTrue(shouldArmDismiss(1200f, 1000f, 1200f, 1000f, density = 2f))
+        assertFalse(shouldArmDismiss(200f, 300f, 1200f, 1000f, density = 2f))
+    }
+
+    @Test
+    fun dismissArmRadiusIsGenerousAroundTheTarget() {
+        // 72dp radius at density 2 = 144 px: a bubble released anywhere around the
+        // target dismisses, like chat-head overlays. 100 px away is armed, 200 px is not.
+        assertTrue(shouldArmDismiss(1300f, 1000f, 1200f, 1000f, density = 2f))
+        assertFalse(shouldArmDismiss(1400f, 1000f, 1200f, 1000f, density = 2f))
+    }
 }

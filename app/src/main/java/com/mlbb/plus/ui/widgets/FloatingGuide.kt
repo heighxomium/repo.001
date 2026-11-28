@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,10 +34,13 @@ import com.mlbb.plus.ui.theme.MLBBPlusColors
 /**
  * The floating roam guide in its two shapes:
  *
- * - **Bubble** (both orientations): a small round button. Dragging it moves the window, as before.
- * - **Guide** (landscape only): the full card, opened by tapping the bubble and closed by the
- *   collapse control in its header. Rotating to portrait closes it, and the bubble remains.
- *   Portrait never shows the card, which leaves the screen to the game.
+ * - **Bubble** (both orientations): a small round button. Dragging it moves the window, as
+ *   before, and dragging it down onto the trash target that appears at the bottom of the
+ *   screen closes the overlay (chat-head style). The bubble shrinks away from the target
+ *   while it is armed, and only an intentional drop closes - a cancelled gesture never does.
+ * - **Guide** (landscape only): the full card, opened by tapping the bubble and collapsed by
+ *   the collapse control in its header. Rotating to portrait closes it, and the bubble
+ *   remains. Portrait never shows the card, which leaves the screen to the game.
  *
  * The transition animates in both directions. The card grows out of the bubble's position.
  * The card stays composed while the bubble is shown, so its game clock, objective state and
@@ -57,6 +61,12 @@ fun FloatingGuide(
         if (!landscape) expanded = false
     }
     val open = guideOpen(landscape = landscape, expanded = expanded)
+    // Drag-to-dismiss is bubble-only: the expanded card is repositioned by dragging, never
+    // dismissed, so the trash target stays away while the card is open.
+    SideEffect { JetOverlay.dismissZoneEnabled.value = !open }
+    // The trash target's drop closes through the same API as everything else: onBack.
+    LaunchedEffect(onBack) { JetOverlay.onDismiss = onBack }
+    val dismissArmed = JetOverlay.dismissArmed.value
     var spellsOpen by rememberSaveable { mutableStateOf(false) }
     // The Android window must be resized too: a wrap-content window can otherwise
     // constrain Compose to its old compact width when the tracker opens.
@@ -85,7 +95,6 @@ fun FloatingGuide(
             RoamGuideWidget(
                 role = role,
                 roleType = roleType,
-                onBack = onBack,
                 voice = voice,
                 spellsOpen = spellsOpen,
                 onSpellsOpenChange = { spellsOpen = it },
@@ -93,13 +102,15 @@ fun FloatingGuide(
             )
         }
 
-        // The bubble. It shrinks away as the card opens.
+        // The bubble. It shrinks away as the card opens, and ducks away from the trash
+        // target while an armed drag is about to dismiss it.
         Box(
             modifier = Modifier
                 .visibleSlot(progress < 1f)
                 .graphicsLayer {
                     alpha = 1f - progress
-                    val scale = 1f - BUBBLE_SHRINK * progress
+                    val scale = (1f - BUBBLE_SHRINK * progress) *
+                        (if (dismissArmed) BUBBLE_DISMISS_SHRINK else 1f)
                     scaleX = scale
                     scaleY = scale
                 }
@@ -148,10 +159,50 @@ private fun Modifier.visibleSlot(visible: Boolean): Modifier = layout { measurab
     }
 }
 
+/**
+ * The drag-to-dismiss target: a trash circle at the bottom centre of the screen, shown only
+ * while the floating bubble is being dragged. It arms - grows and turns red - while the
+ * bubble is over it; releasing the bubble there closes the overlay. It lives in its own
+ * NOT_TOUCHABLE overlay window (see JetOverlay.showDismissTarget), so it can never eat
+ * touches; it is a drop zone, not a button.
+ */
+@Composable
+internal fun DismissTarget(active: Boolean) {
+    val scale by animateFloatAsState(
+        targetValue = if (active) 1.15f else 1f,
+        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+        label = "dismissTargetScale"
+    )
+    Box(
+        modifier = Modifier
+            .size(DISMISS_TARGET_SIZE)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
+            .background(if (active) DismissArmedBackground else DismissBackground)
+            .border(2.dp, if (active) DismissArmedBorder else DismissBorder, CircleShape)
+            .semantics {
+                contentDescription = "Close the floating guide. Release the bubble here to dismiss it."
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        FaIcon(
+            icon = FaIcons.TrashCan,
+            contentDescription = null,
+            tint = if (active) DismissArmedBorder else DismissBorder,
+            size = 26.dp
+        )
+    }
+}
+
 private const val TRANSITION_MS = 280
 private const val START_SCALE = 0.4f
 private const val BUBBLE_SHRINK = 0.5f
+private const val BUBBLE_DISMISS_SHRINK = 0.72f
 private val BUBBLE_SIZE = 52.dp
+private val DISMISS_TARGET_SIZE = DISMISS_TARGET_SIZE_DP.dp
 
 // Deep-navy glass bubble with a gold-tinted ring, so the floating widget reads
 // as part of the brand while staying translucent over bright gameplay frames.
@@ -162,3 +213,9 @@ private val BubbleBackground = Brush.verticalGradient(
     )
 )
 private val BubbleBorder = MLBBPlusColors.Gold.copy(alpha = 0.45f)
+
+// Trash target: dark glass while idle, red while armed (a bubble is about to be dropped on it).
+private val DismissBackground = MLBBPlusColors.GithubSurface.copy(alpha = 0.92f)
+private val DismissBorder = MLBBPlusColors.GithubSecondary.copy(alpha = 0.8f)
+private val DismissArmedBackground = MLBBPlusColors.Red.copy(alpha = 0.28f)
+private val DismissArmedBorder = MLBBPlusColors.Red

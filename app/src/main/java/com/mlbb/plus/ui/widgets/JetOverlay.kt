@@ -44,6 +44,8 @@ import kotlin.math.roundToInt
  *   once the finger passes the system touch slop. Compose claims touches over any
  *   clickable or pointerInput, so an OnTouchListener on the ComposeView never fires.
  *   A plain tap still reaches the controls, and a drag cancels the press. There is no fling.
+ *   Dragging the bubble also raises a trash target at the bottom of the screen; dropping
+ *   the bubble on it calls [JetOverlay.onDismiss] (chat-head style, see shouldArmDismiss).
  * - The dropped position is saved and restored, clamped to the screen.
  * - [touchTick] / [wake]: every touch bumps a Compose state so content can wake from its
  *   idle fade. Content also calls wake() for alerts.
@@ -91,6 +93,31 @@ internal fun resizedWindowOffset(x: Int, oldWidth: Int, newWidth: Int, screenWid
     return desired.coerceIn(-limit, limit)
 }
 
+// --- Drag-to-dismiss (chat-head style) ---
+
+/** Trash target diameter and bottom margin, and the arm radius around its centre, in dp. */
+internal const val DISMISS_TARGET_SIZE_DP = 64f
+internal const val DISMISS_TARGET_MARGIN_DP = 16f
+internal const val DISMISS_ARM_RADIUS_DP = 72f
+
+/**
+ * True when the dragged bubble is close enough to the trash target to dismiss on drop. The
+ * radius is generous on purpose: a bubble released anywhere around the target closes the
+ * overlay, like chat-head overlays do. All coordinates are on-screen pixels.
+ */
+internal fun shouldArmDismiss(
+    bubbleCx: Float,
+    bubbleCy: Float,
+    targetCx: Float,
+    targetCy: Float,
+    density: Float
+): Boolean {
+    val dx = bubbleCx - targetCx
+    val dy = bubbleCy - targetCy
+    val radius = DISMISS_ARM_RADIUS_DP * density
+    return dx * dx + dy * dy <= radius * radius
+}
+
 // --- JetOverlay: WindowManager + ComposeView ---
 
 class JetOverlayScope {
@@ -120,6 +147,22 @@ object JetOverlay {
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var isShowing = false
     private var trackerWindowExpanded = false
+
+    /**
+     * Drag-to-dismiss: dropping the floating bubble on the trash target calls this. The
+     * service wires it to stopSelf(); cleared again in hide() so a dead service is never
+     * kept alive by the lambda.
+     */
+    var onDismiss: () -> Unit = {}
+
+    /** True while the bubble (not the expanded guide card) is on screen. Set by FloatingGuide. */
+    internal val dismissZoneEnabled = mutableStateOf(true)
+
+    /** True while the dragged bubble is over the trash target. Drives both UIs' feedback. */
+    internal val dismissArmed = mutableStateOf(false)
+
+    /** The trash target's own overlay window, present only while a drag is in progress. */
+    private var dismissRoot: View? = null
 
     /**
      * Width of the overlay's screen in dp, for the current orientation. Read by the guide card,
@@ -227,9 +270,12 @@ object JetOverlay {
                 kotlin.math.abs(ev.rawX - downRawX) > touchSlop ||
                     kotlin.math.abs(ev.rawY - downRawY) > touchSlop
 
-            private fun endTouch() {
+            private fun endTouch(drop: Boolean) {
                 touchTick.longValue += 1
-                if (isDragging) {
+                // Dropped on the trash: close the overlay instead of saving the position
+                // (a dismissed bubble should not reappear at the bottom of the screen).
+                val dismissing = isDragging && drop && dismissArmed.value
+                if (isDragging && !dismissing) {
                     // Saved under the orientation the drag happened in.
                     val screen = context.resources.displayMetrics
                     ScreenProfiles.saveBubble(
@@ -237,6 +283,8 @@ object JetOverlay {
                     )
                 }
                 isDragging = false
+                hideDismissTarget()
+                if (dismissing) onDismiss()
             }
 
             private fun moveWindow(ev: MotionEvent) {
@@ -248,6 +296,28 @@ object JetOverlay {
                 } else requestedX
                 params.y = initialY + (ev.rawY - downRawY).toInt()
                 runCatching { wm.updateViewLayout(this, params) }
+                // Chat-head style: the trash target appears while dragging the bubble, and
+                // arms while the bubble is over it. The expanded card never dismisses - its
+                // drags reposition it - so the zone stays away while the card is open.
+                if (dismissRoot == null && dismissZoneEnabled.value) showDismissTarget()
+                updateDismissArmed()
+            }
+
+            /** Arm or disarm the trash target based on where the bubble's centre sits now. */
+            private fun updateDismissArmed() {
+                if (dismissRoot == null || !dismissZoneEnabled.value) {
+                    if (dismissArmed.value) dismissArmed.value = false
+                    return
+                }
+                val dm = context.resources.displayMetrics
+                // Both windows are FLAG_LAYOUT_IN_SCREEN and gravity-anchored, so the
+                // target centre is exact geometry - no first-frame layout race.
+                val bubbleCx = dm.widthPixels / 2f + params.x
+                val bubbleCy = params.y + this.height / 2f
+                val targetCx = dm.widthPixels / 2f
+                val targetCy = dm.heightPixels -
+                    (DISMISS_TARGET_MARGIN_DP + DISMISS_TARGET_SIZE_DP / 2f) * dm.density
+                dismissArmed.value = shouldArmDismiss(bubbleCx, bubbleCy, targetCx, targetCy, dm.density)
             }
 
             // Called for every event while a child (Compose) is handling the gesture.
@@ -255,7 +325,7 @@ object JetOverlay {
                 when (ev.actionMasked) {
                     MotionEvent.ACTION_DOWN -> beginTouch(ev)
                     MotionEvent.ACTION_MOVE -> if (!isDragging && passedSlop(ev)) isDragging = true
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (!isDragging) endTouch()
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (!isDragging) endTouch(drop = false)
                 }
                 // true = steal the gesture: the child gets ACTION_CANCEL (press is dropped,
                 // nothing fires) and the rest of the drag arrives in onTouchEvent.
@@ -277,9 +347,10 @@ object JetOverlay {
                     MotionEvent.ACTION_UP -> {
                         // A tap that was not dragged is a click, reported for accessibility services.
                         if (!isDragging) performClick()
-                        endTouch()
+                        // Only an UP may dismiss; a cancelled gesture (call, rotation) never does.
+                        endTouch(drop = true)
                     }
-                    MotionEvent.ACTION_CANCEL -> endTouch()
+                    MotionEvent.ACTION_CANCEL -> endTouch(drop = false)
                 }
                 return true
             }
@@ -317,6 +388,49 @@ object JetOverlay {
             windowManager = null
             windowParams = null
         }
+    }
+
+    /**
+     * Show the trash target: its own small overlay window at the bottom centre of the
+     * screen, present only while the bubble is being dragged. NOT_TOUCHABLE, so it can
+     * never eat touches - it is a drop zone, not a button.
+     */
+    private fun showDismissTarget() {
+        if (dismissRoot != null) return
+        val context = app ?: return
+        val wm = windowManager ?: return
+        val owner = lifecycleOwner ?: return
+        val view = ComposeView(context).apply {
+            setContent { DismissTarget(active = dismissArmed.value) }
+        }
+        view.setViewTreeLifecycleOwner(owner)
+        view.setViewTreeSavedStateRegistryOwner(owner)
+        view.setViewTreeViewModelStoreOwner(owner)
+        val density = context.resources.displayMetrics.density
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = (DISMISS_TARGET_MARGIN_DP * density).roundToInt()
+        }
+        runCatching { wm.addView(view, params) }
+            .onSuccess { dismissRoot = view }
+            .onFailure { Log.w(TAG, "Could not show the dismiss target", it) }
+    }
+
+    /** Remove the trash target and disarm it. Idempotent. */
+    private fun hideDismissTarget() {
+        dismissArmed.value = false
+        val view = dismissRoot ?: return
+        dismissRoot = null
+        runCatching { windowManager?.removeView(view) }
     }
 
     /** Resize the actual overlay window before the tracker needs its additional space.
@@ -359,6 +473,8 @@ object JetOverlay {
         val dm = context.resources.displayMetrics
         val prefs = ScreenProfiles.prefs(context)
         ScreenProfiles.record(prefs, dm.widthPixels, dm.heightPixels, landscape)
+        // A drag in flight cannot survive rotation; drop its target window.
+        hideDismissTarget()
 
         val root = overlayRoot ?: return
         val params = windowParams ?: return
@@ -412,6 +528,8 @@ object JetOverlay {
     fun hide() {
         // Idempotent - safe to call twice (onDestroy + Hide button).
         if (!isShowing && overlayRoot == null) return
+        hideDismissTarget()
+        onDismiss = {}
         try {
             overlayRoot?.let { windowManager?.removeView(it) }
         } catch (e: Exception) {

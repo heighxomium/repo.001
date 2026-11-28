@@ -1224,6 +1224,7 @@ private fun GuideControl(
             text = label,
             color = color,
             fontSize = fontSize,
+            lineHeight = if (compact) 14.sp else 16.sp,
             fontWeight = fontWeight,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis

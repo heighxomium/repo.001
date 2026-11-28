@@ -93,9 +93,14 @@ class GuideCardLayoutTest {
         setCard(screenWidthDp = 800f)
         val open = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()
         composeRule.onNodeWithTag("overlay_guide_toggle").performClick()
+        composeRule.mainClock.advanceTimeBy(250)
+        composeRule.waitForIdle()
         val folded = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()
         assertTrue("folding the guide must make the card shorter", folded.height < open.height)
-        assertTrue("header-only card should be about one header row high", folded.height <= 40.dp)
+        assertTrue(
+            "header-only card should be about one header row high (was ${folded.height})",
+            folded.height <= 40.dp
+        )
     }
 
     @Test

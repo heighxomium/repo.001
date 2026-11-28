@@ -56,6 +56,12 @@ fun FloatingGuide(
         if (!landscape) expanded = false
     }
     val open = guideOpen(landscape = landscape, expanded = expanded)
+    var spellsOpen by rememberSaveable { mutableStateOf(false) }
+    // The Android window must be resized too: a wrap-content window can otherwise
+    // constrain Compose to its old compact width when the tracker opens.
+    LaunchedEffect(open, spellsOpen, JetOverlay.screenWidthDp) {
+        JetOverlay.setTrackerWindowExpanded(open && spellsOpen)
+    }
     val progress by animateFloatAsState(
         targetValue = if (open) 1f else 0f,
         animationSpec = tween(durationMillis = TRANSITION_MS, easing = FastOutSlowInEasing),
@@ -79,7 +85,9 @@ fun FloatingGuide(
                 role = role,
                 roleType = roleType,
                 onBack = onBack,
-                voice = voice
+                voice = voice,
+                spellsOpen = spellsOpen,
+                onSpellsOpenChange = { spellsOpen = it }
             )
         }
 

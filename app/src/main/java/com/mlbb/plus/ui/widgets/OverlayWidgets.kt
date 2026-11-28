@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -94,13 +95,11 @@ private val GuideGold = MLBBPlusColors.Gold
 private val GuideRed = MLBBPlusColors.Red
 
 // --- Widget width (landscape only; portrait shows just the bubble) ---
-// 70% of the screen width. The header holds the timer, role selector, and the five
-// spell cells, so it needs this room. The width is the same collapsed or expanded.
-// (Earlier builds used 52%, and 68% when expanded; both are gone.)
+// The expanded header holds the timer, controls and five spell cells.
 private const val WIDGET_WIDTH_FRACTION_LANDSCAPE = 0.70f
 private const val WIDGET_MIN_WIDTH_DP = 300f
 // Card width while the spell tracker is hidden: fits the header row, which has no spell cells.
-private const val HEADER_COMPACT_WIDTH_DP = 360f
+internal const val HEADER_COMPACT_WIDTH_DP = 360f
 
 /** Card width in dp for a landscape screen of [screenWidthDp]. */
 internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
@@ -471,7 +470,9 @@ fun RoamGuideWidget(
     // and hides the On / Off control.
     voice: VoiceGuideManager? = null,
     // Width of the screen in dp. Defaults to the live overlay window (JetOverlay); tests pass a fixed value.
-    screenWidthDp: Float = JetOverlay.screenWidthDp
+    screenWidthDp: Float = JetOverlay.screenWidthDp,
+    spellsOpen: Boolean? = null,
+    onSpellsOpenChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     // Dynamic roles: each role's JSON is parsed once and cached for the overlay's lifetime.
@@ -497,8 +498,8 @@ fun RoamGuideWidget(
     var pendingRole by remember { mutableStateOf(startRole) }
     // Row 2 (the guide) is open by default. The + / - button folds it.
     var guideOpen by rememberSaveable { mutableStateOf(true) }
-    // The spell tracker is hidden by default. The > / < button opens it.
-    var spellsOpen by rememberSaveable { mutableStateOf(false) }
+    var localSpellsOpen by rememberSaveable { mutableStateOf(false) }
+    val trackerOpen = spellsOpen ?: localSpellsOpen
     var turtleSlain by rememberSaveable { mutableIntStateOf(0) }
     var lordSlain by rememberSaveable { mutableIntStateOf(0) }
     var lastSlainAt by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -532,7 +533,7 @@ fun RoamGuideWidget(
     val expandedWidth = landscapeWidgetWidthDp(screenWidthDp)
     val compactWidth = minOf(HEADER_COMPACT_WIDTH_DP, expandedWidth)
     val cardWidth by animateDpAsState(
-        targetValue = (if (spellsOpen) expandedWidth else compactWidth).dp,
+        targetValue = (if (trackerOpen) expandedWidth else compactWidth).dp,
         animationSpec = tween(durationMillis = 180),
         label = "cardWidth"
     )
@@ -856,7 +857,7 @@ fun RoamGuideWidget(
                 // Spell tracker. It stays composed while hidden, so its cooldowns survive
                 // the toggle; only its slot is zero-width while closed.
                 Box(
-                    modifier = (if (spellsOpen) Modifier.weight(1f) else Modifier.width(0.dp))
+                    modifier = (if (trackerOpen) Modifier.weight(1f) else Modifier.width(0.dp))
                         .clipToBounds()
                 ) {
                     EnemySpellTrackerWidget(
@@ -872,16 +873,17 @@ fun RoamGuideWidget(
 
                 // > opens the spell tracker, < closes it.
                 GuideControl(
-                    if (spellsOpen) "<" else ">",
+                    if (trackerOpen) "<" else ">",
                     GuideMuted,
                     Modifier
                         .width(26.dp)
                         .testTag("overlay_spell_toggle"),
                     fontSize = 14.sp,
                     compact = true,
-                    contentDescription = if (spellsOpen) "Hide spell tracker" else "Show spell tracker"
+                    contentDescription = if (trackerOpen) "Hide spell tracker" else "Show spell tracker"
                 ) {
-                    spellsOpen = !spellsOpen
+                    localSpellsOpen = !trackerOpen
+                    onSpellsOpenChange(!trackerOpen)
                 }
             }
 
@@ -960,6 +962,15 @@ private data class TrackedLaneSpell(
     val usedAtSeconds: Int? = null
 )
 
+// Save only Bundle-compatible primitives; the lane and spell data classes are not Parcelable.
+private val trackedSpellsSaver = listSaver<List<TrackedLaneSpell>, Any>(
+    save = { lanes -> lanes.flatMap { listOf(it.lane, it.spell.name, it.spell.cooldownSeconds, it.usedAtSeconds ?: -1) } },
+    restore = { values -> values.chunked(4).map { lane ->
+        TrackedLaneSpell(lane[0] as String, TrackedSpell(lane[1] as String, lane[2] as Int),
+            (lane[3] as Int).takeIf { it >= 0 })
+    } }
+)
+
 // FALLBACK only: used when a guide file has no battle_spells block. The live values come from
 // <role>_guide.json -> battle_spells.spells (Sprint went 100s -> 75s in 2.2.23; this table said 100).
 private val fallbackSpells = listOf(
@@ -1018,7 +1029,9 @@ private fun EnemySpellTrackerWidget(
     onSpellUsed: ((spellName: String, cooldownSeconds: Int) -> Unit)? = null
 ) {
     val availableSpells = if (spells.isEmpty()) fallbackSpells else spells
-    var trackedSpells by rememberSaveable { mutableStateOf(initialTrackedSpells(availableSpells, spellDefaults)) }
+    var trackedSpells by rememberSaveable(stateSaver = trackedSpellsSaver) {
+        mutableStateOf(initialTrackedSpells(availableSpells, spellDefaults))
+    }
     var openPickerLane by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(

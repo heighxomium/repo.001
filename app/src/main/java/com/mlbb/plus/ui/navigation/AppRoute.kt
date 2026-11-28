@@ -1,16 +1,16 @@
 package com.mlbb.plus.ui.navigation
 
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaGlyph
+import com.mlbb.plus.ui.icons.FaIcons
 import kotlinx.serialization.Serializable
 
-/** Top-level bottom bar / navigation rail destinations. */
-enum class AppTab(val label: String, val icon: ImageVector, val testTag: String) {
-    HOME("Home", AppIcons.Home, "nav_tab_home"),
-    HEROES("Heroes", AppIcons.Person, "nav_tab_heroes"),
-    ITEMS("Items", AppIcons.Apps, "nav_tab_items"),
-    PATCH("Patch", AppIcons.History, "nav_tab_patch"),
-    SETTINGS("Settings", AppIcons.Settings, "nav_tab_settings")
+/** Top-level bottom bar / navigation rail destinations, rendered with bundled FA 6 glyphs. */
+enum class AppTab(val label: String, val icon: FaGlyph, val testTag: String) {
+    HOME("Home", FaIcons.House, "nav_tab_home"),
+    HEROES("Heroes", FaIcons.UserGroup, "nav_tab_heroes"),
+    ITEMS("Items", FaIcons.LayerGroup, "nav_tab_items"),
+    PATCH("Patch", FaIcons.ClockRotateLeft, "nav_tab_patch"),
+    SETTINGS("Settings", FaIcons.Gear, "nav_tab_settings")
 }
 
 /** Type-safe Navigation Compose destination keys. */

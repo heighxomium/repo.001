@@ -39,7 +39,17 @@ Unit tests (JVM only, no device or emulator needed):
 - [`docs/refactoring-report.md`](docs/refactoring-report.md) — exhaustive Kotlin review, implemented changes, file-by-file recommendations, and validation notes.
 - [`docs/review-2026-11-27.md`](docs/review-2026-11-27.md) — full repository review (2026-11-27): verified build and lint results, every finding with its status, open items and decisions needed.
 - [`docs/ux-redesign.md`](docs/ux-redesign.md) — Material 3 UX audit, design system, screen-by-screen redesign, accessibility and QA checklists.
+- [`docs/fontawesome.md`](docs/fontawesome.md) — bundled Font Awesome 6 Free icon system: assets, registry, sizing, how to add icons, license.
 - [`docs/tts_implementation.md`](docs/tts_implementation.md) — Voice Guide: engine choice, model URLs and checksums, storage, text normalisation, state machine, how to test, known limitations.
+
+## Icons
+
+All UI icons are **Font Awesome 6 Free (6.7.2)** glyphs bundled in the APK
+(`app/src/main/assets/fonts/` + the `FaIcons` registry in
+`com.mlbb.plus.ui.icons`). Nothing is fetched at runtime. Font Awesome Free
+by @fontawesome — <https://fontawesome.com>; license text ships in
+`assets/fonts/FONTAWESOME-LICENSE.txt` (fonts: SIL OFL 1.1; icons: CC BY 4.0).
+See [`docs/fontawesome.md`](docs/fontawesome.md).
 
 ## Bundled data
 

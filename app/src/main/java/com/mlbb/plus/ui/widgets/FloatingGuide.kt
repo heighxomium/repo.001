@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -26,7 +26,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.tts.VoiceGuideManager
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 
 /**
@@ -119,11 +120,11 @@ fun FloatingGuide(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = AppIcons.Shield,
+                FaIcon(
+                    icon = FaIcons.ShieldHalved,
                     contentDescription = null,
                     tint = MLBBPlusColors.Gold,
-                    modifier = Modifier.size(26.dp)
+                    size = 26.dp
                 )
             }
         }
@@ -151,5 +152,13 @@ private const val TRANSITION_MS = 280
 private const val START_SCALE = 0.4f
 private const val BUBBLE_SHRINK = 0.5f
 private val BUBBLE_SIZE = 52.dp
-private val BubbleBackground = MLBBPlusColors.GithubBg.copy(alpha = 0.9f)
-private val BubbleBorder = MLBBPlusColors.GithubBorder.copy(alpha = 0.6f)
+
+// Deep-navy glass bubble with a gold-tinted ring, so the floating widget reads
+// as part of the brand while staying translucent over bright gameplay frames.
+private val BubbleBackground = Brush.verticalGradient(
+    listOf(
+        MLBBPlusColors.GithubSurface.copy(alpha = 0.94f),
+        MLBBPlusColors.GithubBg.copy(alpha = 0.92f)
+    )
+)
+private val BubbleBorder = MLBBPlusColors.Gold.copy(alpha = 0.45f)

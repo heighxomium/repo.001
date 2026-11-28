@@ -68,7 +68,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +81,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.tts.SpokenStep
 import com.mlbb.plus.tts.VoiceGuideManager
+import com.mlbb.plus.ui.icons.FaIcons
+import com.mlbb.plus.ui.icons.FaStyle
+import com.mlbb.plus.ui.icons.rememberFaFontFamily
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import kotlinx.coroutines.delay
@@ -564,6 +570,8 @@ fun RoamGuideWidget(
     // Inert unless the service handed us a manager AND the player switched the feature on.
     // `voice` is null until the overlay host attaches a manager (and in previews), so
     // voiceOn proves both voiceState and voice are non-null.
+    // Bundled Font Awesome glyphs draw the tiny header controls and check marks.
+    val faSolid = rememberFaFontFamily(FaStyle.Solid)
     val voiceState = voice?.state
     val voiceOn = voiceState?.enabled == true
     val spokenSteps = remember(selectedPlan) {
@@ -719,7 +727,20 @@ fun RoamGuideWidget(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = (if (r == activeRole) "✓ " else "") + r + (if (hasFile) "" else " · no guide"),
+                                            text = buildAnnotatedString {
+                                                if (r == activeRole) {
+                                                    withStyle(
+                                                        SpanStyle(
+                                                            fontFamily = faSolid,
+                                                            color = GuideAccent
+                                                        )
+                                                    ) {
+                                                        append(FaIcons.Check.glyph)
+                                                        append(' ')
+                                                    }
+                                                }
+                                                append(r + (if (hasFile) "" else " · no guide"))
+                                            },
                                             color = if (hasFile) GuideText else GuideMuted,
                                             fontSize = 12.sp,
                                             maxLines = 1,
@@ -755,7 +776,20 @@ fun RoamGuideWidget(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = (if (isCurrent) "✓ " else "") + plan.label,
+                                            text = buildAnnotatedString {
+                                                if (isCurrent) {
+                                                    withStyle(
+                                                        SpanStyle(
+                                                            fontFamily = faSolid,
+                                                            color = GuideAccent
+                                                        )
+                                                    ) {
+                                                        append(FaIcons.Check.glyph)
+                                                        append(' ')
+                                                    }
+                                                }
+                                                append(plan.label)
+                                            },
                                             color = GuideText,
                                             fontSize = 12.sp,
                                             maxLines = 1,
@@ -844,27 +878,29 @@ fun RoamGuideWidget(
                     }
                 }
 
-                // v: collapse the guide back to the floating bubble.
+                // v: collapse the guide back to the floating bubble (Font Awesome chevron).
                 GuideControl(
-                    "v",
+                    FaIcons.ChevronDown.glyph,
                     GuideMuted,
                     Modifier
                         .width(26.dp)
                         .testTag("overlay_collapse_button"),
                     fontSize = 14.sp,
+                    fontFamily = faSolid,
                     compact = true,
                     contentDescription = "Collapse the guide to the floating bubble",
                     onClick = onCollapseToBubble
                 )
 
-                // x: exit the widget (stops the overlay service).
+                // x: exit the widget (stops the overlay service) (Font Awesome xmark).
                 GuideControl(
-                    "x",
+                    FaIcons.Xmark.glyph,
                     GuideMuted,
                     Modifier
                         .width(26.dp)
                         .testTag("overlay_close_button"),
                     fontSize = 14.sp,
+                    fontFamily = faSolid,
                     compact = true,
                     onClick = onBack,
                     contentDescription = "Exit the widget"
@@ -887,16 +923,18 @@ fun RoamGuideWidget(
                     )
                 }
 
-                // > opens the spell tracker, < closes it. Drawn wider so it is easy to hit,
-                // and blue while the tracker is open so the active state is visible at a glance.
-                // Stays compact so the header row height (and folded card height) is unchanged.
+                // Chevron opens the spell tracker, the other way closes it. Drawn wider so it is
+                // easy to hit, and blue while the tracker is open so the active state is visible
+                // at a glance. Stays compact so the header row height (and folded card height)
+                // is unchanged.
                 GuideControl(
-                    if (trackerOpen) "<" else ">",
+                    if (trackerOpen) FaIcons.ChevronLeft.glyph else FaIcons.ChevronRight.glyph,
                     if (trackerOpen) GuideAccent else GuideMuted,
                     Modifier
                         .width(34.dp)
                         .testTag("overlay_spell_toggle"),
                     fontSize = 15.sp,
+                    fontFamily = faSolid,
                     compact = true,
                     contentDescription = if (trackerOpen) "Hide spell tracker" else "Show spell tracker"
                 ) {
@@ -1050,6 +1088,7 @@ private fun EnemySpellTrackerWidget(
         mutableStateOf(initialTrackedSpells(availableSpells, spellDefaults))
     }
     var openPickerLane by rememberSaveable { mutableStateOf<String?>(null) }
+    val faSolid = rememberFaFontFamily(FaStyle.Solid)
 
     Column(
         modifier = modifier,
@@ -1147,8 +1186,20 @@ private fun EnemySpellTrackerWidget(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = if (isSelected) "✓ ${spell.name} · ${spell.cooldownSeconds}s"
-                                        else "${spell.name} · ${spell.cooldownSeconds}s",
+                                        text = buildAnnotatedString {
+                                            if (isSelected) {
+                                                withStyle(
+                                                    SpanStyle(
+                                                        fontFamily = faSolid,
+                                                        color = TrackerGold
+                                                    )
+                                                ) {
+                                                    append(FaIcons.Check.glyph)
+                                                    append(' ')
+                                                }
+                                            }
+                                            append("${spell.name} · ${spell.cooldownSeconds}s")
+                                        },
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -1235,6 +1286,7 @@ private fun GuideControl(
     borderColor: Color = GuideBorder,
     fontWeight: FontWeight = FontWeight.SemiBold,
     fontSize: TextUnit = 10.sp,
+    fontFamily: FontFamily = FontFamily.SansSerif,
     // Header controls use the 24 dp row; the expanded panel keeps the touch-friendlier 30 dp.
     compact: Boolean = false,
     onClick: () -> Unit
@@ -1256,6 +1308,7 @@ private fun GuideControl(
             fontSize = fontSize,
             lineHeight = if (compact) 14.sp else 16.sp,
             fontWeight = fontWeight,
+            fontFamily = fontFamily,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis
         )

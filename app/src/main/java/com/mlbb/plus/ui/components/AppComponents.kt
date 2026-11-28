@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +32,6 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -49,8 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -61,18 +63,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.icons.FaGlyph
+import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 
-/** Primary action button meeting 48dp minimum height and brand theme tokens. */
+/** Brand gradient for primary actions: light gold at the top easing into deeper gold. */
+@Composable
+private fun primaryActionBrush(): Brush {
+    val primary = MaterialTheme.colorScheme.primary
+    return Brush.verticalGradient(listOf(primary, primary.copy(alpha = 0.82f)))
+}
+
+/**
+ * Primary action button meeting 48dp minimum height and brand theme tokens.
+ * Painted with the brand gold gradient and a Font Awesome leading glyph.
+ */
 @Composable
 fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    leadingIcon: ImageVector? = null,
+    leadingIcon: FaGlyph? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     Button(
@@ -80,10 +95,11 @@ fun AppButton(
         enabled = enabled && !loading,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = AppDimens.TouchTargetMin),
+            .heightIn(min = AppDimens.TouchTargetMin)
+            .background(primaryActionBrush(), AppShapes.CardLarge),
         shape = AppShapes.CardLarge,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         contentPadding = PaddingValues(horizontal = AppDimens.Space20, vertical = AppDimens.Space12)
@@ -96,7 +112,7 @@ fun AppButton(
             )
             Spacer(Modifier.width(AppDimens.Space8))
         } else if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(AppDimens.IconSize))
+            FaIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSize)
             Spacer(Modifier.width(AppDimens.Space8))
         }
         content()
@@ -109,7 +125,7 @@ fun AppOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    leadingIcon: ImageVector? = null,
+    leadingIcon: FaGlyph? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     OutlinedButton(
@@ -120,7 +136,7 @@ fun AppOutlinedButton(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(AppDimens.IconSizeSmall))
+            FaIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSizeSmall)
             Spacer(Modifier.width(AppDimens.Space8))
         }
         content()
@@ -196,7 +212,7 @@ fun AppSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholderRes: Int = R.string.search_hint,
-    leadingIcon: ImageVector = AppIcons.Search,
+    leadingIcon: FaGlyph = FaIcons.MagnifyingGlass,
     onClear: (() -> Unit)? = null
 ) {
     OutlinedTextField(
@@ -213,7 +229,7 @@ fun AppSearchBar(
             )
         },
         leadingIcon = {
-            Icon(
+            FaIcon(
                 leadingIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
@@ -222,8 +238,8 @@ fun AppSearchBar(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
-                    Icon(
-                        AppIcons.Close,
+                    FaIcon(
+                        FaIcons.Xmark,
                         contentDescription = stringResource(R.string.action_clear_search)
                     )
                 }
@@ -241,7 +257,10 @@ fun AppSearchBar(
     )
 }
 
-/** Top app bar with optional back arrow, subtitle, and trailing actions. */
+/**
+ * Top app bar with optional back arrow, subtitle, and trailing actions,
+ * finished with a brand-gradient hairline so screens feel connected.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
@@ -249,67 +268,73 @@ fun AppTopBar(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     subtitle: String? = null,
-    leadingIcon: ImageVector? = null,
+    leadingIcon: FaGlyph? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    TopAppBar(
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
-            ) {
-                if (leadingIcon != null && onBack == null) {
-                    Icon(
-                        imageVector = leadingIcon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(AppDimens.IconSize)
-                    )
-                }
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    if (!subtitle.isNullOrBlank()) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        TopAppBar(
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
+                ) {
+                    if (leadingIcon != null && onBack == null) {
+                        FaIcon(
+                            icon = leadingIcon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            size = AppDimens.IconSize
+                        )
+                    }
+                    Column {
                         Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        if (!subtitle.isNullOrBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            },
+            navigationIcon = {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) {
+                        FaIcon(
+                            icon = FaIcons.ArrowLeft,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
-            }
-        },
-        modifier = modifier,
-        navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = AppIcons.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        },
-        actions = actions,
-        windowInsets = WindowInsets(0.dp),
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = AppTheme.colors.headerContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.primary
+            },
+            actions = actions,
+            windowInsets = WindowInsets(0.dp),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = AppTheme.colors.headerContainer,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.primary
+            )
         )
-    )
+        GradientHairline()
+    }
 }
 
-/** Material 3 exposed dropdown selector with guaranteed >=48dp touch target. */
+/**
+ * Material 3 exposed dropdown selector with guaranteed >=48dp touch target.
+ * The trailing chevron is a Font Awesome glyph that rotates smoothly when
+ * the menu opens and closes.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppExposedDropdown(
@@ -322,6 +347,11 @@ fun AppExposedDropdown(
     fieldModifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(AppDimens.MotionFastMs),
+        label = "dropdownChevron"
+    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (options.isNotEmpty()) expanded = !expanded },
@@ -333,7 +363,14 @@ fun AppExposedDropdown(
             readOnly = true,
             enabled = options.isNotEmpty(),
             label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            trailingIcon = {
+                FaIcon(
+                    icon = FaIcons.ChevronDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.rotate(chevronRotation)
+                )
+            },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             shape = AppShapes.Input,
@@ -362,6 +399,16 @@ fun AppExposedDropdown(
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
                     },
+                    trailingIcon = {
+                        if (isSelected) {
+                            FaIcon(
+                                icon = FaIcons.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    },
                     onClick = {
                         onSelect(option)
                         expanded = false
@@ -379,7 +426,7 @@ fun AppStatusBadge(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
-    leadingIcon: ImageVector? = null
+    leadingIcon: FaGlyph? = null
 ) {
     Surface(
         modifier = modifier,
@@ -393,11 +440,11 @@ fun AppStatusBadge(
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
         ) {
             if (leadingIcon != null) {
-                Icon(
-                    imageVector = leadingIcon,
+                FaIcon(
+                    icon = leadingIcon,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(13.dp)
+                    size = 13.dp
                 )
             }
             Text(
@@ -442,7 +489,7 @@ fun SectionHeader(
 /** Empty state: icon + title + message + optional action. */
 @Composable
 fun EmptyState(
-    icon: ImageVector,
+    icon: FaGlyph,
     titleRes: Int,
     messageRes: Int,
     modifier: Modifier = Modifier,
@@ -456,21 +503,7 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
+        IconTile(icon = icon, size = 56.dp, iconSize = 28.dp)
         Spacer(Modifier.height(AppDimens.Space4))
         Text(
             text = stringResource(titleRes),
@@ -507,6 +540,12 @@ fun ErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
     ) {
+        FaIcon(
+            icon = FaIcons.TriangleExclamation,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            size = 28.dp
+        )
         Text(
             text = stringResource(messageRes),
             style = MaterialTheme.typography.bodyMedium,

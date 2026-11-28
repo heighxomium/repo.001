@@ -24,7 +24,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,8 +47,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppSearchBar
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
@@ -58,6 +58,7 @@ import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.icons.FaIcon
 
 private enum class HeroSort(val label: String) {
     RECOMMENDED("Recommended"),
@@ -144,12 +145,12 @@ fun HeroesScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         AppTopBar(
             title = "Hero Explorer",
             subtitle = "Patch $shortPatch • ${filtered.size} heroes",
-            leadingIcon = AppIcons.Person
+            leadingIcon = FaIcons.UserGroup
         )
 
         Column(
@@ -256,11 +257,11 @@ fun HeroesScreen(
                             onClick = { sortMenuExpanded = true },
                             modifier = Modifier.testTag("heroes_sort_button")
                         ) {
-                            Icon(
-                                imageVector = AppIcons.Sort,
+                            FaIcon(
+                                icon = FaIcons.ArrowDownWideShort,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                size = AppDimens.IconSizeSmall
                             )
                             Text(
                                 text = " ${sort.label}",
@@ -282,6 +283,16 @@ fun HeroesScreen(
                                             else MaterialTheme.colorScheme.onSurface
                                         )
                                     },
+                                    trailingIcon = {
+                                        if (sort == option) {
+                                            FaIcon(
+                                                icon = FaIcons.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                size = AppDimens.IconSizeSmall
+                                            )
+                                        }
+                                    },
                                     onClick = {
                                         sort = option
                                         sortMenuExpanded = false
@@ -301,7 +312,7 @@ fun HeroesScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     EmptyState(
-                        icon = AppIcons.Person,
+                        icon = FaIcons.UserGroup,
                         titleRes = R.string.state_no_results_title,
                         messageRes = R.string.state_no_heroes_message,
                         actionLabelRes = if (hasFilters) R.string.action_clear_filters else null,

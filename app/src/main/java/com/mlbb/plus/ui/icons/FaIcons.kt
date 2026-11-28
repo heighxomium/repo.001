@@ -31,7 +31,7 @@ import com.mlbb.plus.ui.theme.AppDimens
 // used by the app is registered below with its official FA
 // code point and style, so the whole UI (home screen, buttons,
 // navigation, floating widget, ...) shares one consistent
-// icon language. See docs/fontawesome.md and the SIL OFL /
+// icon language. See docs/main/fontawesome.md and the SIL OFL /
 // Font Awesome Free license in assets/fonts/.
 // ============================================================
 

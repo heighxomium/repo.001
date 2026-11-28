@@ -64,8 +64,8 @@ more).
 
 Changed files: `OverlayWidgets.kt` (RoamGuideWidget rewritten; VoiceControlRow, GuideDetail and the
 abbreviation table removed), `FloatingGuide.kt` (no `onCollapse`), `GuideCardLayoutTest.kt`
-(rewritten for the new behaviour), `docs/overview.md`, `docs/tts_implementation.md`,
-`docs/structure.md`.
+(rewritten for the new behaviour), `docs/main/overview.md`, `docs/main/tts_implementation.md`,
+`docs/main/structure.md`.
 
 - Row 1 (header): timer | role and plan (`E4`) | turtle or lord timer (`T 00:23`, `T UP`) | `+`/`−`
   (guide) | `On`/`Off` (voice, only when a voice manager is attached) | `x` (exit, stops the service) |

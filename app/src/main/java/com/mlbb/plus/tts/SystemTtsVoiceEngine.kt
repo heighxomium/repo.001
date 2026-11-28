@@ -27,7 +27,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * It is the fallback when no sherpa-onnx voice pack is installed, and the
  * guaranteed baseline on devices where the AAR's native libs cannot load.
  *
- * Behaviour notes (see docs/tts_implementation.md, "Known limitations"):
+ * Behaviour notes (see docs/main/tts_implementation.md, "Known limitations"):
  *  - [pause] / [resume] are NOT supported by the platform API. They are no-ops;
  *    the overlay's Pause therefore stops the line and Repeat speaks it again.
  *  - Some ROMs ship no English TTS data. [prepare] then returns false and

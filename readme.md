@@ -17,7 +17,7 @@ The first build requires Gradle and Android dependencies to be available from th
 
 The optional Voice Guide needs the sherpa-onnx AAR, which is **not** on Google Maven. A `downloadSherpaAar` task fetches `sherpa-onnx-1.13.8.aar` into `app/libs/`, verifies its sha256, and runs automatically as part of `assembleDebug` / `assembleRelease`, so the first build needs network access once (or place the file yourself and the task does nothing).
 
-The voice packs are **not** bundled in the APK. When the player turns Voice Guide on, the app downloads the selected pack (about 21 to 103 MB) from the upstream sherpa-onnx release into `Android/data/<app>/files/tts/`, checks its sha256, and then speaks offline. See [`docs/tts_implementation.md`](docs/tts_implementation.md).
+The voice packs are **not** bundled in the APK. When the player turns Voice Guide on, the app downloads the selected pack (about 21 to 103 MB) from the upstream sherpa-onnx release into `Android/data/<app>/files/tts/`, checks its sha256, and then speaks offline. See [`docs/main/tts_implementation.md`](docs/main/tts_implementation.md).
 
 Before building, validate local data and portraits:
 
@@ -33,14 +33,14 @@ Unit tests (JVM only, no device or emulator needed):
 
 ## Documentation
 
-- [`docs/overview.md`](docs/overview.md) — product purpose, capabilities, data snapshot, and roadmap.
-- [`docs/structure.md`](docs/structure.md) — project structure, runtime flows, architecture, and change-impact map.
-- [`docs/links.md`](docs/links.md) — official Android/Kotlin/library docs, UX references, and game-data provenance.
-- [`docs/refactoring-report.md`](docs/refactoring-report.md) — exhaustive Kotlin review, implemented changes, file-by-file recommendations, and validation notes.
-- [`docs/review-2026-11-27.md`](docs/review-2026-11-27.md) — full repository review (2026-11-27): verified build and lint results, every finding with its status, open items and decisions needed.
-- [`docs/ux-redesign.md`](docs/ux-redesign.md) — Material 3 UX audit, design system, screen-by-screen redesign, accessibility and QA checklists.
-- [`docs/fontawesome.md`](docs/fontawesome.md) — bundled Font Awesome 6 Free icon system: assets, registry, sizing, how to add icons, license.
-- [`docs/tts_implementation.md`](docs/tts_implementation.md) — Voice Guide: engine choice, model URLs and checksums, storage, text normalisation, state machine, how to test, known limitations.
+- [`docs/main/overview.md`](docs/main/overview.md) — product purpose, capabilities, data snapshot, and roadmap.
+- [`docs/main/structure.md`](docs/main/structure.md) — project structure, runtime flows, architecture, and change-impact map.
+- [`docs/main/links.md`](docs/main/links.md) — official Android/Kotlin/library docs, UX references, and game-data provenance.
+- [`docs/temp/refactoring-report.md`](docs/temp/refactoring-report.md) — exhaustive Kotlin review, implemented changes, file-by-file recommendations, and validation notes.
+- [`docs/temp/review-2026-11-27.md`](docs/temp/review-2026-11-27.md) — full repository review (2026-11-27): verified build and lint results, every finding with its status, open items and decisions needed.
+- [`docs/main/ux-redesign.md`](docs/main/ux-redesign.md) — Material 3 UX audit, design system, screen-by-screen redesign, accessibility and QA checklists.
+- [`docs/main/fontawesome.md`](docs/main/fontawesome.md) — bundled Font Awesome 6 Free icon system: assets, registry, sizing, how to add icons, license.
+- [`docs/main/tts_implementation.md`](docs/main/tts_implementation.md) — Voice Guide: engine choice, model URLs and checksums, storage, text normalisation, state machine, how to test, known limitations.
 
 ## Icons
 
@@ -49,7 +49,7 @@ All UI icons are **Font Awesome 6 Free (6.7.2)** glyphs bundled in the APK
 `com.mlbb.plus.ui.icons`). Nothing is fetched at runtime. Font Awesome Free
 by @fontawesome — <https://fontawesome.com>; license text ships in
 `assets/fonts/FONTAWESOME-LICENSE.txt` (fonts: SIL OFL 1.1; icons: CC BY 4.0).
-See [`docs/fontawesome.md`](docs/fontawesome.md).
+See [`docs/main/fontawesome.md`](docs/main/fontawesome.md).
 
 ## Bundled data
 
@@ -70,4 +70,4 @@ Every one of the 99 active item records ships a bundled WebP at `assets/items/{i
 
 ### Known data issues
 
-`roam_guide.json` is pinned to patch 2.2.16a while declaring `meta.latest = true`; `heroes.json.fixNotes` has one note split into single characters; `items.json.notes` has five entries that are orphaned keys; `items.json.patchChanges` is not surfaced on the Patch screen. Details and owners are in [`docs/overview.md`](docs/overview.md) §5 and §14.
+`roam_guide.json` is pinned to patch 2.2.16a while declaring `meta.latest = true`; `heroes.json.fixNotes` has one note split into single characters; `items.json.notes` has five entries that are orphaned keys; `items.json.patchChanges` is not surfaced on the Patch screen. Details and owners are in [`docs/main/overview.md`](docs/main/overview.md) §5 and §14.

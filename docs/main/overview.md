@@ -170,7 +170,7 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 
 ### Next priorities — reliability and maintainability
 
-- [~] Reproducible build: the Gradle wrapper (9.3.1) is committed, CI runs `./gradlew`, and JDK 17 / SDK 37 are recorded in the readme. Still needed: a green GitHub run of the release workflow (see `review-2026-11-27.md`, OPEN-1).
+- [~] Reproducible build: the Gradle wrapper (9.3.1) is committed, CI runs `./gradlew`, and JDK 17 / SDK 37 are recorded in the readme. Still needed: a green GitHub run of the release workflow (see `docs/temp/review-2026-11-27.md`, OPEN-1).
 - [x] Wire `scripts/validate_assets.py` into CI: `release.yml` and `update-tts-models.yml` run it, so a bad data push fails the build.
 - [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
 - [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
@@ -226,7 +226,7 @@ A release should not be considered ready until:
 
 - Read [structure.md](structure.md) for the detailed file map, dependency chains, and data flow.
 - Read [links.md](links.md) for Android documentation, UX references, game-data sources, matchup methodology, and the external source index.
-- Read [refactoring-report.md](refactoring-report.md) for the exhaustive Kotlin review and applied refactors.
+- Read [refactoring-report.md](../temp/refactoring-report.md) for the exhaustive Kotlin review and applied refactors.
 - Read [ux-redesign.md](ux-redesign.md) for the Material 3 UX audit, design system, screen-by-screen redesign, and the accessibility / QA checklists.
 
 
@@ -272,7 +272,7 @@ The audit is a coverage/shape check, not proof that every recommendation is stra
 
 ## 13. Refactoring snapshot (21 November 2026, re-verified 27 November 2026)
 
-The latest repository refactor fixes model/UI mismatches in the item and hero screens, restores the shared `AssetImage` API expected by catalogue screens, adds item status handling, makes catalogue filters and sorting saveable, and validates overlay role/playstyle defaults. All item JSON image paths resolve to local WebP files — re-verified on 2026-11-27 for all **99** active item records and all **133** hero records. See [refactoring-report.md](refactoring-report.md) for the complete file-by-file review and build-validation caveat.
+The latest repository refactor fixes model/UI mismatches in the item and hero screens, restores the shared `AssetImage` API expected by catalogue screens, adds item status handling, makes catalogue filters and sorting saveable, and validates overlay role/playstyle defaults. All item JSON image paths resolve to local WebP files — re-verified on 2026-11-27 for all **99** active item records and all **133** hero records. See [refactoring-report.md](../temp/refactoring-report.md) for the complete file-by-file review and build-validation caveat.
 
 > **Correction (27 November 2026):** this section previously said the refactor "switches hero/item catalogues to adaptive grids". The shipped code uses `GridCells.Fixed(5)` in both `HeroesScreen.kt` and `ItemsScreen.kt`, with an explicit comment that `Adaptive` produced three ~102dp columns on a phone. Fixed(5) is the current reality; an adaptive grid (`GridCells.Adaptive(64.dp)`, which equals five columns on a 360dp phone) is a *proposal* in [ux-redesign.md](ux-redesign.md), not implemented behaviour.
 

@@ -90,7 +90,7 @@ android {
 
   lint {
     // Non-fatal on purpose for now: lint findings are reported in the CI artifacts but do
-    // not block merges. Flip abortOnError once the baseline is clean (see docs/review).
+    // not block merges. Flip abortOnError once the baseline is clean (see docs/temp/review-2026-11-27.md).
     abortOnError = false
     checkReleaseBuilds = false
   }

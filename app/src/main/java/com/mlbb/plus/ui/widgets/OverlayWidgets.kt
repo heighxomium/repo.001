@@ -7,7 +7,7 @@ package com.mlbb.plus.ui.widgets
  * Roles: the header selector opens Role -> Type menus. The role loads
  * assets/<role>_guide.json; its type is one entry of that file's "roles" array. A role whose
  * file is missing or invalid still gets the timer, objective and spell tracker.
- * Schema and how to add a role: docs/overview.md ("What the widget reads").
+ * Schema and how to add a role: docs/main/overview.md ("What the widget reads").
  */
 
 // ── SINGLE SOURCE OF TRUTH ────────────────────────────────────────────────────

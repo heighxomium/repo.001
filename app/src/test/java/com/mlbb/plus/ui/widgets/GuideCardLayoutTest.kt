@@ -91,6 +91,30 @@ class GuideCardLayoutTest {
     }
 
     @Test
+    fun allHeaderControlsFitInsideTheCompactCard() {
+        // Regression: the compact header row used to overflow the 360dp card, which
+        // clipped the spell-tracker expand toggle at the right edge and made it
+        // nearly invisible and untappable. Every control must sit inside the card.
+        setCard(screenWidthDp = 800f)
+        val card = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()
+        listOf(
+            "overlay_timer_button",
+            "overlay_objective_button",
+            "overlay_guide_toggle",
+            "overlay_collapse_button",
+            "overlay_close_button",
+            "overlay_spell_toggle"
+        ).forEach { tag ->
+            val control = composeRule.onNodeWithTag(tag).getBoundsInRoot()
+            assertTrue(
+                "$tag must sit inside the card",
+                control.left >= card.left && control.right <= card.right &&
+                    control.top >= card.top && control.bottom <= card.bottom
+            )
+        }
+    }
+
+    @Test
     fun guideFoldShortensTheCard() {
         setCard(screenWidthDp = 800f)
         val open = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()

@@ -657,11 +657,14 @@ fun RoamGuideWidget(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             // ---- Row 1: the header ----
+            // Fixed-width controls must fit the compact 360dp card: 338dp of children
+            // + gaps inside 344dp of usable width. The spell toggle keeps a 42dp
+            // accent pill so the expand affordance is obvious and easy to tap.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("overlay_header"),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Timer: tap to start or pause the game clock.
@@ -704,7 +707,7 @@ fun RoamGuideWidget(
                 }
 
                 // Role and plan: "R1" roam plan 1, "E4" EXP plan 4. Tap to change.
-                Box(modifier = Modifier.width(62.dp)) {
+                Box(modifier = Modifier.width(54.dp)) {
                     GuideControl(
                         selectorLabel,
                         if (hasGuide) GuideAccent else GuideMuted,
@@ -817,7 +820,7 @@ fun RoamGuideWidget(
                     objectiveText,
                     animatedObjColor,
                     modifier = Modifier
-                        .width(64.dp)
+                        .width(56.dp)
                         .testTag("overlay_objective_button"),
                     background = animatedObjColor.copy(alpha = if (objective.isAlive) 0.24f else if (urgent) 0.16f else 0.08f),
                     borderColor = animatedObjColor.copy(alpha = if (urgent) 0.72f else 0.35f),
@@ -849,7 +852,7 @@ fun RoamGuideWidget(
                     if (guideOpen) "−" else "+",
                     GuideMuted,
                     modifier = Modifier
-                        .width(26.dp)
+                        .width(24.dp)
                         .testTag("overlay_guide_toggle"),
                     fontSize = 14.sp,
                     compact = true,
@@ -864,7 +867,7 @@ fun RoamGuideWidget(
                         if (voiceOn) "On" else "Off",
                         if (voiceOn) GuideAccent else GuideMuted,
                         Modifier
-                            .width(34.dp)
+                            .width(32.dp)
                             .testTag("overlay_voice_toggle"),
                         fontSize = 10.sp,
                         compact = true,
@@ -883,7 +886,7 @@ fun RoamGuideWidget(
                     FaIcons.ChevronDown.glyph,
                     GuideMuted,
                     Modifier
-                        .width(26.dp)
+                        .width(24.dp)
                         .testTag("overlay_collapse_button"),
                     fontSize = 14.sp,
                     fontFamily = faSolid,
@@ -897,7 +900,7 @@ fun RoamGuideWidget(
                     FaIcons.Xmark.glyph,
                     GuideMuted,
                     Modifier
-                        .width(26.dp)
+                        .width(24.dp)
                         .testTag("overlay_close_button"),
                     fontSize = 14.sp,
                     fontFamily = faSolid,
@@ -923,16 +926,18 @@ fun RoamGuideWidget(
                     )
                 }
 
-                // Chevron opens the spell tracker, the other way closes it. Drawn wider so it is
-                // easy to hit, and blue while the tracker is open so the active state is visible
-                // at a glance. Stays compact so the header row height (and folded card height)
-                // is unchanged.
+                // Chevron opens the spell tracker, the other way closes it. This is the
+                // card's one accent-tinted pill so the expand affordance is obvious at a
+                // glance, and it is 42dp wide so it is easy to hit with a thumb. Stays
+                // compact so the header row height (and folded card height) is unchanged.
                 GuideControl(
                     if (trackerOpen) FaIcons.ChevronLeft.glyph else FaIcons.ChevronRight.glyph,
-                    if (trackerOpen) GuideAccent else GuideMuted,
+                    GuideAccent,
                     Modifier
-                        .width(34.dp)
+                        .width(42.dp)
                         .testTag("overlay_spell_toggle"),
+                    background = GuideAccent.copy(alpha = if (trackerOpen) 0.12f else 0.18f),
+                    borderColor = GuideAccent.copy(alpha = 0.55f),
                     fontSize = 15.sp,
                     fontFamily = faSolid,
                     compact = true,

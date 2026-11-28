@@ -1,6 +1,5 @@
 package com.mlbb.plus.ui.widgets
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule

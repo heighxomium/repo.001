@@ -887,8 +887,9 @@ fun RoamGuideWidget(
                     )
                 }
 
-                // > opens the spell tracker, < closes it. Drawn larger so it is easy to hit,
+                // > opens the spell tracker, < closes it. Drawn wider so it is easy to hit,
                 // and blue while the tracker is open so the active state is visible at a glance.
+                // Stays compact so the header row height (and folded card height) is unchanged.
                 GuideControl(
                     if (trackerOpen) "<" else ">",
                     if (trackerOpen) GuideAccent else GuideMuted,
@@ -896,7 +897,7 @@ fun RoamGuideWidget(
                         .width(34.dp)
                         .testTag("overlay_spell_toggle"),
                     fontSize = 15.sp,
-                    compact = false,
+                    compact = true,
                     contentDescription = if (trackerOpen) "Hide spell tracker" else "Show spell tracker"
                 ) {
                     localSpellsOpen = !trackerOpen

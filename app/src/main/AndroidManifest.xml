@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
+         “Auto start from background” is enabled in Settings. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Voice Guide only: downloads a neural voice pack (up to ~103 MB) from the sherpa-onnx
          GitHub release when the player turns Voice Guide on. Nothing else uses the network.
          The packs go to app-specific external storage, which needs no storage permission. -->
@@ -49,6 +52,15 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Roam guide overlay" />
         </service>
+
+        <!-- Restarts the overlay after boot when “Auto start from background” is enabled. -->
+        <receiver
+            android:name=".ui.WidgetBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

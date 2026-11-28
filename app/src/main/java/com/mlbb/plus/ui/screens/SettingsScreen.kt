@@ -74,6 +74,8 @@ fun SettingsScreen(
     onOverlayGrantedChange: (Boolean) -> Unit,
     autoStartLastRole: Boolean,
     onAutoStartChange: (Boolean) -> Unit,
+    autoStartFromBackground: Boolean,
+    onAutoStartFromBackgroundChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {}
 ) {
     Column(
@@ -91,6 +93,8 @@ fun SettingsScreen(
             onOverlayGrantedChange = onOverlayGrantedChange,
             autoStartLastRole = autoStartLastRole,
             onAutoStartChange = onAutoStartChange,
+            autoStartFromBackground = autoStartFromBackground,
+            onAutoStartFromBackgroundChange = onAutoStartFromBackgroundChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
             modifier = Modifier
                 .weight(1f)
@@ -105,6 +109,8 @@ private fun SettingsContent(
     onOverlayGrantedChange: (Boolean) -> Unit,
     autoStartLastRole: Boolean,
     onAutoStartChange: (Boolean) -> Unit,
+    autoStartFromBackground: Boolean,
+    onAutoStartFromBackgroundChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -181,6 +187,13 @@ private fun SettingsContent(
                 checked = autoStartLastRole,
                 onChecked = onAutoStartChange,
                 modifier = Modifier.testTag("settings_autostart_switch")
+            )
+            SettingsRow(
+                title = "Auto start from background",
+                subtitle = "Launch the guide automatically when the device starts, so Android does not kill MLBB Plus while you are in-game. Requires overlay permission.",
+                checked = autoStartFromBackground,
+                onChecked = onAutoStartFromBackgroundChange,
+                modifier = Modifier.testTag("settings_autostart_background_switch")
             )
 
             VoiceGuideSection()

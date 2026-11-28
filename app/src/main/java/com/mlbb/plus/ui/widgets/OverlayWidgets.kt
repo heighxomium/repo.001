@@ -110,7 +110,7 @@ internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
 // Low-distraction knobs: tweak these first.
 private const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
 private const val EXPANDED_IDLE_MS = 10_000L  // longer grace when you expanded to read
-private const val IDLE_ALPHA = 0.6f           // whole-widget alpha while idle (spells + guide stay readable)
+private const val IDLE_ALPHA = 0.35f          // whole-widget alpha while idle: stays dimmed at 35% so the controls stay visible
 private const val URGENT_SECONDS = 10         // objective turns gold/red + wakes at <= this
 private const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
 
@@ -472,7 +472,10 @@ fun RoamGuideWidget(
     // Width of the screen in dp. Defaults to the live overlay window (JetOverlay); tests pass a fixed value.
     screenWidthDp: Float = JetOverlay.screenWidthDp,
     spellsOpen: Boolean? = null,
-    onSpellsOpenChange: (Boolean) -> Unit = {}
+    onSpellsOpenChange: (Boolean) -> Unit = {},
+    // Collapse the whole guide back to the floating bubble. Handled by FloatingGuide
+    // (it flips its own `expanded` flag); defaults to doing nothing for other callers.
+    onCollapseToBubble: () -> Unit = {}
 ) {
     val context = LocalContext.current
     // Dynamic roles: each role's JSON is parsed once and cached for the overlay's lifetime.
@@ -841,6 +844,19 @@ fun RoamGuideWidget(
                     }
                 }
 
+                // v: collapse the guide back to the floating bubble.
+                GuideControl(
+                    "v",
+                    GuideMuted,
+                    Modifier
+                        .width(26.dp)
+                        .testTag("overlay_collapse_button"),
+                    fontSize = 14.sp,
+                    compact = true,
+                    contentDescription = "Collapse the guide to the floating bubble",
+                    onClick = onCollapseToBubble
+                )
+
                 // x: exit the widget (stops the overlay service).
                 GuideControl(
                     "x",
@@ -871,15 +887,16 @@ fun RoamGuideWidget(
                     )
                 }
 
-                // > opens the spell tracker, < closes it.
+                // > opens the spell tracker, < closes it. Drawn larger so it is easy to hit,
+                // and blue while the tracker is open so the active state is visible at a glance.
                 GuideControl(
                     if (trackerOpen) "<" else ">",
-                    GuideMuted,
+                    if (trackerOpen) GuideAccent else GuideMuted,
                     Modifier
-                        .width(26.dp)
+                        .width(34.dp)
                         .testTag("overlay_spell_toggle"),
-                    fontSize = 14.sp,
-                    compact = true,
+                    fontSize = 15.sp,
+                    compact = false,
                     contentDescription = if (trackerOpen) "Hide spell tracker" else "Show spell tracker"
                 ) {
                     localSpellsOpen = !trackerOpen
@@ -998,9 +1015,8 @@ private fun laneLetter(lane: String): String = when (lane) {
     else -> lane.take(1)
 }
 
-/** Seconds left as a short label that fits a 26 dp cell: "42", then "1m" for a minute or more. */
-private fun shortCooldown(seconds: Int): String =
-    if (seconds >= 60) "${seconds / 60}m" else seconds.toString()
+/** Seconds left as a short label that fits a 26 dp cell: always plain seconds ("108", "42"). */
+private fun shortCooldown(seconds: Int): String = seconds.toString()
 
 private fun initialTrackedSpells(spells: List<TrackedSpell>, defaults: Map<String, String>) =
     listOf("EXP", "JG", "MID", "GOLD", "ROAM").map { lane ->
@@ -1008,7 +1024,7 @@ private fun initialTrackedSpells(spells: List<TrackedSpell>, defaults: Map<Strin
         TrackedLaneSpell(lane, spells.firstOrNull { it.name == wanted } ?: spells.first())
     }
 
-private fun formatCooldown(seconds: Int): String = "%02d:%02d".format(seconds / 60, seconds % 60)
+private fun formatCooldown(seconds: Int): String = "$seconds seconds"
 
 /**
  * Separate, compact enemy battle-spell cooldown tracker. Tap a lane when its

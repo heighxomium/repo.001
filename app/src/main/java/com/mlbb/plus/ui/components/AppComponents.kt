@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -60,12 +61,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.icons.FaGlyph
-import com.mlbb.plus.ui.icons.FaIcon
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 /** Brand gradient for primary actions: light gold at the top easing into deeper gold. */
 @Composable
@@ -76,7 +76,7 @@ private fun primaryActionBrush(): Brush {
 
 /**
  * Primary action button meeting 48dp minimum height and brand theme tokens.
- * Painted with the brand gold gradient and a Font Awesome leading glyph.
+ * Painted with the brand gold gradient and a Tabler leading icon.
  */
 @Composable
 fun AppButton(
@@ -84,7 +84,7 @@ fun AppButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    leadingIcon: FaGlyph? = null,
+    leadingIcon: ImageVector? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     Button(
@@ -109,7 +109,7 @@ fun AppButton(
             )
             Spacer(Modifier.width(AppDimens.Space8))
         } else if (leadingIcon != null) {
-            FaIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSize)
+            AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSize)
             Spacer(Modifier.width(AppDimens.Space8))
         }
         content()
@@ -122,7 +122,7 @@ fun AppOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    leadingIcon: FaGlyph? = null,
+    leadingIcon: ImageVector? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     OutlinedButton(
@@ -133,7 +133,7 @@ fun AppOutlinedButton(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         if (leadingIcon != null) {
-            FaIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSizeSmall)
+            AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSizeSmall)
             Spacer(Modifier.width(AppDimens.Space8))
         }
         content()
@@ -209,7 +209,7 @@ fun AppSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholderRes: Int = R.string.search_hint,
-    leadingIcon: FaGlyph = FaIcons.MagnifyingGlass,
+    leadingIcon: ImageVector = AppIcons.MagnifyingGlass,
     onClear: (() -> Unit)? = null
 ) {
     OutlinedTextField(
@@ -226,7 +226,7 @@ fun AppSearchBar(
             )
         },
         leadingIcon = {
-            FaIcon(
+            AppIcon(
                 leadingIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
@@ -235,8 +235,8 @@ fun AppSearchBar(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
-                    FaIcon(
-                        FaIcons.Xmark,
+                    AppIcon(
+                        AppIcons.Xmark,
                         contentDescription = stringResource(R.string.action_clear_search)
                     )
                 }
@@ -265,7 +265,7 @@ fun AppTopBar(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     subtitle: String? = null,
-    leadingIcon: FaGlyph? = null,
+    leadingIcon: ImageVector? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -276,7 +276,7 @@ fun AppTopBar(
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
                 ) {
                     if (leadingIcon != null && onBack == null) {
-                        FaIcon(
+                        AppIcon(
                             icon = leadingIcon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
@@ -307,8 +307,8 @@ fun AppTopBar(
             navigationIcon = {
                 if (onBack != null) {
                     IconButton(onClick = onBack) {
-                        FaIcon(
-                            icon = FaIcons.ArrowLeft,
+                        AppIcon(
+                            icon = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.action_back),
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -329,7 +329,7 @@ fun AppTopBar(
 
 /**
  * Material 3 exposed dropdown selector with guaranteed >=48dp touch target.
- * The trailing chevron is a static Font Awesome glyph; only its orientation
+ * The trailing chevron is a static Tabler icon; only its orientation
  * flips with the menu state (no rotation animation).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -356,8 +356,8 @@ fun AppExposedDropdown(
             enabled = options.isNotEmpty(),
             label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = {
-                FaIcon(
-                    icon = FaIcons.ChevronDown,
+                AppIcon(
+                    icon = AppIcons.ChevronDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -392,8 +392,8 @@ fun AppExposedDropdown(
                     },
                     trailingIcon = {
                         if (isSelected) {
-                            FaIcon(
-                                icon = FaIcons.Check,
+                            AppIcon(
+                                icon = AppIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 size = AppDimens.IconSizeSmall
@@ -417,7 +417,7 @@ fun AppStatusBadge(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
-    leadingIcon: FaGlyph? = null
+    leadingIcon: ImageVector? = null
 ) {
     Surface(
         modifier = modifier,
@@ -431,7 +431,7 @@ fun AppStatusBadge(
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
         ) {
             if (leadingIcon != null) {
-                FaIcon(
+                AppIcon(
                     icon = leadingIcon,
                     contentDescription = null,
                     tint = color,
@@ -480,7 +480,7 @@ fun SectionHeader(
 /** Empty state: icon + title + message + optional action. */
 @Composable
 fun EmptyState(
-    icon: FaGlyph,
+    icon: ImageVector,
     titleRes: Int,
     messageRes: Int,
     modifier: Modifier = Modifier,
@@ -531,8 +531,8 @@ fun ErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
     ) {
-        FaIcon(
-            icon = FaIcons.TriangleExclamation,
+        AppIcon(
+            icon = AppIcons.TriangleExclamation,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
             size = 28.dp

@@ -28,11 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.icons.FaGlyph
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.screenBackground
@@ -42,7 +41,8 @@ import com.mlbb.plus.ui.model.PatchData
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
-import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class PatchTab(val label: String) {
     CURRENT("Current"),
@@ -63,12 +63,12 @@ internal fun patchBadgeColor(type: String): Color {
     }
 }
 
-private fun patchBadgeIcon(type: String): FaGlyph = when (type.trim().lowercase()) {
-    "buff" -> FaIcons.ArrowTrendUp
-    "nerf" -> FaIcons.ArrowTrendDown
-    "revamp" -> FaIcons.WandMagicSparkles
-    "adjust", "reversion" -> FaIcons.Sliders
-    else -> FaIcons.CircleInfo
+private fun patchBadgeIcon(type: String): ImageVector = when (type.trim().lowercase()) {
+    "buff" -> AppIcons.ArrowTrendUp
+    "nerf" -> AppIcons.ArrowTrendDown
+    "revamp" -> AppIcons.WandMagicSparkles
+    "adjust", "reversion" -> AppIcons.Sliders
+    else -> AppIcons.CircleInfo
 }
 
 @Composable
@@ -86,7 +86,7 @@ fun PatchNotesScreen(onHeroClick: (Int) -> Unit = {}, onItemClick: (Int) -> Unit
                 append("Patch ${notes.shortVersion}")
                 if (notes.originalServer.season.isNotBlank()) append(" • ${notes.originalServer.season}")
             },
-            leadingIcon = FaIcons.ClockRotateLeft
+            leadingIcon = AppIcons.ClockRotateLeft
         )
         PatchNotesContent(
             onHeroClick = onHeroClick,
@@ -184,7 +184,7 @@ private fun PatchNotesContent(
                     body = data.warning,
                     badgeLabel = "NOTICE",
                     badgeColor = AppTheme.colors.warning,
-                    badgeIcon = FaIcons.TriangleExclamation
+                    badgeIcon = AppIcons.TriangleExclamation
                 )
             }
 
@@ -314,7 +314,7 @@ private fun PatchNotesContent(
                                 AppStatusBadge(
                                     text = if (older) "OLDER THAN ${notes.shortVersion}" else "CURRENT",
                                     color = if (older) AppTheme.colors.warning else AppTheme.colors.success,
-                                    leadingIcon = if (older) FaIcons.TriangleExclamation else FaIcons.CircleCheck
+                                    leadingIcon = if (older) AppIcons.TriangleExclamation else AppIcons.CircleCheck
                                 )
                             }
                         }
@@ -348,7 +348,7 @@ private fun PatchCard(
     modifier: Modifier = Modifier,
     badgeLabel: String? = null,
     badgeColor: Color? = null,
-    badgeIcon: FaGlyph? = null,
+    badgeIcon: ImageVector? = null,
     linkHint: String? = null,
     onClick: (() -> Unit)? = null
 ) {
@@ -388,8 +388,8 @@ private fun PatchCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                FaIcon(
-                    icon = FaIcons.ChevronRight,
+                AppIcon(
+                    icon = AppIcons.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     size = AppDimens.IconSizeSmall

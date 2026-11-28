@@ -43,7 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.screenBackground
@@ -55,7 +54,8 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
-import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class ItemDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -206,7 +206,7 @@ fun ItemDetailScreen(
 
                     if (!hasOverviewContent) {
                         EmptyState(
-                            icon = FaIcons.LayerGroup,
+                            icon = AppIcons.LayerGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )
@@ -283,7 +283,7 @@ fun ItemDetailScreen(
                 ItemDetailTab.BUILD_PATH -> {
                     if (buildPathItems.isEmpty() && buildsIntoItems.isEmpty()) {
                         EmptyState(
-                            icon = FaIcons.LayerGroup,
+                            icon = AppIcons.LayerGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )
@@ -307,8 +307,8 @@ fun ItemDetailScreen(
                                     buildPathItems.forEachIndexed { index, comp ->
                                         LinkedItemTile(item = comp, onClick = { onItemClick(comp) })
                                         if (index < buildPathItems.lastIndex) {
-                                            FaIcon(
-                                                icon = FaIcons.ArrowRight,
+                                            AppIcon(
+                                                icon = AppIcons.ArrowRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 size = AppDimens.IconSizeSmall
@@ -338,7 +338,7 @@ fun ItemDetailScreen(
 
                     if (!hasLinks) {
                         EmptyState(
-                            icon = FaIcons.UserGroup,
+                            icon = AppIcons.UserGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )

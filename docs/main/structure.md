@@ -81,7 +81,7 @@ MLBB-Plus/
 │       │   │       ├── WidgetOverlayService.kt
 │       │   │       ├── components/UiKit.kt
 │       │   │       ├── components/AppComponents.kt   (Material 3 redesign components)
-│       │   │       ├── icons/FaIcons.kt   (bundled Font Awesome 6 registry + FaIcon)
+│       │   │       ├── icons/AppIcons.kt  (Tabler icon registry + AppIcon renderer)
 │       │   │       ├── model/Models.kt
 │       │   │       ├── model/Guides.kt
 │       │   │       ├── model/KnowledgeBase.kt
@@ -111,7 +111,7 @@ MLBB-Plus/
 │   │   ├── overview.md                       (product overview & data snapshot)
 │   │   ├── structure.md                      (this file: architecture & flows)
 │   │   ├── links.md                          (external references & provenance)
-│   │   ├── fontawesome.md                    (bundled icon system)
+│   │   ├── icons.md                          (Tabler icon system)
 │   │   ├── spell-tracker-window.md           (overlay window sizing notes)
 │   │   ├── tts_implementation.md             (Voice Guide implementation record)
 │   │   └── ux-redesign.md                    (Material 3 UX audit & design system)
@@ -193,7 +193,7 @@ flowchart TD
 | `PatchNotesScreen` | `GameData.patchNotes`, hero/item lookup maps | Opens changed hero or item details |
 | `SettingsScreen` | Overlay permission and auto-start preference, loaded data health | Requests Android overlay settings; changes auto-start preference; displays asset diagnostics |
 
-`components/UiKit.kt` supplies shared visual controls (headers, labels, filter pills, search, sorting, tier badges, role colors). All UI glyphs come from `icons/FaIcons.kt`, the registry for the bundled Font Awesome 6 Free fonts (see [`docs/main/fontawesome.md`](fontawesome.md)). Screen-specific layout and detail content remain in their respective screen files.
+`components/UiKit.kt` supplies shared visual controls (headers, labels, filter pills, search, sorting, tier badges, role colors). All UI glyphs come from `icons/AppIcons.kt`, the registry for the Tabler Icons KMP dependency (see [`docs/main/icons.md`](icons.md)). Screen-specific layout and detail content remain in their respective screen files.
 
 ## 4. Data model and asset relationships
 
@@ -317,7 +317,7 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 | `MainActivity.kt` | Activity entry point, root navigation, settings/preferences, permission flow, service launch | `GameData`, all screens, `WidgetOverlayService`, `AppUiTheme` |
 | `WidgetOverlayService.kt` | Foreground service lifecycle, notification (now with Play/Pause + Stop voice actions), active role/type, overlay initialization/show/hide; owns the `VoiceGuideManager` and pushes its state into the notification | `GameData`, `JetOverlay`, `RoamGuideWidget`, `MLBBPlusTheme`, `tts/VoiceGuideManager` |
 | `components/UiKit.kt` | Shared app composables, role/tier colors, gradient accents, search/filter/sort primitives | Main screens |
-| `icons/FaIcons.kt` | Bundled Font Awesome 6 Free icon registry, font loading, `FaIcon` renderer | Every UI surface (screens, components, overlay widgets) |
+| `icons/AppIcons.kt` | Tabler icon registry (via `dev.seyfarth:tabler-icons-kmp`) and the `AppIcon` renderer | Every UI surface (screens, components, overlay widgets) |
 | `model/Models.kt` | Hero/item/patch models, JSON parsers, `JsonLoader`, `GameData` and cross-reference indexes | Activity, screens, settings diagnostics, overlay service |
 | `model/Guides.kt` | Guide screen models, guide asset parser, hero/item guide reference models | `GameData`, Home and detail screens |
 | `screens/HomeScreen.kt` | Home dashboard: role/type picker, guide briefing, collapsible lane-mechanics card, launch CTA | `GameData`, guide models, shared components, images |

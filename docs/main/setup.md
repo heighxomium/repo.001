@@ -63,7 +63,8 @@ JSON catalogues. Engine and manifest maintenance scripts are described in
 
 ## Bundled assets
 
-Icons are Font Awesome 6 Free (6.7.2) glyphs bundled in the APK — see
-[fontawesome.md](fontawesome.md) for the registry, sizing and license. The
+Icons come from the **Tabler Icons KMP** dependency (`dev.seyfarth:tabler-icons-kmp`,
+pinned in `gradle/libs.versions.toml`) — no icon assets are bundled in the APK. See
+[icons.md](icons.md) for the registry and license. The
 current hero/item/patch/guide data snapshot (and its known issues) is tabled in
 [overview.md](overview.md) §5; no download step is needed before building.

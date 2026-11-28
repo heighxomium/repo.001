@@ -51,7 +51,6 @@ import com.mlbb.plus.tts.VoiceModel
 import com.mlbb.plus.tts.VoiceModelInstaller
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
@@ -64,10 +63,11 @@ import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
-import com.mlbb.plus.ui.icons.FaIcon
 
 @Composable
 fun SettingsScreen(
@@ -87,7 +87,7 @@ fun SettingsScreen(
         AppTopBar(
             title = "Settings",
             subtitle = "Overlay permissions, voice coach & data health",
-            leadingIcon = FaIcons.Gear
+            leadingIcon = AppIcons.Gear
         )
         SettingsContent(
             overlayGranted = overlayGranted,
@@ -142,8 +142,8 @@ private fun SettingsContent(
                             .background(statusTint.copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        FaIcon(
-                            icon = if (overlayGranted) FaIcons.CircleCheck else FaIcons.TriangleExclamation,
+                        AppIcon(
+                            icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation,
                             contentDescription = null,
                             tint = statusTint
                         )
@@ -212,7 +212,7 @@ private fun SettingsContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconTile(
-                        icon = FaIcons.BookOpen,
+                        icon = AppIcons.BookOpen,
                         size = 40.dp
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
@@ -227,8 +227,8 @@ private fun SettingsContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    FaIcon(
-                        icon = FaIcons.ChevronRight,
+                    AppIcon(
+                        icon = AppIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -407,7 +407,7 @@ private fun VoiceGuideSection() {
         } else if (selectedModel != null) {
             AppButton(
                 onClick = { manager.installSelectedModel() },
-                leadingIcon = FaIcons.Download,
+                leadingIcon = AppIcons.Download,
                 modifier = Modifier.testTag("settings_install_voice_button")
             ) {
                 Text(
@@ -423,7 +423,7 @@ private fun VoiceGuideSection() {
 
         AppOutlinedButton(
             onClick = { manager.playTestLine() },
-            leadingIcon = FaIcons.VolumeHigh,
+            leadingIcon = AppIcons.VolumeHigh,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("settings_test_voice_button")
@@ -531,8 +531,8 @@ private fun VoiceModelRow(model: VoiceModel, onDelete: () -> Unit) {
                 )
             }
             AppTextButton(onClick = onDelete) {
-                FaIcon(
-                    icon = FaIcons.TrashCan,
+                AppIcon(
+                    icon = AppIcons.TrashCan,
                     contentDescription = "Delete ${model.label}",
                     tint = MaterialTheme.colorScheme.error,
                     size = AppDimens.IconSizeSmall
@@ -633,8 +633,8 @@ private fun DataFilesSection() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                FaIcon(
-                    icon = FaIcons.ChevronDown,
+                AppIcon(
+                    icon = AppIcons.ChevronDown,
                     contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
                     tint = MaterialTheme.colorScheme.primary
                 )

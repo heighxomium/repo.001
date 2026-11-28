@@ -10,7 +10,7 @@ codebase changes.
 | `overview.md` | Product purpose, capabilities, bundled-data snapshot, roadmap |
 | `structure.md` | Project structure, runtime flows, architecture, change-impact map |
 | `links.md` | Official Android/Kotlin/library docs, UX references, game-data provenance |
-| `fontawesome.md` | Bundled Font Awesome 6 Free icon system: registry, sizing, license |
+| `icons.md` | Tabler Icons (KMP dependency): registry, mapping notes, license |
 | `spell-tracker-window.md` | Overlay window sizing notes for the spell tracker |
 | `tts_implementation.md` | Voice Guide: engines, model URLs/checksums, testing, limitations |
 | `ux-redesign.md` | Material 3 UX audit, design system, accessibility and QA checklists |

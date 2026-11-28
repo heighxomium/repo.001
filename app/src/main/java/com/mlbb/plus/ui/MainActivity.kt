@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import com.mlbb.plus.ui.icons.FaIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -65,7 +64,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
@@ -84,6 +82,8 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -237,7 +237,7 @@ private fun MLBBPlusApp(
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { navigateToTab(tab) },
-                                icon = { FaIcon(tab.icon, contentDescription = null) },
+                                icon = { AppIcon(tab.icon, contentDescription = null) },
                                 label = {
                                     Text(
                                         text = tab.label,
@@ -280,7 +280,7 @@ private fun MLBBPlusApp(
                                     NavigationBarItem(
                                         selected = selected,
                                         onClick = { navigateToTab(tab) },
-                                        icon = { FaIcon(tab.icon, contentDescription = null) },
+                                        icon = { AppIcon(tab.icon, contentDescription = null) },
                                         label = {
                                             Text(
                                                 text = tab.label,
@@ -371,7 +371,7 @@ private fun MLBBPlusApp(
                             } else {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     EmptyState(
-                                        icon = FaIcons.UserGroup,
+                                        icon = AppIcons.UserGroup,
                                         titleRes = R.string.state_empty_title,
                                         messageRes = R.string.state_empty_message,
                                         actionLabelRes = R.string.action_back,
@@ -406,7 +406,7 @@ private fun MLBBPlusApp(
                             } else {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     EmptyState(
-                                        icon = FaIcons.LayerGroup,
+                                        icon = AppIcons.LayerGroup,
                                         titleRes = R.string.state_empty_title,
                                         messageRes = R.string.state_empty_message,
                                         actionLabelRes = R.string.action_back,

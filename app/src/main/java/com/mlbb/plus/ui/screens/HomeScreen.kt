@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -57,9 +58,6 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.GradientHairline
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
-import com.mlbb.plus.ui.icons.FaGlyph
-import com.mlbb.plus.ui.icons.FaIcon
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideType
@@ -68,6 +66,8 @@ import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 @Composable
 fun HomeScreen(
@@ -96,7 +96,7 @@ fun HomeScreen(
         AppTopBar(
             title = stringResource(R.string.app_name),
             subtitle = "$selectedRole guide • Patch $guidePatch",
-            leadingIcon = FaIcons.ShieldHalved
+            leadingIcon = AppIcons.ShieldHalved
         )
 
         Box(
@@ -156,7 +156,7 @@ fun HomeScreen(
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             onLaunchWidget()
                         },
-                        leadingIcon = FaIcons.Play,
+                        leadingIcon = AppIcons.Play,
                         modifier = Modifier
                             .widthIn(max = 520.dp)
                             .testTag("home_launch_button")
@@ -224,8 +224,8 @@ private fun RolePanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
                 ) {
-                    FaIcon(
-                        icon = FaIcons.ShieldHalved,
+                    AppIcon(
+                        icon = AppIcons.ShieldHalved,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         size = AppDimens.IconSize
@@ -241,7 +241,7 @@ private fun RolePanel(
                     AppStatusBadge(
                         text = if (overlayGranted) "PERMISSION ON" else "SETUP NEEDED",
                         color = if (overlayGranted) ext.success else ext.warning,
-                        leadingIcon = if (overlayGranted) FaIcons.CircleCheck else FaIcons.TriangleExclamation
+                        leadingIcon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation
                     )
                 }
 
@@ -260,17 +260,17 @@ private fun RolePanel(
                             text = if (guideStale) "GUIDE ${guide.patch} • OLDER THAN $livePatch"
                             else "PATCH ${guide.patch.ifBlank { livePatch }}",
                             color = if (guideStale) ext.warning else ext.success,
-                            leadingIcon = if (guideStale) FaIcons.TriangleExclamation else FaIcons.CircleCheck
+                            leadingIcon = if (guideStale) AppIcons.TriangleExclamation else AppIcons.CircleCheck
                         )
                         AppStatusBadge(
                             text = "${guide.types.size} TYPES",
                             color = ext.info,
-                            leadingIcon = FaIcons.LayerGroup
+                            leadingIcon = AppIcons.LayerGroup
                         )
                         AppStatusBadge(
                             text = "${guide.stepCount} STEPS",
                             color = MaterialTheme.colorScheme.secondary,
-                            leadingIcon = FaIcons.ListCheck
+                            leadingIcon = AppIcons.ListCheck
                         )
                         if (guide.updated.isNotBlank()) {
                             AppStatusBadge("UPDATED ${guide.updated}", MaterialTheme.colorScheme.onSurfaceVariant)
@@ -327,8 +327,8 @@ private fun RolePanel(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
-                        FaIcon(
-                            icon = if (overlayGranted) FaIcons.CircleCheck else FaIcons.CircleInfo,
+                        AppIcon(
+                            icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.CircleInfo,
                             contentDescription = null,
                             tint = if (overlayGranted) ext.success else ext.warning,
                             size = 16.dp
@@ -347,8 +347,8 @@ private fun RolePanel(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
-                        FaIcon(
-                            icon = if (overlayRunning) FaIcons.CircleFill else FaIcons.Circle,
+                        AppIcon(
+                            icon = if (overlayRunning) AppIcons.CircleFill else AppIcons.Circle,
                             contentDescription = null,
                             tint = if (overlayRunning) ext.success else MaterialTheme.colorScheme.onSurfaceVariant,
                             size = 10.dp
@@ -370,10 +370,10 @@ private fun GuideTypeBriefing(guideType: GuideType, onHeroClick: (Int) -> Unit) 
     val ext = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
         if (guideType.winCondition.isNotBlank()) {
-            BriefLine("WIN", guideType.winCondition, ext.success, FaIcons.Trophy)
+            BriefLine("WIN", guideType.winCondition, ext.success, AppIcons.Trophy)
         }
         if (guideType.loseCondition.isNotBlank()) {
-            BriefLine("AVOID", guideType.loseCondition, MaterialTheme.colorScheme.error, FaIcons.CircleXmark)
+            BriefLine("AVOID", guideType.loseCondition, MaterialTheme.colorScheme.error, AppIcons.CircleXmark)
         }
 
         if (guideType.heroes.isNotEmpty()) {
@@ -424,7 +424,7 @@ private fun GuideTypeBriefing(guideType: GuideType, onHeroClick: (Int) -> Unit) 
 }
 
 @Composable
-private fun BriefLine(label: String, text: String, color: Color, icon: FaGlyph) {
+private fun BriefLine(label: String, text: String, color: Color, icon: ImageVector) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
@@ -540,8 +540,8 @@ private fun MechanicsCard(guide: GuideFile, title: String) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            FaIcon(
-                icon = FaIcons.ChevronDown,
+            AppIcon(
+                icon = AppIcons.ChevronDown,
                 contentDescription = if (expanded) "Collapse mechanics" else "Expand mechanics",
                 tint = MaterialTheme.colorScheme.primary,
                 size = AppDimens.IconSize

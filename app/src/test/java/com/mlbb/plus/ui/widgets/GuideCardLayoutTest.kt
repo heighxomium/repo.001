@@ -118,10 +118,13 @@ class GuideCardLayoutTest {
             composeRule.onNodeWithTag("overlay_spell_$it").assertIsDisplayed()
         }
         composeRule.onNodeWithTag("overlay_spell_exp").performClick()
-        composeRule.onNodeWithTag("overlay_spell_exp").assertContentDescriptionContains("remaining")
+        // substring = true: the description is a sentence, and the default is an exact match.
+        composeRule.onNodeWithTag("overlay_spell_exp")
+            .assertContentDescriptionContains("remaining", substring = true)
         composeRule.onNodeWithTag("overlay_spell_toggle").performClick()
         composeRule.onNodeWithTag("overlay_card").assertWidthIsEqualTo(360.dp)
         composeRule.onNodeWithTag("overlay_spell_toggle").performClick()
-        composeRule.onNodeWithTag("overlay_spell_exp").assertContentDescriptionContains("remaining")
+        composeRule.onNodeWithTag("overlay_spell_exp")
+            .assertContentDescriptionContains("remaining", substring = true)
     }
 }

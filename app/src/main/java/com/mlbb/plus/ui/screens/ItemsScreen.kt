@@ -24,7 +24,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,8 +47,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppSearchBar
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
@@ -57,6 +57,7 @@ import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.icons.FaIcon
 
 private enum class ItemSort(val label: String) {
     RECOMMENDED("Recommended"),
@@ -120,12 +121,12 @@ fun ItemsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         AppTopBar(
             title = "Item Explorer",
             subtitle = "Patch $shortPatch • ${filtered.size} items",
-            leadingIcon = AppIcons.Apps
+            leadingIcon = FaIcons.LayerGroup
         )
 
         Column(
@@ -200,11 +201,11 @@ fun ItemsScreen(
                             onClick = { sortMenuExpanded = true },
                             modifier = Modifier.testTag("items_sort_button")
                         ) {
-                            Icon(
-                                imageVector = AppIcons.Sort,
+                            FaIcon(
+                                icon = FaIcons.ArrowDownWideShort,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                size = AppDimens.IconSizeSmall
                             )
                             Text(
                                 text = " ${sort.label}",
@@ -226,6 +227,16 @@ fun ItemsScreen(
                                             else MaterialTheme.colorScheme.onSurface
                                         )
                                     },
+                                    trailingIcon = {
+                                        if (sort == option) {
+                                            FaIcon(
+                                                icon = FaIcons.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                size = AppDimens.IconSizeSmall
+                                            )
+                                        }
+                                    },
                                     onClick = {
                                         sort = option
                                         sortMenuExpanded = false
@@ -245,7 +256,7 @@ fun ItemsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     EmptyState(
-                        icon = AppIcons.Apps,
+                        icon = FaIcons.LayerGroup,
                         titleRes = R.string.state_no_results_title,
                         messageRes = R.string.state_no_items_message,
                         actionLabelRes = if (hasFilters) R.string.action_clear_filters else null,

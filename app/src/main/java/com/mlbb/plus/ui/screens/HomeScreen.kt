@@ -27,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -57,10 +57,14 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
-import com.mlbb.plus.ui.components.AppIcons
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.GradientHairline
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.icons.FaGlyph
+import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideType
@@ -92,12 +96,12 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         AppTopBar(
             title = stringResource(R.string.app_name),
             subtitle = "$selectedRole guide • Patch $guidePatch",
-            leadingIcon = AppIcons.Shield
+            leadingIcon = FaIcons.ShieldHalved
         )
 
         Box(
@@ -137,36 +141,39 @@ fun HomeScreen(
             }
         }
 
-        // Sticky bottom CTA bar so primary action never overlaps card text
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.colors.headerContainer,
-            tonalElevation = 4.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space12),
-                contentAlignment = Alignment.Center
+        // Sticky bottom CTA bar so primary action never overlaps card text.
+        // A brand-gradient hairline caps the bar instead of a flat border.
+        Column(modifier = Modifier.fillMaxWidth()) {
+            GradientHairline()
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = AppTheme.colors.headerContainer,
+                tonalElevation = 4.dp
             ) {
-                AppButton(
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onLaunchWidget()
-                    },
-                    leadingIcon = AppIcons.PlayArrow,
+                Box(
                     modifier = Modifier
-                        .widthIn(max = 520.dp)
-                        .testTag("home_launch_button")
+                        .fillMaxWidth()
+                        .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space12),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = stringResource(
-                            if (overlayGranted) R.string.action_launch_widget
-                            else R.string.action_enable_widget
-                        ),
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                    AppButton(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onLaunchWidget()
+                        },
+                        leadingIcon = FaIcons.Play,
+                        modifier = Modifier
+                            .widthIn(max = 520.dp)
+                            .testTag("home_launch_button")
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (overlayGranted) R.string.action_launch_widget
+                                else R.string.action_enable_widget
+                            ),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
             }
         }
@@ -199,11 +206,19 @@ private fun RolePanel(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            // Brand-gradient accent strip: gold fading out to the right.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(3.dp)
-                    .background(MaterialTheme.colorScheme.primary)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                            )
+                        )
+                    )
             )
             Column(
                 modifier = Modifier.padding(AppDimens.Space16),
@@ -214,11 +229,11 @@ private fun RolePanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
                 ) {
-                    Icon(
-                        imageVector = AppIcons.Shield,
+                    FaIcon(
+                        icon = FaIcons.ShieldHalved,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(AppDimens.IconSize)
+                        size = AppDimens.IconSize
                     )
                     Text(
                         text = "$selectedRole Guide",
@@ -231,7 +246,7 @@ private fun RolePanel(
                     AppStatusBadge(
                         text = if (overlayGranted) "PERMISSION ON" else "SETUP NEEDED",
                         color = if (overlayGranted) ext.success else ext.warning,
-                        leadingIcon = if (overlayGranted) AppIcons.CheckCircle else AppIcons.Warning
+                        leadingIcon = if (overlayGranted) FaIcons.CircleCheck else FaIcons.TriangleExclamation
                     )
                 }
 
@@ -250,10 +265,18 @@ private fun RolePanel(
                             text = if (guideStale) "GUIDE ${guide.patch} • OLDER THAN $livePatch"
                             else "PATCH ${guide.patch.ifBlank { livePatch }}",
                             color = if (guideStale) ext.warning else ext.success,
-                            leadingIcon = if (guideStale) AppIcons.Warning else AppIcons.CheckCircle
+                            leadingIcon = if (guideStale) FaIcons.TriangleExclamation else FaIcons.CircleCheck
                         )
-                        AppStatusBadge("${guide.types.size} TYPES", ext.info)
-                        AppStatusBadge("${guide.stepCount} STEPS", MaterialTheme.colorScheme.secondary)
+                        AppStatusBadge(
+                            text = "${guide.types.size} TYPES",
+                            color = ext.info,
+                            leadingIcon = FaIcons.LayerGroup
+                        )
+                        AppStatusBadge(
+                            text = "${guide.stepCount} STEPS",
+                            color = MaterialTheme.colorScheme.secondary,
+                            leadingIcon = FaIcons.ListCheck
+                        )
                         if (guide.updated.isNotBlank()) {
                             AppStatusBadge("UPDATED ${guide.updated}", MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -309,11 +332,11 @@ private fun RolePanel(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
-                        Icon(
-                            imageVector = if (overlayGranted) AppIcons.CheckCircle else AppIcons.Info,
+                        FaIcon(
+                            icon = if (overlayGranted) FaIcons.CircleCheck else FaIcons.CircleInfo,
                             contentDescription = null,
                             tint = if (overlayGranted) ext.success else ext.warning,
-                            modifier = Modifier.size(16.dp)
+                            size = 16.dp
                         )
                         Text(
                             text = if (overlayGranted) {
@@ -325,11 +348,22 @@ private fun RolePanel(
                             color = if (overlayGranted) ext.success else ext.warning
                         )
                     }
-                    Text(
-                        text = if (overlayRunning) "● Overlay is currently running" else "○ Overlay is idle — ready to launch",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (overlayRunning) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                    ) {
+                        FaIcon(
+                            icon = if (overlayRunning) FaIcons.CircleFill else FaIcons.Circle,
+                            contentDescription = null,
+                            tint = if (overlayRunning) ext.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = 10.dp
+                        )
+                        Text(
+                            text = if (overlayRunning) "Overlay is currently running" else "Overlay is idle — ready to launch",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (overlayRunning) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -341,10 +375,10 @@ private fun GuideTypeBriefing(guideType: GuideType, onHeroClick: (Int) -> Unit) 
     val ext = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
         if (guideType.winCondition.isNotBlank()) {
-            BriefLine("WIN", guideType.winCondition, ext.success)
+            BriefLine("WIN", guideType.winCondition, ext.success, FaIcons.Trophy)
         }
         if (guideType.loseCondition.isNotBlank()) {
-            BriefLine("AVOID", guideType.loseCondition, MaterialTheme.colorScheme.error)
+            BriefLine("AVOID", guideType.loseCondition, MaterialTheme.colorScheme.error, FaIcons.CircleXmark)
         }
 
         if (guideType.heroes.isNotEmpty()) {
@@ -395,13 +429,13 @@ private fun GuideTypeBriefing(guideType: GuideType, onHeroClick: (Int) -> Unit) 
 }
 
 @Composable
-private fun BriefLine(label: String, text: String, color: Color) {
+private fun BriefLine(label: String, text: String, color: Color, icon: FaGlyph) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
         verticalAlignment = Alignment.Top
     ) {
-        AppStatusBadge(text = label, color = color)
+        AppStatusBadge(text = label, color = color, leadingIcon = icon)
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
@@ -517,13 +551,12 @@ private fun MechanicsCard(guide: GuideFile, title: String) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Icon(
-                imageVector = AppIcons.ExpandMore,
+            FaIcon(
+                icon = FaIcons.ChevronDown,
                 contentDescription = if (expanded) "Collapse mechanics" else "Expand mechanics",
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(AppDimens.IconSize)
-                    .rotate(chevronRotation)
+                modifier = Modifier.rotate(chevronRotation),
+                size = AppDimens.IconSize
             )
         }
 

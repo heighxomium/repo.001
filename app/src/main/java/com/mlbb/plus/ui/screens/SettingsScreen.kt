@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,11 +52,13 @@ import com.mlbb.plus.tts.VoiceModel
 import com.mlbb.plus.tts.VoiceModelInstaller
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
@@ -67,6 +68,7 @@ import com.mlbb.plus.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import com.mlbb.plus.ui.icons.FaIcon
 
 @Composable
 fun SettingsScreen(
@@ -81,12 +83,12 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         AppTopBar(
             title = "Settings",
             subtitle = "Overlay permissions, voice coach & data health",
-            leadingIcon = AppIcons.Settings
+            leadingIcon = FaIcons.Gear
         )
         SettingsContent(
             overlayGranted = overlayGranted,
@@ -141,8 +143,8 @@ private fun SettingsContent(
                             .background(statusTint.copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = if (overlayGranted) AppIcons.CheckCircle else AppIcons.Warning,
+                        FaIcon(
+                            icon = if (overlayGranted) FaIcons.CircleCheck else FaIcons.TriangleExclamation,
                             contentDescription = null,
                             tint = statusTint
                         )
@@ -210,19 +212,10 @@ private fun SettingsContent(
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(AppShapes.Card)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Book,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    IconTile(
+                        icon = FaIcons.BookOpen,
+                        size = 40.dp
+                    )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                         Text(
                             text = "Help & Knowledge Base",
@@ -235,8 +228,8 @@ private fun SettingsContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Icon(
-                        imageVector = AppIcons.ChevronRight,
+                    FaIcon(
+                        icon = FaIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -415,7 +408,7 @@ private fun VoiceGuideSection() {
         } else if (selectedModel != null) {
             AppButton(
                 onClick = { manager.installSelectedModel() },
-                leadingIcon = AppIcons.Download,
+                leadingIcon = FaIcons.Download,
                 modifier = Modifier.testTag("settings_install_voice_button")
             ) {
                 Text(
@@ -431,7 +424,7 @@ private fun VoiceGuideSection() {
 
         AppOutlinedButton(
             onClick = { manager.playTestLine() },
-            leadingIcon = AppIcons.VolumeUp,
+            leadingIcon = FaIcons.VolumeHigh,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("settings_test_voice_button")
@@ -539,11 +532,11 @@ private fun VoiceModelRow(model: VoiceModel, onDelete: () -> Unit) {
                 )
             }
             AppTextButton(onClick = onDelete) {
-                Icon(
-                    imageVector = AppIcons.Delete,
+                FaIcon(
+                    icon = FaIcons.TrashCan,
                     contentDescription = "Delete ${model.label}",
                     tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(AppDimens.IconSizeSmall)
+                    size = AppDimens.IconSizeSmall
                 )
                 Text(" Delete", color = MaterialTheme.colorScheme.error)
             }
@@ -641,8 +634,8 @@ private fun DataFilesSection() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Icon(
-                    imageVector = AppIcons.ExpandMore,
+                FaIcon(
+                    icon = FaIcons.ChevronDown,
                     contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
                     tint = MaterialTheme.colorScheme.primary
                 )

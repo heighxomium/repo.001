@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -49,10 +48,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.components.tierSemanticColor
@@ -61,6 +61,7 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.icons.FaIcon
 
 private enum class HeroDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -88,7 +89,7 @@ fun HeroDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         AppTopBar(
             title = hero.name,
@@ -298,8 +299,8 @@ fun HeroDetailScreen(
                                                     color = MaterialTheme.colorScheme.primary
                                                 )
                                             }
-                                            Icon(
-                                                imageVector = AppIcons.ChevronRight,
+                                            FaIcon(
+                                                icon = FaIcons.ChevronRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
@@ -366,7 +367,7 @@ fun HeroDetailScreen(
                     val partners = if (synergies.isNotEmpty()) synergies else partnerFallback
                     if (partners.isEmpty()) {
                         EmptyState(
-                            icon = AppIcons.Person,
+                            icon = FaIcons.UserGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )

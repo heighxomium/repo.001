@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -44,9 +43,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.components.tierSemanticColor
@@ -55,6 +55,7 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.icons.FaIcon
 
 private enum class ItemDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -95,7 +96,7 @@ fun ItemDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         AppTopBar(
             title = item.name,
@@ -205,7 +206,7 @@ fun ItemDetailScreen(
 
                     if (!hasOverviewContent) {
                         EmptyState(
-                            icon = AppIcons.Apps,
+                            icon = FaIcons.LayerGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )
@@ -282,7 +283,7 @@ fun ItemDetailScreen(
                 ItemDetailTab.BUILD_PATH -> {
                     if (buildPathItems.isEmpty() && buildsIntoItems.isEmpty()) {
                         EmptyState(
-                            icon = AppIcons.Apps,
+                            icon = FaIcons.LayerGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )
@@ -306,11 +307,11 @@ fun ItemDetailScreen(
                                     buildPathItems.forEachIndexed { index, comp ->
                                         LinkedItemTile(item = comp, onClick = { onItemClick(comp) })
                                         if (index < buildPathItems.lastIndex) {
-                                            Icon(
-                                                imageVector = AppIcons.ArrowForward,
+                                            FaIcon(
+                                                icon = FaIcons.ArrowRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                                size = AppDimens.IconSizeSmall
                                             )
                                         }
                                     }
@@ -337,7 +338,7 @@ fun ItemDetailScreen(
 
                     if (!hasLinks) {
                         EmptyState(
-                            icon = AppIcons.Person,
+                            icon = FaIcons.UserGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )

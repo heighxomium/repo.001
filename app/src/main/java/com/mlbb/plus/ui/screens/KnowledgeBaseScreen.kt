@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,8 +40,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.components.AppButton
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.components.AppIcons
+import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.model.KnowledgeBaseData
@@ -50,6 +50,7 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 import kotlinx.coroutines.launch
+import com.mlbb.plus.ui.icons.FaIcon
 
 @Composable
 fun KnowledgeBaseScreen(
@@ -77,7 +78,7 @@ fun KnowledgeBaseScreen(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .screenBackground()
     ) {
         val isWide = maxWidth >= 840.dp
 
@@ -115,7 +116,7 @@ fun KnowledgeBaseScreen(
                                     Modifier
                                 }
                             )
-                            .background(MaterialTheme.colorScheme.background)
+                            .screenBackground()
                     ) {
                         Column(
                             modifier = Modifier
@@ -162,12 +163,12 @@ fun KnowledgeBaseScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        Icon(
-                                            imageVector = AppIcons.ChevronRight,
+                                        FaIcon(
+                                            icon = FaIcons.ChevronRight,
                                             contentDescription = null,
                                             tint = if (selected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                            size = AppDimens.IconSizeSmall
                                         )
                                     }
                                 }
@@ -209,10 +210,10 @@ fun KnowledgeBaseScreen(
                                 ) {
                                     Text(action.label, style = MaterialTheme.typography.labelLarge)
                                     Spacer(Modifier.width(AppDimens.Space6))
-                                    Icon(
-                                        imageVector = AppIcons.OpenInNew,
+                                    FaIcon(
+                                        icon = FaIcons.ArrowUpRightFromSquare,
                                         contentDescription = null,
-                                        modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                        size = AppDimens.IconSizeSmall
                                     )
                                 }
                             }
@@ -361,11 +362,11 @@ fun KnowledgeBaseScreen(
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            Icon(
-                                                imageVector = AppIcons.ChevronRight,
+                                            FaIcon(
+                                                icon = FaIcons.ChevronRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                                size = AppDimens.IconSizeSmall
                                             )
                                         }
                                     }
@@ -389,11 +390,11 @@ fun KnowledgeBaseScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                                         ) {
-                                            Icon(
-                                                imageVector = AppIcons.ArrowBack,
+                                            FaIcon(
+                                                icon = FaIcons.ArrowLeft,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                                size = AppDimens.IconSizeSmall
                                             )
                                             Column(Modifier.weight(1f)) {
                                                 Text(
@@ -442,11 +443,11 @@ fun KnowledgeBaseScreen(
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }
-                                            Icon(
-                                                imageVector = AppIcons.ArrowForward,
+                                            FaIcon(
+                                                icon = FaIcons.ArrowRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(AppDimens.IconSizeSmall)
+                                                size = AppDimens.IconSizeSmall
                                             )
                                         }
                                     }

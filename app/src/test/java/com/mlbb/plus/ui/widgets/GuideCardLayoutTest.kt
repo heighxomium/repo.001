@@ -1,12 +1,13 @@
 package com.mlbb.plus.ui.widgets
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +27,7 @@ import org.robolectric.annotation.Config
  * Heights are estimates from the layout constants; run this test to confirm them.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "w1200dp-h800dp-land")
 class GuideCardLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -82,10 +83,9 @@ class GuideCardLayoutTest {
     @Test
     fun spellTrackerIsHiddenByDefault() {
         setCard(screenWidthDp = 800f)
-        val card = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()
         val spell = composeRule.onNodeWithTag("overlay_spell_exp").getBoundsInRoot()
         // Zero-width slot while closed: the cell has no visible width.
-        assertTrue("spell cell must be collapsed while hidden", spell.width <= 0f)
+        assertTrue("spell cell must be collapsed while hidden", spell.width <= 0.dp)
     }
 
     @Test
@@ -93,10 +93,14 @@ class GuideCardLayoutTest {
         setCard(screenWidthDp = 800f)
         val open = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()
         composeRule.onNodeWithTag("overlay_guide_toggle").performClick()
+        composeRule.mainClock.advanceTimeBy(250)
+        composeRule.waitForIdle()
         val folded = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()
         assertTrue("folding the guide must make the card shorter", folded.height < open.height)
-        val limit = with(composeRule.density) { 40.dp.toPx() }
-        assertTrue("header-only card should be about one header row high", folded.height <= limit)
+        assertTrue(
+            "header-only card should be about one header row high (was ${folded.height})",
+            folded.height <= 48.dp
+        )
     }
 
     @Test

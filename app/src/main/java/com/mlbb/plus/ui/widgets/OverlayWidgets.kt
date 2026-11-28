@@ -117,7 +117,7 @@ internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
 // Low-distraction knobs: tweak these first.
 private const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
 private const val EXPANDED_IDLE_MS = 10_000L  // longer grace when you expanded to read
-private const val IDLE_ALPHA = 0.35f          // whole-widget alpha while idle: stays dimmed at 35% so the controls stay visible
+private const val IDLE_ALPHA = 0.35f          // idle alpha for the card chrome, controls and guide text; the two timers and the spell cells never dim
 private const val URGENT_SECONDS = 10         // objective turns gold/red + wakes at <= this
 private const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
 
@@ -455,8 +455,12 @@ private fun computeObjective(
 /**
  * The roam guide card, in two rows.
  *
- * Row 1, the header: timer | role and plan (e.g. "E4") | turtle or lord timer ("T 00:23") |
- * guide + / - | voice On / Off | > spell tracker.
+ * Row 1, the header: < back to bubble | timer | role and plan (e.g. "E4") | turtle or lord
+ * timer ("T 00:23") | guide + / - | voice On / Off | > spell tracker.
+ *
+ * The idle fade dims the card, the controls and the guide text, but the two timers (game
+ * clock and objective) and the spell tracker cells never join it: they are the glanceable
+ * readouts and always draw at full opacity.
  * The spell tracker is hidden by default. Opening it widens the card sideways to 70% of the screen;
  * it never makes the card taller.
  *
@@ -639,10 +643,10 @@ fun RoamGuideWidget(
     // Gap between the two widgets = exactly 1 physical pixel.
     // 1.dp is NOT 1px (at 3x density 1.dp = 3px), so convert 1px -> dp.
     val onePx = with(LocalDensity.current) { 1.toDp() }
+    // The idle fade is applied per element from here on, not to this column: the two timers
+    // and the spell cells must stay at full opacity while everything else dims (IDLE_ALPHA).
     Column(
-        modifier = Modifier
-            .width(cardWidth)
-            .graphicsLayer { alpha = fadeAlpha },
+        modifier = Modifier.width(cardWidth),
         verticalArrangement = Arrangement.spacedBy(onePx)
     ) {
         Column(
@@ -650,8 +654,11 @@ fun RoamGuideWidget(
                 .fillMaxWidth()
                 .testTag("overlay_card")
                 .clip(RoundedCornerShape(12.dp))
-                .background(GuideBackground)
-                .border(1.dp, GuideBorder, RoundedCornerShape(12.dp))
+                // The card chrome still fades when idle, but as colour alphas rather
+                // than a layer alpha: a layer here would dim the timers and the spell
+                // cells along with it, and those must stay at full opacity.
+                .background(GuideBackground.copy(alpha = GuideBackground.alpha * fadeAlpha))
+                .border(1.dp, GuideBorder.copy(alpha = GuideBorder.alpha * fadeAlpha), RoundedCornerShape(12.dp))
                 .animateContentSize(animationSpec = tween(durationMillis = 180))
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -667,7 +674,24 @@ fun RoamGuideWidget(
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Timer: tap to start or pause the game clock.
+                // <: collapse the guide back to the floating bubble (Font Awesome chevron).
+                // Parked beside the game timer, ahead of the role selector: | < | 00:01 | R2 | ...
+                GuideControl(
+                    FaIcons.ChevronLeft.glyph,
+                    GuideMuted,
+                    Modifier
+                        .width(24.dp)
+                        .testTag("overlay_collapse_button")
+                        .graphicsLayer { alpha = fadeAlpha },
+                    fontSize = 14.sp,
+                    fontFamily = faSolid,
+                    compact = true,
+                    contentDescription = "Collapse the guide to the floating bubble",
+                    onClick = onCollapseToBubble
+                )
+
+                // Timer: tap to start or pause the game clock. Always active: the game clock
+                // never joins the idle fade, so it stays readable while everything else dims.
                 val timerProgressWidth by animateFloatAsState(
                     targetValue = stepProgress,
                     animationSpec = tween(durationMillis = 250),
@@ -707,7 +731,11 @@ fun RoamGuideWidget(
                 }
 
                 // Role and plan: "R1" roam plan 1, "E4" EXP plan 4. Tap to change.
-                Box(modifier = Modifier.width(54.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(54.dp)
+                        .graphicsLayer { alpha = fadeAlpha }
+                ) {
                     GuideControl(
                         selectorLabel,
                         if (hasGuide) GuideAccent else GuideMuted,
@@ -810,7 +838,8 @@ fun RoamGuideWidget(
                     }
                 }
 
-                // Turtle or lord timer. Tap while it is up to mark it slain.
+                // Turtle or lord timer. Tap while it is up to mark it slain. Always active:
+                // like the game clock, the objective countdown never joins the idle fade.
                 val animatedObjColor by animateColorAsState(
                     targetValue = objectiveColor,
                     animationSpec = tween(durationMillis = 220),
@@ -853,7 +882,8 @@ fun RoamGuideWidget(
                     GuideMuted,
                     modifier = Modifier
                         .width(24.dp)
-                        .testTag("overlay_guide_toggle"),
+                        .testTag("overlay_guide_toggle")
+                        .graphicsLayer { alpha = fadeAlpha },
                     fontSize = 14.sp,
                     compact = true,
                     contentDescription = if (guideOpen) "Collapse the guide" else "Expand the guide"
@@ -868,7 +898,8 @@ fun RoamGuideWidget(
                         if (voiceOn) GuideAccent else GuideMuted,
                         Modifier
                             .width(32.dp)
-                            .testTag("overlay_voice_toggle"),
+                            .testTag("overlay_voice_toggle")
+                            .graphicsLayer { alpha = fadeAlpha },
                         fontSize = 10.sp,
                         compact = true,
                         contentDescription = if (voiceOn) {
@@ -881,25 +912,12 @@ fun RoamGuideWidget(
                     }
                 }
 
-                // v: collapse the guide back to the floating bubble (Font Awesome chevron).
-                GuideControl(
-                    FaIcons.ChevronDown.glyph,
-                    GuideMuted,
-                    Modifier
-                        .width(24.dp)
-                        .testTag("overlay_collapse_button"),
-                    fontSize = 14.sp,
-                    fontFamily = faSolid,
-                    compact = true,
-                    contentDescription = "Collapse the guide to the floating bubble",
-                    onClick = onCollapseToBubble
-                )
-
                 // x exit is gone: the bubble is dismissed by dragging it onto the trash
                 // target at the bottom of the screen (see FloatingGuide / JetOverlay).
 
                 // Spell tracker. It stays composed while hidden, so its cooldowns survive
-                // the toggle; only its slot is zero-width while closed.
+                // the toggle; only its slot is zero-width while closed. The cells are the
+                // other always-active readout: they never join the idle fade.
                 Box(
                     modifier = (if (trackerOpen) Modifier.weight(1f) else Modifier.width(0.dp))
                         .clipToBounds()
@@ -930,7 +948,8 @@ fun RoamGuideWidget(
                     GuideAccent,
                     Modifier
                         .width(42.dp)
-                        .testTag("overlay_spell_toggle"),
+                        .testTag("overlay_spell_toggle")
+                        .graphicsLayer { alpha = fadeAlpha },
                     background = GuideAccent.copy(alpha = if (trackerOpen) 0.12f else 0.18f),
                     borderColor = GuideAccent.copy(alpha = 0.55f),
                     fontSize = 15.sp,
@@ -944,6 +963,8 @@ fun RoamGuideWidget(
             }
 
             // ---- Row 2: the guide (open by default; the + / - button folds it) ----
+            // The whole row joins the idle fade; only the header's timers and spell cells
+            // stay lit (see Row 1).
             if (guideOpen) {
                 if (objectiveDescription.isNotBlank()) {
                     OutlinedText(
@@ -956,10 +977,12 @@ fun RoamGuideWidget(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("overlay_guide_text")
+                            .graphicsLayer { alpha = fadeAlpha }
                     )
                 }
                 // Clock corrections, kept small and only while the guide is open.
                 FlowRow(
+                    modifier = Modifier.graphicsLayer { alpha = fadeAlpha },
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {

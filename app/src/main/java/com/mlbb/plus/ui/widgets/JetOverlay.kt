@@ -33,12 +33,13 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlin.math.roundToInt
 
 /**
  * Generic floating-window host: a WindowManager overlay with a ComposeView inside.
  *
- * - The window is WRAP_CONTENT, anchored TOP | CENTER_HORIZONTAL. The content centres
- *   itself and sets its own width. NOT_TOUCH_MODAL lets touches outside it reach the game.
+ * - The window is normally WRAP_CONTENT, anchored TOP | CENTER_HORIZONTAL. It is explicitly
+ *   widened for the tracker. NOT_TOUCH_MODAL lets touches outside it reach the game.
  * - Dragging: the ComposeView sits inside a small FrameLayout that intercepts the gesture
  *   once the finger passes the system touch slop. Compose claims touches over any
  *   clickable or pointerInput, so an OnTouchListener on the ComposeView never fires.
@@ -82,6 +83,14 @@ class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModel
 internal fun clampedOffset(x: Int, y: Int, screenWidthPx: Int, screenHeightPx: Int): Pair<Int, Int> =
     x.coerceIn(-screenWidthPx / 2, screenWidthPx / 2) to y.coerceIn(0, screenHeightPx / 2)
 
+/** Keep the old left edge when resizing, unless it would push the window off-screen. */
+internal fun resizedWindowOffset(x: Int, oldWidth: Int, newWidth: Int, screenWidth: Int): Int {
+    val width = newWidth.coerceIn(0, screenWidth.coerceAtLeast(0))
+    val desired = x + (width - oldWidth) / 2
+    val limit = (screenWidth - width) / 2
+    return desired.coerceIn(-limit, limit)
+}
+
 // --- JetOverlay: WindowManager + ComposeView ---
 
 class JetOverlayScope {
@@ -110,6 +119,7 @@ object JetOverlay {
     private var windowParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var isShowing = false
+    private var trackerWindowExpanded = false
 
     /**
      * Width of the overlay's screen in dp, for the current orientation. Read by the guide card,
@@ -230,7 +240,12 @@ object JetOverlay {
             }
 
             private fun moveWindow(ev: MotionEvent) {
-                params.x = initialX + (ev.rawX - downRawX).toInt()
+                val requestedX = initialX + (ev.rawX - downRawX).toInt()
+                params.x = if (trackerWindowExpanded && params.width > 0) {
+                    val screenPx = (screenWidthDp * context.resources.displayMetrics.density).roundToInt()
+                    val limit = ((screenPx - params.width) / 2).coerceAtLeast(0)
+                    requestedX.coerceIn(-limit, limit)
+                } else requestedX
                 params.y = initialY + (ev.rawY - downRawY).toInt()
                 runCatching { wm.updateViewLayout(this, params) }
             }
@@ -302,6 +317,34 @@ object JetOverlay {
             windowManager = null
             windowParams = null
         }
+    }
+
+    /** Resize the actual overlay window before the tracker needs its additional space.
+     * The compact window remains WRAP_CONTENT so transparent space never eats game touches.
+     */
+    internal fun setTrackerWindowExpanded(expanded: Boolean) {
+        val root = overlayRoot ?: return
+        val params = windowParams ?: return
+        val wm = windowManager ?: return
+        val context = app ?: return
+        val density = context.resources.displayMetrics.density
+        val screenPx = (screenWidthDp * density).roundToInt().coerceAtLeast(1)
+        val targetWidth = if (expanded) {
+            (landscapeWidgetWidthDp(screenWidthDp) * density).roundToInt().coerceIn(1, screenPx)
+        } else {
+            // The guide's compact width; when changing orientation the bubble is smaller,
+            // and WRAP_CONTENT will measure it normally.
+            (minOf(HEADER_COMPACT_WIDTH_DP, landscapeWidgetWidthDp(screenWidthDp)) * density).roundToInt().coerceIn(1, screenPx)
+        }
+        if (expanded == trackerWindowExpanded && (!expanded || params.width == targetWidth)) return
+        val oldWidth = if (params.width > 0) params.width else root.width
+        if (oldWidth > 0 && isLandscape) {
+            params.x = resizedWindowOffset(params.x, oldWidth, targetWidth, screenPx)
+        }
+        params.width = if (expanded) targetWidth else WindowManager.LayoutParams.WRAP_CONTENT
+        trackerWindowExpanded = expanded
+        runCatching { wm.updateViewLayout(root, params) }
+            .onFailure { Log.w(TAG, "Could not resize tracker window", it) }
     }
 
     /**
@@ -380,6 +423,7 @@ object JetOverlay {
         windowManager = null
         windowParams = null
         isShowing = false
+        trackerWindowExpanded = false
         lifecycleOwner?.let { owner ->
             runCatching { owner.onPause() }
             runCatching { owner.onStop() }

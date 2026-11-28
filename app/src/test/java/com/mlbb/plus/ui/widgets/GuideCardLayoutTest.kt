@@ -1,6 +1,8 @@
 package com.mlbb.plus.ui.widgets
 
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -107,5 +109,19 @@ class GuideCardLayoutTest {
     fun voiceToggleIsAbsentWithoutAVoiceManager() {
         setCard(screenWidthDp = 800f)
         composeRule.onNodeWithTag("overlay_voice_toggle").assertDoesNotExist()
+    }
+    @Test
+    fun trackerCellsAreVisibleAndCooldownSurvivesClosing() {
+        setCard(screenWidthDp = 800f)
+        composeRule.onNodeWithTag("overlay_spell_toggle").performClick()
+        listOf("exp", "jg", "mid", "gold", "roam").forEach {
+            composeRule.onNodeWithTag("overlay_spell_$it").assertIsDisplayed()
+        }
+        composeRule.onNodeWithTag("overlay_spell_exp").performClick()
+        composeRule.onNodeWithTag("overlay_spell_exp").assertContentDescriptionContains("remaining")
+        composeRule.onNodeWithTag("overlay_spell_toggle").performClick()
+        composeRule.onNodeWithTag("overlay_card").assertWidthIsEqualTo(360.dp)
+        composeRule.onNodeWithTag("overlay_spell_toggle").performClick()
+        composeRule.onNodeWithTag("overlay_spell_exp").assertContentDescriptionContains("remaining")
     }
 }

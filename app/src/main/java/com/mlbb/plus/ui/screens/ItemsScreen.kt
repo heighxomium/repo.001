@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppSearchBar
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTextButton
@@ -57,7 +56,8 @@ import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
-import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class ItemSort(val label: String) {
     RECOMMENDED("Recommended"),
@@ -126,7 +126,7 @@ fun ItemsScreen(
         AppTopBar(
             title = "Item Explorer",
             subtitle = "Patch $shortPatch • ${filtered.size} items",
-            leadingIcon = FaIcons.LayerGroup
+            leadingIcon = AppIcons.LayerGroup
         )
 
         Column(
@@ -201,8 +201,8 @@ fun ItemsScreen(
                             onClick = { sortMenuExpanded = true },
                             modifier = Modifier.testTag("items_sort_button")
                         ) {
-                            FaIcon(
-                                icon = FaIcons.ArrowDownWideShort,
+                            AppIcon(
+                                icon = AppIcons.ArrowDownWideShort,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 size = AppDimens.IconSizeSmall
@@ -229,8 +229,8 @@ fun ItemsScreen(
                                     },
                                     trailingIcon = {
                                         if (sort == option) {
-                                            FaIcon(
-                                                icon = FaIcons.Check,
+                                            AppIcon(
+                                                icon = AppIcons.Check,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 size = AppDimens.IconSizeSmall
@@ -256,7 +256,7 @@ fun ItemsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     EmptyState(
-                        icon = FaIcons.LayerGroup,
+                        icon = AppIcons.LayerGroup,
                         titleRes = R.string.state_no_results_title,
                         messageRes = R.string.state_no_items_message,
                         actionLabelRes = if (hasFilters) R.string.action_clear_filters else null,

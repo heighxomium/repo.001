@@ -27,9 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.tts.VoiceGuideManager
-import com.mlbb.plus.ui.icons.FaIcon
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.theme.MLBBPlusColors
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 /**
  * The floating roam guide in its two shapes:
@@ -131,8 +131,8 @@ fun FloatingGuide(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                FaIcon(
-                    icon = FaIcons.ShieldHalved,
+                AppIcon(
+                    icon = AppIcons.ShieldHalved,
                     contentDescription = null,
                     tint = MLBBPlusColors.Gold,
                     size = 26.dp
@@ -188,8 +188,8 @@ internal fun DismissTarget(active: Boolean) {
             },
         contentAlignment = Alignment.Center
     ) {
-        FaIcon(
-            icon = FaIcons.TrashCan,
+        AppIcon(
+            icon = AppIcons.TrashCan,
             contentDescription = null,
             tint = if (active) DismissArmedBorder else DismissBorder,
             size = 26.dp

@@ -42,15 +42,15 @@ import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.model.KnowledgeBaseData
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.launch
-import com.mlbb.plus.ui.icons.FaIcon
 
 @Composable
 fun KnowledgeBaseScreen(
@@ -163,8 +163,8 @@ fun KnowledgeBaseScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        FaIcon(
-                                            icon = FaIcons.ChevronRight,
+                                        AppIcon(
+                                            icon = AppIcons.ChevronRight,
                                             contentDescription = null,
                                             tint = if (selected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -210,8 +210,8 @@ fun KnowledgeBaseScreen(
                                 ) {
                                     Text(action.label, style = MaterialTheme.typography.labelLarge)
                                     Spacer(Modifier.width(AppDimens.Space6))
-                                    FaIcon(
-                                        icon = FaIcons.ArrowUpRightFromSquare,
+                                    AppIcon(
+                                        icon = AppIcons.ArrowUpRightFromSquare,
                                         contentDescription = null,
                                         size = AppDimens.IconSizeSmall
                                     )
@@ -362,8 +362,8 @@ fun KnowledgeBaseScreen(
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            FaIcon(
-                                                icon = FaIcons.ChevronRight,
+                                            AppIcon(
+                                                icon = AppIcons.ChevronRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 size = AppDimens.IconSizeSmall
@@ -390,8 +390,8 @@ fun KnowledgeBaseScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                                         ) {
-                                            FaIcon(
-                                                icon = FaIcons.ArrowLeft,
+                                            AppIcon(
+                                                icon = AppIcons.ArrowLeft,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 size = AppDimens.IconSizeSmall
@@ -443,8 +443,8 @@ fun KnowledgeBaseScreen(
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }
-                                            FaIcon(
-                                                icon = FaIcons.ArrowRight,
+                                            AppIcon(
+                                                icon = AppIcons.ArrowRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 size = AppDimens.IconSizeSmall

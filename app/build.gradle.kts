@@ -90,7 +90,7 @@ android {
 
   lint {
     // Non-fatal on purpose for now: lint findings are reported in the CI artifacts but do
-    // not block merges. Flip abortOnError once the baseline is clean (see docs/review).
+    // not block merges. Flip abortOnError once the baseline is clean (see docs/temp/review-2026-11-27.md).
     abortOnError = false
     checkReleaseBuilds = false
   }
@@ -219,6 +219,10 @@ dependencies {
   implementation(libs.compose.material3)
   implementation(libs.compose.ui.tooling.preview)
   debugImplementation(libs.compose.ui.tooling)
+
+  // Icons: Tabler Icons (~6k ImageVectors, MIT) via the Tabler Icons KMP library.
+  // Used through the AppIcons registry / AppIcon composable in ui/icons.
+  implementation(libs.tabler.icons.kmp)
 
   implementation(libs.coil.compose)
   implementation(files("libs/$sherpaAarName"))

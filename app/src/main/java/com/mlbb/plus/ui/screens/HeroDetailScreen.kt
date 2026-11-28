@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
@@ -61,7 +60,8 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
-import com.mlbb.plus.ui.icons.FaIcon
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class HeroDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -299,8 +299,8 @@ fun HeroDetailScreen(
                                                     color = MaterialTheme.colorScheme.primary
                                                 )
                                             }
-                                            FaIcon(
-                                                icon = FaIcons.ChevronRight,
+                                            AppIcon(
+                                                icon = AppIcons.ChevronRight,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
@@ -367,7 +367,7 @@ fun HeroDetailScreen(
                     val partners = if (synergies.isNotEmpty()) synergies else partnerFallback
                     if (partners.isEmpty()) {
                         EmptyState(
-                            icon = FaIcons.UserGroup,
+                            icon = AppIcons.UserGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )

@@ -113,6 +113,18 @@ class GuideCardLayoutTest {
     }
 
     @Test
+    fun collapseButtonSitsBesideTheGameTimer() {
+        // Header order: | < | 00:01 | R2 | ... — the collapse-to-bubble chevron is parked
+        // immediately left of the game clock, ahead of the role selector.
+        setCard(screenWidthDp = 800f)
+        val collapse = composeRule.onNodeWithTag("overlay_collapse_button").getBoundsInRoot()
+        val timer = composeRule.onNodeWithTag("overlay_timer_button").getBoundsInRoot()
+        val role = composeRule.onNodeWithTag("overlay_role_selector").getBoundsInRoot()
+        assertTrue("collapse chevron must sit left of the timer", collapse.right <= timer.left)
+        assertTrue("timer must sit left of the role selector", timer.right <= role.left)
+    }
+
+    @Test
     fun guideFoldShortensTheCard() {
         setCard(screenWidthDp = 800f)
         val open = composeRule.onNodeWithTag("overlay_card").getBoundsInRoot()

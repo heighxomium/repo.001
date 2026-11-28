@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -32,12 +33,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.icons.FaGlyph
-import com.mlbb.plus.ui.icons.FaIcon
-import com.mlbb.plus.ui.icons.FaIcons
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 /**
  * Consistent small section heading used throughout the screens.
@@ -60,7 +60,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
  * screen opens with the same visual signature.
  */
 @Composable
-fun AppHeader(title: String, subtitle: String, icon: FaGlyph) {
+fun AppHeader(title: String, subtitle: String, icon: ImageVector) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -117,7 +117,7 @@ fun GradientHairline(modifier: Modifier = Modifier) {
  */
 @Composable
 fun IconTile(
-    icon: FaGlyph,
+    icon: ImageVector,
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
     iconSize: Dp = AppDimens.IconSize
@@ -135,7 +135,7 @@ fun IconTile(
             .border(1.dp, primary.copy(alpha = 0.35f), AppShapes.Card),
         contentAlignment = Alignment.Center
     ) {
-        FaIcon(
+        AppIcon(
             icon = icon,
             contentDescription = null,
             tint = primary,
@@ -237,8 +237,8 @@ fun DetailBackBar(label: String, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
         ) {
-            FaIcon(
-                icon = FaIcons.ArrowLeft,
+            AppIcon(
+                icon = AppIcons.ArrowLeft,
                 contentDescription = stringResource(R.string.action_back),
                 tint = MaterialTheme.colorScheme.primary,
                 size = AppDimens.IconSizeSmall

@@ -38,14 +38,6 @@ object AppDimens {
     val TouchTargetMin = 48.dp
     val IconSize = 24.dp
     val IconSizeSmall = 18.dp
-
-    // Motion (ms). Respect reduced motion: skip non-essential
-    // animation when the system animator duration is 0.
-    // const: compile-time constants, so animation specs inline them
-    // (detekt MayBeConst).
-    const val MotionFastMs = 150
-    const val MotionMediumMs = 250
-    const val MotionSlowMs = 300
 }
 
 object AppShapes {

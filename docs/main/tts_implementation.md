@@ -285,7 +285,7 @@ python3 scripts/update_tts_models.py   # refresh/verify the voice pack manifest
    `am_adam` mapping is a derived sid (1 and 5). If kokoro-onnx ever reorders its voice list the
    mapping shifts; re-derive with an F0 sweep rather than guessing.
 5. **`numberWord()` covers 0–59 only.** Larger numbers are left as digits and read by the engine.
-6. **`roam_guide.json` is still pinned to 2.2.16a** (see `docs/overview.md` §5), so the Roam coach
+6. **`roam_guide.json` is still pinned to 2.2.16a** (see `docs/main/overview.md` §5), so the Roam coach
    reads stale content — e.g. Sprint's cooldown as 100s instead of 75s. This is a data problem, not
    a TTS one, and it is the top open data item.
 7. **No compile-verified Gradle build here.** The sandbox has no Android SDK, so everything was

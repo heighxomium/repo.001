@@ -7,7 +7,7 @@ package com.mlbb.plus.ui.widgets
  * Roles: the header selector opens Role -> Type menus. The role loads
  * assets/<role>_guide.json; its type is one entry of that file's "roles" array. A role whose
  * file is missing or invalid still gets the timer, objective and spell tracker.
- * Schema and how to add a role: docs/overview.md ("What the widget reads").
+ * Schema and how to add a role: docs/main/overview.md ("What the widget reads").
  */
 
 // ── SINGLE SOURCE OF TRUTH ────────────────────────────────────────────────────
@@ -63,30 +63,28 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.tts.SpokenStep
 import com.mlbb.plus.tts.VoiceGuideManager
-import com.mlbb.plus.ui.icons.FaIcons
-import com.mlbb.plus.ui.icons.FaStyle
-import com.mlbb.plus.ui.icons.rememberFaFontFamily
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
+import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.icons.AppIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.json.JSONArray
@@ -117,7 +115,7 @@ internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
 // Low-distraction knobs: tweak these first.
 private const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
 private const val EXPANDED_IDLE_MS = 10_000L  // longer grace when you expanded to read
-private const val IDLE_ALPHA = 0.35f          // whole-widget alpha while idle: stays dimmed at 35% so the controls stay visible
+private const val IDLE_ALPHA = 0.35f          // idle alpha for the card chrome, controls and guide text; the two timers and the spell cells never dim
 private const val URGENT_SECONDS = 10         // objective turns gold/red + wakes at <= this
 private const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
 
@@ -455,8 +453,12 @@ private fun computeObjective(
 /**
  * The roam guide card, in two rows.
  *
- * Row 1, the header: timer | role and plan (e.g. "E4") | turtle or lord timer ("T 00:23") |
- * guide + / - | voice On / Off | > spell tracker.
+ * Row 1, the header: < back to bubble | timer | role and plan (e.g. "E4") | turtle or lord
+ * timer ("T 00:23") | guide + / - | voice On / Off | > spell tracker.
+ *
+ * The idle fade dims the card, the controls and the guide text, but the two timers (game
+ * clock and objective) and the spell tracker cells never join it: they are the glanceable
+ * readouts and always draw at full opacity.
  * The spell tracker is hidden by default. Opening it widens the card sideways to 70% of the screen;
  * it never makes the card taller.
  *
@@ -570,8 +572,6 @@ fun RoamGuideWidget(
     // Inert unless the service handed us a manager AND the player switched the feature on.
     // `voice` is null until the overlay host attaches a manager (and in previews), so
     // voiceOn proves both voiceState and voice are non-null.
-    // Bundled Font Awesome glyphs draw the tiny header controls and check marks.
-    val faSolid = rememberFaFontFamily(FaStyle.Solid)
     val voiceState = voice?.state
     val voiceOn = voiceState?.enabled == true
     val spokenSteps = remember(selectedPlan) {
@@ -639,10 +639,10 @@ fun RoamGuideWidget(
     // Gap between the two widgets = exactly 1 physical pixel.
     // 1.dp is NOT 1px (at 3x density 1.dp = 3px), so convert 1px -> dp.
     val onePx = with(LocalDensity.current) { 1.toDp() }
+    // The idle fade is applied per element from here on, not to this column: the two timers
+    // and the spell cells must stay at full opacity while everything else dims (IDLE_ALPHA).
     Column(
-        modifier = Modifier
-            .width(cardWidth)
-            .graphicsLayer { alpha = fadeAlpha },
+        modifier = Modifier.width(cardWidth),
         verticalArrangement = Arrangement.spacedBy(onePx)
     ) {
         Column(
@@ -650,8 +650,11 @@ fun RoamGuideWidget(
                 .fillMaxWidth()
                 .testTag("overlay_card")
                 .clip(RoundedCornerShape(12.dp))
-                .background(GuideBackground)
-                .border(1.dp, GuideBorder, RoundedCornerShape(12.dp))
+                // The card chrome still fades when idle, but as colour alphas rather
+                // than a layer alpha: a layer here would dim the timers and the spell
+                // cells along with it, and those must stay at full opacity.
+                .background(GuideBackground.copy(alpha = GuideBackground.alpha * fadeAlpha))
+                .border(1.dp, GuideBorder.copy(alpha = GuideBorder.alpha * fadeAlpha), RoundedCornerShape(12.dp))
                 .animateContentSize(animationSpec = tween(durationMillis = 180))
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -667,7 +670,23 @@ fun RoamGuideWidget(
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Timer: tap to start or pause the game clock.
+                // <: collapse the guide back to the floating bubble (chevron).
+                // Parked beside the game timer, ahead of the role selector: | < | 00:01 | R2 | ...
+                GuideControl(
+                    "",
+                    GuideMuted,
+                    Modifier
+                        .width(24.dp)
+                        .testTag("overlay_collapse_button")
+                        .graphicsLayer { alpha = fadeAlpha },
+                    icon = AppIcons.ChevronLeft,
+                    compact = true,
+                    contentDescription = "Collapse the guide to the floating bubble",
+                    onClick = onCollapseToBubble
+                )
+
+                // Timer: tap to start or pause the game clock. Always active: the game clock
+                // never joins the idle fade, so it stays readable while everything else dims.
                 val timerProgressWidth by animateFloatAsState(
                     targetValue = stepProgress,
                     animationSpec = tween(durationMillis = 250),
@@ -707,7 +726,11 @@ fun RoamGuideWidget(
                 }
 
                 // Role and plan: "R1" roam plan 1, "E4" EXP plan 4. Tap to change.
-                Box(modifier = Modifier.width(54.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(54.dp)
+                        .graphicsLayer { alpha = fadeAlpha }
+                ) {
                     GuideControl(
                         selectorLabel,
                         if (hasGuide) GuideAccent else GuideMuted,
@@ -729,26 +752,21 @@ fun RoamGuideWidget(
                                 val hasFile = guideAssetFor(r) in assetNames
                                 DropdownMenuItem(
                                     text = {
-                                        Text(
-                                            text = buildAnnotatedString {
-                                                if (r == activeRole) {
-                                                    withStyle(
-                                                        SpanStyle(
-                                                            fontFamily = faSolid,
-                                                            color = GuideAccent
-                                                        )
-                                                    ) {
-                                                        append(FaIcons.Check.glyph)
-                                                        append(' ')
-                                                    }
-                                                }
-                                                append(r + (if (hasFile) "" else " · no guide"))
-                                            },
-                                            color = if (hasFile) GuideText else GuideMuted,
-                                            fontSize = 12.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            if (r == activeRole) {
+                                                AppIcon(AppIcons.Check, contentDescription = null, tint = GuideAccent, size = 12.dp)
+                                            }
+                                            Text(
+                                                text = r + (if (hasFile) "" else " · no guide"),
+                                                color = if (hasFile) GuideText else GuideMuted,
+                                                fontSize = 12.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
                                     },
                                     onClick = {
                                         if (guideFor(r).plans.isEmpty()) {
@@ -778,26 +796,21 @@ fun RoamGuideWidget(
                                 val isCurrent = pendingRole == activeRole && plan.id == selectedPlan?.id
                                 DropdownMenuItem(
                                     text = {
-                                        Text(
-                                            text = buildAnnotatedString {
-                                                if (isCurrent) {
-                                                    withStyle(
-                                                        SpanStyle(
-                                                            fontFamily = faSolid,
-                                                            color = GuideAccent
-                                                        )
-                                                    ) {
-                                                        append(FaIcons.Check.glyph)
-                                                        append(' ')
-                                                    }
-                                                }
-                                                append(plan.label)
-                                            },
-                                            color = GuideText,
-                                            fontSize = 12.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            if (isCurrent) {
+                                                AppIcon(AppIcons.Check, contentDescription = null, tint = GuideAccent, size = 12.dp)
+                                            }
+                                            Text(
+                                                text = plan.label,
+                                                color = GuideText,
+                                                fontSize = 12.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
                                     },
                                     onClick = {
                                         activeRole = pendingRole
@@ -810,7 +823,8 @@ fun RoamGuideWidget(
                     }
                 }
 
-                // Turtle or lord timer. Tap while it is up to mark it slain.
+                // Turtle or lord timer. Tap while it is up to mark it slain. Always active:
+                // like the game clock, the objective countdown never joins the idle fade.
                 val animatedObjColor by animateColorAsState(
                     targetValue = objectiveColor,
                     animationSpec = tween(durationMillis = 220),
@@ -853,7 +867,8 @@ fun RoamGuideWidget(
                     GuideMuted,
                     modifier = Modifier
                         .width(24.dp)
-                        .testTag("overlay_guide_toggle"),
+                        .testTag("overlay_guide_toggle")
+                        .graphicsLayer { alpha = fadeAlpha },
                     fontSize = 14.sp,
                     compact = true,
                     contentDescription = if (guideOpen) "Collapse the guide" else "Expand the guide"
@@ -868,7 +883,8 @@ fun RoamGuideWidget(
                         if (voiceOn) GuideAccent else GuideMuted,
                         Modifier
                             .width(32.dp)
-                            .testTag("overlay_voice_toggle"),
+                            .testTag("overlay_voice_toggle")
+                            .graphicsLayer { alpha = fadeAlpha },
                         fontSize = 10.sp,
                         compact = true,
                         contentDescription = if (voiceOn) {
@@ -881,25 +897,12 @@ fun RoamGuideWidget(
                     }
                 }
 
-                // v: collapse the guide back to the floating bubble (Font Awesome chevron).
-                GuideControl(
-                    FaIcons.ChevronDown.glyph,
-                    GuideMuted,
-                    Modifier
-                        .width(24.dp)
-                        .testTag("overlay_collapse_button"),
-                    fontSize = 14.sp,
-                    fontFamily = faSolid,
-                    compact = true,
-                    contentDescription = "Collapse the guide to the floating bubble",
-                    onClick = onCollapseToBubble
-                )
-
                 // x exit is gone: the bubble is dismissed by dragging it onto the trash
                 // target at the bottom of the screen (see FloatingGuide / JetOverlay).
 
                 // Spell tracker. It stays composed while hidden, so its cooldowns survive
-                // the toggle; only its slot is zero-width while closed.
+                // the toggle; only its slot is zero-width while closed. The cells are the
+                // other always-active readout: they never join the idle fade.
                 Box(
                     modifier = (if (trackerOpen) Modifier.weight(1f) else Modifier.width(0.dp))
                         .clipToBounds()
@@ -926,15 +929,16 @@ fun RoamGuideWidget(
                 // glance, and it is 42dp wide so it is easy to hit with a thumb. Stays
                 // compact so the header row height (and folded card height) is unchanged.
                 GuideControl(
-                    if (trackerOpen) FaIcons.ChevronLeft.glyph else FaIcons.ChevronRight.glyph,
+                    "",
                     GuideAccent,
                     Modifier
                         .width(42.dp)
-                        .testTag("overlay_spell_toggle"),
+                        .testTag("overlay_spell_toggle")
+                        .graphicsLayer { alpha = fadeAlpha },
+                    icon = if (trackerOpen) AppIcons.ChevronLeft else AppIcons.ChevronRight,
+                    iconSize = 15.dp,
                     background = GuideAccent.copy(alpha = if (trackerOpen) 0.12f else 0.18f),
                     borderColor = GuideAccent.copy(alpha = 0.55f),
-                    fontSize = 15.sp,
-                    fontFamily = faSolid,
                     compact = true,
                     contentDescription = if (trackerOpen) "Hide spell tracker" else "Show spell tracker"
                 ) {
@@ -944,6 +948,8 @@ fun RoamGuideWidget(
             }
 
             // ---- Row 2: the guide (open by default; the + / - button folds it) ----
+            // The whole row joins the idle fade; only the header's timers and spell cells
+            // stay lit (see Row 1).
             if (guideOpen) {
                 if (objectiveDescription.isNotBlank()) {
                     OutlinedText(
@@ -956,10 +962,12 @@ fun RoamGuideWidget(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("overlay_guide_text")
+                            .graphicsLayer { alpha = fadeAlpha }
                     )
                 }
                 // Clock corrections, kept small and only while the guide is open.
                 FlowRow(
+                    modifier = Modifier.graphicsLayer { alpha = fadeAlpha },
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -1088,7 +1096,6 @@ private fun EnemySpellTrackerWidget(
         mutableStateOf(initialTrackedSpells(availableSpells, spellDefaults))
     }
     var openPickerLane by rememberSaveable { mutableStateOf<String?>(null) }
-    val faSolid = rememberFaFontFamily(FaStyle.Solid)
 
     Column(
         modifier = modifier,
@@ -1185,26 +1192,21 @@ private fun EnemySpellTrackerWidget(
                             val isSelected = spell.name == laneSpell.spell.name
                             DropdownMenuItem(
                                 text = {
-                                    Text(
-                                        text = buildAnnotatedString {
-                                            if (isSelected) {
-                                                withStyle(
-                                                    SpanStyle(
-                                                        fontFamily = faSolid,
-                                                        color = TrackerGold
-                                                    )
-                                                ) {
-                                                    append(FaIcons.Check.glyph)
-                                                    append(' ')
-                                                }
-                                            }
-                                            append("${spell.name} · ${spell.cooldownSeconds}s")
-                                        },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (isSelected) TrackerGold else Color.Unspecified
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        if (isSelected) {
+                                            AppIcon(AppIcons.Check, contentDescription = null, tint = TrackerGold, size = 12.dp)
+                                        }
+                                        Text(
+                                            text = "${spell.name} · ${spell.cooldownSeconds}s",
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (isSelected) TrackerGold else Color.Unspecified
+                                        )
+                                    }
                                 },
                                 onClick = {
                                     trackedSpells = trackedSpells.map { current ->
@@ -1286,8 +1288,9 @@ private fun GuideControl(
     borderColor: Color = GuideBorder,
     fontWeight: FontWeight = FontWeight.SemiBold,
     fontSize: TextUnit = 10.sp,
-    fontFamily: FontFamily = FontFamily.SansSerif,
-    // Header controls use the 24 dp row; the expanded panel keeps the touch-friendlier 30 dp.
+    // When [icon] is set it is drawn instead of the [label] text (chevron controls).
+    icon: ImageVector? = null,
+    iconSize: Dp = 14.dp,
     compact: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -1302,15 +1305,23 @@ private fun GuideControl(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center
     ) {
-        OutlinedText(
-            text = label,
-            color = color,
-            fontSize = fontSize,
-            lineHeight = if (compact) 14.sp else 16.sp,
-            fontWeight = fontWeight,
-            fontFamily = fontFamily,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (icon != null) {
+            AppIcon(
+                icon = icon,
+                contentDescription = null,
+                tint = color,
+                size = iconSize
+            )
+        } else {
+            OutlinedText(
+                text = label,
+                color = color,
+                fontSize = fontSize,
+                lineHeight = if (compact) 14.sp else 16.sp,
+                fontWeight = fontWeight,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

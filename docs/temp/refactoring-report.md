@@ -120,7 +120,7 @@ A successful asset validation is not a substitute for compiling, linting, device
 
 ## 7. External references
 
-The implementation decisions above are grounded in the official platform and library references indexed in [`links.md`](links.md), especially:
+The implementation decisions above are grounded in the official platform and library references indexed in [`links.md`](../main/links.md), especially:
 
 - [Android app architecture](https://developer.android.com/topic/architecture)
 - [Compose state and state hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)
@@ -223,5 +223,5 @@ Several statements above were written before a Gradle build was possible. Curren
 - **Build:** `./gradlew :app:assembleDebug` and `:app:testDebugUnitTest` now pass on JDK 17 with SDK 37. Unit tests: 40, all passing. Lint: 5 warnings, 0 errors. The Gradle wrapper (9.3.1) is committed.
 - **Release validation step:** the validation step described in §F was not in `release.yml` when this report was first written. `release.yml` now runs `scripts/validate_assets.py` before the build.
 - **Release build:** `:app:assembleRelease` and `:app:bundleRelease` now pass on the 2 GB sandbox, test-signed. The R8 memory error is no longer reproduced. See `review-2026-11-27.md` addendum.
-- **Full findings, fixes and open items:** `docs/review-2026-11-27.md`.
+- **Full findings, fixes and open items:** `docs/temp/review-2026-11-27.md`.
 

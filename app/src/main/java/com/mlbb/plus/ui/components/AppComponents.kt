@@ -1,7 +1,5 @@
 package com.mlbb.plus.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -332,8 +329,8 @@ fun AppTopBar(
 
 /**
  * Material 3 exposed dropdown selector with guaranteed >=48dp touch target.
- * The trailing chevron is a Font Awesome glyph that rotates smoothly when
- * the menu opens and closes.
+ * The trailing chevron is a static Font Awesome glyph; only its orientation
+ * flips with the menu state (no rotation animation).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -347,11 +344,6 @@ fun AppExposedDropdown(
     fieldModifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(AppDimens.MotionFastMs),
-        label = "dropdownChevron"
-    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (options.isNotEmpty()) expanded = !expanded },
@@ -367,8 +359,7 @@ fun AppExposedDropdown(
                 FaIcon(
                     icon = FaIcons.ChevronDown,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.rotate(chevronRotation)
+                    tint = MaterialTheme.colorScheme.primary
                 )
             },
             singleLine = true,

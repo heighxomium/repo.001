@@ -1,6 +1,5 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -642,7 +641,9 @@ private fun DataFilesSection() {
             }
         }
 
-        AnimatedVisibility(visible = expanded) {
+        // Instant disclosure (no expand animation): the row content appears in place,
+        // like the platform Settings apps.
+        if (expanded) {
             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                 val fullProfiles = GameData.heroes.count { it.hasFullProfile }
                 DataRow(

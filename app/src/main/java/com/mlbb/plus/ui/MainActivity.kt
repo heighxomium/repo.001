@@ -10,9 +10,6 @@ import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -314,18 +311,13 @@ private fun MLBBPlusApp(
                             .fillMaxSize()
                             .padding(padding)
                             .consumeWindowInsets(padding),
-                        enterTransition = {
-                            fadeIn(animationSpec = tween(AppDimens.MotionFastMs))
-                        },
-                        exitTransition = {
-                            fadeOut(animationSpec = tween(AppDimens.MotionFastMs))
-                        },
-                        popEnterTransition = {
-                            fadeIn(animationSpec = tween(AppDimens.MotionFastMs))
-                        },
-                        popExitTransition = {
-                            fadeOut(animationSpec = tween(AppDimens.MotionFastMs))
-                        }
+                        // Instant screen changes, no cross-fade: navigation here is a flat
+                        // list -> detail structure, so a fade communicates no hierarchy and
+                        // only adds perceived latency on every screen change.
+                        enterTransition = { EnterTransition.None },
+                        exitTransition = { ExitTransition.None },
+                        popEnterTransition = { EnterTransition.None },
+                        popExitTransition = { ExitTransition.None }
                     ) {
                         composable<AppRoute.HomeRoute> {
                             HomeScreen(

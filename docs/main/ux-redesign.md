@@ -201,6 +201,8 @@ Material Symbols / outlined icons, 24dp (18dp small), consistent `contentDescrip
 
 150ms (fast: chips, toggles) / 250ms (medium: cards, sheets) / 300ms (slow: screen transitions). Fade + slide for navigation; shared-element for hero→detail is **staged** (requires image-transition plumbing — not in this pass). No motion blocks input. Respect reduced motion: when the system animator duration is 0, skip non-essential animation. Overlay idle-fade (existing 4s → 0.6 alpha) is unchanged.
 
+> **Amendment 2026-11-28 — main-app animations removed as gratuitous.** Following the M3 "motion must communicate" rule, the remaining main-app animations were judged decorative and removed: (1) the NavHost cross-fade (a flat list→detail structure gains nothing from a fade; navigation is now instant, which also plays better with predictive back); (2) expand/collapse animations on the Home mechanics card and the Settings diagnostics card (instant disclosure, like the platform Settings apps); (3) chevron rotation animations on the Home mechanics card and `AppExposedDropdown` (the icon's orientation already communicates state). Ripple/touch feedback and platform component behaviour (dropdown menu open/close) are kept — they are functional, not decorative. The `AppDimens.Motion*Ms` tokens were retired with the code that used them. The overlay's idle fade is unchanged (in-game attention mechanism).
+
 ---
 
 ## 5. Screen Redesigns

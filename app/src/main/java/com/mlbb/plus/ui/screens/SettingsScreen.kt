@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -77,10 +78,6 @@ import kotlin.math.abs
 fun SettingsScreen(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
-    autoStartLastRole: Boolean,
-    onAutoStartChange: (Boolean) -> Unit,
-    autoStartFromBackground: Boolean,
-    onAutoStartFromBackgroundChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {},
     onBackgroundStartReturned: () -> Unit = {}
 ) {
@@ -97,10 +94,6 @@ fun SettingsScreen(
         SettingsContent(
             overlayGranted = overlayGranted,
             onOverlayGrantedChange = onOverlayGrantedChange,
-            autoStartLastRole = autoStartLastRole,
-            onAutoStartChange = onAutoStartChange,
-            autoStartFromBackground = autoStartFromBackground,
-            onAutoStartFromBackgroundChange = onAutoStartFromBackgroundChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
             onBackgroundStartReturned = onBackgroundStartReturned,
             modifier = Modifier
@@ -114,15 +107,13 @@ fun SettingsScreen(
 private fun SettingsContent(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
-    autoStartLastRole: Boolean,
-    onAutoStartChange: (Boolean) -> Unit,
-    autoStartFromBackground: Boolean,
-    onAutoStartFromBackgroundChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
+    // Resume-reactive read for the background-start indicator's status badge.
+    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -188,22 +179,46 @@ private fun SettingsContent(
                 )
             }
 
-            SectionLabel("STARTUP")
-            SettingsRow(
-                title = "Start the guide when the app opens",
-                subtitle = "Automatically show your last selected position and playstyle when you open MLBB Plus. Requires overlay permission.",
-                checked = autoStartLastRole,
-                onChecked = onAutoStartChange,
-                modifier = Modifier.testTag("settings_autostart_switch")
+            SectionLabel("STARTUP PERMISSIONS")
+            // Two indicator rows instead of in-app switches: the switches that actually
+            // govern background execution live in the phone's settings (MIUI Autostart,
+            // HyperOS Background autostart, EMUI App launch, battery optimization...), and
+            // no public API can read or flip them. Tapping a row opens the right screen;
+            // the return fires the shared "back from settings" snackbar.
+            val context = LocalContext.current
+            val permissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { onBackgroundStartReturned() }
+            PermissionIndicatorRow(
+                icon = AppIcons.Rocket,
+                title = "Autostart / Auto launch",
+                subtitle = "Allow MLBB Plus to auto-launch. Switch lives in your phone's settings (MIUI: Autostart) - status cannot be read by apps.",
+                badgeText = "CHECK IN SETTINGS",
+                badgeColor = ext.info,
+                onClick = {
+                    val screen = BackgroundStartSettings.resolveAutostart(context)
+                    runCatching { permissionLauncher.launch(screen.intent) }
+                        .onFailure {
+                            runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
+                        }
+                },
+                modifier = Modifier.testTag("settings_autostart_indicator")
             )
-            SettingsRow(
-                title = "Auto start from background",
-                subtitle = "Launch the guide automatically when the device starts, so Android does not kill MLBB Plus while you are in-game. Requires overlay permission.",
-                checked = autoStartFromBackground,
-                onChecked = onAutoStartFromBackgroundChange,
-                modifier = Modifier.testTag("settings_autostart_background_switch")
+            PermissionIndicatorRow(
+                icon = AppIcons.Bolt,
+                title = "Background autostart & battery",
+                subtitle = "Allow MLBB Plus to start in the background (MIUI: Background autostart). Battery manager must not restrict it, or the guide is killed in-game.",
+                badgeText = if (batteryUnrestricted) "UNRESTRICTED" else "MAY BE BLOCKED",
+                badgeColor = if (batteryUnrestricted) ext.success else ext.warning,
+                onClick = {
+                    val screen = BackgroundStartSettings.resolveBackgroundStart(context)
+                    runCatching { permissionLauncher.launch(screen.intent) }
+                        .onFailure {
+                            runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
+                        }
+                },
+                modifier = Modifier.testTag("settings_background_start_indicator")
             )
-            BackgroundStartCard(onReturned = onBackgroundStartReturned)
 
             VoiceGuideSection()
 
@@ -566,82 +581,78 @@ private fun speedLabel(rate: Float): String = when {
 }
 
 /**
- * Background-autostart / battery card in the STARTUP section. Vendor battery managers
- * (MIUI, ColorOS, FuntouchOS, EMUI, One UI, OxygenOS, ZenUI) kill the guide's foreground
- * service unless the player allows background activity for this app, and no public API
- * can read those switches - so this card explains the step and deep-links to the right
- * settings screen ([BackgroundStartSettings]: OEM autostart probe chain -> battery
- * optimization list -> app details). The return from settings is detected with
- * [rememberLauncherForActivityResult] and reported through [onReturned].
+ * One permission status row in the STARTUP PERMISSIONS section: icon tile, title,
+ * explanation, a status badge and a chevron. Not a switch - the owning toggle lives in
+ * the phone's settings, so tapping anywhere on the row deep-links there
+ * ([BackgroundStartSettings] resolves the OEM screen; the caller launches it and reports
+ * the return through a snackbar).
  */
 @Composable
-private fun BackgroundStartCard(onReturned: () -> Unit) {
-    val ext = AppTheme.colors
-    val context = LocalContext.current
-    // Resume-reactive: recomputes when the player returns from the settings screen.
-    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { onReturned() }
-    AppCard {
+private fun PermissionIndicatorRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    badgeText: String,
+    badgeColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // A permission indicator, not a switch: the row shows the permission's state and
+    // hands the player over to the phone settings screen that owns it. The whole row
+    // is the touch target (>=48dp).
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(AppShapes.CardLarge)
+            .clickable(onClick = onClick),
+        shape = AppShapes.CardLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .padding(AppDimens.Space16),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            val statusTint = if (batteryUnrestricted) ext.success else ext.warning
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(AppShapes.Card)
-                    .background(statusTint.copy(alpha = 0.16f)),
+                    .background(badgeColor.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 AppIcon(
-                    icon = if (batteryUnrestricted) AppIcons.CircleCheck else AppIcons.Bolt,
+                    icon = icon,
                     contentDescription = null,
-                    tint = statusTint
+                    tint = badgeColor
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                 Text(
-                    text = if (batteryUnrestricted) "Background start is allowed" else "Background start may be blocked",
+                    text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = if (batteryUnrestricted) {
-                        "Battery restrictions are off. If your phone has a separate ‘Autostart’ switch (Xiaomi, Oppo, Vivo, Huawei, Samsung…), keep MLBB Plus enabled there too."
-                    } else {
-                        "Your phone's battery manager may stop the guide while you are in-game. Allow background activity for MLBB Plus to keep it running."
-                    },
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
-        AppOutlinedButton(
-            onClick = {
-                val screen = BackgroundStartSettings.resolve(context)
-                runCatching { launcher.launch(screen.intent) }
-                    .onFailure {
-                        // Exotic OEM builds can throw on start; the app-info page is a
-                        // system, always-exported screen and never fails.
-                        runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
-                    }
-            },
-            leadingIcon = AppIcons.Bolt,
-            modifier = Modifier.testTag("settings_background_start_button")
-        ) {
-            Text(
-                text = "Open autostart / battery settings",
-                style = MaterialTheme.typography.labelLarge
+            AppStatusBadge(
+                text = badgeText,
+                color = badgeColor
+            )
+            AppIcon(
+                icon = AppIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = AppDimens.IconSizeSmall
             )
         }
-        Text(
-            text = "On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

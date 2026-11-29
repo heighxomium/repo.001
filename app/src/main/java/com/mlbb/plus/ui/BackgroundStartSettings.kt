@@ -26,14 +26,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  * app. There is no public API to read or change those switches, so the setup
  * card on Home deep-links the player to the right screen instead.
  *
- * Resolution order ([resolve]):
- *  1. OEM "Autostart / App launch / Background power" screens. Each probe targets
- *     a known component of the vendor's security/battery app; every probe is
- *     checked with [PackageManager.resolveActivity] first, so on devices without
- *     that vendor app (or where the vendor renamed the screen) the probe is
- *     skipped harmlessly - a wrong guess can never crash or open a wrong app.
- *  2. Android's own battery-optimization list ([Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS]),
- *     where the app can be set to unrestricted.
+ * Two deep-link chains, because on MIUI/HyperOS (and several other ROMs) the switches
+ * are separate screens: [resolveAutostart] opens the vendor **Autostart / auto-launch**
+ * page, [resolveBackgroundStart] opens the vendor **Background autostart / battery**
+ * page. Both chains probe vendor components with [PackageManager.resolveActivity] first,
+ * so a wrong or renamed component is skipped harmlessly:
+ *
+ *  1. OEM screens for this chain (see the probe lists below).
+ *  2. Android's own battery-optimization list ([Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS])
+ *     - background-start chain only.
  *  3. Terminal fallback that always exists: the app's own details page
  *     ([Settings.ACTION_APPLICATION_DETAILS_SETTINGS]), which surfaces the
  *     battery/permissions controls on every build.
@@ -59,38 +60,56 @@ data class BackgroundStartScreen(
 object BackgroundStartSettings {
 
     /**
-     * Vendor security/battery components with a per-app autostart or battery
-     * screen, best-effort per vendor. Names drift between vendor builds, which
-     * is fine: unresolvable probes are skipped (see the class doc).
+     * Vendor **autostart / auto-launch** components (the classic "allow the app to
+     * auto-launch at boot / at all" switch, e.g. MIUI Security -> Autostart), best-effort
+     * per vendor. Names drift between vendor builds, which is fine: unresolvable probes
+     * are skipped (see the class doc).
      */
-    private val oemComponentProbes: List<Pair<String, String>> = listOf(
+    private val autostartComponentProbes: List<Pair<String, String>> = listOf(
         // Xiaomi MIUI / HyperOS: Security app -> Autostart.
         "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
-        // Oppo / realme ColorOS: Battery -> App quick freeze, and the older SafeCenter.
+        // Oppo / realme ColorOS: permission startup managers.
         "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
         "com.coloros.safecenter" to "com.coloros.safecenter.startupapp.StartupAppListActivity",
         "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
-        // Vivo FuntouchOS / OriginOS: i Manager -> Background power management.
+        // Vivo FuntouchOS / OriginOS: i Manager -> autostart.
         "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
         "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager",
-        "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity",
         // Huawei EMUI / HarmonyOS: Phone Manager -> App launch.
         "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
         "com.huawei.systemmanager" to "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity",
-        "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
-        // Samsung One UI: Device Care / Smart Manager app battery list.
-        "com.samsung.android.sm" to "com.samsung.android.sm.ui.battery.AppBatteryListActivity",
-        "com.samsung.android.sm_cn" to "com.samsung.android.sm.ui.battery.AppBatteryListActivity",
-        // OnePlus OxygenOS: Battery -> App battery usage (older builds: Chain launch).
+        // OnePlus OxygenOS: chain launch.
         "com.oneplus.security" to "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity",
-        // Asus ZenUI: Mobile Manager -> Autostart / allowed apps.
+        // Asus ZenUI: Mobile Manager -> Autostart.
         "com.asus.mobilemanager" to "com.asus.mobilemanager.autostart.AutoStartActivity",
         "com.asus.mobilemanager" to "com.asus.mobilemanager.entryfunction.EntryFunctionActivity"
     )
 
-    /** The OEM probe intents in preference order (visible for tests). */
-    internal fun oemAutostartIntents(): List<Intent> =
-        oemComponentProbes.map { (pkg, cls) -> Intent().setClassName(pkg, cls) }
+    /**
+     * Vendor **background activity / battery** components - the separate switch that gates
+     * starting work from the background (on MIUI/HyperOS this is the "Background autostart"
+     * app list, distinct from Autostart), best-effort per vendor. The MIUI powerkeeper
+     * screen is the per-app battery list closest to the HyperOS "Background autostart"
+     * page; where a build renamed it, the probe is skipped and the platform battery list
+     * below takes over.
+     */
+    private val backgroundStartComponentProbes: List<Pair<String, String>> = listOf(
+        // Xiaomi MIUI / HyperOS: Security/battery per-app background power list.
+        "com.miui.powerkeeper" to "com.miui.powerkeeper.ui.HiddenAdsConfigActivity",
+        // Huawei EMUI: protected/background apps.
+        "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
+        // Samsung One UI: Device Care per-app battery list.
+        "com.samsung.android.sm" to "com.samsung.android.sm.ui.battery.AppBatteryListActivity",
+        "com.samsung.android.sm_cn" to "com.samsung.android.sm.ui.battery.AppBatteryListActivity"
+    )
+
+    /** The autostart probe intents in preference order (visible for tests). */
+    internal fun autostartIntents(): List<Intent> =
+        autostartComponentProbes.map { (pkg, cls) -> Intent().setClassName(pkg, cls) }
+
+    /** The background-activity/battery probe intents in preference order (visible for tests). */
+    internal fun backgroundStartIntents(): List<Intent> =
+        backgroundStartComponentProbes.map { (pkg, cls) -> Intent().setClassName(pkg, cls) }
 
     /** Android's battery-optimization list (settings redirect, Play-safe). */
     internal fun batteryOptimizationListIntent(): Intent =
@@ -103,25 +122,37 @@ object BackgroundStartSettings {
     )
 
     /**
-     * Picks the best screen for this device: the first OEM autostart screen that
-     * actually resolves, else the battery-optimization list, else the app's
-     * details page. The returned intent is always safe to start.
+     * Picks the best **autostart** screen for this device: the first vendor autostart
+     * screen that actually resolves, else the app's details page (no platform action
+     * exists for the OEM autostart switch). The returned intent is always safe to start.
      */
-    fun resolve(context: Context): BackgroundStartScreen =
-        pick(context, ::isResolvableByPackageManager)
+    fun resolveAutostart(context: Context): BackgroundStartScreen =
+        pick(context, autostartIntents(), ::isResolvableByPackageManager, withBatteryFallback = false)
+
+    /**
+     * Picks the best **background activity / battery** screen: the first vendor screen
+     * that resolves, else Android's battery-optimization list, else the app's details
+     * page. The returned intent is always safe to start.
+     */
+    fun resolveBackgroundStart(context: Context): BackgroundStartScreen =
+        pick(context, backgroundStartIntents(), ::isResolvableByPackageManager, withBatteryFallback = true)
 
     internal fun pick(
         context: Context,
-        isResolvable: (Context, Intent) -> Boolean
+        probes: List<Intent>,
+        isResolvable: (Context, Intent) -> Boolean,
+        withBatteryFallback: Boolean
     ): BackgroundStartScreen {
-        for (intent in oemAutostartIntents()) {
+        for (intent in probes) {
             if (isResolvable(context, intent)) {
                 return BackgroundStartScreen(intent, isOemAutostartScreen = true)
             }
         }
-        val battery = batteryOptimizationListIntent()
-        if (isResolvable(context, battery)) {
-            return BackgroundStartScreen(battery, isOemAutostartScreen = false)
+        if (withBatteryFallback) {
+            val battery = batteryOptimizationListIntent()
+            if (isResolvable(context, battery)) {
+                return BackgroundStartScreen(battery, isOemAutostartScreen = false)
+            }
         }
         // Terminal fallback: system settings handles this action on every build,
         // so it is returned without a guard.

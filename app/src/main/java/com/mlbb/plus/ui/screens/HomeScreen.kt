@@ -390,7 +390,7 @@ private fun RolePanel(
                             )
                             AppOutlinedButton(
                                 onClick = {
-                                    val screen = BackgroundStartSettings.resolve(context)
+                                    val screen = BackgroundStartSettings.resolveBackgroundStart(context)
                                     runCatching { backgroundStartLauncher.launch(screen.intent) }
                                         .onFailure {
                                             // Last resort on exotic OEM builds that throw on start:

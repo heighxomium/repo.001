@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
@@ -66,7 +65,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -85,10 +83,9 @@ import com.mlbb.plus.tts.SpokenStep
 import com.mlbb.plus.tts.VoiceGuideManager
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
+import com.mlbb.plus.ui.icons.LaneIcons
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.icons.AppIcon
-import coil3.compose.AsyncImage
-import coil3.compose.AsyncImagePainter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.json.JSONArray
@@ -1056,56 +1053,6 @@ private val fallbackSpells = listOf(
     TrackedSpell("Vengeance", 75)
 )
 
-/** The enemy lane key ("EXP", "JG", "MID", "GOLD", "ROAM") as its one-letter label. */
-private fun laneLetter(lane: String): String = when (lane) {
-    "EXP" -> "E"
-    "JG" -> "J"
-    "MID" -> "M"
-    "GOLD" -> "G"
-    "ROAM" -> "R"
-    else -> lane.take(1)
-}
-
-/** Lane key -> the bundled lane emblem under assets/lanes/ (no extension). */
-private fun laneAssetName(lane: String): String = when (lane) {
-    "EXP" -> "exp"
-    "JG" -> "jungle"
-    "MID" -> "mid"
-    "GOLD" -> "gold"
-    "ROAM" -> "roam"
-    else -> lane.lowercase()
-}
-
-/**
- * The lane's bundled MLBB emblem (assets/lanes/<lane>.webp, community lane visuals from
- * achedon12/mlbb). The emblems carry their own dark rounded tile, so they render untinted
- * at 20 dp inside the 22 dp cell. If the asset is missing or fails to decode, the
- * one-letter fallback keeps the cell legible. Decorative: the enclosing cell already
- * carries the lane's semantics (contentDescription + testTag).
- */
-@Composable
-private fun LaneIcon(lane: String, fallbackLetter: String, modifier: Modifier = Modifier) {
-    var failed by remember(lane) { mutableStateOf(false) }
-    if (failed) {
-        OutlinedText(
-            text = fallbackLetter,
-            color = TrackerMuted,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            modifier = modifier
-        )
-    } else {
-        AsyncImage(
-            model = "file:///android_asset/lanes/${laneAssetName(lane)}.webp",
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = modifier,
-            onState = { state -> failed = state is AsyncImagePainter.State.Error }
-        )
-    }
-}
 
 /** Seconds left as a short label that fits a 26 dp cell: always plain seconds ("108", "42"). */
 private fun shortCooldown(seconds: Int): String = seconds.toString()
@@ -1202,10 +1149,10 @@ private fun EnemySpellTrackerWidget(
                         contentAlignment = Alignment.Center
                     ) {
                         // One line per cell: while a cooldown runs, the seconds left replace
-                        // the lane emblem (the gold border + progress bar already say
-                        // "cooling"), so the row stays 22 dp tall. When ready, the lane's
-                        // MLBB emblem (assets/lanes/<lane>.webp) identifies it instead of
-                        // the old plain letter.
+                        // the lane glyph (the gold border + progress bar already say
+                        // "cooling"), so the row stays 22 dp tall. When ready, a lane-coloured
+                        // vector glyph (LaneIcons: sword / leaf / star / coin / paper plane)
+                        // identifies the lane — sharp at any density, no bundled bitmaps.
                         if (isCoolingDown) {
                             OutlinedText(
                                 text = shortCooldown(remaining),
@@ -1220,10 +1167,11 @@ private fun EnemySpellTrackerWidget(
                                 modifier = Modifier.padding(horizontal = 2.dp)
                             )
                         } else {
-                            LaneIcon(
-                                lane = laneSpell.lane,
-                                fallbackLetter = laneLetter(laneSpell.lane),
-                                modifier = Modifier.size(20.dp)
+                            AppIcon(
+                                icon = LaneIcons.forLane(laneSpell.lane),
+                                contentDescription = null,
+                                tint = LaneIcons.colorForLane(laneSpell.lane),
+                                size = 18.dp
                             )
                         }
 

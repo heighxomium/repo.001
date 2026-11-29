@@ -79,3 +79,18 @@ already exposes every Tabler icon, so no new import is needed per icon.
 Tabler Icons are MIT-licensed (© Paweł Kuna); the KMP wrapper library is MIT
 too. The upstream dependency is declared in `gradle/libs.versions.toml`, so no
 icon asset or license text ships inside the APK.
+
+## Non-Tabler exception: spell-tracker lane emblems
+
+The spell tracker's five lane cells render **MLBB lane emblems** (assets/
+`lanes/{exp,jungle,mid,gold,roam}.webp`, 50×50 WebP with alpha) instead of
+Tabler glyphs. Source: the community repository `achedon12/mlbb`
+(`public/visuels/lanes`, pinned commit `4c4b50b`). These are game-derived
+fan assets — unlike the original illustrative hero/item portraits — bundled
+as small decorative identifiers; the enclosing cell still carries the lane's
+full accessibility semantics. While a cooldown runs, the seconds replace the
+emblem (the gold border + progress bar signal the state); if an asset fails
+to decode, the renderer falls back to the previous one-letter label
+(`LaneIcon` in `OverlayWidgets.kt`). If the project ever needs strict
+original-art policy compliance, swapping back to letters/Tabler icons is a
+one-composable change.

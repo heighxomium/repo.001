@@ -1,9 +1,12 @@
 package com.mlbb.plus.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,6 +21,11 @@ import org.robolectric.annotation.Config
  * the autostart / battery settings screen (the activity result alone does not
  * mark the UI dirty). The injected `read` lambda counts how often the platform
  * state was actually consulted.
+ *
+ * The lifecycle is driven through a hand-rolled [LifecycleOwner] provided via
+ * [LocalLifecycleOwner] instead of the compose rule's host activity —
+ * `ComposeContentTestRule` (createComposeRule) exposes no activity rule, and a
+ * custom owner tests exactly the resume-observer behaviour under test.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -26,11 +34,26 @@ class RememberBatteryStateTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Minimal LifecycleOwner the test drives by hand. */
+    private class TestOwner : LifecycleOwner {
+        val registry = LifecycleRegistry(this)
+        override val lifecycle: Lifecycle get() = registry
+    }
+
+    private fun resumedOwner(): TestOwner = TestOwner().apply {
+        registry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
     @Test
     fun readsThePlatformStateOnceOnFirstComposition() {
         var reads = 0
+        val owner = resumedOwner()
         composeRule.setContent {
-            rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
+            }
         }
         composeRule.waitForIdle()
         assertEquals(1, reads)
@@ -39,15 +62,25 @@ class RememberBatteryStateTest {
     @Test
     fun recomputesAfterAResumeCycle() {
         var reads = 0
+        val owner = resumedOwner()
         composeRule.setContent {
-            rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
+            }
         }
         composeRule.waitForIdle()
-        val before = reads
-        // Return-from-settings cycle: pause the host activity, then resume it.
-        composeRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
-        composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        assertEquals(1, reads)
+
+        // Return-from-settings cycle: pause + stop must NOT re-read...
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         composeRule.waitForIdle()
-        assertTrue("state must be re-read after ON_RESUME", reads > before)
+        assertEquals(1, reads)
+
+        // ...and the resume must re-read exactly once.
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        composeRule.waitForIdle()
+        assertEquals(2, reads)
     }
 }

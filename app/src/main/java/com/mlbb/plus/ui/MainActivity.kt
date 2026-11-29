@@ -460,6 +460,11 @@ private fun MLBBPlusApp(
                                 },
                                 onOpenKnowledgeBase = {
                                     navController.navigate(AppRoute.KnowledgeBaseRoute)
+                                },
+                                onBackgroundStartReturned = {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
+                                    }
                                 }
                             )
                         }

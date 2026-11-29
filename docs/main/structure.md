@@ -316,7 +316,7 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 | File | Responsibility | Main dependencies / consumers |
 |---|---|---|
 | `MainActivity.kt` | Activity entry point, root navigation, settings/preferences, permission flow, service launch | `GameData`, all screens, `WidgetOverlayService`, `AppUiTheme` |
-| `ui/BackgroundStartSettings.kt` | Deep-links to OEM autostart / battery-optimization screens (resolveActivity-guarded vendor probes → battery list → app-details fallback); feeds the Home setup card's background-start button | Home screen; `<queries>` entries in `AndroidManifest.xml` |
+| `ui/BackgroundStartSettings.kt` | Deep-links to OEM autostart / battery-optimization screens (resolveActivity-guarded vendor probes → battery list → app-details fallback); feeds the Home setup card's and the Settings STARTUP section's background-start buttons | Home and Settings screens; `<queries>` entries in `AndroidManifest.xml` |
 | `WidgetOverlayService.kt` | Foreground service lifecycle, notification (now with Play/Pause + Stop voice actions), active role/type, overlay initialization/show/hide; owns the `VoiceGuideManager` and pushes its state into the notification | `GameData`, `JetOverlay`, `RoamGuideWidget`, `MLBBPlusTheme`, `tts/VoiceGuideManager` |
 | `components/UiKit.kt` | Shared app composables, role/tier colors, gradient accents, search/filter/sort primitives | Main screens |
 | `icons/AppIcons.kt` | Tabler icon registry (via `dev.seyfarth:tabler-icons-kmp`) and the `AppIcon` renderer | Every UI surface (screens, components, overlay widgets) |

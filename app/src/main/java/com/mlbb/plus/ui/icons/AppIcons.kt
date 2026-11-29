@@ -71,6 +71,7 @@ object AppIcons {
     val TrashCan get() = TablerIcons.Outlined.Trash
     val Download get() = TablerIcons.Outlined.Download
     val RotateRight get() = TablerIcons.Outlined.RotateClockwise
+    val Rocket get() = TablerIcons.Outlined.Rocket
     val Filter get() = TablerIcons.Outlined.Filter
     val ArrowTrendUp get() = TablerIcons.Outlined.TrendingUp
     val ArrowTrendDown get() = TablerIcons.Outlined.TrendingDown

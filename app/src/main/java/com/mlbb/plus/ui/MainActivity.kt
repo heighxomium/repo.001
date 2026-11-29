@@ -450,14 +450,6 @@ private fun MLBBPlusApp(
                                         )
                                     }
                                 },
-                                autoStartLastRole = uiState.autoStartLastRole,
-                                onAutoStartChange = { enabled ->
-                                    viewModel.setAutoStartLastRole(enabled, ctx)
-                                },
-                                autoStartFromBackground = uiState.autoStartFromBackground,
-                                onAutoStartFromBackgroundChange = { enabled ->
-                                    viewModel.setAutoStartFromBackground(enabled, ctx)
-                                },
                                 onOpenKnowledgeBase = {
                                     navController.navigate(AppRoute.KnowledgeBaseRoute)
                                 },

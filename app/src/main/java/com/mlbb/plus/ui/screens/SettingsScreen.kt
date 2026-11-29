@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,6 +60,8 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
+import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
@@ -77,7 +81,8 @@ fun SettingsScreen(
     onAutoStartChange: (Boolean) -> Unit,
     autoStartFromBackground: Boolean,
     onAutoStartFromBackgroundChange: (Boolean) -> Unit,
-    onOpenKnowledgeBase: () -> Unit = {}
+    onOpenKnowledgeBase: () -> Unit = {},
+    onBackgroundStartReturned: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -97,6 +102,7 @@ fun SettingsScreen(
             autoStartFromBackground = autoStartFromBackground,
             onAutoStartFromBackgroundChange = onAutoStartFromBackgroundChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
+            onBackgroundStartReturned = onBackgroundStartReturned,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -113,6 +119,7 @@ private fun SettingsContent(
     autoStartFromBackground: Boolean,
     onAutoStartFromBackgroundChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
+    onBackgroundStartReturned: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -196,6 +203,7 @@ private fun SettingsContent(
                 onChecked = onAutoStartFromBackgroundChange,
                 modifier = Modifier.testTag("settings_autostart_background_switch")
             )
+            BackgroundStartCard(onReturned = onBackgroundStartReturned)
 
             VoiceGuideSection()
 
@@ -555,6 +563,86 @@ private fun speedLabel(rate: Float): String = when {
     rate < 0.9f -> "Relaxed 0.85×"
     rate > 1.1f -> "Brisk 1.25×"
     else -> "Normal 1.0×"
+}
+
+/**
+ * Background-autostart / battery card in the STARTUP section. Vendor battery managers
+ * (MIUI, ColorOS, FuntouchOS, EMUI, One UI, OxygenOS, ZenUI) kill the guide's foreground
+ * service unless the player allows background activity for this app, and no public API
+ * can read those switches - so this card explains the step and deep-links to the right
+ * settings screen ([BackgroundStartSettings]: OEM autostart probe chain -> battery
+ * optimization list -> app details). The return from settings is detected with
+ * [rememberLauncherForActivityResult] and reported through [onReturned].
+ */
+@Composable
+private fun BackgroundStartCard(onReturned: () -> Unit) {
+    val ext = AppTheme.colors
+    val context = LocalContext.current
+    // Resume-reactive: recomputes when the player returns from the settings screen.
+    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { onReturned() }
+    AppCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+        ) {
+            val statusTint = if (batteryUnrestricted) ext.success else ext.warning
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(AppShapes.Card)
+                    .background(statusTint.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                AppIcon(
+                    icon = if (batteryUnrestricted) AppIcons.CircleCheck else AppIcons.Bolt,
+                    contentDescription = null,
+                    tint = statusTint
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                Text(
+                    text = if (batteryUnrestricted) "Background start is allowed" else "Background start may be blocked",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = if (batteryUnrestricted) {
+                        "Battery restrictions are off. If your phone has a separate ‘Autostart’ switch (Xiaomi, Oppo, Vivo, Huawei, Samsung…), keep MLBB Plus enabled there too."
+                    } else {
+                        "Your phone's battery manager may stop the guide while you are in-game. Allow background activity for MLBB Plus to keep it running."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        AppOutlinedButton(
+            onClick = {
+                val screen = BackgroundStartSettings.resolve(context)
+                runCatching { launcher.launch(screen.intent) }
+                    .onFailure {
+                        // Exotic OEM builds can throw on start; the app-info page is a
+                        // system, always-exported screen and never fails.
+                        runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
+                    }
+            },
+            leadingIcon = AppIcons.Bolt,
+            modifier = Modifier.testTag("settings_background_start_button")
+        ) {
+            Text(
+                text = "Open autostart / battery settings",
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+        Text(
+            text = "On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable

@@ -31,4 +31,5 @@
     <string name="state_no_items_message">No active items match your current search or filters.</string>
     <string name="snackbar_overlay_running">Guide running — switch to your game</string>
     <string name="snackbar_permission_needed">Allow “Display over other apps” for MLBB Plus, then return here.</string>
+    <string name="snackbar_background_start_returned">Back from settings — if “Background autostart” / “No battery restrictions” is on for MLBB Plus, the floating guide can keep running over your game.</string>
 </resources>

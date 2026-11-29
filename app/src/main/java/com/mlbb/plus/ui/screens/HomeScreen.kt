@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -50,9 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
+import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.GradientHairline
@@ -78,6 +84,7 @@ fun HomeScreen(
     overlayGranted: Boolean,
     overlayRunning: Boolean,
     onLaunchWidget: () -> Unit,
+    onBackgroundStartReturned: () -> Unit,
     onHeroClick: (Int) -> Unit,
 ) {
     val roles = remember { RoleTypes.roles }
@@ -124,6 +131,7 @@ fun HomeScreen(
                     onRoleTypeChange = onRoleTypeChange,
                     overlayGranted = overlayGranted,
                     overlayRunning = overlayRunning,
+                    onBackgroundStartReturned = onBackgroundStartReturned,
                     onHeroClick = onHeroClick
                 )
 
@@ -187,9 +195,18 @@ private fun RolePanel(
     onRoleTypeChange: (String) -> Unit,
     overlayGranted: Boolean,
     overlayRunning: Boolean,
+    onBackgroundStartReturned: () -> Unit,
     onHeroClick: (Int) -> Unit,
 ) {
     val ext = AppTheme.colors
+    val context = LocalContext.current
+    // Resume-reactive: recomputes when the player returns from the settings screen.
+    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
+    // Fires when the player returns from the autostart / battery settings screen that the
+    // background-start button below opens (registerForActivityResult contract).
+    val backgroundStartLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { onBackgroundStartReturned() }
     val livePatch = GameData.patchNotes.shortVersion
     val guideStale = guide != null && guide.patch.isNotBlank() &&
         guide.patch.substringBefore("-") != livePatch
@@ -342,6 +359,50 @@ private fun RolePanel(
                             style = MaterialTheme.typography.bodySmall,
                             color = if (overlayGranted) ext.success else ext.warning
                         )
+                    }
+                    // Background autostart / battery: vendor battery managers kill the overlay's
+                    // foreground service unless the player allows it. Deep-link to the right
+                    // screen (OEM autostart -> battery list -> app info, resolved via
+                    // PackageManager in BackgroundStartSettings) — a settings redirect only,
+                    // never the restricted REQUEST_IGNORE_BATTERY_OPTIMIZATIONS dialog.
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                    ) {
+                        AppIcon(
+                            icon = if (batteryUnrestricted) AppIcons.CircleCheck else AppIcons.Bolt,
+                            contentDescription = null,
+                            tint = if (batteryUnrestricted) ext.success else ext.warning,
+                            size = 16.dp
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                        ) {
+                            Text(
+                                text = if (batteryUnrestricted) {
+                                    "Battery is unrestricted. If your phone also has a separate ‘Autostart’ switch (Xiaomi, Oppo, Vivo, Huawei, Samsung…), allow MLBB Plus there too."
+                                } else {
+                                    "To keep the floating guide running in the background, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (batteryUnrestricted) ext.success else ext.warning
+                            )
+                            AppOutlinedButton(
+                                onClick = {
+                                    val screen = BackgroundStartSettings.resolve(context)
+                                    runCatching { backgroundStartLauncher.launch(screen.intent) }
+                                        .onFailure {
+                                            // Last resort on exotic OEM builds that throw on start:
+                                            // the app-info page is a system, always-exported screen.
+                                            runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
+                                        }
+                                },
+                                leadingIcon = AppIcons.Bolt
+                            ) {
+                                Text("Open autostart / battery settings")
+                            }
+                        }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

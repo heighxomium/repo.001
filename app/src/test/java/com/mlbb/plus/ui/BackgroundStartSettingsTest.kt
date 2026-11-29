@@ -63,7 +63,9 @@ class BackgroundStartSettingsTest {
     fun resolveEndsAtTheAppDetailsPageWhenNothingResolves() {
         val screen = BackgroundStartSettings.pick(app) { _, _ -> false }
         assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, screen.intent.action)
-        assertEquals("package:com.mlbb.plus", screen.intent.data.toString())
+        // Relative to the app under test: Robolectric reports a test-package name,
+        // not the release applicationId, so the id must not be hard-coded here.
+        assertEquals("package:" + app.packageName, screen.intent.data.toString())
         assertFalse(screen.isOemAutostartScreen)
     }
 
@@ -73,7 +75,7 @@ class BackgroundStartSettingsTest {
         // so this exercises the terminal fallback of the real (unmodified) chain.
         val screen = BackgroundStartSettings.resolve(app)
         assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, screen.intent.action)
-        assertEquals("package:com.mlbb.plus", screen.intent.data.toString())
+        assertEquals("package:" + app.packageName, screen.intent.data.toString())
     }
 
     @Test

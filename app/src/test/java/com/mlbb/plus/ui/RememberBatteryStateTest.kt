@@ -26,6 +26,11 @@ import org.robolectric.annotation.Config
  * [LocalLifecycleOwner] instead of the compose rule's host activity —
  * `ComposeContentTestRule` (createComposeRule) exposes no activity rule, and a
  * custom owner tests exactly the resume-observer behaviour under test.
+ *
+ * The owner is only CREATED when the composable composes, mirroring the app
+ * (MainActivity composes in onCreate, before the first resume). Attaching the
+ * observer to an already-RESUMED owner would instead replay a synthetic
+ * ON_RESUME through LifecycleRegistry's state sync and double-count the read.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -40,16 +45,24 @@ class RememberBatteryStateTest {
         override val lifecycle: Lifecycle get() = registry
     }
 
-    private fun resumedOwner(): TestOwner = TestOwner().apply {
+    private fun createdOwner(): TestOwner = TestOwner().apply {
         registry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    private fun startAndResume(owner: TestOwner) {
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    private fun stop(owner: TestOwner) {
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
     }
 
     @Test
     fun readsThePlatformStateOnceOnFirstComposition() {
         var reads = 0
-        val owner = resumedOwner()
+        val owner = createdOwner()
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                 rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
@@ -62,7 +75,7 @@ class RememberBatteryStateTest {
     @Test
     fun recomputesAfterAResumeCycle() {
         var reads = 0
-        val owner = resumedOwner()
+        val owner = createdOwner()
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                 rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
@@ -71,16 +84,19 @@ class RememberBatteryStateTest {
         composeRule.waitForIdle()
         assertEquals(1, reads)
 
-        // Return-from-settings cycle: pause + stop must NOT re-read...
-        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        composeRule.waitForIdle()
-        assertEquals(1, reads)
-
-        // ...and the resume must re-read exactly once.
-        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        // Return-from-settings cycle: start + resume re-read exactly once.
+        startAndResume(owner)
         composeRule.waitForIdle()
         assertEquals(2, reads)
+
+        // Pause + stop must NOT re-read (no resumed event).
+        stop(owner)
+        composeRule.waitForIdle()
+        assertEquals(2, reads)
+
+        // The next resume (e.g. another settings round trip) re-reads once more.
+        startAndResume(owner)
+        composeRule.waitForIdle()
+        assertEquals(3, reads)
     }
 }

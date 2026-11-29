@@ -136,6 +136,7 @@ private fun MLBBPlusApp(
 
     val overlayRunningMsg = stringResource(R.string.snackbar_overlay_running)
     val overlayPermissionMsg = stringResource(R.string.snackbar_permission_needed)
+    val backgroundStartReturnedMsg = stringResource(R.string.snackbar_background_start_returned)
 
     var autoStartTriggeredThisSession by remember { mutableStateOf(false) }
 
@@ -336,6 +337,11 @@ private fun MLBBPlusApp(
                                         snackbarHostState.showSnackbar(
                                             if (started) overlayRunningMsg else overlayPermissionMsg
                                         )
+                                    }
+                                },
+                                onBackgroundStartReturned = {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
                                     }
                                 },
                                 onHeroClick = { heroId ->

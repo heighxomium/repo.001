@@ -203,7 +203,7 @@ private fun SettingsContent(
                 onChecked = onAutoStartFromBackgroundChange,
                 modifier = Modifier.testTag("settings_autostart_background_switch")
             )
-            BackgroundStartCard(onBackgroundStartReturned = onBackgroundStartReturned)
+            BackgroundStartCard(onReturned = onBackgroundStartReturned)
 
             VoiceGuideSection()
 

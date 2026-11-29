@@ -6,6 +6,16 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 /**
  * Deep-links to the device's background-autostart / battery-optimization settings.
@@ -131,4 +141,32 @@ object BackgroundStartSettings {
         val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         return power?.isIgnoringBatteryOptimizations(context.packageName) ?: false
     }
+}
+
+/**
+ * Reactive Compose state wrapper around
+ * [BackgroundStartSettings.isIgnoringBatteryOptimizations].
+ *
+ * The plain function is a snapshot: a composable that calls it during composition
+ * would keep a stale value after the player returns from the autostart / battery
+ * screen (nothing else marks the UI dirty). This recomputes on every `ON_RESUME` —
+ * which is exactly when the player lands back in the app after toggling the
+ * switch. The activity result is delivered before `ON_RESUME`, so the resumed
+ * read already sees the change. The injected [read] exists for tests.
+ */
+@Composable
+fun rememberIgnoringBatteryOptimizations(
+    read: (Context) -> Boolean = BackgroundStartSettings::isIgnoringBatteryOptimizations
+): Boolean {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var resumeTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) resumeTick += 1
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    return remember(resumeTick, context) { read(context) }
 }

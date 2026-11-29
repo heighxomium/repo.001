@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
@@ -199,7 +200,8 @@ private fun RolePanel(
 ) {
     val ext = AppTheme.colors
     val context = LocalContext.current
-    val batteryUnrestricted = BackgroundStartSettings.isIgnoringBatteryOptimizations(context)
+    // Resume-reactive: recomputes when the player returns from the settings screen.
+    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
     // Fires when the player returns from the autostart / battery settings screen that the
     // background-start button below opens (registerForActivityResult contract).
     val backgroundStartLauncher = rememberLauncherForActivityResult(

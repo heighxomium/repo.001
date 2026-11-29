@@ -61,6 +61,7 @@ import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
@@ -577,7 +578,8 @@ private fun speedLabel(rate: Float): String = when {
 private fun BackgroundStartCard(onReturned: () -> Unit) {
     val ext = AppTheme.colors
     val context = LocalContext.current
-    val batteryUnrestricted = BackgroundStartSettings.isIgnoringBatteryOptimizations(context)
+    // Resume-reactive: recomputes when the player returns from the settings screen.
+    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { onReturned() }

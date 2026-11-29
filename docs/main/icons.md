@@ -80,15 +80,18 @@ Tabler Icons are MIT-licensed (© Paweł Kuna); the KMP wrapper library is MIT
 too. The upstream dependency is declared in `gradle/libs.versions.toml`, so no
 icon asset or license text ships inside the APK.
 
-## Lane glyphs in the spell tracker (vector redraw)
+## Lane emblems in the spell tracker (quality-enhanced)
 
-The spell tracker's five lane cells render **lane-coloured Tabler glyphs**
-(`ui/icons/LaneIcons.kt`) instead of plain letters: sword (EXP, orange),
-leaf (Jungle, green), star (Mid, sky), coin (Gold, gold) and paper plane
-(Roam, violet). The first iteration bundled community lane-emblem bitmaps
-(`achedon12/mlbb`, `public/visuels/lanes`); they went blurry at the 18–20 dp
-cell size and were game-derived art, so they were **redrawn as vectors**
-(redesign 2026-11-29): sharp at any density, consistent with the app's
-2 dp-stroke icon language, and free of official game assets — no lane bitmaps
-ship in the APK. While a cooldown runs, the seconds still replace the glyph;
-the cell keeps its accessibility semantics.
+The spell tracker's five lane cells render **MLBB lane emblems** (assets/
+`lanes/{exp,jungle,mid,gold,roam}.webp`) from the community repository
+`achedon12/mlbb` (`public/visuels/lanes`, pinned commit `4c4b50b`). The
+originals are 50×50 and went blurry at the ~60 px cell density, so the
+bundled copies are **quality-enhanced to 200×200** (4× Lanczos upscale plus
+an unsharp-mask pass, alpha preserved; a maintenance note: the enhancement
+recipe is documented here rather than scripted in `scripts/`). Cells render
+at 20 dp, so the bitmap is downsampled at draw time — sharp, not blurry.
+These are game-derived fan assets (see the provenance caveat below); while a
+cooldown runs, the seconds replace the emblem, and if an asset fails to
+decode the renderer falls back to the one-letter label (`LaneIcon` in
+`OverlayWidgets.kt`). A vector-redraw variant was tried and reverted on
+2026-11-29 in favour of the authentic emblems.

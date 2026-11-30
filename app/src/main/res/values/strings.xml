@@ -12,6 +12,18 @@
     <string name="notif_action_pause_voice">Pause voice</string>
     <string name="notif_action_stop_voice">Stop voice</string>
 
+    <!-- Floating guide display mode (Settings screen + RoamGuideWidget / FloatingGuide) -->
+    <string name="guide_mode_title">Widget display mode</string>
+    <string name="guide_mode_subtitle">What the guide shows when you tap the floating bubble.</string>
+    <string name="guide_mode_full">Full</string>
+    <string name="guide_mode_simplified">Simplified</string>
+    <string name="guide_mode_mini">Mini</string>
+    <string name="guide_mode_full_desc">Guide row, clock corrections, spell tracker</string>
+    <string name="guide_mode_simplified_desc">Header card only, no guide row</string>
+    <string name="guide_mode_mini_desc">Lane buttons, timer runs in the background</string>
+    <string name="guide_mode_applied">Applies to a running overlay right away.</string>
+    <string name="guide_mini_return">Return to the floating bubble</string>
+
     <!-- Shared component & screen labels -->
     <string name="action_back">Back</string>
     <string name="action_retry">Retry</string>

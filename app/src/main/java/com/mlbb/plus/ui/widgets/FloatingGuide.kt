@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,10 +24,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.tts.VoiceGuideManager
+import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
@@ -38,9 +41,11 @@ import com.mlbb.plus.ui.icons.AppIcons
  *   before, and dragging it down onto the trash target that appears at the bottom of the
  *   screen closes the overlay (chat-head style). The bubble shrinks away from the target
  *   while it is armed, and only an intentional drop closes - a cancelled gesture never does.
- * - **Guide** (landscape only): the full card, opened by tapping the bubble and collapsed by
- *   the collapse control in its header. Rotating to portrait closes it, and the bubble
- *   remains. Portrait never shows the card, which leaves the screen to the game.
+ * - **Guide** (landscape only): the card, opened by tapping the bubble and collapsed by the
+ *   collapse control in its header — or, in mini mode, the small lane cluster with its own
+ *   return control (see [FloatingGuideSettings.widgetDisplayMode]). Rotating to portrait closes
+ *   it, and the bubble remains. Portrait never shows the guide, which leaves the screen to the
+ *   game.
  *
  * The transition animates in both directions. The card grows out of the bubble's position.
  * The card stays composed while the bubble is shown, so its game clock, objective state and
@@ -68,10 +73,19 @@ fun FloatingGuide(
     LaunchedEffect(onBack) { JetOverlay.onDismiss = onBack }
     val dismissArmed = JetOverlay.dismissArmed.value
     var spellsOpen by rememberSaveable { mutableStateOf(false) }
+    // Mini replaces the card with its own small cluster, so the wide tracker window is never
+    // needed there — and must not stay up, because an overlay window eats touches across its
+    // whole width. Read through the same revision the widget uses, so a mode change in Settings
+    // resizes a running window too.
+    val context = LocalContext.current
+    val settingsRevision = FloatingGuideSettings.revision
+    val miniMode = remember(settingsRevision, context) {
+        FloatingGuideSettings.widgetDisplayMode(context) == FloatingGuideSettings.MODE_MINI
+    }
     // The Android window must be resized too: a wrap-content window can otherwise
     // constrain Compose to its old compact width when the tracker opens.
-    LaunchedEffect(open, spellsOpen, JetOverlay.screenWidthDp) {
-        JetOverlay.setTrackerWindowExpanded(open && spellsOpen)
+    LaunchedEffect(open, spellsOpen, miniMode, JetOverlay.screenWidthDp) {
+        JetOverlay.setTrackerWindowExpanded(open && spellsOpen && !miniMode)
     }
     val progress by animateFloatAsState(
         targetValue = if (open) 1f else 0f,

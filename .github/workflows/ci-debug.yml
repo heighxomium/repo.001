@@ -1,0 +1,51 @@
+# TEMPORARY debugging workflow — added only to read unit-test failure messages as
+# check-run annotations, because this sandbox cannot reach the Actions log/artifact
+# storage hosts. Delete once the run is green; the real build is agent.yml.
+name: CI Debug (unit test details)
+
+on:
+  push:
+    branches:
+      - arena/9ac0947f-repo-001
+
+permissions:
+  contents: read
+
+jobs:
+  unit-test-details:
+    name: Unit test failure details
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --continue --console=plain --stacktrace testDebugUnitTest 2>&1 | tee test.log || true
+
+      - name: Annotate failing tests
+        if: always()
+        run: |
+          found=0
+          for f in $(find app/build/test-results -name 'TEST-*.xml' 2>/dev/null); do
+            while IFS= read -r line; do
+              found=1
+              echo "::error file=${f##*/}::${line}"
+            done < <(tr '\n' '~' < "$f" | sed 's~</testcase>~\n</testcase>~g' | grep -E '<failure|<error message' | cut -c1-800 | sed 's~^~FAILED ~')
+          done
+          if [ "$found" = "0" ]; then
+            echo "no <failure> in the XML reports; log lines of interest:"
+            grep -E 'FAILED|error:|^e: |What went wrong' test.log | head -20 | sed 's~^~::error::~' || true
+            echo "::error title=No test failure XML::testDebugUnitTest did not report a failed testcase - see the log lines above (or the task itself failed)."
+          fi

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Redesign spacing tokens mirror AppDimens (theme/Dimens.kt).
-     XML layouts (none currently) and future View code must use
-     these instead of hardcoded dp values. -->
-<resources>
-</resources>

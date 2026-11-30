@@ -89,22 +89,25 @@ class WidgetModeLayoutTest {
 
     @Test
     fun cooldownIsPureGameTimeSoAPausedClockFreezesIt() {
-        // Nothing here reads the wall clock: at game time 0:55 the lane sits at 15s and its bar
-        // is a sixth full, and it still says so an hour later. That is exactly why mini has to
-        // start the game clock itself for these numbers to move at all.
-        assertEquals(15, laneCooldownRemaining(90, 40, 55))
+        // Nothing here reads the wall clock. A 90s spell tapped at 0:40 has 75s left at 0:55,
+        // and still says 75s however long the player sits in the shop: the seconds only move
+        // when the game clock does, which is exactly why mini has to start that clock itself.
+        assertEquals(75, laneCooldownRemaining(90, 40, 55))
         assertEquals(0.1667, laneCooldownProgress(90, 40, 55).toDouble(), 0.0001)
     }
 
     @Test
-    fun rewindingTheClockLengthensTheCooldownBackToItsCap() {
-        // The −10s correction moves the game clock backwards, so the enemy's spell is not back
-        // yet: the remaining seconds grow, but never past the spell's own cooldown, and the bar
-        // clamps at empty instead of running backwards.
-        assertEquals(60, laneCooldownRemaining(50, 100, 90))
-        assertEquals(50, laneCooldownRemaining(50, 100, 50))
-        assertEquals(0.0, laneCooldownProgress(50, 100, 90).toDouble(), 0.0)
-        assertEquals(0.0, laneCooldownProgress(50, 100, 50).toDouble(), 0.0)
+    fun rewindingTheClockLengthensTheCooldownButNeverPastTheCap() {
+        // A 120s Flicker tapped at 1:40 is down to 110s by 1:50. Correct the clock back ten
+        // seconds and the countdown restarts from the spell's own cooldown: the remaining
+        // seconds grow, never past 120, and the bar clamps at empty instead of running
+        // backwards — the game clock can be rewound, a cooldown cannot be overspent.
+        assertEquals(110, laneCooldownRemaining(120, 100, 110))
+        assertEquals(120, laneCooldownRemaining(120, 100, 90))
+        assertEquals(120, laneCooldownRemaining(120, 100, 0))
+        assertEquals(0.0833, laneCooldownProgress(120, 100, 110).toDouble(), 0.0001)
+        assertEquals(0.0, laneCooldownProgress(120, 100, 90).toDouble(), 0.0)
+        assertEquals(0.0, laneCooldownProgress(120, 100, 0).toDouble(), 0.0)
     }
 
     @Test

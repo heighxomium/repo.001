@@ -1,0 +1,7415 @@
+{
+  "version": "2.2.23-buildtree-2026-11-23",
+  "latest": true,
+  "updated": "2026-11-26",
+  "patchDate": "2026-11-11",
+  "patchName": "Patch 2.2.23 — Popol and Kupa Revamp (Original Server)",
+  "season": "Season 42 — Starward Decade",
+  "source": "https://mobile-legends.fandom.com/wiki/Equipment",
+  "totalItems": 99,
+  "totalActiveItems": 99,
+  "patchChanges": [
+    "Removed unavailable legacy/duplicate items as of Nov 26, 2026: Courage Mask (4003, replaced by Blessing: Encourage), legacy shop Favor (4004, replaced by Blessing: Favor), and Athena’s Shield (3004, renamed to Valkyrie’s Shield 3015).",
+    "Chastise Pauldron (3009) NERFED: Chastise 75% -> 80% (attackers keep more Attack Speed)",
+    "Antique Cuirass (3003) BUFFED: Deter 6% -> 8% per stack",
+    "Twilight Armor (3007) REMOVED — replaced by Chastise Pauldron",
+    "All other items: stats, prices, passives and descriptions corrected to Nov 2026 values (many were pre-2024 values in 2.2.23 file, e.g. Demon Hunter Sword, Endless Battle, Blade Armor, Guardian Helmet, Winter Crown, Starlium Scythe)",
+    "ADDED 2026-11-21: 66 items — 12 Attack Tier 1/2, 10 Magic Tier 1/2, 11 Defense Tier 1/2, Boots, Expert Gloves, 17 missing Tier 3 (Great Dragon Spear, Rose Gold Meteor, Wishing Lantern, Ice Queen Wand, Concentrated Energy, Clock of Destiny, Enchanted Talisman, Feather of Heaven, Divine Glaive, Queen's Wings, Thunder Belt, Cursed Helmet, Oracle, Brute Force Breastplate, Valkyrie's Shield, Arcane Boots, Demon Shoes), 3 potions, 8 Roam/Jungle blessings + Roam Boots, 3 legacy/alias entries.",
+    "Small items: Dagger (1101), Knife, Javelin, Vampire Mallet, Iron Hunting Bow, Legion Sword, Regular Spear, Ogre Tomahawk, Fury Hammer, Rogue Meteor, Swift Crossbow, Magic Blade, Mystery Codex, Power Crystal, Magic Necklace, Book of Sages, Magic Wand, Exotic Veil, Mystic Container, Tome of Evil, Elegant Gem, Azure Blade, Vitality Crystal, Leather Jerkin, Magic Resist Cloak, Healing Necklace, Hero's Ring, Steel Legplates, Ares Belt, Molten Essence (3108), Dreadnaught Armor, Black Ice Shield, Silence Robe, Boots, Expert Gloves.",
+    "Broadsword: No item literally named Broadsword exists in MLBB. Legion Sword (1106) is the Tier 2 Physical Attack component players mean by 'broadsword'. No fake Broadsword entry was created.",
+    "Portraits: Added 'portrait' + 'fandomFile' to every item. See items_portraits.md for the flat code-block list.",
+    "Original 41 items kept unchanged (IDs, stats, buildPaths) so heroes.json references still work. New items use IDs 1017-1018, 2007-2013, 3010-3015, 4105-4112, 5006-5007, 5101, 6101, 9101-9103, 1101-1112, 2101-2110, 3101-3111, 9901-9903."
+  ],
+  "notes": [
+    "broadsword",
+    "portraitPattern",
+    "blessings",
+    "equipmentSource",
+    "portraitOverrides",
+    "Removed legacy entries: Roam Boots, Blade of Despair Fragment, Pirate's Dagger, and Mana Necklace. Equipment page direct access was blocked; names were cross-checked against its search-indexed mirrored list where available. This list may not be exhaustive.",
+    "Removed Twilight Armor; replaced by Chastise Pauldron."
+  ],
+  "schema": {
+    "id": "Stable MLBB Plus item ID. Heroes.json coreItems and coreBuild reference this ID.",
+    "name": "Official in-game item name",
+    "category": "Attack / Magic / Defense / Movement / Roam / Jungle",
+    "price": "Gold cost in shop",
+    "stats": "Display strings for Items screen — shown as bullet list",
+    "statsDetailed": "Structured stats for future filtering / comparison",
+    "passive/active": "Passive and Active effects, or null if none",
+    "buildPath": "Component item names — shown as Build Path in Detail",
+    "counters/counteredBy": "Item IDs that counter / are countered by this item",
+    "synergiesHeroes/worksAgainstHeroes": "Hero IDs from heroes.json",
+    "image": "Relative path in assets/ — assets/items/{id}.webp",
+    "patchVersion": "Patch version this entry reflects",
+    "status": "active / removed (legacy)",
+    "portrait": "Fandom portrait URL — static.wikia.nocookie.net/mobile-legends/images/...",
+    "fandomFile": "Fandom filename used to build portrait URL",
+    "buildPathIds": "Component item IDs used to assemble this item",
+    "buildsInto": "Finished item IDs that use this item as a component",
+    "goodAgainstHeroes": "Hero IDs this item is effective against",
+    "badAgainstHeroes": "Hero IDs that counter the item strategy",
+    "goodWithHeroes": "Hero IDs that synergize with the item",
+    "priceType": "shop for directly purchasable items; granted for blessing upgrades",
+    "priceNote": "Explanation when there is no standalone shop price",
+    "goodAgainst": "Item IDs this equipment counters",
+    "badAgainst": "Item IDs that counter this equipment",
+    "goodWith": "Hero IDs with synergy for this equipment"
+  },
+  "items": [
+    {
+      "id": 1001,
+      "name": "Blade of Despair",
+      "slug": "blade-of-despair",
+      "category": "Attack",
+      "tier": "S",
+      "price": 3010,
+      "sellPrice": 1806,
+      "stats": [
+        "+160 Physical Attack",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 160
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Despair",
+        "description": "Dealing damage to non-Minion enemies below 50% HP increases Physical Attack by 25% for 2 seconds (takes effect before the damage is dealt)."
+      },
+      "active": null,
+      "description": "The highest Physical Attack item in the game. Core finisher for burst marksmen and assassins who want to snowball low-HP targets. The +5% Movement Speed helps chase and reposition.",
+      "lore": "A blade that thirsts for despair.",
+      "buildPath": [
+        "Legion Sword",
+        "Legion Sword"
+      ],
+      "buildsInto": [],
+      "image": "items/1001.webp",
+      "counters": [
+        3001,
+        3002
+      ],
+      "counteredBy": [
+        3001,
+        3003
+      ],
+      "synergiesHeroes": [
+        60,
+        31,
+        79
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25,
+        61
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Assassin"
+      ],
+      "tags": [
+        "attack",
+        "burst"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d5/Blade_of_Despair.png",
+      "fandomFile": "Blade_of_Despair.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25,
+        61
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        31,
+        79
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3001,
+        3002
+      ],
+      "badAgainst": [
+        3001,
+        3003
+      ],
+      "goodWith": [
+        60,
+        31,
+        79
+      ]
+    },
+    {
+      "id": 1002,
+      "name": "Demon Hunter Sword",
+      "slug": "demon-hunter-sword",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2180,
+      "sellPrice": 1308,
+      "stats": [
+        "+35 Physical Attack",
+        "+20% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 35
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        }
+      ],
+      "passive": {
+        "name": "Engulf / Devour",
+        "description": "Engulf: Basic Attacks deal 8% of the target's current HP as extra Physical Damage (capped at 60 against minions). Devour: Each Basic Attack recovers 10 (+4*Hero Level) HP. This effect is halved against minions."
+      },
+      "active": null,
+      "description": "The premier anti-tank marksman item. Percentage current-HP damage shreds high-HP fighters and tanks, while Devour gives sustain in extended trades. Core vs Gloo, Masha, Belerick and other high-HP frontlines.",
+      "lore": "\"A blade with its core carved from the bones of an Iceland Golem, the power that resides within almost seems to impart the fierce history of those giants in the time before they were slain.\"",
+      "buildPath": [
+        "Dagger",
+        "Vampire Mallet"
+      ],
+      "buildsInto": [],
+      "image": "items/1002.webp",
+      "counters": [
+        3001,
+        3003
+      ],
+      "counteredBy": [
+        3002,
+        3003,
+        3015
+      ],
+      "synergiesHeroes": [
+        60,
+        87,
+        31
+      ],
+      "worksAgainstHeroes": [
+        70,
+        104,
+        117
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "anti-tank"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/1a/Demon_Hunter_Sword.png",
+      "fandomFile": "Demon_Hunter_Sword.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        1104
+      ],
+      "goodAgainstHeroes": [
+        70,
+        104,
+        117
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        87,
+        31
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3001,
+        3003
+      ],
+      "badAgainst": [
+        3002,
+        3003,
+        3015
+      ],
+      "goodWith": [
+        60,
+        87,
+        31
+      ]
+    },
+    {
+      "id": 1003,
+      "name": "Berserker's Fury",
+      "slug": "berserkers-fury",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2390,
+      "sellPrice": 1434,
+      "stats": [
+        "+65 Physical Attack",
+        "+25% Crit Chance",
+        "+40% Crit Damage"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 65
+        },
+        {
+          "stat": "Crit Chance",
+          "value": "25%"
+        },
+        {
+          "stat": "Crit Damage",
+          "value": "40%"
+        }
+      ],
+      "passive": {
+        "name": "Doom",
+        "description": "Crits deal +40% extra damage. Critical strikes grant an extra 5% Physical Attack for 2 seconds."
+      },
+      "active": null,
+      "description": "Core crit item for marksmen. The +40% Crit Damage makes every crit hit much harder, and the short Physical Attack buff on crit rewards aggressive trading. Best paired with Windtalker and Haas's Claws.",
+      "lore": "Fury of a berserker.",
+      "buildPath": [
+        "Blade of Despair Fragment",
+        "Javelin"
+      ],
+      "buildsInto": [],
+      "image": "items/1003.webp",
+      "counters": [],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        13,
+        43
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "crit"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/6/6c/Berserker%27s_Fury.png",
+      "fandomFile": "Berserker%27s_Fury.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1103
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        13,
+        43
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        13,
+        43
+      ]
+    },
+    {
+      "id": 1004,
+      "name": "Malefic Roar",
+      "slug": "malefic-roar",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2060,
+      "sellPrice": 1236,
+      "stats": [
+        "+60 Physical Attack"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 60
+        },
+        {
+          "stat": "Physical Penetration",
+          "value": "30%"
+        }
+      ],
+      "passive": {
+        "name": "Armor Buster / Breaker",
+        "description": "Armor Buster: Increase Physical Penetration by 30%. Breaker: When attacking an enemy, gains 0.1% extra Physical Penetration for each point of the enemy's Physical Defense, capped at 30%."
+      },
+      "active": null,
+      "description": "The anti-tank penetration item. Scales against high-Defense targets, so it gets stronger the tankier the enemy is. Essential vs Defense-heavy teams stacking Blade Armor, Antique Cuirass and Dominance Ice.",
+      "lore": "Roar that shatters armor.",
+      "buildPath": [
+        "Legion Sword",
+        "Pirate's Dagger"
+      ],
+      "buildsInto": [],
+      "image": "items/1004.webp",
+      "counters": [
+        3001,
+        3002,
+        3003
+      ],
+      "counteredBy": [
+        3006
+      ],
+      "synergiesHeroes": [
+        79,
+        65,
+        3
+      ],
+      "worksAgainstHeroes": [
+        70,
+        104,
+        41
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Assassin",
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "penetration",
+        "anti-tank"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/12/Malefic_Roar.png",
+      "fandomFile": "Malefic_Roar.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106
+      ],
+      "goodAgainstHeroes": [
+        70,
+        104,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        79,
+        65,
+        3
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3001,
+        3002,
+        3003
+      ],
+      "badAgainst": [
+        3006
+      ],
+      "goodWith": [
+        79,
+        65,
+        3
+      ]
+    },
+    {
+      "id": 1005,
+      "name": "Wind of Nature",
+      "slug": "wind-of-nature",
+      "category": "Attack",
+      "tier": "A",
+      "price": 1910,
+      "sellPrice": 1146,
+      "stats": [
+        "+30 Physical Attack",
+        "+20% Attack Speed",
+        "+10% Lifesteal"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 30
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "10%"
+        }
+      ],
+      "passive": null,
+      "active": {
+        "name": "Wind Chant",
+        "description": "Become immune to all Physical Damage for 2 seconds (duration is halved if Main Role is not Marksman; 90 seconds cooldown)."
+      },
+      "description": "Defensive active for marksmen vs burst physical damage. Time it against Saber, Hayabusa, Lancelot or Moskov ultimates to survive the burst and turn the fight.",
+      "lore": "Ride the wind, dodge death.",
+      "buildPath": [
+        "Dagger",
+        "Vampire Mallet"
+      ],
+      "buildsInto": [],
+      "image": "items/1005.webp",
+      "counters": [
+        3,
+        21,
+        47
+      ],
+      "counteredBy": [
+        2001,
+        2003
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40
+      ],
+      "worksAgainstHeroes": [
+        3,
+        21,
+        47
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "defensive",
+        "active"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e3/Wind_of_Nature.png",
+      "fandomFile": "Wind_of_Nature.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        1104
+      ],
+      "goodAgainstHeroes": [
+        3,
+        21,
+        47
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        2001,
+        2003
+      ],
+      "goodWith": [
+        60,
+        65,
+        40
+      ]
+    },
+    {
+      "id": 1006,
+      "name": "Blade of Heptaseas",
+      "slug": "blade-of-heptaseas",
+      "category": "Attack",
+      "tier": "A",
+      "price": 1950,
+      "sellPrice": 1170,
+      "stats": [
+        "+70 Physical Attack",
+        "+250 HP",
+        "+15 Physical Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 70
+        },
+        {
+          "stat": "HP",
+          "value": 250
+        },
+        {
+          "stat": "Physical Penetration",
+          "value": 15
+        }
+      ],
+      "passive": {
+        "name": "Ambush",
+        "description": "If no damage is taken or dealt within 5 seconds (excluding from Minions or Creeps), the next Basic Attack will deal an additional 160 (+40% Total Physical Attack) Physical Damage and slow the target by 40% for 1.5 seconds."
+      },
+      "active": null,
+      "description": "Burst for assassins and poke fighters. The Ambush proc rewards roaming and bush play — open from stealth or after rotating for a huge slow + burst.",
+      "lore": "Seven seas, one strike.",
+      "buildPath": [
+        "Legion Sword",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/1006.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3001,
+        3003
+      ],
+      "synergiesHeroes": [
+        3,
+        24,
+        47
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Assassin",
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "burst",
+        "poke"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/ed/Blade_of_the_Heptaseas.png",
+      "fandomFile": "Blade_of_the_Heptaseas.png",
+      "alias": "Blade of the Heptaseas (Fandom / in-game canonical)",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106,
+        3101
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        3,
+        24,
+        47
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001,
+        3003
+      ],
+      "goodWith": [
+        3,
+        24,
+        47
+      ]
+    },
+    {
+      "id": 1007,
+      "name": "Hunter Strike",
+      "slug": "hunter-strike",
+      "category": "Attack",
+      "tier": "A",
+      "price": 2010,
+      "sellPrice": 1206,
+      "stats": [
+        "+80 Physical Attack",
+        "+10% Cooldown Reduction",
+        "+15 Physical Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 80
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Physical Penetration",
+          "value": 15
+        }
+      ],
+      "passive": {
+        "name": "Retribution",
+        "description": "Dealing damage to the same enemy hero or creep 5 times in a row grants 50% extra Movement Speed that decays over 3 seconds (8 seconds cooldown)."
+      },
+      "active": null,
+      "description": "Chase and CDR for fighters and assassins. The Movement Speed burst after 5 hits lets you stick to fleeing targets or disengage after a trade.",
+      "lore": "The hunter never stops.",
+      "buildPath": [
+        "Legion Sword",
+        "Pirate's Dagger"
+      ],
+      "buildsInto": [],
+      "image": "items/1007.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3003
+      ],
+      "synergiesHeroes": [
+        28,
+        16,
+        3
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Fighter",
+        "Assassin"
+      ],
+      "tags": [
+        "attack",
+        "cdr",
+        "chase"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/b/b9/Hunter_Strike.png",
+      "fandomFile": "Hunter_Strike.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        28,
+        16,
+        3
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3003
+      ],
+      "goodWith": [
+        28,
+        16,
+        3
+      ]
+    },
+    {
+      "id": 1008,
+      "name": "Endless Battle",
+      "slug": "endless-battle",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2330,
+      "sellPrice": 1398,
+      "stats": [
+        "+60 Physical Attack",
+        "+250 HP",
+        "+10% Cooldown Reduction",
+        "+5% Movement Speed",
+        "+5 Mana Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 60
+        },
+        {
+          "stat": "HP",
+          "value": 250
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        },
+        {
+          "stat": "Mana Regen",
+          "value": 5
+        }
+      ],
+      "passive": {
+        "name": "Divine Justice",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals (60% Total Physical Attack) extra True Damage and recovers 80 (+40% of Total Physical Attack) HP (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "description": "Hybrid sustain + True Damage for skill-based fighters and assassins. Weave skill -> Basic Attack to proc Divine Justice for True Damage that ignores Defense, plus a heal. Core on Roger, Alucard, Bane and other skill-weaving fighters.",
+      "lore": "The battle never ends.",
+      "buildPath": [
+        "Legion Sword",
+        "Vitality Crystal",
+        "Magic Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/1008.webp",
+      "counters": [
+        3001,
+        3003
+      ],
+      "counteredBy": [
+        3002
+      ],
+      "synergiesHeroes": [
+        39,
+        7,
+        11
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "recommendedFor": [
+        "Fighter",
+        "Assassin"
+      ],
+      "tags": [
+        "attack",
+        "true-damage",
+        "sustain"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/2b/Endless_Battle.png",
+      "fandomFile": "Endless_Battle.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106,
+        3101,
+        2103
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        39,
+        7,
+        11
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3001,
+        3003
+      ],
+      "badAgainst": [
+        3002
+      ],
+      "goodWith": [
+        39,
+        7,
+        11
+      ]
+    },
+    {
+      "id": 1009,
+      "name": "Windtalker",
+      "slug": "windtalker",
+      "category": "Attack",
+      "tier": "S",
+      "price": 1880,
+      "sellPrice": 1128,
+      "stats": [
+        "+35% Attack Speed",
+        "+20% Crit Chance",
+        "+20 Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Attack Speed",
+          "value": "35%"
+        },
+        {
+          "stat": "Crit Chance",
+          "value": "20%"
+        },
+        {
+          "stat": "Movement Speed",
+          "value": 20
+        }
+      ],
+      "passive": {
+        "name": "Typhoon",
+        "description": "Every 5-2 seconds (reduced by 0.2 seconds for each Basic Attack), the next Basic Attack will hit up to 3 enemy units for 150-362 Magic Damage. This attack can Crit and the damage increases to 200% against Minions."
+      },
+      "active": null,
+      "description": "Attack Speed + wave clear + splash for marksmen. Typhoon procs clear waves fast and poke in teamfights. Pairs with Berserker's Fury for crit splash damage.",
+      "lore": "The wind speaks in storms.",
+      "buildPath": [
+        "Dagger",
+        "Javelin"
+      ],
+      "buildsInto": [],
+      "image": "items/1009.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40,
+        1
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "attack-speed",
+        "wave-clear"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/45/Windtalker.png",
+      "fandomFile": "Windtalker.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        1103
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40,
+        1
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        65,
+        40,
+        1
+      ]
+    },
+    {
+      "id": 1010,
+      "name": "Malefic Gun",
+      "slug": "malefic-gun",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2120,
+      "sellPrice": 1272,
+      "stats": [
+        "+40 Physical Attack",
+        "+20% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 40
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        },
+        {
+          "stat": "Physical Penetration",
+          "value": "30%"
+        }
+      ],
+      "passive": {
+        "name": "Armor Buster / Malefic Energy",
+        "description": "Armor Buster: Increase Physical Penetration by 30%. Malefic Energy: Increases Basic Attack range by 12%. When hitting a target, gains 10% Movement Speed for 0.5 seconds."
+      },
+      "active": null,
+      "description": "Range + penetration for marksmen. The +12% range lets you kite from outside enemy threat range, and the Move Speed on hit helps reposition. Core on Karrie, Moskov, Claude and other range-dependent marksmen in 2.2.23.",
+      "lore": "Shoot farther, hit harder.",
+      "buildPath": [
+        "Dagger",
+        "Pirate's Dagger"
+      ],
+      "buildsInto": [],
+      "image": "items/1010.webp",
+      "counters": [
+        3003
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        40,
+        31,
+        65,
+        94
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "range",
+        "penetration"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/72/Malefic_Gun.png",
+      "fandomFile": "Malefic_Gun.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        40,
+        31,
+        65,
+        94
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3003
+      ],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        40,
+        31,
+        65,
+        94
+      ]
+    },
+    {
+      "id": 1011,
+      "name": "Corrosion Scythe",
+      "slug": "corrosion-scythe",
+      "category": "Attack",
+      "tier": "A",
+      "price": 2050,
+      "sellPrice": 1230,
+      "stats": [
+        "+30 Physical Attack",
+        "+30% Attack Speed",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 30
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "30%"
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Corrosive / Impulse",
+        "description": "Corrosive: Basic Attacks gain 80 extra Physical Damage and slow the target by 8% (halved for ranged Basic Attacks) for 1.5 seconds. Stacks up to 5 times. Impulse: Basic Attacks grant 6% extra Attack Speed for 3 seconds, capped at 5 stacks."
+      },
+      "active": null,
+      "description": "Slow + shred for kiting marksmen. Stacking slows and Attack Speed make it hard for enemies to escape. Great on Popol and Kupa, Karrie and Wanwan in 2.2.23.",
+      "lore": "Corrosion eats away at armor and hope.",
+      "buildPath": [
+        "Dagger",
+        "Vampire Mallet"
+      ],
+      "buildsInto": [],
+      "image": "items/1011.webp",
+      "counters": [
+        16,
+        22
+      ],
+      "counteredBy": [
+        3001,
+        3002
+      ],
+      "synergiesHeroes": [
+        94,
+        40,
+        89
+      ],
+      "worksAgainstHeroes": [
+        16,
+        22
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "slow",
+        "kiting"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/f/f3/Corrosion_Scythe.png",
+      "fandomFile": "Corrosion_Scythe.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        1104
+      ],
+      "goodAgainstHeroes": [
+        16,
+        22
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        94,
+        40,
+        89
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001,
+        3002
+      ],
+      "goodWith": [
+        94,
+        40,
+        89
+      ]
+    },
+    {
+      "id": 1012,
+      "name": "Golden Staff",
+      "slug": "golden-staff",
+      "category": "Attack",
+      "tier": "A",
+      "price": 2000,
+      "sellPrice": 1200,
+      "stats": [
+        "+55 Physical Attack",
+        "+15% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 55
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "15%"
+        }
+      ],
+      "passive": {
+        "name": "Swift / Endless Strike",
+        "description": "Swift: Every 1% extra Crit Chance gained is converted into 1% extra Attack Speed. Endless Strike: After every 2 non-Crit Basic Attacks, the Attack Speed of the next Basic Attack is increased by 80% (and Attack Speed cap is increased to 500%) and triggers Attack Effects an additional 2 time(s)."
+      },
+      "active": null,
+      "description": "Stacking Attack Speed for DPS marksmen who rely on Attack Effects (Karrie, Claude, Moskov). Converts Crit Chance into Attack Speed, so build it with items that give Crit Chance but don't want to crit.",
+      "lore": "Gold that strikes endlessly.",
+      "buildPath": [
+        "Dagger",
+        "Legion Sword"
+      ],
+      "buildsInto": [],
+      "image": "items/1012.webp",
+      "counters": [
+        70,
+        41
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        40,
+        65,
+        31
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "attack-speed",
+        "attack-effects"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/80/Golden_Staff.png",
+      "fandomFile": "Golden_Staff.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        1106
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        40,
+        65,
+        31
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        40,
+        65,
+        31
+      ]
+    },
+    {
+      "id": 1013,
+      "name": "Haas's Claws",
+      "slug": "haass-claws",
+      "category": "Attack",
+      "tier": "A",
+      "price": 2020,
+      "sellPrice": 1212,
+      "stats": [
+        "+40 Physical Attack",
+        "+15% Attack Speed",
+        "+20% Crit Chance",
+        "+20% Lifesteal"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 40
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "15%"
+        },
+        {
+          "stat": "Crit Chance",
+          "value": "20%"
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "20%"
+        }
+      ],
+      "passive": {
+        "name": "Frenzy",
+        "description": "Critical strikes grant 20% extra Attack Speed for 2 seconds."
+      },
+      "active": null,
+      "description": "The lifesteal + crit hybrid for marksmen. High Lifesteal keeps you in fights, Crit Chance + Frenzy Attack Speed spikes your DPS. Core on Bruno, Granger and other crit marksmen who need sustain.",
+      "lore": "Claws that drink life.",
+      "buildPath": [
+        "Vampire Mallet",
+        "Javelin"
+      ],
+      "buildsInto": [],
+      "image": "items/1013.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3002
+      ],
+      "synergiesHeroes": [
+        12,
+        79,
+        60
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "lifesteal",
+        "crit"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/f/fd/Haas%27_Claws.png",
+      "fandomFile": "Haas%27_Claws.png",
+      "alias": "Haas' Claws (Fandom)",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1104,
+        1103
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        12,
+        79,
+        60
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3002
+      ],
+      "goodWith": [
+        12,
+        79,
+        60
+      ]
+    },
+    {
+      "id": 1014,
+      "name": "War Axe",
+      "slug": "war-axe",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2100,
+      "sellPrice": 1260,
+      "stats": [
+        "+35 Physical Attack",
+        "+400 HP",
+        "+10% Cooldown Reduction",
+        "+8% Hybrid Lifesteal"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 35
+        },
+        {
+          "stat": "HP",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Hybrid Lifesteal",
+          "value": "8%"
+        }
+      ],
+      "passive": {
+        "name": "Fighting Spirit",
+        "description": "Attacks grant 12 extra Physical Attack per second for 4 seconds, up to 6 stacks. Deals 10% extra True Damage based on the damage dealt (no damage reduction counted) at full stacks. (Marksmen, Mages, and Supports only receive 50% of these stacked effects.)"
+      },
+      "active": null,
+      "description": "Brawler sustain for fighters. Stacks Physical Attack in extended fights and converts damage to True Damage at full stacks. Best on fighters who stay in fights — Yu Zhong, Lukas, Paquito, Lapu-Lapu.",
+      "lore": "An axe forged for endless war.",
+      "buildPath": [
+        "Legion Sword",
+        "Vitality Crystal",
+        "Vampire Mallet"
+      ],
+      "buildsInto": [],
+      "image": "items/1014.webp",
+      "counters": [
+        70,
+        41
+      ],
+      "counteredBy": [
+        3002,
+        3003
+      ],
+      "synergiesHeroes": [
+        95,
+        127,
+        103
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "recommendedFor": [
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "sustain",
+        "true-damage"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/70/War_Axe.png",
+      "fandomFile": "War_Axe.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106,
+        3101,
+        1104
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        95,
+        127,
+        103
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3002,
+        3003
+      ],
+      "goodWith": [
+        95,
+        127,
+        103
+      ]
+    },
+    {
+      "id": 1015,
+      "name": "Sea Halberd",
+      "slug": "sea-halberd",
+      "category": "Attack",
+      "tier": "A",
+      "price": 2050,
+      "sellPrice": 1230,
+      "stats": [
+        "+80 Physical Attack",
+        "+20% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 80
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        }
+      ],
+      "passive": {
+        "name": "Lifebane / Punish",
+        "description": "Lifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3 seconds. Punish: Increase damage by 8% against enemy heroes with higher extra HP."
+      },
+      "active": null,
+      "description": "Anti-heal for marksmen vs Estes, Rafaela, Floryn, Yu Zhong and high-regen comps. Also punishes high-HP tanks. Build it when the enemy has 2+ healers or heavy HP Regen.",
+      "lore": "A halberd that stops the tide of healing.",
+      "buildPath": [
+        "Legion Sword",
+        "Dagger"
+      ],
+      "buildsInto": [],
+      "image": "items/1015.webp",
+      "counters": [
+        34,
+        14,
+        112
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40
+      ],
+      "worksAgainstHeroes": [
+        34,
+        14,
+        95
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "anti-heal"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/83/Sea_Halberd.png",
+      "fandomFile": "Sea_Halberd.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106,
+        1101
+      ],
+      "goodAgainstHeroes": [
+        34,
+        14,
+        95
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        65,
+        40
+      ]
+    },
+    {
+      "id": 1016,
+      "name": "Sky Piercer",
+      "slug": "sky-piercer",
+      "category": "Attack",
+      "tier": "A",
+      "price": 1500,
+      "sellPrice": 900,
+      "stats": [
+        "+60 Adaptive Attack",
+        "+15 Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Adaptive Attack",
+          "value": 60
+        },
+        {
+          "stat": "Movement Speed",
+          "value": 15
+        }
+      ],
+      "passive": {
+        "name": "Lethality",
+        "description": "After dealing damage to an enemy hero, executes the hero if their HP is lower than 4%. Gains 10 stack(s) of Lethality for each kill and loses 30% current stack(s) for each death. Each stack of Lethality increases the HP threshold of the execute effect by 0.1%, stacking up 80 times."
+      },
+      "active": null,
+      "description": "Execute for assassins and finishers. The Lethality stacks snowball — the more kills you get, the higher the execute threshold. High risk, high reward: deaths lose stacks.",
+      "lore": "Pierce the sky, finish the hunt.",
+      "buildPath": [
+        "Blade of Despair Fragment",
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/1016.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3006
+      ],
+      "synergiesHeroes": [
+        3,
+        47,
+        21
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Assassin",
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "execute"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4f/Sky_Piercer.png",
+      "fandomFile": "Sky_Piercer.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        3,
+        47,
+        21
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3006
+      ],
+      "goodWith": [
+        3,
+        47,
+        21
+      ]
+    },
+    {
+      "id": 2001,
+      "name": "Lightning Truncheon",
+      "slug": "lightning-truncheon",
+      "category": "Magic",
+      "tier": "S",
+      "price": 2250,
+      "sellPrice": 1350,
+      "stats": [
+        "+75 Magic Power",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Mana",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Resonate",
+        "description": "Every 6 seconds, the next skill echoes, dealing 255 (+85% Magic Power) extra Magic Damage to all enemies in range."
+      },
+      "active": null,
+      "description": "Core burst mage item. Resonate adds AoE burst to every rotation, especially strong in teamfights where enemies clump. Core on Xavier, Lunox, Kagura and most burst mages.",
+      "lore": "Lightning that echoes.",
+      "buildPath": [
+        "Magic Wand",
+        "Mana Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/2001.webp",
+      "counters": [
+        3015,
+        3005
+      ],
+      "counteredBy": [
+        3015
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        25
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "burst"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/ee/Lightning_Truncheon.png",
+      "fandomFile": "Lightning_Truncheon.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        25
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3015,
+        3005
+      ],
+      "badAgainst": [
+        3015
+      ],
+      "goodWith": [
+        115,
+        68,
+        25
+      ]
+    },
+    {
+      "id": 2002,
+      "name": "Holy Crystal",
+      "slug": "holy-crystal",
+      "category": "Magic",
+      "tier": "S",
+      "price": 2180,
+      "sellPrice": 1308,
+      "stats": [
+        "+100 Magic Power"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 100
+        }
+      ],
+      "passive": {
+        "name": "Mystery",
+        "description": "Increases Magic Power by 21%-35% (scales with hero level)."
+      },
+      "active": null,
+      "description": "Highest Magic Power scaling. Late-game mage core — the percentage Magic Power boost gets stronger as you level and as you stack other Magic Power items. Build it 3rd-4th when you have a Magic Power base to multiply.",
+      "lore": "Crystal of holy mystery.",
+      "buildPath": [
+        "Magic Wand",
+        "Mystery Codex"
+      ],
+      "buildsInto": [],
+      "image": "items/2002.webp",
+      "counters": [
+        3015
+      ],
+      "counteredBy": [
+        3015,
+        3005
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        61,
+        25
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "late-game",
+        "burst"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/6/64/Holy_Crystal.png",
+      "fandomFile": "Holy_Crystal.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        2101
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        61,
+        25
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3015
+      ],
+      "badAgainst": [
+        3015,
+        3005
+      ],
+      "goodWith": [
+        115,
+        68,
+        61,
+        25
+      ]
+    },
+    {
+      "id": 2003,
+      "name": "Genius Wand",
+      "slug": "genius-wand",
+      "category": "Magic",
+      "tier": "S",
+      "price": 2000,
+      "sellPrice": 1200,
+      "stats": [
+        "+75 Magic Power",
+        "+5% Movement Speed",
+        "+10 Magic Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        },
+        {
+          "stat": "Magic Penetration",
+          "value": 10
+        }
+      ],
+      "passive": {
+        "name": "Magic",
+        "description": "Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5+(0.5*Hero Level) for 2 seconds. Stacks up to 3 times."
+      },
+      "active": null,
+      "description": "Magic penetration + shred for mages. Stacking Magic Defense reduction makes your whole team’s magic damage hit harder. Core vs teams stacking Athena's Shield / Radiant Armor.",
+      "lore": "Genius sees through defense.",
+      "buildPath": [
+        "Magic Wand",
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/2003.webp",
+      "counters": [
+        3015,
+        3005
+      ],
+      "counteredBy": [
+        3015
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        61
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "penetration"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/20/Genius_Wand.png",
+      "fandomFile": "Genius_Wand.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        5101
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        61
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3015,
+        3005
+      ],
+      "badAgainst": [
+        3015
+      ],
+      "goodWith": [
+        115,
+        68,
+        61
+      ]
+    },
+    {
+      "id": 2004,
+      "name": "Glowing Wand",
+      "slug": "glowing-wand",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2150,
+      "sellPrice": 1290,
+      "stats": [
+        "+60 Magic Power",
+        "+300 HP",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 60
+        },
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Scorch / Lifebane",
+        "description": "Scorch: Dealing Magic Damage burns the targets for 3 seconds, also dealing extra Magic Damage equal to 1% of the target's Max HP per second. Lifebane: Dealing damage to the target will reduce the Shield and HP Regen effects on them to 60% of normal for 3 seconds."
+      },
+      "active": null,
+      "description": "Burn + anti-heal for poke mages. Scorch shreds tanks with Max HP burn, Lifebane cuts healing from Estes, Rafaela and lifesteal heroes. Core on Valir, Lylia, Chang'e and other poke mages.",
+      "lore": "A wand that glows with burning spite.",
+      "buildPath": [
+        "Magic Wand",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/2004.webp",
+      "counters": [
+        34,
+        14
+      ],
+      "counteredBy": [
+        3015,
+        3005
+      ],
+      "synergiesHeroes": [
+        57,
+        86,
+        61
+      ],
+      "worksAgainstHeroes": [
+        34,
+        95
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "burn",
+        "anti-heal"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/7a/Glowing_Wand.png",
+      "fandomFile": "Glowing_Wand.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        3101
+      ],
+      "goodAgainstHeroes": [
+        34,
+        95
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        57,
+        86,
+        61
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3015,
+        3005
+      ],
+      "goodWith": [
+        57,
+        86,
+        61
+      ]
+    },
+    {
+      "id": 2005,
+      "name": "Blood Wings",
+      "slug": "blood-wings",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2100,
+      "sellPrice": 1260,
+      "stats": [
+        "+90 Magic Power"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 90
+        }
+      ],
+      "passive": {
+        "name": "Guard",
+        "description": "Gains a 800 (+100% Magic Power) Shield that will regenerate 20 seconds after being damaged. The Shield also grants 30 Movement Speed while it lasts and 150 Movement Speed for 1 second after it breaks."
+      },
+      "active": null,
+      "description": "Tanky mage late game. The large shield + Move Speed lets squishy mages survive dives and reposition. Pair with Holy Crystal for the biggest late-game Magic Power + shield combo.",
+      "lore": "Wings of blood, shield of magic.",
+      "buildPath": [
+        "Magic Wand",
+        "Mystery Codex"
+      ],
+      "buildsInto": [],
+      "image": "items/2005.webp",
+      "counters": [
+        3,
+        21
+      ],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        91
+      ],
+      "worksAgainstHeroes": [
+        3,
+        21
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "shield",
+        "survivability"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/44/Blood_Wings.png",
+      "fandomFile": "Blood_Wings.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        2101
+      ],
+      "goodAgainstHeroes": [
+        3,
+        21
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        91
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [
+        115,
+        68,
+        91
+      ]
+    },
+    {
+      "id": 2006,
+      "name": "Winter Crown",
+      "slug": "winter-crown",
+      "category": "Magic",
+      "tier": "A",
+      "price": 1910,
+      "sellPrice": 1146,
+      "stats": [
+        "+45 Adaptive Attack",
+        "+400 HP",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Adaptive Attack",
+          "value": 45
+        },
+        {
+          "stat": "HP",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": null,
+      "active": {
+        "name": "Frozen",
+        "description": "Becomes frozen, untargetable, and immune to damage for 2 seconds (100 seconds cooldown). Cannot move or cast skills while frozen, but skills already cast won't be interrupted."
+      },
+      "description": "Mage defensive active — like Wind of Nature for mages. Freeze to dodge Saber/Lancelot/Hayabusa burst, wait for cooldowns, or stall while your ultimate ticks. Use it after casting your combo so damage keeps ticking while you're untargetable.",
+      "lore": "Frozen in winter, safe from harm.",
+      "buildPath": [
+        "Magic Wand",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/2006.webp",
+      "counters": [
+        3,
+        47,
+        21
+      ],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        115,
+        68,
+        25,
+        91
+      ],
+      "worksAgainstHeroes": [
+        3,
+        47
+      ],
+      "recommendedFor": [
+        "Mage",
+        "Marksman"
+      ],
+      "tags": [
+        "magic",
+        "defensive",
+        "active"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/9d/Winter_Crown.png",
+      "fandomFile": "Winter_Crown.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        3101
+      ],
+      "goodAgainstHeroes": [
+        3,
+        47
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        25,
+        91
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        115,
+        68,
+        25,
+        91
+      ]
+    },
+    {
+      "id": 3001,
+      "name": "Blade Armor",
+      "slug": "blade-armor",
+      "category": "Defense",
+      "tier": "S",
+      "price": 1910,
+      "sellPrice": 1146,
+      "stats": [
+        "+80 Physical Defense",
+        "+20% Crit Damage Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 80
+        },
+        {
+          "stat": "Crit Damage Reduction",
+          "value": "20%"
+        }
+      ],
+      "passive": {
+        "name": "Bladed Armor",
+        "description": "When struck by a Basic Attack, deals Physical Damage equal to 30 (+2% Total Physical Defense)% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1 second."
+      },
+      "active": null,
+      "description": "Anti-crit / anti-marksman armor. Reflects Basic Attack damage back and slows the attacker. Core vs Bruno, Moskov, Miya, Claude and other Basic Attack marksmen. In 2.2.23 it remains the best answer to crit marksmen.",
+      "lore": "Armor with blades — hurt the attacker.",
+      "buildPath": [
+        "Steel Legplates",
+        "Leather Jerkin"
+      ],
+      "buildsInto": [],
+      "image": "items/3001.webp",
+      "counters": [
+        60,
+        65,
+        12
+      ],
+      "counteredBy": [
+        1004,
+        1010
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65,
+        12
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "defense",
+        "anti-crit",
+        "reflect"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d9/Blade_Armor.png",
+      "fandomFile": "Blade_Armor.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3106,
+        3102
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65,
+        12
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1004,
+        1010
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ]
+    },
+    {
+      "id": 3002,
+      "name": "Dominance Ice",
+      "slug": "dominance-ice",
+      "category": "Defense",
+      "tier": "S",
+      "price": 2010,
+      "sellPrice": 1206,
+      "stats": [
+        "+40 Physical Defense",
+        "+40 Magic Defense",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 40
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 40
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Fortress Shield / Lifebane",
+        "description": "Fortress Shield: For each enemy hero within 5 units, Hybrid Defense is increased by 8, up to 40. Lifebane: Reduces Shield and HP Regen effects of nearby enemies within 5 units to 60% of normal for 1 second."
+      },
+      "active": null,
+      "description": "Anti-attack-speed + anti-heal aura. Must-have vs marksmen and high-heal comps. The Hybrid Defense aura scales in teamfights when multiple enemies are near you.",
+      "lore": "Ice that dominates the battlefield.",
+      "buildPath": [
+        "Steel Legplates",
+        "Magic Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/3002.webp",
+      "counters": [
+        60,
+        65,
+        34
+      ],
+      "counteredBy": [
+        1004
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65,
+        34
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Support"
+      ],
+      "tags": [
+        "defense",
+        "aura",
+        "anti-heal"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e3/Dominance_Ice.png",
+      "fandomFile": "Dominance_Ice.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3106,
+        2103
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65,
+        34
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1004
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        104
+      ]
+    },
+    {
+      "id": 3003,
+      "name": "Antique Cuirass",
+      "slug": "antique-cuirass",
+      "category": "Defense",
+      "tier": "S",
+      "price": 2170,
+      "sellPrice": 1302,
+      "stats": [
+        "+920 HP",
+        "+40 Physical Defense",
+        "+4 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 920
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 40
+        },
+        {
+          "stat": "HP Regen",
+          "value": 4
+        }
+      ],
+      "passive": {
+        "name": "Deter",
+        "description": "When hit by a skill, reduces the attacker's Physical Damage by 8% for 2 seconds (this effect stacks up to 3 times). [BUFFED in Patch 2.2.23: 6% -> 8%]"
+      },
+      "active": null,
+      "description": "Anti-burst physical armor. BUFFED in Patch 2.2.23 — Deter now reduces attacker's Physical Damage by 8% per stack (was 6%), up to 24% total. Now the best physical defense vs skill-burst heroes like Saber, Lancelot and Paquito, and it finally competes with Chastise Pauldron.",
+      "lore": "Ancient armor that deters attackers.",
+      "buildPath": [
+        "Vitality Crystal",
+        "Steel Legplates"
+      ],
+      "buildsInto": [],
+      "image": "items/3003.webp",
+      "counters": [
+        3,
+        47,
+        103
+      ],
+      "counteredBy": [
+        1004
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        3,
+        47,
+        103
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "defense",
+        "anti-burst",
+        "patch-2.2.23-buff"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "patchChange": "BUFFED: Deter 6% -> 8% per stack",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/40/Antique_Cuirass.png",
+      "fandomFile": "Antique_Cuirass.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101,
+        3106
+      ],
+      "goodAgainstHeroes": [
+        3,
+        47,
+        103
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1004
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ]
+    },
+    {
+      "id": 3005,
+      "name": "Radiant Armor",
+      "slug": "radiant-armor",
+      "category": "Defense",
+      "tier": "A",
+      "price": 1880,
+      "sellPrice": 1128,
+      "stats": [
+        "+950 HP",
+        "+40 Magic Defense",
+        "+12 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 950
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 40
+        },
+        {
+          "stat": "HP Regen",
+          "value": 12
+        }
+      ],
+      "passive": {
+        "name": "Holy Blessing",
+        "description": "Taking Magic Damage grants 5 (+1*Hero Level) Magic Defense for 5 seconds, up to 6 stacks (can only gain 1 stack(s) every 0.4 seconds)."
+      },
+      "active": null,
+      "description": "Anti-poke magic armor vs sustained magic damage. Stacks Magic Defense the longer you take magic damage — best vs Chang'e, Lylia, Valir, Yve and other poke mages. Use Radiant for poke, Athena's for burst.",
+      "lore": "Radiant light against magic.",
+      "buildPath": [
+        "Vitality Crystal",
+        "Magic Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/3005.webp",
+      "counters": [
+        61,
+        86,
+        57
+      ],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        61,
+        86,
+        57
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "defense",
+        "anti-magic",
+        "poke"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d8/Radiant_Armor.png",
+      "fandomFile": "Radiant_Armor.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101,
+        2103
+      ],
+      "goodAgainstHeroes": [
+        61,
+        86,
+        57
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ]
+    },
+    {
+      "id": 3006,
+      "name": "Immortality",
+      "slug": "immortality",
+      "category": "Defense",
+      "tier": "S",
+      "price": 2120,
+      "sellPrice": 1272,
+      "stats": [
+        "+850 HP",
+        "+15 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 850
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 15
+        }
+      ],
+      "passive": {
+        "name": "Immortal",
+        "description": "Resurrect 2.5 seconds upon death and gets 16% Max HP and a shield that can absorb 150 (+70*Hero Level) damage. Shield lasts 3 seconds. This effect has a 210 seconds cooldown."
+      },
+      "active": null,
+      "description": "Second life. Core for Roam / initiators and late-game carries. Revive to turn a lost teamfight, bait enemies into overcommitting, or survive to finish an objective.",
+      "lore": "Death is not the end.",
+      "buildPath": [
+        "Vitality Crystal",
+        "Steel Legplates"
+      ],
+      "buildsInto": [],
+      "image": "items/3006.webp",
+      "counters": [
+        3,
+        47
+      ],
+      "counteredBy": [
+        1016
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "worksAgainstHeroes": [
+        3,
+        47
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Marksman",
+        "Assassin"
+      ],
+      "tags": [
+        "defense",
+        "revive"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/84/Immortality.png",
+      "fandomFile": "Immortality.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101,
+        3106
+      ],
+      "goodAgainstHeroes": [
+        3,
+        47
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1016
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        26
+      ]
+    },
+    {
+      "id": 3008,
+      "name": "Guardian Helmet",
+      "slug": "guardian-helmet",
+      "category": "Defense",
+      "tier": "A",
+      "price": 2500,
+      "sellPrice": 1500,
+      "stats": [
+        "+1800 HP",
+        "+20 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 1800
+        },
+        {
+          "stat": "HP Regen",
+          "value": 20
+        }
+      ],
+      "passive": {
+        "name": "Recovery / Defender",
+        "description": "Recovery: After 5 seconds out of combat, recover (2.5% Total HP) HP per second. Defender: Upon taking more than 500 damage in a single instance, recover 30 (+0.3% Total HP)% HP from the excess damage beyond that amount."
+      },
+      "active": null,
+      "description": "Sustain tank helmet. The highest HP item + out-of-combat regen lets tanks stay on the map without recalling. Best on high-HP tanks like Hylos, Belerick, Gloo and Baxia.",
+      "lore": "A helmet that guards and heals.",
+      "buildPath": [
+        "Vitality Crystal",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/3008.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        1002,
+        1004
+      ],
+      "synergiesHeroes": [
+        49,
+        70,
+        104
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Tank"
+      ],
+      "tags": [
+        "defense",
+        "hp",
+        "sustain"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a3/Guardian_Helmet.png",
+      "fandomFile": "Guardian_Helmet.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        49,
+        70,
+        104
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1002,
+        1004
+      ],
+      "goodWith": [
+        49,
+        70,
+        104
+      ]
+    },
+    {
+      "id": 3009,
+      "name": "Chastise Pauldron",
+      "slug": "chastise-pauldron",
+      "category": "Defense",
+      "tier": "A",
+      "price": 2100,
+      "sellPrice": 1260,
+      "stats": [
+        "+900 HP",
+        "+40 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 900
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 40
+        }
+      ],
+      "passive": {
+        "name": "Chastise / Redemption",
+        "description": "Chastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 80% of normal for 2 seconds. [NERFED in Patch 2.2.23: 75% -> 80%]. Redemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2 seconds. This effect has a 60 seconds cooldown."
+      },
+      "active": null,
+      "description": "Anti-Attack Speed armor. NERFED in Patch 2.2.23 — attackers now keep 80% of their Attack Speed (was 75%), so it's less oppressive vs Attack Speed heroes. Still strong vs Moskov, Miya, Claude and other Attack Speed marksmen, but Antique Cuirass (buffed to 8%) now competes for the slot. Replaces Twilight Armor.",
+      "lore": "Chastise those who strike too fast.",
+      "buildPath": [
+        "Vitality Crystal",
+        "Steel Legplates"
+      ],
+      "buildsInto": [],
+      "image": "items/3009.webp",
+      "counters": [
+        60,
+        65,
+        1
+      ],
+      "counteredBy": [
+        1004,
+        3003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65,
+        1
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "defense",
+        "anti-attack-speed",
+        "patch-2.2.23-nerf"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "patchChange": "NERFED: Chastise 75% -> 80% (attackers keep more Attack Speed)",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/2f/Chastise_Pauldron.png",
+      "fandomFile": "Chastise_Pauldron.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101,
+        3106
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65,
+        1
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1004,
+        3003
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        104
+      ]
+    },
+    {
+      "id": 4001,
+      "name": "Fleeting Time",
+      "slug": "fleeting-time",
+      "category": "Roam",
+      "tier": "A",
+      "price": 2010,
+      "sellPrice": 1206,
+      "stats": [
+        "+30 Adaptive Attack",
+        "+600 HP",
+        "+15% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Adaptive Attack",
+          "value": 30
+        },
+        {
+          "stat": "HP",
+          "value": 600
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "15%"
+        }
+      ],
+      "passive": {
+        "name": "Timestream",
+        "description": "After killing or assisting in killing an enemy hero, reduces the cooldown of your hero's Ultimate by 30%."
+      },
+      "active": null,
+      "description": "Ultimate spam for supports, Roam and ultimate-dependent heroes. Every kill/assist refunds 30% of your Ultimate cooldown, so you can use game-changing ultimates much more often. Core on Estes, Angela, Mathilda, Tigreal and other Roam initiators.",
+      "lore": "Time flows faster for the swift.",
+      "buildPath": [
+        "Magic Wand",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/4001.webp",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        34,
+        55,
+        102,
+        6
+      ],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Support",
+        "Tank",
+        "Mage"
+      ],
+      "tags": [
+        "roam",
+        "cdr",
+        "ultimate"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/71/Fleeting_Time.png",
+      "fandomFile": "Fleeting_Time.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        34,
+        55,
+        102,
+        6
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        34,
+        55,
+        102,
+        6
+      ]
+    },
+    {
+      "id": 4002,
+      "name": "Flask of the Oasis",
+      "slug": "flask-of-the-oasis",
+      "category": "Roam",
+      "tier": "A",
+      "price": 1850,
+      "sellPrice": 1110,
+      "stats": [
+        "+60 Magic Power",
+        "+300 HP",
+        "+10% Cooldown Reduction",
+        "+12% Healing Effect"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 60
+        },
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Healing Effect",
+          "value": "12%"
+        }
+      ],
+      "passive": {
+        "name": "Blessing",
+        "description": "When casting a healing or shield skill, if the target's HP is below 35%, or falls below 35% within 3 seconds, they will get a (100*Hero Level) shield that lasts 3 seconds. When this effect triggers, it also reduces the cooldown of the caster's skills by 2 seconds. (This effect can only trigger once every 60 seconds on the same target, and will not trigger on self-only healing and shield skills.)"
+      },
+      "active": null,
+      "description": "Healer support item. Amplifies healing/shielding and adds an emergency shield when allies drop low. Core on Estes, Floryn, Rafaela, Angela and other healers.",
+      "lore": "An oasis in the desert of battle.",
+      "buildPath": [
+        "Magic Wand",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/4002.webp",
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        1015,
+        2004
+      ],
+      "synergiesHeroes": [
+        34,
+        112,
+        14,
+        55
+      ],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Support"
+      ],
+      "tags": [
+        "roam",
+        "heal",
+        "shield"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/c/c5/Flask_of_the_Oasis.png",
+      "fandomFile": "Flask_of_the_Oasis.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        34,
+        112,
+        14,
+        55
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1015,
+        2004
+      ],
+      "goodWith": [
+        34,
+        112,
+        14,
+        55
+      ]
+    },
+    {
+      "id": 5001,
+      "name": "Swift Boots",
+      "slug": "swift-boots",
+      "category": "Movement",
+      "tier": "A",
+      "price": 710,
+      "sellPrice": 426,
+      "stats": [
+        "+40 Movement Speed",
+        "+15% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "15%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Attack Speed boots for marksmen and Basic Attack fighters. Best when you need Attack Speed early and the enemy has little CC or magic burst.",
+      "lore": "Swift as the wind.",
+      "buildPath": [
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/5001.webp",
+      "counters": [],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40
+      ],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "tags": [
+        "movement",
+        "attack-speed"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/07/Swift_Boots.png",
+      "fandomFile": "Swift_Boots.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        65,
+        40
+      ]
+    },
+    {
+      "id": 5002,
+      "name": "Warrior Boots",
+      "slug": "warrior-boots",
+      "category": "Movement",
+      "tier": "A",
+      "price": 720,
+      "sellPrice": 432,
+      "stats": [
+        "+40 Movement Speed",
+        "+22 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 22
+        }
+      ],
+      "passive": {
+        "name": "Valor",
+        "description": "Taking Physical Damage increases Physical Defense. Stacks up to 5 times."
+      },
+      "active": null,
+      "description": "Physical Defense boots. Default vs physical-heavy enemy teams (marksman + assassin + fighter). The stacking Physical Defense makes you tankier the longer you are hit.",
+      "lore": "Boots of a warrior.",
+      "buildPath": [
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/5002.webp",
+      "counters": [
+        60,
+        65
+      ],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "movement",
+        "physical-defense"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4b/Warrior_Boots.png",
+      "fandomFile": "Warrior_Boots.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ]
+    },
+    {
+      "id": 5003,
+      "name": "Tough Boots",
+      "slug": "tough-boots",
+      "category": "Movement",
+      "tier": "S",
+      "price": 720,
+      "sellPrice": 432,
+      "stats": [
+        "+40 Movement Speed",
+        "+22 Magic Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 22
+        }
+      ],
+      "passive": {
+        "name": "Fortitude",
+        "description": "Reduces the duration of Crowd Control effects by 30%."
+      },
+      "active": null,
+      "description": "Anti-CC boots vs mages and CC-heavy teams. The 30% CC reduction is huge vs Eudora, Aurora, Tigreal, Atlas and other CC chains. Default pick when enemy has 2+ CC heroes.",
+      "lore": "Tough against magic and control.",
+      "buildPath": [
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/5003.webp",
+      "counters": [
+        15,
+        25,
+        6
+      ],
+      "counteredBy": [
+        1004
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Mage"
+      ],
+      "tags": [
+        "movement",
+        "magic-defense",
+        "anti-cc"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/89/Tough_Boots.png",
+      "fandomFile": "Tough_Boots.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        1004
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        26
+      ]
+    },
+    {
+      "id": 5004,
+      "name": "Magic Shoes",
+      "slug": "magic-shoes",
+      "category": "Movement",
+      "tier": "A",
+      "price": 710,
+      "sellPrice": 426,
+      "stats": [
+        "+40 Movement Speed",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "CDR boots for mages and supports. Best when you need your skills up more often and the enemy has low burst. Core on most mages and CDR supports.",
+      "lore": "Shoes that quicken magic.",
+      "buildPath": [
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/5004.webp",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        115,
+        68,
+        25,
+        34
+      ],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "tags": [
+        "movement",
+        "cdr"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/5a/Magic_Shoes.png",
+      "fandomFile": "Magic_Shoes.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        25,
+        34
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        115,
+        68,
+        25,
+        34
+      ]
+    },
+    {
+      "id": 5005,
+      "name": "Rapid Boots",
+      "slug": "rapid-boots",
+      "category": "Movement",
+      "tier": "A",
+      "price": 720,
+      "sellPrice": 432,
+      "stats": [
+        "+65 Movement Speed",
+        "+35% Slow Reduction",
+        "+12 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 65
+        },
+        {
+          "stat": "Slow Reduction",
+          "value": "35%"
+        },
+        {
+          "stat": "HP Regen",
+          "value": 12
+        }
+      ],
+      "passive": {
+        "name": "Side Effect",
+        "description": "Loses 20 Movement Speed for 5 seconds upon dealing or taking damage."
+      },
+      "active": null,
+      "description": "Roam speed boots for fast rotations. The +65 Movement Speed is the highest in the game, perfect for Roamers who need to gank and rotate. Loses speed in combat, so it's for map movement, not fighting.",
+      "lore": "Run fast, roam faster.",
+      "buildPath": [
+        "Boots"
+      ],
+      "buildsInto": [],
+      "image": "items/5005.webp",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        6,
+        78,
+        102,
+        10
+      ],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Tank",
+        "Support"
+      ],
+      "tags": [
+        "movement",
+        "roam",
+        "rotation"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a4/Rapid_Boots.png",
+      "fandomFile": "Rapid_Boots.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        102,
+        10
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        6,
+        78,
+        102,
+        10
+      ]
+    },
+    {
+      "id": 6001,
+      "name": "Starlium Scythe",
+      "slug": "starlium-scythe",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2120,
+      "sellPrice": 1272,
+      "stats": [
+        "+75 Magic Power",
+        "+10% Cooldown Reduction",
+        "+8% Hybrid Lifesteal",
+        "+6 Mana Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Hybrid Lifesteal",
+          "value": "8%"
+        },
+        {
+          "stat": "Mana Regen",
+          "value": 6
+        }
+      ],
+      "passive": {
+        "name": "Crisis",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals 90 (+60% Total Magic Power) extra True Damage and reduces the target's Movement Speed by 15% for 1.5 seconds (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "description": "Enhanced Basic Attacks for mage junglers and skill-weaving mages. The True Damage proc + slow rewards skill -> Basic Attack weaving. Core on Harith, Lunox, Julian, Guinevere and mage Junglers. In 2.2.23 it is a Magic item (not a Jungle-only item) — usable in Mid and Jungle.",
+      "lore": "A scythe that harvests stars.",
+      "buildPath": [
+        "Magic Wand",
+        "Magic Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/6001.webp",
+      "counters": [
+        3015
+      ],
+      "counteredBy": [
+        3015,
+        3005
+      ],
+      "synergiesHeroes": [
+        73,
+        68,
+        116,
+        80
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "recommendedFor": [
+        "Mage",
+        "Fighter"
+      ],
+      "tags": [
+        "magic",
+        "true-damage",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/26/Starlium_Scythe.png",
+      "fandomFile": "Starlium_Scythe.png",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        2103
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        73,
+        68,
+        116,
+        80
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [
+        3015
+      ],
+      "badAgainst": [
+        3015,
+        3005
+      ],
+      "goodWith": [
+        73,
+        68,
+        116,
+        80
+      ]
+    },
+    {
+      "id": 1017,
+      "name": "Great Dragon Spear",
+      "slug": "great-dragon-spear",
+      "category": "Attack",
+      "tier": "S",
+      "price": 2140,
+      "sellPrice": 1284,
+      "stats": [
+        "+70 Physical Attack",
+        "+10% Cooldown Reduction",
+        "+20% Crit Chance"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 70
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Crit Chance",
+          "value": "20%"
+        }
+      ],
+      "passive": {
+        "name": "Supreme Warrior",
+        "description": "After casting an Ultimate, increase Movement Speed by 30% for 7.5 seconds. This effect has a 15 seconds cooldown."
+      },
+      "active": null,
+      "description": "CDR + Crit + Attack item for ult-reliant assassins and fighters. Core when you want to chase after ult.",
+      "lore": "",
+      "buildPath": [
+        "Legion Sword",
+        "Iron Hunting Bow",
+        "Javelin"
+      ],
+      "buildsInto": [],
+      "image": "items/1017.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d4/Great_Dragon_Spear.png",
+      "fandomFile": "Great_Dragon_Spear.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Assassin",
+        "Fighter"
+      ],
+      "tags": [
+        "attack",
+        "crit",
+        "cdr"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1106,
+        1105,
+        1103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1018,
+      "name": "Rose Gold Meteor",
+      "slug": "rose-gold-meteor",
+      "category": "Attack",
+      "tier": "A",
+      "price": 2030,
+      "sellPrice": 1218,
+      "stats": [
+        "+30 Physical Attack",
+        "+20% Attack Speed",
+        "+10% Lifesteal"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 30
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Dragon Scale / Lifeline",
+        "description": "Dragon Scale: Every 4 extra Physical Attack increases Hybrid Defense by 1, up to 50 (halved if Main Role is not Fighter). Lifeline: When taking damage that reduces HP below 30%, gains a (120*Hero Level) shield and 50% Movement Speed that rapidly decays over 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "description": "Attack + lifesteal + low-HP shield item. Fighter sustain pick.",
+      "lore": "",
+      "buildPath": [
+        "Magic Blade",
+        "Knife"
+      ],
+      "buildsInto": [],
+      "image": "items/1018.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/2b/Rose_Gold_Meteor.png",
+      "fandomFile": "Rose_Gold_Meteor.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Fighter",
+        "Marksman"
+      ],
+      "tags": [
+        "attack",
+        "lifesteal",
+        "shield"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1112,
+        1102
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1101,
+      "name": "Dagger",
+      "slug": "dagger",
+      "category": "Attack",
+      "tier": "Tier 1",
+      "price": 250,
+      "sellPrice": 150,
+      "stats": [
+        "+15 Physical Attack"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 15
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Attack component. The base unit for Physical Attack value in the shop. Builds into almost every Attack item.",
+      "lore": "The simplest blade.",
+      "buildPath": [
+        "Dagger"
+      ],
+      "buildsInto": [
+        1002,
+        1005,
+        1009,
+        1010,
+        1011,
+        1012,
+        1015,
+        1101,
+        1106,
+        1107,
+        1108,
+        1109,
+        1112
+      ],
+      "image": "items/1101.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/45/Dagger.png",
+      "fandomFile": "Dagger.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1102,
+      "name": "Knife",
+      "slug": "knife",
+      "category": "Attack",
+      "tier": "Tier 1",
+      "price": 280,
+      "sellPrice": 168,
+      "stats": [
+        "+10% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Attack Speed",
+          "value": "10%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Attack Speed component. Builds into Regular Spear, Rogue Meteor, Swift Crossbow and more.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1018,
+        1107,
+        1110,
+        1111
+      ],
+      "image": "items/1102.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/58/Knife.png",
+      "fandomFile": "Knife.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1103,
+      "name": "Javelin",
+      "slug": "javelin",
+      "category": "Attack",
+      "tier": "Tier 1",
+      "price": 320,
+      "sellPrice": 192,
+      "stats": [
+        "+8% Crit Chance"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Crit Chance",
+          "value": "8%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Crit component. Builds into Rogue Meteor and crit items.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1003,
+        1009,
+        1013,
+        1017,
+        1110
+      ],
+      "image": "items/1103.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/1d/Javelin.png",
+      "fandomFile": "Javelin.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1104,
+      "name": "Vampire Mallet",
+      "slug": "vampire-mallet",
+      "category": "Attack",
+      "tier": "Tier 1",
+      "price": 400,
+      "sellPrice": 240,
+      "stats": [
+        "+8 Physical Attack",
+        "+8% Lifesteal"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 8
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "8%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Starter lifesteal component. Builds into Demon Hunter Sword, Wind of Nature, Haas's Claws and other lifesteal items.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1002,
+        1005,
+        1011,
+        1013,
+        1014,
+        1112
+      ],
+      "image": "items/1104.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/f/f9/Vampire_Mallet.png",
+      "fandomFile": "Vampire_Mallet.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "lifesteal",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1105,
+      "name": "Iron Hunting Bow",
+      "slug": "iron-hunting-bow",
+      "category": "Attack",
+      "tier": "Tier 1",
+      "price": 450,
+      "sellPrice": 270,
+      "stats": [
+        "+10 Physical Attack",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 10
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Early CDR + Attack component. Builds into Endless Battle, Hunter Strike, War Axe and Great Dragon Spear.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1017
+      ],
+      "image": "items/1105.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/b/be/Iron_Hunting_Bow.png",
+      "fandomFile": "Iron_Hunting_Bow.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "cdr",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1106,
+      "name": "Legion Sword",
+      "slug": "legion-sword",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 910,
+      "sellPrice": 546,
+      "stats": [
+        "+60 Physical Attack"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 60
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "The main Tier 2 Physical Attack component. Builds into Blade of Despair, Malefic Roar, Berserker's Fury and more. This is the MLBB equivalent of what players sometimes call a 'broadsword' — there is no item literally named Broadsword in MLBB.",
+      "lore": "A legion's standard blade.",
+      "buildPath": [
+        "Dagger",
+        "Dagger"
+      ],
+      "buildsInto": [
+        1001,
+        1004,
+        1006,
+        1007,
+        1008,
+        1012,
+        1014,
+        1015,
+        1017
+      ],
+      "image": "items/1106.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/1e/Legion_Sword.png",
+      "fandomFile": "Legion_Sword.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1107,
+      "name": "Regular Spear",
+      "slug": "regular-spear",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 600,
+      "sellPrice": 360,
+      "stats": [
+        "+20 Physical Attack",
+        "+10% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 20
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "10%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Balanced Attack Speed + Attack component. Builds into Demon Hunter Sword, Corrosion Scythe, Golden Staff, Sea Halberd and Wind of Nature.",
+      "lore": "",
+      "buildPath": [
+        "Knife",
+        "Dagger"
+      ],
+      "buildsInto": [],
+      "image": "items/1107.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/3/32/Regular_Spear.png",
+      "fandomFile": "Regular_Spear.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1102,
+        1101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1108,
+      "name": "Ogre Tomahawk",
+      "slug": "ogre-tomahawk",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 650,
+      "sellPrice": 390,
+      "stats": [
+        "+25 Physical Attack",
+        "+230 HP"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 25
+        },
+        {
+          "stat": "HP",
+          "value": 230
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Attack + HP component. Builds into Endless Battle, War Axe and Blade of the Heptaseas.",
+      "lore": "",
+      "buildPath": [
+        "Dagger",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/1108.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/3/3d/Ogre_Tomahawk.png",
+      "fandomFile": "Ogre_Tomahawk.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "hp",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1109,
+      "name": "Fury Hammer",
+      "slug": "fury-hammer",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 830,
+      "sellPrice": 498,
+      "stats": [
+        "+35 Physical Attack",
+        "+12 Physical Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 35
+        },
+        {
+          "stat": "Physical Penetration",
+          "value": 12
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Penetration component. Builds into Malefic Gun, Hunter Strike and Blade of the Heptaseas.",
+      "lore": "",
+      "buildPath": [
+        "Dagger"
+      ],
+      "buildsInto": [],
+      "image": "items/1109.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/52/Fury_Hammer.png",
+      "fandomFile": "Fury_Hammer.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "penetration",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1110,
+      "name": "Rogue Meteor",
+      "slug": "rogue-meteor",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 900,
+      "sellPrice": 540,
+      "stats": [
+        "+15% Attack Speed",
+        "+10% Crit Chance"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Attack Speed",
+          "value": "15%"
+        },
+        {
+          "stat": "Crit Chance",
+          "value": "10%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Attack Speed + Crit component. Builds into Windtalker and Haas's Claws.",
+      "lore": "",
+      "buildPath": [
+        "Knife",
+        "Javelin"
+      ],
+      "buildsInto": [],
+      "image": "items/1110.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/75/Rogue_Meteor.png",
+      "fandomFile": "Rogue_Meteor.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "crit",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1102,
+        1103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1111,
+      "name": "Swift Crossbow",
+      "slug": "swift-crossbow",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 1000,
+      "sellPrice": 600,
+      "stats": [
+        "+20% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        }
+      ],
+      "passive": {
+        "name": "Crossbow / Impulse",
+        "description": "Crossbow: Each Basic Attack deals 40 extra Adaptive Damage. Impulse: Basic Attacks grant 3% extra Attack Speed for 3 seconds, capped at 5 stacks."
+      },
+      "active": null,
+      "description": "Attack Speed component with on-hit damage. Builds into Corrosion Scythe and Feather of Heaven.",
+      "lore": "",
+      "buildPath": [
+        "Knife",
+        "Knife"
+      ],
+      "buildsInto": [
+        2012
+      ],
+      "image": "items/1111.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a1/Swift_Crossbow.png",
+      "fandomFile": "Swift_Crossbow.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "attack-speed",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1102
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 1112,
+      "name": "Magic Blade",
+      "slug": "magic-blade",
+      "category": "Attack",
+      "tier": "Tier 2",
+      "price": 1050,
+      "sellPrice": 630,
+      "stats": [
+        "+35 Physical Attack",
+        "+10% Lifesteal"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 35
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Lifeline",
+        "description": "When taking damage that reduces HP below 30%, gains a (+60*Hero Level) shield and 50% Movement Speed that rapidly decays over 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "description": "Lifesteal + shield component. Builds into Rose Gold Meteor.",
+      "lore": "",
+      "buildPath": [
+        "Dagger",
+        "Vampire Mallet"
+      ],
+      "buildsInto": [
+        1018
+      ],
+      "image": "items/1112.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/ae/Magic_Blade.png",
+      "fandomFile": "Magic_Blade.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "lifesteal",
+        "shield",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1101,
+        1104
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2007,
+      "name": "Wishing Lantern",
+      "slug": "wishing-lantern",
+      "category": "Magic",
+      "tier": "S",
+      "price": 2250,
+      "sellPrice": 1350,
+      "stats": [
+        "+75 Magic Power",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Mana",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Butterfly Goddess",
+        "description": "For every 900 Magic Damage dealt to an enemy hero (calculated before Damage Reduction), a Butterfly Goddess is summoned to attack the enemy hero, dealing Magic Damage equal to 8% of their Current HP."
+      },
+      "active": null,
+      "description": "Anti-high-HP mage item. Butterfly procs shred tanks and high-HP fighters.",
+      "lore": "",
+      "buildPath": [
+        "Magic Wand",
+        "Book of Sages",
+        "Power Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/2007.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/07/Wishing_Lantern.png",
+      "fandomFile": "Wishing_Lantern.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "anti-tank"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105,
+        2104,
+        2102
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2008,
+      "name": "Ice Queen Wand",
+      "slug": "ice-queen-wand",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2040,
+      "sellPrice": 1224,
+      "stats": [
+        "+60 Magic Power",
+        "+10% Spell Vamp",
+        "+300 HP",
+        "+7% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 60
+        },
+        {
+          "stat": "Spell Vamp",
+          "value": "10%"
+        },
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "7%"
+        }
+      ],
+      "passive": {
+        "name": "Ice Bound",
+        "description": "When a skill deals damage to an enemy hero, it will also slow them by 10% for 2 seconds (stacks up to 3 times). 0.4 seconds cooldown."
+      },
+      "active": null,
+      "description": "Slow-on-skill mage item. Strong for poke and control mages.",
+      "lore": "",
+      "buildPath": [
+        "Mystic Container",
+        "Exotic Veil",
+        "Mystery Codex"
+      ],
+      "buildsInto": [],
+      "image": "items/2008.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/da/Ice_Queen_Wand.png",
+      "fandomFile": "Ice_Queen_Wand.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "tags": [
+        "magic",
+        "slow"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2107,
+        2106,
+        2101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2009,
+      "name": "Concentrated Energy",
+      "slug": "concentrated-energy",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2020,
+      "sellPrice": 1212,
+      "stats": [
+        "+75 Magic Power",
+        "+400 HP"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "HP",
+          "value": 400
+        }
+      ],
+      "passive": {
+        "name": "Recharge",
+        "description": "Increases Magic Power by 5 after dealing Magic Damage (stacks up to 6 times, 1 stack every 0.4 seconds). At full stacks, increases Magic Damage by 12% for 5 seconds."
+      },
+      "active": null,
+      "description": "Sustained-damage mage item. Rewards continuous Magic Damage.",
+      "lore": "",
+      "buildPath": [
+        "Mystic Container",
+        "Magic Wand",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/2009.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4e/Concentrated_Energy.png",
+      "fandomFile": "Concentrated_Energy.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "sustain"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2107,
+        2105,
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2010,
+      "name": "Clock of Destiny",
+      "slug": "clock-of-destiny",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2030,
+      "sellPrice": 1218,
+      "stats": [
+        "+45 Magic Power",
+        "+400 HP",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 45
+        },
+        {
+          "stat": "HP",
+          "value": 400
+        },
+        {
+          "stat": "Mana",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Destiny / Gift",
+        "description": "Destiny: Gains 4.5 (+0.5*Hero Level) Hybrid Defense for 5 seconds when dealing Magic Damage to enemy heroes, stacking up to 6 times. Gift: When HP drops below 50%, recovers 15% of HP over 3 seconds. When Mana drops below 50%, restores 15% of Mana over 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "description": "Tanky mage item. For magic tanks and mages who need to survive burst.",
+      "lore": "",
+      "buildPath": [
+        "Elegant Gem",
+        "Book of Sages"
+      ],
+      "buildsInto": [],
+      "image": "items/2010.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4a/Clock_of_Destiny.png",
+      "fandomFile": "Clock_of_Destiny.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage",
+        "Tank"
+      ],
+      "tags": [
+        "magic",
+        "tank"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2109,
+        2104
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2011,
+      "name": "Enchanted Talisman",
+      "slug": "enchanted-talisman",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2070,
+      "sellPrice": 1242,
+      "stats": [
+        "+70 Magic Power",
+        "+300 HP",
+        "+15% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 70
+        },
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "15%"
+        }
+      ],
+      "passive": {
+        "name": "Mana Spring / Magic Mastery",
+        "description": "Mana Spring: Regenerates 15% of Max Mana every 10 seconds. Magic Mastery: Max Cooldown Reduction is increased by 5%."
+      },
+      "active": null,
+      "description": "Mana + CDR mage item. Best for spammy mages and supports.",
+      "lore": "",
+      "buildPath": [
+        "Tome of Evil",
+        "Magic Necklace",
+        "Magic Wand"
+      ],
+      "buildsInto": [],
+      "image": "items/2011.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/21/Enchanted_Talisman.png",
+      "fandomFile": "Enchanted_Talisman.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "tags": [
+        "magic",
+        "cdr",
+        "mana"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2108,
+        2103,
+        2105
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2012,
+      "name": "Feather of Heaven",
+      "slug": "feather-of-heaven",
+      "category": "Magic",
+      "tier": "A",
+      "price": 2030,
+      "sellPrice": 1218,
+      "stats": [
+        "+60 Magic Power",
+        "+20% Attack Speed",
+        "+10% Lifesteal",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 60
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "20%"
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "10%"
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Affliction / Impulse",
+        "description": "Affliction: Each Basic Attack deals extra 50 (+30% Total Magic Power) Magic Damage. Impulse: Basic Attacks grant 6% extra Attack Speed for 3 seconds, capped at 5 stacks."
+      },
+      "active": null,
+      "description": "Magic Basic Attack item. Core for Harith, Lunox, Guinevere and other basic-attack mages.",
+      "lore": "",
+      "buildPath": [
+        "Swift Crossbow",
+        "Book of Sages"
+      ],
+      "buildsInto": [],
+      "image": "items/2012.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/ed/Feather_of_Heaven.png",
+      "fandomFile": "Feather_of_Heaven.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage",
+        "Fighter"
+      ],
+      "tags": [
+        "magic",
+        "basic-attack"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        1111,
+        2104
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2013,
+      "name": "Divine Glaive",
+      "slug": "divine-glaive",
+      "category": "Magic",
+      "tier": "S",
+      "price": 1970,
+      "sellPrice": 1182,
+      "stats": [
+        "+65 Magic Power",
+        "+40% Magic Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 65
+        },
+        {
+          "stat": "Magic Penetration",
+          "value": "40%"
+        }
+      ],
+      "passive": {
+        "name": "Spellbreaker",
+        "description": "When attacking an enemy, gains 0.1% extra Magic Penetration for each point of the enemy's Magic Defense, capped at 20%."
+      },
+      "active": null,
+      "description": "Main Magic Penetration item. Core vs high Magic Defense teams.",
+      "lore": "",
+      "buildPath": [
+        "Magic Wand"
+      ],
+      "buildsInto": [],
+      "image": "items/2013.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/9a/Divine_Glaive.png",
+      "fandomFile": "Divine_Glaive.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "magic",
+        "penetration"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2105
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2101,
+      "name": "Mystery Codex",
+      "slug": "mystery-codex",
+      "category": "Magic",
+      "tier": "Tier 1",
+      "price": 300,
+      "sellPrice": 180,
+      "stats": [
+        "+15 Magic Power"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 15
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Magic Power component. Builds into Magic Wand, Exotic Veil and Mystic Container.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        2002,
+        2005,
+        2008,
+        2105,
+        2106,
+        2107,
+        5006
+      ],
+      "image": "items/2101.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/2c/Mystery_Codex.png",
+      "fandomFile": "Mystery_Codex.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2102,
+      "name": "Power Crystal",
+      "slug": "power-crystal",
+      "category": "Magic",
+      "tier": "Tier 1",
+      "price": 220,
+      "sellPrice": 132,
+      "stats": [
+        "+280 Mana"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Mana",
+          "value": 280
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Mana component. Builds into Elegant Gem, Lightning Truncheon and Wishing Lantern.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        2007,
+        2109
+      ],
+      "image": "items/2102.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/f/fd/Power_Crystal.png",
+      "fandomFile": "Power_Crystal.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "mana",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2103,
+      "name": "Magic Necklace",
+      "slug": "magic-necklace",
+      "category": "Magic",
+      "tier": "Tier 1",
+      "price": 120,
+      "sellPrice": 72,
+      "stats": [
+        "+2 Mana Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Mana Regen",
+          "value": 2
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Mana Regen component. Called Mana Necklace in older versions — same item, renamed. Builds into Tome of Evil, Azure Blade, Demon Shoes and Enchanted Talisman.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1008,
+        3002,
+        3005,
+        6001,
+        2011,
+        2108,
+        2110,
+        5007
+      ],
+      "image": "items/2103.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/c/cd/Magic_Necklace.png",
+      "fandomFile": "Magic_Necklace.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "mana-regen",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "alias": "Mana Necklace (old name)",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2104,
+      "name": "Book of Sages",
+      "slug": "book-of-sages",
+      "category": "Magic",
+      "tier": "Tier 1",
+      "price": 450,
+      "sellPrice": 270,
+      "stats": [
+        "+8 Magic Power",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 8
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Magic Power + CDR component. Builds into Tome of Evil, Clock of Destiny, Feather of Heaven and more.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        2007,
+        2010,
+        2012,
+        2108
+      ],
+      "image": "items/2104.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/3/35/Book_of_Sages.png",
+      "fandomFile": "Book_of_Sages.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "cdr",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2105,
+      "name": "Magic Wand",
+      "slug": "magic-wand",
+      "category": "Magic",
+      "tier": "Tier 2",
+      "price": 820,
+      "sellPrice": 492,
+      "stats": [
+        "+45 Magic Power"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 45
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Main Tier 2 Magic Power component. Builds into Holy Crystal, Blood Wings, Genius Wand, Glowing Wand and many Magic items.",
+      "lore": "",
+      "buildPath": [
+        "Mystery Codex"
+      ],
+      "buildsInto": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        4001,
+        4002,
+        6001,
+        2007,
+        2009,
+        2011,
+        2013
+      ],
+      "image": "items/2105.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/b/bc/Magic_Wand.png",
+      "fandomFile": "Magic_Wand.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2106,
+      "name": "Exotic Veil",
+      "slug": "exotic-veil",
+      "category": "Magic",
+      "tier": "Tier 2",
+      "price": 600,
+      "sellPrice": 360,
+      "stats": [
+        "+30 Magic Power",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 30
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Magic Power + Movement Speed component. Builds into Glowing Wand, Genius Wand and Ice Queen Wand.",
+      "lore": "",
+      "buildPath": [
+        "Mystery Codex"
+      ],
+      "buildsInto": [
+        2008
+      ],
+      "image": "items/2106.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e9/Exotic_Veil.png",
+      "fandomFile": "Exotic_Veil.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2107,
+      "name": "Mystic Container",
+      "slug": "mystic-container",
+      "category": "Magic",
+      "tier": "Tier 2",
+      "price": 500,
+      "sellPrice": 300,
+      "stats": [
+        "+15 Magic Power",
+        "+8% Spell Vamp"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 15
+        },
+        {
+          "stat": "Spell Vamp",
+          "value": "8%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Spell Vamp component. Builds into Concentrated Energy and Ice Queen Wand.",
+      "lore": "",
+      "buildPath": [
+        "Mystery Codex"
+      ],
+      "buildsInto": [
+        2008,
+        2009
+      ],
+      "image": "items/2107.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/23/Mystic_Container.png",
+      "fandomFile": "Mystic_Container.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "lifesteal",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2108,
+      "name": "Tome of Evil",
+      "slug": "tome-of-evil",
+      "category": "Magic",
+      "tier": "Tier 2",
+      "price": 950,
+      "sellPrice": 570,
+      "stats": [
+        "+30 Magic Power",
+        "+2 Mana Regen",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 30
+        },
+        {
+          "stat": "Mana Regen",
+          "value": 2
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Magic Power + Mana Regen + CDR component. Builds into Enchanted Talisman.",
+      "lore": "",
+      "buildPath": [
+        "Magic Necklace",
+        "Book of Sages"
+      ],
+      "buildsInto": [
+        2011
+      ],
+      "image": "items/2108.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/0a/Tome_of_Evil.png",
+      "fandomFile": "Tome_of_Evil.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "cdr",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2103,
+        2104
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2109,
+      "name": "Elegant Gem",
+      "slug": "elegant-gem",
+      "category": "Magic",
+      "tier": "Tier 2",
+      "price": 700,
+      "sellPrice": 420,
+      "stats": [
+        "+300 HP",
+        "+380 Mana"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Mana",
+          "value": 380
+        }
+      ],
+      "passive": {
+        "name": "Gift",
+        "description": "When HP drops below 50%, recovers 15% of HP over the next 3 seconds. When Mana drops below 50%, restores 15% of Mana over the next 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "description": "HP + Mana component with Gift sustain. Builds into Clock of Destiny.",
+      "lore": "",
+      "buildPath": [
+        "Power Crystal",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [
+        2010
+      ],
+      "image": "items/2109.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d4/Elegant_Gem.png",
+      "fandomFile": "Elegant_Gem.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "hp",
+        "mana",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2102,
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 2110,
+      "name": "Azure Blade",
+      "slug": "azure-blade",
+      "category": "Magic",
+      "tier": "Tier 2",
+      "price": 600,
+      "sellPrice": 360,
+      "stats": [
+        "+5 Mana Regen",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Mana Regen",
+          "value": 5
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Judgement",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals 50 extra True Damage (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "description": "CDR + Mana Regen component with True Damage proc. Builds into Endless Battle and Starlium Scythe in some versions.",
+      "lore": "",
+      "buildPath": [
+        "Magic Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/2110.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/6/6d/Azure_Blade.png",
+      "fandomFile": "Azure_Blade.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "cdr",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        2103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3010,
+      "name": "Queen's Wings",
+      "slug": "queens-wings",
+      "category": "Defense",
+      "tier": "A",
+      "price": 2250,
+      "sellPrice": 1350,
+      "stats": [
+        "+750 HP",
+        "+30 Adaptive Attack",
+        "+10% Cooldown Reduction",
+        "+10% Spell Vamp"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 750
+        },
+        {
+          "stat": "Adaptive Attack",
+          "value": 30
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Spell Vamp",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Demonize / Defiance",
+        "description": "Demonize: When HP drops below 40%, gains 30% Damage Reduction for 3 seconds and reduces skill cooldowns by 2 seconds. 60 seconds cooldown. Defiance: For every 1% HP lost, damage is increased by 0.25%, up to 15%."
+      },
+      "active": null,
+      "description": "Low-HP retaliation item for fighters and sustain heroes.",
+      "lore": "",
+      "buildPath": [
+        "Ares Belt",
+        "Hero's Ring",
+        "Expert Gloves"
+      ],
+      "buildsInto": [],
+      "image": "items/3010.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/f/f4/Queen%27s_Wings.png",
+      "fandomFile": "Queen%27s_Wings.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Fighter",
+        "Tank"
+      ],
+      "tags": [
+        "defense",
+        "sustain"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3107,
+        3105,
+        6101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3011,
+      "name": "Thunder Belt",
+      "slug": "thunder-belt",
+      "category": "Defense",
+      "tier": "A",
+      "price": 1820,
+      "sellPrice": 1092,
+      "stats": [
+        "+600 HP",
+        "+15 Physical Defense",
+        "+15 Magic Defense",
+        "+20 Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 600
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 15
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 15
+        },
+        {
+          "stat": "Movement Speed",
+          "value": 20
+        }
+      ],
+      "passive": {
+        "name": "Thunderbolt",
+        "description": "Every 4 seconds, the next Basic Attack deals 50 (+100% Extra Physical Defense) (+100% Extra Magic Defense) extra True Damage to the target and enemies around them, and briefly slows them by 99%. Hybrid Defense permanently increases by 1 each time the attack hits an enemy hero. Reduced to 50% for Marksmen and Mages."
+      },
+      "active": null,
+      "description": "Tank Basic Attack item. Rewards tanks who weave Basic Attacks.",
+      "lore": "",
+      "buildPath": [
+        "Ares Belt",
+        "Leather Jerkin",
+        "Magic Resist Cloak"
+      ],
+      "buildsInto": [],
+      "image": "items/3011.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/dd/Thunder_Belt.png",
+      "fandomFile": "Thunder_Belt.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "defense",
+        "true-damage"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3107,
+        3102,
+        3103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3012,
+      "name": "Cursed Helmet",
+      "slug": "cursed-helmet",
+      "category": "Defense",
+      "tier": "A",
+      "price": 1910,
+      "sellPrice": 1146,
+      "stats": [
+        "+1200 HP",
+        "+20 Magic Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 1200
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 20
+        }
+      ],
+      "passive": {
+        "name": "Burning Soul / Curse",
+        "description": "Burning Soul: Deals (1.2% Total HP) Magic Damage to nearby enemies per second. Increased by 125 (+15*Hero Level)% against creeps and minions. Curse: Dealing damage with Burning Soul reduces the target's Hybrid Defense by 3 for 3 seconds. Stacks up to 3 times."
+      },
+      "active": null,
+      "description": "Tank burn + lane clear item. Upgraded Molten Essence.",
+      "lore": "",
+      "buildPath": [
+        "Molten Essence",
+        "Ares Belt",
+        "Magic Resist Cloak"
+      ],
+      "buildsInto": [],
+      "image": "items/3012.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/80/Cursed_Helmet.png",
+      "fandomFile": "Cursed_Helmet.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Tank"
+      ],
+      "tags": [
+        "defense",
+        "burn"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3108,
+        3107,
+        3103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3013,
+      "name": "Oracle",
+      "slug": "oracle",
+      "category": "Defense",
+      "tier": "A",
+      "price": 1860,
+      "sellPrice": 1116,
+      "stats": [
+        "+850 HP",
+        "+20 Physical Defense",
+        "+20 Magic Defense",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 850
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 20
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 20
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Bless",
+        "description": "Received Shield and HP Regen effects are increased by 25%."
+      },
+      "active": null,
+      "description": "Regen / shield amplification item. Core for healers, shielders and sustain tanks.",
+      "lore": "",
+      "buildPath": [
+        "Hero's Ring",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/3013.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/17/Oracle.png",
+      "fandomFile": "Oracle.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Tank",
+        "Support"
+      ],
+      "tags": [
+        "defense",
+        "regen",
+        "shield"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3105,
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3014,
+      "name": "Brute Force Breastplate",
+      "slug": "brute-force-breastplate",
+      "category": "Defense",
+      "tier": "A",
+      "price": 2070,
+      "sellPrice": 1242,
+      "stats": [
+        "+800 HP",
+        "+20 Physical Defense",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 800
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 20
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Brute Force",
+        "description": "Each second after dealing damage, gain 8 extra Adaptive Attack and 2% extra Movement Speed for 4 seconds, up to 6 stacks. Gain 25% extra Control Duration Reduction at full stacks."
+      },
+      "active": null,
+      "description": "Fighter-tank hybrid item. Stacks Attack + Speed + CC reduction in extended fights.",
+      "lore": "",
+      "buildPath": [
+        "Ares Belt",
+        "Hero's Ring",
+        "Leather Jerkin"
+      ],
+      "buildsInto": [],
+      "image": "items/3014.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/f/f6/Brute_Force_Breastplate.png",
+      "fandomFile": "Brute_Force_Breastplate.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Fighter",
+        "Tank"
+      ],
+      "tags": [
+        "defense",
+        "fighter"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3107,
+        3105,
+        3102
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3015,
+      "name": "Valkyrie's Shield",
+      "slug": "valkyries-shield",
+      "category": "Defense",
+      "tier": "S",
+      "price": 2150,
+      "sellPrice": 1290,
+      "stats": [
+        "+900 HP",
+        "+48 Magic Defense",
+        "+2 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 900
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 48
+        },
+        {
+          "stat": "HP Regen",
+          "value": 2
+        }
+      ],
+      "passive": {
+        "name": "Shield",
+        "description": "Upon taking Magic Damage from enemy hero skills or Basic Attacks, reduces Magic Damage taken by 25% for 3 seconds (including the damage that triggers the effect). Regains this effect 5 seconds after leaving combat."
+      },
+      "active": null,
+      "description": "Anti-burst Magic Defense item (formerly named Athena’s Shield). Reduces incoming Magic Damage by 25% for 3 seconds when triggered.",
+      "lore": "",
+      "buildPath": [
+        "Silence Robe",
+        "Vitality Crystal"
+      ],
+      "buildsInto": [],
+      "image": "items/3015.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/21/Valkyrie%27s_Shield.png",
+      "fandomFile": "Valkyrie%27s_Shield.png",
+      "counters": [],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        115,
+        68,
+        15
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Marksman"
+      ],
+      "tags": [
+        "defense",
+        "magic-defense",
+        "anti-burst"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3111,
+        3101
+      ],
+      "goodAgainstHeroes": [
+        115,
+        68,
+        15
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": []
+    },
+    {
+      "id": 3101,
+      "name": "Vitality Crystal",
+      "slug": "vitality-crystal",
+      "category": "Defense",
+      "tier": "Tier 1",
+      "price": 300,
+      "sellPrice": 180,
+      "stats": [
+        "+230 HP"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 230
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic HP component. Builds into Ares Belt, Molten Essence, Elegant Gem, Silence Robe and almost every HP item.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1006,
+        1008,
+        1014,
+        2004,
+        2006,
+        3003,
+        3005,
+        3006,
+        3008,
+        3009,
+        4001,
+        4002,
+        1108,
+        2009,
+        2109,
+        3013,
+        3015,
+        3107,
+        3108,
+        3111
+      ],
+      "image": "items/3101.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/ea/Vitality_Crystal.png",
+      "fandomFile": "Vitality_Crystal.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "hp",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3102,
+      "name": "Leather Jerkin",
+      "slug": "leather-jerkin",
+      "category": "Defense",
+      "tier": "Tier 1",
+      "price": 220,
+      "sellPrice": 132,
+      "stats": [
+        "+14 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 14
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Physical Defense component. Builds into Steel Legplates, Dreadnaught Armor, Black Ice Shield and more.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        3001,
+        3011,
+        3014,
+        3106,
+        3109,
+        3110
+      ],
+      "image": "items/3102.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/58/Leather_Jerkin.png",
+      "fandomFile": "Leather_Jerkin.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3103,
+      "name": "Magic Resist Cloak",
+      "slug": "magic-resist-cloak",
+      "category": "Defense",
+      "tier": "Tier 1",
+      "price": 220,
+      "sellPrice": 132,
+      "stats": [
+        "+14 Magic Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Defense",
+          "value": 14
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic Magic Defense component. Builds into Black Ice Shield, Silence Robe, Thunder Belt and more.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        3011,
+        3012,
+        3110,
+        3111
+      ],
+      "image": "items/3103.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4c/Magic_Resist_Cloak.png",
+      "fandomFile": "Magic_Resist_Cloak.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3104,
+      "name": "Healing Necklace",
+      "slug": "healing-necklace",
+      "category": "Defense",
+      "tier": "Tier 1",
+      "price": 140,
+      "sellPrice": 84,
+      "stats": [
+        "+4 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP Regen",
+          "value": 4
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Basic HP Regen component. Builds into Radiant Armor and Rapid Boots.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/3104.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d7/Healing_Necklace.png",
+      "fandomFile": "Healing_Necklace.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "regen",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3105,
+      "name": "Hero's Ring",
+      "slug": "heros-ring",
+      "category": "Defense",
+      "tier": "Tier 1",
+      "price": 450,
+      "sellPrice": 270,
+      "stats": [
+        "+150 HP",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 150
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "HP + CDR component. Builds into War Axe, Queen's Wings, Brute Force Breastplate, Oracle, Magic Shoes and Fleeting Time.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        3010,
+        3013,
+        3014
+      ],
+      "image": "items/3105.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/91/Hero%27s_Ring.png",
+      "fandomFile": "Hero%27s_Ring.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "cdr",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3106,
+      "name": "Steel Legplates",
+      "slug": "steel-legplates",
+      "category": "Defense",
+      "tier": "Tier 2",
+      "price": 630,
+      "sellPrice": 378,
+      "stats": [
+        "+35 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 35
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Main Tier 2 Physical Defense component. Builds into Blade Armor, Chastise Pauldron and Antique Cuirass.",
+      "lore": "",
+      "buildPath": [
+        "Leather Jerkin"
+      ],
+      "buildsInto": [
+        3001,
+        3002,
+        3003,
+        3006,
+        3009
+      ],
+      "image": "items/3106.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/3/3c/Steel_Legplates.png",
+      "fandomFile": "Steel_Legplates.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3102
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3107,
+      "name": "Ares Belt",
+      "slug": "ares-belt",
+      "category": "Defense",
+      "tier": "Tier 2",
+      "price": 700,
+      "sellPrice": 420,
+      "stats": [
+        "+600 HP"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 600
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Main Tier 2 HP component. Builds into Guardian Helmet, Queen's Wings, Thunder Belt, Brute Force Breastplate and Cursed Helmet.",
+      "lore": "",
+      "buildPath": [
+        "Vitality Crystal"
+      ],
+      "buildsInto": [
+        3010,
+        3011,
+        3012,
+        3014
+      ],
+      "image": "items/3107.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/04/Ares_Belt.png",
+      "fandomFile": "Ares_Belt.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "hp",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3108,
+      "name": "Molten Essence",
+      "slug": "molten-essence",
+      "category": "Defense",
+      "tier": "Tier 2",
+      "price": 800,
+      "sellPrice": 480,
+      "stats": [
+        "+540 HP"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 540
+        }
+      ],
+      "passive": {
+        "name": "Burning Soul",
+        "description": "Deals (0.6% Total HP) Magic Damage to nearby enemies per second. This damage is increased by 125 (+15*Hero Level)% against creeps and minions."
+      },
+      "active": null,
+      "description": "HP + burn component. Builds into Cursed Helmet. Core for tank junglers and laners who want lane clear.",
+      "lore": "",
+      "buildPath": [
+        "Vitality Crystal"
+      ],
+      "buildsInto": [
+        3012
+      ],
+      "image": "items/3108.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/8c/Molten_Essence.png",
+      "fandomFile": "Molten_Essence.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "tags": [
+        "defense",
+        "hp",
+        "burn",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3109,
+      "name": "Dreadnaught Armor",
+      "slug": "dreadnaught-armor",
+      "category": "Defense",
+      "tier": "Tier 2",
+      "price": 730,
+      "sellPrice": 438,
+      "stats": [
+        "+30 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 30
+        }
+      ],
+      "passive": {
+        "name": "Deter",
+        "description": "When hit by a skill, reduces the attacker's Physical Damage by 4% for 2 seconds (stacks up to 3 times)."
+      },
+      "active": null,
+      "description": "Physical Defense + Deter component. Builds into Antique Cuirass.",
+      "lore": "",
+      "buildPath": [
+        "Leather Jerkin"
+      ],
+      "buildsInto": [],
+      "image": "items/3109.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/0f/Dreadnaught_Armor.png",
+      "fandomFile": "Dreadnaught_Armor.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3102
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3110,
+      "name": "Black Ice Shield",
+      "slug": "black-ice-shield",
+      "category": "Defense",
+      "tier": "Tier 2",
+      "price": 780,
+      "sellPrice": 468,
+      "stats": [
+        "+20 Physical Defense",
+        "+20 Magic Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 20
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 20
+        }
+      ],
+      "passive": {
+        "name": "Fortress Shield",
+        "description": "For each enemy hero within 3.55 units, Hybrid Defense is increased by 4, up to 20."
+      },
+      "active": null,
+      "description": "Hybrid Defense component. Builds into Dominance Ice.",
+      "lore": "",
+      "buildPath": [
+        "Leather Jerkin",
+        "Magic Resist Cloak"
+      ],
+      "buildsInto": [],
+      "image": "items/3110.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/5d/Black_Ice_Shield.png",
+      "fandomFile": "Black_Ice_Shield.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "hybrid",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3102,
+        3103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 3111,
+      "name": "Silence Robe",
+      "slug": "silence-robe",
+      "category": "Defense",
+      "tier": "Tier 2",
+      "price": 1020,
+      "sellPrice": 612,
+      "stats": [
+        "+540 HP",
+        "+23 Magic Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 540
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 23
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "HP + Magic Defense component. Builds into Radiant Armor and Valkyrie's Shield / Athena's Shield.",
+      "lore": "",
+      "buildPath": [
+        "Vitality Crystal",
+        "Magic Resist Cloak"
+      ],
+      "buildsInto": [
+        3015
+      ],
+      "image": "items/3111.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a4/Silence_Robe.png",
+      "fandomFile": "Silence_Robe.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        3101,
+        3103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4106,
+      "name": "Conceal",
+      "slug": "conceal",
+      "category": "Roam",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Conceal Blessing"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Conceal"
+        }
+      ],
+      "passive": null,
+      "active": {
+        "name": "Conceal",
+        "description": "Conceals you and nearby allied heroes, granting 40% Movement Speed for 5 seconds, or until taking or dealing damage. 60 seconds cooldown. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "description": "Roam Blessing — stealth engage / escape for the Roamer and nearby allies.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4106.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e0/Active_-_Conceal.png",
+      "fandomFile": "Active_-_Conceal.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Tank",
+        "Support"
+      ],
+      "tags": [
+        "roam",
+        "blessing",
+        "active"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4107,
+      "name": "Dire Hit",
+      "slug": "dire-hit",
+      "category": "Roam",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Dire Hit Blessing"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Dire Hit"
+        }
+      ],
+      "passive": {
+        "name": "Dire Hit",
+        "description": "Gains Force while moving, gradually increasing Movement Speed (up to 40). Upon reaching 20 stacks, the next hit consumes all stacks to deal extra True Damage based on stacks. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "active": null,
+      "description": "Roam Blessing — movement-to-damage for aggressive Roamers.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4107.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/17/Passive_-_Dire_Hit.png",
+      "fandomFile": "Passive_-_Dire_Hit.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "roam",
+        "blessing"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4108,
+      "name": "Flame Retribution",
+      "slug": "flame-retribution",
+      "category": "Jungle",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Flame Retribution"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Flame Retribution"
+        }
+      ],
+      "passive": null,
+      "active": {
+        "name": "Flame Retribution",
+        "description": "Retribution's damage against creeps and minions is increased to 150%. When cast on an enemy hero, deals 100 True Damage and steals 71-120 Physical Attack and Magic Power (scales with level) from them for 3 seconds. Retribution is upgraded when total creep kills, hero kills and assists reaches 5."
+      },
+      "description": "Jungle Blessing — steal Attack / Magic Power from enemy hero.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4108.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/9f/Flame_Retribution.png",
+      "fandomFile": "Flame_Retribution.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "jungle",
+        "blessing"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4109,
+      "name": "Ice Retribution",
+      "slug": "ice-retribution",
+      "category": "Jungle",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Ice Retribution"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Ice Retribution"
+        }
+      ],
+      "passive": null,
+      "active": {
+        "name": "Ice Retribution",
+        "description": "Retribution's damage against creeps and minions is increased to 150%. When cast on an enemy hero, deals 100 True Damage and steals 52-80 Movement Speed (scales with level) from them for 3 seconds. Retribution is upgraded when total creep kills, hero kills and assists reaches 5."
+      },
+      "description": "Jungle Blessing — steal Movement Speed from enemy hero.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4109.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/b/bd/Ice_Retribution.png",
+      "fandomFile": "Ice_Retribution.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "jungle",
+        "blessing"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4110,
+      "name": "Bloody Retribution",
+      "slug": "bloody-retribution",
+      "category": "Jungle",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Bloody Retribution"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Bloody Retribution"
+        }
+      ],
+      "passive": null,
+      "active": {
+        "name": "Bloody Retribution",
+        "description": "Retribution's damage against creeps and minions is increased to 150%. When cast on an enemy hero, deals 100 True Damage and steals HP equal to 300 plus 24% of the caster's extra HP from them for 3 seconds. Retribution is upgraded when total creep kills, hero kills and assists reaches 5."
+      },
+      "description": "Jungle Blessing — steal HP from enemy hero. Tank jungler pick.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4110.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4c/Bloody_Retribution.png",
+      "fandomFile": "Bloody_Retribution.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "jungle",
+        "blessing"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4111,
+      "name": "Blessing: Encourage",
+      "slug": "blessing-encourage",
+      "category": "Roam",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Encourage Blessing"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Encourage"
+        }
+      ],
+      "passive": {
+        "name": "Encourage",
+        "description": "Grants you and nearby allied heroes 20 extra Hybrid Defense. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "active": null,
+      "description": "Roam Blessing — Hybrid Defense aura for team.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4111.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/86/Passive_-_Encourage.png",
+      "fandomFile": "Passive_-_Encourage.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "roam",
+        "blessing"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 4112,
+      "name": "Blessing: Favor",
+      "slug": "blessing-favor",
+      "category": "Roam",
+      "tier": "Blessing",
+      "price": null,
+      "sellPrice": 0,
+      "stats": [
+        "Favor Blessing"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Blessing",
+          "value": "Favor"
+        }
+      ],
+      "passive": {
+        "name": "Favor",
+        "description": "Every 15 seconds, your next healing or shield skill recovers 400 extra HP to the lowest-HP allied hero within 5 units (including yourself). Skills that only take effect on yourself cannot trigger this effect. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "active": null,
+      "description": "Roam Blessing — Extra heal / shield for lowest-HP ally.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/4112.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a0/Passive_-_Favor.png",
+      "fandomFile": "Passive_-_Favor.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "roam",
+        "blessing"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 5006,
+      "name": "Arcane Boots",
+      "slug": "arcane-boots",
+      "category": "Movement",
+      "tier": "A",
+      "price": 720,
+      "sellPrice": 432,
+      "stats": [
+        "+40 Movement Speed",
+        "+15 Magic Power",
+        "+10 Magic Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Magic Power",
+          "value": 15
+        },
+        {
+          "stat": "Magic Penetration",
+          "value": 10
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Magic Penetration boots for mages. Default mage boots vs tanky teams.",
+      "lore": "",
+      "buildPath": [
+        "Boots",
+        "Mystery Codex"
+      ],
+      "buildsInto": [],
+      "image": "items/5006.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/15/Arcane_Boots.png",
+      "fandomFile": "Arcane_Boots.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "tags": [
+        "movement",
+        "magic-pen"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101,
+        2101
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 5007,
+      "name": "Demon Shoes",
+      "slug": "demon-shoes",
+      "category": "Movement",
+      "tier": "A",
+      "price": 720,
+      "sellPrice": 432,
+      "stats": [
+        "+40 Movement Speed",
+        "+10 Mana Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Mana Regen",
+          "value": 10
+        }
+      ],
+      "passive": {
+        "name": "Mysticism",
+        "description": "Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2 seconds after taking damage from the hero.)"
+      },
+      "active": null,
+      "description": "Mana Regen boots for mana-hungry mages and supports.",
+      "lore": "",
+      "buildPath": [
+        "Boots",
+        "Magic Necklace"
+      ],
+      "buildsInto": [],
+      "image": "items/5007.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/17/Demon_Shoes.png",
+      "fandomFile": "Demon_Shoes.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "tags": [
+        "movement",
+        "mana"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [
+        5101,
+        2103
+      ],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 5101,
+      "name": "Boots",
+      "slug": "boots",
+      "category": "Movement",
+      "tier": "Tier 1",
+      "price": 250,
+      "sellPrice": 150,
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 20
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Base boots. Builds into all Tier 2 boots: Swift, Warrior, Tough, Magic Shoes, Rapid, Arcane and Demon Shoes.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        1016,
+        2003,
+        5001,
+        5002,
+        5003,
+        5004,
+        5005,
+        5006,
+        5007
+      ],
+      "image": "items/5101.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/59/Boots.png",
+      "fandomFile": "Boots.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "movement",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 6101,
+      "name": "Expert Gloves",
+      "slug": "expert-gloves",
+      "category": "Attack & Magic",
+      "tier": "Tier 1",
+      "price": 500,
+      "sellPrice": 300,
+      "stats": [
+        "+30 Adaptive Attack"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Adaptive Attack",
+          "value": 30
+        }
+      ],
+      "passive": null,
+      "active": null,
+      "description": "Adaptive Attack component. Builds into Sky Piercer, Winter Crown, Fleeting Time and Queen's Wings.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [
+        3010
+      ],
+      "image": "items/6101.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/13/Expert_Gloves.png",
+      "fandomFile": "Expert_Gloves.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "hybrid",
+        "component"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 9101,
+      "name": "Power Potion",
+      "slug": "power-potion",
+      "category": "Attack",
+      "tier": "Tier 3",
+      "price": 1500,
+      "sellPrice": 900,
+      "stats": [
+        "+30 Physical Attack",
+        "+15% Lifesteal (120s)"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Attack",
+          "value": 30
+        },
+        {
+          "stat": "Lifesteal",
+          "value": "15%"
+        }
+      ],
+      "passive": {
+        "name": "Increase Power",
+        "description": "Automatically used after purchasing, giving 30 Physical Attack and 15% Lifesteal for 120s. Can only have one potion effect at a time."
+      },
+      "active": null,
+      "description": "Late-game Attack potion. Consumable, does not take a permanent slot effect beyond 120s.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/9101.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/06/Power_Potion.png",
+      "fandomFile": "Power_Potion.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "attack",
+        "potion",
+        "consumable"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 9102,
+      "name": "Magic Potion",
+      "slug": "magic-potion",
+      "category": "Magic",
+      "tier": "Tier 3",
+      "price": 1500,
+      "sellPrice": 900,
+      "stats": [
+        "+30 Magic Power",
+        "+10% Cooldown Reduction (120s)"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 30
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "passive": {
+        "name": "Increase Power",
+        "description": "Automatically used after purchasing, increases Magic Power by 30 and Cooldown Reduction by 10% for 120s. Can only have one potion effect at a time."
+      },
+      "active": null,
+      "description": "Late-game Magic potion. Consumable.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/9102.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/58/Magic_Potion.png",
+      "fandomFile": "Magic_Potion.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "magic",
+        "potion",
+        "consumable"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    },
+    {
+      "id": 9103,
+      "name": "Rock Potion",
+      "slug": "rock-potion",
+      "category": "Defense",
+      "tier": "Tier 3",
+      "price": 1500,
+      "sellPrice": 900,
+      "stats": [
+        "+500 Max HP",
+        "+5% Damage Reduction (120s)"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 500
+        },
+        {
+          "stat": "Damage Reduction",
+          "value": "5%"
+        }
+      ],
+      "passive": {
+        "name": "Increase Power",
+        "description": "Upon purchase, grants 500 Max HP and 5% Damage Reduction for 120 seconds. Can only have one potion effect at a time."
+      },
+      "active": null,
+      "description": "Late-game Defense potion. Consumable.",
+      "lore": "",
+      "buildPath": [],
+      "buildsInto": [],
+      "image": "items/9103.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/03/Rock_Potion.png",
+      "fandomFile": "Rock_Potion.png",
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "recommendedFor": [],
+      "tags": [
+        "defense",
+        "potion",
+        "consumable"
+      ],
+      "patchVersion": "2.2.23",
+      "status": "active",
+      "priceType": "shop",
+      "priceNote": "",
+      "buildPathIds": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "buildTreeVersion": "2.2.23",
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": []
+    }
+  ],
+  "buildTreeMetadata": {
+    "patch": "2.2.23",
+    "updated": "2026-11-23",
+    "method": "buildsInto is the reverse of buildPathIds; component links resolve by stable item ID."
+  }
+}

@@ -79,6 +79,7 @@ MLBB-Plus/
 │       │   │   └── ui/
 │       │   │       ├── MainActivity.kt
 │       │   │       ├── BackgroundStartSettings.kt (OEM autostart/battery deep links)
+│       │   │       ├── FloatingGuideSettings.kt (widget display mode: full / simplified / mini)
 │       │   │       ├── WidgetOverlayService.kt
 │       │   │       ├── components/UiKit.kt
 │       │   │       ├── components/AppComponents.kt   (Material 3 redesign components)
@@ -317,6 +318,7 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 |---|---|---|
 | `MainActivity.kt` | Activity entry point, root navigation, settings/preferences, permission flow, service launch | `GameData`, all screens, `WidgetOverlayService`, `AppUiTheme` |
 | `ui/BackgroundStartSettings.kt` | Two deep-link chains into vendor settings: `resolveAutostart` (OEM auto-launch screens) and `resolveBackgroundStart` (OEM background-activity/battery screens → battery-optimization list → app-details fallback), all resolveActivity-guarded; feeds the Home setup card and the Settings STARTUP PERMISSIONS indicator rows | Home and Settings screens; `<queries>` entries in `AndroidManifest.xml` |
+| `ui/FloatingGuideSettings.kt` | The floating guide's one preference — `widgetDisplayMode` (`full` / `simplified` / `mini`, default `full`) on its own SharedPreferences file, unknown values sanitised on read, plus the `revision` counter both Settings and the overlay observe so a mode change reaches a running overlay | `screens/SettingsScreen.kt`, `widgets/OverlayWidgets.kt`, `widgets/FloatingGuide.kt` |
 | `WidgetOverlayService.kt` | Foreground service lifecycle, notification (now with Play/Pause + Stop voice actions), active role/type, overlay initialization/show/hide; owns the `VoiceGuideManager` and pushes its state into the notification | `GameData`, `JetOverlay`, `RoamGuideWidget`, `MLBBPlusTheme`, `tts/VoiceGuideManager` |
 | `components/UiKit.kt` | Shared app composables, role/tier colors, gradient accents, search/filter/sort primitives | Main screens |
 | `icons/AppIcons.kt` | Tabler icon registry (via `dev.seyfarth:tabler-icons-kmp`) and the `AppIcon` renderer | Every UI surface (screens, components, overlay widgets) |
@@ -326,11 +328,11 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 | `screens/HeroesScreen.kt` | Hero catalogue, filters/search/sort, hero detail and relationship tabs | `Hero`, `GameData`, `HeroImage`, `ItemImage` |
 | `screens/ItemsScreen.kt` | Item catalogue, filters/search/sort, item detail and related entities | `Item`, `GameData`, `ItemImage`, `HeroImage` |
 | `screens/PatchNotesScreen.kt` | Patch note sections/cards and navigation to changed entities | `PatchData`, `GameData` |
-| `screens/SettingsScreen.kt` | Overlay permission request UI, auto-start setting, data-file status/diagnostics, Knowledge Base reader, and the Voice Guide section (engine/voice/speed/auto-speak/announce-spells, model install, test line) | Activity callbacks, `GameData`, `KnowledgeBase`, `tts/*` |
+| `screens/SettingsScreen.kt` | Overlay permission request UI, the floating guide's display-mode row (full / simplified / mini), auto-start setting, data-file status/diagnostics, Knowledge Base reader, and the Voice Guide section (engine/voice/speed/auto-speak/announce-spells, model install, test line) | Activity callbacks, `GameData`, `KnowledgeBase`, `ui/FloatingGuideSettings`, `tts/*` |
 | `screens/AssetImage.kt` | Coil asset model resolution, hero/item portrait rendering and fallbacks | Bundled image assets, `Hero`, `Item` |
 | `theme/MLBBPlusTheme.kt` | Separate Compose color schemes / typography for app and overlay | Main app and overlay service |
 | `widgets/JetOverlay.kt` | WindowManager overlay host and Compose lifecycle owners | `WidgetOverlayService`, Compose and lifecycle APIs |
-| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; maps the current step to a `SpokenStep`, draws the two-row guide card (header with the On / Off control and the spell tracker, then the step row), and tints the line being read aloud | Role guide JSON, `GameData`, overlay theme, `tts/VoiceGuideManager` |
+| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; maps the current step to a `SpokenStep`, draws the two-row guide card (header with the On / Off control and the spell tracker, then the step row), and tints the line being read aloud. `widgetModeLayout(mode)` turns `FloatingGuideSettings.widgetDisplayMode` into the layout: simplified drops the step row and its −/+, mini draws the lane cluster instead of the card and starts the game clock itself | Role guide JSON, `GameData`, overlay theme, `ui/FloatingGuideSettings`, `tts/VoiceGuideManager` |
 | `model/KnowledgeBase.kt` | In-app help library: 19 topics with details, quick-reference tables, common mistakes, app tips and related-topic links | Settings Knowledge Base reader |
 | `tts/TtsTextNormalizer.kt` | Pure JVM: guide text → condensed spoken English (clock phrasing, abbreviation expansion, symbol cleanup, word-budget truncation) | `tts/VoiceGuideManager`, overlay widget, unit tests |
 | `tts/VoiceGuideSettings.kt` | SharedPreferences for the feature plus a `revision` counter so the two manager instances stay in step | Settings screen, manager, overlay service |

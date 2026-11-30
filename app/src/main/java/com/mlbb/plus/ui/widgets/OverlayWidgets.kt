@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -70,6 +71,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -81,8 +83,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mlbb.plus.R
 import com.mlbb.plus.tts.SpokenStep
 import com.mlbb.plus.tts.VoiceGuideManager
+import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcons
@@ -110,11 +114,66 @@ private const val WIDGET_MIN_WIDTH_DP = 300f
 // Card width while the spell tracker is hidden: fits the header row, which has no spell cells.
 internal const val HEADER_COMPACT_WIDTH_DP = 360f
 
+// --- Mini mode sizes (FloatingGuideSettings.MODE_MINI) ---
+// Five lane circles in one row plus a small return control. 40 dp is the compromise between a
+// target a thumb finds mid-fight and a cluster that leaves the screen to the game; the tracker's
+// own cells stay 22 dp because they sit inside a row that has other things in it.
+private val MINI_LANE_SIZE = 40.dp
+private val MINI_RETURN_SIZE = 22.dp
+
 /** Card width in dp for a landscape screen of [screenWidthDp]. */
 internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
     (screenWidthDp * WIDGET_WIDTH_FRACTION_LANDSCAPE)
         .coerceAtLeast(WIDGET_MIN_WIDTH_DP)
         .coerceAtMost(screenWidthDp - 8)
+
+/**
+ * The one place the three [FloatingGuideSettings] display modes are turned into layout
+ * decisions. Pure (no Compose, no Context) so [RoamGuideWidget] stays a thin renderer and the
+ * rules are testable on their own — see WidgetModeLayoutTest.
+ */
+internal data class WidgetModeLayout(
+    /** Row 2: the step description, the clock corrections, and the −/+ that folds them. */
+    val showsGuideRow: Boolean,
+    /** The −/+ button itself. Off in simplified, where there is no Row 2 to fold. */
+    val showsGuideFold: Boolean,
+    /** The On / Off control in the header. Mini has none, but the global Voice Guide
+     *  setting still announces spell cooldown taps there — it only loses the toggle. */
+    val showsVoiceControl: Boolean,
+    /** Mini's five lane circles + the return control, in place of the whole card. */
+    val showsMiniCluster: Boolean,
+    /** Mini starts the game clock as soon as the widget opens, so cooldowns keep counting. */
+    val autoStartsTimer: Boolean
+)
+
+/** Full shows everything; simplified drops Row 2 and its fold button; mini drops the card. */
+internal fun widgetModeLayout(mode: String): WidgetModeLayout = when (mode) {
+    FloatingGuideSettings.MODE_SIMPLIFIED -> WidgetModeLayout(
+        showsGuideRow = false,
+        showsGuideFold = false,
+        showsVoiceControl = true,
+        showsMiniCluster = false,
+        autoStartsTimer = false
+    )
+
+    FloatingGuideSettings.MODE_MINI -> WidgetModeLayout(
+        showsGuideRow = false,
+        showsGuideFold = false,
+        showsVoiceControl = false,
+        showsMiniCluster = true,
+        autoStartsTimer = true
+    )
+
+    // An unrecognised mode never reaches here (FloatingGuideSettings sanitises it to full),
+    // and the `else` keeps that true by construction rather than by trust.
+    else -> WidgetModeLayout(
+        showsGuideRow = true,
+        showsGuideFold = true,
+        showsVoiceControl = true,
+        showsMiniCluster = false,
+        autoStartsTimer = false
+    )
+}
 
 // Low-distraction knobs: tweak these first.
 private const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
@@ -457,6 +516,11 @@ private fun computeObjective(
 /**
  * The roam guide card, in two rows.
  *
+ * What it draws depends on [FloatingGuideSettings.widgetDisplayMode], read here as
+ * [widgetModeLayout] and recomposed live through [FloatingGuideSettings.revision]:
+ * **full** is the whole card described below, **simplified** is Row 1 alone (no −/+, no Row 2),
+ * and **mini** swaps the card for [MiniSpellCluster] and starts the game clock by itself.
+ *
  * Row 1, the header: < back to bubble | timer | role and plan (e.g. "E4") | turtle or lord
  * timer ("T 00:23") | guide + / - | voice On / Off | > spell tracker.
  *
@@ -490,6 +554,13 @@ fun RoamGuideWidget(
     onCollapseToBubble: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    // Which of the three display modes Settings asks for. `revision` is snapshot state, so
+    // flipping the mode in Settings recomposes this widget on the spot — the running game clock,
+    // objective counts and spell cooldowns are hoisted below and survive the switch.
+    val settingsRevision = FloatingGuideSettings.revision
+    val displayMode = remember(settingsRevision, context) { FloatingGuideSettings.widgetDisplayMode(context) }
+    val layout = remember(displayMode) { widgetModeLayout(displayMode) }
+
     // Dynamic roles: each role's JSON is parsed once and cached for the overlay's lifetime.
     val guideCache = remember { HashMap<String, GuideData>() }
     val guideFor: (String) -> GuideData = { r -> guideCache.getOrPut(r) { loadGuide(context, r) } }
@@ -511,10 +582,19 @@ fun RoamGuideWidget(
     // Selector menu: 0 = closed, 1 = role list, 2 = type list for pendingRole.
     var menuStage by remember { mutableIntStateOf(0) }
     var pendingRole by remember { mutableStateOf(startRole) }
-    // Row 2 (the guide) is open by default. The + / - button folds it.
+    // Row 2 (the guide) is open by default. The + / - button folds it. In simplified there is
+    // no Row 2 at all, so the fold is skipped whatever the flag says (see widgetModeLayout).
     var guideOpen by rememberSaveable { mutableStateOf(true) }
+    val guideRowVisible = layout.showsGuideRow && guideOpen
     var localSpellsOpen by rememberSaveable { mutableStateOf(false) }
     val trackerOpen = spellsOpen ?: localSpellsOpen
+    // Enemy battle-spell cooldowns. The list lives here, not inside the tracker, so the card's
+    // tracker and mini's lane cluster share one set of taps, and so switching display mode in
+    // mid-game keeps every cooldown already running.
+    val availableSpells = if (guide.spells.isEmpty()) fallbackSpells else guide.spells
+    var trackedSpells by rememberSaveable(stateSaver = trackedSpellsSaver) {
+        mutableStateOf(initialTrackedSpells(availableSpells, guide.spellDefaults))
+    }
     var turtleSlain by rememberSaveable { mutableIntStateOf(0) }
     var lordSlain by rememberSaveable { mutableIntStateOf(0) }
     var lastSlainAt by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -525,12 +605,12 @@ fun RoamGuideWidget(
     // we wake, then fade again after the idle delay. snapshotFlow reads the tick
     // outside composition so drags don't recompose the widget.
     var awake by remember { mutableStateOf(true) }
-    val guideOpenNow by rememberUpdatedState(guideOpen)
+    val guideRowVisibleNow by rememberUpdatedState(guideRowVisible)
     val menuOpenNow by rememberUpdatedState(menuStage != 0)
     LaunchedEffect(Unit) {
         snapshotFlow { JetOverlay.touchTick.longValue }.collectLatest {
             awake = true
-            delay(if (guideOpenNow) EXPANDED_IDLE_MS else IDLE_FADE_MS)
+            delay(if (guideRowVisibleNow) EXPANDED_IDLE_MS else IDLE_FADE_MS)
             if (!menuOpenNow) awake = false
         }
     }
@@ -561,6 +641,15 @@ fun RoamGuideWidget(
         while (isRunning) {
             delay(1_000L)
             if (elapsedSeconds < GAME_CLOCK_MAX_SECONDS) elapsedSeconds += 1 else isRunning = false
+        }
+    }
+    // Mini has no timer cell to tap, so the clock starts when the widget opens: that is what
+    // keeps the enemy spell cooldowns counting down while only the lane circles are on screen —
+    // and while the widget is collapsed back to the bubble, since this composable stays
+    // composed across a collapse. Nothing stops it: leaving mini is enough to reach the timer.
+    LaunchedEffect(layout.autoStartsTimer) {
+        if (layout.autoStartsTimer && !isRunning && elapsedSeconds < GAME_CLOCK_MAX_SECONDS) {
+            isRunning = true
         }
     }
 
@@ -639,6 +728,26 @@ fun RoamGuideWidget(
         val span = (currentStep.endSeconds - currentStep.startSeconds).coerceAtLeast(1)
         ((elapsedSeconds - currentStep.startSeconds).toFloat() / span).coerceIn(0f, 1f)
     } else 0f
+
+    // ---- Mini mode: the lane cluster in place of the card ----
+    // Everything above — the game clock, the objective countdown, the shared cooldown list and
+    // the voice coach — keeps running; only the pixels change. Returning early means the card is
+    // never composed in mini, which is the point of the mode.
+    if (layout.showsMiniCluster) {
+        MiniSpellCluster(
+            elapsedSeconds = elapsedSeconds,
+            availableSpells = availableSpells,
+            trackedSpells = trackedSpells,
+            onTrackedSpellsChange = { trackedSpells = it },
+            fadeAlpha = fadeAlpha,
+            returnLabel = stringResource(R.string.guide_mini_return),
+            onSpellUsed = { spellName, cooldownSeconds ->
+                if (voiceOn) voice?.announceSpell(spellName, cooldownSeconds)
+            },
+            onReturnToBubble = onCollapseToBubble
+        )
+        return
+    }
 
     // Gap between the two widgets = exactly 1 physical pixel.
     // 1.dp is NOT 1px (at 3x density 1.dp = 3px), so convert 1px -> dp.
@@ -865,23 +974,27 @@ fun RoamGuideWidget(
                     }
                 )
 
-                // + / -: fold or open the guide (row 2).
-                GuideControl(
-                    if (guideOpen) "−" else "+",
-                    GuideMuted,
-                    modifier = Modifier
-                        .width(24.dp)
-                        .testTag("overlay_guide_toggle")
-                        .graphicsLayer { alpha = fadeAlpha },
-                    fontSize = 14.sp,
-                    compact = true,
-                    contentDescription = if (guideOpen) "Collapse the guide" else "Expand the guide"
-                ) {
-                    guideOpen = !guideOpen
+                // + / -: fold or open the guide (row 2). Simplified has no Row 2, so it has no
+                // fold either — nothing here would know how to reopen a row that never exists.
+                if (layout.showsGuideFold) {
+                    GuideControl(
+                        if (guideOpen) "−" else "+",
+                        GuideMuted,
+                        modifier = Modifier
+                            .width(24.dp)
+                            .testTag("overlay_guide_toggle")
+                            .graphicsLayer { alpha = fadeAlpha },
+                        fontSize = 14.sp,
+                        compact = true,
+                        contentDescription = if (guideOpen) "Collapse the guide" else "Expand the guide"
+                    ) {
+                        guideOpen = !guideOpen
+                    }
                 }
 
                 // Voice mode On / Off. Turning it on downloads the selected voice once, as before.
-                if (voice != null) {
+                // Mini drops the control, not the feature: the global setting still speaks.
+                if (voice != null && layout.showsVoiceControl) {
                     GuideControl(
                         if (voiceOn) "On" else "Off",
                         if (voiceOn) GuideAccent else GuideMuted,
@@ -913,8 +1026,9 @@ fun RoamGuideWidget(
                 ) {
                     EnemySpellTrackerWidget(
                         elapsedSeconds = elapsedSeconds,
-                        spells = guide.spells,
-                        spellDefaults = guide.spellDefaults,
+                        spells = availableSpells,
+                        trackedSpells = trackedSpells,
+                        onTrackedSpellsChange = { trackedSpells = it },
                         onSpellUsed = { spellName, cooldownSeconds ->
                             if (voiceOn) voice.announceSpell(spellName, cooldownSeconds)
                         },
@@ -953,8 +1067,8 @@ fun RoamGuideWidget(
 
             // ---- Row 2: the guide (open by default; the + / - button folds it) ----
             // The whole row joins the idle fade; only the header's timers and spell cells
-            // stay lit (see Row 1).
-            if (guideOpen) {
+            // stay lit (see Row 1). Simplified never renders it at all (see widgetModeLayout).
+            if (guideRowVisible) {
                 if (objectiveDescription.isNotBlank()) {
                     OutlinedText(
                         text = objectiveDescription,
@@ -971,7 +1085,9 @@ fun RoamGuideWidget(
                 }
                 // Clock corrections, kept small and only while the guide is open.
                 FlowRow(
-                    modifier = Modifier.graphicsLayer { alpha = fadeAlpha },
+                    modifier = Modifier
+                        .graphicsLayer { alpha = fadeAlpha }
+                        .testTag("overlay_clock_row"),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -1121,27 +1237,52 @@ private fun initialTrackedSpells(spells: List<TrackedSpell>, defaults: Map<Strin
 private fun formatCooldown(seconds: Int): String = "$seconds seconds"
 
 /**
- * Separate, compact enemy battle-spell cooldown tracker. Tap a lane when its
+ * Seconds left on a lane's battle spell, 0 once it is ready again. Derived from game time
+ * rather than wall-clock time, so pausing or correcting the game clock stays coherent.
+ * Pure, and shared by the card's tracker row and mini's lane cluster.
+ */
+internal fun laneCooldownRemaining(cooldownSeconds: Int, usedAtSeconds: Int?, elapsedSeconds: Int): Int {
+    val usedAt = usedAtSeconds ?: return 0
+    return (cooldownSeconds - (elapsedSeconds - usedAt).coerceAtLeast(0)).coerceAtLeast(0)
+}
+
+/** Fraction of the cooldown already gone, for the cell's progress bar. 0f when ready. */
+internal fun laneCooldownProgress(cooldownSeconds: Int, usedAtSeconds: Int?, elapsedSeconds: Int): Float {
+    if (cooldownSeconds <= 0 || usedAtSeconds == null) return 0f
+    return ((elapsedSeconds - usedAtSeconds).toFloat() / cooldownSeconds).coerceIn(0f, 1f)
+}
+
+/** The lane cell for TalkBack, worded the same in the tracker row and in mini's cluster. */
+private fun laneSpellDescription(lane: String, spellName: String, remainingSeconds: Int): String =
+    if (remainingSeconds > 0) {
+        "$lane, $spellName, ${formatCooldown(remainingSeconds)} remaining. Tap to cancel cooldown; long-press to change spell."
+    } else {
+        "$lane, $spellName ready. Tap when used; long-press to change spell."
+    }
+
+/**
+ * Compact enemy battle-spell cooldown tracker, one cell per lane. Tap a lane when its
  * enemy uses the selected spell; long-press to change spell. The cooldown is
  * derived from game time, so pausing or adjusting the game clock stays coherent.
  *
  * Width: this composable is intentionally width-agnostic — it fills whatever
  * its parent gives it. [RoamGuideWidget] places it in the header card (70% of
  * screen width in landscape), so each of the 5 cells is about one fifth of that.
+ *
+ * Stateless apart from its open menu: [trackedSpells] belongs to [RoamGuideWidget] so mini's
+ * [MiniSpellCluster] counts down the same taps, and the two shapes can trade over a mode change
+ * without dropping a running cooldown.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EnemySpellTrackerWidget(
     elapsedSeconds: Int,
+    spells: List<TrackedSpell>,
+    trackedSpells: List<TrackedLaneSpell>,
+    onTrackedSpellsChange: (List<TrackedLaneSpell>) -> Unit,
     modifier: Modifier = Modifier,
-    spells: List<TrackedSpell> = emptyList(),
-    spellDefaults: Map<String, String> = emptyMap(),
     onSpellUsed: ((spellName: String, cooldownSeconds: Int) -> Unit)? = null
 ) {
-    val availableSpells = if (spells.isEmpty()) fallbackSpells else spells
-    var trackedSpells by rememberSaveable(stateSaver = trackedSpellsSaver) {
-        mutableStateOf(initialTrackedSpells(availableSpells, spellDefaults))
-    }
     var openPickerLane by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
@@ -1156,16 +1297,10 @@ private fun EnemySpellTrackerWidget(
         ) {
             trackedSpells.forEach { laneSpell ->
                 // Cooldown always from the CURRENT guide's table (saved state may hold an older value).
-                val spell = availableSpells.firstOrNull { it.name == laneSpell.spell.name } ?: laneSpell.spell
-                val elapsedSinceUse = laneSpell.usedAtSeconds?.let { (elapsedSeconds - it).coerceAtLeast(0) }
-                val remaining = if (elapsedSinceUse == null) 0
-                    else (spell.cooldownSeconds - elapsedSinceUse).coerceAtLeast(0)
-                val isCoolingDown = elapsedSinceUse != null && remaining > 0
-                val progress = if (isCoolingDown) {
-                    (elapsedSinceUse.toFloat() / spell.cooldownSeconds).coerceIn(0f, 1f)
-                } else {
-                    0f
-                }
+                val spell = spells.firstOrNull { it.name == laneSpell.spell.name } ?: laneSpell.spell
+                val remaining = laneCooldownRemaining(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+                val isCoolingDown = remaining > 0
+                val progress = laneCooldownProgress(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
 
                 Box(modifier = Modifier.weight(1f)) {
                     Box(
@@ -1184,21 +1319,19 @@ private fun EnemySpellTrackerWidget(
                                     if (!isCoolingDown) {
                                         onSpellUsed?.invoke(spell.name, spell.cooldownSeconds)
                                     }
-                                    trackedSpells = trackedSpells.map { current ->
-                                        if (current.lane == laneSpell.lane) {
-                                            current.copy(usedAtSeconds = if (isCoolingDown) null else elapsedSeconds)
-                                        } else current
-                                    }
+                                    onTrackedSpellsChange(
+                                        trackedSpells.map { current ->
+                                            if (current.lane == laneSpell.lane) {
+                                                current.copy(usedAtSeconds = if (isCoolingDown) null else elapsedSeconds)
+                                            } else current
+                                        }
+                                    )
                                 },
                                 onLongClick = { openPickerLane = laneSpell.lane },
                                 onLongClickLabel = "Change ${laneSpell.lane} battle spell"
                             )
                             .semantics {
-                                contentDescription = if (isCoolingDown) {
-                                    "${laneSpell.lane}, ${laneSpell.spell.name}, ${formatCooldown(remaining)} remaining. Tap to cancel cooldown; long-press to change spell."
-                                } else {
-                                    "${laneSpell.lane}, ${laneSpell.spell.name} ready. Tap when used; long-press to change spell."
-                                }
+                                contentDescription = laneSpellDescription(laneSpell.lane, spell.name, remaining)
                             }
                             .testTag("overlay_spell_${laneSpell.lane.lowercase()}"),
                         contentAlignment = Alignment.Center
@@ -1241,42 +1374,213 @@ private fun EnemySpellTrackerWidget(
                         }
                     }
 
-                    DropdownMenu(
+                    LaneSpellPickerMenu(
                         expanded = openPickerLane == laneSpell.lane,
-                        onDismissRequest = { openPickerLane = null }
-                    ) {
-                        availableSpells.forEach { spell ->
-                            val isSelected = spell.name == laneSpell.spell.name
-                            DropdownMenuItem(
-                                text = {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        if (isSelected) {
-                                            AppIcon(AppIcons.Check, contentDescription = null, tint = TrackerGold, size = 12.dp)
-                                        }
-                                        Text(
-                                            text = "${spell.name} · ${spell.cooldownSeconds}s",
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSelected) TrackerGold else Color.Unspecified
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    trackedSpells = trackedSpells.map { current ->
-                                        if (current.lane == laneSpell.lane) current.copy(spell = spell, usedAtSeconds = null)
-                                        else current
-                                    }
-                                    openPickerLane = null
+                        spells = spells,
+                        selectedName = laneSpell.spell.name,
+                        onDismiss = { openPickerLane = null },
+                        onPick = { picked ->
+                            onTrackedSpellsChange(
+                                trackedSpells.map { current ->
+                                    if (current.lane == laneSpell.lane) current.copy(spell = picked, usedAtSeconds = null)
+                                    else current
                                 }
                             )
                         }
-                    }
+                    )
                 }
             }
+        }
+    }
+}
+
+/**
+ * The long-press menu that changes a lane's battle spell. Shared by the card's tracker row and
+ * mini's lane cluster, so both shapes offer the same list from the same guide table.
+ */
+@Composable
+private fun LaneSpellPickerMenu(
+    expanded: Boolean,
+    spells: List<TrackedSpell>,
+    selectedName: String,
+    onDismiss: () -> Unit,
+    onPick: (TrackedSpell) -> Unit
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        spells.forEach { spell ->
+            val isSelected = spell.name == selectedName
+            DropdownMenuItem(
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (isSelected) {
+                            AppIcon(AppIcons.Check, contentDescription = null, tint = TrackerGold, size = 12.dp)
+                        }
+                        Text(
+                            text = "${spell.name} · ${spell.cooldownSeconds}s",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) TrackerGold else Color.Unspecified
+                        )
+                    }
+                },
+                onClick = {
+                    onPick(spell)
+                    onDismiss()
+                }
+            )
+        }
+    }
+}
+
+/**
+ * Mini mode's whole widget: the five enemy lanes as circular buttons in one row, and a small
+ * circular control centred below them that folds the widget back to the bubble.
+ *
+ * Same taps as the card's tracker — tap marks the lane's spell used, tap again cancels the
+ * cooldown, long-press switches the spell — over the same hoisted [trackedSpells], so
+ * switching display mode never resets a running countdown. There is no timer, no role selector
+ * and no guide row here: in mini the game clock starts on its own (see [widgetModeLayout]),
+ * which is what keeps the seconds on these circles moving while the widget is open or collapsed.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MiniSpellCluster(
+    elapsedSeconds: Int,
+    availableSpells: List<TrackedSpell>,
+    trackedSpells: List<TrackedLaneSpell>,
+    onTrackedSpellsChange: (List<TrackedLaneSpell>) -> Unit,
+    fadeAlpha: Float,
+    returnLabel: String,
+    onSpellUsed: (spellName: String, cooldownSeconds: Int) -> Unit,
+    onReturnToBubble: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var openPickerLane by remember { mutableStateOf<String?>(null) }
+    Column(
+        modifier = modifier
+            .testTag("overlay_mini_cluster")
+            .clip(RoundedCornerShape(14.dp))
+            // The card's idle fade, in colour alphas rather than a layer alpha, for the same
+            // reason: the lane circles are the readout and must stay at full opacity.
+            .background(GuideBackground.copy(alpha = GuideBackground.alpha * fadeAlpha))
+            .border(1.dp, GuideBorder.copy(alpha = GuideBorder.alpha * fadeAlpha), RoundedCornerShape(14.dp))
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            trackedSpells.forEach { laneSpell ->
+                val spell = availableSpells.firstOrNull { it.name == laneSpell.spell.name } ?: laneSpell.spell
+                val remaining = laneCooldownRemaining(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+                val isCoolingDown = remaining > 0
+                val progress = laneCooldownProgress(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+
+                Box(modifier = Modifier.size(MINI_LANE_SIZE)) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(CircleShape)
+                            .background(if (isCoolingDown) TrackerSurfaceCooling else TrackerSurface)
+                            .border(
+                                1.dp,
+                                if (isCoolingDown) TrackerGold.copy(alpha = 0.72f) else TrackerBorder,
+                                CircleShape
+                            )
+                            .combinedClickable(
+                                onClick = {
+                                    if (!isCoolingDown) onSpellUsed(spell.name, spell.cooldownSeconds)
+                                    onTrackedSpellsChange(
+                                        trackedSpells.map { current ->
+                                            if (current.lane == laneSpell.lane) {
+                                                current.copy(usedAtSeconds = if (isCoolingDown) null else elapsedSeconds)
+                                            } else current
+                                        }
+                                    )
+                                },
+                                onLongClick = { openPickerLane = laneSpell.lane },
+                                onLongClickLabel = "Change ${laneSpell.lane} battle spell"
+                            )
+                            .semantics {
+                                contentDescription = laneSpellDescription(laneSpell.lane, spell.name, remaining)
+                            }
+                            .testTag("overlay_mini_lane_${laneSpell.lane.lowercase()}"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        // A 40 dp circle holds one thing: the lane emblem while the spell is
+                        // ready, the seconds left while it is not. The gold ring and the bar
+                        // already read as "cooling", so no label is wasted on it.
+                        if (isCoolingDown) {
+                            OutlinedText(
+                                text = shortCooldown(remaining),
+                                color = TrackerGold.copy(alpha = 0.95f),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            LaneIcon(
+                                lane = laneSpell.lane,
+                                fallbackLetter = laneLetter(laneSpell.lane),
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+
+                        if (isCoolingDown) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 5.dp)
+                                    .fillMaxWidth(progress)
+                                    .height(3.dp)
+                                    .background(TrackerGold, RoundedCornerShape(2.dp))
+                                    .align(Alignment.BottomCenter)
+                            )
+                        }
+                    }
+
+                    LaneSpellPickerMenu(
+                        expanded = openPickerLane == laneSpell.lane,
+                        spells = availableSpells,
+                        selectedName = laneSpell.spell.name,
+                        onDismiss = { openPickerLane = null },
+                        onPick = { picked ->
+                            onTrackedSpellsChange(
+                                trackedSpells.map { current ->
+                                    if (current.lane == laneSpell.lane) current.copy(spell = picked, usedAtSeconds = null)
+                                    else current
+                                }
+                            )
+                        }
+                    )
+                }
+            }
+        }
+
+        // The way out, centred under the lanes so it never sits over the fight. Same action as
+        // the card's < chevron: collapse to the bubble, which keeps the clock and cooldowns alive.
+        Box(
+            modifier = Modifier
+                .size(MINI_RETURN_SIZE)
+                .clip(CircleShape)
+                .background(GuideSurface)
+                .border(1.dp, GuideBorder, CircleShape)
+                .clickable(onClick = onReturnToBubble)
+                .semantics { contentDescription = returnLabel }
+                .testTag("overlay_mini_return"),
+            contentAlignment = Alignment.Center
+        ) {
+            AppIcon(
+                icon = AppIcons.ChevronLeft,
+                contentDescription = null,
+                tint = GuideMuted,
+                size = 13.dp
+            )
         }
     }
 }

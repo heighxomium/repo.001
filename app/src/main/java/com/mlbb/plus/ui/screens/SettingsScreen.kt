@@ -42,11 +42,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.BuildConfig
+import com.mlbb.plus.R
 import com.mlbb.plus.tts.VoiceGuideManager
 import com.mlbb.plus.tts.VoiceGuideSettings
 import com.mlbb.plus.tts.VoiceModel
@@ -61,6 +63,7 @@ import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
@@ -177,6 +180,7 @@ private fun SettingsContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            WidgetDisplayModeCard()
 
             SectionLabel("STARTUP PERMISSIONS")
             // Same card design as the overlay permission card above: icon tile + title +
@@ -345,6 +349,81 @@ private fun SettingsContent(
             )
         }
     }
+}
+
+/**
+ * The floating guide's three display modes, as a one-of-N row in the FLOATING GUIDE section.
+ *
+ * Writes go through [FloatingGuideSettings], and its `revision` is read here and inside the
+ * overlay, so a change lands on a running guide immediately — no relaunch, and the game clock,
+ * objective counts and enemy spell cooldowns carry straight across the switch.
+ */
+@Composable
+private fun WidgetDisplayModeCard() {
+    val context = LocalContext.current
+    val revision = FloatingGuideSettings.revision
+    val selectedMode = remember(revision, context) { FloatingGuideSettings.widgetDisplayMode(context) }
+
+    AppCard(modifier = Modifier.testTag("settings_widget_display_mode_card")) {
+        Text(
+            text = stringResource(R.string.guide_mode_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.guide_mode_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            FloatingGuideSettings.MODES.forEach { mode ->
+                val (labelRes, descriptionRes) = modeStrings(mode)
+                FilterChip(
+                    selected = mode == selectedMode,
+                    onClick = { FloatingGuideSettings.setWidgetDisplayMode(context, mode) },
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .testTag("settings_widget_display_mode_$mode"),
+                    shape = AppShapes.Chip,
+                    label = {
+                        Column {
+                            Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = stringResource(descriptionRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.guide_mode_applied),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Label + one-line description for a display mode, in the order the chips show them. */
+private fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
+    FloatingGuideSettings.MODE_SIMPLIFIED ->
+        R.string.guide_mode_simplified to R.string.guide_mode_simplified_desc
+
+    FloatingGuideSettings.MODE_MINI ->
+        R.string.guide_mode_mini to R.string.guide_mode_mini_desc
+
+    else -> R.string.guide_mode_full to R.string.guide_mode_full_desc
 }
 
 @Composable

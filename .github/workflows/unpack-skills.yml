@@ -1,0 +1,129 @@
+# Unpacks skills.zip (repo root) into the repository and commits the result directly to main.
+# Runs when skills.zip changes on main, or when started manually from the Actions tab.
+
+name: Unpack skills.zip
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - skills.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: unpack-skills
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    name: Unpack skills.zip and commit to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Check skills.zip exists
+        shell: bash
+        run: |
+          if [ ! -f skills.zip ]; then
+            echo "::error title=Missing skills.zip::skills.zip was not found at the repository root."
+            exit 1
+          fi
+
+      - name: Extract to staging folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .unpack-staging
+          mkdir .unpack-staging
+          unzip -q skills.zip -d .unpack-staging
+
+          # If the zip wraps everything in one top-level folder, use that folder's contents.
+          shopt -s dotglob nullglob
+          entries=(.unpack-staging/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            mv "${entries[0]}"/* .unpack-staging/
+            rmdir "${entries[0]}"
+          fi
+
+      - name: Validate expected files
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for f in docs/skills/readme.md .github/workflows/agent.yml; do
+            if [ ! -f ".unpack-staging/$f" ]; then
+              echo "::error title=Missing file::skills.zip does not contain $f"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+          # Each workflow file must be valid YAML before it is committed.
+          python3 - <<'EOF'
+          import glob, sys, yaml
+          bad = []
+          for path in glob.glob('.unpack-staging/.github/workflows/*.yml'):
+              try:
+                  yaml.safe_load(open(path))
+              except Exception as e:
+                  bad.append(f"{path}: {e}")
+          for b in bad:
+              print(f"::error title=Invalid YAML::{b}")
+          sys.exit(1 if bad else 0)
+          EOF
+
+      - name: Copy into repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s dotglob nullglob
+          cp -a .unpack-staging/. ./
+          rm -rf .unpack-staging
+          echo "Files now in repo:"
+          git status --short | head -200
+
+      - name: Commit, push to main, or open a pull request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed; main already matches skills.zip."
+            exit 0
+          fi
+          git commit -m "chore: unpack skills.zip into repository"
+
+          # Preferred path: push straight to main.
+          if git push origin HEAD:main; then
+            echo "Pushed directly to main."
+            exit 0
+          fi
+
+          # Fallback: direct push was rejected (branch protection, or main moved).
+          # Push the same commit to a new branch and open a pull request.
+          echo "::warning title=Direct push to main failed::Opening a pull request instead."
+          BRANCH="unpack-skills-${GITHUB_RUN_ID}"
+          git switch -c "$BRANCH" || exit 1
+          if ! git push -u origin "$BRANCH"; then
+            echo "::error title=Fallback failed::Could not push branch $BRANCH."
+            exit 1
+          fi
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if ! gh pr create --base main --head "$BRANCH" \
+              --title "chore: unpack skills.zip into repository" \
+              --body "Opened automatically because the direct push to main failed (branch protection, or main changed during the run). Review and merge. Workflow run: $RUN_URL"; then
+            echo "::error title=PR creation failed::Branch $BRANCH was pushed, but the pull request could not be created. Check that Actions is allowed to create pull requests (Settings > Actions > General)."
+            exit 1
+          fi

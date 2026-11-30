@@ -5,7 +5,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -56,20 +55,21 @@ class WidgetDisplayModeTest {
         }
     }
 
-    /** The seconds left on a lane, read out of its cell's own accessibility sentence. */
-    private fun secondsLeft(tag: String): Int? =
-        Regex("""(\d+) seconds remaining""")
-            .find(
-                composeRule.onNodeWithTag(tag)
-                    .fetchSemanticsNode()
-                    .config
-                    .getOrNull(SemanticsProperties.ContentDescription)
-                    ?.joinToString(" ")
-                    .orEmpty()
-            )
+    /**
+     * The seconds left on a lane, read out of the cell's own accessibility sentence — the same
+     * property `assertContentDescriptionContains` checks, but as a number two reads can be
+     * compared with. Both the card's tracker cell and mini's lane circle set it.
+     */
+    private fun secondsLeft(tag: String): Int? {
+        val descriptions = composeRule.onNodeWithTag(tag)
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription]
+        return Regex("""(\d+) seconds remaining""")
+            .find(descriptions.joinToString(" "))
             ?.groupValues
             ?.get(1)
             ?.toIntOrNull()
+    }
 
     // ---------------------------------------------------------------
     // What each mode draws

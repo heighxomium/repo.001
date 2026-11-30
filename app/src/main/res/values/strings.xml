@@ -32,4 +32,15 @@
     <string name="snackbar_overlay_running">Guide running — switch to your game</string>
     <string name="snackbar_permission_needed">Allow “Display over other apps” for MLBB Plus, then return here.</string>
     <string name="snackbar_background_start_returned">Back from settings — if “Background autostart” / “No battery restrictions” is on for MLBB Plus, the floating guide can keep running over your game.</string>
+
+    <!-- Floating widget display mode (Settings → Floating guide) -->
+    <string name="widget_display_mode">Widget display mode</string>
+    <string name="widget_display_mode_subtitle">What the floating widget shows when you open it</string>
+    <string name="widget_mode_full">Full</string>
+    <string name="widget_mode_full_subtitle">Timer, step guide &amp; spells</string>
+    <string name="widget_mode_simplified">Simplified</string>
+    <string name="widget_mode_simplified_subtitle">Timer &amp; spells only</string>
+    <string name="widget_mode_mini">Mini</string>
+    <string name="widget_mode_mini_subtitle">Spell tracker only</string>
+    <string name="widget_return_to_bubble">Return to bubble</string>
 </resources>

@@ -10,6 +10,7 @@ Checks (offline, no network):
   - Patch-change IDs cross-checked against the hero/item rosters by name
     (a wrong ID makes the Patch screen link to the wrong entity)
   - heroes/items/patch_notes versions agree on the patch number
+  - the five lane emblems both widget shapes render are present, readable and large enough
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
 Run: python3 scripts/validate_assets.py
@@ -149,6 +150,46 @@ check(hv.split("-")[0] == pv.split("-")[0],
       f"version mismatch: heroes.json '{hv}' vs patch_notes.json '{pv}'")
 check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
+
+# Lane emblems. Both shapes of the widget render these: the card's tracker row (22 dp cells) and
+# mini's lane pentagon (a 28 dp emblem inside a 44 dp circle), through the same LaneIcon. The mapping
+# lives in laneAssetName() in OverlayWidgets.kt, so the five keys below are the contract between that
+# function and the bundle: add a lane there and forget the file, and every cell quietly drops to a letter.
+LANE_EMBLEMS = {"ROAM": "roam", "JG": "jungle", "EXP": "exp", "GOLD": "gold", "MID": "mid"}
+LANE_MIN_EDGE = 100  # the 50x50 originals went blurry; they were enhanced to 200x200 for both cells
+
+
+def webp_edge(path):
+    """Shorter side of a WebP, read from its header only (no image library). -1 when unreadable."""
+    data = path.read_bytes()
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return -1
+    fourcc = data[12:16]
+    if fourcc == b"VP8X":
+        return min(int.from_bytes(data[24:27], "little"), int.from_bytes(data[27:30], "little")) + 1
+    if fourcc == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return min(bits & 0x3FFF, (bits >> 14) & 0x3FFF) + 1
+    if fourcc == b"VP8 ":
+        return min(int.from_bytes(data[26:28], "little") & 0x3FFF,
+                    int.from_bytes(data[28:30], "little") & 0x3FFF)
+    return -1
+
+
+lanes_dir = ASSETS / "lanes"
+check(lanes_dir.is_dir(), "assets/lanes/ is missing (the spell tracker and mini both render from it)")
+for key, stem in LANE_EMBLEMS.items():
+    f = lanes_dir / (stem + ".webp")
+    check(f.is_file(), "assets/lanes/%s.webp missing: lane '%s' would fall back to a letter" % (stem, key))
+    if f.is_file():
+        edge = webp_edge(f)
+        check(edge > 0, "assets/lanes/%s.webp is not readable as WebP" % stem)
+        if 0 < edge < LANE_MIN_EDGE:
+            warnings.append(
+                "assets/lanes/%s.webp is only %dpx; the card's 20 dp cell and mini's 28 dp emblem "
+                "want the 200px enhancement (recipe in docs/main/icons.md)" % (stem, edge)
+            )
+print("lane emblems: %d checked against assets/lanes/" % len(LANE_EMBLEMS))
 
 for w in warnings:
     print(f"WARN: {w}")

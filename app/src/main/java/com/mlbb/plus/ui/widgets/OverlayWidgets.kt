@@ -1606,7 +1606,7 @@ private fun MiniSpellCluster(
                             val inset = 2.5.dp.toPx()
                             drawArc(
                                 color = if (urgent) GuideRed else TrackerGold,
-                                start = -90f,
+                                startAngle = -90f,
                                 sweepAngle = 360f * charge,
                                 useCenter = false,
                                 topLeft = Offset(inset, inset),

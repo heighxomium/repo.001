@@ -207,7 +207,7 @@ internal fun Modifier.laneRing(snapshot: LaneRingSnapshot?): Modifier =
             // The socket first, so an empty sector is a dent in the ring and not a hole in the bubble.
             drawArc(
                 color = LaneRingTrack,
-                start = start,
+                startAngle = start,
                 sweepAngle = LANE_RING_SECTOR_SPAN_DEG,
                 useCenter = false,
                 topLeft = origin,
@@ -220,7 +220,7 @@ internal fun Modifier.laneRing(snapshot: LaneRingSnapshot?): Modifier =
                     sector.urgent -> LaneRingUrgent
                     else -> LaneRingCooling
                 },
-                start = start,
+                startAngle = start,
                 sweepAngle = LANE_RING_SECTOR_SPAN_DEG * sector.charge.coerceIn(0f, 1f),
                 useCenter = false,
                 topLeft = origin,

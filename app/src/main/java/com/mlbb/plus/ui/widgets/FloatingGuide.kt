@@ -37,7 +37,8 @@ import com.mlbb.plus.ui.icons.AppIcons
 /**
  * The floating roam guide in its two shapes:
  *
- * - **Bubble** (both orientations): a small round button. Dragging it moves the window, as
+ * - **Bubble** (both orientations): a small round button. In mini it also carries the lane cooldowns
+ *   as five charging sectors. Dragging it moves the window, as
  *   before, and dragging it down onto the trash target that appears at the bottom of the
  *   screen closes the overlay (chat-head style). The bubble shrinks away from the target
  *   while it is armed, and only an intentional drop closes - a cancelled gesture never does.
@@ -81,6 +82,13 @@ fun FloatingGuide(
     val settingsRevision = FloatingGuideSettings.revision
     val miniMode = remember(settingsRevision, context) {
         FloatingGuideSettings.widgetDisplayMode(context) == FloatingGuideSettings.MODE_MINI
+    }
+    // Mini's readout at rest is the bubble itself: five lane sectors charging empty -> full, painted
+    // from the snapshot the cluster publishes (see LaneRing, and design-canvas/mini-mode-03.html for
+    // why full means ready). Landscape only, mini only, and only while something is publishing — so
+    // the other two modes and every portrait bubble keep the plain shield they ship with today.
+    val miniRing = LaneRing.snapshot.let {
+        if (showsLaneRing(landscape = landscape, mini = miniMode, snapshot = it)) it else null
     }
     // The Android window must be resized too: a wrap-content window can otherwise
     // constrain Compose to its old compact width when the tracker opens.
@@ -131,16 +139,20 @@ fun FloatingGuide(
         ) {
             Box(
                 modifier = Modifier
-                    .size(BUBBLE_SIZE)
+                    // The ring needs a 9 dp band outside the shield, so the bubble grows 4 dp in mini
+                    // and stays exactly today's 52 dp everywhere else.
+                    .size(if (miniRing != null) LANE_RING_SIZE else BUBBLE_SIZE)
                     .clip(CircleShape)
                     .background(BubbleBackground)
                     .border(1.dp, BubbleBorder, CircleShape)
+                    // drawBehind, so the sectors land on top of the glass and under the shield icon.
+                    .laneRing(miniRing)
                     .clickable(enabled = landscape) { expanded = true }
                     .semantics {
-                        contentDescription = if (landscape) {
-                            "Open the roam guide"
-                        } else {
-                            "Roam guide. Turn the phone sideways to open it."
+                        contentDescription = when {
+                            !landscape -> "Roam guide. Turn the phone sideways to open it."
+                            miniRing != null -> laneRingAnnouncement(miniRing.coolingCount)
+                            else -> "Open the roam guide"
                         }
                     },
                 contentAlignment = Alignment.Center

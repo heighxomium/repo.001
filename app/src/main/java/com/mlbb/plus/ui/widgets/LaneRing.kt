@@ -144,7 +144,7 @@ internal fun lanePentagonOffsets(radiusDp: Float): List<Pair<Float, Float>> =
 
 /**
  * The five lane glyphs as polylines in a 0..24 unit box, drawn rather than decoded from
- * assets/lanes/*.webp: inside a 44 dp circle a 1.5 dp stroke has to stay crisp next to a countdown
+ * assets/lanes/&lt;lane&gt;.webp: inside a 44 dp circle a 1.5 dp stroke has to stay crisp next to a countdown
  * number, and a path is the only way to get that. Empty for an unknown lane, which is the caller's
  * cue to fall back to the letter it already has.
  */

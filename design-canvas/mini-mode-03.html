@@ -165,7 +165,35 @@
     <tr><td>glyphs</td><td class="mono">white → steel, one 2 dp border</td><td>the mock's 1.5 dp border can't be drawn at 20 dp, so it rounds up</td></tr>
   </table></div></div>
 
-  <h2>6 · What turning this into code actually costs</h2>
+  <h2>6 · Read this before section 7 — three things the code already settles</h2>
+  <div class="row">
+    <div class="card wide"><table>
+      <tr><th>what I assumed</th><th>what the code actually does</th><th>so</th></tr>
+      <tr><td>the bubble and the cluster need a new show/hide mechanism</td>
+          <td><b>they already cross-fade.</b> <code>FloatingGuide</code> drives one number — the card's
+          <code>alpha = progress</code>, the bubble's <code>alpha = 1 - progress</code>, and the bubble
+          shrinks to half while the card grows out of its position.</td>
+          <td><span class="ok">"collapsed = ring, expanded = pentagon" is free.</span> The ring rides the
+          transition that's already there; no new state, no new animation.</td></tr>
+      <tr><td>the centre control has to own dragging (your answer to "how do you move it")</td>
+          <td>dragging is handled by a listener on the <b>container around everything</b>, not by the
+          bubble. past a small movement threshold it takes the gesture and moves the window; a tap that
+          doesn't move stays with whatever you touched. Today you can already drag the card from its body.</td>
+          <td><span class="warn">I'd push back on your answer here.</span> Restricting dragging to the
+          centre would be a <b>regression</b>. My read: keep drag-from-anywhere as-is, and let the centre
+          control do exactly one thing — collapse. Say "no, I want it centre-only" and I'll build that,
+          but it's strictly worse to operate mid-fight.</td></tr>
+      <tr><td>✕ must also close the overlay (my canvas 02 question)</td>
+          <td>it can't, and doesn't need to: the trash target <b>only appears while the widget is
+          collapsed</b>. Open, drags reposition and never dismiss — that's a deliberate rule already in
+          the code ("the expanded card never dismisses").</td>
+          <td><span class="ok">Collapse-only ✕ is consistent with today.</span> You close the service the
+          way you already do: collapse, drag onto the trash. Nothing to add.</td></tr>
+    </table></div>
+  </div>
+  <p>Two of the three cost lines below went away once I read the code. What's left is genuinely small.</p>
+
+  <h2>7 · What turning this into code actually costs</h2>
   <div class="row">
     <div class="card"><div class="cap"><b>the one real change</b></div>
       <p>The bubble and the lane list live in different files and can't see each other today. The ring
@@ -176,14 +204,35 @@
       countdown number at 20 dp, and they're the mock's whole personality. <span class="ok">Additive.</span></p></div>
     <div class="card"><div class="cap"><b>the window has to change shape</b></div>
       <p>While the cluster is open, the overlay window needs to be square-ish; today mini pins it tight
-      on purpose, because an overlay window swallows touches across its whole width.
-      <span class="warn">This one is provable only on a device.</span></p></div>
+      on purpose, because an overlay window swallows touches across its whole width. The clamp that keeps
+      it inside the screen already behaves differently when expanded, so this is one flag to extend, not
+      a new mechanism. <span class="warn">Still wants a device to prove.</span></p></div>
     <div class="card"><div class="cap"><b>what carries over untouched</b></div>
       <p>Tap = used, tap again = cancel, hold = pick a different spell; the countdown maths; the clock
       that auto-starts in mini; the one setting that switches modes. <span class="ok">Nothing here is
       re-decided.</span></p></div>
   </div>
-  <p>Section 6 is a cost list, not a plan — say go and it becomes one, on this branch.</p>
+  <h2>8 · One question this raises that I can't answer for you</h2>
+  <div class="row"><div class="card wide">
+    <p><b>What should mini do in portrait?</b> Today the whole guide is landscape-only on purpose: the
+    bubble ignores taps when the phone is upright, and rotating to portrait collapses the card — the
+    app's stated philosophy is that portrait is a glance, and the voice guide does the talking. With the
+    ring, portrait gets interesting, because a ring needs <b>no tapping at all</b> — it's the one part of
+    this design that is purely a readout, which is exactly what portrait is for.</p>
+    <p>Three options, and the middle one is my pick:</p>
+    <ul>
+      <li><b>Ring in landscape only</b> (faithful to "mini only, bubble as readout", and the least
+        surprising). In portrait mini you'd see today's plain shield bubble — no cooldowns at all,
+        nothing new lost.</li>
+      <li><b>Ring in both orientations</b> in mini. Costs nothing to draw, and gives portrait a real
+        job — you'd see "their roam is coming back" without the phone saying it. But it puts more of our
+        stuff on a screen the app deliberately keeps clear.</li>
+      <li><b>Ring in portrait only while the voice guide is off</b> — the ring becomes the fallback for
+        the thing the voice would have said. Clearest division of labour, most conditions to explain.</li>
+    </ul>
+  </div></div>
+
+  <p>Section 7 is a cost list, not a plan — say go and it becomes one, on this branch.</p>
 
   <div class="foot">canvas 03 · 1 unit = 1 dp except the phone drawings, which are 1 unit = 4 dp and
     marked as approximate · screen assumed 20:9 landscape at 800 × 360 dp · sources: the mock (1800×1800,

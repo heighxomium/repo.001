@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mini mode · canvas 02 — the bubble IS the ring</title>
+<style>
+  :root{
+    --ink:#e7eef8; --muted:#8ea2bd; --line:#243449; --bg:#05080e; --panel:#0a1120;
+    --blue:#50a0ff; --steel:#7c8ea4; --gold:#f0c33c; --red:#ff5d5d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 90px}
+  h1{font-size:26px;letter-spacing:-.4px;margin:0 0 6px}
+  h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);
+     margin:54px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  p{color:var(--muted);margin:8px 0 0;max-width:80ch}
+  p b,li b{color:var(--ink);font-weight:600}
+  .tag{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:6px 10px;
+       border:1px solid var(--line);border-radius:999px;color:var(--muted);
+       font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+  .tag i{width:6px;height:6px;border-radius:50%;background:var(--gold);font-style:normal}
+  .row{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;flex:1 1 240px}
+  .card.wide{flex:1 1 100%}
+  .cap{font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);
+       letter-spacing:.04em;margin-top:10px;text-transform:uppercase}
+  .cap b{color:var(--blue)}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .stage{background:radial-gradient(130% 130% at 50% 0%,#0b1526 0%,#05080e 72%);border-radius:10px;padding:12px}
+  .stage.game{background:
+      repeating-linear-gradient(118deg,#12312a 0 40px,#0e2822 40px 84px),
+      linear-gradient(#0c2019,#071310)}
+  table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+       background:#0f1a2c;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfe1fb}
+  .ok{color:#54d18f}.no{color:var(--red)}.warn{color:var(--gold)}
+  .foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:#5f7392;
+        font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Mini mode · canvas 02 — the bubble <i>is</i> the ring</h1>
+  <p>Resolves your four answers. The read that changes everything: <b>the ring is not a second
+     widget</b>, it is the existing floating bubble, given five divisions that charge up as the
+     enemy spells come back. So mini is one gesture loop, not three states:</p>
+  <div class="tag"><i></i> canvas 02 · still no code touched · flow: bubble-ring ⇄ pentagon</div>
+
+  <h2>1 · The loop</h2>
+  <div class="row" id="loop"></div>
+  <p>Every cooldown survives the collapse because the collapsed shape <b>is</b> the readout. That is
+     also what makes the shipped <code>autoStartsTimer</code> in mini correct rather than a quirk:
+     with no timer cell on screen, the clock has to run for the bubble's arcs to mean anything.</p>
+
+  <h2>2 · The bubble-ring, three sizes</h2>
+  <p>The mock draws its ring at ~2× the lane circles (ø96 dp at my scale), but it has to live where
+     a <b>52 dp</b> bubble lives today, over live gameplay. Five gold arcs at ø56 are still
+     legible — 27 dp of arc per lane — and cost only 4 dp of new footprint. ø96 would be a third of
+     theActionBar-free screen edge and would fight the mini mode's whole premise:</p>
+  <div class="row" id="sizes"></div>
+
+  <h2>3 · Same data, both shapes</h2>
+  <div class="row">
+    <div class="card"><div class="stage game"><svg id="s-pent" viewBox="-78 -78 156 156"></svg></div>
+      <div class="cap"><b>expanded</b> · tapped icon → the number counting down</div></div>
+    <div class="card"><div class="stage game"><svg id="s-bub" viewBox="-46 -46 92 92"></svg></div>
+      <div class="cap"><b>collapsed</b> · the two lanes that were tapped, as two charging arcs</div></div>
+    <div class="card wide">
+      <table>
+        <tr><th>lane</th><th>pentagon shows</th><th>bubble ring shows</th><th class="mono">value</th></tr>
+        <tr><td>MID · untouched</td><td>glyph, blue ring</td><td>sector unlit</td><td class="mono">ready</td></tr>
+        <tr><td>JG · tapped 18 s ago</td><td><b>17</b> where the glyph was</td><td>sector ~51 % charged</td><td class="mono">18 / 35 s elapsed</td></tr>
+        <tr><td>ROAM · tapped 10 s ago</td><td><b>110</b></td><td>sector ~8 % charged</td><td class="mono">10 / 120 s elapsed</td></tr>
+        <tr><td>GOLD · just came back</td><td>glyph returns</td><td>sector clears, one wake pulse</td><td class="mono">ready</td></tr>
+      </table>
+      <p>Charging direction follows the card's existing rule — <code>elapsedSinceUse / cooldown</code>,
+      empty → full, so "full" always means "he has it again". Reusing that expression is why the two
+      shapes can never disagree.</p>
+    </div>
+  </div>
+
+  <h2>4 · The centre control, now doing two jobs</h2>
+  <div class="row">
+    <div class="card wide"><div class="stage" style="padding:18px"><svg id="centre" viewBox="-160 -52 320 104"></svg></div>
+      <div class="cap"><b>tap</b> → collapse to the bubble (cooldowns keep charging there) ·
+        <b>long-press + move</b> → drag the window</div></div>
+  </div>
+  <p>One caveat to keep honest: <b>✕ is the wrong glyph for collapse.</b> It says "destroy", and the
+     app's existing collapse affordance is a chevron (<code>AppIcons.ChevronLeft</code> in the card
+     header). Since this control now also owns dragging, it is the one icon worth diverging from the
+     mock on — I'd use a downward chevron/collapse mark and reserve ✕ for dismissal. Say the word and
+     I'll render both.</p>
+
+  <h2>5 · What this asks of the code later</h2>
+  <p>Not doing any of it now. Listed so nobody is surprised, because the bubble lives in a different
+     file from the cooldown data:</p>
+  <table>
+    <tr><th>issue</th><th>today</th><th>needs</th></tr>
+    <tr><td><b>state ownership</b> — the only real refactor</td>
+        <td><code>trackedSpells</code> is hoisted to <code>RoamGuideWidget</code>; the bubble is
+        drawn by <code>FloatingGuide</code>, which cannot see it.</td>
+        <td>lift the lane list one level: a small holder built in <code>FloatingGuide</code> and
+        handed to both the bubble and the widget. The pure <code>laneCooldown*</code> helpers stay put.</td></tr>
+    <tr><td><b>the ring itself</b></td>
+        <td>bubble = gradient circle + shield icon.</td>
+        <td>5 sectors + arcs around that circle. <span class="ok">Additive; nothing removed.</span></td></tr>
+    <tr><td><b>layout</b></td>
+        <td>mini is a 212×72 row of 40 dp cells plus a return dot below.</td>
+        <td>a 126×122 pentagon of 44 dp circles. Swaps width for height — see the risk row.</td></tr>
+    <tr><td><b>window sizing</b></td>
+        <td><code>setTrackerWindowExpanded</code> only knows two widths (compact card / 70 %), and
+        mini pins it to wrap-content.</td>
+        <td>a square-ish window while expanded. <span class="warn">A too-wide window eats touches
+        across its whole width — that is why mini pins it today.</span></td></tr>
+    <tr><td><b>drag</b></td>
+        <td>the overlay's parent <code>FrameLayout</code> steals the gesture past the touch slop, so
+        drag already works from anywhere.</td>
+        <td>long-press-then-move on the centre: the child gets <code>ACTION_CANCEL</code> when the
+        parent intercepts. <span class="warn">Needs a real device; canvas cannot prove it.</span></td></tr>
+    <tr><td><b>icon assets</b></td>
+        <td><code>assets/lanes/*.webp</code> (200 px emblems) via <code>LaneIcon</code>.</td>
+        <td>5 new glyphs. Vector <code>ImageVector</code> beats webp here: the number and the glyph
+        share a slot at ~20 dp, and vectors stay sharp at 1.5 dp strokes.</td></tr>
+  </table>
+
+  <h2>6 · Still open</h2>
+  <div class="row">
+    <div class="card"><div class="cap"><b>a · which modes get the ring?</b></div>
+      <p>You said "the floating bubble". The bubble is shared by all three modes, so does full /
+      simplified also grow five arcs — or is the ring mini-only? My read: <b>ring in every mode</b>,
+      since the data exists in all three and the bubble is the one shape that never changes. Costs
+      nothing when nothing is cooling.</p></div>
+    <div class="card"><div class="cap"><b>b · arc colour</b></div>
+      <p>The mock is monochrome blue; the card's tracker says "cooling" in
+      <span style="color:var(--gold)">gold</span>. I drew gold above, so mini and the card agree.
+      All-blue mini would be prettier standalone and read as a different product next to it.</p></div>
+    <div class="card"><div class="cap"><b>c · "ready" is invisible</b></div>
+      <p>Empty-to-full charging means a ready lane has <b>no</b> mark — the sector is dark, same as a
+      lane nobody ever tapped. Fine for "he still has it" at a glance; wrong if you want to confirm a
+      spell came back without opening the pentagon. Options: a short pulse, or leave the sector lit
+      until the next tap.</p></div>
+    <div class="card"><div class="cap"><b>d · height over the fight</b></div>
+      <p>The pentagon reaches ~61 dp above and below centre where the row reached 36. Parked at the
+      top-centre (where the card goes today) it covers more of the minimap. The bubble's saved
+      position may want to sit lower in mini.</p></div>
+  </div>
+
+  <div class="foot">canvas 02 · 1 unit = 1 dp · surfaces use the overlay's real alphas over a fake
+    gameplay wash, not the mock's black artboard · PR #14's shipped mini (row of 5) is unchanged and
+    still green · nothing in app/ was modified to produce this file</div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const BLUE="#50a0ff", STEEL="#7c8ea4", GOLD="#f0c33c", RED="#ff5d5d";
+const LANES=[["ROAM",0],["JG",72],["EXP",144],["GOLD",216],["MID",288]];
+function el(t,a,p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n}
+/* angle in deg, 0 = 12 o'clock, increasing clockwise */
+function pol(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return[+(cx+r*Math.cos(a)).toFixed(2),+(cy+r*Math.sin(a)).toFixed(2)]}
+function arc(cx,cy,r,a0,a1){const[x0,y0]=pol(cx,cy,r,a0),[x1,y1]=pol(cx,cy,r,a1);
+  return`M${x0} ${y0}A${r} ${r} 0 ${Math.abs(a1-a0)>180?1:0} 1 ${x1} ${y1}`}
+function sector(cx,cy,ro,ri,a0,a1){const[x0,y0]=pol(cx,cy,ro,a0),[x1,y1]=pol(cx,cy,ro,a1),
+  [x2,y2]=pol(cx,cy,ri,a1),[x3,y3]=pol(cx,cy,ri,a0),big=Math.abs(a1-a0)>180?1:0;
+  return`M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`}
+function defs(svg){const lg=el("linearGradient",{id:"gl"+(defs.n=(defs.n||0)+1),x1:0,y1:0,x2:0,y2:1},el("defs",{},svg));
+  el("stop",{offset:0,"stop-color":"#ffffff"},lg);el("stop",{offset:1,"stop-color":STEEL},lg);
+  return"url(#gl"+defs.n+")"}
+function glyph(g,name,cx,cy,r,stroke){
+  const s=r/12,k={stroke,"stroke-width":3.2*s,fill:"none","stroke-linecap":"butt"};
+  const grp=el("g",{transform:`translate(${cx-r} ${cy-r}) scale(${s})`},g);
+  const p=(d,extra={})=>el("path",{d,...k,...extra},grp);
+  if(name==="ROAM"){p("M5 6 h13 l-9 12 h10");p("M4.5 3.5 h4 M4.5 3.5 v4",{stroke});p("M19.5 20.5 h-4 M19.5 20.5 v-4",{stroke})}
+  else if(name==="MID"){p("M5.5 18.5 l13-13");p("M4.5 4.5 h5 M4.5 4.5 v5",{stroke});p("M19.5 19.5 h-5 M19.5 19.5 v-5",{stroke})}
+  else if(name==="JG"){p("M17 4 c-7 1 -12 6 -13 13");p("M17 4 c2 5 1 11 -4 14",{stroke});p("M6 17 c3 3 8 3 11 -1")}
+  else if(name==="GOLD"){p("M17 8.5 a5 5 0 1 0 -10 2 l10 3.5 a5 5 0 1 1 -10 -2");p("M12 3.5 v2.2 M12 18.4 v2.2",{stroke})}
+  else if(name==="EXP"){p("M19 6 h-7 a6 6 0 0 0 0 6 h7");p("M12 12 a6 6 0 0 0 0 6 h7",{stroke})}
+  else if(name==="X"){el("path",{d:`M${cx-6*s} ${cy-6*s} L${cx+6*s} ${cy+6*s} M${cx+6*s} ${cy-6*s} L${cx-6*s} ${cy+6*s}`,
+    stroke:"#e7eef8","stroke-width":2.6*s,"stroke-linecap":"round",fill:"none"},g)}
+  else if(name==="SHIELD"){el("path",{d:`M${cx} ${cy-8*s} l${7*s} ${3*s} v${6*s} c0 ${5*s} -3.4*s ${8*s} -${7*s} ${10*s} c-${3.6*s} -${2*s} -${7*s} -${5*s} -${7*s} -${10*s} v-${6*s}z`,
+    fill:"rgba(240,195,60,.85)",stroke:"none"},g)}
+}
+/* the pentagon */
+function pentagon(svg,{D=22,R=43,secs=null,timer=false,alpha=1,label=true}={}){
+  const g=el("g",{opacity:alpha},svg), gr=defs(svg);
+  LANES.forEach(([n,deg])=>{
+    const[x,y]=pol(0,0,R,deg);
+    el("circle",{cx:x,cy:y,r:D,fill:"rgba(10,16,28,.52)",stroke:BLUE,"stroke-width":1.5},g);
+    const cool=secs&&secs[n]!=null;
+    if(cool){
+      el("circle",{cx:x,cy:y,r:D,fill:"rgba(240,195,60,.10)",stroke:GOLD,"stroke-width":1.5,"stroke-opacity":.85},g);
+      el("text",{x,y:y+4,"text-anchor":"middle",fill:secs[n]<10?RED:GOLD,"font-size":D*.85,
+        "font-weight":700,"font-family":"ui-monospace,Menlo,monospace"},g).textContent=secs[n];
+    } else glyph(g,n,x,y,D*.52,gr);
+    if(label)el("text",{x,y:y+D+7.5,"text-anchor":"middle",fill:"rgba(142,162,189,.7)",
+      "font-size":5.2,"letter-spacing":".12em","font-family":"ui-monospace,Menlo,monospace"},g).textContent=n;
+  });
+  el("circle",{cx:0,cy:0,r:D*.82,fill:"rgba(10,16,28,.6)",stroke:BLUE,"stroke-width":1.5},g);
+  glyph(g,"X",0,0,D*.82,"#e7eef8");
+  if(timer)el("text",{x:0,y:-(R+D+6),"text-anchor":"middle",fill:"rgba(84,209,143,.85)","font-size":6,
+    "font-family":"ui-monospace,Menlo,monospace","letter-spacing":".08em"},g).textContent="04:12 running";
+}
+/* the bubble with the ring */
+function bubbleRing(svg,{OD=56,band=9,secs=null}={}){
+  const g=el("g",{},svg), RO=OD/2, RI=RO-band;
+  LANES.forEach(([n,deg])=>{
+    el("path",{d:sector(0,0,RO,RI,deg-33,deg+33),fill:"rgba(10,16,28,.55)",stroke:BLUE,
+      "stroke-width":1.1,"stroke-opacity":.75},g);
+    const c=secs&&secs[n]!=null;
+    if(c){
+      const cd={ROAM:120,JG:35,EXP:75,GOLD:90,MID:75}[n], left=secs[n];
+      const charge=1-left/cd, span=66*Math.max(.04,Math.min(1,charge));
+      el("path",{d:sector(0,0,RO,RI,deg-33,deg-33+span),fill:left<10?RED:GOLD,
+        "fill-opacity":.92,stroke:left<10?RED:GOLD,"stroke-width":1.1},g);
+    }
+  });
+  const gr=defs(svg);
+  el("circle",{cx:0,cy:0,r:RI-1,fill:"rgba(6,10,18,.72)",stroke:BLUE,"stroke-width":1.1,"stroke-opacity":.5},g);
+  if(secs)el("path",{d:arc(0,0,RI-3.5,-30,210),fill:"none",stroke:BLUE,"stroke-width":1.1,"stroke-opacity":.55,"stroke-dasharray":"2 3"},g);
+  else glyph(g,"SHIELD",0,0,RI*.62,gr);
+}
+
+/* ---- 1 · the loop ---- */
+(function(){
+  const row=document.getElementById("loop");
+  const steps=[
+    ["1 · at rest","the bubble is the readout. no arcs yet — nobody has tapped.",()=>{const s=svgFor(row,"-46 -46 92 92");bubbleRing(s)}],
+    ["2 · tap the bubble","opens the pentagon. the clock is already running (auto-start in mini).",()=>{const s=svgFor(row,"-80 -84 160 172");pentagon(s,{timer:true})}],
+    ["3 · tap JG, tap ROAM","each icon becomes its own countdown number.",()=>{const s=svgFor(row,"-80 -84 160 172");pentagon(s,{secs:{JG:17,ROAM:110}})}],
+    ["4 · tap ✕ (collapse)","back to the bubble — and the two arcs carry on charging out there.",()=>{const s=svgFor(row,"-46 -46 92 92");bubbleRing(s,{secs:{JG:17,ROAM:110}})}],
+    ["5 · later, mid-fight","glance at the edge of the screen, no tap needed. full sector = he has it again.",()=>{const s=svgFor(row,"-46 -46 92 92");bubbleRing(s,{secs:{JG:2,ROAM:64,EXP:55}})}]
+  ];
+  function svgFor(row,vb){const c=document.createElement("div");c.className="card";
+    const st=document.createElement("div");st.className="stage game";
+    const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",vb);st.appendChild(s);c.appendChild(st);
+    const cap=document.createElement("div");cap.className="cap";cap.innerHTML=`<b>${steps[cur][0]}</b><br>${steps[cur][1]}`;
+    c.appendChild(cap);row.appendChild(c);return s}
+  let cur=0;steps.forEach((_,i)=>{cur=i;steps[i][2]()});
+})();
+
+/* ---- 2 · sizes ---- */
+(function(){
+  const row=document.getElementById("sizes");
+  const opts=[["ø52 · today's bubble","the shield fits exactly as it does now; five 6.5 dp arcs. Tight, but zero layout change."],
+              ["ø56 · recommended","+4 dp. 9 dp band, ~27 dp of arc per lane, and the shield can stay at 22 dp."],
+              ["ø96 · the mock's scale","arcs you could read across the room — as a second widget competing with the game HUD, not as a bubble."]];
+  opts.forEach(([t,note],i)=>{
+    const c=document.createElement("div");c.className="card";
+    const st=document.createElement("div");st.className="stage game";
+    const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","-56 -56 112 112");
+    st.appendChild(s);c.appendChild(st);
+    const cap=document.createElement("div");cap.className="cap";cap.innerHTML=`<b>${t}</b><br>${note}`;
+    c.appendChild(cap);row.appendChild(c);
+    if(i===2)el("rect",{x:-48,y:-48,width:96,height:96,fill:"none",stroke:"#3d5875","stroke-width":.8,"stroke-dasharray":"3 3"},s);
+    bubbleRing(s,{OD:[52,56,96][i],band:[6.5,9,15][i],secs:{JG:17,ROAM:110,EXP:55}});
+  });
+})();
+
+/* ---- 3 · shared data ---- */
+(function(){
+  pentagon(document.getElementById("s-pent"),{secs:{JG:17,ROAM:110},label:true});
+  bubbleRing(document.getElementById("s-bub"),{secs:{JG:17,ROAM:110}});
+})();
+
+/* ---- 4 · centre control ---- */
+(function(){
+  const svg=document.getElementById("centre"), g=el("g",{},svg); defs(svg);
+  function half(x,mode){
+    el("circle",{cx:x,cy:0,r:18,fill:"rgba(10,16,28,.6)",stroke:mode==="drag"?BLUE:"rgba(80,160,255,.85)","stroke-width":1.5},g);
+    glyph(g,"X",x,0,18,"#e7eef8");
+    if(mode==="drag"){
+      el("path",{d:`M${x-30} 26 h22 M${x-8} 26 l-5 -4 M${x-8} 26 l-5 4`,stroke:BLUE,"stroke-width":1.4,fill:"none"},g);
+      el("path",{d:`M${x+30} 26 h-22 M${x+8} 26 l5 -4 M${x+8} 26 l5 4`,stroke:BLUE,"stroke-width":1.4,fill:"none"},g);
+    } else {
+      el("path",{d:`M${x-5} -3 l5 6 l5 -6`,stroke:"#e7eef8","stroke-width":2.2,fill:"none","stroke-linecap":"round"},g);
+      el("circle",{cx:x,cy:0,r:25,fill:"none",stroke:BLUE,"stroke-width":.9,"stroke-dasharray":"2 3",opacity:.5},g);
+    }
+    el("text",{x,y:44,"text-anchor":"middle",fill:"rgba(142,162,189,.85)","font-size":7,
+      "font-family":"ui-monospace,Menlo,monospace","letter-spacing":".1em"},g)
+      .textContent=mode==="drag"?"HOLD + MOVE · DRAG WINDOW":"TAP · COLLAPSE";
+  }
+  half(-95,"tap");half(95,"drag");
+  el("line",{x1:-8,y1:-30,x2:8,y2:-30,stroke:"#2d4460","stroke-width":1},g);
+})();
+</script>
+</body>
+</html>

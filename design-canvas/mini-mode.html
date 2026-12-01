@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mini mode · canvas 01 — pentagon cluster</title>
+<style>
+  :root{
+    --ink:#e7eef8; --muted:#8ea2bd; --line:#243449; --bg:#05080e; --panel:#0a1120;
+    --blue:#50a0ff; --blue-soft:#5b9fef; --steel:#7c8ea4; --white:#fff;
+    --gold:#f0c33c; --red:#ff5d5d; --green:#54d18f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 90px}
+  h1{font-size:26px;letter-spacing:-.4px;margin:0 0 6px}
+  h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);
+     margin:56px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  h3{font-size:14px;margin:26px 0 2px;color:var(--ink)}
+  p{color:var(--muted);margin:8px 0 0;max-width:78ch}
+  p b,li b{color:var(--ink);font-weight:600}
+  .tag{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:6px 10px;
+       border:1px solid var(--line);border-radius:999px;color:var(--muted);
+       font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+  .tag i{width:6px;height:6px;border-radius:50%;background:var(--gold);font-style:normal}
+  .row{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;flex:1 1 300px}
+  .card.wide{flex:1 1 100%}
+  .cap{font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);
+       letter-spacing:.04em;margin-top:10px;text-transform:uppercase}
+  .cap b{color:var(--blue)}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .stage{background:radial-gradient(120% 120% at 50% 0%,#0b1526 0%,#05080e 70%);
+         border-radius:10px;padding:10px}
+  table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  td.mono,th.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+       background:#0f1a2c;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfe1fb}
+  ol{color:var(--muted);padding-left:22px;max-width:82ch}
+  ol li{margin:14px 0}
+  ol li span{display:block;color:var(--muted)}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px;
+      border:1px solid rgba(255,255,255,.18)}
+  .strike{color:var(--muted);text-decoration:line-through;text-decoration-color:#3a4c66}
+  .foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:#5f7392;
+        font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Mini mode · canvas 01</h1>
+  <p>Design canvas for the <b>mini</b> display mode, redrawn from your mock at dp scale.
+     Nothing here is committed and <b>no app code was touched</b> — the goal is to agree the
+     shape, the state language and the icon set before anything moves in
+     <code>OverlayWidgets.kt</code>.</p>
+  <div class="tag"><i></i> branch arena/9ac0947f-repo-001 · PR #14 (mini as a row of 5) · mock: Meta_AI_final_1x1_fill_division</div>
+
+  <h2>1 · What the mock says</h2>
+  <p>Two shapes and an arrow, so the mock reads as <b>rest → expanded</b>, not one static widget:
+     a 5-segment <b>ring</b> at rest that fans out into a <b>pentagon of lane circles with the
+     close control in the dead centre</b>. Measured off your PNG (1800 px artboard, no density
+     reference, so ratios carry over and the dp numbers below are my proposal anchored on a
+     44 dp tap target):</p>
+  <div class="row">
+    <div class="card">
+      <div class="stage"><svg id="f-ring" viewBox="-64 -64 128 128"></svg></div>
+      <div class="cap"><b>rest</b> · ring — outer ø96, band 17, hole ø62, stroke 1.5, 5 sectors with 4° gaps, one <b>filled</b></div>
+    </div>
+    <div class="card">
+      <div class="stage"><svg id="f-cluster" viewBox="-78 -72 156 156"></svg></div>
+      <div class="cap"><b>expanded</b> · pentagon — 5 lanes ø44 on r=43, close ø36 centred, ~<b>126×122 dp</b> total</div>
+    </div>
+  </div>
+  <p>Two structural consequences worth deciding on deliberately:</p>
+  <div class="row">
+    <div class="card">
+      <div class="cap">a · the control moves to the centre</div>
+      <p style="margin-top:6px">The ✕ sits inside the ring of lanes — nothing else is in the middle.
+      It can therefore only ever be a <b>command</b>, never a drag handle. Which is what today's row
+      design gets for free: the 40 dp circles leave padding around them, and the overlay window is
+      dragged from any non-interactive pixel. A dense pentagon leaves almost none.</p>
+    </div>
+    <div class="card">
+      <div class="cap">b · the footprint gets rounder</div>
+      <p style="margin-top:6px">≈126 dp wide × 122 dp tall versus the shipped row's ≈212×72 dp:
+      <b>−40 % width, +70 % height</b>. Better for a thumb arc at the screen edge, worse for the
+      top-centre placement the card uses today, since it reaches further down into the fight.</p>
+    </div>
+  </div>
+
+  <h2>2 · State language (per lane)</h2>
+  <p>The mock only shows <i>ready</i> and <i>one filled segment</i>. A cooldown tracker needs at
+     least five distinguishable states, all readable in a peripheral glance at 44 dp:</p>
+  <div class="row" id="states-row"></div>
+
+  <h2>3 · Where the countdown is read</h2>
+  <p>The open decision. Same pentagon, four answers:</p>
+  <div class="row" id="options-row"></div>
+
+  <h2>4 · Icons</h2>
+  <p>Five new glyphs, redrawn as vectors on a 24 grid (yours are 2-bit pixel art with a
+     white→steel gradient). The mapping to the app's lane keys is what matters for code —
+     note <b>JUNGLE is keyed <code>JG</code></b> internally, and the mock's clockwise order from
+     top differs from the shipped row's <code>EXP, JG, MID, GOLD, ROAM</code>:</p>
+  <div class="row" id="icons-row"></div>
+  <table>
+    <tr><th>mock label</th><th class="mono">lane key</th><th class="mono">clockwise slot</th><th>asset today</th><th>notes</th></tr>
+    <tr><td>ROAM</td><td class="mono">ROAM</td><td class="mono">0 · top</td><td class="mono">lanes/roam.webp</td><td>starts the ring, is the default tap of a support player</td></tr>
+    <tr><td>JUNGLE</td><td class="mono">JG</td><td class="mono">1 · right</td><td class="mono">lanes/jungle.webp</td><td>defaults to Retribution, shortest CD (35 s) → most motion</td></tr>
+    <tr><td>EXP</td><td class="mono">EXP</td><td class="mono">2 · lower right</td><td class="mono">lanes/exp.webp</td><td></td></tr>
+    <tr><td>GOLD</td><td class="mono">GOLD</td><td class="mono">3 · lower left</td><td class="mono">lanes/gold.webp</td><td></td></tr>
+    <tr><td>MID</td><td class="mono">MID</td><td class="mono">4 · left</td><td class="mono">lanes/mid.webp</td><td></td></tr>
+  </table>
+
+  <h2>5 · Spec sheet</h2>
+  <div class="row">
+    <div class="card wide">
+      <table>
+        <tr><th>token</th><th class="mono">value</th><th>from the mock / rationale</th></tr>
+        <tr><td>lane circle ø</td><td class="mono">44 dp</td><td>tap floor; mock's circles are 1.0 × the pentagon side, i.e. nearly touching</td></tr>
+        <tr><td>pentagon radius</td><td class="mono">43 dp</td><td>centres on a regular pentagon, top vertex = ROAM; gap between neighbours ≈6 dp</td></tr>
+        <tr><td>close circle ø</td><td class="mono">36 dp</td><td>slightly smaller than a lane, same stroke, sits at the centroid</td></tr>
+        <tr><td>ring ø / band / hole</td><td class="mono">96 · 17 · 62 dp</td><td>measured ratios 1 · 0.18 · 0.64</td></tr>
+        <tr><td>stroke</td><td class="mono">1.5 dp</td><td>hairline at every density; ~1.5 % of the outer diameter in the mock</td></tr>
+        <tr><td>ring sectors</td><td class="mono">5 × 68° + 4° gaps</td><td>5 segments, the gaps read as dividers in the mock</td></tr>
+        <tr><td>accent</td><td class="mono"><span class="sw" style="background:#50a0ff"></span>#50A0FF</td><td>sampled from the filled sector; stroke median #5B9FEF</td></tr>
+        <tr><td>glyph gradient</td><td class="mono"><span class="sw" style="background:linear-gradient(#fff,#7c8ea4)"></span>#FFF → #7C8EA4</td><td>top-lit white into steel blue</td></tr>
+        <tr><td>surface / border</td><td class="mono">0.42 / 0.48 alpha</td><td><b>not</b> the mock's black: the overlay is translucent over gameplay, so the artboard colour is not a token</td></tr>
+        <tr><td>idle fade</td><td class="mono">α 0.35 → 1</td><td>reuses the card's rule: chrome fades, cooldown readouts never do</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card">
+      <div class="cap">vs. shipped in PR #14 · keep</div>
+      <p style="margin-top:6px">The <b>tap semantics</b> (tap = enemy used it, tap again = cancel,
+      long-press = change spell), the <b>shared cooldown list</b> hoisted to
+      <code>RoamGuideWidget</code>, the <b>auto-started game clock</b>, the collapsed tracker
+      window in mini, and the whole <code>widgetModeLayout</code> branch point. Mini's pixels
+      change; mini's data model already matches this mock.</p>
+    </div>
+    <div class="card">
+      <div class="cap">vs. shipped · replace</div>
+      <p style="margin-top:6px">The <b>row of 5 + centred control below</b> layout, the
+      <b>gold</b> cooldown colour (the mock is monochrome blue — see question 4), the
+      <b>lane emblems</b> from <code>assets/lanes/*.webp</code>, and the <b>seconds-as-text</b>
+      readout, which the mock has no room for.</p>
+    </div>
+  </div>
+
+  <h2>6 · Open questions</h2>
+  <ol>
+    <li><b>Is the ring a real state?</b>
+      <span>(a) rest → tap → pentagon, i.e. mini has two states and the ring is the glanceable one;
+      (b) no ring UI — the pentagon is always the widget and the arrow is just "these 5 sectors are
+      these 5 icons"; (c) the ring is the widget and the pentagon only appears while something is
+      cooling.</span></li>
+    <li><b>Where does the countdown live?</b>
+      <span>A ring segments · B per-button arc · C number in the button · D ring + number.
+      B and C are what ships today at 22 dp; A is what your mock implies and is the prettier,
+      less legible option (a 68° sector says "about a third left", not "47 s").</span></li>
+    <li><b>What does the centre ✕ do?</b>
+      <span>(a) collapse to the bubble, keeping clock + cooldowns alive — today's behaviour, though
+      ✕ is a poor glyph for it; (b) stop the overlay service outright; (c) collapse on tap, dismiss
+      on long-press. And if ✕ can dismiss, the drag-to-trash target becomes redundant in mini.</span></li>
+    <li><b>How do you move it, and what colour is a cooldown?</b>
+      <span>Density removes the drag margin: drag from anywhere-but-a-button, drag from the ✕, or a
+      dedicated 4th control. Colour: keep <span class="sw" style="background:var(--gold)"></span>gold
+      for "cooling" (consistent with full/simplified, distinguishable on any hero palette) or go
+      all-in on the mock's blue and accept that mini speaks a different palette from the card.</span></li>
+  </ol>
+
+  <div class="foot">
+    canvas 01 · shapes drawn at 1 unit = 1 dp, blue is the mock's #50A0FF, surfaces are the overlay's
+    real alphas over a fake gameplay black · generated from the PNG, not from the app source ·
+    no repo files changed
+  </div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const BLUE="#50a0ff", STEEL="#7c8ea4", GOLD="#f0c33c", RED="#ff5d5d";
+function el(t,a,p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n}
+
+/* --- one lane circle: stroke ring + gradient glyph + optional cooldown --- */
+function lane(parent,cx,cy,r,o={}){
+  const g=el("g",{},parent);
+  el("circle",{cx,cy,r,fill:o.surface??"rgba(10,16,28,.46)",stroke:o.stroke??BLUE,
+               "stroke-width":1.5,opacity:o.alpha??1},g);
+  if(o.drain!=null){ // B: per-button arc
+    const a0=-Math.PI/2, a1=a0+Math.PI*2*o.drain;
+    const x0=cx+(r-2)*Math.cos(a0),y0=cy+(r-2)*Math.sin(a0);
+    const x1=cx+(r-2)*Math.cos(a1),y1=cy+(r-2)*Math.sin(a1);
+    el("path",{d:`M${x0} ${y0}A${r-2} ${r-2} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`,
+      fill:"none",stroke:o.drainColor??GOLD,"stroke-width":2.5,"stroke-linecap":"round"},g);
+  }
+  drawGlyph(g,o.glyph??"",cx,cy,(o.glyphR??r)*0.52,o.glyphAlpha??1);
+  if(o.text!=null) el("text",{x:cx,y:cy+3.6,"text-anchor":"middle",fill:o.textColor??GOLD,
+      "font-size":o.textSize??10,"font-weight":700,"font-family":"ui-monospace,Menlo,monospace"},g)
+      .textContent=o.text;
+  return g;
+}
+
+/* --- the 5 mock glyphs, simplified onto a 24 grid, scaled to r --- */
+function drawGlyph(g,name,cx,cy,r,alpha=1){
+  const s=r/12, k={stroke:STEEL,"stroke-width":3.2*s,"stroke-linecap":"butt",fill:"none",opacity:alpha};
+  const grp=el("g",{transform:`translate(${cx-r} ${cy-r}) scale(${s})`},g);
+  const p=(d,extra={})=>el("path",{d,...k,...extra},grp);
+  if(name==="ROAM"){                                   // Z / lightning between two brackets
+    p("M5 6 h13 l-9 12 h10");
+    p("M4.5 3.5 h4 M4.5 3.5 v4",{stroke:"url(#gl)",opacity:alpha});
+    p("M19.5 20.5 h-4 M19.5 20.5 v-4",{stroke:"url(#gl)",opacity:alpha});
+  } else if(name==="MID"){                              // slash + corner brackets
+    p("M5.5 18.5 l13-13");
+    p("M4.5 4.5 h5 M4.5 4.5 v5",{stroke:"url(#gl)",opacity:alpha});
+    p("M19.5 19.5 h-5 M19.5 19.5 v-5",{stroke:"url(#gl)",opacity:alpha});
+  } else if(name==="JG"){                               // clawed hand
+    p("M17 4 c-7 1 -12 6 -13 13");
+    p("M17 4 c2 5 1 11 -4 14",{stroke:"url(#gl)",opacity:alpha});
+    p("M6 17 c3 3 8 3 11 -1");
+    el("path",{d:`M${7.6*s} ${11*s} l${-3*s} ${2.4*s} l${3.4*s} ${.6*s}z`,fill:STEEL,opacity:alpha},grp);
+  } else if(name==="GOLD"){                             // broken $
+    p("M17 8.5 a5 5 0 1 0 -10 2 l10 3.5 a5 5 0 1 1 -10 -2");
+    p("M12 3.5 v2.2 M12 18.4 v2.2",{stroke:"url(#gl)",opacity:alpha});
+  } else if(name==="EXP"){                              // E with a swept spine
+    p("M19 6 h-7 a6 6 0 0 0 0 6 h7");
+    p("M12 12 a6 6 0 0 0 0 6 h7",{stroke:"url(#gl)",opacity:alpha});
+  } else if(name==="X"){
+    el("path",{d:`M${-6*s} ${-6*s} L${6*s} ${6*s} M${6*s} ${-6*s} L${-6*s} ${6*s}`,
+      stroke:"#e7eef8","stroke-width":2.6*s,"stroke-linecap":"round",fill:"none",opacity:alpha},g);
+  }
+}
+function defs(svg){
+  const d=el("defs",{},svg);
+  const lg=el("linearGradient",{id:"gl",x1:0,y1:0,x2:0,y2:1},d);
+  el("stop",{offset:0,"stop-color":"#ffffff"},lg);
+  el("stop",{offset:1,"stop-color":STEEL},lg);
+  return d;
+}
+const LANES=[["ROAM",90],["JG",18],["EXP",-54],["GOLD",-126],["MID",-162]];
+const R_CIRCLE=22, R_PENT=43;
+function pt(deg,r=R_PENT){return [r*Math.cos(deg*Math.PI/180), -r*Math.sin(deg*Math.PI/180)]}
+
+/* ---- frame 1: the ring ---- */
+(function(){
+  const svg=document.getElementById("f-ring"); defs(svg);
+  const g=el("g",{},svg), RO=48, RI=RO-17;
+  for(let i=0;i<5;i++){
+    const a0=90+34+i*72, a1=a0-68;                        // 4° gaps
+    const p=(deg,r)=>{const x=r*Math.cos(deg*Math.PI/180),y=-r*Math.sin(deg*Math.PI/180);return`${x.toFixed(2)} ${y.toFixed(2)}`};
+    const d=`M${p(a0,RO)}A${RO} ${RO} 0 0 0 ${p(a1,RO)}L${p(a1,RI)}A${RI} ${RI} 0 0 1 ${p(a0,RI)}Z`;
+    const filled=i===0;
+    el("path",{d,fill:filled?BLUE:"rgba(10,16,28,.30)",stroke:filled?BLUE:BLUE,
+               "stroke-width":1.5,"stroke-opacity":filled?1:.85,"fill-opacity":filled?.92:1},g);
+  }
+  el("circle",{cx:0,cy:0,r:RI-1.5,fill:"none",stroke:BLUE,"stroke-width":1.5,"stroke-opacity":.55},g);
+  el("text",{x:0,y:5,"text-anchor":"middle",fill:"rgba(231,238,248,.42)","font-size":7,
+             "font-family":"ui-monospace,Menlo,monospace"},g).textContent="ø96";
+})();
+
+/* ---- frame 2: the pentagon ---- */
+(function(){
+  const svg=document.getElementById("f-cluster"); defs(svg);
+  svg.setAttribute("viewBox","-80 -80 160 168");
+  const g=el("g",{},svg);
+  el("circle",{cx:0,cy:0,r:R_PENT,fill:"none",stroke:BLUE,"stroke-width":.6,"stroke-dasharray":"2 3",opacity:.22},g);
+  LANES.forEach(([name,deg],i)=>{
+    const [x,y]=pt(deg);
+    lane(g,x,y,R_CIRCLE,{glyph:name==="JG"?"JG":name,surface:i===2?"rgba(80,160,255,.16)":undefined});
+  });
+  lane(g,0,0,18,{glyph:"X",stroke:BLUE});
+  LANES.forEach(([n,deg])=>{
+    const [x,y]=pt(deg,R_PENT+27);
+    el("text",{x,y:y+2.5,"text-anchor":"middle",fill:"rgba(142,162,189,.75)","font-size":5.6,
+        "letter-spacing":".14em","font-family":"ui-monospace,Menlo,monospace"},g).textContent=n;
+  });
+})();
+
+/* ---- section 2: states ---- */
+(function(){
+  const row=document.getElementById("states-row");
+  const states=[
+    ["ready","glyph on a plain ring — the enemy has the spell available",{}],
+    ["tap landed","one frame of fill, so a tap is never silent",{surface:"rgba(80,160,255,.30)"}],
+    ["cooling","bar + colour, seconds only if you pick option C",{drain:.42,text:null}],
+    ["under 10 s","the moment that matters — flips to alert red",{drain:.92,drainColor:RED,text:"7",textColor:RED,surface:"rgba(255,93,93,.14)"}],
+    ["long-press","picker opens over the cluster, one row per spell",{}],
+    ["idle","4 s without a touch: chrome drops, the readout does not",{alpha:.42}]
+  ];
+  states.forEach(([title,sub,o],i)=>{
+    const card=document.createElement("div");card.className="card";
+    card.innerHTML=`<div class="stage"></div><div class="cap"><b>${i+1} · ${title}</b><br>${sub}</div>`;
+    const svg=document.createElementNS(NS,"svg");
+    svg.setAttribute("viewBox",i===4?"-46 -46 168 92":"-40 -40 80 80");
+    card.querySelector(".stage").appendChild(svg);defs(svg);
+    const g=el("g",{},svg);
+    if(i===5){lane(g,0,0,R_CIRCLE,{glyph:"MID",alpha:.42,surface:"rgba(10,16,28,.16)"});}
+    else if(i===4){
+      lane(g,0,0,R_CIRCLE,{glyph:"MID",surface:"rgba(80,160,255,.22)"});
+      const m=el("g",{},g);
+      el("rect",{x:24,y:-30,width:74,height:60,rx:6,fill:"#0f1a2c",stroke:"rgba(142,162,189,.35)","stroke-width":.8},m);
+      [["Flicker · 120s",1],["Purify · 90s",0],["Petrify · 75s",0],["Sprint · 75s",0]].forEach(([t,sel],k)=>{
+        const y=-21+k*14;
+        if(sel)el("rect",{x:26,y:y-4,width:70,height:12,rx:3,fill:"rgba(80,160,255,.16)"},m);
+        el("text",{x:31,y:y+4,fill:sel?"#fff":"#9fb3cd","font-size":6.4,
+          "font-family":"ui-monospace,Menlo,monospace"},m).textContent=t;
+      });
+    }
+    else lane(g,0,0,R_CIRCLE,{glyph:"MID",...o});
+    row.appendChild(card);
+  });
+})();
+
+/* ---- section 3: cooldown readout options ---- */
+(function(){
+  const row=document.getElementById("options-row");
+  const opts=[
+    ["A · ring sectors","the mock's own language. All five cooldowns in one circular read; gorgeous, and only ever says \u201croughly how much\u201d. Needs the ring to be a real state (Q1).",
+      (g)=>{const RO=48,RI=RO-13;
+        for(let i=0;i<5;i++){const a0=90+34+i*72,a1=a0-68;
+          const P=(deg,r)=>`${(r*Math.cos(deg*Math.PI/180)).toFixed(2)} ${(-r*Math.sin(deg*Math.PI/180)).toFixed(2)}`;
+          const d=`M${P(a0,RO)}A${RO} ${RO} 0 0 0 ${P(a1,RO)}L${P(a1,RI)}A${RI} ${RI} 0 0 1 ${P(a0,RI)}Z`;
+          el("path",{d,fill:"none",stroke:BLUE,"stroke-width":1.2,opacity:.5},g);
+          if(i===1)el("path",{d,fill:GOLD,opacity:.85,stroke:GOLD,"stroke-width":1.2},g);
+          if(i===3)el("path",{d,fill:RED,opacity:.85,stroke:RED,"stroke-width":1.2},g);}
+        LANES.slice(0,5).forEach(([n,deg])=>{const[x,y]=pt(deg,27);lane(g,x,y,13.5,{glyph:n,glyphR:13})});
+      }],
+    ["B · arc per button","each circle carries its own arc. No new geometry, works at 44 dp, and survives the pentagon shrinking. Closest to what ships today.",
+      (g)=>{LANES.forEach(([n,deg],i)=>{const[x,y]=pt(deg);
+        lane(g,x,y,R_CIRCLE,{glyph:n,drain:[0,.72,.4,.95,.18][i],drainColor:i===3?RED:GOLD})});
+        lane(g,0,0,18,{glyph:"X"});} ],
+    ["C · seconds in the button","maximum information: the number replaces the glyph while cooling (exactly the shipped behaviour). Two different things in the same 44 dp, so the lane identity blinks out mid-fight.",
+      (g)=>{LANES.forEach(([n,deg],i)=>{const[x,y]=pt(deg);
+        const cooling=i%2===1, secs=[0,47,0,8,112][i];
+        lane(g,x,y,R_CIRCLE,cooling?{glyph:"",text:String(secs),textColor:secs<10?RED:GOLD}
+                                   :{glyph:n});});
+        lane(g,0,0,18,{glyph:"X"});} ],
+    ["D · ring + number","the compromise: the ring is the glance, the tapped lane grows a number inside its own circle. Costs the most pixels, tells you the most.",
+      (g)=>{for(let i=0;i<5;i++){const a0=90+34+i*72,a1=a0-68;
+          const P=(deg,r)=>`${(r*Math.cos(deg*Math.PI/180)).toFixed(2)} ${(-r*Math.sin(deg*Math.PI/180)).toFixed(2)}`;
+          el("path",{d:`M${P(a0,54)}A54 54 0 0 0 ${P(a1,54)}L${P(a1,44)}A44 44 0 0 1 ${P(a0,44)}Z`,
+            fill:i===1?GOLD:"none",stroke:BLUE,"stroke-width":1,opacity:i===1?.9:.45},g);}
+        LANES.forEach(([n,deg],i)=>{const[x,y]=pt(deg,31);
+          lane(g,x,y,15.5,i===1?{text:"47",textSize:9}:{glyph:n,glyphR:15.5});});
+      }]
+  ];
+  opts.forEach(([title,sub,draw])=>{
+    const card=document.createElement("div");card.className="card";
+    card.innerHTML=`<div class="stage"></div><div class="cap"><b>${title}</b><br>${sub}</div>`;
+    const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","-72 -66 144 132");
+    card.querySelector(".stage").appendChild(svg);defs(svg);draw(el("g",{},svg));
+    row.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>

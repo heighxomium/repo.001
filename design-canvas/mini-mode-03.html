@@ -52,7 +52,7 @@
   <p>Your answers to the open questions, drawn. This canvas supersedes the last two where they
      disagreed: <b>full sector = the enemy still has his spell</b>, and the arc fills up while he
      doesn't. Canvas 02 drew the opposite (dark = ready) and asked about it — you settled it.</p>
-  <div class="tag"><i></i> canvas 03 · design only · still nothing under app/ touched</div>
+  <div class="tag"><i></i> canvas 03 · design only · nothing under app/ touched · portrait settled in §8: stays landscape-only, so no change at all</div>
 
   <h2>1 · Your four answers, as rules</h2>
   <div class="row">
@@ -212,25 +212,45 @@
       that auto-starts in mini; the one setting that switches modes. <span class="ok">Nothing here is
       re-decided.</span></p></div>
   </div>
-  <h2>8 · One question this raises that I can't answer for you</h2>
+  <h2>8 · Portrait: settled, and it costs nothing</h2>
   <div class="row"><div class="card wide">
-    <p><b>What should mini do in portrait?</b> Today the whole guide is landscape-only on purpose: the
-    bubble ignores taps when the phone is upright, and rotating to portrait collapses the card — the
-    app's stated philosophy is that portrait is a glance, and the voice guide does the talking. With the
-    ring, portrait gets interesting, because a ring needs <b>no tapping at all</b> — it's the one part of
-    this design that is purely a readout, which is exactly what portrait is for.</p>
-    <p>Three options, and the middle one is my pick:</p>
-    <ul>
-      <li><b>Ring in landscape only</b> (faithful to "mini only, bubble as readout", and the least
-        surprising). In portrait mini you'd see today's plain shield bubble — no cooldowns at all,
-        nothing new lost.</li>
-      <li><b>Ring in both orientations</b> in mini. Costs nothing to draw, and gives portrait a real
-        job — you'd see "their roam is coming back" without the phone saying it. But it puts more of our
-        stuff on a screen the app deliberately keeps clear.</li>
-      <li><b>Ring in portrait only while the voice guide is off</b> — the ring becomes the fallback for
-        the thing the voice would have said. Clearest division of labour, most conditions to explain.</li>
-    </ul>
+    <p><b>Mini stays landscape-only, exactly like the other two modes.</b> Which turns out to be the
+    cheapest answer in this whole canvas: <b>that is already how the app behaves</b>, so nothing here is
+    new work. In portrait all three modes show the plain shield bubble, tapping it does nothing, and
+    rotating upright closes whatever was open.</p>
+    <p>Checked rather than assumed, because there are four separate places that enforce it and a design
+    that only relaxed one of them would have half-opened the guide in portrait:</p>
+    <table>
+      <tr><th>where portrait is refused</th><th>what it does</th><th class="mono">verdict</th></tr>
+      <tr><td><code>guideOpen(landscape, expanded)</code></td>
+          <td>the single gate on the card being visible at all — landscape <b>and</b> opened</td>
+          <td class="ok">keep as is</td></tr>
+      <tr><td>the bubble's own tap handler</td>
+          <td>the tap is <b>disabled</b> upright, not hidden: the bubble is still there, it just ignores
+          you, and its spoken description says "turn the phone sideways to open it"</td>
+          <td class="ok">keep as is</td></tr>
+      <tr><td>rotation</td>
+          <td>turning upright forces the open state closed, so coming back to landscape shows the bubble
+          again, not a half-remembered card</td>
+          <td class="ok">keep as is</td></tr>
+      <tr><td>the overlay window's width</td>
+          <td>the wide window is only ever requested while the card is up, and the re-centre after a
+          resize is deliberately skipped in portrait</td>
+          <td class="ok">keep as is</td></tr>
+    </table>
+    <p><b>What the portrait bubble does still do in mini:</b> the cluster is composed behind the bubble,
+    so the clock and any cooldowns you had logged keep running upright — rotate back to landscape and the
+    pentagon is there with the same numbers it had before. The ring, in other words, is <i>live</i> in
+    portrait and merely <i>unpainted</i>. That's the existing collapse behaviour, not a new rule, but it
+    is the reason "landscape only" costs no accuracy: nothing is lost by hiding the readout, because the
+    countdown was never tied to showing it.</p>
   </div></div>
+
+  <h3>The mode table: three surfaces, six cells</h3>
+  <div class="row" id="four"></div>
+  <p>Three surfaces in the whole app: the bubble, the card (in two amounts), and the cluster. Every
+  portrait cell is the same picture, and it is the picture that ships today. <b>The design is closed</b> —
+  nothing in this table is still in question.</p>
 
   <p>Section 7 is a cost list, not a plan — say go and it becomes one, on this branch.</p>
 
@@ -398,6 +418,41 @@ function card(row,vb,capTxt,game){
     const[a,b]=pct(w,h);
     el("text",{x:4,y:SH-2.5,fill:"rgba(142,162,189,.75)","font-size":2.8,"font-family":"ui-monospace,Menlo,monospace"},svg)
       .textContent=`covers ${a}% of the width · ${b}% of the height`;
+  });
+})();
+
+/* ---- §8 the four shapes ---- */
+(function(){
+  const row=document.getElementById("four");
+  const cells=[
+    ["full · portrait","shield","the plain bubble. the card does not exist upright."],
+    ["full · landscape","card-full","the card: header, − / +, row 2, collapsed tracker."],
+    ["simplified · portrait","shield","identical to full upright — portrait has one shape for every mode."],
+    ["simplified · landscape","card-less","the card with − / + and row 2 removed."],
+    ["mini · portrait","shield","the whole answer to the portrait question: nothing new."],
+    ["mini · landscape · at rest","ring","the only cell where the bubble carries information."],
+    ["mini · landscape · after a tap","pentagon","the cluster, two lanes logging cooldowns."]
+  ];
+  cells.forEach(([t,kind,note])=>{
+    const vb=kind==="pentagon"?"-80 -84 160 172":"-40 -40 80 80";
+    const svg=card(row,vb,`<b>${t}</b><br><span style="opacity:.7">${note}</span>`,true);
+    if(kind==="ring"){bubbleRing(svg,{secs:{JG:17}});return}
+    if(kind==="pentagon"){pentagon(svg,{secs:{JG:17,MID:6}});return}
+    const g=el("g",{},svg);
+    el("circle",{cx:0,cy:0,r:26,fill:"rgba(6,10,18,.72)",stroke:BLUE,"stroke-width":1.5},g);
+    glyph(g,"SHIELD",0,0,17,defs(svg));
+    if(kind==="shield")return;
+    // the card, drawn small behind the bubble, because that is what it is: the wide surface
+    el("rect",{x:-36,y:-30,width:72,height:30,rx:3,fill:"rgba(10,16,28,.62)",stroke:BLUE,"stroke-width":1.1},g);
+    el("rect",{x:-32,y:-25,width:26,height:5,rx:2,fill:"rgba(124,142,164,.5)"},g);
+    el("rect",{x:-32,y:-17,width:46,height:4,rx:2,fill:"rgba(124,142,164,.26)"},g);
+    if(kind==="card-full"){
+      el("rect",{x:-32,y:-11,width:64,height:4,rx:2,fill:"rgba(124,142,164,.16)"},g);
+      el("text",{x:26,y:-24,"text-anchor":"end",fill:GOLD,"font-size":5.5,"font-family":"ui-monospace,Menlo,monospace"},g).textContent="−  +";
+    } else {
+      el("text",{x:26,y:-24,"text-anchor":"end",fill:"rgba(124,142,164,.4)","font-size":5.5,"font-family":"ui-monospace,Menlo,monospace"},g).textContent="−  +";
+      el("line",{x1:16,y1:-26.5,x2:30,y2:-21.5,stroke:RED,"stroke-width":.9},g);
+    }
   });
 })();
 </script>

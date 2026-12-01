@@ -1,0 +1,217 @@
+package com.mlbb.plus.ui.widgets
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * app/src/test/java/com/mlbb/plus/ui/widgets/LaneRingTest.kt
+ *
+ * The mini-mode lane ring, pinned as arithmetic rather than as a screenshot. These are the rules the
+ * design canvas settled (design-canvas/mini-mode-03.html): a FULL sector means the enemy still has his
+ * spell, both shapes read one countdown, the ring belongs to mini in landscape, and the pentagon's
+ * geometry has to stay inside the circle it is drawn on.
+ */
+class LaneRingTest {
+
+    private val cooldown = 120
+
+    // ── Rule 3: full means ready ───────────────────────────────────────────────
+
+    @Test
+    fun aLaneThatWasNeverUsedIsAlreadyFull() {
+        assertEquals(
+            "ready is the resting look, so an untouched lane paints a full sector",
+            1f, laneRingCharge(cooldown, usedAtSeconds = null, elapsedSeconds = 0), 0f
+        )
+        assertEquals(1f, laneRingCharge(cooldown, null, elapsedSeconds = 600), 0f)
+    }
+
+    @Test
+    fun theTapEmptiesItAndTheCooldownFillsItBackUp() {
+        assertEquals("just used", 0f, laneRingCharge(cooldown, usedAtSeconds = 40, elapsedSeconds = 40), 0f)
+        assertEquals(0.25f, laneRingCharge(cooldown, 40, elapsedSeconds = 70), 0.0001f)
+        assertEquals(0.5f, laneRingCharge(cooldown, 40, elapsedSeconds = 100), 0.0001f)
+        assertEquals("one second from ready is not ready", 0.9917f, laneRingCharge(cooldown, 40, elapsedSeconds = 159), 0.0001f)
+        assertEquals("the moment the seconds run out it is full", 1f, laneRingCharge(cooldown, 40, elapsedSeconds = 160), 0.0001f)
+    }
+
+    @Test
+    fun chargeIsClampedAtBothEnds() {
+        // A rewind of the game clock puts elapsed behind the tap; a stale tap sits far past the end.
+        assertEquals(0f, laneRingCharge(cooldown, usedAtSeconds = 100, elapsedSeconds = 20), 0f)
+        assertEquals(1f, laneRingCharge(cooldown, usedAtSeconds = 10, elapsedSeconds = 5_000), 0f)
+    }
+
+    @Test
+    fun theRingAndTheCardBarAreTheSameNumber() {
+        // The guarantee behind "collapse loses nothing": while a cooldown runs, the bubble's sector and
+        // the card's progress bar are one expression. Only the ready case differs, and only because the
+        // bar has no reason to be full.
+        for (usedAt in listOf(0, 40, 100)) {
+            for (elapsed in listOf(0, 20, 40, 41, 100, 159, 160, 400)) {
+                assertEquals(
+                    "charge and progress must not disagree (usedAt=$usedAt elapsed=$elapsed)",
+                    laneCooldownProgress(cooldown, usedAt, elapsed),
+                    laneRingCharge(cooldown, usedAt, elapsed),
+                    0.0001f
+                )
+            }
+        }
+        assertEquals(
+            "ready: no bar, full sector",
+            0f, laneCooldownProgress(cooldown, usedAtSeconds = null, elapsedSeconds = 90), 0f
+        )
+    }
+
+    @Test
+    fun aZeroCooldownNeverDividesByIt() {
+        assertEquals(1f, laneRingCharge(0, usedAtSeconds = 5, elapsedSeconds = 5), 0f)
+        assertEquals(1f, laneRingCharge(-1, 5, 9), 0f)
+    }
+
+    @Test
+    fun readyIsAnythingWithNoSecondsLeft() {
+        assertTrue(laneRingIsReady(0))
+        assertTrue("the clamp can overshoot; still ready", laneRingIsReady(-1))
+        assertFalse(laneRingIsReady(1))
+    }
+
+    @Test
+    fun urgentWindowIsTheCardsOwnTenSeconds() {
+        assertEquals(10, LANE_RING_URGENT_SECONDS)
+    }
+
+    // ── Both shapes, one clock ─────────────────────────────────────────────────
+
+    @Test
+    fun fiveLanesInMockOrderStartingAtTwelveOClock() {
+        assertEquals(listOf("ROAM", "JG", "EXP", "GOLD", "MID"), LANE_RING_ORDER)
+        assertEquals(-90f, laneRingSectorCenterDeg(0), 0.0001f)
+        for (index in 1 until LANE_RING_ORDER.size) {
+            assertEquals(
+                "sectors are evenly spaced",
+                LANE_RING_STEP_DEG,
+                laneRingSectorCenterDeg(index) - laneRingSectorCenterDeg(index - 1),
+                0.0001f
+            )
+        }
+    }
+
+    @Test
+    fun sectorsLeaveAGapSoItReadsAsFiveLanesNotAProgressBar() {
+        val gap = LANE_RING_STEP_DEG - LANE_RING_SECTOR_SPAN_DEG
+        assertEquals("the mock's divisions are visible as gaps", 6f, gap, 0.0001f)
+        assertEquals(
+            "a sector starts half a span before its centre",
+            -90f - LANE_RING_SECTOR_SPAN_DEG / 2f,
+            laneRingSectorStartDeg(0),
+            0.0001f
+        )
+        assertTrue("five sectors must not overrun the circle", LANE_RING_ORDER.size * LANE_RING_SECTOR_SPAN_DEG < 360f)
+    }
+
+    @Test
+    fun thePentagonPutsEachLaneOnItsSectorsClockPosition() {
+        val radius = 43f
+        val offsets = lanePentagonOffsets(radius)
+        assertEquals(LANE_RING_ORDER.size, offsets.size)
+        assertEquals("ROAM straight up", 0f, offsets[0].first, 0.001f)
+        assertEquals(-radius, offsets[0].second, 0.001f)
+        assertTrue("JG right and above centre", offsets[1].first > 0 && offsets[1].second < 0)
+        assertTrue("EXP right and below centre", offsets[2].first > 0 && offsets[2].second > 0)
+        assertTrue("GOLD left and below centre", offsets[3].first < 0 && offsets[3].second > 0)
+        assertTrue("MID left and above centre", offsets[4].first < 0 && offsets[4].second < 0)
+        assertEquals("left/right symmetry", offsets[1].first, -offsets[4].first, 0.001f)
+        assertEquals("the two lower lanes sit level", offsets[2].second, offsets[3].second, 0.001f)
+        assertEquals(
+            "every lane circle is the same distance from the centre",
+            radius, kotlin.math.hypot(offsets[4].first.toDouble(), offsets[4].second.toDouble()).toFloat(), 0.001f
+        )
+    }
+
+    @Test
+    fun everyLaneCircleFitsInsideTheClusterCircle() {
+        // MINI_CLUSTER_SIZE is a 134 dp circle, so 67 dp of radius, and each cell is 44 dp across.
+        // A cell corner would clip; a cell *circle* must not, or the border gets guillotined.
+        val clusterRadius = 67f
+        val cellRadius = 22f
+        val furthest = lanePentagonOffsets(43f)
+            .maxOf { kotlin.math.hypot(it.first.toDouble(), it.second.toDouble()).toFloat() }
+        assertTrue(
+            "pentagon reach $furthest + cell $cellRadius must stay under the cluster radius $clusterRadius",
+            furthest + cellRadius <= clusterRadius
+        )
+    }
+
+    // ── Rule 1 and the portrait rule ───────────────────────────────────────────
+
+    private fun sectors(cooling: Int): LaneRingSnapshot {
+        val all = LANE_RING_ORDER.mapIndexed { index, lane ->
+            LaneRingSector(
+                lane = lane,
+                charge = if (index < cooling) 0.5f else 1f,
+                ready = index >= cooling,
+                urgent = false
+            )
+        }
+        return LaneRingSnapshot(all)
+    }
+
+    @Test
+    fun theRingBelongsToMiniInLandscapeOnly() {
+        val published = sectors(cooling = 2)
+        assertTrue(showsLaneRing(landscape = true, mini = true, snapshot = published))
+        assertFalse("portrait stays a plain bubble, as it does today", showsLaneRing(false, true, published))
+        assertFalse("full and simplified read cooldowns off the card", showsLaneRing(true, false, published))
+        assertFalse("no published snapshot, nothing to paint", showsLaneRing(true, true, null))
+        assertFalse(
+            "an empty snapshot would be a ring of nothing",
+            showsLaneRing(true, true, LaneRingSnapshot(emptyList()))
+        )
+    }
+
+    @Test
+    fun theSnapshotCountsOnlyWhatIsActuallyCooling() {
+        assertEquals(2, sectors(cooling = 2).coolingCount)
+        assertEquals("all full is not all busy", 0, sectors(cooling = 0).coolingCount)
+        assertEquals(5, sectors(cooling = 5).coolingCount)
+    }
+
+    @Test
+    fun theSpokenLineSaysHowMuchIsOnAndScalesItsGrammar() {
+        assertTrue(laneRingAnnouncement(0).contains("No enemy lane spells are on cooldown"))
+        assertTrue("a bare count is a lie of omission", !laneRingAnnouncement(0).contains("0 enemy"))
+        assertEquals(
+            "Open the roam guide. 1 enemy lane spell on cooldown.",
+            laneRingAnnouncement(1)
+        )
+        assertEquals(
+            "Open the roam guide. 3 enemy lane spells on cooldown.",
+            laneRingAnnouncement(3)
+        )
+    }
+
+    // ── The glyphs ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun everyLaneHasAGlyphDrawnInsideTheUnitBox() {
+        LANE_RING_ORDER.forEach { lane ->
+            val lines = laneGlyphPolylines(lane)
+            assertTrue("$lane needs a drawn glyph, not just a letter", lines.isNotEmpty())
+            lines.forEach { line ->
+                assertTrue("$lane has a line with nothing to it", line.size >= 2)
+                line.forEach { (x, y) ->
+                    assertTrue("$lane escapes the 0..24 box", x in 0f..24f && y in 0f..24f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun anUnknownLaneFallsBackToNothingSoTheLetterShows() {
+        assertEquals("an empty glyph list is the caller's cue to draw the letter", 0, laneGlyphPolylines("QUEUE").size)
+        assertEquals(0, laneGlyphPolylines("").size)
+    }
+}

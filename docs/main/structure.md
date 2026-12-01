@@ -100,6 +100,8 @@ MLBB-Plus/
 │       │   │       ├── viewmodel/AppViewModel.kt     (StateFlow root state)
 │       │   │       └── widgets/
 │       │   │           ├── JetOverlay.kt
+│       │   │           ├── FloatingGuide.kt      (bubble ⇄ card cross-fade, mini's ring)
+│       │   │           ├── LaneRing.kt           (mini's lane ring: geometry, glyphs, publication)
 │       │   │           └── OverlayWidgets.kt
 │       │   └── res/
 │       │       ├── drawable/
@@ -332,7 +334,9 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 | `screens/AssetImage.kt` | Coil asset model resolution, hero/item portrait rendering and fallbacks | Bundled image assets, `Hero`, `Item` |
 | `theme/MLBBPlusTheme.kt` | Separate Compose color schemes / typography for app and overlay | Main app and overlay service |
 | `widgets/JetOverlay.kt` | WindowManager overlay host and Compose lifecycle owners | `WidgetOverlayService`, Compose and lifecycle APIs |
-| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; maps the current step to a `SpokenStep`, draws the two-row guide card (header with the On / Off control and the spell tracker, then the step row), and tints the line being read aloud. `widgetModeLayout(mode)` turns `FloatingGuideSettings.widgetDisplayMode` into the layout: simplified drops the step row and its −/+, mini draws the lane cluster instead of the card and starts the game clock itself | Role guide JSON, `GameData`, overlay theme, `ui/FloatingGuideSettings`, `tts/VoiceGuideManager` |
+| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; maps the current step to a `SpokenStep`, draws the two-row guide card (header with the On / Off control and the spell tracker, then the step row), and tints the line being read aloud. `widgetModeLayout(mode)` turns `FloatingGuideSettings.widgetDisplayMode` into the layout: simplified drops the step row and its −/+, mini draws the lane cluster instead of the card and starts the game clock itself. Mini's cluster is a pentagon of five 44 dp lane circles (glyph, or the seconds left, and a charge arc per circle) around a 36 dp collapse control, with the lane glyphs drawn from `laneGlyphPolylines` instead of decoded from `assets/lanes/` | Role guide JSON, `GameData`, overlay theme, `ui/FloatingGuideSettings`, `widgets/LaneRing.kt`, `tts/VoiceGuideManager` |
+| `widgets/FloatingGuide.kt` | The floating guide's two shapes and the transition between them: the card grows from the bubble's position while the bubble shrinks away (`guideOpen(landscape, expanded)` is the single gate, so the whole guide stays landscape-only in all three modes). In mini it paints the published lane ring onto the bubble, and grows it 52 dp → 56 dp to make room for the band | `widgets/JetOverlay.kt`, `widgets/LaneRing.kt`, `ui/FloatingGuideSettings`, `ui/voice/VoiceGuideManager` |
+| `widgets/LaneRing.kt` | Mini's readout at rest: the bubble's five lane sectors. Owns the shared geometry (`LANE_RING_ORDER`, sector span/step, `lanePentagonOffsets` so the pentagon and the ring put the same lane on the same clock position), the charge rule (`laneRingCharge`: a **full** sector means the enemy still has his spell, and it refills empty → full), `showsLaneRing` (mini + landscape + something publishing), the drawn lane glyphs, and the one-way `LaneRing.publish` handoff — the countdowns stay owned by `RoamGuideWidget`, so there is no second copy to drift | `widgets/OverlayWidgets.kt`, `widgets/FloatingGuide.kt`, overlay theme |
 | `model/KnowledgeBase.kt` | In-app help library: 19 topics with details, quick-reference tables, common mistakes, app tips and related-topic links | Settings Knowledge Base reader |
 | `tts/TtsTextNormalizer.kt` | Pure JVM: guide text → condensed spoken English (clock phrasing, abbreviation expansion, symbol cleanup, word-budget truncation) | `tts/VoiceGuideManager`, overlay widget, unit tests |
 | `tts/VoiceGuideSettings.kt` | SharedPreferences for the feature plus a `revision` counter so the two manager instances stay in step | Settings screen, manager, overlay service |
@@ -379,7 +383,7 @@ The versions above are read from `gradle/libs.versions.toml`, `app/build.gradle.
 | Objective or spell timing | Guide `meta`, `battle_spells`, overlay timer parsing/computation, in-game behavior checks |
 | Patch schema | `JsonLoader.loadPatchNotes`, hero manifest merge, Home banner, Patch screen, entity badges |
 | Main app theme | `AppUiTheme` / `AppUiColors`, app screens, system bars |
-| Overlay appearance | `MLBBPlusTheme` / `MLBBPlusColors`, `OverlayWidgets.kt` (overlay-only) |
+| Overlay appearance | `MLBBPlusTheme` / `MLBBPlusColors`, `OverlayWidgets.kt`, `LaneRing.kt` (sizes, strokes and lane geometry — overlay-only) |
 | Overlay lifecycle / permission | Manifest, `MainActivity`, `WidgetOverlayService`, `JetOverlay`, Android version behavior |
 | Gradle dependency/version | Version catalog, app plugin configuration, wrapper compatibility, clean debug and release builds |
 | Guide step text fields (`instruction`, `description`, `callout`, `phase`, `compact`, `dont`, `objective_*`) | `OverlayWidgets.toSpoken()` fallback chain, `TtsTextNormalizer` budgets and abbreviation table, `TtsTextNormalizerTest`, and a re-run over all 286 real steps |

@@ -24,6 +24,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -48,6 +50,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,6 +67,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -115,11 +126,15 @@ private const val WIDGET_MIN_WIDTH_DP = 300f
 internal const val HEADER_COMPACT_WIDTH_DP = 360f
 
 // --- Mini mode sizes (FloatingGuideSettings.MODE_MINI) ---
-// Five lane circles in one row plus a small return control. 40 dp is the compromise between a
-// target a thumb finds mid-fight and a cluster that leaves the screen to the game; the tracker's
-// own cells stay 22 dp because they sit inside a row that has other things in it.
-private val MINI_LANE_SIZE = 40.dp
-private val MINI_RETURN_SIZE = 22.dp
+// The mock's pentagon: five lane circles on a 43 dp circumradius, centre control in the middle.
+// 44 dp is the tap floor the app already holds itself to, and the cluster box is a 67 dp-radius
+// circle — 65 needed (43 + 22) and 67 given — so the cluster is the SAME SHAPE as the bubble it
+// folds back to, a little over twice the size. 22 dp is the glyph inside each cell; the card's
+// tracker cells are 22 dp too, but those sit in a row with other things in them.
+private val MINI_LANE_SIZE = 44.dp
+private val MINI_CENTER_SIZE = 36.dp
+private val MINI_CLUSTER_SIZE = 134.dp
+private const val MINI_PENTAGON_RADIUS_DP = 43f
 
 /** Card width in dp for a landscape screen of [screenWidthDp]. */
 internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
@@ -554,6 +569,10 @@ fun RoamGuideWidget(
     onCollapseToBubble: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    // The bubble reads the ring through LaneRing, so it must not outlive the widget that feeds it.
+    DisposableEffect(Unit) {
+        onDispose { LaneRing.publish(null) }
+    }
     // Which of the three display modes Settings asks for. `revision` is snapshot state, so
     // flipping the mode in Settings recomposes this widget on the spot — the running game clock,
     // objective counts and spell cooldowns are hoisted below and survive the switch.
@@ -734,6 +753,13 @@ fun RoamGuideWidget(
     // the voice coach — keeps running; only the pixels change. Returning early means the card is
     // never composed in mini, which is the point of the mode.
     if (layout.showsMiniCluster) {
+        // The bubble out there is the rest state of this widget, so it gets the same countdowns:
+        // one snapshot, rebuilt whenever a tap or a tick changes them. A publication rather than a
+        // move, so RoamGuideWidget stays the single owner of `trackedSpells` (see LaneRing).
+        val ringSnapshot = remember(trackedSpells, elapsedSeconds, availableSpells) {
+            LaneRingSnapshot(laneRingSectors(availableSpells, trackedSpells, elapsedSeconds))
+        }
+        SideEffect { LaneRing.publish(ringSnapshot) }
         MiniSpellCluster(
             elapsedSeconds = elapsedSeconds,
             availableSpells = availableSpells,
@@ -748,6 +774,8 @@ fun RoamGuideWidget(
         )
         return
     }
+    // Card modes: the bubble goes back to being a plain shield, and the ring stops being painted.
+    SideEffect { LaneRing.publish(null) }
 
     // Gap between the two widgets = exactly 1 physical pixel.
     // 1.dp is NOT 1px (at 3x density 1.dp = 3px), so convert 1px -> dp.
@@ -1252,6 +1280,68 @@ internal fun laneCooldownProgress(cooldownSeconds: Int, usedAtSeconds: Int?, ela
     return ((elapsedSeconds - usedAtSeconds).toFloat() / cooldownSeconds).coerceIn(0f, 1f)
 }
 
+/**
+ * The five bubble-ring sectors, in [LANE_RING_ORDER] order, built from exactly the numbers the
+ * cluster is drawing. Lives here rather than in LaneRing.kt because the lane spell types are private
+ * to this file, and because reading them through the same two helpers the card reads them through
+ * is what keeps the ring and the seconds from ever disagreeing.
+ */
+private fun laneRingSectors(
+    availableSpells: List<TrackedSpell>,
+    trackedSpells: List<TrackedLaneSpell>,
+    elapsedSeconds: Int
+): List<LaneRingSector> = LANE_RING_ORDER.mapNotNull { lane ->
+    val laneSpell = trackedSpells.firstOrNull { it.lane == lane } ?: return@mapNotNull null
+    val spell = availableSpells.firstOrNull { it.name == laneSpell.spell.name } ?: laneSpell.spell
+    val remaining = laneCooldownRemaining(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+    LaneRingSector(
+        lane = lane,
+        charge = laneRingCharge(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds),
+        ready = laneRingIsReady(remaining),
+        urgent = remaining in 1..LANE_RING_URGENT_SECONDS
+    )
+}
+
+/** The lane's emblem inside a mini cell: drawn paths, with the letter as the fallback. */
+@Composable
+private fun MiniLaneGlyph(lane: String, modifier: Modifier = Modifier) {
+    val lines = remember(lane) { laneGlyphPolylines(lane) }
+    if (lines.isEmpty()) {
+        OutlinedText(
+            text = laneLetter(lane),
+            color = TrackerMuted,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            modifier = modifier
+        )
+        return
+    }
+    Canvas(modifier) {
+        val unit = size.minDimension / 24f
+        val brush = Brush.verticalGradient(
+            colors = listOf(Color.White, LaneGlyphSteel),
+            startY = 0f,
+            endY = size.height
+        )
+        // 2 units of 24 == the mock's 1.5 dp stroke at a 20 dp glyph, rounded up so it never
+        // disappears on a 1x screen.
+        val style = Stroke(
+            width = (2f * unit).coerceAtLeast(1f),
+            cap = StrokeCap.Butt,
+            join = StrokeJoin.Miter
+        )
+        lines.forEach { points ->
+            val path = Path()
+            points.forEachIndexed { index, (x, y) ->
+                if (index == 0) path.moveTo(x * unit, y * unit) else path.lineTo(x * unit, y * unit)
+            }
+            drawPath(path = path, brush = brush, style = style)
+        }
+    }
+}
+
 /** The lane cell for TalkBack, worded the same in the tracker row and in mini's cluster. */
 private fun laneSpellDescription(lane: String, spellName: String, remainingSeconds: Int): String =
     if (remainingSeconds > 0) {
@@ -1437,14 +1527,25 @@ private fun LaneSpellPickerMenu(
 }
 
 /**
- * Mini mode's whole widget: the five enemy lanes as circular buttons in one row, and a small
- * circular control centred below them that folds the widget back to the bubble.
+ * Mini mode's whole widget: the five enemy lanes as 44 dp circles at the points of a pentagon, with
+ * one control in the dead centre that folds the widget back to the bubble.
  *
- * Same taps as the card's tracker — tap marks the lane's spell used, tap again cancels the
- * cooldown, long-press switches the spell — over the same hoisted [trackedSpells], so
- * switching display mode never resets a running countdown. There is no timer, no role selector
- * and no guide row here: in mini the game clock starts on its own (see [widgetModeLayout]),
- * which is what keeps the seconds on these circles moving while the widget is open or collapsed.
+ * The geometry is the mock's, measured in design-canvas/mini-mode-03.html: a 43 dp circumradius, so
+ * the cluster is a circle 134 dp across — the same *shape* as the bubble it collapses to, a little over
+ * twice the size. The lane order is [LANE_RING_ORDER] (ROAM at 12 o'clock, then JG, EXP, GOLD, MID
+ * clockwise), which is the order the bubble's ring paints: a gold sector at 2 o'clock and the JG circle
+ * at 2 o'clock are the same lane, and that is what makes the ring readable without opening this.
+ *
+ * Same taps as the card's tracker — tap marks the lane's spell used, tap again cancels the cooldown,
+ * long-press switches spell — over the same hoisted [trackedSpells], so switching display mode never
+ * resets a running countdown. There is no timer, no role selector and no guide row here: in mini the
+ * game clock starts on its own (see [widgetModeLayout]), which is what keeps the seconds on these
+ * circles moving while the widget is open or collapsed.
+ *
+ * Dragging is deliberately NOT the centre control's job. The container around the whole overlay takes
+ * the gesture past the touch slop, so you can already drag from anywhere and a tap still lands; making
+ * the centre the only drag surface would be a regression. The centre does one thing — collapse — which
+ * also keeps the trash target's rule intact: dismissal stays "collapse, then drag onto the trash".
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1460,113 +1561,121 @@ private fun MiniSpellCluster(
     modifier: Modifier = Modifier
 ) {
     var openPickerLane by remember { mutableStateOf<String?>(null) }
-    Column(
+    val offsets = lanePentagonOffsets(MINI_PENTAGON_RADIUS_DP)
+    Box(
         modifier = modifier
             .testTag("overlay_mini_cluster")
-            .clip(RoundedCornerShape(14.dp))
-            // The card's idle fade, in colour alphas rather than a layer alpha, for the same
-            // reason: the lane circles are the readout and must stay at full opacity.
+            .size(MINI_CLUSTER_SIZE)
+            .clip(CircleShape)
+            // The card's idle fade, in colour alphas rather than a layer alpha, for the same reason:
+            // the lane circles are the readout and must stay at full opacity.
             .background(GuideBackground.copy(alpha = GuideBackground.alpha * fadeAlpha))
-            .border(1.dp, GuideBorder.copy(alpha = GuideBorder.alpha * fadeAlpha), RoundedCornerShape(14.dp))
-            .padding(horizontal = 6.dp, vertical = 5.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+            .border(1.dp, GuideBorder.copy(alpha = GuideBorder.alpha * fadeAlpha), CircleShape),
+        contentAlignment = Alignment.Center
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            trackedSpells.forEach { laneSpell ->
-                val spell = availableSpells.firstOrNull { it.name == laneSpell.spell.name } ?: laneSpell.spell
-                val remaining = laneCooldownRemaining(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
-                val isCoolingDown = remaining > 0
-                val progress = laneCooldownProgress(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+        LANE_RING_ORDER.forEachIndexed { index, lane ->
+            val laneSpell = trackedSpells.firstOrNull { it.lane == lane } ?: return@forEachIndexed
+            val spell = availableSpells.firstOrNull { it.name == laneSpell.spell.name } ?: laneSpell.spell
+            val remaining = laneCooldownRemaining(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+            val isCoolingDown = remaining > 0
+            val urgent = remaining in 1..LANE_RING_URGENT_SECONDS
+            val charge = laneRingCharge(spell.cooldownSeconds, laneSpell.usedAtSeconds, elapsedSeconds)
+            val (offsetXDp, offsetYDp) = offsets.getOrElse(index) { 0f to 0f }
 
-                Box(modifier = Modifier.size(MINI_LANE_SIZE)) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clip(CircleShape)
-                            .background(if (isCoolingDown) TrackerSurfaceCooling else TrackerSurface)
-                            .border(
-                                1.dp,
-                                if (isCoolingDown) TrackerGold.copy(alpha = 0.72f) else TrackerBorder,
-                                CircleShape
-                            )
-                            .combinedClickable(
-                                onClick = {
-                                    if (!isCoolingDown) onSpellUsed(spell.name, spell.cooldownSeconds)
-                                    onTrackedSpellsChange(
-                                        trackedSpells.map { current ->
-                                            if (current.lane == laneSpell.lane) {
-                                                current.copy(usedAtSeconds = if (isCoolingDown) null else elapsedSeconds)
-                                            } else current
-                                        }
-                                    )
-                                },
-                                onLongClick = { openPickerLane = laneSpell.lane },
-                                onLongClickLabel = "Change ${laneSpell.lane} battle spell"
-                            )
-                            .semantics {
-                                contentDescription = laneSpellDescription(laneSpell.lane, spell.name, remaining)
-                            }
-                            .testTag("overlay_mini_lane_${laneSpell.lane.lowercase()}"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        // A 40 dp circle holds one thing: the lane emblem while the spell is
-                        // ready, the seconds left while it is not. The gold ring and the bar
-                        // already read as "cooling", so no label is wasted on it.
-                        if (isCoolingDown) {
-                            OutlinedText(
-                                text = shortCooldown(remaining),
-                                color = TrackerGold.copy(alpha = 0.95f),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                        } else {
-                            LaneIcon(
-                                lane = laneSpell.lane,
-                                fallbackLetter = laneLetter(laneSpell.lane),
-                                modifier = Modifier.size(22.dp)
+            Box(
+                modifier = Modifier
+                    .size(MINI_LANE_SIZE)
+                    .offset(offsetXDp.dp, offsetYDp.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(CircleShape)
+                        .background(if (isCoolingDown) TrackerSurfaceCooling else TrackerSurface)
+                        .border(
+                            1.dp,
+                            if (isCoolingDown) TrackerGold.copy(alpha = 0.72f) else TrackerBorder,
+                            CircleShape
+                        )
+                        // The lane's own charge, on the inside of its border: the same fraction the
+                        // bubble is painting, so one number is drawn twice rather than twice measured.
+                        // A ready cell stays bare, because full is its resting look, not a reward.
+                        .drawBehind {
+                            if (!isCoolingDown) return@drawBehind
+                            val inset = 2.5.dp.toPx()
+                            drawArc(
+                                color = if (urgent) GuideRed else TrackerGold,
+                                startAngle = -90f,
+                                sweepAngle = 360f * charge,
+                                useCenter = false,
+                                topLeft = Offset(inset, inset),
+                                size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                                style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
                             )
                         }
-
-                        if (isCoolingDown) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(horizontal = 5.dp)
-                                    .fillMaxWidth(progress)
-                                    .height(3.dp)
-                                    .background(TrackerGold, RoundedCornerShape(2.dp))
-                                    .align(Alignment.BottomCenter)
-                            )
+                        .combinedClickable(
+                            onClick = {
+                                if (!isCoolingDown) onSpellUsed(spell.name, spell.cooldownSeconds)
+                                onTrackedSpellsChange(
+                                    trackedSpells.map { current ->
+                                        if (current.lane == lane) {
+                                            current.copy(usedAtSeconds = if (isCoolingDown) null else elapsedSeconds)
+                                        } else current
+                                    }
+                                )
+                            },
+                            onLongClick = { openPickerLane = lane },
+                            onLongClickLabel = "Change $lane battle spell"
+                        )
+                        .semantics {
+                            contentDescription = laneSpellDescription(lane, spell.name, remaining)
                         }
+                        .testTag("overlay_mini_lane_${lane.lowercase()}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // A 44 dp circle holds one thing at a time: the lane's glyph while he still has
+                    // the spell, the seconds left from the moment he uses it. The gold ring and the
+                    // arc already read as "cooling", so no label is spent on it.
+                    if (isCoolingDown) {
+                        OutlinedText(
+                            text = shortCooldown(remaining),
+                            color = if (urgent) GuideRed else TrackerGold.copy(alpha = 0.95f),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center
+                        )
+                    } else {
+                        MiniLaneGlyph(lane = lane, modifier = Modifier.size(22.dp))
                     }
-
-                    LaneSpellPickerMenu(
-                        expanded = openPickerLane == laneSpell.lane,
-                        spells = availableSpells,
-                        selectedName = laneSpell.spell.name,
-                        onDismiss = { openPickerLane = null },
-                        onPick = { picked ->
-                            onTrackedSpellsChange(
-                                trackedSpells.map { current ->
-                                    if (current.lane == laneSpell.lane) current.copy(spell = picked, usedAtSeconds = null)
-                                    else current
-                                }
-                            )
-                        }
-                    )
                 }
+
+                LaneSpellPickerMenu(
+                    expanded = openPickerLane == lane,
+                    spells = availableSpells,
+                    selectedName = laneSpell.spell.name,
+                    onDismiss = { openPickerLane = null },
+                    onPick = { picked ->
+                        onTrackedSpellsChange(
+                            trackedSpells.map { current ->
+                                if (current.lane == lane) current.copy(spell = picked, usedAtSeconds = null)
+                                else current
+                            }
+                        )
+                    }
+                )
             }
         }
 
-        // The way out, centred under the lanes so it never sits over the fight. Same action as
-        // the card's < chevron: collapse to the bubble, which keeps the clock and cooldowns alive.
+        // The way out, in the dead centre where the mock puts it. One job: collapse to the bubble,
+        // which keeps the clock and every cooldown alive — and the bubble is where the ring carries
+        // on painting them, so nothing about a running countdown is lost by leaving this screen.
         Box(
             modifier = Modifier
-                .size(MINI_RETURN_SIZE)
+                .size(MINI_CENTER_SIZE)
                 .clip(CircleShape)
                 .background(GuideSurface)
                 .border(1.dp, GuideBorder, CircleShape)

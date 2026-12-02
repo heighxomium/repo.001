@@ -101,7 +101,7 @@ MLBB-Plus/
 │       │   │       └── widgets/
 │       │   │           ├── JetOverlay.kt
 │       │   │           ├── FloatingGuide.kt      (bubble ⇄ card cross-fade, mini's ring)
-│       │   │           ├── LaneRing.kt           (mini's lane ring: geometry, glyphs, publication)
+│       │   │           ├── LaneRing.kt           (mini's lane ring: geometry, charge rule, publication)
 │       │   │           └── OverlayWidgets.kt
 │       │   └── res/
 │       │       ├── drawable/

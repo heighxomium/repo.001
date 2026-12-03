@@ -396,6 +396,20 @@ class TestRefreshRun(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(self.source.read_bytes(), before)
 
+    def test_a_change_of_dates_alone_is_not_a_change(self):
+        # The weekly run must not publish a commit that only moves a date.
+        doc = json.loads((ASSETS / "heroes.json").read_text(encoding="utf-8"))
+        other = json.loads(json.dumps(doc))
+        other["updated"] = "2026-01-01"
+        other["version"] = "2.2.23-tier-2026-01-01"
+        other["_meta"]["dataVersion"] = "2026-01-01T00:00:00Z"
+        other["tierSnapshot"]["updated"] = "2026-01-01"
+        other["source"] = other["source"].replace("2026-12-03", "2026-01-01")
+        for hero in other["heroes"]:
+            hero["tierUpdated"] = "2026-01-01"
+        self.assertEqual(update_hero_rates.without_dates(doc),
+                         update_hero_rates.without_dates(other))
+
     def test_the_content_of_a_hero_is_not_touched(self):
         before = json.loads((ASSETS / "heroes.json").read_text(encoding="utf-8"))
         update_hero_rates.main([

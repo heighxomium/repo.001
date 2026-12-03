@@ -40,6 +40,7 @@ and the existing file was left untouched, 2 = usage or environment error.
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -421,6 +422,9 @@ def without_dates(doc):
     meta.pop("dataVersion", None)
     snapshot = copy.get("tierSnapshot") or {}
     snapshot.pop("updated", None)
+    # The source prose carries the date it measured the rates on.
+    copy["source"] = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "",
+                            str(copy.get("source", "")))
     for hero in copy.get("heroes", []):
         hero.pop("tierUpdated", None)
     return copy

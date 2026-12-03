@@ -1,6 +1,10 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import com.mlbb.plus.data.GameDataAssets
+import com.mlbb.plus.data.GameDataFiles
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -282,9 +286,23 @@ private fun JSONObject.optStrNonBlank(key: String, def: String): String =
 
 object JsonLoader {
 
+    /**
+     * The hero catalogue: the downloaded copy when there is one, the bundled file
+     * otherwise. A download that cannot be parsed falls back to the bundle instead of
+     * emptying the catalogue.
+     */
     fun loadHeroes(context: Context): List<Hero> {
+        val downloaded = GameDataAssets.overlayText(context, GameDataFiles.HEROES)
+        if (downloaded != null) {
+            val parsed = parseHeroes(downloaded)
+            if (parsed.isNotEmpty()) return parsed
+            android.util.Log.w("GameData", "The downloaded heroes.json could not be parsed; using the bundled file")
+        }
+        return parseHeroes(GameDataAssets.bundledText(context, GameDataFiles.HEROES))
+    }
+
+    private fun parseHeroes(text: String): List<Hero> {
         return try {
-            val text = context.assets.open("heroes.json").bufferedReader().use { it.readText() }
             val root = JSONObject(text)
             val arr = root.getJSONArray("heroes")
             // A snapshot that declares its provenance (_meta.dataVersion) measured
@@ -394,9 +412,19 @@ object JsonLoader {
         }
     }
 
+    /** The item catalogue: the downloaded copy when there is one, the bundle otherwise. */
     fun loadItems(context: Context): List<Item> {
+        val downloaded = GameDataAssets.overlayText(context, GameDataFiles.ITEMS)
+        if (downloaded != null) {
+            val parsed = parseItems(downloaded)
+            if (parsed.isNotEmpty()) return parsed
+            android.util.Log.w("GameData", "The downloaded items.json could not be parsed; using the bundled file")
+        }
+        return parseItems(GameDataAssets.bundledText(context, GameDataFiles.ITEMS))
+    }
+
+    private fun parseItems(text: String): List<Item> {
         return try {
-            val text = context.assets.open("items.json").bufferedReader().use { it.readText() }
             val arr = JSONObject(text).getJSONArray("items")
             val out = mutableListOf<Item>()
             for (i in 0 until arr.length()) {
@@ -488,9 +516,19 @@ object JsonLoader {
         )
     }
 
+    /** The patch notes: the downloaded copy when there is one, the bundle otherwise. */
     fun loadPatchNotes(context: Context): PatchNotesFile {
+        val downloaded = GameDataAssets.overlayText(context, GameDataFiles.PATCH_NOTES)
+        if (downloaded != null) {
+            val parsed = parsePatchNotes(context, downloaded)
+            if (parsed.version.isNotBlank()) return parsed
+            android.util.Log.w("GameData", "The downloaded patch_notes.json could not be parsed; using the bundled file")
+        }
+        return parsePatchNotes(context, GameDataAssets.bundledText(context, GameDataFiles.PATCH_NOTES))
+    }
+
+    private fun parsePatchNotes(context: Context, text: String): PatchNotesFile {
         return try {
-            val text = context.assets.open("patch_notes.json").bufferedReader().use { it.readText() }
             val root = JSONObject(text)
             // Flat layout (the shipped patch_notes.json): the root IS the Original Server block.
             // Falling back to the root keeps every hero change, item change, highlight and note.
@@ -509,7 +547,7 @@ object JsonLoader {
             // The new heroes.json is the authoritative patch manifest for hero changes.
             // Merge its compact {hero,id,type,detail} entries into the richer legacy patch model.
             val heroRoot = runCatching {
-                JSONObject(context.assets.open("heroes.json").bufferedReader().use { it.readText() })
+                JSONObject(GameDataAssets.readText(context, GameDataFiles.HEROES))
             }.getOrNull() ?: return fileNotes
             val manifestChanges = heroRoot.optJSONArray("patchChanges") ?: JSONArray()
             val manifestHeroes = (0 until manifestChanges.length()).mapNotNull { index ->
@@ -560,20 +598,34 @@ object JsonLoader {
 // ---------- GameData - single source of truth ----------
 
 object GameData {
-    @Volatile var heroes: List<Hero> = emptyList()
-        private set
-    @Volatile var items: List<Item> = emptyList()
-        private set
-    @Volatile var patchNotes: PatchNotesFile = PatchNotesFile()
-        private set
-    @Volatile var guides: Map<String, GuideFile> = emptyMap()
-        private set
-    @Volatile var heroesLatest: Boolean = false
-        private set
-    @Volatile var itemsLatest: Boolean = false
-        private set
-    @Volatile var isLoaded: Boolean = false
-        private set
+    // The catalogue is snapshot state, so every screen that reads it recomposes when a
+    // downloaded update replaces it. The public API below stays the same.
+    private val heroesState = mutableStateOf(emptyList<Hero>())
+    private val itemsState = mutableStateOf(emptyList<Item>())
+    private val patchNotesState = mutableStateOf(PatchNotesFile())
+    private val guidesState = mutableStateOf<Map<String, GuideFile>>(emptyMap())
+    private val heroesLatestState = mutableStateOf(false)
+    private val itemsLatestState = mutableStateOf(false)
+    private val isLoadedState = mutableStateOf(false)
+
+    /**
+     * Bumped every time the catalogue is replaced.
+     *
+     * Screens that keep a list in a `remember` block read this as the key of that
+     * block: without it they would keep showing the catalogue from before the update.
+     */
+    private val revisionState = mutableIntStateOf(0)
+
+    val heroes: List<Hero> get() = heroesState.value
+    val items: List<Item> get() = itemsState.value
+    val patchNotes: PatchNotesFile get() = patchNotesState.value
+    val guides: Map<String, GuideFile> get() = guidesState.value
+    val heroesLatest: Boolean get() = heroesLatestState.value
+    val itemsLatest: Boolean get() = itemsLatestState.value
+    val isLoaded: Boolean get() = isLoadedState.value
+
+    /** Counts up whenever the catalogue was replaced by a downloaded update. */
+    val revision: Int get() = revisionState.intValue
 
     // Maps are built once in load(). Rebuilding them on every read caused per-recomposition work.
     @Volatile private var cachedHeroesById: Map<Int, Hero> = emptyMap()
@@ -620,34 +672,52 @@ object GameData {
     val roamHeroes: List<Hero> get() = liveHeroes.filter { it.lane == "Roam" }
 
     // Synchronized and idempotent, and uses the application context only. Call it from an
-    // Activity or Service onCreate() before the first composition. Do not call it from a
-    // @Composable, because the stores are plain properties and reads will not recompose.
+    // Activity or Service onCreate() before the first composition.
     @Synchronized
     fun load(context: Context) {
         if (isLoaded) return
+        loadInto(context)
+    }
+
+    /**
+     * Re-reads every game-data file and replaces the catalogue.
+     *
+     * A downloaded copy wins over the bundled one, so an installed update is visible
+     * everywhere at once, and [revision] changes — that is how a screen that kept a
+     * list in a `remember` block learns that it has to read the new data.
+     */
+    @Synchronized
+    fun reload(context: Context) {
+        loadInto(context)
+        revisionState.intValue++
+    }
+
+    private fun loadInto(context: Context) {
         val appContext = context.applicationContext
         val h = JsonLoader.loadHeroes(appContext)
         val it = JsonLoader.loadItems(appContext)
         val p = JsonLoader.loadPatchNotes(appContext)
         val itemsMap = it.associateBy { item -> item.id }
-        heroes = h.map { hero ->
+        val loadedHeroes = h.map { hero ->
             hero.copy(coreItems = hero.coreItems.map { b -> b.copy(name = itemsMap[b.itemId]?.name ?: b.name) })
         }
-        items = it
-        patchNotes = p
-        heroesLatest = runCatching {
-            JSONObject(appContext.assets.open("heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
+        heroesState.value = loadedHeroes
+        itemsState.value = it
+        patchNotesState.value = p
+        heroesLatestState.value = runCatching {
+            JSONObject(GameDataAssets.readText(appContext, GameDataFiles.HEROES)).optBoolean("latest", false)
         }.getOrDefault(false)
-        itemsLatest = runCatching {
-            JSONObject(appContext.assets.open("items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
+        itemsLatestState.value = runCatching {
+            JSONObject(GameDataAssets.readText(appContext, GameDataFiles.ITEMS)).optBoolean("latest", false)
         }.getOrDefault(false)
-        cachedHeroesById = heroes.associateBy { hero -> hero.id }
-        cachedItemsById = items.associateBy { item -> item.id }
-        guides = GuideLoader.loadAll(appContext, heroes)
+        cachedHeroesById = loadedHeroes.associateBy { hero -> hero.id }
+        cachedItemsById = it.associateBy { item -> item.id }
+        val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes)
+        guidesState.value = loadedGuides
 
         val heroRefs = HashMap<Int, MutableList<HeroGuideRef>>()
         val itemRefs = HashMap<String, MutableList<ItemGuideRef>>()
-        for ((role, g) in guides) {
+        for ((role, g) in loadedGuides) {
             for (t in g.types) {
                 for (pick in t.heroes) {
                     val id = pick.heroId ?: continue
@@ -661,8 +731,8 @@ object GameData {
         heroGuideIndex = heroRefs
         itemGuideIndex = itemRefs
         val byItem = HashMap<Int, MutableList<Hero>>()
-        for (hero in heroes) for (b in hero.coreItems) byItem.getOrPut(b.itemId) { mutableListOf() }.add(hero)
+        for (hero in loadedHeroes) for (b in hero.coreItems) byItem.getOrPut(b.itemId) { mutableListOf() }.add(hero)
         heroesByCoreItem = byItem
-        isLoaded = heroes.isNotEmpty() || items.isNotEmpty()
+        isLoadedState.value = loadedHeroes.isNotEmpty() || it.isNotEmpty()
     }
 }

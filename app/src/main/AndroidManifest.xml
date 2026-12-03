@@ -8,9 +8,11 @@
     <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Voice Guide only: downloads a neural voice pack (up to ~103 MB) from the sherpa-onnx
-         GitHub release when the player turns Voice Guide on. Nothing else uses the network.
-         The packs go to app-specific external storage, which needs no storage permission. -->
+    <!-- Network access: the Voice Guide downloads a neural voice pack (up to ~103 MB) from
+         the sherpa-onnx GitHub release when the player turns Voice Guide on, and the game-data
+         update flow reads the catalogue, the patch notes and the role guides from the public
+         repository. The packs go to app-specific external storage, which needs no storage
+         permission, and the game data goes to the app's own files directory. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ package visibility. Without this query the platform TTS engine is hidden

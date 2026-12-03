@@ -79,9 +79,11 @@ fun HeroDetailScreen(
 ) {
     var selectedTab by rememberSaveable(hero.id) { mutableStateOf(HeroDetailTab.OVERVIEW) }
 
-    val counters = remember(hero.id) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
-    val badMatchups = remember(hero.id) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
-    val synergies = remember(hero.id) { hero.goodWith.mapNotNull { GameData.heroesById[it] } }
+    // The catalogue revision is part of the key: a downloaded update replaces the
+    // hero index these lists are read from.
+    val counters = remember(hero.id, GameData.revision) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
+    val badMatchups = remember(hero.id, GameData.revision) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
+    val synergies = remember(hero.id, GameData.revision) { hero.goodWith.mapNotNull { GameData.heroesById[it] } }
     val coreBuild = remember(hero.id, hero.coreItems) {
         hero.coreItems.filter { it.itemId != 0 }
     }

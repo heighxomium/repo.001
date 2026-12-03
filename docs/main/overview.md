@@ -127,6 +127,34 @@ The win/pick/ban figures and the tiers are the only parts of `heroes.json` a mac
 
 The method, the failure rules and the reasoning are in [links.md](links.md#7-current-matchup-snapshot-provenance-methodology-and-audit) and in `docs/temp/canvas-12022026.md`.
 
+#### The in-app game-data update
+
+The catalogue in the APK is the offline fallback, not the only copy: the app can download the eight game-data JSON files from the public repository and install them, either by hand or on a periodic check.
+
+| Piece | What it does |
+|---|---|
+| `com.mlbb.plus.data.GameDataFiles` | The eight refreshable files: `heroes.json`, `items.json`, `patch_notes.json` and the five role guides. |
+| `com.mlbb.plus.data.GameDataSource` | The transport: one request for the repository tree (the git blob id of every file comes with it), and one blob request per file that actually changed. The raw file is the fallback when the blob API is unavailable. |
+| `com.mlbb.plus.data.GameDataValidator` | Validates a downloaded file before it may be installed: the shape of the catalogue, unique hero and item ids, the guide steps — and reads the version, patch and date the file declares. |
+| `com.mlbb.plus.data.GameDataOverlay` | The store: `sets/<id>/<file>` for the installed copies, `staging/` for the downloads in progress, and `pointer.json` — the single document that says what is installed, written to a temp file and renamed over the old one. |
+| `com.mlbb.plus.data.GameDataUpdater` | The run: download, validate, check that the catalogue describes one patch, promote everything together, reload the catalogue. |
+| `com.mlbb.plus.data.GameDataUpdateWorker` | The periodic check (WorkManager, every six hours, with the network constraint). |
+| `com.mlbb.plus.ui.screens.GameDataUpdateSection` | The Settings card: the button, the per-file status, the automatic-updates switch and the credit. |
+
+The rules the flow follows:
+
+1. **The bundle is always the fallback.** A file that is not installed is read from the APK, and a download that cannot be parsed falls back to the bundle as well. The app works with no network at all.
+2. **Nothing is installed before it is validated.** A download that fails the validator is thrown away and the installed data set stays exactly as it was.
+3. **The update is all or nothing.** Every file that needs an update is downloaded and validated first; only then are they promoted together through one atomic pointer write. A file that cannot be downloaded keeps the whole update from happening, so the app never shows half a data set.
+4. **The catalogue may not mix patches.** `heroes.json`, `items.json` and `patch_notes.json` have to describe the same patch, because a catalogue that mixes patches is exactly the half-updated data set the app must never show.
+5. **Freshness comes from the real metadata.** The status in Settings compares the patch a file describes with the patch the catalogue is on. The `latest` flag a file carries is never the answer on its own — the bundled `roam_guide.json` claims to be the latest one and still describes 2.2.16a, and it is shown as older for that reason.
+
+Every file carries one of four badges: **CURRENT** (the source publishes the same bytes and the file describes the current patch), **UPDATE** (the source publishes a different file), **OLDER** (the file describes an older patch) and **FAILED** (the last check could not read or validate that file). A failed check names the files it could not fetch, so the badge points at the problem instead of the whole set.
+
+Only the files whose published blob id differs from the copy the app already has are downloaded, and the bundled files are compared by the same git blob id, so an unchanged catalogue costs one small request and no data at all.
+
+The portraits are not part of the update: they stay the ones in the APK. A downloaded catalogue that names a hero the APK has no portrait for falls back to the initials tile, exactly as a missing bundled portrait does today.
+
 #### Attribution, and what this project is not
 
 The rates are an unofficial aggregation. The data service requires a visible credit, and the game's publisher owns the game data, so the file and the app carry both lines where the numbers are read:
@@ -200,7 +228,8 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
 - [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
 - [ ] Collapse the duplicated hero relationship fields (`counters`/`counteredBy`/`synergies` vs `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners`) to one canonical pair.
-- [ ] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging.
+- [~] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging. The game-data update flow has its own suite now (`GameDataUpdateTest`, 12 tests: the bundled fallback, the atomic install, the validation, the mixed-patch refusal and the per-file status); the guide linking and the patch merging are still untested.
+- [x] The release workflow builds the artifacts only: the unit tests run in the Android CI workflow on every pull request, and a failing build — a Gradle error or a failing test — now says why it failed in the check itself.
 - [ ] Consolidate the duplicated guide JSON parsing logic so screen summaries and overlay execution cannot silently diverge.
 - [ ] Add a visible data freshness / source details screen and a consistent stale-data warning.
 - [ ] Audit all guide steps, objective timings, and role recommendations against the current live patch before publishing a new data snapshot.

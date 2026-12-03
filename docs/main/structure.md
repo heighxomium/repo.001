@@ -68,6 +68,15 @@ MLBB-Plus/
 │       │   │   ├── heroes/*.webp   (133 portraits)
 │       │   │   └── items/*.webp    (99 portraits)
 │       │   ├── java/com/mlbb/plus/
+│       │   │   ├── data/                     (game-data update: source, validator, store, updater)
+│       │   │   │   ├── GameDataFiles.kt      (the eight refreshable JSON files)
+│       │   │   │   ├── GameDataSource.kt     (GitHub transport: repository tree + blobs)
+│       │   │   │   ├── GameDataValidator.kt  (validation + version/patch/date metadata)
+│       │   │   │   ├── GameDataOverlay.kt    (installed sets, staging, atomic pointer)
+│       │   │   │   ├── GameDataUpdater.kt    (download → validate → promote → reload)
+│       │   │   │   ├── GameDataStatus.kt     (per-file freshness for Settings)
+│       │   │   │   ├── GameDataUpdateSettings.kt (automatic-update switch)
+│       │   │   │   └── GameDataUpdateWorker.kt (the periodic WorkManager check)
 │       │   │   ├── tts/                      (Voice Guide — on-device spoken coach)
 │       │   │   │   ├── TtsTextNormalizer.kt
 │       │   │   │   ├── VoiceGuideSettings.kt
@@ -94,6 +103,7 @@ MLBB-Plus/
 │       │   │       │   ├── HeroesScreen.kt
 │       │   │       │   ├── ItemsScreen.kt
 │       │   │       │   ├── PatchNotesScreen.kt
+│       │   │       │   ├── GameDataUpdateSection.kt (the Settings update card)
 │       │   │       │   └── SettingsScreen.kt
 │       │   │       ├── theme/MLBBPlusTheme.kt
 │       │   │       ├── theme/{Color,Type,Dimens}.kt  (Material 3 tokens)
@@ -170,6 +180,10 @@ scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named
 - `.github/workflows/refresh.yml` runs the plan, the asset gate, and the tests on every pull request that touches the assets or the scripts. It touches no network, so it cannot be throttled and cannot fail because the upstream service is down.
 - `.github/workflows/update-hero-rates.yml` runs the refresh weekly and on demand, and publishes the result as a pull request. On a pull request that touches the pipeline it runs without publishing and attaches the refreshed catalogue for review.
 
+### The two CI workflows
+
+`.github/workflows/agent.yml` (Android CI) is the gate: it compiles, lints and runs the unit tests on every pull request. `.github/workflows/release.yml` (Android Release Build) only produces the artifacts — the debug APK, the release APK and the AAB — and does **not** run the unit tests again, because the CI workflow already ran them on the same commit. Both workflows turn a failure into an annotation: the Kotlin compiler errors with their file and line, and a Gradle failure (a dependency that cannot be resolved, a task that cannot run) or a failing test with its reason, so a red check says why it is red without opening the log.
+
 ## 3. Startup and navigation chain
 
 ### 3.1 Process and data startup
@@ -177,13 +191,13 @@ scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named
 1. Android launches `MainActivity` from the `MAIN` / `LAUNCHER` intent filter in `AndroidManifest.xml`.
 2. `MainActivity.onCreate()` calls `GameData.load(this)` before Compose content is installed.
 3. `GameData.load()` is synchronized and idempotent (`isLoaded` prevents a second load).
-4. `JsonLoader` parses `heroes.json`, `items.json`, and `patch_notes.json` into Kotlin model objects.
+4. `JsonLoader` parses `heroes.json`, `items.json`, and `patch_notes.json` into Kotlin model objects. Every file is read through `GameDataAssets`, which prefers a downloaded copy and falls back to the bundled asset.
 5. Hero core-build item names are reconciled with the parsed item catalogue by item ID.
 6. `GuideLoader.loadAll()` parses the five guide JSON assets and links guide hero picks to `Hero.id` using case-insensitive hero-name matching.
 7. `GameData` builds lookup/index maps for hero IDs, item IDs, guide references, and heroes grouped by core item.
 8. `MLBBPlusApp` renders the main navigation and selected screen from this in-memory data.
 
-`GameData` is the current in-process single source of truth for loaded catalogue data. There is no Room database, remote API client, repository interface, dependency-injection graph, or ViewModel layer in this snapshot. JSON is bundled locally, so core catalogue browsing does not require a network connection.
+`GameData` is the current in-process single source of truth for loaded catalogue data. There is no Room database or dependency-injection graph in this snapshot. The JSON is bundled locally, so core catalogue browsing does not require a network connection; the update flow (`data/`) may download a newer copy of the same files and replace the in-memory catalogue with `GameData.reload()`, which also bumps `GameData.revision` so the screens that cached a list recompose.
 
 ### 3.2 Main screen navigation
 
@@ -355,6 +369,14 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 | `icons/AppIcons.kt` | Tabler icon registry (via `dev.seyfarth:tabler-icons-kmp`) and the `AppIcon` renderer | Every UI surface (screens, components, overlay widgets) |
 | `model/Models.kt` | Hero/item/patch models, JSON parsers, `JsonLoader`, `GameData` and cross-reference indexes | Activity, screens, settings diagnostics, overlay service |
 | `model/Guides.kt` | Guide screen models, guide asset parser, hero/item guide reference models | `GameData`, Home and detail screens |
+| `data/GameDataFiles.kt` | The eight refreshable game-data files (catalogue, patch notes, five guides) and the catalogue group that has to stay on one patch | `data/*`, the update flow |
+| `data/GameDataSource.kt` | The HTTP seam and the GitHub transport: one repository-tree request for the published blob ids, one blob request per changed file, the raw file as the fallback | `data/GameDataUpdater`, unit tests |
+| `data/GameDataValidator.kt` | Validates a downloaded file before it may be installed and reads the version, patch and date it declares | `data/GameDataUpdater`, `data/GameDataOverlay` |
+| `data/GameDataOverlay.kt` | The download store: installed sets under `sets/<id>/`, downloads in `staging/`, and `pointer.json` as the single atomically swapped document that says what is installed | `data/*`, `model/Models.kt` |
+| `data/GameDataUpdater.kt` | One update run: download → validate → catalogue coherence → promote together → reload the catalogue | `data/*`, `model/Models.kt`, the Settings card |
+| `data/GameDataStatus.kt` | The per-file freshness the Settings card shows, decided on the patch a file describes (never on the `latest` flag alone) | `screens/GameDataUpdateSection.kt` |
+| `data/GameDataUpdateSettings.kt` | The automatic-update switch on its own SharedPreferences file, with the `revision` counter the Settings card observes | `screens/GameDataUpdateSection.kt`, `data/GameDataUpdateWorker` |
+| `data/GameDataUpdateWorker.kt` | The periodic check (WorkManager, every six hours, network constraint) and its scheduling | `data/GameDataUpdater` |
 | `screens/HomeScreen.kt` | Home dashboard: role/type picker, guide briefing, collapsible lane-mechanics card, launch CTA | `GameData`, guide models, shared components, images |
 | `screens/HeroesScreen.kt` | Hero catalogue, filters/search/sort, hero detail and relationship tabs | `Hero`, `GameData`, `HeroImage`, `ItemImage` |
 | `screens/ItemsScreen.kt` | Item catalogue, filters/search/sort, item detail and related entities | `Item`, `GameData`, `ItemImage`, `HeroImage` |
@@ -390,6 +412,7 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 - Activity Compose: `1.13.0`.
 - Coil Compose: `3.6.3`.
 - SavedState: `1.5.0`.
+- WorkManager: `2.10.0` (`androidx.work:work-runtime`) — the periodic game-data check.
 - Other UI: Compose UI, Foundation, Material 3, tooling preview.
 - Repositories: Google and Maven Central. **No JitPack** — sherpa-onnx has no builds there.
 - TTS: `sherpa-onnx-1.13.8.aar`, vendored as `implementation(files("libs/sherpa-onnx-1.13.8.aar"))` and fetched on demand by the `downloadSherpaAar` task (sha256-verified, `.part` → rename, `onlyIf { !exists() }`, wired into `preBuild` and every `*compile*Kotlin*` task). Pinned to 1.13.8 deliberately: on 2.0.x Piper fails to initialise and Kokoro needs an extra lexicon file.

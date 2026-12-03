@@ -210,6 +210,9 @@ dependencies {
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.savedstate)
   implementation(libs.androidx.navigation.compose)
+  // Game-data updates: the periodic check that refreshes the catalogue, the patch
+  // notes and the role guides from the public repository.
+  implementation(libs.androidx.work.runtime)
   implementation(libs.kotlinx.serialization.json)
 
   implementation(platform(libs.compose.bom))

@@ -74,6 +74,45 @@ jobs:
             | sed -E "s#^e: file://${GITHUB_WORKSPACE}/([^:]+):([0-9]+):([0-9]+) (.*)#::error file=\1,line=\2,col=\3::\4#" \
             || true
 
+      - name: Annotate the failing assertions
+        if: failure()
+        run: |
+          # The reason of a failing test is in the JUnit report, not in the console
+          # output. Put it in an annotation, so the check says what went wrong.
+          for report in app/build/test-results/testDebugUnitTest/*.xml; do
+            [ -f "$report" ] || continue
+            grep -oE '<testcase name="[^"]*"|<failure message="[^"]{0,600}"' "$report" | head -40
+          done \
+            | sed -E 's/&quot;/"/g; s/&apos;/\x27/g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g' \
+            | sed -E 's/<testcase name="//; s/"$//; s/<failure message="//; s/"$//' \
+            | sed -E 's/%/%25/g' \
+            | sed -E 's/^(.*)$/::error ::\1/' \
+            || true
+
+      - name: Annotate the failing tests
+        if: failure()
+        run: |
+          # Gradle prints one line per failing test: com.example.SomeTest > the test
+          # name FAILED. Without this the failing test is only in the report file.
+          grep -E '^[A-Za-z0-9_.]+ > .* FAILED$' build.log \
+            | head -40 \
+            | sed -E 's/%/%25/g' \
+            | sed -E 's/^(.*)$/::error ::\1/' \
+            || true
+
+      - name: Annotate the Gradle failure
+        if: failure()
+        run: |
+          # A Gradle failure (a dependency that cannot be resolved, a task that cannot
+          # run, a manifest that does not merge) is not a Kotlin compiler error, so it
+          # gets no annotation of its own and the reason is only in the log. Turn the
+          # reason into an annotation, so the failing check says why it failed.
+          grep -E '^(FAILURE:|\* What went wrong:|\* Exception is:|\* Try:|Caused by:)|Could not (find|resolve|download)|> Task .* FAILED|Manifest merger failed' build.log \
+            | head -40 \
+            | sed -E 's/%/%25/g' \
+            | sed -E 's/^(.*)$/::error ::\1/' \
+            || true
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4

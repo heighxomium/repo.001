@@ -73,8 +73,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.R
+import com.mlbb.plus.data.GameDataAssets
 import com.mlbb.plus.tts.VoiceGuideManager
 import com.mlbb.plus.ui.FloatingGuideSettings
+import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcons
@@ -143,11 +145,15 @@ fun RoamGuideWidget(
     val displayMode = remember(settingsRevision, context) { FloatingGuideSettings.widgetDisplayMode(context) }
     val layout = remember(displayMode) { widgetModeLayout(displayMode) }
 
+    // The catalogue revision. A downloaded update replaces the guide files, so the
+    // guide cache is rebuilt when the data changes. The game clock, the objective
+    // counters and the spell tracker keep their own state and are not affected.
+    val dataRevision = GameData.revision
     // Dynamic roles: each role's JSON is parsed once and cached for the overlay's lifetime.
-    val guideCache = remember { HashMap<String, GuideData>() }
+    val guideCache = remember(dataRevision) { HashMap<String, GuideData>() }
     val guideFor: (String) -> GuideData = { r -> guideCache.getOrPut(r) { loadGuide(context, r) } }
     // Which <role>_guide.json files actually exist (menu marks the missing ones).
-    val assetNames = remember(context) { runCatching { context.assets.list("")?.toSet() }.getOrNull().orEmpty() }
+    val assetNames = remember(context, dataRevision) { GameDataAssets.availableFiles(context) }
     // The launcher's role/type is only the START state; the in-widget selector changes it afterwards.
     val startRole = if (role in RoleTypes.roles) role else "Roam"
     var activeRole by remember { mutableStateOf(startRole) }
@@ -156,6 +162,14 @@ fun RoamGuideWidget(
         // Re-launching from the app with another role/type re-targets the widget.
         activeRole = startRole
         selectedPlanId = defaultPlanId(guideFor(startRole), roleType)
+    }
+    LaunchedEffect(dataRevision) {
+        // A downloaded update may have replaced the guide. Keep the chosen plan when
+        // it still exists and fall back to the first one when it does not.
+        val current = guideFor(activeRole)
+        if (current.plans.none { it.id == selectedPlanId }) {
+            selectedPlanId = defaultPlanId(current, selectedPlanId)
+        }
     }
     val guide = guideFor(activeRole)
     val plans = guide.plans

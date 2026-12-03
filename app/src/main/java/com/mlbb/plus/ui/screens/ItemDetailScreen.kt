@@ -73,25 +73,27 @@ fun ItemDetailScreen(
 ) {
     var selectedTab by rememberSaveable(item.id) { mutableStateOf(ItemDetailTab.OVERVIEW) }
 
-    val buildPathItems = remember(item.id) {
+    // The catalogue revision is part of the key: a downloaded update replaces the
+    // item index these lists are read from.
+    val buildPathItems = remember(item.id, GameData.revision) {
         val byIds = item.buildPathIds.mapNotNull { GameData.itemsById[it] }
         if (byIds.isNotEmpty()) byIds else item.buildPath.mapNotNull { comp ->
             GameData.items.firstOrNull { it.name.equals(comp.trim(), ignoreCase = true) }
         }
     }
-    val buildsIntoItems = remember(item.id) {
+    val buildsIntoItems = remember(item.id, GameData.revision) {
         item.buildsInto.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
     }
-    val goodAgainstItems = remember(item.id) {
+    val goodAgainstItems = remember(item.id, GameData.revision) {
         item.goodAgainstItemIds.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
     }
-    val badAgainstItems = remember(item.id) {
+    val badAgainstItems = remember(item.id, GameData.revision) {
         item.badAgainstItemIds.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
     }
-    val relatedItems = remember(item.id) { (goodAgainstItems + badAgainstItems).distinctBy { it.id } }
-    val synergyHeroes = remember(item.id) { item.goodWithHeroes.mapNotNull { GameData.heroesById[it] } }
-    val matchupHeroes = remember(item.id) { item.goodAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
-    val badMatchupHeroes = remember(item.id) { item.badAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
+    val relatedItems = remember(item.id, GameData.revision) { (goodAgainstItems + badAgainstItems).distinctBy { it.id } }
+    val synergyHeroes = remember(item.id, GameData.revision) { item.goodWithHeroes.mapNotNull { GameData.heroesById[it] } }
+    val matchupHeroes = remember(item.id, GameData.revision) { item.goodAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
+    val badMatchupHeroes = remember(item.id, GameData.revision) { item.badAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
 
     Column(
         modifier = Modifier

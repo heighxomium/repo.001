@@ -88,7 +88,8 @@ fun HomeScreen(
     onHeroClick: (Int) -> Unit,
 ) {
     val roles = remember { RoleTypes.roles }
-    val typeIds = remember(selectedRole) { RoleTypes.typesFor(selectedRole) }
+    // A downloaded guide replaces the role types, so the revision is part of the key.
+    val typeIds = remember(selectedRole, GameData.revision) { RoleTypes.typesFor(selectedRole) }
     val shortPatch = GameData.patchNotes.shortVersion
     val guide = GameData.guides[selectedRole]
     val guidePatch = guide?.patch?.substringBefore("-")?.ifBlank { shortPatch } ?: shortPatch

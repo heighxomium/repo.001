@@ -48,8 +48,12 @@ jobs:
         run: chmod +x gradlew
 
       # Debug builds need no keystore: AGP signs them with its default debug key.
-      - name: Unit tests, lint and debug build
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      # No unit tests here: the Android CI workflow already runs them on every pull
+      # request, and this job only has to produce the artifacts.
+      - name: Lint and debug build
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:lintDebug :app:assembleDebug 2>&1 | tee build.log
 
       # Release signing: with the upload-key secrets the release is signed with that key.
       # Without them it is signed with the committed TEST key (app/keystore/), whose password
@@ -76,15 +80,26 @@ jobs:
       - name: Build release APK & AAB
         run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
 
-      - name: Upload test, lint & debug artifacts
+      - name: Annotate the Gradle failure
+        if: failure()
+        run: |
+          # Same as the Android CI workflow: a Gradle failure has no annotation of its
+          # own, so the reason for it is turned into one.
+          grep -E '^(FAILURE:|\* What went wrong:|\* Exception is:|\* Try:|Caused by:)|Could not (find|resolve|download)|> Task .* FAILED|Manifest merger failed' build.log \
+            | head -40 \
+            | sed -E 's/%/%25/g' \
+            | sed -E 's/^(.*)$/::error ::\1/' \
+            || true
+
+      - name: Upload lint & debug artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: debug-and-reports
           path: |
+            build.log
             app/build/outputs/apk/debug/*.apk
             app/build/reports/lint-results-debug.html
-            app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: warn
 
       - name: Upload release APK & AAB artifacts

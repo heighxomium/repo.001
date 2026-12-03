@@ -1337,8 +1337,9 @@ internal fun LaneRingBandLabels(sectors: List<LaneRingSector>, modifier: Modifie
     val radiusDp = (LANE_RING_SIZE / 2 - LANE_RING_BAND / 2).value
     val offsets = lanePentagonOffsets(radiusDp)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        sectors.forEachIndexed { index, sector ->
-            val (offsetXDp, offsetYDp) = offsets.getOrElse(index) { 0f to 0f }
+        sectors.forEach { sector ->
+            val index = laneRingPositionIndex(sector.lane) ?: return@forEach
+            val (offsetXDp, offsetYDp) = offsets[index]
             OutlinedText(
                 text = laneShortLabel(sector.lane),
                 // One ink for every state: the shadow is what separates it from the gold band and

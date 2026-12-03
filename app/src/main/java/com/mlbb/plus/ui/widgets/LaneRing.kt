@@ -129,6 +129,10 @@ internal fun laneShortLabel(lane: String): String = when (lane.uppercase()) {
     else -> lane.uppercase().take(4)
 }
 
+/** The fixed clock position for a lane, or null when the snapshot contains an unknown lane. */
+internal fun laneRingPositionIndex(lane: String): Int? =
+    LANE_RING_ORDER.indexOf(lane).takeIf { it >= 0 }
+
 /** Centre angle of sector [index] in Compose degrees (0 = 3 o'clock, positive clockwise). */
 internal fun laneRingSectorCenterDeg(index: Int): Float = LANE_RING_STEP_DEG * index - 90f
 
@@ -183,7 +187,8 @@ internal fun Modifier.laneRing(snapshot: LaneRingSnapshot?): Modifier =
         val center = Offset(size.width / 2f, size.height / 2f)
         val box = Size(radius * 2f, radius * 2f)
         val origin = Offset(center.x - radius, center.y - radius)
-        snapshot.sectors.forEachIndexed { index, sector ->
+        snapshot.sectors.forEach { sector ->
+            val index = laneRingPositionIndex(sector.lane) ?: return@forEach
             val start = laneRingSectorStartDeg(index)
             // The socket first, so an empty sector is a dent in the ring and not a hole in the bubble.
             drawArc(

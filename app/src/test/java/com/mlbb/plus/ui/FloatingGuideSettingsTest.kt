@@ -80,7 +80,11 @@ class FloatingGuideSettingsTest {
             .edit()
             .putString("widget_display_mode", "spell-cluster-v0")
             .apply()
-        assertEquals(FloatingGuideSettings.MODE_FULL, FloatingGuideSettings.widgetDisplayMode(app))
+        // Asserted against DEFAULT_MODE, not against a mode name: this is the same fallback an
+        // untouched install uses, and hardcoding "full" here is what made the 2026-12-02 flip to
+        // mini read as a broken widget rather than a moved default.
+        assertEquals(FloatingGuideSettings.DEFAULT_MODE, FloatingGuideSettings.widgetDisplayMode(app))
+        assertEquals(FloatingGuideSettings.MODE_MINI, FloatingGuideSettings.widgetDisplayMode(app))
     }
 
     @Test

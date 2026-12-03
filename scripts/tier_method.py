@@ -260,9 +260,17 @@ def compute(records, previous, params):
                 # Nothing to carry forward: rank it on the floors alone.
                 tiers[record["id"]] = floor_tier(record["score"], floors)
 
+    # The heroes whose tier is not the band they were put in: the damping
+    # held them back, or the floors vetoed them down. The list is stable for
+    # a given set of numbers — the tiers themselves converge after one run —
+    # so a run that changes nothing else does not rewrite the file.
+    adjusted = [record["id"] for record in stable
+                if tiers[record["id"]] != banded[record["id"]]]
+
     return {
         "tiers": tiers,
         "held": held,
+        "adjusted": adjusted,
         "gated": list(prepared["gated"]),
         "banded": banded,
         "floored": prepared["floored"],

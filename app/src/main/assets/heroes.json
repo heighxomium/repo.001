@@ -20886,7 +20886,7 @@
   },
   "_meta": {
     "schemaVersion": 1,
-    "dataVersion": "2026-12-03T19:29:37Z",
+    "dataVersion": "2026-12-03T19:41:30Z",
     "gamePatch": "2.2.23",
     "source": "Rone Arena API (aggregating Moonton's game service)",
     "tierMethod": {
@@ -20905,15 +20905,15 @@
       "shrinkPriorAppearance": 0.002,
       "unstableAppearance": 0.005,
       "hysteresis": 0.4,
-      "held": [
+      "adjusted": [
         1,
         21,
         28,
-        31,
         32,
         55,
-        109,
-        113
+        91,
+        113,
+        121
       ],
       "gated": [
         7,

@@ -542,20 +542,37 @@ def run_checks(plan, report):
                 prepared = tier_method.prepare(records, params)
                 score_of = {record["id"]: record["score"]
                             for record in prepared["records"]}
-                # Two groups of heroes are deliberately out of order: the ones
-                # whose sample was too thin to rank, and the ones whose tier
-                # the damping held back. Both are recorded in the file.
-                excluded = set(method.get("gated") or []) | set(method.get("held") or [])
+                # Two groups of heroes are deliberately out of the plain
+                # order: the ones whose sample was too thin to rank, and the
+                # ones whose tier the damping or the floors moved away from
+                # the band. Both are recorded in the file.
+                excluded = set(method.get("gated") or []) | set(method.get("adjusted") or [])
                 rank = tier_method.TIER_RANK
                 rows = []
+                unexplained = []
                 for hero in heroes.get("heroes", []):
                     hero_id = hero.get("id")
-                    if hero_id in excluded or hero_id not in score_of:
+                    if hero_id not in score_of:
                         continue
                     tier = hero.get("tier")
                     if tier not in rank:
+                        unexplained.append("%s has the unknown tier %r"
+                                           % (hero.get("name"), tier))
+                        continue
+                    # A tier that is neither the one the method produces nor
+                    # one the file records as adjusted was changed by hand.
+                    expected = prepared["floored"].get(hero_id)
+                    if (expected is not None and tier != expected
+                            and hero_id not in excluded):
+                        unexplained.append("%s is %s where the method gives %s"
+                                           % (hero.get("name"), tier, expected))
+                    if hero_id in excluded:
                         continue
                     rows.append((score_of[hero_id], rank[tier], hero.get("name")))
+                if unexplained:
+                    report.error("tier.monotonic: %d hero(s) whose tier does not "
+                                 "follow the method: %s"
+                                 % (len(unexplained), "; ".join(unexplained[:5])))
                 rows.sort(key=lambda row: -row[0])
                 inversions = [(rows[i - 1][2], rows[i][2])
                               for i in range(1, len(rows))
@@ -566,7 +583,7 @@ def run_checks(plan, report):
                                  % (len(inversions),
                                     ", ".join("%s > %s" % pair
                                               for pair in inversions[:5])))
-                else:
+                if not unexplained and not inversions:
                     report.ok("tier.monotonic: among %d heroes with stable "
                               "samples, a higher score never has a worse tier"
                               % len(rows))

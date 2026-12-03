@@ -67,6 +67,11 @@ USER_AGENT = "MLBBPlus/1.0 (+https://github.com/heighxomium/repo.001)"
 
 TIERS = tier_method.TIERS
 
+# The sentence about the rates always ends with this phrase. Finding the end
+# of the sentence by its phrase rather than by the first full stop keeps the
+# replacement idempotent.
+RATE_SENTENCE_END = "not live ranked data"
+
 
 class RunError(Exception):
     """A failure that must leave the existing file untouched."""
@@ -353,7 +358,7 @@ def apply_to_document(doc, rates, result, run_date, scope, days, plan_patch,
             "shrinkPriorAppearance": result["params"]["shrinkPriorAppearance"],
             "unstableAppearance": result["params"]["unstableAppearance"],
             "hysteresis": result["params"]["hysteresis"],
-            "held": sorted(result["held"]),
+            "adjusted": sorted(result["adjusted"]),
             "gated": sorted(result["gated"]),
         },
     }
@@ -361,14 +366,24 @@ def apply_to_document(doc, rates, result, run_date, scope, days, plan_patch,
 
 
 def replace_rate_sentence(source, replacement):
-    """Replace the sentence about the rates, and only that sentence."""
+    """Replace the sentence about the rates, and only that sentence.
+
+    The sentence always ends with the same phrase, so the end of the sentence
+    is found by that phrase rather than by the first full stop: the replacement
+    itself contains a full stop, and looking for the first one would cut the
+    sentence in half and duplicate its tail on the next run.
+    """
     marker = "Win/Pick/Ban rates"
     index = source.find(marker)
     if index < 0:
         return (source + " " + replacement).strip()
-    end = source.find(". ", index)
+    end = source.find(RATE_SENTENCE_END, index)
     if end < 0:
-        return (source + " " + replacement).strip()
+        end = source.find(". ", index)
+        if end < 0:
+            return (source + " " + replacement).strip()
+    else:
+        end += len(RATE_SENTENCE_END)
     return (source[:index] + replacement.rstrip(".") + source[end:]).strip()
 
 

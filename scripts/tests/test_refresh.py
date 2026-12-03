@@ -411,6 +411,51 @@ class TestRefreshRun(unittest.TestCase):
                 self.assertEqual(old.get(key), new.get(key),
                                  "%s changed on %s" % (key, old.get("name")))
 
+    def test_a_second_run_does_not_duplicate_the_source_prose(self):
+        # The rate sentence is replaced in place. A run that finds its own
+        # sentence must replace it, not append a second copy of it.
+        args = ["--input", str(FIXTURES / "rone_rank_response.json"),
+                "--heroes", str(self.source), "--plan", str(PLAN_PATH)]
+        update_hero_rates.main(args)
+        first = json.loads(self.source.read_text(encoding="utf-8"))
+        update_hero_rates.main(args)
+        second = json.loads(self.source.read_text(encoding="utf-8"))
+        self.assertEqual(first["source"], second["source"])
+        self.assertEqual(second["source"].count("They shift daily"), 1)
+
+    def test_a_second_run_that_changes_nothing_writes_nothing(self):
+        args = ["--input", str(FIXTURES / "rone_rank_response.json"),
+                "--heroes", str(self.source), "--plan", str(PLAN_PATH)]
+        update_hero_rates.main(args)
+        before = self.source.read_bytes()
+        code = update_hero_rates.main(args + ["--only-if-changed"])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_every_tier_in_the_bundle_follows_the_method(self):
+        # The same rule the validator enforces: a hero's tier is either the
+        # one the method produces, or one the file records as moved.
+        doc = json.loads((ASSETS / "heroes.json").read_text(encoding="utf-8"))
+        method = doc["_meta"]["tierMethod"]
+        params = {
+            "bands": method["bands"],
+            "floors": method["floors"],
+            "shrinkPriorAppearance": method["shrinkPriorAppearance"],
+            "unstableAppearance": method["unstableAppearance"],
+            "hysteresis": method["hysteresis"],
+        }
+        records = [{"id": hero["id"], "winRate": hero["winRate"],
+                    "pickRate": hero["pickRate"], "banRate": hero["banRate"]}
+                   for hero in doc["heroes"]]
+        prepared = tier_method.prepare(records, params)
+        moved = set(method["gated"]) | set(method["adjusted"])
+        for hero in doc["heroes"]:
+            expected = prepared["floored"].get(hero["id"])
+            if hero["tier"] != expected:
+                self.assertIn(hero["id"], moved,
+                              "%s is %s where the method gives %s"
+                              % (hero["name"], hero["tier"], expected))
+
 
 # ---------------------------------------------------------------------------
 # The plan

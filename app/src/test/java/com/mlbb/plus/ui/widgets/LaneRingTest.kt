@@ -67,6 +67,15 @@ class LaneRingTest {
         )
     }
 
+    @Test
+    fun partialLaneSnapshotsKeepEachLaneAtItsClockPosition() {
+        assertEquals(
+            listOf(0, 2, 3, 4),
+            listOf("ROAM", "EXP", "GOLD", "MID").mapNotNull(::laneRingPositionIndex)
+        )
+        assertEquals(null, laneRingPositionIndex("UNKNOWN"))
+    }
+
     // ── Rule 3: full means ready ───────────────────────────────────────────────
 
     @Test

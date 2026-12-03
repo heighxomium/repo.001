@@ -145,19 +145,18 @@ class GameDataUpdateTest {
         GameDataUpdater(context, source).update()
         assertEquals("2.2.24", GameData.patchNotes.shortVersion)
 
+        // The download wins: the app reads the file that was installed.
+        assertEquals("Downloaded summary", GameData.patchNotes.originalServer.summary)
+
         // The download disappears: the app falls back to the catalogue in the APK.
         val installed = GameDataOverlay.installedFile(context, GameDataFiles.PATCH_NOTES)!!
-        val removed = installed.delete()
+        assertTrue("The installed file could not be removed", installed.delete())
         GameData.reload(context)
 
-        val stillInstalled = GameDataOverlay.installedFile(context, GameDataFiles.PATCH_NOTES)
-        assertEquals(
-            "deleted=$removed exists=${installed.exists()} stillInstalled=$stillInstalled " +
-                "path=${installed.path} set=${GameDataOverlay.state(context).entries[GameDataFiles.PATCH_NOTES]?.setId} " +
-                "overlay=${GameDataAssets.overlayText(context, GameDataFiles.PATCH_NOTES)?.take(40)}",
-            "2.2.23",
-            GameData.patchNotes.shortVersion
-        )
+        // The bundled notes are back. The patch number is not the proof here:
+        // heroes.json is the authoritative patch manifest, so the version comes from
+        // the heroes file. The content of the notes is what shows which file was read.
+        assertEquals(bundledSummary(), GameData.patchNotes.originalServer.summary)
         assertTrue(GameData.heroes.isNotEmpty())
     }
 
@@ -262,8 +261,15 @@ class GameDataUpdateTest {
     private fun itemsWithVersion(version: String): String =
         bundledRoot(GameDataFiles.ITEMS).apply { put("version", version) }.toString()
 
-    private fun notesWithVersion(version: String): String =
-        bundledRoot(GameDataFiles.PATCH_NOTES).apply { put("version", version) }.toString()
+    private fun notesWithVersion(version: String, summary: String = "Downloaded summary"): String =
+        bundledRoot(GameDataFiles.PATCH_NOTES).apply {
+            put("version", version)
+            put("summary", summary)
+        }.toString()
+
+    /** The summary of the bundled patch notes: what the app has to fall back to. */
+    private fun bundledSummary(): String =
+        bundledRoot(GameDataFiles.PATCH_NOTES).optString("summary")
 
     /** A source that publishes the given files and counts the downloads. */
     private class FakeSource(

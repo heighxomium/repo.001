@@ -146,10 +146,18 @@ class GameDataUpdateTest {
         assertEquals("2.2.24", GameData.patchNotes.shortVersion)
 
         // The download disappears: the app falls back to the catalogue in the APK.
-        GameDataOverlay.installedFile(context, GameDataFiles.PATCH_NOTES)!!.delete()
+        val installed = GameDataOverlay.installedFile(context, GameDataFiles.PATCH_NOTES)!!
+        val removed = installed.delete()
         GameData.reload(context)
 
-        assertEquals("2.2.23", GameData.patchNotes.shortVersion)
+        val stillInstalled = GameDataOverlay.installedFile(context, GameDataFiles.PATCH_NOTES)
+        assertEquals(
+            "deleted=$removed exists=${installed.exists()} stillInstalled=$stillInstalled " +
+                "path=${installed.path} set=${GameDataOverlay.state(context).entries[GameDataFiles.PATCH_NOTES]?.setId} " +
+                "overlay=${GameDataAssets.overlayText(context, GameDataFiles.PATCH_NOTES)?.take(40)}",
+            "2.2.23",
+            GameData.patchNotes.shortVersion
+        )
         assertTrue(GameData.heroes.isNotEmpty())
     }
 

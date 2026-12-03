@@ -24,7 +24,7 @@ A comprehensive guide for building production-quality Android applications using
 
 Check what you can do before you start, and use the first tier that matches:
 
-1. **Shell and repository (CLI agents):** You can read files and run `./gradlew`, Lint, and the unit tests. Use them, and use Android Studio or Layout Inspector only if the user has them.
+1. **Shell and repository (CLI agents):** Run ktlint and detekt in the terminal for Kotlin changes using `kotlin-static-analysis`, then run `./gradlew`, Android Lint, and unit tests when available. Use Android Studio or Layout Inspector only if the user has them.
 2. **Repository access without a shell (web agents):** You can read and edit files, and may be able to open pull requests. Verify through CI if you can push a branch and read the workflow result. If you cannot, say that tests were not run.
 3. **Chat only (app agents, or no file access):** You cannot read the project. Work from the code the user pastes. Give complete composables with their imports, state any assumed Compose BOM version, and ask the user to run the build and paste errors or screenshots.
 

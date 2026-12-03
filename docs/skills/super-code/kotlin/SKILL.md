@@ -16,7 +16,7 @@ Apply only within the requested scope and current project conventions. Preserve 
 
 This style applies in every environment, but what you can verify depends on it:
 
-- **Shell and repository (CLI agents):** Compile and test after you change code.
+- **Shell and repository (CLI agents):** Run ktlint and detekt from the terminal for Kotlin changes (see `docs/skills/kotlin-static-analysis/SKILL.md`), then compile and test when available.
 - **Repository access without a shell (web agents):** Verify through CI if you can, and say so if you cannot.
 - **Chat only (app agents):** Write the code in full, with imports, and say that it has not been compiled.
 

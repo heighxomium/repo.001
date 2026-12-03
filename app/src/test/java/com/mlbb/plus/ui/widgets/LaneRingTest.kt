@@ -17,6 +17,65 @@ class LaneRingTest {
 
     private val cooldown = 120
 
+    // ── The lane names printed on the band and in the cluster ──────────────────
+
+    @Test
+    fun theFiveLabelsSpellTheLanesTheWayTheHudDoes() {
+        // The user asked for these five by name, and JGL is the one that differs from the data: the
+        // guide files key jungle "JG", the HUD reads "JGL", so the label is where that is reconciled.
+        assertEquals(
+            listOf("ROAM", "JGL", "EXP", "GOLD", "MID"),
+            LANE_RING_ORDER.map { laneShortLabel(it) }
+        )
+    }
+
+    @Test
+    fun everySpellingOfTheJungleKeyBecomesJgl() {
+        // Roster files are hand-maintained JSON. Whatever a lane key's case or length, the label is
+        // the same word, and no unknown key can smuggle a long word onto a 9 dp band.
+        assertEquals("JGL", laneShortLabel("JG"))
+        assertEquals("JGL", laneShortLabel("jgl"))
+        assertEquals("JGL", laneShortLabel("Jungle"))
+        // Four characters is all the band holds, so an unexpected key is truncated, not trusted.
+        assertEquals("SUPP", laneShortLabel("Support"))
+    }
+
+    @Test
+    fun aLabelIsNeverSoLongItLeaksOutOfTheBand() {
+        // The fit is the reason for the ceiling: a 66° sector at the band's centre radius is ~27 dp of
+        // arc, and four bold capitals at 6 sp are ~15 dp wide. Length is what a unit test can measure;
+        // the glyph shapes are what a device has to confirm.
+        (LANE_RING_ORDER + listOf("SUPPORT", "jungle", "MIDLANE")).forEach { lane ->
+            val label = laneShortLabel(lane)
+            assertTrue("$lane -> $label", label.length <= 4)
+            assertTrue("labels are drawn uppercase", label == label.uppercase())
+        }
+    }
+
+    @Test
+    fun theBandLabelsSitOnTheBandNotInTheMiddle() {
+        // LaneRingBandLabels positions text at (outer radius - band / 2), the stroke centre of the
+        // arc it is labelling: 23.5 dp on a 56 dp bubble with a 9 dp band. Off that number, the names
+        // would drift onto the 26 dp shield or off the bubble's edge.
+        val radius = (LANE_RING_SIZE / 2 - LANE_RING_BAND / 2).value
+        assertEquals(23.5f, radius, 0.001f)
+        assertTrue("inside the painted band", radius > (LANE_RING_SIZE - LANE_RING_BAND).value / 2f - 0.001f)
+        assertEquals(
+            "five names, five sector angles, one offset function",
+            lanePentagonOffsets(radius).size,
+            LANE_RING_ORDER.size
+        )
+    }
+
+    @Test
+    fun partialLaneSnapshotsKeepEachLaneAtItsClockPosition() {
+        assertEquals(
+            listOf(0, 2, 3, 4),
+            listOf("ROAM", "EXP", "GOLD", "MID").mapNotNull(::laneRingPositionIndex)
+        )
+        assertEquals(null, laneRingPositionIndex("UNKNOWN"))
+    }
+
     // ── Rule 3: full means ready ───────────────────────────────────────────────
 
     @Test

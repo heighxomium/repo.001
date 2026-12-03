@@ -91,14 +91,23 @@ five files, so the two shapes can never disagree about what a lane looks like.
 The originals are 50×50 and went blurry at cell density, so the bundled copies
 are **quality-enhanced to 200×200** (4× Lanczos upscale plus an unsharp-mask
 pass, alpha preserved; a maintenance note: the enhancement recipe is documented
-here rather than scripted in `scripts/`). The card's cells render at 20 dp and
-mini's at 28 dp inside a 44 dp circle, so the bitmap is downsampled at draw
-time — sharp, not blurry. Upstream has not moved: the five blobs are identical
+here rather than scripted in `scripts/`). Both shapes render the tile at
+**20 dp** — the card inside its 22 dp cell, mini inside a 44 dp circle — so the bitmap is downsampled
+at draw time, sharp, not blurry. Upstream has not moved: the five blobs are identical
 at `4c4b50b` and at the later `a2d6ba11`, so re-pinning would change nothing.
-These are game-derived fan assets (see the provenance caveat below); while a
-cooldown runs, the seconds replace the emblem, and if an asset fails to
-decode the renderer falls back to the one-letter label (`LaneIcon` in
-`OverlayWidgets.kt`). A vector-redraw variant was tried and reverted on
+These are game-derived fan assets (see the provenance caveat below); in the
+card, while a cooldown runs the seconds replace the emblem, and if an asset
+fails to decode the renderer falls back to the one-letter label (`laneLetter`,
+inside `LaneIcon` in `OverlayWidgets.kt`).
+
+Mini also **names every lane in text** — `laneShortLabel`, 7 sp under the tile
+inside the circle and 6 sp on the bubble's ring band, spelling `ROAM · JGL · EXP
+· GOLD · MID`. Clock position was the only other thing saying which sector was which.
+The tile paid for it: mini's emblem was 28 dp and is 20 dp now, which is also what
+matched the card's size, so one tile size and one fallback letter serve both shapes
+(the per-shape fallback size `LaneIcon` briefly grew was deleted with the difference).
+Four characters is the label's budget — a 66° sector at the band's centre radius is
+~27 dp of arc, and `GOLD` at 6 sp is ~15 dp wide. A vector-redraw variant was tried and reverted on
 2026-11-29 in favour of the authentic emblems — mini was drawn as vector
 glyphs for the same reason and reverted the same way on 2026-12-01.
 

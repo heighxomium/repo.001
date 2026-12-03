@@ -21,6 +21,8 @@ package com.mlbb.plus.ui.widgets
  *   - the lane circles themselves wear the bundled `assets/lanes/<lane>.webp` emblems (the
  *     achedon12/mlbb lane set), NOT drawn glyphs — `LaneIcon` renders them in both shapes, so the
  *     card's tracker row and this cluster can never disagree about what a lane looks like;
+ *   - each lane is named in text as well as art — `laneShortLabel`, on the band and in the
+ *     cluster — because position is the only other thing telling you which sector is which;
  *   - the cluster publishes into [LaneRing] rather than the lane list moving here, so there is
  *     still exactly one owner of the countdowns (RoamGuideWidget) and no second copy to drift.
  */
@@ -112,6 +114,25 @@ internal object LaneRing {
 internal fun showsLaneRing(landscape: Boolean, mini: Boolean, snapshot: LaneRingSnapshot?): Boolean =
     landscape && mini && snapshot != null && snapshot.sectors.isNotEmpty()
 
+/**
+ * The lane's name as the HUD spells it, for the text printed on the ring band and under each
+ * pentagon emblem. One letter is not enough once the emblem is 20 dp wide, and the full key would be
+ * "Jungle" — so this is the label players actually read, which is where `JGL` comes from: the
+ * internal key has been `JG` since the guide files, and the roster keeps using it.
+ *
+ * Four characters is the ceiling, because that is what fits a sector's arc at the band's radius (see
+ * `LaneRingTest.aLabelIsNeverSoLongItLeaksOutOfTheBand`); an unknown key is clamped rather than
+ * trusted to be short.
+ */
+internal fun laneShortLabel(lane: String): String = when (lane.uppercase()) {
+    "JG", "JGL", "JUNGLE" -> "JGL"
+    else -> lane.uppercase().take(4)
+}
+
+/** The fixed clock position for a lane, or null when the snapshot contains an unknown lane. */
+internal fun laneRingPositionIndex(lane: String): Int? =
+    LANE_RING_ORDER.indexOf(lane).takeIf { it >= 0 }
+
 /** Centre angle of sector [index] in Compose degrees (0 = 3 o'clock, positive clockwise). */
 internal fun laneRingSectorCenterDeg(index: Int): Float = LANE_RING_STEP_DEG * index - 90f
 
@@ -166,7 +187,8 @@ internal fun Modifier.laneRing(snapshot: LaneRingSnapshot?): Modifier =
         val center = Offset(size.width / 2f, size.height / 2f)
         val box = Size(radius * 2f, radius * 2f)
         val origin = Offset(center.x - radius, center.y - radius)
-        snapshot.sectors.forEachIndexed { index, sector ->
+        snapshot.sectors.forEach { sector ->
+            val index = laneRingPositionIndex(sector.lane) ?: return@forEach
             val start = laneRingSectorStartDeg(index)
             // The socket first, so an empty sector is a dent in the ring and not a hole in the bubble.
             drawArc(

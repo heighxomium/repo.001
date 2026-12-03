@@ -169,7 +169,8 @@
     <tr><td>centre control</td><td class="mono">ø36 dp</td><td>tap = collapse to the bubble · hold + move = drag. Below the 44 dp floor on purpose: it is a deliberate action, not a mid-fight one</td></tr>
     <tr><td>cluster footprint</td><td class="mono">126 × 122 dp</td><td>today's row is 212 × 72 dp</td></tr>
     <tr><td>surface / border alpha</td><td class="mono">0.42 / 0.48</td><td>the app's existing numbers — the mock's black is a canvas convention, not a colour token</td></tr>
-    <tr><td>lane icons</td><td class="mono">assets/lanes/&lt;lane&gt;.webp at 28 dp</td><td><b>the real emblems, not drawn glyphs.</b> The figures here use simplified vector marks so they read like the mock; the app renders the bundled achedon12/mlbb art (200×200 enhancement of the 50×50 originals) through the same <code>LaneIcon</code> the card uses. Decided 2026-12-01 — the same call the card made on 2026-11-29, after a vector redraw was tried and reverted.</td></tr>
+    <tr><td>lane icons</td><td class="mono">assets/lanes/&lt;lane&gt;.webp at 20 dp + name at 7 sp</td><td><b>the real emblems, not drawn glyphs.</b> The figures here use simplified vector marks so they read like the mock; the app renders the bundled achedon12/mlbb art (200×200 enhancement of the 50×50 originals) through the same <code>LaneIcon</code> the card uses. Decided 2026-12-01 — the same call the card made on 2026-11-29, after a vector redraw was tried and reverted.</td></tr>
+    <tr><td>lane names</td><td class="mono">ROAM · JGL · EXP · GOLD · MID, 7 sp in the cell, 6 sp on the band</td><td>position was the only thing saying which sector is which. Four characters is the budget: a 66° sector at the band's centre radius is ~27 dp of arc, and "GOLD" at 6 sp is ~15 dp wide. The tile shrank 28 → 20 dp to pay for it, which is also the card's size, so both shapes now share one tile and one letter fallback. Asked for by the user on 2026-12-03.</td></tr>
   </table></div></div>
 
   <h2>6 · Read this before section 7 — three things the code already settles</h2>
@@ -281,6 +282,11 @@ const BLUE="#50a0ff", STEEL="#7c8ea4", GOLD="#f0c33c", RED="#ff5d5d", CALM="#54d
 const LANES=[["ROAM",0,120],["JG",72,35],["EXP",144,75],["GOLD",216,90],["MID",288,75]];
 function el(t,a,p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n}
 function pol(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return[+(cx+r*Math.cos(a)).toFixed(2),+(cy+r*Math.sin(a)).toFixed(2)]}
+/* the lane name as the app prints it (laneShortLabel): four characters, JGL not JG */
+const LBL=n=>n==="JG"?"JGL":n;
+function nameTxt(g,x,y,txt,size,fill){el("text",{x,y,"text-anchor":"middle",fill,"font-size":size,
+  "font-weight":700,"letter-spacing":".04em","paint-order":"stroke",stroke:"rgba(3,6,12,.92)",
+  "stroke-width":size*.22,"stroke-linejoin":"round","font-family":"ui-sans-serif,system-ui"},g).textContent=txt}
 function sector(cx,cy,ro,ri,a0,a1){const[x0,y0]=pol(cx,cy,ro,a0),[x1,y1]=pol(cx,cy,ro,a1),
   [x2,y2]=pol(cx,cy,ri,a1),[x3,y3]=pol(cx,cy,ri,a0),big=Math.abs(a1-a0)>180?1:0;
   return`M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`}
@@ -301,7 +307,7 @@ function glyph(g,name,cx,cy,r,stroke){
     fill:"rgba(240,195,60,.85)",stroke:"none"},g);
 }
 /* ring on the bubble. secs: {lane: secondsLeft} — missing/0 = ready = FULL sector */
-function bubbleRing(svg,{OD=56,band=9,secs=null,restStyle="calm",shield=true}={}){
+function bubbleRing(svg,{OD=56,band=9,secs=null,restStyle="calm",shield=true,names=true}={}){
   const g=el("g",{},svg),RO=OD/2,RI=RO-band;
   LANES.forEach(([n,deg,cd])=>{
     el("path",{d:sector(0,0,RO,RI,deg-33,deg+33),fill:"rgba(10,16,28,.55)",stroke:BLUE,
@@ -317,6 +323,7 @@ function bubbleRing(svg,{OD=56,band=9,secs=null,restStyle="calm",shield=true}={}
   });
   el("circle",{cx:0,cy:0,r:RI-1,fill:"rgba(6,10,18,.72)",stroke:BLUE,"stroke-width":1.1,"stroke-opacity":.5},g);
   if(shield)glyph(g,"SHIELD",0,0,RI*.6,defs(svg));
+  if(names)LANES.forEach(([n,deg])=>{const[lx,ly]=pol(0,0,RO-band/2,deg);nameTxt(g,lx,ly+2,LBL(n),6,"#eef4ff")});
   return g;
 }
 function pentagon(svg,{D=22,R=43,secs=null,label=true,alpha=1}={}){
@@ -327,11 +334,13 @@ function pentagon(svg,{D=22,R=43,secs=null,label=true,alpha=1}={}){
     const left=secs&&secs[n];
     if(left){
       el("circle",{cx:x,cy:y,r:D,fill:"rgba(240,195,60,.10)",stroke:left<10?RED:GOLD,"stroke-width":1.5},g);
-      el("text",{x,y:y+4,"text-anchor":"middle",fill:left<10?RED:GOLD,"font-size":D*.85,
+      el("text",{x,y:y-1,"text-anchor":"middle",fill:left<10?RED:GOLD,"font-size":D*.46,
         "font-weight":700,"font-family":"ui-monospace,Menlo,monospace"},g).textContent=left;
-    }else glyph(g,n,x,y,D*.52,gr);
-    if(label)el("text",{x,y:y+D+7.5,"text-anchor":"middle",fill:"rgba(142,162,189,.7)",
-      "font-size":5.2,"letter-spacing":".12em","font-family":"ui-monospace,Menlo,monospace"},g).textContent=n;
+    }else glyph(g,n,x,y-3,D*.46,gr);
+    /* the name goes INSIDE the circle, under the art: outside it collides with the centre control
+       for the 12 o'clock cell, and a label outside a 44 dp cluster needs room the mock has but the
+       ø134 dp box does not. Same 20 dp tile the card's tracker uses. */
+    if(label)nameTxt(g,x,y+D*.66,LBL(n),D*.32,"#eef4ff");
   });
   el("circle",{cx:0,cy:0,r:D*.82,fill:"rgba(10,16,28,.6)",stroke:BLUE,"stroke-width":1.5},g);
   glyph(g,"X",0,0,D*.82,"#e7eef8");

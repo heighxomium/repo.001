@@ -1,0 +1,24 @@
+# ktlint (run in ci.yml) reads this file, so this doubles as its configuration.
+
+root = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# Long lines are intentional in this codebase (KDoc, regexes, long strings).
+max_line_length = off
+
+# Use the IntelliJ IDEA profile instead of the strict ktlint_official default:
+# ktlint_official flags ~3k formatting differences in the existing code
+# (trailing commas, multiline-expression-wrapping, function-signature, ...).
+ktlint_code_style = intellij_idea
+
+# This codebase does not use trailing commas. Kotlin conventions leave that
+# optional; ktlint enforces one style consistently, so enforce their absence.
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+
+# Compose convention: @Composable functions are PascalCase.
+ktlint_function_naming_ignore_when_annotated_with = Composable

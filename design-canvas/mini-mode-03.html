@@ -162,7 +162,7 @@
     <tr><td>centre control</td><td class="mono">ø36 dp</td><td>tap = collapse to the bubble · hold + move = drag. Below the 44 dp floor on purpose: it is a deliberate action, not a mid-fight one</td></tr>
     <tr><td>cluster footprint</td><td class="mono">126 × 122 dp</td><td>today's row is 212 × 72 dp</td></tr>
     <tr><td>surface / border alpha</td><td class="mono">0.42 / 0.48</td><td>the app's existing numbers — the mock's black is a canvas convention, not a colour token</td></tr>
-    <tr><td>glyphs</td><td class="mono">white → steel, one 2 dp border</td><td>the mock's 1.5 dp border can't be drawn at 20 dp, so it rounds up</td></tr>
+    <tr><td>lane icons</td><td class="mono">assets/lanes/&lt;lane&gt;.webp at 28 dp</td><td><b>the real emblems, not drawn glyphs.</b> The figures here use simplified vector marks so they read like the mock; the app renders the bundled achedon12/mlbb art (200×200 enhancement of the 50×50 originals) through the same <code>LaneIcon</code> the card uses. Decided 2026-12-01 — the same call the card made on 2026-11-29, after a vector redraw was tried and reverted.</td></tr>
   </table></div></div>
 
   <h2>6 · Read this before section 7 — three things the code already settles</h2>
@@ -199,9 +199,8 @@
       <p>The bubble and the lane list live in different files and can't see each other today. The ring
       needs the list to be moved up one level so both shapes read the same list. <span class="warn">This
       is the refactor you told me to hold off on.</span></p></div>
-    <div class="card"><div class="cap"><b>five icons, drawn not photographed</b></div>
-      <p>The cluster swaps the webp emblems for vector glyphs. They have to stay sharp next to a
-      countdown number at 20 dp, and they're the mock's whole personality. <span class="ok">Additive.</span></p></div>
+    <div class="card"><div class="cap"><b>five emblems, already bundled</b></div>
+      <p>The pentagon first drew vector glyphs; it now renders the same <code>LaneIcon</code> the card's tracker uses, so both shapes share one set of files and one letter fallback. <span class="ok">Nothing to draw, nothing to add — these are the icons from the mock's own source, and <code>validate_assets.py</code> now checks all five.</span></p></div>
     <div class="card"><div class="cap"><b>the window has to change shape</b></div>
       <p>While the cluster is open, the overlay window needs to be square-ish; today mini pins it tight
       on purpose, because an overlay window swallows touches across its whole width. The clamp that keeps
@@ -254,8 +253,8 @@
 
   <p style="border:1px solid #1e3a2a;background:#0a1810;border-radius:10px;padding:10px 12px;color:#b9e6c8">
     <b style="color:#54d18f">Implemented.</b> Sections 5–8 are now code on this branch, in the same PR as
-    these canvases: <code>widgets/LaneRing.kt</code> (geometry, charge rule, glyphs, publication), the
-    pentagon in <code>OverlayWidgets.kt</code>, and the bubble in <code>FloatingGuide.kt</code>, with
+    these canvases: <code>widgets/LaneRing.kt</code> (geometry, charge rule, publication), the
+    pentagon in <code>OverlayWidgets.kt</code> (wearing the bundled lane emblems, as §5 records), and the bubble in <code>FloatingGuide.kt</code>, with
     <code>LaneRingTest</code> pinning rule 3 and the geometry. Two deviations from this canvas, both
     deliberate: the lane list was <b>published one-way</b> instead of lifted a level — same guarantee, no
     <code>rememberSaveable</code> rewiring — and the centre control keeps <b>no</b> drag job, because the

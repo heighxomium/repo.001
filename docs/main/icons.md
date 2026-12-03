@@ -82,16 +82,26 @@ icon asset or license text ships inside the APK.
 
 ## Lane emblems in the spell tracker (quality-enhanced)
 
-The spell tracker's five lane cells render **MLBB lane emblems** (assets/
-`lanes/{exp,jungle,mid,gold,roam}.webp`) from the community repository
-`achedon12/mlbb` (`public/visuels/lanes`, pinned commit `4c4b50b`). The
-originals are 50×50 and went blurry at the ~60 px cell density, so the
-bundled copies are **quality-enhanced to 200×200** (4× Lanczos upscale plus
-an unsharp-mask pass, alpha preserved; a maintenance note: the enhancement
-recipe is documented here rather than scripted in `scripts/`). Cells render
-at 20 dp, so the bitmap is downsampled at draw time — sharp, not blurry.
+**Both** in-game shapes that name a lane render the **MLBB lane emblems**
+(assets/`lanes/{exp,jungle,mid,gold,roam}.webp`) from the community
+repository `achedon12/mlbb` (`public/visuels/lanes`, pinned commit
+`4c4b50b`): the spell tracker's five cells in the card, and mini's five lane
+circles in the pentagon. They are the same renderer (`LaneIcon`) and the same
+five files, so the two shapes can never disagree about what a lane looks like.
+The originals are 50×50 and went blurry at cell density, so the bundled copies
+are **quality-enhanced to 200×200** (4× Lanczos upscale plus an unsharp-mask
+pass, alpha preserved; a maintenance note: the enhancement recipe is documented
+here rather than scripted in `scripts/`). The card's cells render at 20 dp and
+mini's at 28 dp inside a 44 dp circle, so the bitmap is downsampled at draw
+time — sharp, not blurry. Upstream has not moved: the five blobs are identical
+at `4c4b50b` and at the later `a2d6ba11`, so re-pinning would change nothing.
 These are game-derived fan assets (see the provenance caveat below); while a
 cooldown runs, the seconds replace the emblem, and if an asset fails to
 decode the renderer falls back to the one-letter label (`LaneIcon` in
 `OverlayWidgets.kt`). A vector-redraw variant was tried and reverted on
-2026-11-29 in favour of the authentic emblems.
+2026-11-29 in favour of the authentic emblems — mini was drawn as vector
+glyphs for the same reason and reverted the same way on 2026-12-01.
+
+`scripts/validate_assets.py` checks all five files exist, parse as WebP and
+are at least 100 px on the short side, so dropping a raw 50 px original into
+the bundle warns instead of passing silently.

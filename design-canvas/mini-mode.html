@@ -46,6 +46,7 @@
   .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px;
       border:1px solid rgba(255,255,255,.18)}
   .strike{color:var(--muted);text-decoration:line-through;text-decoration-color:#3a4c66}
+  .warn{color:var(--gold)}
   .foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:#5f7392;
         font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
 </style>
@@ -110,6 +111,9 @@
      white→steel gradient). The mapping to the app's lane keys is what matters for code —
      note <b>JUNGLE is keyed <code>JG</code></b> internally, and the mock's clockwise order from
      top differs from the shipped row's <code>EXP, JG, MID, GOLD, ROAM</code>:</p>
+  <p class="warn">Reverted in the build: the five vector glyphs are not in the app. Mini draws the
+     bundled <code>assets/lanes/</code> emblems through the card's <code>LaneIcon</code> — the same call
+     the card made on 2026-11-29. The <b>lane-key mapping below is what shipped</b>; the icon art was not.</p>
   <div class="row" id="icons-row"></div>
   <table>
     <tr><th>mock label</th><th class="mono">lane key</th><th class="mono">clockwise slot</th><th>asset today</th><th>notes</th></tr>

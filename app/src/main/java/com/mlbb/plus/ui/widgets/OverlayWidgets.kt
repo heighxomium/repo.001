@@ -24,7 +24,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,10 +68,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -129,14 +125,20 @@ internal const val HEADER_COMPACT_WIDTH_DP = 360f
 // The mock's pentagon: five lane circles on a 43 dp circumradius, centre control in the middle.
 // 44 dp is the tap floor the app already holds itself to, and the cluster box is a 67 dp-radius
 // circle — 65 needed (43 + 22) and 67 given — so the cluster is the SAME SHAPE as the bubble it
-// folds back to, a little over twice the size. 22 dp is the glyph inside each cell; the card's
-// tracker cells are 22 dp too, but those sit in a row with other things in them.
+// folds back to, a little over twice the size. The emblem inside a cell is 28 dp; the card's
+// tracker cells are 22 dp with a 20 dp emblem, but those sit in a row with other things in them.
 private val MINI_LANE_SIZE = 44.dp
 private val MINI_CENTER_SIZE = 36.dp
 private val MINI_CLUSTER_SIZE = 134.dp
 private const val MINI_PENTAGON_RADIUS_DP = 43f
+// The emblem inside a lane circle. 28 dp of a 44 dp cell leaves the 8 dp ring that keeps the
+// circular border readable; the tile is nearly full-bleed art, so it must not touch the border.
+private val MINI_LANE_ICON_SIZE = 28.dp
 
 /** Card width in dp for a landscape screen of [screenWidthDp]. */
+// A decode failure leaves a one-letter stand-in. The card draws it at 9 sp in a 20 dp icon box;
+// mini's box is 28 dp, so the letter grows with it instead of floating small in the circle.
+private val MINI_LANE_FALLBACK_SIZE = 13.sp
 internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
     (screenWidthDp * WIDGET_WIDTH_FRACTION_LANDSCAPE)
         .coerceAtLeast(WIDGET_MIN_WIDTH_DP)
@@ -1214,8 +1216,13 @@ private fun laneLetter(lane: String): String = when (lane) {
     else -> lane.take(1)
 }
 
-/** Lane key -> the bundled lane emblem under assets/lanes/ (no extension). */
-private fun laneAssetName(lane: String): String = when (lane) {
+/**
+ * Lane key -> the bundled lane emblem under assets/lanes/ (no extension). Internal, and paired with
+ * `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems` plus the emblem check in
+ * `scripts/validate_assets.py`: this mapping is how BOTH the card's tracker row and mini's pentagon
+ * find their art, so a typo here quietly downgrades ten cells to letters.
+ */
+internal fun laneAssetName(lane: String): String = when (lane) {
     "EXP" -> "exp"
     "JG" -> "jungle"
     "MID" -> "mid"
@@ -1230,16 +1237,22 @@ private fun laneAssetName(lane: String): String = when (lane) {
  * rendering downsamples instead of upscales - sharp, not blurry. The emblems carry
  * their own dark rounded tile, so they render untinted inside the 22 dp cell. If the
  * asset is missing or fails to decode, the one-letter fallback keeps the cell legible.
- * Decorative: the enclosing cell already carries the lane's semantics.
+ * Rendered by two shapes: the card's tracker cell (22 dp) and mini's lane circle (28 dp inside a
+ * 44 dp circle). Decorative either way: the enclosing cell already carries the lane's semantics.
  */
 @Composable
-private fun LaneIcon(lane: String, fallbackLetter: String, modifier: Modifier = Modifier) {
+private fun LaneIcon(
+    lane: String,
+    fallbackLetter: String,
+    modifier: Modifier = Modifier,
+    fallbackFontSize: TextUnit = 9.sp
+) {
     var failed by remember(lane) { mutableStateOf(false) }
     if (failed) {
         OutlinedText(
             text = fallbackLetter,
             color = TrackerMuted,
-            fontSize = 9.sp,
+            fontSize = fallbackFontSize,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             textAlign = TextAlign.Center,
@@ -1300,46 +1313,6 @@ private fun laneRingSectors(
         ready = laneRingIsReady(remaining),
         urgent = remaining in 1..LANE_RING_URGENT_SECONDS
     )
-}
-
-/** The lane's emblem inside a mini cell: drawn paths, with the letter as the fallback. */
-@Composable
-private fun MiniLaneGlyph(lane: String, modifier: Modifier = Modifier) {
-    val lines = remember(lane) { laneGlyphPolylines(lane) }
-    if (lines.isEmpty()) {
-        OutlinedText(
-            text = laneLetter(lane),
-            color = TrackerMuted,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            modifier = modifier
-        )
-        return
-    }
-    Canvas(modifier) {
-        val unit = size.minDimension / 24f
-        val brush = Brush.verticalGradient(
-            colors = listOf(Color.White, LaneGlyphSteel),
-            startY = 0f,
-            endY = size.height
-        )
-        // 2 units of 24 == the mock's 1.5 dp stroke at a 20 dp glyph, rounded up so it never
-        // disappears on a 1x screen.
-        val style = Stroke(
-            width = (2f * unit).coerceAtLeast(1f),
-            cap = StrokeCap.Butt,
-            join = StrokeJoin.Miter
-        )
-        lines.forEach { points ->
-            val path = Path()
-            points.forEachIndexed { index, (x, y) ->
-                if (index == 0) path.moveTo(x * unit, y * unit) else path.lineTo(x * unit, y * unit)
-            }
-            drawPath(path = path, brush = brush, style = style)
-        }
-    }
 }
 
 /** The lane cell for TalkBack, worded the same in the tracker row and in mini's cluster. */
@@ -1527,8 +1500,8 @@ private fun LaneSpellPickerMenu(
 }
 
 /**
- * Mini mode's whole widget: the five enemy lanes as 44 dp circles at the points of a pentagon, with
- * one control in the dead centre that folds the widget back to the bubble.
+ * Mini mode's whole widget: the five enemy lanes as 44 dp circles at the points of a pentagon, each
+ * carrying its lane emblem, with one control in the dead centre that folds the widget back to the bubble.
  *
  * The geometry is the mock's, measured in design-canvas/mini-mode-03.html: a 43 dp circumradius, so
  * the cluster is a circle 134 dp across — the same *shape* as the bubble it collapses to, a little over
@@ -1634,7 +1607,7 @@ private fun MiniSpellCluster(
                         .testTag("overlay_mini_lane_${lane.lowercase()}"),
                     contentAlignment = Alignment.Center
                 ) {
-                    // A 44 dp circle holds one thing at a time: the lane's glyph while he still has
+                    // A 44 dp circle holds one thing at a time: the lane's emblem while he still has
                     // the spell, the seconds left from the moment he uses it. The gold ring and the
                     // arc already read as "cooling", so no label is spent on it.
                     if (isCoolingDown) {
@@ -1649,7 +1622,16 @@ private fun MiniSpellCluster(
                             textAlign = TextAlign.Center
                         )
                     } else {
-                        MiniLaneGlyph(lane = lane, modifier = Modifier.size(22.dp))
+                        // The same emblem the card's tracker renders, from the achedon12/mlbb lane
+                        // set that ships bundled at 200x200. Mini was drawn with vector glyphs
+                        // first; the real art won, so both shapes now agree and the letter fallback
+                        // is LaneIcon's own, sized for a box 40% wider than the card's.
+                        LaneIcon(
+                            lane = lane,
+                            fallbackLetter = laneLetter(lane),
+                            modifier = Modifier.size(MINI_LANE_ICON_SIZE),
+                            fallbackFontSize = MINI_LANE_FALLBACK_SIZE
+                        )
                     }
                 }
 

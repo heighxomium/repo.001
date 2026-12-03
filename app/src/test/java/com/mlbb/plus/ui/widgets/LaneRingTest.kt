@@ -193,25 +193,24 @@ class LaneRingTest {
         )
     }
 
-    // ── The glyphs ─────────────────────────────────────────────────────────────
+    // ── The emblems both shapes share ────────────────────────────────────────
 
     @Test
-    fun everyLaneHasAGlyphDrawnInsideTheUnitBox() {
-        LANE_RING_ORDER.forEach { lane ->
-            val lines = laneGlyphPolylines(lane)
-            assertTrue("$lane needs a drawn glyph, not just a letter", lines.isNotEmpty())
-            lines.forEach { line ->
-                assertTrue("$lane has a line with nothing to it", line.size >= 2)
-                line.forEach { (x, y) ->
-                    assertTrue("$lane escapes the 0..24 box", x in 0f..24f && y in 0f..24f)
-                }
-            }
-        }
+    fun miniAndTheCardResolveTheSameFiveEmblems() {
+        // Mini's pentagon renders LaneIcon, so LANE_RING_ORDER must map onto the bundled files.
+        // A miss here is invisible in review and loud in play: the cell quietly drops to a letter.
+        val assets = LANE_RING_ORDER.map { laneAssetName(it) }
+        assertEquals(listOf("roam", "jungle", "exp", "gold", "mid"), assets)
+        assertEquals("five lanes, five distinct emblems", assets.toSet().size, LANE_RING_ORDER.size)
+        assertTrue(
+            "every lane key the widget can hold must resolve to a file, not fall through",
+            assets.all { it.isNotBlank() && it == it.lowercase() && !it.contains(' ') }
+        )
     }
 
     @Test
-    fun anUnknownLaneFallsBackToNothingSoTheLetterShows() {
-        assertEquals("an empty glyph list is the caller's cue to draw the letter", 0, laneGlyphPolylines("QUEUE").size)
-        assertEquals(0, laneGlyphPolylines("").size)
+    fun anUnlistedLaneStillYieldsItsOwnLetter() {
+        // laneAssetName falls through to the key itself, and LaneIcon then needs a letter to draw.
+        assertEquals("support", laneAssetName("Support"))
     }
 }

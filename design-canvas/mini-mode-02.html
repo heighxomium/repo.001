@@ -131,7 +131,9 @@
     <tr><td><b>icon assets</b></td>
         <td><code>assets/lanes/*.webp</code> (200 px emblems) via <code>LaneIcon</code>.</td>
         <td>5 new glyphs. Vector <code>ImageVector</code> beats webp here: the number and the glyph
-        share a slot at ~20 dp, and vectors stay sharp at 1.5 dp strokes.</td></tr>
+        share a slot at ~20 dp, and vectors stay sharp at 1.5 dp strokes.
+        <span class="warn"><b>Reverted 2026-12-01</b>: mini renders the same <code>LaneIcon</code> and its
+        bundled emblems as the card — inventing lane art was the wrong call, see canvas 03 §5.</span></td></tr>
   </table>
 
   <h2>6 · Still open</h2>

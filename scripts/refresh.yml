@@ -49,6 +49,13 @@ datasets:
         params:
           days: 7
           rank: all
+        # The ban rate is the share of the hero's appearances that ended in a
+        # ban. It is used exactly as the API reports it, which is the published
+        # definition the tier list is built on: the ban rate "catches heroes
+        # too strong to be left open, whose win rate is misleadingly low
+        # because they're rarely available". Scaling it by the appearance rate
+        # would demote the heroes the published list ranks highest.
+        ban_rate_basis: per-appearance
         # The updater may write these fields and nothing else. The values
         # arrive as decimals (0.58589), NOT percentages — see docs/temp/review-2026-12-03.md.
         write: [winRate, pickRate, banRate]
@@ -70,7 +77,7 @@ datasets:
         # screen shows the snapshot date, and the source string has to name
         # the dataset the tier was actually computed from.
         write: [tier, isMeta, tierUpdated, tierSource]
-        verify: [tier.invariant, tier.counts]
+        verify: [tier.invariant, tier.counts, tier.monotonic]
 
       provenance:
         enabled: true

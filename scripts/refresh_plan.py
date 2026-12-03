@@ -64,7 +64,14 @@ PLAN_KEYS = {"schemaVersion", "patch", "server", "publish", "datasets"}
 PUBLISH_KEYS = {"mode", "validate", "branch"}
 DATASET_KEYS = {"file", "files", "tasks", "enabled", "verify_only", "source", "verify"}
 TASK_KEYS = {"enabled", "source", "endpoint", "params", "method", "write",
-             "verify", "never_write", "fields", "verify_only", "reason"}
+             "verify", "never_write", "fields", "verify_only", "reason",
+             "ban_rate_basis"}
+
+# The ban rate as the API reports it: the share of the hero's appearances that
+# ended in a ban. This is the published definition, and it is used unchanged.
+# Scaling it by the appearance rate would demote exactly the heroes the
+# published tier list ranks highest.
+BAN_RATE_BASES = {"per-appearance"}
 
 # The measurement scope this project agreed on for the rate refresh:
 # all ranks over the past 7 days (see docs/temp/canvas-12022026.md, open
@@ -80,6 +87,7 @@ CHECKS = {
     "rates.coverage": "every hero carries all three rates",
     "tier.invariant": "isMeta is true exactly when tier is S+",
     "tier.counts": "tierSnapshot.counts matches the real tier distribution",
+    "tier.monotonic": "among heroes with stable samples, a higher score never has a worse tier",
     "provenance.version": "root version / updated / source are present and agree with the plan patch",
     "items.price": "shop items have a positive price and sellPrice <= price",
     "portraits.present": "every declared local portrait path resolves to a file",
@@ -279,6 +287,12 @@ def validate_rates_task(where, tasks, report):
                 report.error("%s.params is missing %r" % (rates_where, key))
         unknown_keys(params, {"days", "rank", "size", "sort_field"},
                      "%s.params" % rates_where, report)
+    basis = rates.get("ban_rate_basis")
+    if basis not in BAN_RATE_BASES:
+        report.error("%s.ban_rate_basis must be one of %s (the ban rate is used "
+                     "as the API reports it; scaling it by the appearance rate "
+                     "would demote the heroes the published list ranks highest)"
+                     % (rates_where, ", ".join(sorted(BAN_RATE_BASES))))
     write = rates.get("write") or []
     if sorted(write) != ["banRate", "pickRate", "winRate"]:
         report.error("%s.write must be exactly [winRate, pickRate, banRate] "
@@ -375,6 +389,44 @@ def run_checks(plan, report):
                          "real distribution %s" % (declared, actual))
         else:
             report.ok("tier.counts: tierSnapshot.counts matches the distribution")
+
+    if "tier.monotonic" in requested and heroes:
+        # The tiers and the rates in this file must come from the same run for
+        # the ordering to mean anything. Before the refresh pipeline exists the
+        # file holds tiers from one snapshot and rates from another, so the
+        # check reports that instead of failing on pre-existing data.
+        meta = heroes.get("_meta") or {}
+        if not meta.get("dataVersion"):
+            report.warn("tier.monotonic: skipped — heroes.json carries no "
+                        "_meta.dataVersion, so its tiers and its rates come "
+                        "from different snapshots and the ordering between "
+                        "them means nothing")
+        else:
+            rank = {"S+": 0, "S": 1, "A": 2, "B": 3, "C": 4}
+            rows = []
+            for hero in heroes.get("heroes", []):
+                wr = hero.get("winRate")
+                br = hero.get("banRate")
+                if not isinstance(wr, (int, float)) or not isinstance(br, (int, float)):
+                    continue
+                # A hero below roughly 0.5 % appearance has too few games for
+                # its numbers to be stable, and is excluded the way the
+                # published list excludes it.
+                if (hero.get("pickRate") or 0) < 0.005:
+                    continue
+                rows.append((wr * 100 + 0.25 * br * 100,
+                             rank.get(hero.get("tier"), 4), hero.get("name")))
+            rows.sort(key=lambda r: -r[0])
+            inversions = [(rows[i - 1][2], rows[i][2])
+                          for i in range(1, len(rows)) if rows[i][1] < rows[i - 1][1]]
+            if inversions:
+                report.error("tier.monotonic: %d hero pair(s) where a higher "
+                             "score has a worse tier: %s"
+                             % (len(inversions),
+                                ", ".join("%s > %s" % pair for pair in inversions[:5])))
+            else:
+                report.ok("tier.monotonic: among %d heroes with stable samples, "
+                          "a higher score never has a worse tier" % len(rows))
 
     if "provenance.version" in requested and heroes:
         version = str(heroes.get("version", ""))

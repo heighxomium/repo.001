@@ -143,7 +143,7 @@ class WidgetModeLayoutTest {
 
     @Test
     fun anEmptyOrSingleRowRosterSurvivesTheSort() {
-        assertEquals(emptyList<String>(), inPickerOrder(emptyList()) { it })
+        assertEquals(emptyList<String>(), inPickerOrder(emptyList<String>()) { it })
         assertEquals(listOf("Flicker"), inPickerOrder(listOf("Flicker")) { it })
     }
 

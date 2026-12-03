@@ -15,6 +15,7 @@
     <!-- Floating guide display mode (Settings screen + RoamGuideWidget / FloatingGuide) -->
     <string name="guide_mode_title">Widget display mode</string>
     <string name="guide_mode_subtitle">What the guide shows when you tap the floating bubble.</string>
+    <string name="guide_mode_field_label">Display mode</string>
     <string name="guide_mode_full">Full</string>
     <string name="guide_mode_simplified">Simplified</string>
     <string name="guide_mode_mini">Mini</string>

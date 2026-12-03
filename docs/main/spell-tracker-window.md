@@ -48,4 +48,5 @@ The tests drive the card composable and the pure offset helper; they do not crea
 4. Drag the expanded tracker to both screen edges: the window must stay on screen.
 5. Rotate to portrait and back: the guide must collapse and the tracker must be closed.
 6. Tap a cell to start a cooldown, close the tracker, reopen it: the cooldown must still run.
-7. Long-press a cell: the spell picker must still open.
+7. Long-press a cell: the spell picker must still open, listing its spells alphabetically (A→Z,
+   ignoring case), in the card and in mini alike.

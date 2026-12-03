@@ -80,9 +80,10 @@
     <li><b>The number and the arc agree by construction.</b> The pentagon says "86 seconds left" and
       the bubble says "28 % back" — one number, drawn twice. It can't drift, because there's no second
       copy of the countdown to keep in step.</li>
-    <li><b>At rest the ring is full and calm, not dark.</b> Nobody has used anything → all five
-      sectors are full. That is the resting face of the widget, so it should look like a closed ring,
-      not five empty sockets.</li>
+    <li><b>At rest the ring is full, not dark.</b> Nobody has used anything → all five sectors are
+      full. That is the resting face of the widget, so it should look like a closed ring, not five empty
+      sockets. <span class="warn">The word "calm" was dropped in the build — see the resolution
+      below: full sectors are gold, and fullness alone says ready.</span></li>
   </ul>
 
   <h3>The one look this leaves open — how "ready" is painted</h3>
@@ -94,6 +95,12 @@
   watch". <b>Variant B</b> is gold for every full sector; it's closer to your mock's solid gold segment,
   but at rest it is a gold disc, which is a lot of bright colour over the game for information you
   don't need. I drew A. Say B and I'll change nothing else.</p>
+  <p class="warn"><b>Resolved 2026-12-02: the user asked for B, and nothing else changed.</b> A ready
+  lane is a full gold sector and a spent one drains to empty, then loads back up to full — one colour
+  for the whole wait, so fullness carries the meaning instead of a second hue having to. Both shapes
+  took it: the bubble's sectors and mini's own per-lane arc, which had been staying bare while ready.
+  The figures below still show A, because redrawing them would rewrite the argument that made the
+  question worth asking.</p>
 
   <h2>3 · What each mode's bubble looks like</h2>
   <div class="row" id="modes"></div>
@@ -157,7 +164,7 @@
     <tr><td>sectors</td><td class="mono">5 × 66°, 6° gaps</td><td>gaps are what make it read as five lanes and not a progress bar</td></tr>
     <tr><td>sector order</td><td class="mono">ROAM · JG · EXP · GOLD · MID</td><td>clockwise from 12 o'clock — the pentagon and the ring use the same clock position for the same lane, which is what lets you read the ring at a glance</td></tr>
     <tr><td>full sector = ready</td><td class="mono">fill = elapsed ÷ cooldown</td><td>identical to the card's own formula, so the two shapes can never disagree</td></tr>
-    <tr><td>while refilling</td><td class="mono">gold</td><td>last 10 seconds go red, matching the card's "coming back now" cue</td></tr>
+    <tr><td>arc colour</td><td class="mono">gold, ready or refilling</td><td>one ink for the whole wait, so "full" is the only thing that means ready; the last 10 seconds go red, matching the card's "coming back now" cue</td></tr>
     <tr><td>lane circles</td><td class="mono">ø44 dp on r=43 dp</td><td>mock measures ø41.6 on r=39.4; +2.4 dp keeps the 44 dp tap floor, which is the app's existing minimum</td></tr>
     <tr><td>centre control</td><td class="mono">ø36 dp</td><td>tap = collapse to the bubble · hold + move = drag. Below the 44 dp floor on purpose: it is a deliberate action, not a mid-fight one</td></tr>
     <tr><td>cluster footprint</td><td class="mono">126 × 122 dp</td><td>today's row is 212 × 72 dp</td></tr>

@@ -13,7 +13,11 @@ package com.mlbb.plus.ui.widgets
  *   - the ring is painted in mini only, and in landscape only — portrait stays a plain bubble for
  *     every mode, which is already how the app behaves;
  *   - a full sector means READY (rule 3), which is the reverse of "an empty socket is ready";
- *   - gold means counting down, red is the last few seconds, calm steel is the resting look;
+ *   - the arc is gold the whole time it exists: FULL gold while he still has the spell, and it
+ *     drains to empty the moment it is spent, then loads back up to full as the cooldown runs out.
+ *     Red is the last few seconds. (Canvas 03 §2 offered a steel resting state as variant A and gold
+ *     as variant B; variant B is what shipped, on the user's ask — one colour, fullness carries the
+ *     meaning, so there is nothing new to learn about what gold means.)
  *   - the lane circles themselves wear the bundled `assets/lanes/<lane>.webp` emblems (the
  *     achedon12/mlbb lane set), NOT drawn glyphs — `LaneIcon` renders them in both shapes, so the
  *     card's tracker row and this cluster can never disagree about what a lane looks like;
@@ -58,9 +62,8 @@ internal val LANE_RING_SIZE = 56.dp
 /** Band thickness, measured off the mock as 0.18 x outer radius and rounded to whole dp. */
 internal val LANE_RING_BAND = 9.dp
 
-private val LaneRingCooling = MLBBPlusColors.Gold
+private val LaneRingGold = MLBBPlusColors.Gold
 private val LaneRingUrgent = MLBBPlusColors.Red
-private val LaneRingReady = MLBBPlusColors.GithubSecondary.copy(alpha = 0.55f)
 private val LaneRingTrack = MLBBPlusColors.GithubBorder.copy(alpha = 0.32f)
 
 /** One lane's slice of the ring. */
@@ -68,7 +71,10 @@ internal data class LaneRingSector(
     val lane: String,
     /** 0f the instant the spell is used, 1f when it is ready again. A ready lane is FULL. */
     val charge: Float,
-    /** The spell is available, so the sector is full and painted calm rather than gold. */
+    /**
+     * The spell is available. Kept separate from [charge] because it is what the ring is *for* —
+     * the announcement counts cooldowns, and a full sector is exactly what "ready" looks like.
+     */
     val ready: Boolean,
     /** Almost back: red, like the card's urgent objective pill. */
     val urgent: Boolean
@@ -173,11 +179,9 @@ internal fun Modifier.laneRing(snapshot: LaneRingSnapshot?): Modifier =
                 style = Stroke(width = band)
             )
             drawArc(
-                color = when {
-                    sector.ready -> LaneRingReady
-                    sector.urgent -> LaneRingUrgent
-                    else -> LaneRingCooling
-                },
+                // One colour for both ends of the wait: a ready lane is a full gold sector, which
+                // is the same ink the last frame of a refill is drawn in. Fullness is the signal.
+                color = if (sector.urgent) LaneRingUrgent else LaneRingGold,
                 startAngle = start,
                 sweepAngle = LANE_RING_SECTOR_SPAN_DEG * sector.charge.coerceIn(0f, 1f),
                 useCenter = false,

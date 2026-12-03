@@ -36,7 +36,8 @@ class LaneRingTest {
         assertEquals("JGL", laneShortLabel("JG"))
         assertEquals("JGL", laneShortLabel("jgl"))
         assertEquals("JGL", laneShortLabel("Jungle"))
-        assertEquals("SUPP", laneShortLabel("Support"), "clamped to the four characters the band holds")
+        // Four characters is all the band holds, so an unexpected key is truncated, not trusted.
+        assertEquals("SUPP", laneShortLabel("Support"))
     }
 
     @Test

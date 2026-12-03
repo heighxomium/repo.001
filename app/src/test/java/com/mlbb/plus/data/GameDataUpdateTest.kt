@@ -191,11 +191,13 @@ class GameDataUpdateTest {
             files.first { it.name == GameDataFiles.HEROES }.state != GameDataFileState.FAILED
         )
 
-        // A run that works clears the failure.
+        // A run that works clears the failure. The catalogue has to move together:
+        // heroes, items and the patch notes all describe the same patch.
         val good = FakeSource(
             mapOf(
                 GameDataFiles.HEROES to heroesWithVersion("2.2.24-tier-2026-12-04").toByteArray(),
-                GameDataFiles.ITEMS to itemsWithVersion("2.2.24-buildtree-2026-12-04").toByteArray()
+                GameDataFiles.ITEMS to itemsWithVersion("2.2.24-buildtree-2026-12-04").toByteArray(),
+                GameDataFiles.PATCH_NOTES to notesWithVersion("2.2.24").toByteArray()
             )
         )
         assertTrue(GameDataUpdater(context, good).update() is GameDataUpdateResult.Success)

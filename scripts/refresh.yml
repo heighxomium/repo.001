@@ -57,7 +57,8 @@ datasets:
         # ticked. Names, lore, builds, portraits and base stats are separate
         # game-data work.
         never_write: [id, name, slug, description, lore, skills, coreBuild,
-                      portrait, image, stats, tierLegacy]
+                      portrait, image, stats, tierLegacy, counters, counteredBy,
+                      synergies, bestPartners, goodAgainst, badAgainst, goodWith]
 
       tier:
         enabled: true
@@ -65,7 +66,10 @@ datasets:
         # thresholds veto downward, shrinkage and a sample gate handle small
         # samples, and hysteresis damps boundary churn.
         method: bands-floor-veto
-        write: [tier, isMeta]
+        # tierUpdated and tierSource travel with the tier: the hero detail
+        # screen shows the snapshot date, and the source string has to name
+        # the dataset the tier was actually computed from.
+        write: [tier, isMeta, tierUpdated, tierSource]
         verify: [tier.invariant, tier.counts]
 
       provenance:

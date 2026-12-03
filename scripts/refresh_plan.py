@@ -53,7 +53,7 @@ PUBLISH_MODES = ("pull-request", "commit")
 # be a subset; anything else is an error.
 TASK_ALLOWED_WRITE = {
     "rates": {"winRate", "pickRate", "banRate"},
-    "tier": {"tier", "isMeta"},
+    "tier": {"tier", "isMeta", "tierUpdated", "tierSource"},
     "provenance": {"_meta", "version", "updated", "source", "tierSnapshot"},
     "prices": {"price", "sellPrice"},
     "portraits": {"image"},

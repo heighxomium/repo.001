@@ -151,6 +151,8 @@ The rules the flow follows:
 
 Only the files whose published blob id differs from the copy the app already has are downloaded, and the bundled files are compared by the same git blob id, so an unchanged catalogue costs one small request and no data at all.
 
+The portraits are not part of the update: they stay the ones in the APK. A downloaded catalogue that names a hero the APK has no portrait for falls back to the initials tile, exactly as a missing bundled portrait does today.
+
 #### Attribution, and what this project is not
 
 The rates are an unofficial aggregation. The data service requires a visible credit, and the game's publisher owns the game data, so the file and the app carry both lines where the numbers are read:

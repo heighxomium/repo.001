@@ -292,7 +292,8 @@ def apply_to_document(doc, rates, result, run_date, scope, days, plan_patch,
         hero["tier"] = tiers[hero_id]
         hero["isMeta"] = tiers[hero_id] == "S+"
         hero["tierUpdated"] = run_date
-        hero["tierSource"] = scope
+        hero["tierSource"] = "%s, %s (win rate + 0.25 x ban rate)" % (
+            attribution.get("sourceName", "Rone Arena API"), scope)
         hero["tierSourceUrl"] = attribution.get("sourceUrl", "")
         hero["tierPatch"] = plan_patch
         written.append(hero_id)
@@ -322,14 +323,23 @@ def apply_to_document(doc, rates, result, run_date, scope, days, plan_patch,
 
     # The source prose names where the rates came from. Only the sentence
     # about the rates is replaced; the rest of the provenance is content
-    # information and stays.
+    # information and stays. The credit and the non-affiliation line the data
+    # requires are appended, so a reader of the numbers sees them.
     source = str(doc.get("source", ""))
     new_sentence = (
-        "Win/Pick/Ban rates are %s all-ranks figures over the past %d days, "
-        "sourced from the Rone Arena API (which reads Moonton's public game "
-        "services), measured %s. They shift daily, treat as tier guidance not "
-        "live ranked data." % (scope, days, run_date))
-    doc["source"] = replace_rate_sentence(source, new_sentence)
+        "Win/Pick/Ban rates are all-ranks figures over the past %d days, "
+        "measured %s, sourced from the %s, which reads Moonton's public game "
+        "services. They shift daily, treat as tier guidance not live ranked "
+        "data." % (days, run_date, attribution.get("sourceName", "Rone Arena API")))
+    source = replace_rate_sentence(source, new_sentence)
+    credit = str(attribution.get("credit") or "").strip()
+    non_affiliation = str(attribution.get("nonAffiliation") or "").strip()
+    lines = [source.rstrip()]
+    if credit and credit not in source:
+        lines.append(credit)
+    if non_affiliation and non_affiliation not in source:
+        lines.append(non_affiliation)
+    doc["source"] = "\n".join(lines)
 
     doc["_meta"] = {
         "schemaVersion": 1,

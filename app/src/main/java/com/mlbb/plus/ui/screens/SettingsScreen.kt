@@ -324,6 +324,30 @@ private fun SettingsContent(
 
             DataFilesSection()
 
+            // The credit the data requires, and the line that says what this
+            // project is not. The win/pick/ban numbers in the catalogue come
+            // from a third party that reads the game's public services, so a
+            // reader of the numbers has to be able to see where they came
+            // from and what this app is not.
+            SectionLabel("DATA CREDITS")
+            AppCard(modifier = Modifier.testTag("settings_data_credits_card")) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                    Text(
+                        text = "Data from Rone Arena API. Game data © Moonton.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "MLBB Plus is an independent fan project. It is not affiliated with, " +
+                            "endorsed by, or sponsored by Moonton or Rone Arena. The win/pick/ban " +
+                            "figures are an unofficial aggregation of the game's public services, " +
+                            "not the publisher's own statistics, and they shift daily.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             Text(
                 text = "MLBB Plus v${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.bodySmall,

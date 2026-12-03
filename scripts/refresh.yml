@@ -75,10 +75,12 @@ datasets:
         verify: [rates.units, rates.coverage]
         # Content that a rate refresh must never overwrite, whatever else is
         # ticked. Names, lore, builds, portraits and base stats are separate
-        # game-data work.
+        # game-data work. patchTrend is here because a trend needs two
+        # snapshots to be true, and this run has one.
         never_write: [id, name, slug, description, lore, skills, coreBuild,
                       portrait, image, stats, tierLegacy, counters, counteredBy,
-                      synergies, bestPartners, goodAgainst, badAgainst, goodWith]
+                      synergies, bestPartners, goodAgainst, badAgainst, goodWith,
+                      patchTrend]
 
       tier:
         enabled: true

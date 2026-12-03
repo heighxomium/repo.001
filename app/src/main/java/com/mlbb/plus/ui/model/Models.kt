@@ -106,6 +106,10 @@ data class Hero(
     val goodWith: List<Int> = emptyList(),
     val tierUpdated: String = "",
     val tierSource: String = "",
+    // True when the catalogue measured this hero's rates, false when the file
+    // still carries the parser's placeholder, and null when the caller does not
+    // know (the default). A measured snapshot sets it for every hero.
+    val ratesMeasured: Boolean? = null,
     val stats: HeroStats = HeroStats(),
     val tags: List<String> = emptyList(),
     val patchVersion: String = FALLBACK_PATCH_VERSION,
@@ -114,9 +118,12 @@ data class Hero(
     val isLive: Boolean get() = status != "advanced-server-only"
     // heroes.json fills win/pick/ban with 0.50 / 0.03 / 0.03 / 0.0 for heroes that have no
     // tracked data yet. Showing those as real stats is misleading, so the screens use this.
-    val hasLiveStats: Boolean get() =
+    // A snapshot that measured every hero says so, and then the placeholder test would
+    // hide a hero whose real rates happen to sit on those values.
+    val hasLiveStats: Boolean get() = ratesMeasured ?: (
         kotlin.math.abs(winRate - 0.50f) > 0.0005f || kotlin.math.abs(pickRate - 0.03f) > 0.0005f ||
             kotlin.math.abs(banRate - 0.03f) > 0.0005f || kotlin.math.abs(patchTrend) > 0.0005f
+        )
     // True when the hero has the rich profile (skills / build / counters), not just a name + lane.
     val hasFullProfile: Boolean get() = skills.isNotEmpty() && (coreItems.isNotEmpty() || skills.size >= 3)
     val displayRole: String get() = if (secondaryRole != null) "$role / $secondaryRole" else role
@@ -278,7 +285,13 @@ object JsonLoader {
     fun loadHeroes(context: Context): List<Hero> {
         return try {
             val text = context.assets.open("heroes.json").bufferedReader().use { it.readText() }
-            val arr = JSONObject(text).getJSONArray("heroes")
+            val root = JSONObject(text)
+            val arr = root.getJSONArray("heroes")
+            // A snapshot that declares its provenance (_meta.dataVersion) measured
+            // every hero, so the placeholder test below does not apply to it. Without
+            // this, a hero whose real rates happen to land on the placeholder values
+            // would lose its numbers on the screen for no visible reason.
+            val snapshotHasRates = root.optJSONObject("_meta")?.optString("dataVersion").orEmpty().isNotBlank()
             val out = mutableListOf<Hero>()
             for (i in 0 until arr.length()) {
                 // Per-item catch: one bad hero does not drop the other 132.
@@ -356,6 +369,7 @@ object JsonLoader {
                             badAgainst = if (o.has("badAgainst")) o.optJSONArray("badAgainst").toIntList() else if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else emptyList(),
                             goodWith = if (o.has("goodWith")) o.optJSONArray("goodWith").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             tierUpdated = o.optStr("tierUpdated"), tierSource = o.optStr("tierSource"),
+                            ratesMeasured = snapshotHasRates,
                             stats = HeroStats(
                                 hp = statsObj.optInt("hp", 2500), hpGrowth = statsObj.optInt("hpGrowth", 150),
                                 attack = statsObj.optInt("attack", 110), attackGrowth = statsObj.optInt("attackGrowth", 9),

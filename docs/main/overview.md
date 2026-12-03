@@ -98,7 +98,7 @@ Verified against the bundled assets on 2026-11-27 (`python3 scripts/validate_ass
 
 | Dataset | Snapshot contents |
 |---|---|
-| `heroes.json` | **133** hero records (`version 2.2.23-tier-2026-11-23`, `updated 2026-11-23`, `patchDate 2026-11-11`), tier snapshot, matchup provenance, **13** hero patch changes, **2** equipment changes. Newest roster entries: Obsidia (130), Sora (131), Marcel (132), Hirara (133). Dori (Advance Server 2.2.30) is deliberately excluded — Original Server 2.2.23 only. |
+| `heroes.json` | **133** hero records (`version 2.2.23-tier-2026-12-03`, `updated 2026-12-03`, `patchDate 2026-11-11`), tier snapshot, matchup provenance, **13** hero patch changes, **2** equipment changes. Newest roster entries: Obsidia (130), Sora (131), Marcel (132), Hirara (133). Dori (Advance Server 2.2.30) is deliberately excluded — Original Server 2.2.23 only. The win/pick/ban figures and the tiers were refreshed from the Rone Arena API on 2026-12-03; the hero content, relationships and portraits are unchanged. |
 | `items.json` | **99** item records, **all active** (`totalItems=99`, `totalActiveItems=99`; `version 2.2.23-buildtree-2026-11-23`, `updated 2026-11-26`, build tree 2026-11-23) plus **10** item patch notes. Categories: Attack 31, Magic 25, Defense 25, Movement 8, Roam 6, Jungle 3, Attack & Magic 1. Grew from the original 41 records: 66 items added 2026-11-21 (Tier 1/2 components + missing Tier 3), then legacy/duplicate entries removed 2026-11-26 (Courage Mask 4003, shop Favor 4004, Athena's Shield 3004 → Valkyrie's Shield 3015, Twilight Armor 3007). |
 | `patch_notes.json` | Patch 2.2.23 Original Server, dated **2026-11-11**, Season 42: **10** hero changes, **2** item changes, 3 battlefield, 2 system, 4 highlights, meta notes, Roam guide link. `previousPatch` records 2.2.16a (14 Oct 2026) as archived — only the latest patch is kept in the file. No `originalServer` / `advancedServer` / `nov01` blocks, so the Patch screen shows the Current tab only. |
 | Five guide JSON files | **26** role/playstyle types, **286** timed steps (6 Roam types / 66 steps; 5 each for Jungle, Mid, Gold, EXP / 55 steps each). Jungle, Mid, Gold and EXP are written for **2.2.23** (updated 2026-11-20). **`roam_guide.json` is still pinned to 2.2.16a** (updated 2026-11-18) — see the data-quality note below. |
@@ -109,7 +109,32 @@ Verified against the bundled assets on 2026-11-27 (`python3 scripts/validate_ass
 
 The matchup snapshot is dated 2026-11-21, all ranks, past one day. It contains three relationship concepts: toughest matchups, favorable matchups, and best measured allies. The derivation and fallback approach are documented in [links.md](links.md#3-mlbb-game-data-and-matchup-references). These are statistical associations, not deterministic advice.
 
-The tier snapshot is dated 2026-11-23 (all ranks, all lanes): S+ 18, S 16, A 32, B 46, C 21. `isMeta` is true exactly when tier is S+. Provenance and method are in [links.md](links.md).
+The tier snapshot is dated 2026-12-03 (all ranks, past 7 days): S+ 12, S 19, A 31, B 45, C 26. `isMeta` is true exactly when tier is S+. The rates and the tiers are computed from the Rone Arena API — an unofficial aggregation that reads Moonton's public game services — and the file carries the credit and the non-affiliation line the data requires. Provenance and method are in [links.md](links.md).
+
+#### The refresh pipeline
+
+The win/pick/ban figures and the tiers are the only parts of `heroes.json` a machine writes. Everything else in the catalogue is hand-maintained content.
+
+| Piece | What it does |
+|---|---|
+| `scripts/refresh.yml` | The scope contract: which endpoint, which window, which fields a task may write, which fields it must never touch, the tier method's parameters, and the attribution the data requires. Unknown keys are errors, so a typo cannot silently disable a task. |
+| `scripts/refresh_plan.py` | Validates that plan, runs the checks it names (`rates.units`, `rates.coverage`, `tier.invariant`, `tier.counts`, `tier.monotonic`, `provenance.version`, …) and prints the write scope. |
+| `scripts/tier_method.py` | The tier method itself, in one place: shrink the win rate toward the roster mean by sample size, gate the heroes whose sample is too thin to rank, band the rest by score, damp the boundary, apply the absolute floors as a downward veto. The updater and the validator share it, so they cannot drift apart. |
+| `scripts/update_hero_rates.py` | Fetches the roster, validates the response shape, computes the tiers, and replaces `heroes.json` atomically. A failed run leaves the bundled file exactly as it was. |
+| `scripts/tests/test_refresh.py` | The API shape, the rate units, the tier method, the atomic write, the rollback, and the enforcement of the plan. |
+| `.github/workflows/refresh.yml` | The gate every pull request runs: the plan, the assets, and the pipeline tests. It touches no network. |
+| `.github/workflows/update-hero-rates.yml` | The weekly refresh, published as a pull request so the change of numbers is reviewed. On a pull request that touches the pipeline it runs without publishing, and attaches the result for review. |
+
+The method, the failure rules and the reasoning are in [links.md](links.md#7-current-matchup-snapshot-provenance-methodology-and-audit) and in `docs/temp/canvas-12022026.md`.
+
+#### Attribution, and what this project is not
+
+The rates are an unofficial aggregation. The data service requires a visible credit, and the game's publisher owns the game data, so the file and the app carry both lines where the numbers are read:
+
+> Data from Rone Arena API. Game data © Moonton.
+> MLBB Plus is an independent fan project. It is not affiliated with, endorsed by, or sponsored by Moonton or Rone Arena.
+
+MLBB Plus is free, has no ads, and sells nothing; that is what keeps the use inside what the data service permits without asking. Adding advertising or a paid tier would need written permission first, and that permission would come with a User-Agent the project would have to send exactly on every request. The product name and the `com.mlbb.plus` application id keep the game's mark in nominative use; that naming decision belongs to the project owner, and it is recorded rather than assumed.
 
 #### Known data-quality issues (open)
 

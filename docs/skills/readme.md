@@ -18,7 +18,8 @@ If no skill matches, say so in your report. Do not invent a skill.
 
 | Skill | Path | Use it when |
 |---|---|---|
-| `android-ci-verification` | `docs/skills/android-ci-verification/SKILL.md` | You cannot compile or run tests locally. It runs the branch, pull request, CI watch, fix, and report loop. Workflow file: `.github/workflows/agent.yml` (repo root). |
+| `android-ci-verification` | `docs/skills/android-ci-verification/SKILL.md` | Local build or tests are unavailable; use CI when it can run and results are accessible. |
+| `kotlin-static-analysis` | `docs/skills/kotlin-static-analysis/SKILL.md` | Kotlin changes: run ktlint and detekt from the terminal; use CI when either cannot be installed or run locally. |
 | `android-dev` | `docs/skills/android-dev/SKILL.md` | Android app work: stack choice, architecture, UI, testing, build, and release. Detail is in `references/`. Includes "Verification Without a Compiler". |
 | `android-jetpack-compose-expert` | `docs/skills/android-jetpack-compose-expert/SKILL.md` | Writing or reviewing Jetpack Compose UI, state, navigation, or performance. |
 | `kotlin-coroutines-expert` | `docs/skills/kotlin-coroutines-expert/SKILL.md` | Coroutines, `Flow`, structured concurrency, cancellation, or coroutine tests. |
@@ -33,7 +34,7 @@ If no skill matches, say so in your report. Do not invent a skill.
 
 ### CLI agents
 - Run the `Required steps` above before the first file edit.
-- If `gradlew`, a JDK, or an Android SDK is missing, use "Verification Without a Compiler" in the relevant skill, and `android-ci-verification` if you can push and read CI.
+- If ktlint or detekt is missing, follow `kotlin-static-analysis` to install it in the terminal. If installation or execution is not possible, use `android-ci-verification` when CI access is available and report any checks CI does not cover. If `gradlew`, a JDK, or an Android SDK is missing, use "Verification Without a Compiler" in the relevant skill.
 - Do not install the Android SDK or emulator as a workaround unless the user asks for it.
 
 ### App agents
@@ -43,7 +44,7 @@ If no skill matches, say so in your report. Do not invent a skill.
 ## 4. Verification
 
 - A change counts as done only when the checks it needs have passed. Local reasoning alone does not count.
-- For Android and Kotlin projects, the checks come from `.github/workflows/agent.yml` at the repository root. If the project does not have it, copy it there before relying on CI.
+- For Kotlin changes, run ktlint and detekt locally according to `kotlin-static-analysis`; also run project build, Android Lint, and unit tests when available. If ktlint or detekt cannot be installed or run, use CI and report clearly that the workflow does not currently run ktlint or detekt unless it has been configured to do so. Do not copy workflows into the repository as part of verification.
 - Do not disable lint, skip tests, delete tests, or add suppressions to make checks pass unless the user approves it.
 
 ## 5. Priority

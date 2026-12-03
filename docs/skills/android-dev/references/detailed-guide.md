@@ -210,6 +210,8 @@ Before writing screens, define:
 - Keep dependency count minimal — every added lib is a maintenance burden
 
 ### Code Review Checklist (PR gate)
+
+For Kotlin changes, run ktlint and detekt from the terminal using `docs/skills/kotlin-static-analysis/SKILL.md`. If either tool cannot be installed or run locally, use available CI and report explicitly whether that workflow includes the tool.
 - [ ] New public APIs have KDoc / DartDoc / JSDoc
 - [ ] No hardcoded strings — use string resources / l10n
 - [ ] No hardcoded dimensions or colors outside design tokens

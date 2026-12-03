@@ -37,6 +37,9 @@ except ImportError:  # pragma: no cover - environment problem, not a plan proble
     print("Install it with: pip install -r scripts/requirements.txt")
     sys.exit(2)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tier_method  # noqa: E402  (the tier method, shared with the updater)
+
 ROOT = Path(__file__).resolve().parent.parent
 PLAN_PATH = Path(__file__).resolve().parent / "refresh.yml"
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
@@ -53,19 +56,28 @@ PUBLISH_MODES = ("pull-request", "commit")
 # be a subset; anything else is an error.
 TASK_ALLOWED_WRITE = {
     "rates": {"winRate", "pickRate", "banRate"},
-    "tier": {"tier", "isMeta", "tierUpdated", "tierSource"},
+    "tier": {"tier", "isMeta", "tierUpdated", "tierSource", "tierSourceUrl",
+             "tierPatch"},
     "provenance": {"_meta", "version", "updated", "source", "tierSnapshot"},
     "prices": {"price", "sellPrice"},
     "portraits": {"image"},
 }
 
 # Keys each level of the plan may contain.
-PLAN_KEYS = {"schemaVersion", "patch", "server", "publish", "datasets"}
+PLAN_KEYS = {"schemaVersion", "patch", "server", "publish", "datasets",
+             "attribution"}
+ATTRIBUTION_KEYS = {"credit", "nonAffiliation", "sourceName", "sourceUrl"}
 PUBLISH_KEYS = {"mode", "validate", "branch"}
 DATASET_KEYS = {"file", "files", "tasks", "enabled", "verify_only", "source", "verify"}
 TASK_KEYS = {"enabled", "source", "endpoint", "params", "method", "write",
              "verify", "never_write", "fields", "verify_only", "reason",
              "ban_rate_basis"}
+
+# The parameters of the tier method, declared in the plan so they are reviewed
+# as data rather than buried in code.
+TIER_PARAM_KEYS = {"bands", "floors", "shrinkPriorAppearance",
+                   "unstableAppearance", "hysteresis"}
+TIER_TIERS = ("S+", "S", "A", "B", "C")
 
 # The ban rate as the API reports it: the share of the hero's appearances that
 # ended in a ban. This is the published definition, and it is used unchanged.
@@ -173,6 +185,8 @@ def validate_structure(plan, report):
     if plan.get("server") not in SERVERS:
         report.error("server must be one of %s" % ", ".join(SERVERS))
 
+    validate_attribution(plan, report)
+
     publish = plan.get("publish")
     if not isinstance(publish, dict):
         report.error("publish must be a mapping")
@@ -269,6 +283,103 @@ def validate_structure(plan, report):
                                 "still run as read-only verification" % task_where)
 
         validate_rates_task(where, tasks, report)
+        validate_tier_task(where, tasks, report)
+
+
+def validate_attribution(plan, report):
+    """The credit and the non-affiliation line are part of the contract.
+
+    The hosted service requires a visible credit for the data it serves, and
+    the game publisher's mark is not this project's to claim. Both lines are
+    declared here so that a refresh cannot quietly drop them: the plan would
+    have to be edited, and that edit is reviewed.
+    """
+    attribution = plan.get("attribution")
+    if attribution is None:
+        report.error("plan.attribution is missing: the credit the data "
+                     "requires and the non-affiliation line must be declared")
+        return
+    if not isinstance(attribution, dict):
+        report.error("plan.attribution must be a mapping")
+        return
+    unknown_keys(attribution, ATTRIBUTION_KEYS, "plan.attribution", report)
+    credit = str(attribution.get("credit") or "")
+    if not credit:
+        report.error("plan.attribution.credit is empty: the data credit must "
+                     "be a visible string")
+    elif "Moonton" not in credit:
+        report.error("plan.attribution.credit must name the publisher of the "
+                     "game data, which the terms require: %r" % credit)
+    non_affiliation = str(attribution.get("nonAffiliation") or "")
+    if not non_affiliation:
+        report.error("plan.attribution.nonAffiliation is empty: the project "
+                     "must say that it is not affiliated with, endorsed by, or "
+                     "sponsored by anyone")
+    elif "not affiliated" not in non_affiliation.lower():
+        report.error("plan.attribution.nonAffiliation must say that the "
+                     "project is not affiliated: %r" % non_affiliation)
+    source_url = str(attribution.get("sourceUrl") or "")
+    if source_url and not source_url.startswith("https://"):
+        report.error("plan.attribution.sourceUrl must be an https URL: %r"
+                     % source_url)
+
+
+def validate_tier_task(where, tasks, report):
+    """The tier method's parameters are data, so they are checked like data."""
+    tier = tasks.get("tier")
+    if not isinstance(tier, dict) or not tier.get("enabled"):
+        return
+    tier_where = "%s.tasks.tier" % where
+    if tier.get("method") != "bands-floor-veto":
+        report.error("%s.method must be 'bands-floor-veto'" % tier_where)
+    params = tier.get("params")
+    if not isinstance(params, dict):
+        report.error("%s.params must be a mapping" % tier_where)
+        return
+    unknown_keys(params, TIER_PARAM_KEYS, "%s.params" % tier_where, report)
+
+    bands = params.get("bands")
+    if not isinstance(bands, dict):
+        report.error("%s.params.bands must be a mapping of tier to share" % tier_where)
+    else:
+        unknown_keys(bands, set(TIER_TIERS[:-1]), "%s.params.bands" % tier_where, report)
+        shares = [bands.get(t) for t in TIER_TIERS[:-1]]
+        if any(not isinstance(s, (int, float)) for s in shares):
+            report.error("%s.params.bands must give a number for every tier "
+                         "except %s" % (tier_where, TIER_TIERS[-1]))
+        elif list(shares) != sorted(shares) or shares[0] <= 0 or shares[-1] >= 1:
+            report.error("%s.params.bands must increase and stay inside (0, 1)"
+                         % tier_where)
+
+    floors = params.get("floors")
+    if not isinstance(floors, dict):
+        report.error("%s.params.floors must be a mapping of tier to score" % tier_where)
+    else:
+        unknown_keys(floors, set(TIER_TIERS[:-1]), "%s.params.floors" % tier_where, report)
+        values = [floors.get(t) for t in TIER_TIERS[:-1]]
+        if any(not isinstance(v, (int, float)) for v in values):
+            report.error("%s.params.floors must give a number for every tier "
+                         "except %s" % (tier_where, TIER_TIERS[-1]))
+        elif list(values) != sorted(values, reverse=True):
+            report.error("%s.params.floors must decrease from %s to %s"
+                         % (tier_where, TIER_TIERS[0], TIER_TIERS[-2]))
+
+    for key in ("shrinkPriorAppearance", "unstableAppearance"):
+        value = params.get(key)
+        if not isinstance(value, (int, float)) or not 0 < value < 1:
+            report.error("%s.params.%s must be a rate between 0 and 1"
+                         % (tier_where, key))
+    prior = params.get("shrinkPriorAppearance")
+    unstable = params.get("unstableAppearance")
+    if isinstance(prior, (int, float)) and isinstance(unstable, (int, float)) \
+            and prior > unstable:
+        report.error("%s.params.shrinkPriorAppearance must not exceed "
+                     "unstableAppearance" % tier_where)
+
+    hysteresis = params.get("hysteresis")
+    if not isinstance(hysteresis, (int, float)) or hysteresis < 0:
+        report.error("%s.params.hysteresis must be a non-negative number of "
+                     "score points" % tier_where)
 
 
 def validate_rates_task(where, tasks, report):
@@ -396,37 +507,69 @@ def run_checks(plan, report):
         # file holds tiers from one snapshot and rates from another, so the
         # check reports that instead of failing on pre-existing data.
         meta = heroes.get("_meta") or {}
-        if not meta.get("dataVersion"):
+        method = meta.get("tierMethod") or {}
+        if not meta.get("dataVersion") or not method.get("bands"):
             report.warn("tier.monotonic: skipped — heroes.json carries no "
-                        "_meta.dataVersion, so its tiers and its rates come "
-                        "from different snapshots and the ordering between "
-                        "them means nothing")
+                        "_meta.dataVersion and _meta.tierMethod, so its tiers "
+                        "and its rates come from different snapshots and the "
+                        "ordering between them means nothing")
         else:
-            rank = {"S+": 0, "S": 1, "A": 2, "B": 3, "C": 4}
-            rows = []
-            for hero in heroes.get("heroes", []):
-                wr = hero.get("winRate")
-                br = hero.get("banRate")
-                if not isinstance(wr, (int, float)) or not isinstance(br, (int, float)):
-                    continue
-                # A hero below roughly 0.5 % appearance has too few games for
-                # its numbers to be stable, and is excluded the way the
-                # published list excludes it.
-                if (hero.get("pickRate") or 0) < 0.005:
-                    continue
-                rows.append((wr * 100 + 0.25 * br * 100,
-                             rank.get(hero.get("tier"), 4), hero.get("name")))
-            rows.sort(key=lambda r: -r[0])
-            inversions = [(rows[i - 1][2], rows[i][2])
-                          for i in range(1, len(rows)) if rows[i][1] < rows[i - 1][1]]
-            if inversions:
-                report.error("tier.monotonic: %d hero pair(s) where a higher "
-                             "score has a worse tier: %s"
-                             % (len(inversions),
-                                ", ".join("%s > %s" % pair for pair in inversions[:5])))
+            # The file records the parameters it was produced with, so the
+            # check reads the same numbers the updater used.
+            params = {
+                "bands": method.get("bands"),
+                "floors": method.get("floors"),
+                "shrinkPriorAppearance": method.get("shrinkPriorAppearance"),
+                "unstableAppearance": method.get("unstableAppearance"),
+                "hysteresis": method.get("hysteresis"),
+            }
+            try:
+                tier_method.validate_params(params)
+            except tier_method.TierError as exc:
+                report.error("tier.monotonic: the method recorded in "
+                             "_meta.tierMethod is not usable (%s)" % exc)
             else:
-                report.ok("tier.monotonic: among %d heroes with stable samples, "
-                          "a higher score never has a worse tier" % len(rows))
+                records = []
+                for hero in heroes.get("heroes", []):
+                    wr = hero.get("winRate")
+                    pr = hero.get("pickRate")
+                    br = hero.get("banRate")
+                    if not all(isinstance(value, (int, float))
+                               for value in (wr, pr, br)):
+                        continue
+                    records.append({"id": hero.get("id"), "winRate": wr,
+                                    "pickRate": pr, "banRate": br})
+                prepared = tier_method.prepare(records, params)
+                score_of = {record["id"]: record["score"]
+                            for record in prepared["records"]}
+                # Two groups of heroes are deliberately out of order: the ones
+                # whose sample was too thin to rank, and the ones whose tier
+                # the damping held back. Both are recorded in the file.
+                excluded = set(method.get("gated") or []) | set(method.get("held") or [])
+                rank = tier_method.TIER_RANK
+                rows = []
+                for hero in heroes.get("heroes", []):
+                    hero_id = hero.get("id")
+                    if hero_id in excluded or hero_id not in score_of:
+                        continue
+                    tier = hero.get("tier")
+                    if tier not in rank:
+                        continue
+                    rows.append((score_of[hero_id], rank[tier], hero.get("name")))
+                rows.sort(key=lambda row: -row[0])
+                inversions = [(rows[i - 1][2], rows[i][2])
+                              for i in range(1, len(rows))
+                              if rows[i][1] < rows[i - 1][1]]
+                if inversions:
+                    report.error("tier.monotonic: %d hero pair(s) where a higher "
+                                 "score has a worse tier: %s"
+                                 % (len(inversions),
+                                    ", ".join("%s > %s" % pair
+                                              for pair in inversions[:5])))
+                else:
+                    report.ok("tier.monotonic: among %d heroes with stable "
+                              "samples, a higher score never has a worse tier"
+                              % len(rows))
 
     if "provenance.version" in requested and heroes:
         version = str(heroes.get("version", ""))

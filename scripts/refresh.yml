@@ -31,6 +31,19 @@ schemaVersion: 1
 patch: "2.2.23"
 server: original
 
+# The credit the data requires, and the line that says what this project is
+# not. Both are declared here so that a refresh cannot quietly drop them, and
+# so that the exact wording is reviewed rather than written in code.
+#
+# The hosted service asks for a visible credit wherever the data is read, and
+# the game's publisher owns the game data it serves. Nothing here claims a
+# partnership with either of them.
+attribution:
+  credit: "Data from Rone Arena API. Game data © Moonton."
+  nonAffiliation: "MLBB Plus is an independent fan project. It is not affiliated with, endorsed by, or sponsored by Moonton or Rone Arena."
+  sourceName: "Rone Arena API"
+  sourceUrl: "https://arena.rone.dev/api/heroes/rank"
+
 publish:
   # pull-request | commit
   mode: pull-request
@@ -73,10 +86,31 @@ datasets:
         # thresholds veto downward, shrinkage and a sample gate handle small
         # samples, and hysteresis damps boundary churn.
         method: bands-floor-veto
+        params:
+          # Cumulative share of the roster each band may hold.
+          bands: {S+: 0.10, S: 0.25, A: 0.55, B: 0.80}
+          # Absolute score floors, applied as a downward veto only.
+          floors: {S+: 56.0, S: 53.0, A: 50.5, B: 48.0}
+          # Appearance rate at which a hero's win rate is pulled halfway
+          # toward the roster mean. Expressed as an appearance rate rather
+          # than a game count because the window's total game count is not
+          # published; the ratio is what the shrinkage depends on.
+          shrinkPriorAppearance: 0.002
+          # Below this appearance rate a hero's numbers are too thin to
+          # trust. Such a hero is gated: it keeps the tier it had, it does
+          # not take a slot in the population bands, and the count of carried
+          # tiers is recorded rather than implied. The published tier list
+          # marks the same heroes with an asterisk, and they sit around 0.5 %.
+          unstableAppearance: 0.005
+          # How far the score must clear a tier boundary before the tier
+          # changes, in score points.
+          hysteresis: 0.4
         # tierUpdated and tierSource travel with the tier: the hero detail
         # screen shows the snapshot date, and the source string has to name
-        # the dataset the tier was actually computed from.
-        write: [tier, isMeta, tierUpdated, tierSource]
+        # the dataset the tier was actually computed from. tierSourceUrl and
+        # tierPatch say the same thing in machine-readable form, so the file
+        # never points at the source of an older snapshot.
+        write: [tier, isMeta, tierUpdated, tierSource, tierSourceUrl, tierPatch]
         verify: [tier.invariant, tier.counts, tier.monotonic]
 
       provenance:

@@ -1,0 +1,1739 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "records": [
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Miya"
+            }
+          },
+          "main_heroid": 1,
+          "main_hero_win_rate": 0.576108,
+          "main_hero_appearance_rate": 0.019863,
+          "main_hero_ban_rate": 0.154664
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Balmond"
+            }
+          },
+          "main_heroid": 2,
+          "main_hero_win_rate": 0.508694,
+          "main_hero_appearance_rate": 0.077198,
+          "main_hero_ban_rate": 0.453993
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Saber"
+            }
+          },
+          "main_heroid": 3,
+          "main_hero_win_rate": 0.537993,
+          "main_hero_appearance_rate": 0.06874,
+          "main_hero_ban_rate": 0.08746
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Alice"
+            }
+          },
+          "main_heroid": 4,
+          "main_hero_win_rate": 0.453854,
+          "main_hero_appearance_rate": 0.016166,
+          "main_hero_ban_rate": 0.017579
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Nana"
+            }
+          },
+          "main_heroid": 5,
+          "main_hero_win_rate": 0.55283,
+          "main_hero_appearance_rate": 0.002369,
+          "main_hero_ban_rate": 0.458486
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Tigreal"
+            }
+          },
+          "main_heroid": 6,
+          "main_hero_win_rate": 0.515166,
+          "main_hero_appearance_rate": 0.030153,
+          "main_hero_ban_rate": 0.137815
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Alucard"
+            }
+          },
+          "main_heroid": 7,
+          "main_hero_win_rate": 0.465932,
+          "main_hero_appearance_rate": 0.010907,
+          "main_hero_ban_rate": 0.092084
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Karina"
+            }
+          },
+          "main_heroid": 8,
+          "main_hero_win_rate": 0.549916,
+          "main_hero_appearance_rate": 0.003755,
+          "main_hero_ban_rate": 0.146641
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Akai"
+            }
+          },
+          "main_heroid": 9,
+          "main_hero_win_rate": 0.456452,
+          "main_hero_appearance_rate": 0.003007,
+          "main_hero_ban_rate": 0.037837
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Franco"
+            }
+          },
+          "main_heroid": 10,
+          "main_hero_win_rate": 0.563274,
+          "main_hero_appearance_rate": 0.000302,
+          "main_hero_ban_rate": 0.32541
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Bane"
+            }
+          },
+          "main_heroid": 11,
+          "main_hero_win_rate": 0.443999,
+          "main_hero_appearance_rate": 0.002053,
+          "main_hero_ban_rate": 0.205633
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Bruno"
+            }
+          },
+          "main_heroid": 12,
+          "main_hero_win_rate": 0.523688,
+          "main_hero_appearance_rate": 0.086987,
+          "main_hero_ban_rate": 0.497399
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Clint"
+            }
+          },
+          "main_heroid": 13,
+          "main_hero_win_rate": 0.441432,
+          "main_hero_appearance_rate": 0.000988,
+          "main_hero_ban_rate": 0.340413
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Rafaela"
+            }
+          },
+          "main_heroid": 14,
+          "main_hero_win_rate": 0.544725,
+          "main_hero_appearance_rate": 0.001177,
+          "main_hero_ban_rate": 0.103116
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Eudora"
+            }
+          },
+          "main_heroid": 15,
+          "main_hero_win_rate": 0.544728,
+          "main_hero_appearance_rate": 0.000688,
+          "main_hero_ban_rate": 0.160977
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Zilong"
+            }
+          },
+          "main_heroid": 16,
+          "main_hero_win_rate": 0.443462,
+          "main_hero_appearance_rate": 0.050324,
+          "main_hero_ban_rate": 0.346198
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Fanny"
+            }
+          },
+          "main_heroid": 17,
+          "main_hero_win_rate": 0.500757,
+          "main_hero_appearance_rate": 0.031738,
+          "main_hero_ban_rate": 0.173536
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Layla"
+            }
+          },
+          "main_heroid": 18,
+          "main_hero_win_rate": 0.544589,
+          "main_hero_appearance_rate": 0.00823,
+          "main_hero_ban_rate": 0.495871
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Minotaur"
+            }
+          },
+          "main_heroid": 19,
+          "main_hero_win_rate": 0.408456,
+          "main_hero_appearance_rate": 0.004093,
+          "main_hero_ban_rate": 0.38733
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lolita"
+            }
+          },
+          "main_heroid": 20,
+          "main_hero_win_rate": 0.533931,
+          "main_hero_appearance_rate": 0.054607,
+          "main_hero_ban_rate": 0.245937
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Hayabusa"
+            }
+          },
+          "main_heroid": 21,
+          "main_hero_win_rate": 0.473624,
+          "main_hero_appearance_rate": 0.001375,
+          "main_hero_ban_rate": 0.415444
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Freya"
+            }
+          },
+          "main_heroid": 22,
+          "main_hero_win_rate": 0.432839,
+          "main_hero_appearance_rate": 0.000708,
+          "main_hero_ban_rate": 0.411362
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Gord"
+            }
+          },
+          "main_heroid": 23,
+          "main_hero_win_rate": 0.509635,
+          "main_hero_appearance_rate": 0.003994,
+          "main_hero_ban_rate": 0.078066
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Natalia"
+            }
+          },
+          "main_heroid": 24,
+          "main_hero_win_rate": 0.409373,
+          "main_hero_appearance_rate": 0.002503,
+          "main_hero_ban_rate": 0.304101
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Kagura"
+            }
+          },
+          "main_heroid": 25,
+          "main_hero_win_rate": 0.550705,
+          "main_hero_appearance_rate": 0.048695,
+          "main_hero_ban_rate": 0.154368
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Chou"
+            }
+          },
+          "main_heroid": 26,
+          "main_hero_win_rate": 0.463456,
+          "main_hero_appearance_rate": 0.005896,
+          "main_hero_ban_rate": 0.306094
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Sun"
+            }
+          },
+          "main_heroid": 27,
+          "main_hero_win_rate": 0.498095,
+          "main_hero_appearance_rate": 0.004369,
+          "main_hero_ban_rate": 0.239532
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Alpha"
+            }
+          },
+          "main_heroid": 28,
+          "main_hero_win_rate": 0.503046,
+          "main_hero_appearance_rate": 0.081938,
+          "main_hero_ban_rate": 0.230002
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Ruby"
+            }
+          },
+          "main_heroid": 29,
+          "main_hero_win_rate": 0.484312,
+          "main_hero_appearance_rate": 0.000266,
+          "main_hero_ban_rate": 0.490802
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Yi Sun-shin"
+            }
+          },
+          "main_heroid": 30,
+          "main_hero_win_rate": 0.586714,
+          "main_hero_appearance_rate": 0.077708,
+          "main_hero_ban_rate": 0.433994
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Moskov"
+            }
+          },
+          "main_heroid": 31,
+          "main_hero_win_rate": 0.499995,
+          "main_hero_appearance_rate": 0.047922,
+          "main_hero_ban_rate": 0.298912
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Johnson"
+            }
+          },
+          "main_heroid": 32,
+          "main_hero_win_rate": 0.502688,
+          "main_hero_appearance_rate": 0.074483,
+          "main_hero_ban_rate": 0.381173
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Cyclops"
+            }
+          },
+          "main_heroid": 33,
+          "main_hero_win_rate": 0.531322,
+          "main_hero_appearance_rate": 0.057006,
+          "main_hero_ban_rate": 0.396335
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Estes"
+            }
+          },
+          "main_heroid": 34,
+          "main_hero_win_rate": 0.414056,
+          "main_hero_appearance_rate": 0.024639,
+          "main_hero_ban_rate": 0.077407
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Hilda"
+            }
+          },
+          "main_heroid": 35,
+          "main_hero_win_rate": 0.537514,
+          "main_hero_appearance_rate": 0.003697,
+          "main_hero_ban_rate": 0.219264
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Aurora"
+            }
+          },
+          "main_heroid": 36,
+          "main_hero_win_rate": 0.435223,
+          "main_hero_appearance_rate": 0.004799,
+          "main_hero_ban_rate": 0.494668
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lapu-Lapu"
+            }
+          },
+          "main_heroid": 37,
+          "main_hero_win_rate": 0.489026,
+          "main_hero_appearance_rate": 0.013797,
+          "main_hero_ban_rate": 0.044992
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Vexana"
+            }
+          },
+          "main_heroid": 38,
+          "main_hero_win_rate": 0.4974,
+          "main_hero_appearance_rate": 0.000969,
+          "main_hero_ban_rate": 0.292407
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Roger"
+            }
+          },
+          "main_heroid": 39,
+          "main_hero_win_rate": 0.51052,
+          "main_hero_appearance_rate": 0.077445,
+          "main_hero_ban_rate": 0.30365
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Karrie"
+            }
+          },
+          "main_heroid": 40,
+          "main_hero_win_rate": 0.478915,
+          "main_hero_appearance_rate": 0.05078,
+          "main_hero_ban_rate": 0.178003
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Gatotkaca"
+            }
+          },
+          "main_heroid": 41,
+          "main_hero_win_rate": 0.448697,
+          "main_hero_appearance_rate": 0.000733,
+          "main_hero_ban_rate": 0.037605
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Harley"
+            }
+          },
+          "main_heroid": 42,
+          "main_hero_win_rate": 0.527593,
+          "main_hero_appearance_rate": 0.000531,
+          "main_hero_ban_rate": 0.424979
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Irithel"
+            }
+          },
+          "main_heroid": 43,
+          "main_hero_win_rate": 0.460528,
+          "main_hero_appearance_rate": 0.001589,
+          "main_hero_ban_rate": 0.113356
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Grock"
+            }
+          },
+          "main_heroid": 44,
+          "main_hero_win_rate": 0.504177,
+          "main_hero_appearance_rate": 0.063639,
+          "main_hero_ban_rate": 0.073746
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Argus"
+            }
+          },
+          "main_heroid": 45,
+          "main_hero_win_rate": 0.572409,
+          "main_hero_appearance_rate": 0.005855,
+          "main_hero_ban_rate": 0.011331
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Odette"
+            }
+          },
+          "main_heroid": 46,
+          "main_hero_win_rate": 0.480307,
+          "main_hero_appearance_rate": 0.036963,
+          "main_hero_ban_rate": 0.157421
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lancelot"
+            }
+          },
+          "main_heroid": 47,
+          "main_hero_win_rate": 0.507604,
+          "main_hero_appearance_rate": 0.035506,
+          "main_hero_ban_rate": 0.406236
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Diggie"
+            }
+          },
+          "main_heroid": 48,
+          "main_hero_win_rate": 0.549537,
+          "main_hero_appearance_rate": 0.002131,
+          "main_hero_ban_rate": 0.042964
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Hylos"
+            }
+          },
+          "main_heroid": 49,
+          "main_hero_win_rate": 0.424004,
+          "main_hero_appearance_rate": 0.001351,
+          "main_hero_ban_rate": 0.090908
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Zhask"
+            }
+          },
+          "main_heroid": 50,
+          "main_hero_win_rate": 0.511805,
+          "main_hero_appearance_rate": 0.070464,
+          "main_hero_ban_rate": 0.392175
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Helcurt"
+            }
+          },
+          "main_heroid": 51,
+          "main_hero_win_rate": 0.478772,
+          "main_hero_appearance_rate": 0.082146,
+          "main_hero_ban_rate": 0.08614
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Pharsa"
+            }
+          },
+          "main_heroid": 52,
+          "main_hero_win_rate": 0.473713,
+          "main_hero_appearance_rate": 0.019935,
+          "main_hero_ban_rate": 0.327404
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lesley"
+            }
+          },
+          "main_heroid": 53,
+          "main_hero_win_rate": 0.440841,
+          "main_hero_appearance_rate": 0.001118,
+          "main_hero_ban_rate": 0.140654
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Jawhead"
+            }
+          },
+          "main_heroid": 54,
+          "main_hero_win_rate": 0.596127,
+          "main_hero_appearance_rate": 0.085276,
+          "main_hero_ban_rate": 0.446097
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Angela"
+            }
+          },
+          "main_heroid": 55,
+          "main_hero_win_rate": 0.466895,
+          "main_hero_appearance_rate": 0.004651,
+          "main_hero_ban_rate": 0.418985
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Gusion"
+            }
+          },
+          "main_heroid": 56,
+          "main_hero_win_rate": 0.534503,
+          "main_hero_appearance_rate": 0.002479,
+          "main_hero_ban_rate": 0.453387
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Valir"
+            }
+          },
+          "main_heroid": 57,
+          "main_hero_win_rate": 0.535932,
+          "main_hero_appearance_rate": 0.076902,
+          "main_hero_ban_rate": 0.110252
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Martis"
+            }
+          },
+          "main_heroid": 58,
+          "main_hero_win_rate": 0.40436,
+          "main_hero_appearance_rate": 0.00293,
+          "main_hero_ban_rate": 0.391591
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Uranus"
+            }
+          },
+          "main_heroid": 59,
+          "main_hero_win_rate": 0.564148,
+          "main_hero_appearance_rate": 0.00295,
+          "main_hero_ban_rate": 0.117577
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Hanabi"
+            }
+          },
+          "main_heroid": 60,
+          "main_hero_win_rate": 0.499119,
+          "main_hero_appearance_rate": 0.002203,
+          "main_hero_ban_rate": 0.031318
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Chang'e"
+            }
+          },
+          "main_heroid": 61,
+          "main_hero_win_rate": 0.567286,
+          "main_hero_appearance_rate": 0.085275,
+          "main_hero_ban_rate": 0.007413
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Kaja"
+            }
+          },
+          "main_heroid": 62,
+          "main_hero_win_rate": 0.450778,
+          "main_hero_appearance_rate": 0.001279,
+          "main_hero_ban_rate": 0.009569
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Selena"
+            }
+          },
+          "main_heroid": 63,
+          "main_hero_win_rate": 0.443276,
+          "main_hero_appearance_rate": 0.003113,
+          "main_hero_ban_rate": 0.394907
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Aldous"
+            }
+          },
+          "main_heroid": 64,
+          "main_hero_win_rate": 0.466265,
+          "main_hero_appearance_rate": 0.068039,
+          "main_hero_ban_rate": 0.343992
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Claude"
+            }
+          },
+          "main_heroid": 65,
+          "main_hero_win_rate": 0.430031,
+          "main_hero_appearance_rate": 0.001846,
+          "main_hero_ban_rate": 0.362137
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Vale"
+            }
+          },
+          "main_heroid": 66,
+          "main_hero_win_rate": 0.402475,
+          "main_hero_appearance_rate": 0.083242,
+          "main_hero_ban_rate": 0.403182
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Leomord"
+            }
+          },
+          "main_heroid": 67,
+          "main_hero_win_rate": 0.402541,
+          "main_hero_appearance_rate": 0.003261,
+          "main_hero_ban_rate": 0.41068
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lunox"
+            }
+          },
+          "main_heroid": 68,
+          "main_hero_win_rate": 0.451635,
+          "main_hero_appearance_rate": 0.004677,
+          "main_hero_ban_rate": 0.447519
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Hanzo"
+            }
+          },
+          "main_heroid": 69,
+          "main_hero_win_rate": 0.594425,
+          "main_hero_appearance_rate": 0.002835,
+          "main_hero_ban_rate": 0.227983
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Belerick"
+            }
+          },
+          "main_heroid": 70,
+          "main_hero_win_rate": 0.51949,
+          "main_hero_appearance_rate": 0.000886,
+          "main_hero_ban_rate": 0.11214
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Kimmy"
+            }
+          },
+          "main_heroid": 71,
+          "main_hero_win_rate": 0.555241,
+          "main_hero_appearance_rate": 0.001467,
+          "main_hero_ban_rate": 0.029895
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Thamuz"
+            }
+          },
+          "main_heroid": 72,
+          "main_hero_win_rate": 0.408956,
+          "main_hero_appearance_rate": 0.003256,
+          "main_hero_ban_rate": 0.221575
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Harith"
+            }
+          },
+          "main_heroid": 73,
+          "main_hero_win_rate": 0.484184,
+          "main_hero_appearance_rate": 0.000828,
+          "main_hero_ban_rate": 0.339065
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Minsitthar"
+            }
+          },
+          "main_heroid": 74,
+          "main_hero_win_rate": 0.438584,
+          "main_hero_appearance_rate": 0.004521,
+          "main_hero_ban_rate": 0.248685
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Kadita"
+            }
+          },
+          "main_heroid": 75,
+          "main_hero_win_rate": 0.542571,
+          "main_hero_appearance_rate": 0.056372,
+          "main_hero_ban_rate": 0.242434
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Faramis"
+            }
+          },
+          "main_heroid": 76,
+          "main_hero_win_rate": 0.573268,
+          "main_hero_appearance_rate": 0.004187,
+          "main_hero_ban_rate": 0.025379
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Badang"
+            }
+          },
+          "main_heroid": 77,
+          "main_hero_win_rate": 0.483361,
+          "main_hero_appearance_rate": 0.003003,
+          "main_hero_ban_rate": 0.003974
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Khufra"
+            }
+          },
+          "main_heroid": 78,
+          "main_hero_win_rate": 0.551658,
+          "main_hero_appearance_rate": 0.00408,
+          "main_hero_ban_rate": 0.029685
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Granger"
+            }
+          },
+          "main_heroid": 79,
+          "main_hero_win_rate": 0.487773,
+          "main_hero_appearance_rate": 0.002944,
+          "main_hero_ban_rate": 0.339307
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Guinevere"
+            }
+          },
+          "main_heroid": 80,
+          "main_hero_win_rate": 0.470181,
+          "main_hero_appearance_rate": 0.010263,
+          "main_hero_ban_rate": 0.013634
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Esmeralda"
+            }
+          },
+          "main_heroid": 81,
+          "main_hero_win_rate": 0.404644,
+          "main_hero_appearance_rate": 0.001936,
+          "main_hero_ban_rate": 0.083655
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Terizla"
+            }
+          },
+          "main_heroid": 82,
+          "main_hero_win_rate": 0.561369,
+          "main_hero_appearance_rate": 0.00295,
+          "main_hero_ban_rate": 0.072847
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "X.Borg"
+            }
+          },
+          "main_heroid": 83,
+          "main_hero_win_rate": 0.478238,
+          "main_hero_appearance_rate": 0.088409,
+          "main_hero_ban_rate": 0.220199
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Ling"
+            }
+          },
+          "main_heroid": 84,
+          "main_hero_win_rate": 0.531198,
+          "main_hero_appearance_rate": 0.001213,
+          "main_hero_ban_rate": 0.292906
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Dyrroth"
+            }
+          },
+          "main_heroid": 85,
+          "main_hero_win_rate": 0.593218,
+          "main_hero_appearance_rate": 0.00395,
+          "main_hero_ban_rate": 0.475556
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lylia"
+            }
+          },
+          "main_heroid": 86,
+          "main_hero_win_rate": 0.47137,
+          "main_hero_appearance_rate": 0.002619,
+          "main_hero_ban_rate": 0.47861
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Baxia"
+            }
+          },
+          "main_heroid": 87,
+          "main_hero_win_rate": 0.552862,
+          "main_hero_appearance_rate": 0.05191,
+          "main_hero_ban_rate": 0.04052
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Masha"
+            }
+          },
+          "main_heroid": 88,
+          "main_hero_win_rate": 0.58589,
+          "main_hero_appearance_rate": 0.004499,
+          "main_hero_ban_rate": 0.400095
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Wanwan"
+            }
+          },
+          "main_heroid": 89,
+          "main_hero_win_rate": 0.575888,
+          "main_hero_appearance_rate": 0.002839,
+          "main_hero_ban_rate": 0.114534
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Silvanna"
+            }
+          },
+          "main_heroid": 90,
+          "main_hero_win_rate": 0.426681,
+          "main_hero_appearance_rate": 0.035934,
+          "main_hero_ban_rate": 0.175705
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Cecilion"
+            }
+          },
+          "main_heroid": 91,
+          "main_hero_win_rate": 0.407153,
+          "main_hero_appearance_rate": 0.004375,
+          "main_hero_ban_rate": 0.000308
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Carmilla"
+            }
+          },
+          "main_heroid": 92,
+          "main_hero_win_rate": 0.597349,
+          "main_hero_appearance_rate": 0.001069,
+          "main_hero_ban_rate": 0.386833
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Atlas"
+            }
+          },
+          "main_heroid": 93,
+          "main_hero_win_rate": 0.536056,
+          "main_hero_appearance_rate": 0.004252,
+          "main_hero_ban_rate": 0.19891
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Popol and Kupa"
+            }
+          },
+          "main_heroid": 94,
+          "main_hero_win_rate": 0.521384,
+          "main_hero_appearance_rate": 0.004018,
+          "main_hero_ban_rate": 0.047438
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Yu Zhong"
+            }
+          },
+          "main_heroid": 95,
+          "main_hero_win_rate": 0.541449,
+          "main_hero_appearance_rate": 0.07825,
+          "main_hero_ban_rate": 0.043974
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Luo Yi"
+            }
+          },
+          "main_heroid": 96,
+          "main_hero_win_rate": 0.516561,
+          "main_hero_appearance_rate": 0.004054,
+          "main_hero_ban_rate": 0.0628
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Benedetta"
+            }
+          },
+          "main_heroid": 97,
+          "main_hero_win_rate": 0.580415,
+          "main_hero_appearance_rate": 0.062024,
+          "main_hero_ban_rate": 0.0927
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Khaleed"
+            }
+          },
+          "main_heroid": 98,
+          "main_hero_win_rate": 0.451597,
+          "main_hero_appearance_rate": 0.00296,
+          "main_hero_ban_rate": 0.135509
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Barats"
+            }
+          },
+          "main_heroid": 99,
+          "main_hero_win_rate": 0.441283,
+          "main_hero_appearance_rate": 0.001334,
+          "main_hero_ban_rate": 0.359538
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Brody"
+            }
+          },
+          "main_heroid": 100,
+          "main_hero_win_rate": 0.537359,
+          "main_hero_appearance_rate": 0.003375,
+          "main_hero_ban_rate": 0.033253
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Yve"
+            }
+          },
+          "main_heroid": 101,
+          "main_hero_win_rate": 0.574385,
+          "main_hero_appearance_rate": 0.004094,
+          "main_hero_ban_rate": 0.209424
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Mathilda"
+            }
+          },
+          "main_heroid": 102,
+          "main_hero_win_rate": 0.554648,
+          "main_hero_appearance_rate": 0.046605,
+          "main_hero_ban_rate": 0.337907
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Paquito"
+            }
+          },
+          "main_heroid": 103,
+          "main_hero_win_rate": 0.496489,
+          "main_hero_appearance_rate": 0.048066,
+          "main_hero_ban_rate": 0.274971
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Gloo"
+            }
+          },
+          "main_heroid": 104,
+          "main_hero_win_rate": 0.447441,
+          "main_hero_appearance_rate": 0.001325,
+          "main_hero_ban_rate": 0.484669
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Beatrix"
+            }
+          },
+          "main_heroid": 105,
+          "main_hero_win_rate": 0.457905,
+          "main_hero_appearance_rate": 0.002722,
+          "main_hero_ban_rate": 0.448652
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Phoveus"
+            }
+          },
+          "main_heroid": 106,
+          "main_hero_win_rate": 0.548492,
+          "main_hero_appearance_rate": 0.003091,
+          "main_hero_ban_rate": 0.288174
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Natan"
+            }
+          },
+          "main_heroid": 107,
+          "main_hero_win_rate": 0.530669,
+          "main_hero_appearance_rate": 0.079075,
+          "main_hero_ban_rate": 0.042508
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Aulus"
+            }
+          },
+          "main_heroid": 108,
+          "main_hero_win_rate": 0.583057,
+          "main_hero_appearance_rate": 0.003962,
+          "main_hero_ban_rate": 0.400314
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Aamon"
+            }
+          },
+          "main_heroid": 109,
+          "main_hero_win_rate": 0.574528,
+          "main_hero_appearance_rate": 0.003013,
+          "main_hero_ban_rate": 0.425246
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Valentina"
+            }
+          },
+          "main_heroid": 110,
+          "main_hero_win_rate": 0.531717,
+          "main_hero_appearance_rate": 0.003485,
+          "main_hero_ban_rate": 0.350475
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Edith"
+            }
+          },
+          "main_heroid": 111,
+          "main_hero_win_rate": 0.456624,
+          "main_hero_appearance_rate": 0.084363,
+          "main_hero_ban_rate": 0.015047
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Floryn"
+            }
+          },
+          "main_heroid": 112,
+          "main_hero_win_rate": 0.406935,
+          "main_hero_appearance_rate": 0.087773,
+          "main_hero_ban_rate": 0.161751
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Yin"
+            }
+          },
+          "main_heroid": 113,
+          "main_hero_win_rate": 0.486758,
+          "main_hero_appearance_rate": 0.000715,
+          "main_hero_ban_rate": 0.253124
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Melissa"
+            }
+          },
+          "main_heroid": 114,
+          "main_hero_win_rate": 0.552052,
+          "main_hero_appearance_rate": 0.062483,
+          "main_hero_ban_rate": 0.442237
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Xavier"
+            }
+          },
+          "main_heroid": 115,
+          "main_hero_win_rate": 0.513832,
+          "main_hero_appearance_rate": 0.000521,
+          "main_hero_ban_rate": 0.125637
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Julian"
+            }
+          },
+          "main_heroid": 116,
+          "main_hero_win_rate": 0.562398,
+          "main_hero_appearance_rate": 0.078663,
+          "main_hero_ban_rate": 0.438957
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Fredrinn"
+            }
+          },
+          "main_heroid": 117,
+          "main_hero_win_rate": 0.529613,
+          "main_hero_appearance_rate": 0.00487,
+          "main_hero_ban_rate": 0.103303
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Joy"
+            }
+          },
+          "main_heroid": 118,
+          "main_hero_win_rate": 0.435151,
+          "main_hero_appearance_rate": 0.060154,
+          "main_hero_ban_rate": 0.168348
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Novaria"
+            }
+          },
+          "main_heroid": 119,
+          "main_hero_win_rate": 0.555144,
+          "main_hero_appearance_rate": 0.065059,
+          "main_hero_ban_rate": 0.081446
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Arlott"
+            }
+          },
+          "main_heroid": 120,
+          "main_hero_win_rate": 0.465728,
+          "main_hero_appearance_rate": 0.023693,
+          "main_hero_ban_rate": 0.167167
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Ixia"
+            }
+          },
+          "main_heroid": 121,
+          "main_hero_win_rate": 0.490748,
+          "main_hero_appearance_rate": 0.00457,
+          "main_hero_ban_rate": 0.407231
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Nolan"
+            }
+          },
+          "main_heroid": 122,
+          "main_hero_win_rate": 0.537418,
+          "main_hero_appearance_rate": 0.002369,
+          "main_hero_ban_rate": 0.067201
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Cici"
+            }
+          },
+          "main_heroid": 123,
+          "main_hero_win_rate": 0.433509,
+          "main_hero_appearance_rate": 0.002715,
+          "main_hero_ban_rate": 0.295765
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Chip"
+            }
+          },
+          "main_heroid": 124,
+          "main_hero_win_rate": 0.495935,
+          "main_hero_appearance_rate": 0.00374,
+          "main_hero_ban_rate": 0.489774
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Zhuxin"
+            }
+          },
+          "main_heroid": 125,
+          "main_hero_win_rate": 0.52453,
+          "main_hero_appearance_rate": 0.056832,
+          "main_hero_ban_rate": 0.43743
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Suyou"
+            }
+          },
+          "main_heroid": 126,
+          "main_hero_win_rate": 0.575121,
+          "main_hero_appearance_rate": 0.018037,
+          "main_hero_ban_rate": 0.304524
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Lukas"
+            }
+          },
+          "main_heroid": 127,
+          "main_hero_win_rate": 0.529968,
+          "main_hero_appearance_rate": 0.001433,
+          "main_hero_ban_rate": 0.401098
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Kalea"
+            }
+          },
+          "main_heroid": 128,
+          "main_hero_win_rate": 0.505535,
+          "main_hero_appearance_rate": 0.079487,
+          "main_hero_ban_rate": 0.21414
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Zetian"
+            }
+          },
+          "main_heroid": 129,
+          "main_hero_win_rate": 0.506578,
+          "main_hero_appearance_rate": 0.001066,
+          "main_hero_ban_rate": 0.318689
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Obsidia"
+            }
+          },
+          "main_heroid": 130,
+          "main_hero_win_rate": 0.59189,
+          "main_hero_appearance_rate": 0.072578,
+          "main_hero_ban_rate": 0.118579
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Sora"
+            }
+          },
+          "main_heroid": 131,
+          "main_hero_win_rate": 0.596668,
+          "main_hero_appearance_rate": 0.003817,
+          "main_hero_ban_rate": 0.404125
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Marcel"
+            }
+          },
+          "main_heroid": 132,
+          "main_hero_win_rate": 0.569025,
+          "main_hero_appearance_rate": 0.002625,
+          "main_hero_ban_rate": 0.448566
+        }
+      },
+      {
+        "data": {
+          "main_hero": {
+            "data": {
+              "name": "Hirara"
+            }
+          },
+          "main_heroid": 133,
+          "main_hero_win_rate": 0.442691,
+          "main_hero_appearance_rate": 0.007108,
+          "main_hero_ban_rate": 0.127716
+        }
+      }
+    ],
+    "total": 133
+  },
+  "traceID": null
+}

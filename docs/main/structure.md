@@ -180,6 +180,10 @@ scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named
 - `.github/workflows/refresh.yml` runs the plan, the asset gate, and the tests on every pull request that touches the assets or the scripts. It touches no network, so it cannot be throttled and cannot fail because the upstream service is down.
 - `.github/workflows/update-hero-rates.yml` runs the refresh weekly and on demand, and publishes the result as a pull request. On a pull request that touches the pipeline it runs without publishing and attaches the refreshed catalogue for review.
 
+### The two CI workflows
+
+`.github/workflows/agent.yml` (Android CI) is the gate: it compiles, lints and runs the unit tests on every pull request. `.github/workflows/release.yml` (Android Release Build) only produces the artifacts — the debug APK, the release APK and the AAB — and does **not** run the unit tests again, because the CI workflow already ran them on the same commit. Both workflows turn a failure into an annotation: the Kotlin compiler errors with their file and line, and a Gradle failure (a dependency that cannot be resolved, a task that cannot run) or a failing test with its reason, so a red check says why it is red without opening the log.
+
 ## 3. Startup and navigation chain
 
 ### 3.1 Process and data startup

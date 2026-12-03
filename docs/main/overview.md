@@ -228,7 +228,8 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
 - [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
 - [ ] Collapse the duplicated hero relationship fields (`counters`/`counteredBy`/`synergies` vs `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners`) to one canonical pair.
-- [ ] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging.
+- [~] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging. The game-data update flow has its own suite now (`GameDataUpdateTest`, 12 tests: the bundled fallback, the atomic install, the validation, the mixed-patch refusal and the per-file status); the guide linking and the patch merging are still untested.
+- [x] The release workflow builds the artifacts only: the unit tests run in the Android CI workflow on every pull request, and a failing build — a Gradle error or a failing test — now says why it failed in the check itself.
 - [ ] Consolidate the duplicated guide JSON parsing logic so screen summaries and overlay execution cannot silently diverge.
 - [ ] Add a visible data freshness / source details screen and a consistent stale-data warning.
 - [ ] Audit all guide steps, objective timings, and role recommendations against the current live patch before publishing a new data snapshot.

@@ -51,19 +51,24 @@ import com.mlbb.plus.ui.BackgroundStartSettings
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataCredits
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.viewmodel.GameDataUpdateUiState
 
 @Composable
 fun SettingsScreen(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {},
-    onBackgroundStartReturned: () -> Unit = {}
+    onBackgroundStartReturned: () -> Unit = {},
+    dataUpdate: GameDataUpdateUiState = GameDataUpdateUiState(),
+    onCheckGameDataUpdates: () -> Unit = {},
+    onAutoGameDataUpdatesChange: (Boolean) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -80,6 +85,9 @@ fun SettingsScreen(
             onOverlayGrantedChange = onOverlayGrantedChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
             onBackgroundStartReturned = onBackgroundStartReturned,
+            dataUpdate = dataUpdate,
+            onCheckGameDataUpdates = onCheckGameDataUpdates,
+            onAutoGameDataUpdatesChange = onAutoGameDataUpdatesChange,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -93,6 +101,9 @@ private fun SettingsContent(
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
+    dataUpdate: GameDataUpdateUiState,
+    onCheckGameDataUpdates: () -> Unit,
+    onAutoGameDataUpdatesChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -324,6 +335,12 @@ private fun SettingsContent(
 
             DataFilesSection()
 
+            GameDataUpdateSection(
+                state = dataUpdate,
+                onCheck = onCheckGameDataUpdates,
+                onAutoChange = onAutoGameDataUpdatesChange
+            )
+
             // The credit the data requires, and the line that says what this
             // project is not. The win/pick/ban numbers in the catalogue come
             // from a third party that reads the game's public services, so a
@@ -333,15 +350,12 @@ private fun SettingsContent(
             AppCard(modifier = Modifier.testTag("settings_data_credits_card")) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                     Text(
-                        text = "Data from Rone Arena API. Game data © Moonton.",
+                        text = GameDataCredits.ATTRIBUTION,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "MLBB Plus is an independent fan project. It is not affiliated with, " +
-                            "endorsed by, or sponsored by Moonton or Rone Arena. The win/pick/ban " +
-                            "figures are an unofficial aggregation of the game's public services, " +
-                            "not the publisher's own statistics, and they shift daily.",
+                        text = GameDataCredits.NON_AFFILIATION + GameDataCredits.NON_AFFILIATION_DETAIL,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

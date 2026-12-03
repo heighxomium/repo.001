@@ -95,7 +95,9 @@ fun HeroesScreen(
     var sort by rememberSaveable { mutableStateOf(HeroSort.RECOMMENDED) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
-    val allHeroes = remember { GameData.liveHeroes }
+    // The catalogue revision is the key: a downloaded update replaces the hero
+    // list, and without the key this screen would keep the old one.
+    val allHeroes = remember(GameData.revision) { GameData.liveHeroes }
 
     val roles = remember(allHeroes) {
         val heroRoles = allHeroes.flatMap { listOfNotNull(it.role, it.secondaryRole) }

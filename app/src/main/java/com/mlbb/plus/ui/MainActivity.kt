@@ -64,6 +64,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.mlbb.plus.R
+import com.mlbb.plus.data.GameDataUpdateScheduler
+import com.mlbb.plus.data.GameDataUpdateSettings
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
@@ -96,6 +98,9 @@ class MainActivity : ComponentActivity() {
         GameData.load(this)
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)
+        appViewModel.refreshGameDataStatus(this)
+        // The periodic game-data check follows the player's choice in Settings.
+        GameDataUpdateScheduler.sync(this, GameDataUpdateSettings.autoUpdateEnabled(this))
         setContent {
             MLBBPlusApp(
                 viewModel = appViewModel,
@@ -438,6 +443,10 @@ private fun MLBBPlusApp(
                         }
 
                         composable<AppRoute.SettingsRoute> {
+                            // The status can have changed while the app was in the
+                            // background (a periodic check, for instance), so it is read
+                            // again whenever Settings comes to the front.
+                            LaunchedEffect(Unit) { viewModel.refreshGameDataStatus(ctx) }
                             SettingsScreen(
                                 overlayGranted = uiState.overlayGranted,
                                 onOverlayGrantedChange = { wanted ->
@@ -457,6 +466,11 @@ private fun MLBBPlusApp(
                                     coroutineScope.launch {
                                         snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
                                     }
+                                },
+                                dataUpdate = uiState.dataUpdate,
+                                onCheckGameDataUpdates = { viewModel.checkGameDataUpdates(ctx) },
+                                onAutoGameDataUpdatesChange = { enabled ->
+                                    viewModel.setAutoGameDataUpdates(enabled, ctx)
                                 }
                             )
                         }

@@ -5,6 +5,7 @@ package com.mlbb.plus.ui.widgets
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.mlbb.plus.data.GameDataAssets
 import com.mlbb.plus.tts.SpokenStep
 import org.json.JSONArray
 import org.json.JSONObject
@@ -224,8 +225,30 @@ private fun parseBuffList(array: JSONArray?): List<GuideBlessing> {
     }
 }
 
-internal fun loadGuide(context: Context, role: String): GuideData = runCatching {
-    val source = context.assets.open(guideAssetFor(role)).bufferedReader().use { it.readText() }
+/**
+ * The guide of one role for the overlay: the downloaded copy when there is one, the
+ * bundled file otherwise.
+ *
+ * This is the overlay's own parser, and it reads the same way [GuideLoader] does, so
+ * an installed update reaches the overlay and the screens alike. A download that
+ * cannot be parsed falls back to the bundle instead of leaving the guide empty.
+ */
+internal fun loadGuide(context: Context, role: String): GuideData {
+    val assetName = guideAssetFor(role)
+    val downloaded = GameDataAssets.overlayText(context, assetName)
+    if (downloaded != null) {
+        val parsed = runCatching { parseGuide(downloaded) }.getOrNull()
+        if (parsed != null && parsed.plans.isNotEmpty()) return parsed
+        android.util.Log.w("RoamGuideWidget", "Could not read the downloaded $assetName; using the bundled file")
+    }
+    return runCatching { parseGuide(GameDataAssets.bundledText(context, assetName)) }
+        .getOrElse { e ->
+            android.util.Log.w("RoamGuideWidget", "Could not load $assetName: ${e.message}")
+            GuideData()
+        }
+}
+
+private fun parseGuide(source: String): GuideData {
     val root = JSONObject(source)
     val roles = root.optJSONArray("roles") ?: root.optJSONArray("plans") ?: root.optJSONArray("types") ?: JSONArray()
     val plans = buildList {
@@ -270,9 +293,6 @@ internal fun loadGuide(context: Context, role: String): GuideData = runCatching 
         spells = spells,
         spellDefaults = defaults
     )
-}.getOrElse { e ->
-    android.util.Log.w("RoamGuideWidget", "Could not load ${guideAssetFor(role)}: ${e.message}")
-    GuideData()
 }
 
 internal fun formatGameTime(seconds: Int): String {

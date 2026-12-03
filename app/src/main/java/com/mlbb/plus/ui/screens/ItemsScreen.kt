@@ -84,7 +84,9 @@ fun ItemsScreen(
     var sort by rememberSaveable { mutableStateOf(ItemSort.RECOMMENDED) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
-    val activeItems = remember { GameData.items.filter { it.status == "active" } }
+    // The catalogue revision is the key: a downloaded update replaces the item
+    // list, and without the key this screen would keep the old one.
+    val activeItems = remember(GameData.revision) { GameData.items.filter { it.status == "active" } }
     val categories = remember(activeItems) {
         val cats = activeItems.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
         listOf("All") + cats

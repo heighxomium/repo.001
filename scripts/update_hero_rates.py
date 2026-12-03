@@ -97,7 +97,15 @@ def fetch_json(url, timeout=120, attempts=4):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 body = response.read().decode("utf-8")
-            return json.loads(body)
+                print("  HTTP %s, %s, %d bytes"
+                      % (response.status,
+                         response.headers.get("Content-Type", "?"), len(body)))
+            payload = json.loads(body)
+            if not isinstance(payload, dict):
+                raise RunError(
+                    "the response was not an object. It began with: %s"
+                    % " ".join(body[:300].split()))
+            return payload
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")
             last = "HTTP %s from %s" % (exc.code, url)

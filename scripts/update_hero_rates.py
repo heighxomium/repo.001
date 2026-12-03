@@ -165,15 +165,14 @@ def alternative_endpoint(body):
     return None
 
 
-def fetch_snapshot(source, endpoint, params, size=200):
+def fetch_payload(source, endpoint, params, size=200):
     """One request returns the whole roster, so a run costs one call."""
     query = dict(params)
     query["size"] = size
     url = "%s%s?%s" % (source.rstrip("/"), endpoint,
                        urllib.parse.urlencode(query))
     print("  GET %s" % url)
-    payload = fetch_json(url)
-    return read_envelope(payload)
+    return fetch_json(url)
 
 
 def read_envelope(payload):
@@ -474,7 +473,7 @@ def main(argv=None):
             payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
             print("  reading the captured response %s" % args.input)
         else:
-            payload = fetch_snapshot(args.source, endpoint, params)
+            payload = fetch_payload(args.source, endpoint, params)
         data, records = read_envelope(payload)
         rates = read_records(records)
         validate_coverage(rates, roster_ids)

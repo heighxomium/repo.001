@@ -110,6 +110,43 @@ class WidgetModeLayoutTest {
         assertEquals(0.0, laneCooldownProgress(120, 100, 0).toDouble(), 0.0)
     }
 
+    // ---------------------------------------------------------------
+    // The spell picker's order, shared by the card's tracker and mini's cluster
+    // ---------------------------------------------------------------
+
+    @Test
+    fun pickerSortsSpellsByNameNotByRosterOrder() {
+        // What the guide file happens to list is not what a menu should show: five to thirteen rows
+        // only get found by eye if they are alphabetical.
+        val roster = listOf("Flicker", "Sprint", "Execute", "Recover", "Purify")
+        assertEquals(
+            listOf("Execute", "Flicker", "Purify", "Recover", "Sprint"),
+            inPickerOrder(roster) { it })
+    }
+
+    @Test
+    fun pickerIgnoresCaseWhenSorting() {
+        // Real rows mix cases across guide files. A case-sensitive compareTo floats every capitalised
+        // name above every lowercase one, which would bury "arrow" under "Flicker"; A→Z means a→z.
+        assertEquals(
+            listOf("arrow", "Bolt", "Flicker"),
+            inPickerOrder(listOf("Flicker", "Bolt", "arrow")) { it })
+    }
+
+    @Test
+    fun pickerKeepsTiesInTheOrderTheyArrived() {
+        // Two lanes can be granted the same spell name with different cooldowns. Sorting must not
+        // reshuffle those into an arbitrary order the seconds could contradict.
+        val rows = listOf("Flicker/108", "Flicker/90", "Aegis/60")
+        assertEquals(listOf("Aegis/60", "Flicker/108", "Flicker/90"), inPickerOrder(rows) { it.substringBefore('/') })
+    }
+
+    @Test
+    fun anEmptyOrSingleRowRosterSurvivesTheSort() {
+        assertEquals(emptyList<String>(), inPickerOrder(emptyList<String>()) { it })
+        assertEquals(listOf("Flicker"), inPickerOrder(listOf("Flicker")) { it })
+    }
+
     @Test
     fun aZeroLengthCooldownNeverDividesByZero() {
         // A guide file with a bad cooldown_seconds: 0 must not crash the cell or its bar.

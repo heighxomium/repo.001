@@ -13,11 +13,11 @@ import androidx.core.content.edit
  *
  * The three modes (labels and copy live in res/values/strings.xml):
  *
- *  - [MODE_FULL] (default): the whole guide — header card, the −/+ that folds Row 2,
+ *  - [MODE_FULL]: the whole guide — header card, the −/+ that folds Row 2,
  *    the step description with the clock corrections, and the collapsed enemy spell tracker.
  *  - [MODE_SIMPLIFIED]: the header card alone. No −/+ button and no Row 2, so the card is
  *    one row tall; the spell tracker and the Voice Guide On / Off control stay.
- *  - [MODE_MINI]: no card at all — five circular lane buttons and a small return control.
+ *  - [MODE_MINI] (default): no card at all — five circular lane buttons and a small return control.
  *    The game clock starts on its own, so enemy spell cooldowns keep counting down even
  *    while the widget is collapsed back to the bubble.
  *
@@ -35,8 +35,16 @@ object FloatingGuideSettings {
     /** Five lane buttons + a return-to-bubble control; the timer runs in the background. */
     const val MODE_MINI = "mini"
 
-    /** What an untouched install shows. */
-    const val DEFAULT_MODE = MODE_FULL
+    /**
+     * What an untouched install shows: mini.
+     *
+     * Mini is the default because it is the only mode that is useful with no setup — the lane
+     * cooldowns keep counting while the widget is folded back to the bubble, so a player who never
+     * opens Settings still gets the readout instead of a card they have to widen. Full and
+     * simplified remain one selection away, and a stored choice always wins over this default, so
+     * nobody's existing setting is touched by the change.
+     */
+    const val DEFAULT_MODE = MODE_MINI
 
     /** The selectable modes, in the order Settings lists them. */
     val MODES: List<String> = listOf(MODE_FULL, MODE_SIMPLIFIED, MODE_MINI)

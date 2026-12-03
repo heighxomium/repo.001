@@ -1458,8 +1458,18 @@ private fun EnemySpellTrackerWidget(
 }
 
 /**
+ * A menu's order is a presentation choice, not the data's: the roster ships spells in the order the
+ * guide happens to list them, which makes a five-item picker a memory test. So pickers go A→Z by
+ * name, case-insensitively, because "Flicker" must not jump above "Arrow" on a capital letter. Ties
+ * keep their input order, since the sort is stable.
+ */
+internal fun <T> inPickerOrder(items: List<T>, nameOf: (T) -> String): List<T> =
+    items.sortedBy { nameOf(it).lowercase() }
+
+/**
  * The long-press menu that changes a lane's battle spell. Shared by the card's tracker row and
- * mini's lane cluster, so both shapes offer the same list from the same guide table.
+ * mini's lane cluster, so both shapes offer the same list from the same guide table, in the same
+ * order — the alphabetical one [inPickerOrder] gives.
  */
 @Composable
 private fun LaneSpellPickerMenu(
@@ -1470,7 +1480,7 @@ private fun LaneSpellPickerMenu(
     onPick: (TrackedSpell) -> Unit
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        spells.forEach { spell ->
+        inPickerOrder(spells) { it.name }.forEach { spell ->
             val isSelected = spell.name == selectedName
             DropdownMenuItem(
                 text = {
@@ -1573,9 +1583,10 @@ private fun MiniSpellCluster(
                         )
                         // The lane's own charge, on the inside of its border: the same fraction the
                         // bubble is painting, so one number is drawn twice rather than twice measured.
-                        // A ready cell stays bare, because full is its resting look, not a reward.
+                        // Full gold is what "he still has it" looks like — laneRingCharge is 1f for a
+                        // spell that was never used and for one that just came back, so no branch here
+                        // is needed for the resting state, and none is allowed to disagree.
                         .drawBehind {
-                            if (!isCoolingDown) return@drawBehind
                             val inset = 2.5.dp.toPx()
                             drawArc(
                                 color = if (urgent) GuideRed else TrackerGold,

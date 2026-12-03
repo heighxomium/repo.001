@@ -55,6 +55,7 @@ import com.mlbb.plus.tts.VoiceModel
 import com.mlbb.plus.tts.VoiceModelInstaller
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppExposedDropdown
 import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
@@ -352,7 +353,10 @@ private fun SettingsContent(
 }
 
 /**
- * The floating guide's three display modes, as a one-of-N row in the FLOATING GUIDE section.
+ * The floating guide's three display modes, as one drop-down in the FLOATING GUIDE section.
+ *
+ * Exactly one mode is ever true and each needs an explanation, so this is a menu rather than a row
+ * of chips: the field names the choice, the line under it says what the choice means.
  *
  * Writes go through [FloatingGuideSettings], and its `revision` is read here and inside the
  * overlay, so a change lands on a running guide immediately — no relaunch, and the game clock,
@@ -375,38 +379,23 @@ private fun WidgetDisplayModeCard() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-        ) {
-            FloatingGuideSettings.MODES.forEach { mode ->
-                val (labelRes, descriptionRes) = modeStrings(mode)
-                FilterChip(
-                    selected = mode == selectedMode,
-                    onClick = { FloatingGuideSettings.setWidgetDisplayMode(context, mode) },
-                    modifier = Modifier
-                        .heightIn(min = AppDimens.TouchTargetMin)
-                        .testTag("settings_widget_display_mode_$mode"),
-                    shape = AppShapes.Chip,
-                    label = {
-                        Column {
-                            Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                text = stringResource(descriptionRes),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary
-                    )
-                )
-            }
-        }
+        AppExposedDropdown(
+            label = stringResource(R.string.guide_mode_field_label),
+            selectedOption = selectedMode,
+            options = FloatingGuideSettings.MODES,
+            // displayFor is a plain (String) -> String the menu calls while it composes, not a
+            // composable slot, so its labels come from the context rather than stringResource.
+            displayFor = { mode -> context.getString(modeStrings(mode).first) },
+            onSelect = { FloatingGuideSettings.setWidgetDisplayMode(context, it) },
+            fieldModifier = Modifier.testTag("settings_widget_display_mode_menu")
+        )
+        // A drop-down can only ever show the one value that is true, so the chosen mode's own
+        // explanation stays below it — the row of chips used to carry all three at once.
+        Text(
+            text = stringResource(modeStrings(selectedMode).second),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(
             text = stringResource(R.string.guide_mode_applied),
             style = MaterialTheme.typography.bodySmall,
@@ -415,7 +404,7 @@ private fun WidgetDisplayModeCard() {
     }
 }
 
-/** Label + one-line description for a display mode, in the order the chips show them. */
+/** Label + one-line description for a display mode; the menu lists them in `MODES` order. */
 private fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
     FloatingGuideSettings.MODE_SIMPLIFIED ->
         R.string.guide_mode_simplified to R.string.guide_mode_simplified_desc

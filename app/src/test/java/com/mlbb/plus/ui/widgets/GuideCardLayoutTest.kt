@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.widgets
 
+import android.app.Application
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertContentDescriptionContains
@@ -9,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.test.core.app.ApplicationProvider
+import com.mlbb.plus.ui.FloatingGuideSettings
 import androidx.compose.ui.unit.width
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertTrue
@@ -34,7 +37,13 @@ class GuideCardLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val app: Application get() = ApplicationProvider.getApplicationContext()
+
     private fun setCard(screenWidthDp: Float) {
+        // Pinned, not inherited: this file measures the CARD, and since 2026-12-02 an untouched
+        // install opens in mini, which draws no card at all. A layout test that read the default
+        // would silently start testing nothing the moment the default moved.
+        FloatingGuideSettings.setWidgetDisplayMode(app, FloatingGuideSettings.MODE_FULL)
         composeRule.setContent {
             MLBBPlusTheme {
                 RoamGuideWidget(

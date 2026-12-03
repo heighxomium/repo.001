@@ -38,6 +38,18 @@ class LaneRingTest {
     }
 
     @Test
+    fun readyNeedsNoSpecialCaseBecauseFullIsAlreadyItsLook() {
+        // The arc is gold at both ends of the wait and fullness is what carries the meaning, so
+        // "ready" must not be a second thing to paint. Both ways of arriving at rest are covered:
+        // a spell that was never used, and one whose seconds have run out or overshot the clamp.
+        // Mini's lane circle used to carry an `if (!isCoolingDown) return` to stay bare; that
+        // branch is gone precisely because these two lines are true.
+        assertEquals(1f, laneRingCharge(cooldown, usedAtSeconds = null, elapsedSeconds = 30), 0f)
+        assertEquals(1f, laneRingCharge(cooldown, usedAtSeconds = 10, elapsedSeconds = 130), 0f)
+        assertEquals("the exact frame the seconds run out", 1f, laneRingCharge(cooldown, 10, 10 + cooldown), 0f)
+    }
+
+    @Test
     fun chargeIsClampedAtBothEnds() {
         // A rewind of the game clock puts elapsed behind the tap; a stale tap sits far past the end.
         assertEquals(0f, laneRingCharge(cooldown, usedAtSeconds = 100, elapsedSeconds = 20), 0f)

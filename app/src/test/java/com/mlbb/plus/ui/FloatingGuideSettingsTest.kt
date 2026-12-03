@@ -14,8 +14,8 @@ import org.robolectric.annotation.Config
 /**
  * app/src/test/java/com/mlbb/plus/ui/FloatingGuideSettingsTest.kt
  *
- * The one preference the feature owns: its default, its round-trip, what an unknown value does,
- * and the revision counter that lets an already-running overlay follow the setting. Robolectric
+ * The one preference the feature owns: its default (mini), its round-trip, what an unknown value
+ * does, and the revision counter that lets an already-running overlay follow the setting. Robolectric
  * supplies real [Context.getSharedPreferences], so the persistence path under test is the
  * production one.
  */
@@ -26,9 +26,13 @@ class FloatingGuideSettingsTest {
     private val app: Application get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun untouchedInstallGetsTheFullWidget() {
-        assertEquals(FloatingGuideSettings.DEFAULT_MODE, FloatingGuideSettings.MODE_FULL)
-        assertEquals(FloatingGuideSettings.MODE_FULL, FloatingGuideSettings.widgetDisplayMode(app))
+    fun untouchedInstallGetsMini() {
+        // Mini is the default because it is the one mode that reads without being opened: the lane
+        // cooldowns keep counting while the widget is folded back to the bubble. A stored choice
+        // still wins (see everyModeRoundTripsThroughPreferences), so this only ever changes what a
+        // fresh install sees.
+        assertEquals(FloatingGuideSettings.DEFAULT_MODE, FloatingGuideSettings.MODE_MINI)
+        assertEquals(FloatingGuideSettings.MODE_MINI, FloatingGuideSettings.widgetDisplayMode(app))
     }
 
     @Test
@@ -76,7 +80,11 @@ class FloatingGuideSettingsTest {
             .edit()
             .putString("widget_display_mode", "spell-cluster-v0")
             .apply()
-        assertEquals(FloatingGuideSettings.MODE_FULL, FloatingGuideSettings.widgetDisplayMode(app))
+        // Asserted against DEFAULT_MODE, not against a mode name: this is the same fallback an
+        // untouched install uses, and hardcoding "full" here is what made the 2026-12-02 flip to
+        // mini read as a broken widget rather than a moved default.
+        assertEquals(FloatingGuideSettings.DEFAULT_MODE, FloatingGuideSettings.widgetDisplayMode(app))
+        assertEquals(FloatingGuideSettings.MODE_MINI, FloatingGuideSettings.widgetDisplayMode(app))
     }
 
     @Test

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -33,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -200,42 +198,6 @@ internal fun laneRingSectors(
         ready = laneRingIsReady(remaining),
         urgent = remaining in 1..LANE_RING_URGENT_SECONDS
     )
-}
-
-/**
- * Mini's bubble: the five lane names printed on the ring band, so a sector's clock position is not
- * the only thing saying which lane it is. Drawn as real text over the painted ring rather than as
- * part of the arc, because the arc is stroked geometry in [Modifier.laneRing] and text needs a
- * typeface, a shadow and a font scale — all of which OutlinedText already handles for the seconds.
- *
- * Only ever composed while the ring is up (see [showsLaneRing]), and positioned by the same
- * [lanePentagonOffsets] the pentagon uses, at the band's own centre radius: the two shapes put a
- * lane on the same angle on purpose, so they share the maths that says where that is.
- */
-@Composable
-internal fun LaneRingBandLabels(sectors: List<LaneRingSector>, modifier: Modifier = Modifier) {
-    val radiusDp = (LANE_RING_SIZE / 2 - LANE_RING_BAND / 2).value
-    val offsets = lanePentagonOffsets(radiusDp)
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        sectors.forEach { sector ->
-            val index = laneRingPositionIndex(sector.lane) ?: return@forEach
-            val (offsetXDp, offsetYDp) = offsets[index]
-            OutlinedText(
-                text = laneShortLabel(sector.lane),
-                // One ink for every state: the shadow is what separates it from the gold band and
-                // from the game behind it, so the label does not need a colour of its own.
-                color = GuideText,
-                fontSize = RING_BAND_LABEL_SIZE,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.2.sp,
-                maxLines = 1,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .offset(offsetXDp.dp, offsetYDp.dp)
-                    .clearAndSetSemantics { }
-            )
-        }
-    }
 }
 
 /** The lane cell for TalkBack, worded the same in the tracker row and in mini's cluster. */

@@ -22,11 +22,17 @@ package com.mlbb.plus.ui.widgets
  *     achedon12/mlbb lane set), NOT drawn glyphs — `LaneIcon` renders them in both shapes, so the
  *     card's tracker row and this cluster can never disagree about what a lane looks like;
  *   - each lane is named in text as well as art — `laneShortLabel`, on the band and in the
- *     cluster — because position is the only other thing telling you which sector is which;
+ *     cluster — because position is the only other thing telling you which sector is which. On the
+ *     band the name is bent along the arc, one glyph at a time, in the same draw pass as the
+ *     sector it names, so text and arc share one set of angles; the two lower lanes (EXP, GOLD)
+ *     are written the other way round so every name still reads left to right;
  *   - the cluster publishes into [LaneRing] rather than the lane list moving here, so there is
  *     still exactly one owner of the countdowns (RoamGuideWidget) and no second copy to drift.
  */
 
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,7 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import kotlin.math.PI
@@ -63,6 +74,9 @@ internal val LANE_RING_SIZE = 56.dp
 
 /** Band thickness, measured off the mock as 0.18 x outer radius and rounded to whole dp. */
 internal val LANE_RING_BAND = 9.dp
+
+/** Width of the black outline around each band letter, as a fraction of the font size (the mock's is ~0.14 em). */
+internal const val LANE_RING_LABEL_OUTLINE_EM = 0.14f
 
 private val LaneRingGold = MLBBPlusColors.Gold
 private val LaneRingUrgent = MLBBPlusColors.Red
@@ -141,6 +155,50 @@ internal fun laneRingSectorStartDeg(index: Int): Float =
     laneRingSectorCenterDeg(index) - LANE_RING_SECTOR_SPAN_DEG / 2f
 
 /**
+ * True for the lanes on the lower half of the ring (EXP and GOLD), whose name would read upside
+ * down if it simply followed the band clockwise. Those are written counter-clockwise with the tops
+ * of the letters toward the shield, which is how the mock has them; ROAM, JGL and MID read
+ * clockwise with their tops outward. The test is the sign of the cosine of the lane's angle from
+ * 12 o'clock, so a lane exactly level with the centre is not flipped.
+ */
+internal fun laneRingLabelFlipped(index: Int): Boolean =
+    cos(LANE_RING_STEP_DEG * index * (PI.toFloat() / 180f)) < -0.001f
+
+/**
+ * The radius of the baseline a lane name sits on, so that the capitals are centred on the band's
+ * centre radius rather than hanging off it. Upright names have their baseline on the inner side of
+ * the capitals; flipped names (tops toward the shield) have it on the outer side.
+ */
+internal fun laneRingLabelBaselineRadius(bandCenterRadius: Float, capHeight: Float, flipped: Boolean): Float =
+    if (flipped) bandCenterRadius + capHeight / 2f else bandCenterRadius - capHeight / 2f
+
+/**
+ * Where each glyph of a lane name goes: the angle of its middle, in degrees clockwise from
+ * 12 o'clock, when the glyphs ([widths], then [tracking] between neighbours, all in the same unit
+ * as [radius]) are laid along an arc of [radius] and centred on [centerDeg].
+ *
+ * Reading order runs clockwise for an upright name and counter-clockwise for a [flipped] one, so
+ * the first letter is always the leftmost as the player sees it. Pure so the lettering is a
+ * testable number rather than a screenshot.
+ */
+internal fun laneRingGlyphAnglesDeg(
+    widths: List<Float>,
+    tracking: Float,
+    radius: Float,
+    centerDeg: Float,
+    flipped: Boolean
+): List<Float> {
+    if (widths.isEmpty() || radius <= 0f) return emptyList()
+    val direction = if (flipped) -1f else 1f
+    var cursor = -(widths.sum() + tracking * (widths.size - 1)) / 2f
+    return widths.map { width ->
+        val middle = cursor + width / 2f
+        cursor += width + tracking
+        centerDeg + direction * (middle / radius) * (180f / PI.toFloat())
+    }
+}
+
+/**
  * How much of a lane's cooldown has been waited out, measured the way the card measures it.
  *
  * A lane that was never used is READY, and rule 3 says ready is FULL — that is the one inversion that
@@ -212,4 +270,63 @@ internal fun Modifier.laneRing(snapshot: LaneRingSnapshot?): Modifier =
                 style = Stroke(width = band)
             )
         }
+        // Names last, so no sector's socket or fill can ever paint over a neighbour's lettering.
+        drawLaneRingLabels(snapshot, center, radius)
     }
+
+/**
+ * Prints each lane's name along the band, bent to the ring: every glyph is drawn upright in its own
+ * rotated frame, at the angle [laneRingGlyphAnglesDeg] gives it. Per glyph rather than text-on-path
+ * so the spacing is measured and testable, and so the flipped lanes need no reversed path.
+ *
+ * Black outline under a light fill, as in the mock — the outline is what separates the name from the
+ * gold band and from the game behind it. Paints are built here, not at file level, so that merely
+ * loading this file (the pure geometry above is unit-tested on the JVM) never touches
+ * `android.graphics`; this runs about once a second, on the cooldown tick.
+ */
+private fun DrawScope.drawLaneRingLabels(snapshot: LaneRingSnapshot, center: Offset, bandCenterRadius: Float) {
+    val textSize = RING_BAND_LABEL_SIZE.toPx()
+    val tracking = RING_BAND_LABEL_TRACKING.toPx()
+    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = GuideText.toArgb()
+        this.textSize = textSize
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+    }
+    val outline = Paint(fill).apply {
+        color = Color.Black.copy(alpha = 0.9f).toArgb()
+        style = Paint.Style.STROKE
+        strokeWidth = textSize * LANE_RING_LABEL_OUTLINE_EM
+        strokeJoin = Paint.Join.ROUND
+    }
+    val capHeight = Rect().also { fill.getTextBounds("H", 0, 1, it) }.height().toFloat()
+    drawIntoCanvas { canvas ->
+        val native = canvas.nativeCanvas
+        snapshot.sectors.forEach { sector ->
+            val index = laneRingPositionIndex(sector.lane) ?: return@forEach
+            val label = laneShortLabel(sector.lane)
+            val flipped = laneRingLabelFlipped(index)
+            val baseline = laneRingLabelBaselineRadius(bandCenterRadius, capHeight, flipped)
+            val angles = laneRingGlyphAnglesDeg(
+                widths = label.map { fill.measureText(it.toString()) },
+                tracking = tracking,
+                radius = baseline,
+                // laneRingSectorCenterDeg counts from 3 o'clock; the glyph maths counts from 12.
+                centerDeg = laneRingSectorCenterDeg(index) + 90f,
+                flipped = flipped
+            )
+            label.forEachIndexed { i, glyph ->
+                val text = glyph.toString()
+                native.save()
+                // An upright glyph is drawn at 12 o'clock and swung round to its angle. A flipped one
+                // is drawn at 6 o'clock — where "up" already points at the shield — and swung round
+                // from there, which is what the half-turn is for.
+                native.rotate(if (flipped) angles[i] - 180f else angles[i], center.x, center.y)
+                val y = if (flipped) center.y + baseline else center.y - baseline
+                native.drawText(text, center.x, y, outline)
+                native.drawText(text, center.x, y, fill)
+                native.restore()
+            }
+        }
+    }
+}

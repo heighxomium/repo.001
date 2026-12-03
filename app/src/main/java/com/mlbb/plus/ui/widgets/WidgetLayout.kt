@@ -40,6 +40,9 @@ internal val MINI_LANE_LABEL_SIZE = 7.sp
 // radius a 66° sector offers ~27 dp of arc and 9 dp of thickness, and "ROAM" at 6 sp needs ~15 x 4.
 // 7 sp still fits and 5 sp fits easily; 6 is where four capitals stop looking like a smudge.
 internal val RING_BAND_LABEL_SIZE = 6.sp
+// The gap between neighbouring letters of a band name, along the arc. The names are bent glyph by
+// glyph (see `drawLaneRingLabels`), so this is added between measured glyph widths.
+internal val RING_BAND_LABEL_TRACKING = 0.2.sp
 
 /** Card width in dp for a landscape screen of [screenWidthDp]. */
 internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =

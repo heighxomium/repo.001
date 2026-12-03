@@ -54,7 +54,7 @@ class LaneRingTest {
 
     @Test
     fun theBandLabelsSitOnTheBandNotInTheMiddle() {
-        // LaneRingBandLabels positions text at (outer radius - band / 2), the stroke centre of the
+        // The band names are centred on (outer radius - band / 2), the stroke centre of the
         // arc it is labelling: 23.5 dp on a 56 dp bubble with a 9 dp band. Off that number, the names
         // would drift onto the 26 dp shield or off the bubble's edge.
         val radius = (LANE_RING_SIZE / 2 - LANE_RING_BAND / 2).value
@@ -65,6 +65,87 @@ class LaneRingTest {
             lanePentagonOffsets(radius).size,
             LANE_RING_ORDER.size
         )
+    }
+
+    // ── The lettering bent along the band (the user's ring mock) ───────────────
+
+    @Test
+    fun theMocksDividersSitBetweenTheLanes() {
+        // Measured off the mock, clockwise from 12 o'clock: ROAM is centred on 12, so the dividers
+        // fall half a step either side of every lane centre.
+        val dividers = LANE_RING_ORDER.indices.map { (laneRingSectorCenterDeg(it) + 90f + LANE_RING_STEP_DEG / 2f) % 360f }
+        assertEquals(listOf(36f, 108f, 180f, 252f, 324f), dividers)
+    }
+
+    @Test
+    fun onlyTheTwoLowerLanesAreWrittenTheOtherWayRound() {
+        // ROAM, JGL and MID read clockwise with their tops outward; EXP and GOLD sit on the lower
+        // half, so they are flipped (tops toward the shield) and still read left to right.
+        assertEquals(
+            listOf(false, false, true, true, false),
+            LANE_RING_ORDER.indices.map { laneRingLabelFlipped(it) }
+        )
+    }
+
+    @Test
+    fun upright_names_run_clockwise_and_flipped_names_run_counterclockwise() {
+        val widths = listOf(4f, 4f, 4f, 4f)
+        val upright = laneRingGlyphAnglesDeg(widths, tracking = 1f, radius = 20f, centerDeg = 0f, flipped = false)
+        val flipped = laneRingGlyphAnglesDeg(widths, tracking = 1f, radius = 20f, centerDeg = 180f, flipped = true)
+        assertTrue("ROAM-style: each letter further clockwise", upright.zipWithNext().all { (a, b) -> b > a })
+        assertTrue("GOLD-style: each letter further counter-clockwise", flipped.zipWithNext().all { (a, b) -> b < a })
+    }
+
+    @Test
+    fun aNameIsCentredOnItsSectorWhicheverWayItReads() {
+        listOf(false, true).forEach { flipped ->
+            val angles = laneRingGlyphAnglesDeg(listOf(5f, 3f, 5f), tracking = 1f, radius = 21f, centerDeg = 72f, flipped = flipped)
+            assertEquals("symmetric glyphs straddle the sector centre", 72f, (angles.first() + angles.last()) / 2f, 0.001f)
+            assertEquals("the middle glyph is dead on it", 72f, angles[1], 0.001f)
+        }
+    }
+
+    @Test
+    fun glyphSpacingIsArcLengthOverRadius() {
+        // Two 4-wide glyphs and 2 of tracking: their centres are 6 apart along the arc, which at a
+        // radius of 18 is 6 / 18 rad.
+        val angles = laneRingGlyphAnglesDeg(listOf(4f, 4f), tracking = 2f, radius = 18f, centerDeg = 0f, flipped = false)
+        assertEquals(6f / 18f * (180f / kotlin.math.PI.toFloat()), angles[1] - angles[0], 0.001f)
+    }
+
+    @Test
+    fun nothingToLetterMeansNoAngles() {
+        assertTrue(laneRingGlyphAnglesDeg(emptyList(), 1f, 20f, 0f, false).isEmpty())
+        assertTrue(laneRingGlyphAnglesDeg(listOf(4f), 1f, 0f, 0f, false).isEmpty())
+    }
+
+    @Test
+    fun capitalsAreCentredOnTheBandWhicheverWayUp() {
+        // Upright: baseline on the inner side, tops reach out to the band's centre + half a cap.
+        // Flipped: baseline on the outer side, tops reach in. Either way the capitals straddle 23.5.
+        assertEquals(21.5f, laneRingLabelBaselineRadius(23.5f, 4f, flipped = false), 0.001f)
+        assertEquals(25.5f, laneRingLabelBaselineRadius(23.5f, 4f, flipped = true), 0.001f)
+    }
+
+    @Test
+    fun everyBandNameFitsInsideItsSectorEvenInWideCapitals() {
+        // 0.8 em a glyph is wider than any bold sans-serif capital but M and W, so this is a ceiling.
+        // Less the 6 degree divider, a sector has 60 degrees to spend.
+        val em = RING_BAND_LABEL_SIZE.value
+        val tracking = RING_BAND_LABEL_TRACKING.value
+        val bandCentre = (LANE_RING_SIZE / 2 - LANE_RING_BAND / 2).value
+        LANE_RING_ORDER.forEachIndexed { index, lane ->
+            val flipped = laneRingLabelFlipped(index)
+            val radius = laneRingLabelBaselineRadius(bandCentre, capHeight = em * 0.75f, flipped = flipped)
+            val widths = laneShortLabel(lane).map { em * 0.8f }
+            val angles = laneRingGlyphAnglesDeg(widths, tracking, radius, 0f, flipped)
+            val halfGlyphDeg = (widths.first() / 2f / radius) * (180f / kotlin.math.PI.toFloat())
+            val extent = kotlin.math.abs(angles.last() - angles.first()) + 2f * halfGlyphDeg
+            assertTrue(
+                "$lane spans $extent degrees of a ${LANE_RING_SECTOR_SPAN_DEG - 6f} degree budget",
+                extent <= LANE_RING_SECTOR_SPAN_DEG - 6f
+            )
+        }
     }
 
     @Test

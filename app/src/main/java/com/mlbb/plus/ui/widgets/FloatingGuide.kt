@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -146,7 +145,8 @@ fun FloatingGuide(
                     .clip(CircleShape)
                     .background(BubbleBackground)
                     .border(1.dp, BubbleBorder, CircleShape)
-                    // drawBehind, so the sectors land on top of the glass and under the shield icon.
+                    // drawBehind, so the sectors and their lane names land on top of the glass and under
+                    // the shield icon (the names sit on the band, clear of the 26 dp shield).
                     .laneRing(miniRing)
                     .clickable(enabled = landscape) { expanded = true }
                     .semantics {
@@ -164,17 +164,6 @@ fun FloatingGuide(
                     tint = MLBBPlusColors.Gold,
                     size = 26.dp
                 )
-                // The five lane names on the band, and only while the band exists. They sit above the
-                // sectors (drawBehind paints under children) and clear of the 26 dp shield, and they
-                // take no touches: the bubble's own clickable still owns the tap that opens the widget.
-                miniRing?.let { ring ->
-                    LaneRingBandLabels(
-                        sectors = ring.sectors,
-                        modifier = Modifier
-                            .matchParentSize()
-                            .testTag("overlay_mini_ring_labels")
-                    )
-                }
             }
         }
     }

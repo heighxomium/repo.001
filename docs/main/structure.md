@@ -124,8 +124,14 @@ MLBB-Plus/
 │       ├── review-2026-11-27.md
 │       └── static-checks-2026-11-28.md
 ├── scripts/
+│   ├── refresh.yml                           (the refresh scope contract)
+│   ├── refresh_plan.py                       (validates the plan, runs its checks)
+│   ├── tier_method.py                        (the tier method, shared by updater and check)
+│   ├── update_hero_rates.py                  (refreshes heroes.json from Rone Arena)
 │   ├── validate_assets.py
-│   └── update_tts_models.py
+│   ├── update_tts_models.py
+│   ├── requirements.txt                      (pinned PyYAML, hashed)
+│   └── tests/test_refresh.py                 (pipeline tests, standard library only)
 ├── gradle/
 │   ├── libs.versions.toml
 │   └── wrapper/{gradle-wrapper.jar,gradle-wrapper.properties}
@@ -140,6 +146,29 @@ MLBB-Plus/
 `app/src/main/assets/heroes/` contains **133** bundled hero portraits and `app/src/main/assets/items/` contains **99** item portraits — one WebP per active item record (`items/{id}.webp`). `app/src/main/assets/lanes/` holds the five lane emblems that BOTH in-game shapes render — the spell tracker's cells and mini's lane pentagon — quality-enhanced to 200×200 (from the community `achedon12/mlbb` lane visuals — game-derived art; see `icons.md`). Every declared local image path in both catalogues resolves; each item record additionally carries a remote `portrait` URL (Fandom) and Coil renders an initials fallback if an asset is unreadable. The resource directory contains launcher artwork and Android theme resources.
 
 `scripts/validate_assets.py` was referenced by `readme.md` and `refactoring-report.md` but was absent from the repository; it was recreated on 2026-11-27 and extended with cross-file referential checks (patch-change ID ↔ roster name, version agreement, guide staleness warnings). It currently passes with one warning: `roam_guide.json` declares `meta.latest = true` while pinned to patch 2.2.16a. `scripts/update_tts_models.py` (added 2026-11-27) maintains `app/src/main/assets/tts/tts-models.json`: it downloads and verifies the bundled voice packs against upstream `checksum.txt`, validates their layout, and regenerates the manifest (`--check` mode verifies without writing; `.github/workflows/update-tts-models.yml` runs it weekly and on dispatch).
+
+### The hero rate refresh pipeline (added 2026-12-03)
+
+The win/pick/ban figures and the tiers in `heroes.json` are the only fields a machine writes. The pipeline has four pieces and a contract:
+
+```text
+scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named in the plan
+        (scope)              (validates the scope)         (rates.units, tier.monotonic, …)
+                                   │
+                                   ▼
+                          scripts/update_hero_rates.py  ──►  heroes.json (atomic replace)
+                                   │      ▲
+                                   │      └── scripts/tier_method.py  (one copy of the tier rule)
+                                   ▼
+                          scripts/tests/test_refresh.py
+```
+
+- `scripts/refresh.yml` declares the endpoint, the window, the fields each task may write, the fields it must never touch, the tier method's parameters, and the attribution the data requires. Unknown keys are errors, so a typo cannot read as "off".
+- `scripts/refresh_plan.py` validates that plan, runs the checks it names against the bundled assets, and prints the write scope. It needs PyYAML (pinned and hashed in `scripts/requirements.txt`); everything else stays on the standard library.
+- `scripts/update_hero_rates.py` fetches the roster from the Rone Arena API, validates the response shape before trusting it, computes the tiers with `scripts/tier_method.py`, and replaces `heroes.json` atomically: a temporary file is written, parsed back, and only then swapped in. A failed run leaves the bundled file untouched.
+- `scripts/tier_method.py` holds the tier rule once, so the tier the updater writes and the tier the validator expects cannot drift apart.
+- `.github/workflows/refresh.yml` runs the plan, the asset gate, and the tests on every pull request that touches the assets or the scripts. It touches no network, so it cannot be throttled and cannot fail because the upstream service is down.
+- `.github/workflows/update-hero-rates.yml` runs the refresh weekly and on demand, and publishes the result as a pull request. On a pull request that touches the pipeline it runs without publishing and attaches the refreshed catalogue for review.
 
 ## 3. Startup and navigation chain
 

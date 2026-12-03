@@ -185,6 +185,13 @@ fun HeroDetailScreen(
                             color = MaterialTheme.colorScheme.tertiary
                         )
                     }
+                    // The credit the data requires, next to the numbers it
+                    // belongs to rather than buried in a settings screen.
+                    Text(
+                        text = "Data from Rone Arena API. Game data © Moonton.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 

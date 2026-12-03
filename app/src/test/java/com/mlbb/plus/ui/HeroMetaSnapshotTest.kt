@@ -55,14 +55,16 @@ class HeroMetaSnapshotTest {
     fun `the tier distribution matches the snapshot that was published`() {
         val declared = root.getJSONObject("tierSnapshot").getJSONObject("counts")
         val actual = GameData.heroes.groupingBy { it.tier }.eachCount()
-        declared.keys().forEach { tier ->
+        var declaredCount = 0
+        declared.keys().asSequence().forEach { tier ->
             assertEquals(
                 "Tier $tier count",
                 declared.getInt(tier),
                 actual[tier] ?: 0
             )
+            declaredCount += declared.getInt(tier)
         }
-        assertEquals("Heroes counted", declared.keys().sumOf { declared.getInt(it) }, GameData.heroes.size)
+        assertEquals("Heroes counted", declaredCount, GameData.heroes.size)
     }
 
     @Test

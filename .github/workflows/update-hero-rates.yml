@@ -64,7 +64,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
-          python3 scripts/update_hero_rates.py \
+          python3 scripts/update_hero_rates.py --only-if-changed \
             --emit-fixture build/rone_rank_response.json 2>&1 | tee refresh.log
           cp app/src/main/assets/heroes.json build/heroes.json
 

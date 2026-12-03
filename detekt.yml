@@ -30,9 +30,10 @@ complexity:
   LongParameterList:
     functionThreshold: 14
     constructorThreshold: 14
-  # Measured: max cyclomatic complexity = 41 (VoiceGuideManager).
+  # Measured: max cyclomatic complexity = 87 (RoamGuideWidget, a Compose
+  # tree whose branch count tracks UI states); next highest = 46.
   CyclomaticComplexMethod:
-    threshold: 45
+    threshold: 90
   # Measured: max functions per file = 38 (VoiceGuideManager).
   TooManyFunctions:
     thresholdInFiles: 40

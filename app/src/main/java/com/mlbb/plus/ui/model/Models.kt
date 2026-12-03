@@ -636,13 +636,16 @@ object GameData {
 
     // Maps are built once in load(). Rebuilding them on every read caused per-recomposition work.
     @Volatile private var cachedHeroesById: Map<Int, Hero> = emptyMap()
+
     @Volatile private var cachedItemsById: Map<Int, Item> = emptyMap()
     val heroesById: Map<Int, Hero> get() = cachedHeroesById
     val itemsById: Map<Int, Item> get() = cachedItemsById
 
     // Indexes over the guide files, built once in load().
     @Volatile private var heroGuideIndex: Map<Int, List<HeroGuideRef>> = emptyMap()
+
     @Volatile private var itemGuideIndex: Map<String, List<ItemGuideRef>> = emptyMap()
+
     @Volatile private var heroesByCoreItem: Map<Int, List<Hero>> = emptyMap()
 
     /** Every guide type that lists this hero as a pick (heroes.json id). */

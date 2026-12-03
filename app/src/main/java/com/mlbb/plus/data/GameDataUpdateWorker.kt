@@ -24,12 +24,10 @@ class GameDataUpdateWorker(
     params: WorkerParameters
 ) : Worker(context, params) {
 
-    override fun doWork(): Result {
-        return when (GameDataUpdater(applicationContext).update()) {
-            is GameDataUpdateResult.Success -> Result.success()
-            // A failed run installed nothing, so trying again later is safe.
-            is GameDataUpdateResult.Failed -> Result.retry()
-        }
+    override fun doWork(): Result = when (GameDataUpdater(applicationContext).update()) {
+        is GameDataUpdateResult.Success -> Result.success()
+        // A failed run installed nothing, so trying again later is safe.
+        is GameDataUpdateResult.Failed -> Result.retry()
     }
 }
 

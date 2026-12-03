@@ -49,6 +49,8 @@ jobs:
           set -o pipefail
           mkdir -p build/reports/detekt
           java -jar "detekt-cli-${DETEKT_VERSION}-all.jar" \
+            --build-upon-default-config \
+            --config detekt.yml \
             --input app/src \
             --report "sarif:build/reports/detekt/detekt.sarif" 2>&1 | tee detekt.log
 

@@ -120,6 +120,7 @@ data class Hero(
     val status: String = "live"
 ) {
     val isLive: Boolean get() = status != "advanced-server-only"
+
     // heroes.json fills win/pick/ban with 0.50 / 0.03 / 0.03 / 0.0 for heroes that have no
     // tracked data yet. Showing those as real stats is misleading, so the screens use this.
     // A snapshot that measured every hero says so, and then the placeholder test would
@@ -128,6 +129,7 @@ data class Hero(
         kotlin.math.abs(winRate - 0.50f) > 0.0005f || kotlin.math.abs(pickRate - 0.03f) > 0.0005f ||
             kotlin.math.abs(banRate - 0.03f) > 0.0005f || kotlin.math.abs(patchTrend) > 0.0005f
         )
+
     // True when the hero has the rich profile (skills / build / counters), not just a name + lane.
     val hasFullProfile: Boolean get() = skills.isNotEmpty() && (coreItems.isNotEmpty() || skills.size >= 3)
     val displayRole: String get() = if (secondaryRole != null) "$role / $secondaryRole" else role
@@ -249,6 +251,7 @@ data class PatchNotesFile(
     // "2.2.23" against the stamped version and therefore reported every guide as stale
     // (PatchNotesScreen coverage card and the in-match overlay patch label).
     val shortVersion: String get() = displayVersion.substringBefore("-").ifBlank { displayVersion }
+
     // Same fallback for the Advanced server, so no screen hard-codes the version.
     val advancedDisplayVersion: String get() = advancedServer.version.ifBlank { FALLBACK_ADVANCED_PATCH_VERSION }
 }
@@ -445,7 +448,7 @@ object JsonLoader {
                             statsDetailed = (0 until sdArr.length()).mapNotNull { j ->
                                 runCatching {
                                     val s = sdArr.getJSONObject(j)
-                                                    ItemStat(s.optStr("stat"), s.optStr("value"))
+                                    ItemStat(s.optStr("stat"), s.optStr("value"))
                                 }.getOrNull()
                             },
                             passiveName = passive?.optStr("name"), passiveDescription = passive?.optStr("description"),
@@ -505,8 +508,12 @@ object JsonLoader {
             itemChanges = (0 until itemArr.length()).mapNotNull { j ->
                 runCatching {
                     val it = itemArr.getJSONObject(j)
-                    PatchItemChange(itemId = it.optInt("itemId", 0), itemName = it.optStr("itemName"), type = it.optStr("type"),
-                        changes = if (it.has("changes")) it.optJSONArray("changes").toStringList() else emptyList())
+                    PatchItemChange(
+                        itemId = it.optInt("itemId", 0),
+                        itemName = it.optStr("itemName"),
+                        type = it.optStr("type"),
+                        changes = if (it.has("changes")) it.optJSONArray("changes").toStringList() else emptyList()
+                    )
                 }.getOrNull()
             },
             battlefieldChanges = if (o.has("battlefieldChanges")) o.optJSONArray("battlefieldChanges").toStringList() else emptyList(),

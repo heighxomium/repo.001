@@ -39,25 +39,25 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
-import com.mlbb.plus.ui.BackgroundStartSettings
-import com.mlbb.plus.ui.FloatingGuideSettings
-import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.GameDataCredits
 import com.mlbb.plus.ui.model.RoleTypes
+import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.viewmodel.GameDataUpdateUiState
 
 @Composable

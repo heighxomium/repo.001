@@ -4,8 +4,8 @@ package com.mlbb.plus.ui.widgets
 
 import android.content.Context
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
@@ -16,6 +16,7 @@ import com.mlbb.plus.ui.FloatingGuideSettings
 // The expanded header holds the timer, controls and five spell cells.
 private const val WIDGET_WIDTH_FRACTION_LANDSCAPE = 0.70f
 private const val WIDGET_MIN_WIDTH_DP = 300f
+
 // Card width while the spell tracker is hidden: fits the header row, which has no spell cells.
 internal const val HEADER_COMPACT_WIDTH_DP = 360f
 

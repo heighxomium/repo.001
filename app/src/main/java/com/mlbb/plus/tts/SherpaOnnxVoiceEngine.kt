@@ -11,10 +11,6 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
-import java.io.File
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.locks.ReentrantLock
-import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +20,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock as withThreadLock
 
 /**
@@ -115,6 +115,7 @@ class SherpaOnnxVoiceEngine(
 
     override val lastError: String?
         get() = failure
+
     @Volatile
     private var rate = VoiceGuideSettings.DEFAULT_RATE
 
@@ -144,8 +145,9 @@ class SherpaOnnxVoiceEngine(
         val loaded: Boolean? = withTimeoutOrNull(LOAD_TIMEOUT_MS) {
             try {
                 loading.await()
+            } catch (t: CancellationException) {
+                throw t
             } catch (t: Throwable) {
-                if (t is CancellationException) throw t
                 Log.e(TAG, "${model.id}: load threw", t)
                 false
             }
@@ -217,7 +219,7 @@ class SherpaOnnxVoiceEngine(
             val player = buildTrack(sr)
             if (player == null) {
                 engine.release()
-                Log.e(TAG, "${model.id}: no AudioTrack for ${sr} Hz, not loading")
+                Log.e(TAG, "${model.id}: no AudioTrack for $sr Hz, not loading")
                 return@withContext false
             }
             // A load the caller already gave up on must not publish a live engine.

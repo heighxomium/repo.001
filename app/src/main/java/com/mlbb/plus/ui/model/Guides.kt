@@ -184,6 +184,7 @@ object GuideLoader {
                 }
             }
         }
+
         // Mapping keys are the archetype ("burst"); type ids carry a lane suffix ("burst_gold").
         fun blurbFor(typeId: String): String = blurbs.entries
             .filter { typeId == it.key || typeId.startsWith(it.key + "_") }

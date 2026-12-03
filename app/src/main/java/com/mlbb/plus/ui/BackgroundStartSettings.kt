@@ -17,6 +17,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
+/** One resolved settings screen, so the UI can tailor its instructions. */
+data class BackgroundStartScreen(
+    val intent: Intent,
+    /** True when the probe matched a vendor autostart/app-launch screen. */
+    val isOemAutostartScreen: Boolean
+)
+
 /**
  * Deep-links to the device's background-autostart / battery-optimization settings.
  *
@@ -49,14 +56,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  * always returns null for the OEM packages and every device would fall through
  * to the generic battery page.
  */
-
-/** One resolved settings screen, so the UI can tailor its instructions. */
-data class BackgroundStartScreen(
-    val intent: Intent,
-    /** True when the probe matched a vendor autostart/app-launch screen. */
-    val isOemAutostartScreen: Boolean
-)
-
 object BackgroundStartSettings {
 
     /**

@@ -37,6 +37,7 @@ class FloatingGuideTest {
         assertEquals((-400) to 0, clampedOffset(-400, -50, screenWidthPx = 1200, screenHeightPx = 800))
         assertEquals(0 to 400, clampedOffset(0, 9000, screenWidthPx = 1200, screenHeightPx = 800))
     }
+
     @Test
     fun resizingKeepsLeftEdgeWhenThereIsRoom() {
         assertEquals(100, resizedWindowOffset(0, 360, 560, 1000))

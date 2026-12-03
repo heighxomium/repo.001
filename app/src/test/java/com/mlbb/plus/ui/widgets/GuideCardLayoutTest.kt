@@ -1,18 +1,18 @@
 package com.mlbb.plus.ui.widgets
 
 import android.app.Application
-import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.FloatingGuideSettings
-import androidx.compose.ui.unit.width
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -153,6 +153,7 @@ class GuideCardLayoutTest {
         setCard(screenWidthDp = 800f)
         composeRule.onNodeWithTag("overlay_voice_toggle").assertDoesNotExist()
     }
+
     @Test
     fun trackerCellsAreVisibleAndCooldownSurvivesClosing() {
         setCard(screenWidthDp = 800f)

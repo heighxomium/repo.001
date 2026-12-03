@@ -1,5 +1,9 @@
 package com.mlbb.plus.tts
 
+import kotlinx.coroutines.ensureActive
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.FilterInputStream
@@ -7,10 +11,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import kotlin.coroutines.coroutineContext
-import kotlinx.coroutines.ensureActive
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
-import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
-import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 
 /**
  * Streams one voice-pack archive (`.tar.bz2` or `.tar.gz`) from the network into a work
@@ -151,9 +151,7 @@ internal object VoicePackUnpacker {
 
         override fun mark(readlimit: Int) = Unit
 
-        override fun reset() {
-            throw IOException("mark/reset not supported")
-        }
+        override fun reset() = throw IOException("mark/reset not supported")
 
         private fun account(n: Int) {
             total += n

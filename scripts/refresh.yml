@@ -1,0 +1,116 @@
+# Data refresh plan — the single declaration of what a refresh covers.
+#
+# This file is the scope contract for a data refresh. The scripts under
+# scripts/ read it, the CI reads it, and a human reads it in the pull request
+# that publishes the result. It replaces the implicit scope that used to live
+# only in prose (docs/main/overview.md, docs/main/links.md) and in the head of
+# an updater script.
+#
+# Two rules make it worth trusting:
+#
+#   1. A checkbox is a claim that must be verifiable. Every enabled task
+#      names the checks (`verify:`) that prove it ran. A task that claims a
+#      field it cannot prove is an error, not a warning.
+#   2. Unknown keys are errors. A typo in a key must never read as "off".
+#      scripts/refresh_plan.py fails on any key it does not know.
+#
+# Check the plan and run the checks it names:
+#
+#   python3 scripts/refresh_plan.py            # print the plan
+#   python3 scripts/refresh_plan.py --check    # validate + run the checks (CI)
+#
+# Requires PyYAML (see scripts/requirements.txt). The validator is the only
+# script in the repository that needs it; update_tts_models.py and
+# validate_assets.py stay on the standard library.
+
+schemaVersion: 1
+
+# The patch and server every dataset below describes. This is the single
+# authority for "current" — individual files must not carry their own idea of
+# what is latest (see the `latest` flag problem in docs/main/overview.md).
+patch: "2.2.23"
+server: original
+
+publish:
+  # pull-request | commit
+  mode: pull-request
+  validate: scripts/validate_assets.py
+
+datasets:
+
+  heroes:
+    file: app/src/main/assets/heroes.json
+    tasks:
+
+      rates:
+        enabled: true
+        source: rone-arena
+        endpoint: "/api/heroes/rank"
+        params:
+          days: 7
+          rank: all
+        # The updater may write these fields and nothing else. The values
+        # arrive as decimals (0.58589), NOT percentages — see docs/temp/review-2026-12-03.md.
+        write: [winRate, pickRate, banRate]
+        verify: [rates.units, rates.coverage]
+        # Content that a rate refresh must never overwrite, whatever else is
+        # ticked. Names, lore, builds, portraits and base stats are separate
+        # game-data work.
+        never_write: [id, name, slug, description, lore, skills, coreBuild,
+                      portrait, image, stats, tierLegacy]
+
+      tier:
+        enabled: true
+        # bands-floor-veto: population bands decide the tier, the absolute
+        # thresholds veto downward, shrinkage and a sample gate handle small
+        # samples, and hysteresis damps boundary churn.
+        method: bands-floor-veto
+        write: [tier, isMeta]
+        verify: [tier.invariant, tier.counts]
+
+      provenance:
+        enabled: true
+        write: [_meta, version, updated, source, tierSnapshot]
+        verify: [provenance.version]
+
+      content:
+        # Description, lore, builds, portraits, base stats. Human work, out of
+        # scope for an automated run; the check still runs so a stale record
+        # is visible.
+        enabled: false
+        verify_only: true
+        fields: [description, lore, skills, coreBuild, portrait, stats]
+
+  items:
+    file: app/src/main/assets/items.json
+    tasks:
+
+      prices:
+        enabled: false
+        source: in-game-shop
+        write: [price, sellPrice]
+        verify: [items.price]
+
+      portraits:
+        enabled: false
+        write: [image]
+        verify: [portraits.present]
+
+      content:
+        enabled: false
+        verify_only: true
+
+  patch_notes:
+    file: app/src/main/assets/patch_notes.json
+    enabled: false
+    source: moonton-patch-notes
+    verify: [patchnotes.ids]
+
+  guides:
+    # Authored content. The check compares each guide's meta.patch against the
+    # patch above, which is how the stale 2.2.16a Roam guide gets noticed
+    # without a hand-set `latest` flag.
+    files: [app/src/main/assets/*_guide.json]
+    enabled: false
+    verify_only: true
+    verify: [guides.patch]

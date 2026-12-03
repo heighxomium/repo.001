@@ -11,8 +11,9 @@
 #   - on demand, through workflow_dispatch.
 #   - on a pull request that touches the pipeline. The run happens but nothing
 #     is published: the refreshed catalogue and the response it came from are
-#     attached as artifacts, so a reviewer can see what the change produces
-#     without waiting for the weekly run.
+#     pushed to a capture branch and the log is posted on the pull request, so
+#     a reviewer can see what the change produces without waiting for the
+#     weekly run.
 #
 # The service terms ask for a visible credit, cache the answers for five
 # minutes, and allow 50 requests every 10 seconds per address. A run costs one
@@ -59,6 +60,7 @@ jobs:
           python3 -m pip install --require-hashes -r scripts/requirements.txt
 
       - name: Refresh the rates and the tiers
+        id: refresh
         run: |
           set -o pipefail
           mkdir -p build
@@ -67,6 +69,7 @@ jobs:
           cp app/src/main/assets/heroes.json build/heroes.json
 
       - name: Validate the refreshed assets
+        if: steps.refresh.outcome == 'success'
         run: |
           set -o pipefail
           python3 scripts/validate_assets.py 2>&1 | tee validate-assets.log
@@ -89,7 +92,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish the refreshed catalogue as a pull request
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.refresh.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -121,29 +124,49 @@ jobs:
               --title "chore: refresh hero rates and tiers" --body-file pr-body.md
           fi
 
-      - name: Attach the refreshed catalogue to the pull request
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: refreshed-hero-rates-${{ github.run_id }}
-          path: |
-            build/heroes.json
-            build/rone_rank_response.json
-          if-no-files-found: error
-          retention-days: 14
+      # The capture branch is how a reviewer, and the repository, get at the
+      # result of a run that did not publish anything: the refreshed
+      # catalogue, the response it came from, and the log of the run.
+      - name: Keep the run and the refreshed catalogue on a capture branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          cp -f refresh.log build/refresh.log 2>/dev/null || true
+          cp -f validate-assets.log build/validate-assets.log 2>/dev/null || true
+          cp -f refresh-plan.log build/refresh-plan.log 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B refresh/capture
+          git add -f build
+          git commit -m "chore: capture the hero rate refresh run" || true
+          git push --force origin refresh/capture
+
+      - name: Report the run on the pull request
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          {
+            echo "### Hero rate refresh"
+            echo ""
+            echo '```'
+            cat refresh.log 2>/dev/null || echo "(the run produced no log)"
+            echo '```'
+            echo ""
+            echo "The refreshed catalogue and the response it came from are on the \`refresh/capture\` branch."
+          } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md || true
 
       - name: Put the checked-in assets back
         if: github.event_name == 'pull_request'
         run: git checkout -- app/src/main/assets/heroes.json
 
-      - name: Upload the run log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: hero-rates-log-${{ github.run_id }}
-          path: |
-            refresh.log
-            validate-assets.log
-            refresh-plan.log
-          if-no-files-found: warn
-          retention-days: 14
+      - name: Fail when the refresh failed
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "The refresh failed; the bundled catalogue was not touched."
+          exit 1

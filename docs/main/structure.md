@@ -346,6 +346,8 @@ Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to
 | `tts/SherpaOnnxVoiceEngine.kt` | sherpa-onnx Kokoro/Piper configuration and `AudioTrack` playback | Manager, sherpa-onnx AAR |
 | `tts/VoiceGuideManager.kt` | State machine (`Phase`, `VoiceUiState`), speak/pause/resume/repeat/step APIs, audio focus, TalkBack, idle release, install orchestration; `object VoiceGuideTransitions` is the shared decision table | Overlay service, widget, Settings screen, unit tests |
 
+**File size limit.** No Kotlin file may exceed 800 lines. The overlay UI is therefore split across `widgets/OverlayWidgets.kt` (`RoamGuideWidget`), `WidgetLayout.kt` (width rules, `WidgetModeLayout`), `GuideModel.kt` (guide JSON model, parser, objective timers, `toSpoken`), `EnemySpellTracker.kt` (tracker, lane helpers, picker), `MiniSpellCluster.kt` (mini mode) and `GuideControls.kt` (`OutlinedText`, `GuideControl`). Settings keeps the Voice Guide section in `screens/VoiceGuideSection.kt`, and `tts/VoiceGuideTransitions.kt` holds `SpokenStep` and `object VoiceGuideTransitions`. These share a package, so a declaration used from more than one file is `internal`.
+
 ## 7. Build, platform, and dependencies
 
 - Gradle root project: `MLBB Plus`; included module: `:app`.

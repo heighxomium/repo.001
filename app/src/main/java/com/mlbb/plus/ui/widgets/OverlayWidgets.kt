@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -131,14 +132,19 @@ private val MINI_LANE_SIZE = 44.dp
 private val MINI_CENTER_SIZE = 36.dp
 private val MINI_CLUSTER_SIZE = 134.dp
 private const val MINI_PENTAGON_RADIUS_DP = 43f
-// The emblem inside a lane circle. 28 dp of a 44 dp cell leaves the 8 dp ring that keeps the
-// circular border readable; the tile is nearly full-bleed art, so it must not touch the border.
-private val MINI_LANE_ICON_SIZE = 28.dp
+// The emblem inside a lane circle: the card's own 20 dp, so one tile size serves both shapes. It
+// used to be 28 dp, which was the room the lane name now occupies — a 44 dp circle is a 31 dp
+// inscribed square, and 20 dp of art plus a 7 sp line is 28 dp of that.
+private val MINI_LANE_ICON_SIZE = 20.dp
+// The lane's name under the emblem or the seconds, so which lane a number belongs to is never a
+// matter of remembering the pentagon's clock positions.
+private val MINI_LANE_LABEL_SIZE = 7.sp
+// The same names on the bubble's ring band. 6 sp is the pick, not the limit: at the band's centre
+// radius a 66° sector offers ~27 dp of arc and 9 dp of thickness, and "ROAM" at 6 sp needs ~15 x 4.
+// 7 sp still fits and 5 sp fits easily; 6 is where four capitals stop looking like a smudge.
+private val RING_BAND_LABEL_SIZE = 6.sp
 
 /** Card width in dp for a landscape screen of [screenWidthDp]. */
-// A decode failure leaves a one-letter stand-in. The card draws it at 9 sp in a 20 dp icon box;
-// mini's box is 28 dp, so the letter grows with it instead of floating small in the circle.
-private val MINI_LANE_FALLBACK_SIZE = 13.sp
 internal fun landscapeWidgetWidthDp(screenWidthDp: Float): Float =
     (screenWidthDp * WIDGET_WIDTH_FRACTION_LANDSCAPE)
         .coerceAtLeast(WIDGET_MIN_WIDTH_DP)
@@ -1237,22 +1243,23 @@ internal fun laneAssetName(lane: String): String = when (lane) {
  * rendering downsamples instead of upscales - sharp, not blurry. The emblems carry
  * their own dark rounded tile, so they render untinted inside the 22 dp cell. If the
  * asset is missing or fails to decode, the one-letter fallback keeps the cell legible.
- * Rendered by two shapes: the card's tracker cell (22 dp) and mini's lane circle (28 dp inside a
- * 44 dp circle). Decorative either way: the enclosing cell already carries the lane's semantics.
+ * Rendered by two shapes at the same 20 dp: the card's 22 dp tracker cell and mini's lane circle
+ * inside a 44 dp circle (where a 7 sp lane name took the room a bigger tile used to have). One box
+ * size is why the letter fallback needs no per-shape tuning. Decorative either way: the enclosing
+ * cell already carries the lane's semantics.
  */
 @Composable
 private fun LaneIcon(
     lane: String,
     fallbackLetter: String,
-    modifier: Modifier = Modifier,
-    fallbackFontSize: TextUnit = 9.sp
+    modifier: Modifier = Modifier
 ) {
     var failed by remember(lane) { mutableStateOf(false) }
     if (failed) {
         OutlinedText(
             text = fallbackLetter,
             color = TrackerMuted,
-            fontSize = fallbackFontSize,
+            fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             textAlign = TextAlign.Center,
@@ -1313,6 +1320,41 @@ private fun laneRingSectors(
         ready = laneRingIsReady(remaining),
         urgent = remaining in 1..LANE_RING_URGENT_SECONDS
     )
+}
+
+/**
+ * Mini's bubble: the five lane names printed on the ring band, so a sector's clock position is not
+ * the only thing saying which lane it is. Drawn as real text over the painted ring rather than as
+ * part of the arc, because the arc is stroked geometry in [Modifier.laneRing] and text needs a
+ * typeface, a shadow and a font scale — all of which OutlinedText already handles for the seconds.
+ *
+ * Only ever composed while the ring is up (see [showsLaneRing]), and positioned by the same
+ * [lanePentagonOffsets] the pentagon uses, at the band's own centre radius: the two shapes put a
+ * lane on the same angle on purpose, so they share the maths that says where that is.
+ */
+@Composable
+internal fun LaneRingBandLabels(sectors: List<LaneRingSector>, modifier: Modifier = Modifier) {
+    val radiusDp = (LANE_RING_SIZE / 2 - LANE_RING_BAND / 2).value
+    val offsets = lanePentagonOffsets(radiusDp)
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        sectors.forEachIndexed { index, sector ->
+            val (offsetXDp, offsetYDp) = offsets.getOrElse(index) { 0f to 0f }
+            OutlinedText(
+                text = laneShortLabel(sector.lane),
+                // One ink for every state: the shadow is what separates it from the gold band and
+                // from the game behind it, so the label does not need a colour of its own.
+                color = GuideText,
+                fontSize = RING_BAND_LABEL_SIZE,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.2.sp,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .offset(offsetXDp.dp, offsetYDp.dp)
+                    .clearAndSetSemantics { }
+            )
+        }
+    }
 }
 
 /** The lane cell for TalkBack, worded the same in the tracker row and in mini's cluster. */
@@ -1618,30 +1660,47 @@ private fun MiniSpellCluster(
                         .testTag("overlay_mini_lane_${lane.lowercase()}"),
                     contentAlignment = Alignment.Center
                 ) {
-                    // A 44 dp circle holds one thing at a time: the lane's emblem while he still has
-                    // the spell, the seconds left from the moment he uses it. The gold ring and the
-                    // arc already read as "cooling", so no label is spent on it.
-                    if (isCoolingDown) {
+                    // Two lines rather than one swap: the lane's name stays put while the slot above
+                    // it holds the emblem, then the seconds left from the moment he uses it. The name
+                    // is what makes a 20 dp tile unambiguous at a glance, and it keeps a number
+                    // attached to a lane when the ring is on the other side of the screen.
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (isCoolingDown) {
+                            OutlinedText(
+                                text = shortCooldown(remaining),
+                                color = if (urgent) GuideRed else TrackerGold.copy(alpha = 0.95f),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            // The same emblem the card's tracker renders, from the achedon12/mlbb lane
+                            // set bundled at 200x200, at the card's own size. Mini was drawn with
+                            // vector glyphs first; the real art won.
+                            LaneIcon(
+                                lane = lane,
+                                fallbackLetter = laneLetter(lane),
+                                modifier = Modifier.size(MINI_LANE_ICON_SIZE)
+                            )
+                        }
                         OutlinedText(
-                            text = shortCooldown(remaining),
-                            color = if (urgent) GuideRed else TrackerGold.copy(alpha = 0.95f),
-                            fontSize = 11.sp,
+                            text = laneShortLabel(lane),
+                            color = GuideText,
+                            fontSize = MINI_LANE_LABEL_SIZE,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            letterSpacing = 0.3.sp,
                             maxLines = 1,
+                            // A large system font scale is the one way this stops fitting: the tile
+                            // is dp, the label is sp, so at 200% the word outgrows the circle. Truncate
+                            // rather than spill sideways over the neighbouring lane's cell.
                             overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                    } else {
-                        // The same emblem the card's tracker renders, from the achedon12/mlbb lane
-                        // set that ships bundled at 200x200. Mini was drawn with vector glyphs
-                        // first; the real art won, so both shapes now agree and the letter fallback
-                        // is LaneIcon's own, sized for a box 40% wider than the card's.
-                        LaneIcon(
-                            lane = lane,
-                            fallbackLetter = laneLetter(lane),
-                            modifier = Modifier.size(MINI_LANE_ICON_SIZE),
-                            fallbackFontSize = MINI_LANE_FALLBACK_SIZE
+                            textAlign = TextAlign.Center,
+                            // Decorative: the cell's own sentence already names the lane, the spell and
+                            // the seconds, so reading the name twice to TalkBack is a worse UX.
+                            modifier = Modifier.clearAndSetSemantics { }
                         )
                     }
                 }

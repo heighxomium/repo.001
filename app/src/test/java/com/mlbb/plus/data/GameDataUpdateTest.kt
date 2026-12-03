@@ -174,6 +174,38 @@ class GameDataUpdateTest {
     }
 
     @Test
+    fun `a file the last check could not read is shown as failed`() {
+        val source = FakeSource(
+            mapOf(
+                GameDataFiles.HEROES to heroesWithVersion("2.2.24-tier-2026-12-04").toByteArray(),
+                GameDataFiles.ITEMS to "{ not json".toByteArray()
+            )
+        )
+
+        assertTrue(GameDataUpdater(context, source).update() is GameDataUpdateResult.Failed)
+
+        val files = GameDataStatus.files(context)
+        assertEquals(GameDataFileState.FAILED, files.first { it.name == GameDataFiles.ITEMS }.state)
+        assertTrue(
+            "The other files are not the ones that failed",
+            files.first { it.name == GameDataFiles.HEROES }.state != GameDataFileState.FAILED
+        )
+
+        // A run that works clears the failure.
+        val good = FakeSource(
+            mapOf(
+                GameDataFiles.HEROES to heroesWithVersion("2.2.24-tier-2026-12-04").toByteArray(),
+                GameDataFiles.ITEMS to itemsWithVersion("2.2.24-buildtree-2026-12-04").toByteArray()
+            )
+        )
+        assertTrue(GameDataUpdater(context, good).update() is GameDataUpdateResult.Success)
+        assertTrue(
+            "The failure has to be cleared",
+            GameDataStatus.files(context).none { it.state == GameDataFileState.FAILED }
+        )
+    }
+
+    @Test
     fun `the validator refuses a file that is not the expected shape`() {
         assertTrue(GameDataValidator.validate(GameDataFiles.HEROES, "not json") is GameDataValidation.Invalid)
         assertTrue(GameDataValidator.validate(GameDataFiles.HEROES, "{\"heroes\": []}") is GameDataValidation.Invalid)

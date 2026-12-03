@@ -49,7 +49,12 @@ class GameDataUpdater(
         val published = try {
             source.manifest()
         } catch (e: Exception) {
-            return fail(previous, "Could not read the data source: ${e.message ?: "network error"}")
+            // The source could not be read at all, so every file is unknown again.
+            return fail(
+                previous,
+                "Could not read the data source: ${e.message ?: "network error"}",
+                GameDataFiles.ALL.toSet()
+            )
         }
         val remote = published.associateBy { it.name }
 
@@ -68,7 +73,8 @@ class GameDataUpdater(
                 previous.copy(
                     remote = remoteValues(remote),
                     lastCheckAt = now(),
-                    lastError = ""
+                    lastError = "",
+                    failedFiles = emptySet()
                 )
             )
             return GameDataUpdateResult.Success(
@@ -83,11 +89,15 @@ class GameDataUpdater(
             val bytes = try {
                 source.download(upstream)
             } catch (e: Exception) {
-                return fail(previous, "Could not download $name: ${e.message ?: "network error"}")
+                return fail(
+                    previous,
+                    "Could not download $name: ${e.message ?: "network error"}",
+                    setOf(name)
+                )
             }
             when (val validation = GameDataValidator.validate(name, String(bytes, Charsets.UTF_8))) {
                 is GameDataValidation.Invalid ->
-                    return fail(previous, "$name failed validation: ${validation.reason}")
+                    return fail(previous, "$name failed validation: ${validation.reason}", setOf(name))
 
                 is GameDataValidation.Valid -> {
                     GameDataOverlay.stage(appContext, name, bytes)
@@ -97,7 +107,7 @@ class GameDataUpdater(
         }
 
         val incoherence = catalogueIncoherence(appContext, previous, staged)
-        if (incoherence != null) return fail(previous, incoherence)
+        if (incoherence != null) return fail(previous, incoherence, GameDataFiles.CATALOGUE.toSet())
 
         // Promote: one set directory, then one atomic pointer write. The pointer swap
         // is what makes the switch from the old data set to the new one atomic.
@@ -124,7 +134,8 @@ class GameDataUpdater(
                 entries = entries,
                 remote = remoteValues(remote),
                 lastCheckAt = timestamp,
-                lastError = ""
+                lastError = "",
+                failedFiles = emptySet()
             )
         )
         GameDataOverlay.clearStaging(appContext)
@@ -141,13 +152,22 @@ class GameDataUpdater(
         )
     }
 
-    /** Records the failure and leaves the installed data untouched. */
-    private fun fail(state: GameDataOverlay.State, reason: String): GameDataUpdateResult.Failed {
+    /**
+     * Records the failure and leaves the installed data untouched.
+     *
+     * [failedFiles] names the files the run could not read or validate, so Settings can
+     * show which ones failed rather than a single error line.
+     */
+    private fun fail(
+        state: GameDataOverlay.State,
+        reason: String,
+        failedFiles: Set<String>
+    ): GameDataUpdateResult.Failed {
         val appContext = context.applicationContext
         GameDataOverlay.clearStaging(appContext)
         GameDataOverlay.writeState(
             appContext,
-            state.copy(lastCheckAt = now(), lastError = reason)
+            state.copy(lastCheckAt = now(), lastError = reason, failedFiles = failedFiles)
         )
         return GameDataUpdateResult.Failed(reason)
     }

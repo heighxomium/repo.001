@@ -1,6 +1,7 @@
 package com.mlbb.plus.data
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -54,7 +55,9 @@ object GameDataOverlay {
         val entries: Map<String, Entry> = emptyMap(),
         val remote: Map<String, Remote> = emptyMap(),
         val lastCheckAt: Long = 0L,
-        val lastError: String = ""
+        val lastError: String = "",
+        /** The files the last check could not read or validate. */
+        val failedFiles: Set<String> = emptySet()
     )
 
     @Volatile
@@ -124,11 +127,20 @@ object GameDataOverlay {
                     )
                 }
             }
+            val failed = LinkedHashSet<String>()
+            val failedArray = root.optJSONArray("failedFiles")
+            if (failedArray != null) {
+                for (index in 0 until failedArray.length()) {
+                    val name = failedArray.optString(index)
+                    if (name.isNotBlank()) failed += name
+                }
+            }
             State(
                 entries = entries,
                 remote = remote,
                 lastCheckAt = root.optLong("lastCheckAt"),
-                lastError = root.optString("lastError")
+                lastError = root.optString("lastError"),
+                failedFiles = failed
             )
         }.getOrDefault(State())
     }
@@ -145,6 +157,7 @@ object GameDataOverlay {
         document.put("version", 1)
         document.put("lastCheckAt", state.lastCheckAt)
         document.put("lastError", state.lastError)
+        document.put("failedFiles", JSONArray().also { array -> state.failedFiles.forEach { array.put(it) } })
         val files = JSONObject()
         state.entries.forEach { (name, entry) ->
             files.put(

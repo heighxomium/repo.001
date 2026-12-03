@@ -56,6 +56,9 @@ object GameDataStatus {
             val patch = entry?.patch.orEmpty()
             val downloaded = state.entries.containsKey(name)
             val fileState = when {
+                // The last check could not read or validate this file: that is the
+                // state the player has to see first.
+                name in state.failedFiles -> GameDataFileState.FAILED
                 entry == null -> GameDataFileState.UNKNOWN
                 remote != null && remote.sha != entry.sha -> GameDataFileState.UPDATE_AVAILABLE
                 cataloguePatch.isNotBlank() && patch.isNotBlank() &&

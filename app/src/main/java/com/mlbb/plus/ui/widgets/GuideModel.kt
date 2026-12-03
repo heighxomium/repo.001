@@ -280,15 +280,19 @@ private fun parseGuide(source: String): GuideData {
             }
         }
     }
-    GuideData(
+    val globalRules = meta?.optJSONArray("global_rules")?.let { rules ->
+        buildList {
+            for (index in 0 until rules.length()) {
+                rules.optString(index).takeIf(String::isNotBlank)?.let(::add)
+            }
+        }
+    }.orEmpty()
+    return GuideData(
         patch = meta?.optString("patch").orEmpty(),
         blessings = parseBuffList(root.optJSONArray("blessings")),
         plans = plans,
         retributions = parseBuffList(root.optJSONArray("retribution_types")),
-        globalRules = meta?.let { m ->
-            val a = m.optJSONArray("global_rules")
-            if (a == null) emptyList() else buildList { for (i in 0 until a.length()) a.optString(i).takeIf(String::isNotBlank)?.let(::add) }
-        }.orEmpty(),
+        globalRules = globalRules,
         timers = parseTimers(meta),
         spells = spells,
         spellDefaults = defaults

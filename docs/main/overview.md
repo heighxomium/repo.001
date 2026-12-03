@@ -149,6 +149,8 @@ The rules the flow follows:
 4. **The catalogue may not mix patches.** `heroes.json`, `items.json` and `patch_notes.json` have to describe the same patch, because a catalogue that mixes patches is exactly the half-updated data set the app must never show.
 5. **Freshness comes from the real metadata.** The status in Settings compares the patch a file describes with the patch the catalogue is on. The `latest` flag a file carries is never the answer on its own — the bundled `roam_guide.json` claims to be the latest one and still describes 2.2.16a, and it is shown as older for that reason.
 
+Every file carries one of four badges: **CURRENT** (the source publishes the same bytes and the file describes the current patch), **UPDATE** (the source publishes a different file), **OLDER** (the file describes an older patch) and **FAILED** (the last check could not read or validate that file). A failed check names the files it could not fetch, so the badge points at the problem instead of the whole set.
+
 Only the files whose published blob id differs from the copy the app already has are downloaded, and the bundled files are compared by the same git blob id, so an unchanged catalogue costs one small request and no data at all.
 
 The portraits are not part of the update: they stay the ones in the APK. A downloaded catalogue that names a hero the APK has no portrait for falls back to the initials tile, exactly as a missing bundled portrait does today.

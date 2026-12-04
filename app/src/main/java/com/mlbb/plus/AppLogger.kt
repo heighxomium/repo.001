@@ -15,6 +15,9 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
 
+/** Which run's log the Diagnostics screen reads or shares. */
+enum class LogSource { THIS_RUN, PREVIOUS_RUN }
+
 /**
  * Minimal local diagnostics for startup and uncaught app crashes.
  *
@@ -26,12 +29,15 @@ import java.util.UUID
 object AppLogger {
     private const val LOG_DIRECTORY = "diagnostics"
     private const val ACTIVE_LOG_NAME = "active.log"
+    private const val PREVIOUS_LOG_NAME = "previous.log"
     private const val DOWNLOADS_DIRECTORY = "Download/MLBB Plus"
     private const val MIME_TYPE = "text/plain"
     private const val MAX_LOG_BYTES = 512 * 1024L
+    private const val SHARE_DIRECTORY = "logs"
 
     private val lock = Any()
     private var activeFile: File? = null
+    private var previousFile: File? = null
     private var previousHandler: Thread.UncaughtExceptionHandler? = null
     private var initialized = false
 
@@ -44,6 +50,7 @@ object AppLogger {
             val directory = File(appContext.filesDir, LOG_DIRECTORY)
             if (!directory.exists()) directory.mkdirs()
             activeFile = File(directory, ACTIVE_LOG_NAME)
+            previousFile = File(directory, PREVIOUS_LOG_NAME)
 
             // Install before doing any export work so failures during initialization are captured.
             previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -59,8 +66,9 @@ object AppLogger {
                 }
             }
 
-            // Try exporting the previous run before adding this run's entries.
-            exportPreviousRun(appContext)
+            // Keep the previous run for the Diagnostics screen and export it, before this run's
+            // entries are added.
+            keepPreviousRun(appContext)
             writeLocked(
                 "APP_START sdk=${Build.VERSION.SDK_INT} version=${appVersion(appContext)} " +
                     "device=${Build.MANUFACTURER} ${Build.MODEL}"
@@ -74,6 +82,60 @@ object AppLogger {
             if (!initialized) return
             writeLocked(message.replace('\n', ' ').replace('\r', ' '))
         }
+    }
+
+    /**
+     * The full text of one run's log, for the Diagnostics screen. Read under the lock so a
+     * write in progress is never seen half-done. Empty when there is no such log yet.
+     */
+    fun readLog(source: LogSource): String = synchronized(lock) {
+        val file = fileFor(source)
+        if (file == null || !file.isFile) {
+            ""
+        } else {
+            runCatching { file.readText(Charsets.UTF_8) }.getOrDefault("")
+        }
+    }
+
+    /**
+     * Copies one run's full log into the app's cache so it can be shared through the
+     * FileProvider. The copy is taken under the lock, so the shared file is a complete
+     * snapshot. Returns null when there is no such log. Earlier share copies are removed
+     * first, so the cache holds only the latest one.
+     */
+    fun prepareShareCopy(context: Context, source: LogSource): File? = synchronized(lock) {
+        val file = fileFor(source)?.takeIf { it.isFile }
+        if (file == null) {
+            null
+        } else {
+            val directory = File(context.cacheDir, SHARE_DIRECTORY).apply { mkdirs() }
+            directory.listFiles()?.forEach { it.delete() }
+            val target = File(directory, shareFileName(source))
+            file.copyTo(target, overwrite = true)
+            target
+        }
+    }
+
+    private fun fileFor(source: LogSource): File? = when (source) {
+        LogSource.THIS_RUN -> activeFile
+        LogSource.PREVIOUS_RUN -> previousFile
+    }
+
+    private fun shareFileName(source: LogSource): String = when (source) {
+        LogSource.THIS_RUN -> "mlbb-plus-this-run.txt"
+        LogSource.PREVIOUS_RUN -> "mlbb-plus-previous-run.txt"
+    }
+
+    /**
+     * Makes the previous run viewable and exported. The copy is taken first, so the run stays
+     * viewable even if the Downloads export fails.
+     */
+    private fun keepPreviousRun(context: Context) {
+        val file = activeFile ?: return
+        val previous = previousFile ?: return
+        if (!file.isFile || file.length() == 0L) return
+        runCatching { file.copyTo(previous, overwrite = true) }
+        exportPreviousRun(context)
     }
 
     private fun logCrash(thread: Thread, throwable: Throwable) {
@@ -107,7 +169,7 @@ object AppLogger {
                 ?: return
             resolver.openOutputStream(destination, "w")?.use { output ->
                 file.inputStream().use { input -> input.copyTo(output) }
-            } ?: throw IllegalStateException("Could not open the Downloads log file")
+            } ?: error("Could not open the Downloads log file")
             // Clear only after a complete successful export. The next session keeps logging.
             file.writeText("", Charsets.UTF_8)
         } catch (_: Exception) {

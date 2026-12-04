@@ -1,16 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MLBB Plus</string>
+    <string name="diagnostics_launcher_label">MLBB Plus Logs</string>
     <string name="app_running_title">MLBB Plus running</string>
 
     <!-- Foreground-service notification (WidgetOverlayService) -->
     <string name="notif_channel_name">MLBB Plus</string>
-    <string name="notif_text_speaking">%1$s %2$s • Voice coach is speaking</string>
     <string name="notif_text_idle">%1$s %2$s • Tap to open app, or Stop to hide it</string>
     <string name="notif_action_stop">Stop</string>
-    <string name="notif_action_play_voice">Play voice</string>
-    <string name="notif_action_pause_voice">Pause voice</string>
-    <string name="notif_action_stop_voice">Stop voice</string>
 
     <!-- Floating guide display mode (Settings screen + RoamGuideWidget / FloatingGuide) -->
     <string name="guide_mode_title">Widget display mode</string>

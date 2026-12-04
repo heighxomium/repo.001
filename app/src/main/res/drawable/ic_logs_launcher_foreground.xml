@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MLBB Plus Logs — adaptive icon foreground
+    A log document with a folded corner and three log lines, drawn in the app's
+    gold and cyan on the same background as the main icon. Inside the 72×72 dp safe zone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Document outline with a folded top-right corner -->
+    <path
+        android:pathData="M32,22 L62,22 L78,38 L78,86 L32,86 Z"
+        android:strokeColor="#FFC857"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M62,22 L62,38 L78,38"
+        android:strokeColor="#FFC857"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+
+    <!-- Log lines -->
+    <path
+        android:pathData="M42,52 L68,52"
+        android:strokeColor="#4DD4FF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M42,62 L68,62"
+        android:strokeColor="#4DD4FF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M42,72 L58,72"
+        android:strokeColor="#4DD4FF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+</vector>

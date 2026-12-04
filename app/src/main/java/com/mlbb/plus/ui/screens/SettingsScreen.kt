@@ -65,6 +65,7 @@ fun SettingsScreen(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {},
+    onOpenDiagnostics: () -> Unit = {},
     onBackgroundStartReturned: () -> Unit = {},
     dataUpdate: GameDataUpdateUiState = GameDataUpdateUiState(),
     onCheckGameDataUpdates: () -> Unit = {},
@@ -77,13 +78,14 @@ fun SettingsScreen(
     ) {
         AppTopBar(
             title = "Settings",
-            subtitle = "Overlay permissions, voice coach & data health",
+            subtitle = "Overlay permissions & data health",
             leadingIcon = AppIcons.Gear
         )
         SettingsContent(
             overlayGranted = overlayGranted,
             onOverlayGrantedChange = onOverlayGrantedChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
+            onOpenDiagnostics = onOpenDiagnostics,
             onBackgroundStartReturned = onBackgroundStartReturned,
             dataUpdate = dataUpdate,
             onCheckGameDataUpdates = onCheckGameDataUpdates,
@@ -100,6 +102,7 @@ private fun SettingsContent(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
     dataUpdate: GameDataUpdateUiState,
     onCheckGameDataUpdates: () -> Unit,
@@ -295,8 +298,6 @@ private fun SettingsContent(
                 )
             }
 
-            VoiceGuideSection()
-
             SectionLabel("HELP")
             AppCard(
                 onClick = onOpenKnowledgeBase,
@@ -321,6 +322,41 @@ private fun SettingsContent(
                         )
                         Text(
                             text = "Meta, hero tiers, rotation, CC matrix, battle spell CDs & objective timers",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    AppIcon(
+                        icon = AppIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            AppCard(
+                onClick = onOpenDiagnostics,
+                modifier = Modifier.testTag("settings_diagnostics_card")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = AppDimens.TouchTargetMin),
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconTile(
+                        icon = AppIcons.CircleInfo,
+                        size = 40.dp
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                        Text(
+                            text = "Diagnostics",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "View and share this run's log",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

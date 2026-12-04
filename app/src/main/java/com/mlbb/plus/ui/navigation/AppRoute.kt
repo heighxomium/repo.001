@@ -38,6 +38,9 @@ sealed interface AppRoute {
 
     @Serializable
     data object KnowledgeBaseRoute : AppRoute
+
+    @Serializable
+    data object DiagnosticsRoute : AppRoute
 }
 
 fun AppTab.toRoute(): AppRoute = when (this) {

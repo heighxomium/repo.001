@@ -60,8 +60,8 @@ The app should avoid assuming that every user understands game abbreviations or 
 | Heroes | Search, filters, sorting, hero cards, hero detail, skills/build/profile data, hero relationships and guide references |
 | Items | Search, filters, sorting, item details, stats/passives/actives, build relationships, heroes using an item |
 | Patch | Original Server patch summary, hero/item changes, equipment/battlefield/system notes, links to affected entities |
-| Settings | Overlay permission flow, a **STARTUP PERMISSIONS section of status-indicator rows** (redesigned 2026-11-29 — the former in-app switches became permission indicators in the style of the overlay card: "Autostart / Auto launch" and "Background autostart & battery", each showing a status badge and redirecting to the owning phone-settings screen on tap; MIUI/HyperOS Autostart and Background autostart are separate screens and separate chains), Help & Knowledge Base reader, bundled-data diagnostics, and a **Voice Guide** section (engine, voice, speed, auto-speak, announce enemy spells, model install with real size/progress/cancel, test line) |
-| Knowledge Base | In-app help library (`KnowledgeBase.kt`): **19 topics**, list + reader with prev/next, related topics, quick-reference tables, common mistakes, and "using this in MLBB Plus" tips. Two-pane on windows ≥840dp, list → reader on phones. The reader opens on the first entry, which is now **Quick Start: Set Up Your Floating Guide** (moved here from Home on 2026-11-27); the second is **Voice Guide: Hear Your Next Play**, added with the spoken coach. |
+| Settings | Overlay permission flow, a **STARTUP PERMISSIONS section of status-indicator rows** (redesigned 2026-11-29 — the former in-app switches became permission indicators in the style of the overlay card: "Autostart / Auto launch" and "Background autostart & battery", each showing a status badge and redirecting to the owning phone-settings screen on tap; MIUI/HyperOS Autostart and Background autostart are separate screens and separate chains), Help & Knowledge Base reader, bundled-data diagnostics |
+| Knowledge Base | In-app help library (`KnowledgeBase.kt`): **18 topics**, list + reader with prev/next, related topics, quick-reference tables, common mistakes, and "using this in MLBB Plus" tips. Two-pane on windows ≥840dp, list → reader on phones. The reader opens on the first entry, which is now **Quick Start: Set Up Your Floating Guide** (moved here from Home on 2026-11-27). |
 
 ### Floating guide overlay
 
@@ -71,27 +71,8 @@ The app should avoid assuming that every user understands game abbreviations or 
 - Objective timing support for Turtle and Lord.
 - Battle-spell defaults and enemy spell cooldown tracking.
 - Compact / expanded presentation and touch interaction state.
-- **Orientation modes (added 2026-11-27).** Portrait shows only a round bubble, which can be dragged — and dropped onto the trash target at the bottom of the screen to close the widget. Landscape opens the bubble into the full guide with a smooth transition (tap the bubble). Rotating to portrait collapses the guide to the bubble again. The card keeps its clock and objective state while folded. The guide card has **two rows**. Row 1 is the header: a chevron that collapses the card back to the floating bubble (parked beside the timer: `| < | 00:01 | R2 | …`), the timer, role and plan (e.g. `E4`), turtle or lord timer (`T 00:23`, `L UP`), a + / − button that folds the guide, voice On / Off, and > to open the spell tracker. When the card idles it still dims to 35%, but the two timers (game clock and objective) and the spell tracker cells never join the fade — they stay fully visible so they can be read mid-fight (added 2026-11-28). There is no x button: the floating widget is dismissed chat-head style — drag the bubble, a trash target appears at the bottom of the screen, and releasing the bubble on it closes the overlay (an intentional drop only; a cancelled gesture never closes it). The tracker is hidden by default; opening it widens the card to 70% of the screen width without making it taller. Its five cells are one letter per enemy lane (E J M G R) and show seconds left while cooling down. Row 2 is the current step, shown while the guide is open. The coach reads each step once, automatically; there are no replay, pause or skip controls. Each orientation's screen size is recorded automatically on launch and on rotation (`ScreenProfiles.kt`), and each orientation keeps its own bubble position as a fraction of the screen.
+- **Orientation modes (added 2026-11-27).** Portrait shows only a round bubble, which can be dragged — and dropped onto the trash target at the bottom of the screen to close the widget. Landscape opens the bubble into the full guide with a smooth transition (tap the bubble). Rotating to portrait collapses the guide to the bubble again. The card keeps its clock and objective state while folded. The guide card has **two rows**. Row 1 is the header: a chevron that collapses the card back to the floating bubble (parked beside the timer: `| < | 00:01 | R2 | …`), the timer, role and plan (e.g. `E4`), turtle or lord timer (`T 00:23`, `L UP`), a + / − button that folds the guide, and > to open the spell tracker. When the card idles it still dims to 35%, but the two timers (game clock and objective) and the spell tracker cells never join the fade — they stay fully visible so they can be read mid-fight (added 2026-11-28). There is no x button: the floating widget is dismissed chat-head style — drag the bubble, a trash target appears at the bottom of the screen, and releasing the bubble on it closes the overlay (an intentional drop only; a cancelled gesture never closes it). The tracker is hidden by default; opening it widens the card to 70% of the screen width without making it taller. Its five cells are one letter per enemy lane (E J M G R) and show seconds left while cooling down. Row 2 is the current step, shown while the guide is open. Each orientation's screen size is recorded automatically on launch and on rotation (`ScreenProfiles.kt`), and each orientation keeps its own bubble position as a fraction of the screen.
 - Foreground notification with an explicit Stop action.
-- **Voice Guide — spoken coach (added 2026-11-27, default OFF).** Reads the step the player is on
-  in condensed spoken English and auto-speaks each new step **once** as the match timer advances. The
-  widget has no voice transport controls (no replay, pause, prev or next): the header's On / Off
-  button turns the coach on or off, and the line being read aloud is tinted gold. The notification
-  keeps Play/Pause and Stop. With the feature off the overlay composes exactly what it did before.
-- **On-device voices, fully offline.** Kokoro (most natural) or the smaller/faster Piper
-  voices through **sherpa-onnx 1.13.8**, with Android's own TTS as the last fallback. No cloud TTS
-  is used: the selected voice pack is downloaded once, when Voice Guide is turned on, from the
-  upstream release (checksum-verified) into `Android/data/<app>/files/tts/`, and every utterance is
-  synthesised on the device. Game audio is ducked
-  rather than muted, TalkBack pauses the coach, and the notification gains Play/Pause and Stop voice
-  actions. Engine choice, model URLs and checksums, the text-normalisation contract and the device
-  test checklist are in [tts_implementation.md](tts_implementation.md).
-  Startup limits so the widget can never sit at "loading model" forever: the neural model has a
-  20 s load limit (a late load is discarded), the Android voice has a 5 s init limit and a 6 s
-  first-audio watchdog, and any failure is shown in the overlay status line and in Settings. The
-  app declares `<queries>` for `android.intent.action.TTS_SERVICE` (Android 11+ package visibility),
-  without which the system voice cannot initialise.
-
 ### Bundled data snapshot
 
 Verified against the bundled assets on 2026-11-27 (`python3 scripts/validate_assets.py`).
@@ -214,8 +195,6 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [x] Five role guide assets: Roam, Jungle, Mid, Gold, and EXP.
 - [x] Shared role-aware floating overlay and foreground notification / Stop action.
 - [x] Objective timers and enemy battle-spell tracking in overlay.
-- [x] Optional **Voice Guide**: on-device spoken coach in the overlay (Kokoro / Piper via sherpa-onnx 1.13.8, Android TTS fallback), default OFF. Turning it on downloads the selected voice pack once (checksum-verified) into `Android/data/<app>/files/tts/`; speech is fully offline after that.
-- [x] First Kotlin unit tests: **40 JVM tests** (3 classes, including Robolectric on SDK 35) covering the TTS text normalizer (time phrasing, abbreviation expansion, truncation) and the voice-guide state transitions, plus the extracted `VoiceGuideTransitions` decision table shared by manager, widget and UI.
 - [x] Patch-note integration and guide references on hero/item details.
 - [x] Matchup and synergy fields for all 133 heroes, with methodology and source notes.
 - [x] UX refinements for quick start, search/filter/sort, navigation, and settings diagnostics.
@@ -224,7 +203,7 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 ### Next priorities — reliability and maintainability
 
 - [~] Reproducible build: the Gradle wrapper (9.3.1) is committed, CI runs `./gradlew`, and JDK 17 / SDK 37 are recorded in `docs/main/setup.md`. Still needed: a green GitHub run of the release workflow (see `docs/temp/review-2026-11-27.md`, OPEN-1).
-- [x] Wire `scripts/validate_assets.py` into CI: `release.yml` and `update-tts-models.yml` run it, so a bad data push fails the build.
+- [x] Wire `scripts/validate_assets.py` into CI: `release.yml`, `refresh.yml`, and `update-hero-rates.yml` run it, so a bad data push fails the build.
 - [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
 - [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
 - [ ] Collapse the duplicated hero relationship fields (`counters`/`counteredBy`/`synergies` vs `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners`) to one canonical pair.
@@ -233,7 +212,6 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [ ] Consolidate the duplicated guide JSON parsing logic so screen summaries and overlay execution cannot silently diverge.
 - [ ] Add a visible data freshness / source details screen and a consistent stale-data warning.
 - [ ] Audit all guide steps, objective timings, and role recommendations against the current live patch before publishing a new data snapshot.
-- [ ] Run the Voice Guide device checklist ([tts_implementation.md](tts_implementation.md) §9): first-use install and time-to-first-audio, in-game ducking, fallback when a model directory is deleted, TalkBack, incoming call, rapid Next/Prev taps, and settings persistence across restart. The feature was compile- and unit-test-verified off-device but never run on a phone.
 - [~] `./gradlew assembleDebug`, `assembleRelease` and `bundleRelease` pass on JDK 17 / SDK 37 in the 2 GB sandbox (2026-11-27 later pass). The release is test-signed unless upload-key secrets are set. Remaining: a green GitHub run, and reducing native size by ABI filtering (review DEC-1).
 - [ ] Verify accessibility, large text, landscape, and tablet/foldable layouts on real devices or emulators.
 - [ ] Test overlay permission, foreground-service start/stop, notification behavior, and OEM-specific restrictions across supported Android versions.
@@ -246,8 +224,7 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [ ] Add per-hero role/loadout recommendations and draft planning that accounts for the full team composition.
 - [ ] Add bookmarks / favorites and recently viewed heroes or items.
 - [ ] Add overlay customization for size, opacity, position, and compactness, with sensible defaults.
-- [ ] Add optional guide-language support and clearer glossary explanations for game terms. Voice Guide is English-only today: both the neural voice models and the normalizer's abbreviation/clock table are English, so another language means new models plus a new normalizer table, not a toggle.
-- [ ] Let Voice Guide share one `espeak-ng-data/` copy between installed models (~18 MB duplicated per model today) and consider a first-run latency probe that recommends Piper instead of Kokoro on low-end hardware.
+- [ ] Add optional guide-language support and clearer glossary explanations for game terms.
 
 ### Longer-term possibilities — only after data quality and reliability are established
 

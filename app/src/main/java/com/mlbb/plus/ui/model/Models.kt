@@ -287,6 +287,9 @@ private fun JSONObject.optStr(key: String, def: String = ""): String =
 private fun JSONObject.optStrNonBlank(key: String, def: String): String =
     optStr(key, def).ifBlank { def }
 
+/** A parsed data file plus its `latest` flag, both taken from one read of the file. */
+class LoadedFile<T>(val value: T, val latest: Boolean)
+
 object JsonLoader {
 
     /**
@@ -294,14 +297,15 @@ object JsonLoader {
      * otherwise. A download that cannot be parsed falls back to the bundle instead of
      * emptying the catalogue.
      */
-    fun loadHeroes(context: Context): List<Hero> {
+    fun loadHeroes(context: Context): LoadedFile<List<Hero>> {
         val downloaded = GameDataAssets.overlayText(context, GameDataFiles.HEROES)
         if (downloaded != null) {
             val parsed = parseHeroes(downloaded)
-            if (parsed.isNotEmpty()) return parsed
+            if (parsed.isNotEmpty()) return LoadedFile(parsed, latestFlag(downloaded))
             android.util.Log.w("GameData", "The downloaded heroes.json could not be parsed; using the bundled file")
         }
-        return parseHeroes(GameDataAssets.bundledText(context, GameDataFiles.HEROES))
+        val bundled = GameDataAssets.bundledText(context, GameDataFiles.HEROES)
+        return LoadedFile(parseHeroes(bundled), latestFlag(bundled))
     }
 
     private fun parseHeroes(text: String): List<Hero> {
@@ -416,15 +420,20 @@ object JsonLoader {
     }
 
     /** The item catalogue: the downloaded copy when there is one, the bundle otherwise. */
-    fun loadItems(context: Context): List<Item> {
+    fun loadItems(context: Context): LoadedFile<List<Item>> {
         val downloaded = GameDataAssets.overlayText(context, GameDataFiles.ITEMS)
         if (downloaded != null) {
             val parsed = parseItems(downloaded)
-            if (parsed.isNotEmpty()) return parsed
+            if (parsed.isNotEmpty()) return LoadedFile(parsed, latestFlag(downloaded))
             android.util.Log.w("GameData", "The downloaded items.json could not be parsed; using the bundled file")
         }
-        return parseItems(GameDataAssets.bundledText(context, GameDataFiles.ITEMS))
+        val bundled = GameDataAssets.bundledText(context, GameDataFiles.ITEMS)
+        return LoadedFile(parseItems(bundled), latestFlag(bundled))
     }
+
+    /** The `latest` flag of a data file, read from the same text the data was parsed from. */
+    private fun latestFlag(text: String): Boolean =
+        runCatching { JSONObject(text).optBoolean("latest", false) }.getOrDefault(false)
 
     private fun parseItems(text: String): List<Item> {
         return try {
@@ -704,24 +713,22 @@ object GameData {
 
     private fun loadInto(context: Context) {
         val appContext = context.applicationContext
-        val h = JsonLoader.loadHeroes(appContext)
-        val it = JsonLoader.loadItems(appContext)
+        // Each file is read once: the latest flag comes from the same load as the data.
+        val heroFile = JsonLoader.loadHeroes(appContext)
+        val itemFile = JsonLoader.loadItems(appContext)
+        val items = itemFile.value
         val p = JsonLoader.loadPatchNotes(appContext)
-        val itemsMap = it.associateBy { item -> item.id }
-        val loadedHeroes = h.map { hero ->
+        val itemsMap = items.associateBy { item -> item.id }
+        val loadedHeroes = heroFile.value.map { hero ->
             hero.copy(coreItems = hero.coreItems.map { b -> b.copy(name = itemsMap[b.itemId]?.name ?: b.name) })
         }
         heroesState.value = loadedHeroes
-        itemsState.value = it
+        itemsState.value = items
         patchNotesState.value = p
-        heroesLatestState.value = runCatching {
-            JSONObject(GameDataAssets.readText(appContext, GameDataFiles.HEROES)).optBoolean("latest", false)
-        }.getOrDefault(false)
-        itemsLatestState.value = runCatching {
-            JSONObject(GameDataAssets.readText(appContext, GameDataFiles.ITEMS)).optBoolean("latest", false)
-        }.getOrDefault(false)
+        heroesLatestState.value = heroFile.latest
+        itemsLatestState.value = itemFile.latest
         cachedHeroesById = loadedHeroes.associateBy { hero -> hero.id }
-        cachedItemsById = it.associateBy { item -> item.id }
+        cachedItemsById = items.associateBy { item -> item.id }
         val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes)
         guidesState.value = loadedGuides
 
@@ -743,6 +750,6 @@ object GameData {
         val byItem = HashMap<Int, MutableList<Hero>>()
         for (hero in loadedHeroes) for (b in hero.coreItems) byItem.getOrPut(b.itemId) { mutableListOf() }.add(hero)
         heroesByCoreItem = byItem
-        isLoadedState.value = loadedHeroes.isNotEmpty() || it.isNotEmpty()
+        isLoadedState.value = loadedHeroes.isNotEmpty() || items.isNotEmpty()
     }
 }

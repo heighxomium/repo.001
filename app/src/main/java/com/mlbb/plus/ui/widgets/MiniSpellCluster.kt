@@ -70,7 +70,6 @@ internal fun MiniSpellCluster(
     onTrackedSpellsChange: (List<TrackedLaneSpell>) -> Unit,
     fadeAlpha: Float,
     returnLabel: String,
-    onSpellUsed: (spellName: String, cooldownSeconds: Int) -> Unit,
     onReturnToBubble: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -131,7 +130,6 @@ internal fun MiniSpellCluster(
                         }
                         .combinedClickable(
                             onClick = {
-                                if (!isCoolingDown) onSpellUsed(spell.name, spell.cooldownSeconds)
                                 onTrackedSpellsChange(
                                     trackedSpells.map { current ->
                                         if (current.lane == lane) {

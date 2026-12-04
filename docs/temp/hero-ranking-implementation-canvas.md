@@ -1,6 +1,6 @@
 # Hero-ranking data implementation canvas
 
-**Status:** Python Rone importer/calculator, offline tests, and a manual repository-update workflow are implemented. Pushes and PRs run tests; only `workflow_dispatch` fetches Rone and commits a validated asset to the selected branch. No live snapshot has yet been generated, and the app's version-check/download integration remains unimplemented. The user confirms free non-profit distribution with no ads; visible attribution is required.
+**Status:** Python Rone importer/calculator, offline tests, and a manual repository-update workflow are implemented. Pushes and PRs run tests; `workflow_dispatch` from `main` fetches Rone, validates the asset, and commits it directly to `main` only after checks pass. A live snapshot was successfully generated and merged to `main` in the data-update PR; app-side version-check/download integration remains unimplemented. The user confirms free non-profit distribution with no ads; visible attribution is required.
 **Selected data source:** Rone Arena API, repository `ridwaanhall/rone-arena-api` at inspected commit `9fa5a03bae2f0036f8cb76930ca8602e5680cf7e`; the user confirms free non-profit/no-ads use, with attribution required.
 **Requested slice:** all ranks, past 7 days.  
 **Related research:** [`hero-ranking-source-audit.md`](hero-ranking-source-audit.md).

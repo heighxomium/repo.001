@@ -2,9 +2,12 @@
 
 > **One companion for every lane. Practical guidance, available when the match is happening.**
 
-**Project snapshot:** 27 November 2026  
-**Bundled game-data patch:** 2.2.23 · Original Server · Season 42 (patch live 11 November 2026)  
-**Data snapshot dates:** heroes 2026-11-23 · items 2026-11-26 · patch notes 2026-11-11 · matchups 2026-11-21 · tiers 2026-11-23 · guides 2026-11-20 (Roam: 2026-11-18, still pinned to 2.2.16a)  
+**Project snapshot:** 4 December 2026
+
+**Bundled game-data patch:** 2.2.23 · Original Server · Season 42 (patch live 11 November 2026)
+
+**Data snapshot dates:** heroes 2026-11-23 · items 2026-11-26 · patch notes 2026-11-11 · matchups 2026-11-21 · tiers 2026-11-23 · guides 2026-11-20 (Roam content review in progress 2026-12-04; still pinned to 2.2.16a)
+
 **Android application ID:** `com.mlbb.plus`
 
 ## 1. What MLBB Plus is
@@ -94,12 +97,11 @@ The tier snapshot is dated 2026-11-23 (all ranks, all lanes): S+ 18, S 16, A 32,
 
 #### Known data-quality issues (open)
 
-1. **`roam_guide.json` is stale.** It declares `meta.patch = 2.2.16a` and `meta.latest = true` while the rest of the app ships 2.2.23. The Home card and Patch coverage card correctly flag it as older; its content (hero pools, Sprint cooldown 100s → 75s, Chastise Pauldron / Antique Cuirass changes) still needs a 2.2.23 refresh. This is the top data action item.
-2. **`heroes.json.fixNotes` is partly corrupted.** The first note was split into 331 single-character array elements; the remaining four notes are intact strings. No app code reads this field, so there is no UI impact — it should be rejoined into one string before anything surfaces it.
-3. **`items.json.notes` lost five values.** The first five array entries are bare keys (`broadsword`, `portraitPattern`, `blessings`, `equipmentSource`, `portraitOverrides`) with their values missing; the last two entries are real notes. Not read by app code.
-4. **`items.json.patchChanges` (10 entries) is not surfaced anywhere.** `loadPatchNotes()` merges only `heroes.json.patchChanges` and `heroes.json.equipmentPatchChanges` (2 entries), so item removal notes and the Chastise Pauldron / Antique Cuirass / Twilight Armor details in `items.json` never reach the Patch screen. Decide whether to merge them (with de-duplication) or drop the duplicate copy in `heroes.json`.
-5. **Dangling reference.** `items.json.patchChanges` points to `items_portraits.md`, which is not in the repository.
-6. **Duplicate relationship fields.** Each hero carries both `counters`/`counteredBy`/`synergies` and `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners` with identical values. The UI reads the second set. Keep one pair, or document which is canonical, before the two can drift.
+1. **Roam guide audit is in progress (2026-12-04).** `roam_guide.json` must remain pinned to `meta.patch = 2.2.16a` and `meta.latest = false` until every role, step, objective claim, and suggested hero/tool interaction is independently verified. This review corrected a number of potentially stale Roaming Blessing, Thriving, and objective descriptions and added a validator check against bundled item data, but that is not a complete authoritative content audit. The official 2.2.23 patch source available here is a secondary mirror; community roaming guides are tactical references, not authoritative support for every recommendation. Sources consulted so far: [official 2.1.88 notes](https://www.mobilelegends.com/news/articleldetail?newsid=3314600), [2.2.23 patch-note mirror](https://mlbbhub.com/patch-notes/original/2.2.23), [Liquipedia 2.2.23 page](https://liquipedia.net/mobilelegends/Patch_2.2.23), [roaming macro guide](https://mlbbhub.com/guides/roaming-guide), [official news archive](https://www.mobilelegends.com/news).
+2. **`items.json.notes` has five unresolved entries.** The first five array entries are bare keys (`broadsword`, `portraitPattern`, `blessings`, `equipmentSource`, `portraitOverrides`) whose intended note values are absent; the last two entries are complete notes. Not read by app code. Defer recovery until the resource feature is implemented and the intended values can be verified; do not infer them from the keys.
+3. **`items.json.patchChanges` (10 entries) is not surfaced anywhere.** `loadPatchNotes()` merges only `heroes.json.patchChanges` and `heroes.json.equipmentPatchChanges` (2 entries), so item removal notes and the Chastise Pauldron / Antique Cuirass / Twilight Armor details in `items.json` never reach the Patch screen. Decide whether to merge them (with de-duplication) or drop the duplicate copy in `heroes.json`.
+4. **Dangling reference.** `items.json.patchChanges` points to `items_portraits.md`, which is not in the repository.
+5. **Duplicate relationship fields.** Each hero carries both `counters`/`counteredBy`/`synergies` and `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners` with identical values. The UI reads the second set. Keep one pair, or document which is canonical, before the two can drift.
 
 ## 6. Product principles
 
@@ -154,13 +156,13 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [x] Wire `scripts/validate_assets.py` into CI and release builds: the unified `release.yml` workflow runs it on every PR and before every release build.
 - [x] Consolidate CI and release builds in `release.yml`: PRs run CI only; manual dispatch defaults both the CI and release-build checkboxes to enabled, and the release build waits for successful CI. Unchecking CI permits a build-only manual run.
 - [x] Workflow actions run on Node 24: checkout v7, setup-python v7, setup-java v6, setup-android v4, upload-artifact v7, setup-gradle v5. `gradle/actions` is deliberately held at v5 — v6 relicenses its caching component (`gradle-actions-caching`) as proprietary commercial software, so upgrading is a licensing decision, not a routine bump.
-- [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
-- [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
+- [ ] Complete the `roam_guide.json` source audit against 2.2.23. A partial content pass reconciled likely stale blessing wording with bundled item records, revised objective caveats, reviewed the 66 step texts, and marked suggestions as editorial; reliable verification of every factual and hero-specific claim remains open. The validator checks the four displayed blessing values against bundled item records.
+- [ ] Recover the five missing `items.json.notes` values from a reliable source; decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
 - [ ] Collapse the duplicated hero relationship fields (`counters`/`counteredBy`/`synergies` vs `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners`) to one canonical pair.
 - [ ] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging.
 - [ ] Consolidate the duplicated guide JSON parsing logic so screen summaries and overlay execution cannot silently diverge.
 - [ ] Add a visible data freshness / source details screen and a consistent stale-data warning.
-- [ ] Audit all guide steps, objective timings, and role recommendations against the current live patch before publishing a new data snapshot.
+- [ ] Complete source verification of every Roam role, step, objective, hero example, and spell/emblem recommendation against reliable 2.2.23 sources before changing its patch/latest metadata. The Jungle, Mid, Gold, and EXP guide audits also remain open.
 - [~] `./gradlew assembleDebug`, `assembleRelease` and `bundleRelease` pass on JDK 17 / SDK 37 in the 2 GB sandbox (2026-11-27 later pass). The release is test-signed unless upload-key secrets are set. Remaining: a green GitHub run, and reducing native size by ABI filtering (review DEC-1).
 - [ ] Verify accessibility, large text, landscape, and tablet/foldable layouts on real devices or emulators.
 - [ ] Test overlay permission, foreground-service start/stop, notification behavior, and OEM-specific restrictions across supported Android versions.
@@ -265,8 +267,8 @@ The bundled JSON was refreshed after the 21 November documentation pass (heroes 
 | `patch_notes.json` listed Masha with `heroId: 87`; hero 87 is **Baxia** (Masha is 88) | Masha appeared **twice** on the Patch screen, and tapping that row opened **Baxia's** detail screen | Corrected the ID to 88 in `patch_notes.json`; the merge now de-duplicates to a single Masha row (13 hero changes total) |
 | `heroes.json.version` now carries a data stamp (`2.2.23-tier-2026-11-23`) and `displayVersion` passed it through unmodified | Patch header read "Patch 2.2.23-tier-2026-11-23"; the guide-coverage card and the **in-match overlay** labelled all five guides as "older than" the live patch, even the four written for 2.2.23 | Added `PatchNotesFile.shortVersion` (bare patch number) and used it in `PatchNotesScreen`, `OverlayWidgets`, `SettingsScreen`, `HomeScreen`, `HeroesScreen`, `ItemsScreen` — replacing three copies of the same `substringBefore("-")` expression |
 | The Patch card date came from `heroes.json.updated` (2026-11-23, the data refresh) | The patch card implied 2.2.23 landed on 23 Nov instead of **11 Nov** | `loadPatchNotes()` now prefers `heroes.json.patchDate`, falling back to `updated`, then to `patch_notes.json.date` |
-| Settings judged guide staleness as `!g.latest && patch mismatch` | `roam_guide.json` declares `latest: true` while pinned to 2.2.16a, so Settings showed a green **LATEST** badge for a genuinely stale guide | Staleness now keys off the patch number; `latest` only labels a guide that is actually current |
+| Settings judged guide staleness as `!g.latest && patch mismatch` | At the 27 November refresh, `roam_guide.json` incorrectly declared `latest: true` while pinned to 2.2.16a, so Settings showed a green **LATEST** badge for a genuinely stale guide | Staleness now keys off the patch number; the guide currently remains pinned to 2.2.16a with `latest: false` pending its full source audit |
 
-Also added in this pass: `scripts/validate_assets.py` (referenced by `readme.md` and `refactoring-report.md` but missing from the repository) — recreated, then extended with the cross-file checks that would have caught the Masha ID bug. It passes on the current assets with one warning: the stale Roam guide.
+Also added in this pass: `scripts/validate_assets.py` (referenced by `readme.md` and `refactoring-report.md` but missing from the repository) — recreated, then extended with the cross-file checks that would have caught the Masha ID bug. At that time, it passed the assets with one warning for the stale Roam guide; the validator has since gained further cross-asset checks.
 
-Still open (data-owner decisions, tracked in §8): refresh `roam_guide.json` to 2.2.23; repair `heroes.json.fixNotes` and `items.json.notes`; decide whether `items.json.patchChanges` should reach the Patch screen; collapse the duplicated hero relationship fields.
+Still open (data-owner decisions, tracked in §8): complete source verification of every `roam_guide.json` role, step, and objective claim to 2.2.23; recover the missing `items.json.notes` values from a reliable source; decide whether `items.json.patchChanges` should reach the Patch screen; collapse the duplicated hero relationship fields.

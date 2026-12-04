@@ -4,24 +4,37 @@
 Checks (offline, no network):
   - JSON syntax for heroes/items/patch_notes + five guide files
   - Unique hero/item IDs; declared totals match actual counts
+  - Hero coreBuild/coreItems item IDs are valid, resolve in items.json, and match when both are present
+  - Item buildPathIds/buildsInto references resolve in items.json
   - Every local image path resolves to a bundled file
   - Matchup arrays: no self-links, no duplicates, all IDs resolve
-  - Guide hero picks resolve to heroes.json by name
+  - Guide hero picks resolve to heroes.json by name; Roam picks and candidate pool match lane labels
   - Patch-change IDs cross-checked against the hero/item rosters by name
     (a wrong ID makes the Patch screen link to the wrong entity)
   - heroes/items/patch_notes versions agree on the patch number
   - the five lane emblems both widget shapes render are present, readable and large enough
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
-Run: python3 scripts/validate_assets.py
+Run: python3 scripts/validate_assets.py [--assets-dir PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
+import argparse
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "app" / "src" / "main" / "assets"
+DEFAULT_ASSETS = ROOT / "app" / "src" / "main" / "assets"
+parser = argparse.ArgumentParser(description="Validate bundled MLBB Plus JSON assets and portrait paths.")
+parser.add_argument(
+    "--assets-dir",
+    type=Path,
+    default=DEFAULT_ASSETS,
+    help=f"asset directory to validate (default: {DEFAULT_ASSETS})",
+)
+ASSETS = parser.parse_args().assets_dir.expanduser().resolve()
 failures = []
 warnings = []
 
@@ -35,17 +48,39 @@ def check(cond, msg):
 def load(name):
     p = ASSETS / name
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8"))
     except Exception as e:
         check(False, f"{name}: invalid JSON ({e})")
         return {}
+    if not isinstance(data, dict):
+        check(False, f"{name}: top-level JSON value must be an object")
+        return {}
+    return data
+
+
+def load_records(document, key, filename):
+    """Return object records only, reporting missing or malformed containers once."""
+    if key not in document:
+        check(False, f"{filename}: missing required '{key}' array")
+        return []
+    raw_records = document[key]
+    if not isinstance(raw_records, list):
+        check(False, f"{filename}: '{key}' must be an array")
+        return []
+    records = []
+    for index, record in enumerate(raw_records, start=1):
+        if not isinstance(record, dict):
+            check(False, f"{filename}: '{key}[{index}]' must be an object")
+            continue
+        records.append(record)
+    return records
 
 
 heroes_doc = load("heroes.json")
 items_doc = load("items.json")
 patch_doc = load("patch_notes.json")
-heroes = heroes_doc.get("heroes", [])
-items = items_doc.get("items", [])
+heroes = load_records(heroes_doc, "heroes", "heroes.json")
+items = load_records(items_doc, "items", "items.json")
 
 # Counts vs declared totals
 check(len(heroes) == heroes_doc.get("totalHeroes", len(heroes)),
@@ -59,12 +94,123 @@ print(f"heroes: {len(heroes)} (version {heroes_doc.get('version')}, updated {her
 print(f"items: {len(items)} total, {len(active)} active (version {items_doc.get('version')}, updated {items_doc.get('updated')})")
 print(f"patch_notes: version {patch_doc.get('version')}, date {patch_doc.get('date')}")
 
-# Unique IDs
-hero_ids = [h.get("id") for h in heroes]
-check(len(hero_ids) == len(set(hero_ids)), "heroes.json: duplicate hero IDs")
-item_ids = [i.get("id") for i in items]
-check(len(item_ids) == len(set(item_ids)), "items.json: duplicate item IDs")
-hero_id_set = set(hero_ids)
+# Dataset IDs must resolve to positive integers. bool is intentionally rejected,
+# despite being an int subclass in Python. Build-list entries are normalized in a
+# separate helper to match the representations accepted by the Kotlin loader.
+def is_positive_json_int(value):
+    return type(value) is int and value > 0
+
+
+def parse_positive_item_id(value, allow_legacy_object=False):
+    """Normalize integer, integral-number, or numeric-string IDs; optionally accept itemId objects."""
+    if allow_legacy_object and isinstance(value, dict):
+        value = value.get("itemId")
+    if isinstance(value, bool) or value is None:
+        return None
+    if type(value) is int:
+        item_id = value
+    elif type(value) is float:
+        if not math.isfinite(value) or not value.is_integer():
+            return None
+        item_id = int(value)
+    elif isinstance(value, str):
+        numeric = value.strip()
+        if not re.fullmatch(r"[+-]?[0-9]+", numeric):
+            return None
+        try:
+            item_id = int(numeric, 10)
+        except ValueError:
+            # Python limits extremely long decimal conversions on some versions.
+            return None
+    else:
+        return None
+    return item_id if item_id > 0 else None
+
+
+def collect_record_ids(records, kind):
+    """Collect valid IDs without letting malformed/unhashable values crash validation."""
+    seen = set()
+    duplicates = set()
+    for index, record in enumerate(records):
+        record_id = record.get("id")
+        if not is_positive_json_int(record_id):
+            check(False, f"{kind}: record #{index + 1} has invalid id {record_id!r}; expected a positive integer")
+            continue
+        if record_id in seen:
+            duplicates.add(record_id)
+        seen.add(record_id)
+    check(not duplicates, f"{kind}: duplicate IDs {sorted(duplicates)}")
+    return seen
+
+
+hero_id_set = collect_record_ids(heroes, "heroes.json")
+item_id_set = collect_record_ids(items, "items.json")
+
+# The loader accepts numeric IDs, numeric strings, and legacy {itemId: ...}
+# objects in coreBuild; coreItems accepts numbers and numeric strings. When both
+# aliases are supplied, compare their normalized IDs so equivalent formats pass.
+hero_build_references = 0
+for hero_index, hero in enumerate(heroes):
+    hero_name = hero.get("name") or f"record #{hero_index + 1}"
+    normalized_arrays = {}
+    for field in ("coreBuild", "coreItems"):
+        if field not in hero:
+            continue
+        values = hero[field]
+        if not isinstance(values, list):
+            check(False, f"heroes.json: {hero_name} {field} must be an array of item IDs")
+            continue
+
+        normalized_ids = []
+        values_are_valid = True
+        for position, value in enumerate(values, start=1):
+            item_id = parse_positive_item_id(value, allow_legacy_object=(field == "coreBuild"))
+            if item_id is None:
+                if field == "coreBuild":
+                    expected = "a positive integer/string or an object with a positive itemId"
+                else:
+                    expected = "a positive integer or numeric string"
+                check(False, f"heroes.json: {hero_name} {field}[{position}] is {value!r}; expected {expected}")
+                values_are_valid = False
+                continue
+
+            hero_build_references += 1
+            normalized_ids.append(item_id)
+            if item_id not in item_id_set:
+                check(False, f"heroes.json: {hero_name} {field}[{position}] references unknown item ID {item_id}")
+                values_are_valid = False
+
+        normalized_arrays[field] = (normalized_ids, values_are_valid)
+
+    if "coreBuild" in normalized_arrays and "coreItems" in normalized_arrays:
+        core_build, core_build_valid = normalized_arrays["coreBuild"]
+        core_items, core_items_valid = normalized_arrays["coreItems"]
+        if core_build_valid and core_items_valid and core_build != core_items:
+            check(False, f"heroes.json: {hero_name} coreBuild and coreItems differ; keep the item IDs and order aligned")
+
+print(f"hero build item IDs: checked {hero_build_references} references")
+
+# Item assembly links are also IDs. Check both directions independently; the
+# catalogue can contain legacy item records, so any listed item ID may resolve.
+item_graph_references = 0
+for item_index, item in enumerate(items):
+    item_name = item.get("name") or f"record #{item_index + 1}"
+    for field in ("buildPathIds", "buildsInto"):
+        if field not in item:
+            continue
+        values = item[field]
+        if not isinstance(values, list):
+            check(False, f"items.json: {item_name} {field} must be an array of item IDs")
+            continue
+        for position, value in enumerate(values, start=1):
+            item_id = parse_positive_item_id(value)
+            if item_id is None:
+                check(False, f"items.json: {item_name} {field}[{position}] is {value!r}; expected a positive integer or numeric string")
+                continue
+            item_graph_references += 1
+            if item_id not in item_id_set:
+                check(False, f"items.json: {item_name} {field}[{position}] references unknown item ID {item_id}")
+print(f"item build graph: checked {item_graph_references} references")
 
 # Image paths resolve (local paths only; http(s) skipped)
 def check_images(records, kind):
@@ -94,23 +240,159 @@ for h in heroes:
 print("matchup arrays: no self-links/dups/unresolved (checked)")
 
 # Guides: types, steps, picks resolve
-hero_names = {h.get("name", "").lower() for h in heroes}
-hero_name_to_id = {h.get("name", "").lower(): h.get("id") for h in heroes}
-item_name_to_id = {i.get("name", "").lower(): i.get("id") for i in items}
+hero_names = {
+    h["name"].casefold() for h in heroes
+    if isinstance(h.get("name"), str) and h["name"].strip()
+}
+hero_name_to_id = {
+    h["name"].casefold(): h.get("id") for h in heroes
+    if isinstance(h.get("name"), str) and h["name"].strip()
+}
+hero_by_name = {
+    h["name"].casefold(): h for h in heroes
+    if isinstance(h.get("name"), str) and h["name"].strip()
+}
+roam_lane_names = {
+    h["name"]
+    for h in heroes
+    if isinstance(h.get("name"), str) and h["name"].strip()
+    and any(isinstance(lane, str) and lane.strip().casefold() == "roam"
+            for lane in (h.get("lanes") or [h.get("lane")]))
+}
+roam_lane_name_keys = {name.casefold() for name in roam_lane_names}
+item_name_to_id = {i.get("name", "").casefold(): i.get("id") for i in items}
 total_types = total_steps = 0
 for role in ("roam", "jungle", "mid", "gold", "exp"):
     name = f"{role}_guide.json"
     doc = load(name)
     meta = doc.get("meta", {})
-    roles = doc.get("roles", [])
-    steps = sum(len(r.get("steps", [])) for r in roles)
+    if not isinstance(meta, dict):
+        check(False, f"{name}: 'meta' must be an object")
+        meta = {}
+    raw_roles = doc.get("roles", [])
+    if not isinstance(raw_roles, list):
+        check(False, f"{name}: 'roles' must be an array")
+        raw_roles = []
+    roles = []
+    for index, guide_role in enumerate(raw_roles, start=1):
+        if not isinstance(guide_role, dict):
+            check(False, f"{name}: 'roles[{index}]' must be an object")
+            continue
+        roles.append(guide_role)
+
+    steps = 0
+    for index, guide_role in enumerate(roles, start=1):
+        role_steps = guide_role.get("steps", [])
+        if not isinstance(role_steps, list):
+            check(False, f"{name}: role #{index} 'steps' must be an array")
+            continue
+        steps += len(role_steps)
     total_types += len(roles)
     total_steps += steps
     print(f"{name}: patch {meta.get('patch')}, updated {meta.get('updated')}, types {len(roles)}, steps {steps}")
-    for r in roles:
-        for hp in r.get("heroes", []):
-            pname = hp.get("name", "") if isinstance(hp, dict) else str(hp)
-            check(pname.lower() in hero_names, f"{name}: unlinked pick '{pname}'")
+
+    if role == "roam":
+        pool_rule = meta.get("hero_pool_rule")
+        if not isinstance(pool_rule, dict):
+            check(False, f"{name}: meta.hero_pool_rule must be an object")
+        else:
+            declared_pool = pool_rule.get("current_roam")
+            if not isinstance(declared_pool, list):
+                check(False, f"{name}: meta.hero_pool_rule.current_roam must be an array")
+            else:
+                valid_declared_names = [hero_name for hero_name in declared_pool if isinstance(hero_name, str) and hero_name.strip()]
+                if len(valid_declared_names) != len(declared_pool):
+                    check(False, f"{name}: current_roam must contain only non-empty hero names")
+                normalized_declared = [hero_name.casefold() for hero_name in valid_declared_names]
+                seen_names = set()
+                duplicate_names = set()
+                for hero_name in normalized_declared:
+                    if hero_name in seen_names:
+                        duplicate_names.add(hero_name)
+                    seen_names.add(hero_name)
+                check(not duplicate_names, f"{name}: current_roam has duplicate hero names {sorted(duplicate_names)}")
+                declared_set = set(normalized_declared)
+                if declared_set != roam_lane_name_keys:
+                    missing = sorted(roam_lane_name_keys - declared_set)
+                    extra = sorted(declared_set - roam_lane_name_keys)
+                    check(False, f"{name}: current_roam differs from heroes.json Roam lanes; missing={missing}, extra={extra}")
+                if pool_rule.get("current_roam_count") != len(declared_pool):
+                    check(False, f"{name}: current_roam_count does not match current_roam length")
+
+        # Blessing descriptions are duplicated in the guide for offline display. Keep them
+        # aligned with the bundled item records so known values do not silently drift
+        # between the catalog and the guide.
+        blessing_specs = {
+            "conceal": (4106, ("40% movement speed", "5 seconds"), ("60-second",)),
+            "encourage": (4111, ("20 extra hybrid defense",), ()),
+            "favor": (4112, ("every 15 seconds", "400 extra hp", "within 5 units"), ("15-second",)),
+            "dire_hit": (4107, ("force while moving", "20 stacks", "true damage"), ()),
+        }
+        guide_blessings = doc.get("blessings", [])
+        if not isinstance(guide_blessings, list):
+            check(False, f"{name}: blessings must be an array")
+            guide_blessings = []
+        guide_blessing_by_id = {
+            blessing.get("id"): blessing for blessing in guide_blessings if isinstance(blessing, dict)
+        }
+        item_by_id = {item.get("id"): item for item in items if isinstance(item, dict)}
+        for blessing_id, (item_id, effect_terms, cooldown_terms) in blessing_specs.items():
+            guide_blessing = guide_blessing_by_id.get(blessing_id)
+            catalog_item = item_by_id.get(item_id)
+            check(guide_blessing is not None, f"{name}: missing blessing '{blessing_id}'")
+            check(catalog_item is not None, f"{name}: missing canonical item ID {item_id} for blessing '{blessing_id}'")
+            if guide_blessing is None or catalog_item is None:
+                continue
+            source_effect = catalog_item.get("active") or catalog_item.get("passive") or {}
+            source_text = str(source_effect.get("description", "")).casefold()
+            guide_text = str(guide_blessing.get("effect", "")).casefold()
+            for term in effect_terms:
+                check(term in source_text, f"items.json: blessing item {item_id} description missing source term '{term}'")
+                check(term in guide_text, f"{name}: blessing '{blessing_id}' effect missing current term '{term}'")
+            guide_cooldown = str(guide_blessing.get("cooldown", "")).casefold()
+            for term in cooldown_terms:
+                check(term in guide_cooldown, f"{name}: blessing '{blessing_id}' cooldown missing current term '{term}'")
+            unlock_text = str(source_effect.get("description", "")).casefold()
+            if "1000 gold" in unlock_text:
+                check("1000 gold" in str(guide_blessing.get("unlock", "")).casefold(),
+                      f"{name}: blessing '{blessing_id}' unlock differs from current item data")
+
+    for guide_role in roles:
+        if role == "roam":
+            role_steps = guide_role.get("steps", [])
+            if isinstance(role_steps, list):
+                for step_index, step in enumerate(role_steps, start=1):
+                    if not isinstance(step, dict):
+                        continue
+                    instruction = step.get("instruction")
+                    description = step.get("description")
+                    if isinstance(instruction, str) and instruction.strip() and isinstance(description, str) and description.strip():
+                        check(
+                            instruction == description,
+                            f"{name}: role '{guide_role.get('id', 'unknown')}' step #{step_index} instruction/description differ",
+                        )
+        picks = guide_role.get("heroes", [])
+        if not isinstance(picks, list):
+            check(False, f"{name}: {guide_role.get('id', 'role')} heroes must be an array")
+            continue
+        for hp in picks:
+            if isinstance(hp, dict):
+                pname = hp.get("name", "")
+            elif isinstance(hp, str):
+                pname = hp
+            else:
+                check(False, f"{name}: malformed hero pick {hp!r}")
+                continue
+            normalized_name = pname.casefold() if isinstance(pname, str) else ""
+            check(normalized_name in hero_names, f"{name}: unlinked pick '{pname}'")
+            if role == "roam" and normalized_name in hero_by_name:
+                hero_record = hero_by_name[normalized_name]
+                lanes = hero_record.get("lanes") or [hero_record.get("lane")]
+                in_roam_lane = isinstance(lanes, list) and any(
+                    isinstance(lane, str) and lane.strip().casefold() == "roam" for lane in lanes
+                )
+                check(in_roam_lane, f"{name}: pick '{pname}' is not tagged Roam in heroes.json")
+
     # A guide that claims latest=true while pinned to an older patch hides real staleness
     # in Settings (badge) and misleads the overlay label. Warn, do not fail: refreshing
     # guide content is a data task, not a broken reference.

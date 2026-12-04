@@ -8,24 +8,47 @@
 
 This file consolidates the original change canvas and its open items. The change record below preserves the original scope and verification notes; the checklists track the work that remains. Anything meant to be kept current with the code belongs in [`../main/`](../main/).
 
-## Todo
+## Current status and next tasks
 
-### In progress
+- The current build is the new stable baseline; the old `#148` versus `61416f4` device comparison is superseded.
+- Crash diagnosis is deferred: updated data sourcing is not being implemented, so there is no relevant new build to compare for that crash.
+- The boot-start checklist item is deferred until its feature is implemented.
 
-- [ ] Test the `#148` build and the `61416f4` build on-device, capture the crash details/logcat, and determine which side of the change set introduced the startup crash. The cause is not identified; the user's install comparison will determine which side of the change set it is on. This evidence gates Phase 4.
+### Verification results
 
-### Blocked on device evidence
+- [x] Audit hero build item IDs in the current stable data. The initial scan found 8 unresolved IDs per field (3004 in Khufra; 4004 in Rafaela, Estes, Angela, Mathilda, Floryn, Kalea, and Marcel). After correction, all 531 IDs in each of `coreBuild` and `coreItems` resolve, and both fields match for every hero.
+- [x] Recheck crash-review finding 3 in the current bundled data. It was reproduced: 3004 and 4004 were absent from `items.json` while referenced by those hero builds. This reflects the current snapshot; the earlier scan result did not.
+- [x] Replace stale hero build references in both `coreBuild` and `coreItems`: 3004 → Valkyrie's Shield (3015), and 4004 → Blessing: Favor (4112). Confirmed all replacements exist in `items.json` and all hero build IDs now resolve.
+- [x] Extend `scripts/validate_assets.py` to check build-ID types/references, report malformed arrays safely, detect divergence between `coreBuild` and `coreItems`, and validate item assembly links.
+- [x] Add regression tests for valid/legacy formats, unknown references, mismatched mirrors, malformed arrays, and the `--assets-dir` option; run them in CI.
+- [x] Rejoin the 331 one-character fragments in the first `heroes.json.fixNotes` entry into their original string; preserve the other four notes and the original text exactly.
+- [x] Partially reconcile `roam_guide.json` with current bundled data: align the candidate pool to `heroes.json`, record verified 2.2.23 mechanics, and keep the guide explicitly marked stale pending a full review.
 
-- [ ] Decide whether to proceed with Phase 4 source changes after the device comparison.
+### Deferred until the resource feature is implemented
 
-### Follow-up checks
+- [ ] Revisit the five bare-key entries in `items.json.notes` when the resource feature is implemented and their intended values can be verified. Do not infer or fabricate missing values; the field is currently unused by the app.
 
-- [ ] Recheck crash-review finding 3: items 3004 and 4004 were not reproduced as missing; the earlier check walked all bundled JSON.
-- [ ] Check every hero build ID against the restored `#148` `heroes.json`. Behavior spec §5 was checked against the pre-revert `heroes.json` (`b79b574`), but the `#148` version has not been checked.
-- [ ] Identify the boot-start checklist entry referenced by behavior spec §10.1; it remains unidentified.
-- [ ] Review the refused-start snackbar left over from checkpoint 1 and decide whether it should be implemented.
-- [ ] Review the synchronous `GameData.load` in `WidgetOverlayService.onCreate` against behavior spec §13, row 8; preserve the documented load order unless a safe alternative is established.
-- [ ] If checkpoint 2 is reapplied, split `Models.kt` so it stays within the repository's 800-line limit. It was 811 lines on `b79b574` (checkpoint 2 caused the increase); in the reverted tree it is 654 lines, and no file exceeds 800 lines.
+### Major follow-up
+
+- [ ] Complete authoritative source verification for every Roam role, step, objective claim, hero example, and spell/emblem suggestion against reliable 2.2.23 sources. A content pass corrected likely stale blessing/objective wording and added checks against bundled item data, but community macro guidance and secondary patch mirrors do not prove all tactical claims. Keep `meta.patch=2.2.16a` and `meta.latest=false` until verification is complete; the official archive does not expose a 2.2.23 patch page.
+
+### Deferred tasks — ordered from minor to critical
+
+Revisit these only when the related feature or source change is in scope.
+
+#### Minor
+
+- [ ] Identify the boot-start checklist entry referenced by behavior spec §10.1, once that feature exists.
+- [ ] Decide whether to implement the refused-start snackbar left over from checkpoint 1.
+- [ ] If checkpoint 2 is reapplied, split `Models.kt` to stay within the 800-line limit. It was 811 lines on `b79b574`; in the reverted tree it is 654 lines, and no file exceeds 800 lines.
+
+#### Major
+
+- [ ] When revisiting the overlay load path, review synchronous `GameData.load` in `WidgetOverlayService.onCreate` against behavior spec §13, row 8; preserve the documented load order unless a safe alternative is established.
+
+#### Critical
+
+- [ ] Revisit startup-crash diagnosis only if updated data sourcing is implemented; then capture logcat and compare the relevant builds. Crash diagnosis is currently deferred because updated data sourcing is not in scope.
 
 ## Change record
 

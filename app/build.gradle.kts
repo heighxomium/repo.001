@@ -1,8 +1,3 @@
-import java.io.File
-import java.net.HttpURLConnection
-import java.net.URI
-import java.security.MessageDigest
-
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
@@ -56,8 +51,8 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       isDebuggable = false
-      // Native code for 64-bit ARM only (about 90 MB smaller than four ABIs). Debug builds keep
-      // every ABI so x86 emulators still run them. Add armeabi-v7a here if 32-bit phones matter.
+      // 64-bit ARM only. Debug builds keep every ABI so x86 emulators still run them. Add
+      // armeabi-v7a here if 32-bit phones matter.
       ndk {
         abiFilters += listOf("arm64-v8a")
       }
@@ -90,7 +85,7 @@ android {
 
   lint {
     // Non-fatal on purpose for now: lint findings are reported in the CI artifacts but do
-    // not block merges. Flip abortOnError once the baseline is clean (see docs/temp/review-2026-11-27.md).
+    // not block merges. Flip abortOnError once the baseline is clean.
     abortOnError = false
     checkReleaseBuilds = false
   }
@@ -107,100 +102,6 @@ android {
     includeInBundle = true
   }
 }
-
-// ============================================================
-// Voice Guide: shared download + checksum helpers
-// ============================================================
-
-/**
- * Checksum and download helpers. Declared as a nested object (not top-level functions) so the
- * configuration cache can serialise the task actions that use them.
- */
-object VoiceGuideFetch {
-  /** Lower-case hex SHA-256 of [file], or "" when it does not exist. */
-  fun fileSha256(file: File): String {
-    if (!file.isFile) return ""
-    val digest = MessageDigest.getInstance("SHA-256")
-    file.inputStream().use { input ->
-      val buffer = ByteArray(1 shl 16)
-      while (true) {
-        val read = input.read(buffer)
-        if (read <= 0) break
-        digest.update(buffer, 0, read)
-      }
-    }
-    return digest.digest().joinToString("") { "%02x".format(it) }
-  }
-
-  /**
-   * Downloads [url] to [dest] through a `.part` file and only moves it into place once its
-   * SHA-256 matches [expectedSha256]. A failed or tampered download never replaces [dest].
-   */
-  fun downloadVerified(url: String, dest: File, expectedSha256: String, label: String) {
-    dest.parentFile.mkdirs()
-    val partial = File(dest.absolutePath + ".part")
-    val connection = URI(url).toURL().openConnection() as HttpURLConnection
-    connection.connectTimeout = 30_000
-    connection.readTimeout = 300_000
-    connection.setRequestProperty("User-Agent", "MLBB-Plus-build")
-    val status = connection.responseCode
-    if (status !in 200..299) {
-      throw GradleException("HTTP $status downloading $url")
-    }
-    connection.inputStream.use { input ->
-      partial.outputStream().use { output -> input.copyTo(output, bufferSize = 1 shl 16) }
-    }
-    val actual = VoiceGuideFetch.fileSha256(partial)
-    if (!expectedSha256.equals(actual, ignoreCase = true)) {
-      partial.delete()
-      throw GradleException(
-        "$label checksum mismatch.\n  expected $expectedSha256\n  actual   $actual"
-      )
-    }
-    dest.delete()
-    if (!partial.renameTo(dest)) {
-      throw GradleException("Could not move the downloaded $label to ${dest.path}")
-    }
-  }
-}
-
-// ============================================================
-// Voice Guide: sherpa-onnx AAR provisioning (pinned 1.13.8)
-// ============================================================
-val sherpaVersion = "1.13.8"
-val sherpaAarName = "sherpa-onnx-$sherpaVersion.aar"
-val sherpaAarSha256 = "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96"
-// Published under the k2-fsa GitHub organisation. The k2fsa spelling returns HTTP 404.
-val sherpaAarUrl =
-  "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaVersion/$sherpaAarName"
-val sherpaAarFile = layout.projectDirectory.file("libs/$sherpaAarName")
-
-val downloadSherpaAar = tasks.register("downloadSherpaAar") {
-  // Copy script-level values into locals: a lambda that reads a script property captures the
-  // script instance, which the configuration cache cannot serialise.
-  val target: File = sherpaAarFile.asFile
-  val url: String = sherpaAarUrl
-  val pinnedSha256: String = sherpaAarSha256
-  group = "voice guide"
-  description = "Downloads and checksum-verifies the sherpa-onnx AAR into app/libs."
-  outputs.file(target)
-  // Re-download when the AAR is missing or no longer matches its pin, so a truncated or
-  // tampered file is never compiled in silently.
-  onlyIf { !pinnedSha256.equals(VoiceGuideFetch.fileSha256(target), ignoreCase = true) }
-  doLast {
-    logger.lifecycle("Voice Guide: downloading $url (50 MB, once)")
-    VoiceGuideFetch.downloadVerified(url, target, pinnedSha256, "sherpa-onnx AAR")
-    logger.lifecycle("Voice Guide: sherpa-onnx AAR verified and installed")
-  }
-}
-
-// ============================================================
-// Voice Guide: voice packs are NOT bundled. The app downloads the selected pack from the
-// upstream URL in assets/tts/tts-models.json the first time Voice Guide is enabled.
-// ============================================================
-
-tasks.matching { it.name == "preBuild" || (it.name.contains("compile") && it.name.contains("Kotlin")) }
-  .configureEach { dependsOn(downloadSherpaAar) }
 
 dependencies {
   implementation(libs.androidx.core.ktx)
@@ -228,8 +129,6 @@ dependencies {
   implementation(libs.tabler.icons.kmp)
 
   implementation(libs.coil.compose)
-  implementation(files("libs/$sherpaAarName"))
-  implementation(libs.commons.compress)
 
   testImplementation(libs.junit)
   testImplementation(libs.androidx.core)

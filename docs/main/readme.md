@@ -6,7 +6,7 @@ codebase changes.
 
 | File | Contents |
 |---|---|
-| `setup.md` | Build & setup: JDK/SDK/Gradle versions, signing, sherpa-onnx AAR, voice packs, data validator |
+| `setup.md` | Build & setup: JDK/SDK/Gradle versions, signing, data validator |
 | `overview.md` | Product purpose, capabilities, bundled-data snapshot, roadmap |
 | `structure.md` | Project structure, runtime flows, architecture, change-impact map |
 | `links.md` | Official Android/Kotlin/library docs, UX references, game-data provenance |

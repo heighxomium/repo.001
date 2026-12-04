@@ -8,19 +8,12 @@
     <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Network access: the Voice Guide downloads a neural voice pack (up to ~103 MB) from
-         the sherpa-onnx GitHub release when the player turns Voice Guide on, and the game-data
-         update flow reads the catalogue, the patch notes and the role guides from the public
-         repository. The packs go to app-specific external storage, which needs no storage
-         permission, and the game data goes to the app's own files directory. -->
+    <!-- Network access: the game-data update flow reads the catalogue, the patch notes and the
+         role guides from the public repository. The data goes to the app's own files directory. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Android 11+ package visibility. Without this query the platform TTS engine is hidden
-         from the app: TextToSpeech never reports ready, and no voice plays (system TTS included). -->
+    <!-- Android 11+ package visibility for the background-autostart deep links. -->
     <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
         <!-- Background-autostart deep links (BackgroundStartSettings.kt): resolveActivity
              can only see the vendor security/battery apps listed here, and the platform
              Settings screens for the battery-optimization / app-details fallbacks. -->
@@ -44,8 +37,7 @@
         <package android:name="com.asus.mobilemanager" />
     </queries>
 
-    <!-- Backup is disabled, and the extraction rules exclude everything, because the voice
-         packs (up to ~160 MB unpacked) are re-downloaded on demand. -->
+    <!-- Backup is disabled, and the extraction rules exclude everything. -->
     <application
         android:name=".MLBBPlusApplication"
         android:allowBackup="false"

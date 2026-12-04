@@ -1,7 +1,7 @@
 # Runtime dependency for the data refresh plan (scripts/refresh.yml).
 #
 # scripts/refresh_plan.py is the only script that needs a third-party package;
-# update_tts_models.py and validate_assets.py stay on the standard library.
+# validate_assets.py stays on the standard library.
 #
 # Install with:
 #     pip install -r scripts/requirements.txt

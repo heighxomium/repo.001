@@ -232,8 +232,7 @@ internal fun EnemySpellTrackerWidget(
     spells: List<TrackedSpell>,
     trackedSpells: List<TrackedLaneSpell>,
     onTrackedSpellsChange: (List<TrackedLaneSpell>) -> Unit,
-    modifier: Modifier = Modifier,
-    onSpellUsed: ((spellName: String, cooldownSeconds: Int) -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
     var openPickerLane by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -268,9 +267,6 @@ internal fun EnemySpellTrackerWidget(
                             )
                             .combinedClickable(
                                 onClick = {
-                                    if (!isCoolingDown) {
-                                        onSpellUsed?.invoke(spell.name, spell.cooldownSeconds)
-                                    }
                                     onTrackedSpellsChange(
                                         trackedSpells.map { current ->
                                             if (current.lane == laneSpell.lane) {

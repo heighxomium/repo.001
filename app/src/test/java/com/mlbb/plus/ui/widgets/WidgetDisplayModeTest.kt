@@ -119,8 +119,6 @@ class WidgetDisplayModeTest {
         composeRule.onNodeWithTag("overlay_card").assertDoesNotExist()
         composeRule.onNodeWithTag("overlay_timer_button").assertDoesNotExist()
         composeRule.onNodeWithTag("overlay_role_selector").assertDoesNotExist()
-        // No voice row of its own: the global Voice Guide setting is the one that speaks here.
-        composeRule.onNodeWithTag("overlay_voice_toggle").assertDoesNotExist()
     }
 
     @Test

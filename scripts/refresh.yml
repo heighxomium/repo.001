@@ -20,8 +20,7 @@
 #   python3 scripts/refresh_plan.py --check    # validate + run the checks (CI)
 #
 # Requires PyYAML (see scripts/requirements.txt). The validator is the only
-# script in the repository that needs it; update_tts_models.py and
-# validate_assets.py stay on the standard library.
+# script in the repository that needs it; validate_assets.py stays on the standard library.
 
 schemaVersion: 1
 

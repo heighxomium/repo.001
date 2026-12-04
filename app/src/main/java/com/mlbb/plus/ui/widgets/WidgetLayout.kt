@@ -65,9 +65,6 @@ internal data class WidgetModeLayout(
     val showsGuideRow: Boolean,
     /** The −/+ button itself. Off in simplified, where there is no Row 2 to fold. */
     val showsGuideFold: Boolean,
-    /** The On / Off control in the header. Mini has none, but the global Voice Guide
-     *  setting still announces spell cooldown taps there — it only loses the toggle. */
-    val showsVoiceControl: Boolean,
     /** Mini's five lane circles + the return control, in place of the whole card. */
     val showsMiniCluster: Boolean,
     /** Mini starts the game clock as soon as the widget opens, so cooldowns keep counting. */
@@ -79,7 +76,6 @@ internal fun widgetModeLayout(mode: String): WidgetModeLayout = when (mode) {
     FloatingGuideSettings.MODE_SIMPLIFIED -> WidgetModeLayout(
         showsGuideRow = false,
         showsGuideFold = false,
-        showsVoiceControl = true,
         showsMiniCluster = false,
         autoStartsTimer = false
     )
@@ -87,7 +83,6 @@ internal fun widgetModeLayout(mode: String): WidgetModeLayout = when (mode) {
     FloatingGuideSettings.MODE_MINI -> WidgetModeLayout(
         showsGuideRow = false,
         showsGuideFold = false,
-        showsVoiceControl = false,
         showsMiniCluster = true,
         autoStartsTimer = true
     )
@@ -97,7 +92,6 @@ internal fun widgetModeLayout(mode: String): WidgetModeLayout = when (mode) {
     else -> WidgetModeLayout(
         showsGuideRow = true,
         showsGuideFold = true,
-        showsVoiceControl = true,
         showsMiniCluster = false,
         autoStartsTimer = false
     )

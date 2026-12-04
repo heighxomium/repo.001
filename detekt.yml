@@ -34,7 +34,6 @@ complexity:
   # tree whose branch count tracks UI states); next highest = 46.
   CyclomaticComplexMethod:
     threshold: 90
-  # Measured: max functions per file = 38 (VoiceGuideManager).
   TooManyFunctions:
     thresholdInFiles: 40
     thresholdInClasses: 40

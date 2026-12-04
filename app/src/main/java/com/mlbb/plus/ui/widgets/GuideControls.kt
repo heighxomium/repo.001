@@ -79,7 +79,6 @@ internal fun OutlinedText(
     }
 }
 
-/** The step as the coach reads it: a stable key for auto-speak, and the text fragments. */
 @Composable
 internal fun GuideControl(
     label: String,

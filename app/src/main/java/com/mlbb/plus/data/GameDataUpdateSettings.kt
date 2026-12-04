@@ -8,7 +8,7 @@ import androidx.core.content.edit
 /**
  * The player's choice about automatic game-data updates.
  *
- * The same plain [SharedPreferences] mechanism the voice and floating-guide settings
+ * The same plain [SharedPreferences] mechanism the floating-guide settings
  * use: no DataStore, no dependency injection, and the choice survives a process death
  * and a device restart.
  */

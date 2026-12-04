@@ -1,18 +1,12 @@
 name: Update Rone Hero Dataset
 
 # Pushes and PRs run deterministic Python tests only. A manual dispatch is the
-# only event that contacts Rone, commits a validated dataset to a non-main
-# selected branch, and opens or reuses a PR to main. Once this workflow is on
-# the default branch, provide an existing topic branch in the dispatch input.
+# only event that contacts Rone. It creates a unique date/run-ID branch, commits
+# a validated dataset there, and opens a PR to main.
 on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      target_branch:
-        description: Existing non-main branch to receive the generated dataset and PR
-        type: string
-        required: true
 
 permissions:
   contents: write
@@ -49,21 +43,19 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Validate target topic branch
-        env:
-          TARGET_BRANCH: ${{ inputs.target_branch }}
-        run: |
-          set -euo pipefail
-          if [ -z "$TARGET_BRANCH" ] || [ "$TARGET_BRANCH" = "main" ]; then
-            echo "::error::Provide an existing topic branch; dataset updates are proposed via pull request, never committed directly to main."
-            exit 1
-          fi
-          git check-ref-format --branch "$TARGET_BRANCH" >/dev/null
-
-      - name: Check out target topic branch
+      - name: Check out main as the dataset baseline
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.target_branch }}
+          ref: main
+
+      - name: Create unique date-stamped update branch
+        id: update_branch
+        run: |
+          set -euo pipefail
+          branch_name="update-datasets-$(date -u +%m%d%Y)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git check-ref-format --branch "$branch_name" >/dev/null
+          git switch --create "$branch_name"
+          echo "branch_name=$branch_name" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -76,47 +68,23 @@ jobs:
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
 
-      - name: Commit dataset and open or reuse its pull request
+      - name: Commit dataset and open a pull request
         env:
-          BRANCH_NAME: ${{ inputs.target_branch }}
-          BASE_BRANCH: main
+          BRANCH_NAME: ${{ steps.update_branch.outputs.branch_name }}
           GH_TOKEN: ${{ github.token }}
-          REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- app/src/main/assets/hero_rankings.json
-          dataset_changed=false
           if git diff --cached --quiet; then
-            echo "The generated dataset is unchanged; nothing to commit."
-          else
-            git commit -m "Update Rone hero ranking dataset"
-            git push origin "HEAD:refs/heads/${BRANCH_NAME}"
-            dataset_changed=true
+            echo "The generated dataset is unchanged; no pull request is needed."
+            exit 0
           fi
-
-          existing_pr=$(gh pr list \
-            --state open \
-            --head "${REPOSITORY_OWNER}:${BRANCH_NAME}" \
-            --base "${BASE_BRANCH}" \
-            --json url \
-            --jq '.[0].url // empty')
-          if [ -n "$existing_pr" ]; then
-            echo "Updated dataset is included in existing pull request: $existing_pr"
-          elif [ "$dataset_changed" = true ]; then
-            cat > "$RUNNER_TEMP/dataset-pr-body.md" <<'EOF'
-          ## Rone hero ranking data refresh
-
-          This pull request contains a manually requested, validated Rone API snapshot for all ranks over the past seven days. The producer applied the documented `achedon12/mlbb` calculation reference and recorded source attribution and scope in the asset.
-
-          Please review the generated data before merging. The workflow does not merge pull requests automatically.
-          EOF
-            gh pr create \
-              --base "$BASE_BRANCH" \
-              --head "$BRANCH_NAME" \
-              --title "Update Rone hero ranking dataset" \
-              --body-file "$RUNNER_TEMP/dataset-pr-body.md"
-          else
-            echo "No data changed and no open pull request exists; nothing to open."
-          fi
+          git commit -m "Update Rone hero ranking dataset"
+          git push origin "HEAD:refs/heads/${BRANCH_NAME}"
+          gh pr create \
+            --base main \
+            --head "$BRANCH_NAME" \
+            --title "Update Rone hero ranking dataset" \
+            --body "Manual Rone all-ranks, 7-day snapshot. The producer validated the complete roster and applied the documented achedon12/mlbb calculation reference. Please review the generated data and attribution before merging; this workflow never auto-merges."

@@ -1,0 +1,58 @@
+# Hero-ranking source audit — 2026-12-04
+
+## Scope selected so far
+
+- Requested slice: **all ranks, past 7 days**.
+- The provider has not yet been chosen as the production source. This is a source-discovery result, not an instruction to replace the current bundled tier snapshot.
+- No provider data has been written into `heroes.json` or shipped as a new runtime asset in this step.
+
+## Candidate: MLBB Meta Analyser
+
+This is the existing primary source documented for matchup relationships in `docs/main/links.md`. It publishes processed rank slices and a CSV through GitHub. It is an independent third-party project; its README says its statistics are derived from Moonton GMS, but that claim is not independently verified here.
+
+Pinned source revision: `3ed8eb608e82fd56fbbcf2cd77422f004da4514a` (reported generated time: `2026-12-04 03:00:43 UTC`).
+
+- Full-precision slice: [`data/processed/ranks/all_7d.json`](https://github.com/lnsdeep/MLBB-Meta-Analyser/blob/3ed8eb608e82fd56fbbcf2cd77422f004da4514a/data/processed/ranks/all_7d.json), blob `4807bcea2882a03b740e356f2a12e6bfafc66a89`.
+- Tabular export: [`data/exports/mlbb_meta_latest.csv`](https://github.com/lnsdeep/MLBB-Meta-Analyser/blob/3ed8eb608e82fd56fbbcf2cd77422f004da4514a/data/exports/mlbb_meta_latest.csv), blob `69e2ebc494528b347c8a909f64aadc1a03cfb7da`.
+- Provider calculation: [`scraper/parser.py`](https://github.com/lnsdeep/MLBB-Meta-Analyser/blob/3ed8eb608e82fd56fbbcf2cd77422f004da4514a/scraper/parser.py), `calculate_meta_score`.
+
+### Data-shape checks
+
+The `all_7d.json` slice has 133 records, one per hero ID in the app's current 133-hero roster. There are no duplicate IDs, unmatched IDs, or missing app hero IDs in that slice. Every row includes full-precision win, pick, and ban rates, a provider score, a provider tier, and a provider `ranking` field.
+
+Important distinction: provider `ranking` is assigned after sorting by **win rate**, not by `meta_score`. A consumer that wants a composite-strength ranking must sort by `meta_score` independently and must not label the provider's win-rate position as a composite rank.
+
+### Provider score reproduced
+
+The published provider function takes rates as fractions from 0 to 1 and computes:
+
+```text
+win_component  = max(0, (win_rate - 0.40) / 0.20) * 50
+ban_component  = min(1, ban_rate / 0.50) * 30
+pick_component = min(1, pick_rate / 0.05) * 20
+meta_score     = round(win_component + ban_component + pick_component, 1)
+```
+
+Its tier thresholds are `S+ >= 75`, `S >= 60`, `A >= 45`, `B >= 30`, `C >= 20`, and `D < 20`. Recomputing from the full-precision `all_7d.json` rates reproduces the score and tier for **all 133/133 records**. Recomputing from the CSV's percentage columns does not always reproduce its score because those displayed rates are rounded to two decimal places; use the full-precision JSON or the published `meta_score` rather than recomputing from rounded CSV percentages.
+
+For the selected all-ranks / 7-day snapshot, the provider distribution is: **S+ 0, S 6, A 10, B 43, C 59, D 15**. Do not manufacture S+ heroes to force a distribution. To honor the app's requested C–S+ scale without changing the provider's score, fold D into C and explain C as the lowest bucket.
+
+### Provisional ranking method
+
+For this source candidate, use the provider's 50/30/20 score as the base meta/draft-priority score; it is reproducible from the available full-precision rates and avoids inventing new weights. Calculate the unrounded value from the six-decimal rates for ordering, display the provider's one-decimal `meta_score`, and assign the provider thresholds with D folded into C. Sort by unrounded score descending, then win rate descending, then hero ID ascending for deterministic ties. Keep the provider's `ranking` field separately labeled as its win-rate-only rank.
+
+This measures observed meta/draft priority, not intrinsic hero strength or causal win impact. The source has no match counts, so do not present the result as statistically confidence-adjusted. Do not show a distinct score precision beyond what the rate inputs justify.
+
+## Precision and provenance limits
+
+- Rates are reported to six decimal places in the processed JSON, but the source contains no match-count/sample-size field. Decimal precision is not statistical certainty: confidence intervals, shrinkage, and significance cannot be calculated reliably from this export alone.
+- The CSV and rank JSON do not carry an explicit game-patch field. The generation timestamp alone does not prove which live patch each match belongs to. Do not label a generated snapshot with a patch until a reliable source establishes that mapping.
+- The GitHub repository API reports no repository license metadata (`license: null`). Its README claims MIT for project code, but data licensing/redistribution terms are not explicit in the metadata inspected. Do not copy provider code or redistribute the raw snapshot until the applicable license/terms are confirmed; this audit only records the public schema, formula, and validation results.
+
+## Integration contract observation
+
+The checked-out app source currently loads bundled assets through `GameData` and has no visible remote-data updater: `AndroidManifest.xml` does not request `INTERNET`, `GameData` has no network repository, and the code search did not find the previously described new-version/data-download flow. This conflicts with the stated behavior of the stable build. Before wiring a generated ranking asset into an update package, reconcile the active stable-build implementation with this branch so the producer and downloader agree on the ready-to-use file format, version manifest, integrity checks, and rollback behavior.
+
+## Decision still open
+
+Production provider selection is intentionally deferred. The current app tier snapshot remains MLBBDex-sourced; the result above evaluates the existing documented MLBB Meta Analyser candidate only. Once the provider is selected and data terms are resolved, implement a deterministic importer that pins the upstream revision, validates the entire selected slice against the local hero IDs, computes or verifies the C–S+ rating, writes atomically, and emits complete source/scope/date metadata. Keep data fetching out of the Android runtime if the agreed design is to download ready-to-use repository bundles.

@@ -57,15 +57,10 @@ class WidgetOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        // Service can start without MainActivity - load JSONs here too
-        GameData.load(this)
-        if (currentRoleType !in RoleTypes.typesFor(currentRole)) {
-            updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole))
-        }
+        // Foreground first. A service started from the background has about five seconds to call
+        // startForeground, and the notification needs neither the game data nor the voice coach, so
+        // nothing that can be slow runs before this call.
         createChannel()
-        voice = VoiceGuideManager(this)
-        observeVoiceForNotification()
-        // Must reach startForeground promptly, so it happens here rather than after the overlay is built.
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
@@ -77,6 +72,14 @@ class WidgetOverlayService : Service() {
                 0
             }
         )
+        // The service can start without MainActivity, so it loads the catalogue too. This is a no-op
+        // when MainActivity has already loaded it.
+        GameData.load(this)
+        if (currentRoleType !in RoleTypes.typesFor(currentRole)) {
+            updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole))
+        }
+        voice = VoiceGuideManager(this)
+        observeVoiceForNotification()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

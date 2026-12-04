@@ -65,6 +65,18 @@ check(len(hero_ids) == len(set(hero_ids)), "heroes.json: duplicate hero IDs")
 item_ids = [i.get("id") for i in items]
 check(len(item_ids) == len(set(item_ids)), "items.json: duplicate item IDs")
 hero_id_set = set(hero_ids)
+# Every build entry must name an item the catalogue has. The hero screen skips unknown IDs without a
+# message, so a dangling one only shows up as a missing build slot.
+item_id_set = set(item_ids)
+dangling_build = sorted({
+    (h.get("id"), v)
+    for h in heroes
+    for field in ("coreBuild", "coreItems")
+    for v in (h.get(field) or [])
+    if isinstance(v, int) and v not in item_id_set
+})
+check(not dangling_build,
+      f"heroes.json: build entries reference items not in items.json: {dangling_build[:10]}")
 
 # Image paths resolve (local paths only; http(s) skipped)
 def check_images(records, kind):

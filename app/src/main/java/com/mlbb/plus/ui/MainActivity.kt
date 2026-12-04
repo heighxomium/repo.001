@@ -55,6 +55,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -87,31 +88,55 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels()
+
+    /** False until the catalogue is in memory. The screens are composed only after this is true. */
+    private var dataReady by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppLogger.log("MainActivity.onCreate begin")
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         AppLogger.log("MainActivity.onCreate after super")
-        GameData.load(this)
-        AppLogger.log("MainActivity game data loaded")
+        // The catalogue is parsed on a background thread, so a large file cannot stall the first frame
+        // or trip an ANR. Until it is ready the window shows its own background.
+        if (GameData.isLoaded) {
+            dataReady = true
+            initializeAfterData()
+        } else {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) { GameData.load(this@MainActivity) }
+                AppLogger.log("MainActivity game data loaded")
+                dataReady = true
+                initializeAfterData()
+            }
+        }
+        // The periodic game-data check follows the player's choice in Settings.
+        GameDataUpdateScheduler.sync(this, GameDataUpdateSettings.autoUpdateEnabled(this))
+        setContent {
+            if (dataReady) {
+                MLBBPlusApp(
+                    viewModel = appViewModel,
+                    onLaunchWidget = { role, roleType -> launchWidget(role, roleType) }
+                )
+            } else {
+                Box(Modifier.fillMaxSize())
+            }
+        }
+    }
+
+    /** Set-up that reads the catalogue, so it runs only once the catalogue is loaded. */
+    private fun initializeAfterData() {
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)
         appViewModel.refreshGameDataStatus(this)
         AppLogger.log("MainActivity preferences and data status initialized")
-        // The periodic game-data check follows the player's choice in Settings.
-        GameDataUpdateScheduler.sync(this, GameDataUpdateSettings.autoUpdateEnabled(this))
-        setContent {
-            MLBBPlusApp(
-                viewModel = appViewModel,
-                onLaunchWidget = { role, roleType -> launchWidget(role, roleType) }
-            )
-        }
     }
 
     private fun launchWidget(role: String, roleType: String): Boolean {

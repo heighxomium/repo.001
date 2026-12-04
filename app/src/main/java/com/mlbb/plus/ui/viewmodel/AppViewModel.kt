@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mlbb.plus.AppLogger
 import com.mlbb.plus.data.GameDataFileStatus
 import com.mlbb.plus.data.GameDataOverlay
 import com.mlbb.plus.data.GameDataStatus
@@ -13,6 +14,7 @@ import com.mlbb.plus.data.GameDataUpdateSettings
 import com.mlbb.plus.data.GameDataUpdater
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +55,14 @@ data class GameDataUpdateUiState(
 )
 
 class AppViewModel : ViewModel() {
+
+    /**
+     * Logs anything a launched job throws. Cancellation is not an error and never reaches this
+     * handler. Without it, one failed background read would crash the whole app.
+     */
+    private val jobErrors = CoroutineExceptionHandler { _, error ->
+        AppLogger.log("AppViewModel job failed: ${error.javaClass.simpleName}: ${error.message}")
+    }
 
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
@@ -124,7 +134,7 @@ class AppViewModel : ViewModel() {
     }
 
     fun refreshDataState() {
-        viewModelScope.launch {
+        viewModelScope.launch(jobErrors) {
             _uiState.update {
                 it.copy(
                     isDataReady = GameData.isLoaded,
@@ -143,7 +153,7 @@ class AppViewModel : ViewModel() {
      * runs off the main thread; the result is cached inside the store afterwards.
      */
     fun refreshGameDataStatus(context: Context) {
-        viewModelScope.launch {
+        viewModelScope.launch(jobErrors) {
             val snapshot = withContext(Dispatchers.IO) { statusSnapshot(context) }
             _uiState.update { it.copy(dataUpdate = mergeStatus(it.dataUpdate, snapshot)) }
         }
@@ -160,32 +170,37 @@ class AppViewModel : ViewModel() {
         _uiState.update {
             it.copy(dataUpdate = it.dataUpdate.copy(isChecking = true, lastError = "", message = ""))
         }
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { GameDataUpdater(context.applicationContext).update() }
-            val message = when (result) {
-                is GameDataUpdateResult.Success ->
-                    if (result.updated.isEmpty()) {
-                        "Game data is up to date"
-                    } else {
-                        "Installed ${result.updated.size} updated file(s): ${result.updated.joinToString(", ")}"
-                    }
+        viewModelScope.launch(jobErrors) {
+            try {
+                val result = withContext(Dispatchers.IO) { GameDataUpdater(context.applicationContext).update() }
+                val message = when (result) {
+                    is GameDataUpdateResult.Success ->
+                        if (result.updated.isEmpty()) {
+                            "Game data is up to date"
+                        } else {
+                            "Installed ${result.updated.size} updated file(s): ${result.updated.joinToString(", ")}"
+                        }
 
-                is GameDataUpdateResult.Failed -> result.reason
-            }
-            val snapshot = withContext(Dispatchers.IO) { statusSnapshot(context) }
-            _uiState.update {
-                it.copy(
-                    dataUpdate = it.dataUpdate.copy(
-                        isChecking = false,
-                        lastError = (result as? GameDataUpdateResult.Failed)?.reason.orEmpty(),
-                        message = message,
-                        files = snapshot.files,
-                        cataloguePatch = snapshot.cataloguePatch,
-                        lastCheckAt = snapshot.lastCheckAt
+                    is GameDataUpdateResult.Failed -> result.reason
+                }
+                val snapshot = withContext(Dispatchers.IO) { statusSnapshot(context) }
+                _uiState.update {
+                    it.copy(
+                        dataUpdate = it.dataUpdate.copy(
+                            isChecking = false,
+                            lastError = (result as? GameDataUpdateResult.Failed)?.reason.orEmpty(),
+                            message = message,
+                            files = snapshot.files,
+                            cataloguePatch = snapshot.cataloguePatch,
+                            lastCheckAt = snapshot.lastCheckAt
+                        )
                     )
-                )
+                }
+                refreshDataState()
+            } finally {
+                // Clear the in-progress flag even when the update or the reload throws.
+                _uiState.update { it.copy(dataUpdate = it.dataUpdate.copy(isChecking = false)) }
             }
-            refreshDataState()
         }
     }
 

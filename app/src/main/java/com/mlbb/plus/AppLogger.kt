@@ -29,6 +29,8 @@ object AppLogger {
     private const val DOWNLOADS_DIRECTORY = "Download/MLBB Plus"
     private const val MIME_TYPE = "text/plain"
     private const val MAX_LOG_BYTES = 512 * 1024L
+    private const val SHARE_DIRECTORY = "logs"
+    private const val SHARE_FILE_NAME = "mlbb-plus-log.txt"
 
     private val lock = Any()
     private var activeFile: File? = null
@@ -73,6 +75,38 @@ object AppLogger {
         synchronized(lock) {
             if (!initialized) return
             writeLocked(message.replace('\n', ' ').replace('\r', ' '))
+        }
+    }
+
+    /**
+     * The full text of this run's log, for the in-app viewer. Read under the lock so a
+     * write in progress is never seen half-done. Empty before [initialize].
+     */
+    fun readActiveLog(): String = synchronized(lock) {
+        val file = activeFile
+        if (file == null || !file.isFile) {
+            ""
+        } else {
+            runCatching { file.readText(Charsets.UTF_8) }.getOrDefault("")
+        }
+    }
+
+    /**
+     * Copies this run's full log into the app's cache so it can be shared through the
+     * FileProvider. The copy is taken under the lock, so the shared file is a complete
+     * snapshot. Returns null before [initialize] or when there is no log yet. Earlier
+     * share copies are removed first, so the cache holds only the latest one.
+     */
+    fun prepareShareCopy(context: Context): File? = synchronized(lock) {
+        val source = activeFile?.takeIf { it.isFile }
+        if (source == null) {
+            null
+        } else {
+            val directory = File(context.cacheDir, SHARE_DIRECTORY).apply { mkdirs() }
+            directory.listFiles()?.forEach { it.delete() }
+            val target = File(directory, SHARE_FILE_NAME)
+            source.copyTo(target, overwrite = true)
+            target
         }
     }
 

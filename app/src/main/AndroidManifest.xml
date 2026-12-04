@@ -78,6 +78,18 @@
             </intent-filter>
         </receiver>
 
+        <!-- Shares the copy of the run log that Diagnostics makes in the cache directory. Only
+             the paths in res/xml/file_paths.xml are readable through it, and it is not exported. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
     </application>
 
 </manifest>

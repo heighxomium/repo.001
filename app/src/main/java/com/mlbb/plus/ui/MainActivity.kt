@@ -76,6 +76,7 @@ import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
 import com.mlbb.plus.ui.navigation.toRoute
+import com.mlbb.plus.ui.screens.DiagnosticsScreen
 import com.mlbb.plus.ui.screens.HeroDetailScreen
 import com.mlbb.plus.ui.screens.HeroesScreen
 import com.mlbb.plus.ui.screens.HomeScreen
@@ -251,7 +252,8 @@ private fun MLBBPlusApp(
         } == true
         AppTab.PATCH -> currentDestination?.hierarchy?.any { it.hasRoute<AppRoute.PatchRoute>() } == true
         AppTab.SETTINGS -> currentDestination?.hierarchy?.any {
-            it.hasRoute<AppRoute.SettingsRoute>() || it.hasRoute<AppRoute.KnowledgeBaseRoute>()
+            it.hasRoute<AppRoute.SettingsRoute>() || it.hasRoute<AppRoute.KnowledgeBaseRoute>() ||
+                it.hasRoute<AppRoute.DiagnosticsRoute>()
         } == true
     }
 
@@ -492,6 +494,9 @@ private fun MLBBPlusApp(
                                 onOpenKnowledgeBase = {
                                     navController.navigate(AppRoute.KnowledgeBaseRoute)
                                 },
+                                onOpenDiagnostics = {
+                                    navController.navigate(AppRoute.DiagnosticsRoute)
+                                },
                                 onBackgroundStartReturned = {
                                     coroutineScope.launch {
                                         snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
@@ -503,6 +508,10 @@ private fun MLBBPlusApp(
                                     viewModel.setAutoGameDataUpdates(enabled, ctx)
                                 }
                             )
+                        }
+
+                        composable<AppRoute.DiagnosticsRoute> {
+                            DiagnosticsScreen(onBack = { navController.popBackStack() })
                         }
 
                         composable<AppRoute.KnowledgeBaseRoute> {

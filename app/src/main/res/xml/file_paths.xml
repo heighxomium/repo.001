@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paths the FileProvider may share. Only the diagnostics share copy, under the app's cache
+     directory, is exposed. Nothing else in the app's storage is reachable through it. -->
+<paths>
+    <cache-path name="shared_logs" path="logs/" />
+</paths>

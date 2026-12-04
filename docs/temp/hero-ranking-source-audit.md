@@ -6,7 +6,49 @@
 - The provider has not yet been chosen as the production source. This is a source-discovery result, not an instruction to replace the current bundled tier snapshot.
 - No provider data has been written into `heroes.json` or shipped as a new runtime asset in this step.
 
-## Candidate: MLBB Meta Analyser
+## User-provided source: Rone Arena API
+
+Repository: [ridwaanhall/rone-arena-api](https://github.com/ridwaanhall/rone-arena-api), BSD-3-Clause for its source code. Source revision inspected: [`9fa5a03bae2f0036f8cb76930ca8602e5680cf7e`](https://github.com/ridwaanhall/rone-arena-api/commit/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e), committed 2026-12-03. The [README](https://github.com/ridwaanhall/rone-arena-api/blob/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e/README.md) documents the public API and states that the live service is unofficial/community-maintained; the [hero router](https://github.com/ridwaanhall/rone-arena-api/blob/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e/src/app/api/routers/heroes.py) defines the endpoint and OpenAPI example. The [Hosted API Terms](https://github.com/ridwaanhall/rone-arena-api/blob/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e/HOSTED_API_TERMS.md) are separate from the code license: visible attribution is required; free, non-profit community use is allowed; advertising or commercial use needs written permission. The app's distribution/use must be checked against those terms before shipping its data.
+
+The repo documents this endpoint:
+
+```text
+GET /api/heroes/rank?days=7&rank=all&sort_field=win_rate&sort_order=desc&size=1000&index=1&lang=en
+```
+
+The README lists `https://arena.rone.dev/api` as mirror and `https://arena.fastapicloud.dev/api` as primary host for the same code/data. No API key is needed for public endpoints. The documented rank values are `all`, `epic`, `legend`, `mythic`, `honor`, and `glory`; days are `1`, `3`, `7`, `15`, and `30`. The service terms state a limit of 50 requests per 10 seconds, a typical public-data cache lifetime of 300 seconds, and describe a 503 high-traffic failover response.
+
+**Access limitation:** I did not send a request to either live host; this environment permits outbound access to GitHub and selected package registries, not `arena.rone.dev` or `arena.fastapicloud.dev`. The following sample is the endpoint's OpenAPI example in the pinned GitHub source, not a newly fetched live response:
+
+```json
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "records": [{
+      "data": {
+        "main_hero": {"data": {"name": "Sora"}},
+        "main_hero_appearance_rate": 0.014228,
+        "main_hero_ban_rate": 0.834702,
+        "main_hero_win_rate": 0.506002,
+        "main_heroid": 131
+      }
+    }],
+    "total": 132
+  }
+}
+```
+
+Mapping for a ranking importer:
+
+- `data.records[*].data.main_heroid` → stable local hero ID (must match; never fall back to name if an ID is present but invalid).
+- `data.records[*].data.main_hero.data.name` → display-name cross-check.
+- `main_hero_win_rate`, `main_hero_appearance_rate`, and `main_hero_ban_rate` → win/pick/ban rates as **0–1 fractions**. The sample's `0.506002` means 50.6002%.
+- `data.total` and `index`/`size` → pagination completeness checks. Aggregate all pages and require exactly one row per expected local hero ID before writing a snapshot.
+
+The API returns metrics, not `meta_score`, tier, or a composite rank. Its `sort_field` only accepts `pick_rate`, `ban_rate`, or `win_rate`; the composite order must be calculated locally after collecting the complete selected slice. Applying the provisional 50/30/20 formula to the OpenAPI Sora example gives components 26.5005 + 30 + 5.6912 = **62.1917**, displayed as 62.2, tier **S** under the documented thresholds. This is a transform test against an illustrative fixture, not proof of current live data.
+
+## Additional candidate: MLBB Meta Analyser
 
 This is the existing primary source documented for matchup relationships in `docs/main/links.md`. It publishes processed rank slices and a CSV through GitHub. It is an independent third-party project; its README says its statistics are derived from Moonton GMS, but that claim is not independently verified here.
 

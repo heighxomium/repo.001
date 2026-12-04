@@ -1,408 +1,133 @@
-# MLBB Plus — Project Structure and Dependency Map
+# MLBB Plus — Project Structure and Runtime Map
 
-> **Scope:** This document describes the project as it exists in this repository snapshot (27 November 2026 / data patch 2.2.23; heroes data 2026-11-23, items data 2026-11-26, guides 2026-11-20). It is an implementation map, not a proposed architecture. Planned or absent components are called out explicitly.
+> **Snapshot:** 4 December 2026 · bundled Original Server data patch 2.2.23. Counts and paths below are based on this checkout; they should be refreshed when code or assets change.
 
-## 1. System at a glance
+## 1. System overview
 
-MLBB Plus is a single-module Android application. Its launcher experience is built with Jetpack Compose. Bundled JSON files provide hero, item, patch-note, and five-lane guide content. A foreground service owns the separate always-on-top Compose overlay.
+MLBB Plus is a single-module Android app. The main Compose activity reads bundled catalogues and guide files. A foreground service hosts the separate floating Compose overlay using Android's application-overlay window permission.
 
 ```mermaid
 flowchart TD
     A[Android launcher] --> B[MainActivity]
     B --> C[GameData.load]
-    C --> D[JsonLoader]
-    C --> E[GuideLoader]
-    D --> H[heroes.json]
-    D --> I[items.json]
-    D --> P[patch_notes.json]
-    E --> R[roam_guide.json]
-    E --> J[jungle_guide.json]
-    E --> M[mid_guide.json]
-    E --> G[gold_guide.json]
-    E --> X[exp_guide.json]
-    B --> U[Main Compose app]
-    U --> S1[HomeScreen]
-    U --> S2[HeroesScreen / HeroDetailScreen]
-    U --> S3[ItemsScreen / ItemDetailScreen]
-    U --> S4[PatchNotesScreen]
-    U --> S5[SettingsScreen]
-    S1 --> GD[GameData models + indexes]
-    S2 --> GD
-    S3 --> GD
-    S4 --> GD
-    S5 --> GD
-    B -->|permission + role/type Intent| F[WidgetOverlayService]
-    F --> O[JetOverlay window host]
-    O --> W[RoamGuideWidget]
-    W --> WP[Overlay-local JSON parser + timer/state logic]
-    WP --> R
-    WP --> J
-    WP --> M
-    WP --> G
-    WP --> X
+    C --> D[JsonLoader: heroes, items, patch notes]
+    C --> E[GuideLoader: five guide assets]
+    B --> U[Compose navigation]
+    U --> H[Home and Knowledge Base]
+    U --> R[Heroes and details]
+    U --> I[Items and details]
+    U --> P[Patch notes]
+    U --> S[Settings]
+    B -->|role/type intent| F[WidgetOverlayService]
+    F --> O[JetOverlay / WindowManager]
+    O --> W[FloatingGuide and overlay widgets]
+    W --> G[Overlay-local guide parser and timer state]
 ```
 
-The screen-side guide parser and overlay-side guide parser are separate implementations. They read the same guide assets for different purposes: screen summaries versus the live, time-sensitive overlay plan.
+`GuideLoader` supplies screen-side summaries and references; overlay code separately parses guide data for its live step/timer presentation. Keep both consumers in sync when changing guide schemas.
 
-## 2. Repository tree
+## 2. Repository map
 
 ```text
-MLBB-Plus/
-├── app/
-│   ├── build.gradle.kts
-│   ├── proguard-rules.pro
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml
-│       │   ├── assets/
-│       │   │   ├── heroes.json
-│       │   │   ├── items.json
-│       │   │   ├── patch_notes.json
-│       │   │   ├── roam_guide.json
-│       │   │   ├── jungle_guide.json
-│       │   │   ├── mid_guide.json
-│       │   │   ├── gold_guide.json
-│       │   │   ├── exp_guide.json
-│       │   │   ├── heroes/*.webp   (133 portraits)
-│       │   │   └── items/*.webp    (99 portraits)
-│       │   ├── java/com/mlbb/plus/
-│       │   │   └── ui/
-│       │   │       ├── MainActivity.kt
-│       │   │       ├── BackgroundStartSettings.kt (OEM autostart/battery deep links)
-│       │   │       ├── FloatingGuideSettings.kt (widget display mode: full / simplified / mini)
-│       │   │       ├── WidgetOverlayService.kt
-│       │   │       ├── components/UiKit.kt
-│       │   │       ├── components/AppComponents.kt   (Material 3 redesign components)
-│       │   │       ├── icons/AppIcons.kt  (Tabler icon registry + AppIcon renderer)
-│       │   │       ├── model/Models.kt
-│       │   │       ├── model/Guides.kt
-│       │   │       ├── model/KnowledgeBase.kt
-│       │   │       ├── navigation/AppRoute.kt        (routes/tabs/deep-link spec)
-│       │   │       ├── screens/
-│       │   │       │   ├── AssetImage.kt
-│       │   │       │   ├── HomeScreen.kt
-│       │   │       │   ├── HeroesScreen.kt
-│       │   │       │   ├── ItemsScreen.kt
-│       │   │       │   ├── PatchNotesScreen.kt
-│       │   │       │   └── SettingsScreen.kt
-│       │   │       ├── theme/MLBBPlusTheme.kt
-│       │   │       ├── theme/{Color,Type,Dimens}.kt  (Material 3 tokens)
-│       │   │       ├── viewmodel/AppViewModel.kt     (StateFlow root state)
-│       │   │       └── widgets/
-│       │   │           ├── JetOverlay.kt
-│       │   │           ├── FloatingGuide.kt      (bubble ⇄ card cross-fade, mini's ring)
-│       │   │           ├── LaneRing.kt           (mini's lane ring: geometry, charge rule, publication)
-│       │   │           └── OverlayWidgets.kt
-│       │   └── res/
-│       │       ├── drawable/
-│       │       ├── mipmap-anydpi-v26/
-│       │       └── values/{strings.xml,dimens.xml,themes.xml}
-│       └── test/java/com/mlbb/plus/ui/       (JVM unit tests — no device needed)
-├── docs/
-│   ├── main/                                 (long-lived docs, kept current)
-│   │   ├── overview.md                       (product overview & data snapshot)
-│   │   ├── structure.md                      (this file: architecture & flows)
-│   │   ├── links.md                          (external references & provenance)
-│   │   ├── icons.md                          (Tabler icon system)
-│   │   ├── spell-tracker-window.md           (overlay window sizing notes)
-│   │   └── ux-redesign.md                    (Material 3 UX audit & design system)
-│   └── temp/                                 (short-lived / dated docs)
-│       ├── refactoring-report.md
-│       ├── review-2026-11-27.md
-│       └── static-checks-2026-11-28.md
-├── scripts/
-│   └── validate_assets.py
-├── gradle/
-│   ├── libs.versions.toml
-│   └── wrapper/{gradle-wrapper.jar,gradle-wrapper.properties}
-├── build.gradle.kts
-├── settings.gradle.kts
-├── gradle.properties
-├── gradlew
-├── gradlew.bat
-└── readme.md
+app/src/main/
+├── AndroidManifest.xml
+├── assets/
+│   ├── heroes.json, items.json, patch_notes.json, hero_rankings.json
+│   ├── roam_guide.json, jungle_guide.json, mid_guide.json,
+│   │   gold_guide.json, exp_guide.json
+│   ├── heroes/                 # bundled hero portraits
+│   ├── items/                  # bundled item portraits
+│   └── lanes/                  # five lane emblems
+├── java/com/mlbb/plus/ui/
+│   ├── MainActivity.kt         # app entry, navigation, launch flow
+│   ├── WidgetOverlayService.kt # foreground service and overlay lifecycle
+│   ├── WidgetBootReceiver.kt   # opt-in reboot start
+│   ├── BackgroundStartSettings.kt
+│   ├── FloatingGuideSettings.kt
+│   ├── model/                  # Models, Guides, KnowledgeBase
+│   ├── navigation/             # typed app routes
+│   ├── screens/                # catalogue, detail, settings, help screens
+│   ├── viewmodel/              # root preferences/state
+│   ├── widgets/                # overlay host, guide, timers, spell tracker
+│   ├── components/             # shared Compose components
+│   ├── icons/                  # Tabler registry and renderer
+│   └── theme/                  # app and overlay theme tokens
+└── res/                        # Android resources and strings
+
+app/src/test/java/              # JVM / Robolectric / Compose unit tests
+scripts/validate_assets.py      # bundled-data and cross-reference validator
+docs/main/                      # maintained project documentation
+docs/temp/                      # dated notes and historical change record
 ```
 
-`app/src/main/assets/heroes/` contains **133** bundled hero portraits and `app/src/main/assets/items/` contains **99** item portraits — one WebP per active item record (`items/{id}.webp`). `app/src/main/assets/lanes/` holds the five lane emblems that BOTH in-game shapes render — the spell tracker's cells and mini's lane pentagon — quality-enhanced to 200×200 (from the community `achedon12/mlbb` lane visuals — game-derived art; see `icons.md`). Every declared local image path in both catalogues resolves; each item record additionally carries a remote `portrait` URL (Fandom) and Coil renders an initials fallback if an asset is unreadable. The resource directory contains launcher artwork and Android theme resources.
+The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. `hero_rankings.json` is bundled separately from the catalogue. Local JSON/assets provide offline reference content; an online source is not queried by the app at runtime.
 
-`scripts/validate_assets.py` was referenced by `readme.md` and `refactoring-report.md` but was absent from the repository; it was recreated on 2026-11-27 and extended with cross-file referential checks (patch-change ID ↔ roster name, version agreement, guide staleness warnings). It currently passes with one warning: `roam_guide.json` declares `meta.latest = true` while pinned to patch 2.2.16a.
+## 3. Startup and data loading
 
-## 3. Startup and navigation chain
+### Main app
 
-### 3.1 Process and data startup
+`MainActivity.onCreate()` calls `GameData.load(this)` before installing Compose content. The synchronized, idempotent loader parses `heroes.json`, `items.json`, `patch_notes.json`, and the five guide files, reconciles build item names with the item catalogue, and builds lookup/reference indexes. Navigation and screens consume these in-memory models.
 
-1. Android launches `MainActivity` from the `MAIN` / `LAUNCHER` intent filter in `AndroidManifest.xml`.
-2. `MainActivity.onCreate()` calls `GameData.load(this)` before Compose content is installed.
-3. `GameData.load()` is synchronized and idempotent (`isLoaded` prevents a second load).
-4. `JsonLoader` parses `heroes.json`, `items.json`, and `patch_notes.json` into Kotlin model objects.
-5. Hero core-build item names are reconciled with the parsed item catalogue by item ID.
-6. `GuideLoader.loadAll()` parses the five guide JSON assets and links guide hero picks to `Hero.id` using case-insensitive hero-name matching.
-7. `GameData` builds lookup/index maps for hero IDs, item IDs, guide references, and heroes grouped by core item.
-8. `MLBBPlusApp` renders the main navigation and selected screen from this in-memory data.
+### Floating overlay
 
-`GameData` is the current in-process single source of truth for loaded catalogue data. There is no Room database, remote API client, repository interface, dependency-injection graph, or ViewModel layer in this snapshot. JSON is bundled locally, so core catalogue browsing does not require a network connection.
+When the overlay service is created, `WidgetOverlayService.onCreate()` calls `GameData.load(this)` synchronously, validates its stored role/type, creates its notification channel, then calls `ServiceCompat.startForeground(...)`. `onStartCommand()` validates requested/restored role and type, updates the notification, initializes the overlay once, and shows it. On destruction it marks the overlay stopped, hides the window and removes the foreground notification. This ordering is implemented behavior; it has not been independently benchmarked for startup latency in this documentation update.
 
-### 3.2 Main screen navigation
+`WidgetBootReceiver` handles `BOOT_COMPLETED` only when the user opted into automatic background start and overlay permission is granted. The manifest declares the boot permission and receiver. OEM background-start/battery settings are navigated through best-effort settings intents; Android does not expose a universal API for reading those OEM switches.
 
-`MainActivity.kt` owns the root Compose navigation state:
+## 4. Data and models
 
-- `Tab`: `HOME`, `HEROES`, `ITEMS`, `PATCH`, `SETTINGS`.
-- Selected role and guide-type ID.
-- Selected hero / item detail records and the return tab for hero details.
-- Overlay permission and running state.
-- The `auto_start_last_role` preference and saved last role/type (`SharedPreferences`).
-- Back handling and saveable state for section roots.
+- `ui/model/Models.kt` defines hero/item/patch data models, JSON loading, and the `GameData` singleton and indexes.
+- `ui/model/Guides.kt` loads role guides for the main-app UI and resolves referenced heroes.
+- `ui/widgets/GuideModel.kt` and `OverlayWidgets.kt` contain overlay-side guide parsing/display behavior.
+- `ui/model/KnowledgeBase.kt` contains in-app help content.
+- `scripts/validate_assets.py` checks JSON syntax, catalogue totals and IDs, portrait references, hero relationships/build references, guide references and patch consistency. Run `python3 scripts/validate_assets.py` after asset edits.
+- `app/src/test/` contains Kotlin tests for app state/navigation, overlay layout and behavior, settings helpers, and model lane matching. Run `./gradlew :app:testDebugUnitTest` where the Android SDK/toolchain is available.
 
-On compact windows, the app uses a Material 3 `NavigationBar`. At widths of at least 600 dp, it uses `NavigationRail`. This is manual adaptive branching in `MainActivity`; the project does not currently use Navigation Compose or Navigation 3.
+Asset content is versioned in the repository and ships in the APK; there is no runtime data downloader, database, or remote API client. `hero_rankings.json` is bundled but is not currently consumed by Kotlin code.
 
-```mermaid
-flowchart TD
-    T[MainActivity tab state] --> H[Home]
-    T --> L[Heroes list]
-    L --> HD[Hero detail]
-    T --> IL[Items list]
-    IL --> ID[Item detail]
-    T --> P[Patch notes]
-    T --> S[Settings]
-    H -->|guide pick / briefing hero| HD
-    ID -->|linked hero| HD
-    P -->|hero change| HD
-    P -->|item change| ID
-    HD -->|related hero| HD
-```
+## 5. UI, navigation, and state
 
-### 3.3 Screen-by-screen connections
+`MainActivity` owns the Compose navigation host and top-level routes for Home, Heroes, Items, Patch and Settings, plus detail/help destinations. `AppViewModel` stores preference-backed role, guide type, overlay state, and boot-start preference. `SharedPreferences` is used for app preferences; `FloatingGuideSettings.kt` owns the overlay display-mode preference and revision signaling.
 
-| Screen / composable | Main inputs | Navigation or output |
-|---|---|---|
-| `HomeScreen` | Selected role/type, overlay permission/running state, `GameData` | Changes role/type; launches overlay; opens hero details from guide picks. Since 2026-11-27 it takes no `onOpenHeroes` / `onOpenItems` / `onOpenPatchNotes` callbacks — the Quick Actions row and CURRENT META banner that used them were removed |
-| `HeroesScreen` | `GameData.heroes`, hero click callback | Opens `HeroDetailScreen` |
-| `HeroDetailScreen` | Selected `Hero`, `GameData` ID maps and guide references | Overview / relationship content; related hero and item links |
-| `ItemsScreen` | `GameData.items` | Opens `ItemDetailScreen` |
-| `ItemDetailScreen` | Selected `Item`, item/hero indexes | Opens related items or heroes |
-| `PatchNotesScreen` | `GameData.patchNotes`, hero/item lookup maps | Opens changed hero or item details |
-| `SettingsScreen` | Overlay permission and auto-start preference, loaded data health | Requests Android overlay settings; changes auto-start preference; displays asset diagnostics |
+The app uses typed routes in `navigation/AppRoute.kt`. Heroes and items have list/detail flows and cross-references; Home selects a role/playstyle and launches the overlay; Settings handles permissions, startup guidance, display mode, and help access.
 
-`components/UiKit.kt` supplies shared visual controls (headers, labels, filter pills, search, sorting, tier badges, role colors). All UI glyphs come from `icons/AppIcons.kt`, the registry for the Tabler Icons KMP dependency (see [`docs/main/icons.md`](icons.md)). Screen-specific layout and detail content remain in their respective screen files.
+## 6. Platform and build facts
 
-## 4. Data model and asset relationships
+- One Android application module (`:app`); application ID `com.mlbb.plus`.
+- Kotlin 2.4.21, Android Gradle Plugin 9.1.1, Gradle wrapper 9.3.1.
+- Compile SDK 37, target SDK 36, minimum SDK 29; Java compatibility 17.
+- Compose / Material 3; Navigation Compose; AndroidX Lifecycle and Activity; Kotlin serialization JSON library is included; asset models currently parse with `org.json`.
+- Coil Compose handles image loading and fallbacks; Tabler Icons KMP supplies the icon vectors.
+- Release builds enable R8 and resource shrinking and filter native ABIs to `arm64-v8a`; debug builds keep the normal debug configuration.
+- Release builds use the committed test signing key unless upload-key environment variables are provided. The test-signed artifact is for testing/sideloading, not publication.
 
-### 4.1 Hero catalogue: `heroes.json` → `Models.kt` → hero UI
+See [setup.md](setup.md) for build commands and [overview.md](overview.md) for product/data details.
 
-- Root metadata describes version, update date, patch, season, source, patch changes, equipment changes, schema notes, and matchup dataset provenance.
-- `heroes[]` contains hero identity, roles/lanes, tier/difficulty, rates, skills, emblems, core builds, matchup IDs, descriptions/lore, tags, images, and patch notes.
-- `JsonLoader.loadHeroes()` converts each record into `Hero`, `HeroSkill`, `EmblemInfo`, `HeroStats`, and `BuildItem` values.
-- Relationship arrays (`counters`, `counteredBy`, `synergies`, `bestPartners`) contain hero IDs; the UI resolves those IDs through `GameData.heroesById`.
-- **Duplicate relationship fields:** each hero also carries `goodAgainst` / `badAgainst` / `goodWith` holding the same IDs, and the hero/item screens read *that* set (`goodAgainst`, `badAgainst`, `goodWith`) rather than `counters` / `counteredBy` / `synergies`. Both sets are currently identical for all 133 heroes (verified 2026-11-27: no self-links, no duplicates, every ID resolves). Collapsing them to one canonical pair is an open cleanup item — until then, any data edit must update both or the screens and the manifest will disagree.
-- Per-hero provenance fields travel with the data: `matchupDataSource` / `matchupDataUpdated` (2026-11-21) / `matchupDataWindow` (past 1 day) / `matchupDataRank` (all ranks) / `counteredBySource` / `counteredByUpdated`, plus `tierSource` / `tierUpdated` (2026-11-23) and `loreSource`. Root-level `matchupData`, `matchupDataset`, and `tierSnapshot` blocks carry the dataset-wide method notes.
-- `HeroImage()` in `AssetImage.kt` resolves JSON image paths / hero slugs to bundled portrait assets and renders a fallback when an image is unavailable.
-- `HeroesScreen.kt` contains the searchable/filterable hero list, hero cards, hero detail tabs, overview, and hero relationship panels.
+## 7. Change-impact guide
 
-### 4.2 Item catalogue: `items.json` → `Models.kt` → item UI
-
-- Root metadata describes the patch and item catalogue: `version 2.2.23-buildtree-2026-11-23`, `updated 2026-11-26`, `patchDate 2026-11-11`, `totalItems = totalActiveItems = 99`, `source` (Fandom Equipment page), `patchChanges` (10 notes), `notes`, `schema`, and `buildTreeMetadata` (`buildsInto` is the reverse of `buildPathIds`; links resolve by stable item ID).
-- `items[]` contains item ID/name/slug, category, tier, price/sell price/price type/price note, `stats` (display strings) and `statsDetailed` (structured), passive/active descriptions, lore, `buildPath` / `buildPathIds` / `buildsInto`, relationship IDs (`goodAgainst`, `badAgainst`, `counters`, `counteredBy`, `goodAgainstHeroes` / `worksAgainstHeroes`, `badAgainstHeroes`, `goodWithHeroes` / `synergiesHeroes`), `recommendedFor`, `tags`, `status`, and image path (`image` = local WebP, `portrait` = remote URL, `fandomFile`).
-- Categories in the current file: Attack 31, Magic 25, Defense 25, Movement 8, Roam 6, Jungle 3, Attack & Magic 1. Tiers: A 34, S 20, Tier 2 19, Tier 1 16, Blessing 7, Tier 3 3. Item IDs span 1001–9103; the original 41 records kept their IDs, stats and build paths so `heroes.json` core-build references still resolve (verified: 0 unlinked core items across all 133 heroes).
-- `JsonLoader.loadItems()` creates `Item` and `ItemStat` values, defaulting `status` to `active` when absent.
-- `ItemImage()` resolves the image path and provides a fallback.
-- `GameData` builds `itemsById` and `heroesByCoreItem` indexes. Removed items stay in the model but are excluded from the active catalogue — with the 2026-11-26 cleanup, all 99 shipped records are `active`, so nothing is currently filtered out.
-- `ItemsScreen.kt` renders item search/filter/sort, item detail, item relations, and links to heroes using the item.
-
-### 4.3 Patch notes: `patch_notes.json` + hero manifest → `PatchData`
-
-- `JsonLoader.loadPatchNotes()` reads the flat patch-note root or nested `originalServer` / `advancedServer` form. **The shipped file is flat**: it has no `originalServer`, `advancedServer`, or `nov01` blocks, so `PatchNotesScreen` renders the Current tab only and `PatchNotesFile.latest` comes from the root.
-- It parses hero and item changes, highlights, battlefield/system changes, warnings, and metadata.
-- It then reads `heroes.json.patchChanges` and merges those hero entries into the Original Server hero-change list **by hero ID** (`associateBy { heroId }`, so the manifest entry wins for a hero present in both files), then sorts by ID. `heroes.json.equipmentPatchChanges` is also copied into `PatchData.equipmentChanges`. With the current assets that yields **13** hero rows: the 10 in `patch_notes.json` plus Lukas, Karrie and Kagura from the manifest.
-- **Version and date handling (fixed 2026-11-27):** `PatchData.version` is taken from `heroes.json.version`, which carries a data stamp (`2.2.23-tier-2026-11-23`). `PatchNotesFile.displayVersion` exposes that string for fallbacks, and `PatchNotesFile.shortVersion` exposes the bare patch number (`2.2.23`). **Always compare a guide's `meta.patch` against `shortVersion`** — comparing against the stamped version marks every guide as stale, including in the overlay. `PatchData.date` prefers `heroes.json.patchDate` (the live patch date, 2026-11-11) and falls back to `updated` (the data refresh date) then `patch_notes.json.date`.
-- **Not merged:** `items.json.patchChanges` (10 entries, including the Nov 26 legacy-item removals) is never read by `loadPatchNotes()`; only the 2 `equipmentPatchChanges` strings from `heroes.json` reach the Patch screen. Surfacing the item manifest is an open decision (see `overview.md` §5 data-quality issues).
-- `HomeScreen.kt` uses patch information for the home banner and patch movers; hero/item screens use patch badges/detail context; `PatchNotesScreen.kt` presents the full patch view.
-
-### 4.4 Role guides: five JSON files → `GuideLoader` → Home and overlay
-
-The guide files are:
-
-| Asset | Role | Guide types | Timed steps | `meta.patch` | `meta.updated` |
-|---|---|---:|---:|---|---|
-| `roam_guide.json` | Roam | 6 | 66 | **2.2.16a** ⚠ stale | 2026-11-18 |
-| `jungle_guide.json` | Jungle | 5 | 55 | 2.2.23 | 2026-11-20 |
-| `mid_guide.json` | Mid | 5 | 55 | 2.2.23 | 2026-11-20 |
-| `gold_guide.json` | Gold | 5 | 55 | 2.2.23 | 2026-11-20 |
-| `exp_guide.json` | EXP | 5 | 55 | 2.2.23 | 2026-11-20 |
-
-Totals: 26 types, 286 steps. Every guide declares `meta.latest = true`, including `roam_guide.json` — which is why staleness must be judged from `meta.patch` against `PatchNotesFile.shortVersion`, not from the `latest` flag. All five declare Season 42 objective timers (first Turtle 120s, respawn 120s, max 3, auto-convert to Lord at 480s; Lord fallback 480s, respawn 180s before 18:00 and 120s after, evolves at 1080s; Lithowanderer 45s; outer turret shield ends 300s).
-
-Each asset uses a root structure with `meta`, role-specific auxiliary data (such as blessings, retribution types, or emblem guide), `roles[]`, `changelog`, `objectives`, and `battle_spells`. A guide type contains an ID/label/playstyle, hero picks, spells, emblem, core items, strengths/weaknesses, win/lose conditions, timed `steps[]`, and optional objective templates.
-
-**Screen-side path:** `GuideLoader.loadAll(context, heroes)` reads each role asset. It parses metadata, mechanics, global rules, buffs/emblems, spell defaults, guide types, hero picks, and core item names into `GuideFile` / `GuideType` / `HeroPick` models. Hero picks are linked to hero IDs by name. `HomeScreen.kt` uses these to render role/type briefings and quick picks. `GameData` builds `guideRefsForHero()` and `guideRefsForItem()` indexes so hero/item detail screens can show guide usage.
-
-**Overlay-side path:** `WidgetOverlayService` hosts `RoamGuideWidget` in `JetOverlay`. `OverlayWidgets.kt` has its own private parser (`loadGuide`, `parsePlan`, `parseStep`, timer parsing) because the overlay needs timed step and objective state. It selects `${role.lowercase()}_guide.json`, computes game-time/objective state, and renders the interactive guide. Despite the historical function name `RoamGuideWidget`, it receives the selected role and role type and is the shared overlay entry point for the five role assets.
-
-### 4.5 Images and Android resources
-
-- `app/src/main/assets/heroes/*.webp`: bundled hero portraits consumed by `HeroImage()`.
-- `app/src/main/res/drawable/`: launcher foreground/background vector artwork.
-- `app/src/main/res/mipmap-anydpi-v26/`: adaptive launcher icon definitions.
-- `app/src/main/res/drawable/ic_launcher_monochrome.xml`: monochrome layer for Android 13+ themed icons (derived from the foreground artwork).
-- `strings.xml`: app and notification strings.
-- `themes.xml`: platform window theme and system-bar defaults.
-- `MLBBPlusTheme.kt`: Compose theme definitions. `AppUiTheme` / `AppUiColors` are for the main app; `MLBBPlusTheme` / `MLBBPlusColors` are used by the floating overlay. Keep these roles distinct when changing UI styling.
-
-## 5. Overlay launch and lifecycle chain
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant Main as MainActivity
-    participant OS as Android Settings / OS
-    participant Svc as WidgetOverlayService
-    participant Host as JetOverlay
-    participant UI as RoamGuideWidget
-    User->>Main: Tap Launch Guide
-    Main->>OS: Check Settings.canDrawOverlays()
-    alt Permission missing
-        Main->>OS: ACTION_MANAGE_OVERLAY_PERMISSION for app package
-        OS-->>User: Grant overlay permission
-        User->>Main: Return to app
-        Main->>Main: ON_RESUME refreshes permission state
-    else Permission granted
-        Main->>Svc: startForegroundService(role, roleType)
-        Svc->>Svc: GameData.load() (idempotent safety call)
-        Svc->>Svc: Create notification channel + start foreground
-        Svc->>Host: initialize(application, overlay content)
-        Host->>UI: Compose RoamGuideWidget(role, roleType)
-        Svc->>Host: show()
-        User->>Host: Back / hide action
-        Host->>Host: hide()
-    end
-```
-
-`AndroidManifest.xml` declares `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, and `RECEIVE_BOOT_COMPLETED`. It requests **no** `INTERNET` permission: the app makes no network requests. The service is non-exported and declared with foreground type `specialUse` plus a subtype explanation. `WidgetOverlayService` creates an ongoing notification with an app-open intent and Stop action, updates the active role/type, initializes the overlay once per service instance, and hides/stops the overlay on destruction.
-
-`JetOverlay.kt` is the low-level window host. It owns the overlay window, ComposeView attachment, and lifecycle / saved-state / ViewModel-store owners needed by Compose outside an Activity. `OverlayWidgets.kt` owns the visible guide, overlay-specific parsing, interaction state, game timer, objective timers, and enemy spell tracker UI.
-
-## 6. Kotlin file responsibilities
-
-| File | Responsibility | Main dependencies / consumers |
-|---|---|---|
-| `MainActivity.kt` | Activity entry point, root navigation, settings/preferences, permission flow, service launch | `GameData`, all screens, `WidgetOverlayService`, `AppUiTheme` |
-| `ui/BackgroundStartSettings.kt` | Two deep-link chains into vendor settings: `resolveAutostart` (OEM auto-launch screens) and `resolveBackgroundStart` (OEM background-activity/battery screens → battery-optimization list → app-details fallback), all resolveActivity-guarded; feeds the Home setup card and the Settings STARTUP PERMISSIONS indicator rows | Home and Settings screens; `<queries>` entries in `AndroidManifest.xml` |
-| `ui/FloatingGuideSettings.kt` | The floating guide's one preference — `widgetDisplayMode` (`full` / `simplified` / `mini`, default `mini`) on its own SharedPreferences file, unknown values sanitised on read, plus the `revision` counter both Settings and the overlay observe so a mode change reaches a running overlay | `screens/SettingsScreen.kt`, `widgets/OverlayWidgets.kt`, `widgets/FloatingGuide.kt` |
-| `WidgetOverlayService.kt` | Foreground service lifecycle, notification (app-open + Stop actions), active role/type, overlay initialization/show/hide | `GameData`, `JetOverlay`, `RoamGuideWidget`, `MLBBPlusTheme` |
-| `components/UiKit.kt` | Shared app composables, role/tier colors, gradient accents, search/filter/sort primitives | Main screens |
-| `icons/AppIcons.kt` | Tabler icon registry (via `dev.seyfarth:tabler-icons-kmp`) and the `AppIcon` renderer | Every UI surface (screens, components, overlay widgets) |
-| `model/Models.kt` | Hero/item/patch models, JSON parsers, `JsonLoader`, `GameData` and cross-reference indexes | Activity, screens, settings diagnostics, overlay service |
-| `model/Guides.kt` | Guide screen models, guide asset parser, hero/item guide reference models | `GameData`, Home and detail screens |
-| `screens/HomeScreen.kt` | Home dashboard: role/type picker, guide briefing, collapsible lane-mechanics card, launch CTA | `GameData`, guide models, shared components, images |
-| `screens/HeroesScreen.kt` | Hero catalogue, filters/search/sort, hero detail and relationship tabs | `Hero`, `GameData`, `HeroImage`, `ItemImage` |
-| `screens/ItemsScreen.kt` | Item catalogue, filters/search/sort, item detail and related entities | `Item`, `GameData`, `ItemImage`, `HeroImage` |
-| `screens/PatchNotesScreen.kt` | Patch note sections/cards and navigation to changed entities | `PatchData`, `GameData` |
-| `screens/SettingsScreen.kt` | Overlay permission request UI, the floating guide's display-mode drop-down (full / simplified / mini, mini the default), auto-start setting, data-file status/diagnostics, and the Knowledge Base reader | Activity callbacks, `GameData`, `KnowledgeBase`, `ui/FloatingGuideSettings` |
-| `screens/AssetImage.kt` | Coil asset model resolution, hero/item portrait rendering and fallbacks | Bundled image assets, `Hero`, `Item` |
-| `theme/MLBBPlusTheme.kt` | Separate Compose color schemes / typography for app and overlay | Main app and overlay service |
-| `widgets/JetOverlay.kt` | WindowManager overlay host and Compose lifecycle owners | `WidgetOverlayService`, Compose and lifecycle APIs |
-| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; draws the two-row guide card (header with the spell tracker, then the step row). `widgetModeLayout(mode)` turns `FloatingGuideSettings.widgetDisplayMode` into the layout: simplified drops the step row and its −/+, mini draws the lane cluster instead of the card and starts the game clock itself. Mini's cluster is a pentagon of five 44 dp lane circles (the 20 dp lane emblem over its name at 7 sp, or the seconds left over the name, with a gold charge arc per circle that is FULL while ready) around a 36 dp collapse control; the emblems are the same `LaneIcon` render of `assets/lanes/` the card's tracker uses, and the same names go on the bubble's ring band at 6 sp, bent along the arc glyph by glyph in `LaneRing.kt`'s own draw pass (EXP and GOLD, on the lower half, are written counter-clockwise so every name reads left to right) | Role guide JSON, `GameData`, overlay theme, `ui/FloatingGuideSettings`, `widgets/LaneRing.kt` |
-| `widgets/FloatingGuide.kt` | The floating guide's two shapes and the transition between them: the card grows from the bubble's position while the bubble shrinks away (`guideOpen(landscape, expanded)` is the single gate, so the whole guide stays landscape-only in all three modes). In mini it paints the published lane ring onto the bubble, grows it 52 dp → 56 dp to make room for the band, and the five lane names are bent onto that band by the same `laneRing` modifier (they are drawn, not composed, so they are invisible to TalkBack — the bubble's own sentence already says how many are cooling) | `widgets/JetOverlay.kt`, `widgets/LaneRing.kt`, `ui/FloatingGuideSettings` |
-| `widgets/LaneRing.kt` | Mini's readout at rest: the bubble's five lane sectors. Owns the shared geometry (`LANE_RING_ORDER`, sector span/step, `lanePentagonOffsets` so the pentagon and the ring put the same lane on the same clock position), the charge rule (`laneRingCharge`: a **full** sector means the enemy still has his spell, and it refills empty → full), `showsLaneRing` (mini + landscape + something publishing), `laneShortLabel` (the lane's four-character HUD name — `JG` in the data reads `JGL` on screen) and the one-way `LaneRing.publish` handoff — the countdowns stay owned by `RoamGuideWidget`, so there is no second copy to drift | `widgets/OverlayWidgets.kt`, `widgets/FloatingGuide.kt`, overlay theme |
-| `model/KnowledgeBase.kt` | In-app help library: 19 topics with details, quick-reference tables, common mistakes, app tips and related-topic links | Settings Knowledge Base reader |
-
-**File size limit.** No Kotlin file may exceed 800 lines. The overlay UI is therefore split across `widgets/OverlayWidgets.kt` (`RoamGuideWidget`), `WidgetLayout.kt` (width rules, `WidgetModeLayout`), `GuideModel.kt` (guide JSON model, parser, objective timers), `EnemySpellTracker.kt` (tracker, lane helpers, picker), `MiniSpellCluster.kt` (mini mode) and `GuideControls.kt` (`OutlinedText`, `GuideControl`). These share a package, so a declaration used from more than one file is `internal`.
-
-## 7. Build, platform, and dependencies
-
-- Gradle root project: `MLBB Plus`; included module: `:app`.
-- Android Gradle Plugin: `9.1.1`.
-- Kotlin: `2.4.21`; Kotlin Compose compiler plugin is applied through the version catalog.
-- Compile SDK: `37`; target SDK: `36`; minimum SDK: `29`.
-- Java source/target compatibility: `17`.
-- Compose BOM: `2026.11.01`.
-- AndroidX Core KTX: `1.19.1`.
-- Lifecycle: `2.11.1`.
-- Activity Compose: `1.13.0`.
-- Coil Compose: `3.6.3`.
-- SavedState: `1.5.0`.
-- Other UI: Compose UI, Foundation, Material 3, tooling preview.
-- Repositories: Google and Maven Central. **No JitPack**.
-- No third-party native libraries: the app ships pure Kotlin/Java, so there are no `abiFilters` and no `libs/` directory.
-- `junit:4.13.2` (`testImplementation`) with `testOptions { unitTests.isReturnDefaultValues = true }` for the JVM widget tests in `app/src/test/java/com/mlbb/plus/ui/`.
-- Network: none. The app makes no network requests; every data file and image ships in the APK.
-- Release build enables code minification and resource shrinking; debug disables both.
-- Gradle wrapper distribution: Gradle `9.3.1` (`gradle/wrapper/gradle-wrapper.properties`; `gradlew` is committed).
-
-The versions above are read from `gradle/libs.versions.toml`, `app/build.gradle.kts`, and `gradle/wrapper/gradle-wrapper.properties`; they are not recommendations to upgrade blindly.
-
-## 8. Change-impact guide
-
-| If you change… | Also inspect / validate… |
+| Change | Also inspect |
 |---|---|
-| Hero JSON fields | `Hero`, `JsonLoader.loadHeroes`, hero list/detail UI, `heroes.json` relationship fields |
-| Hero IDs or names | Item/guide references, guide name-to-ID linking, relationship IDs, patch changes |
-| Item JSON fields | `Item`, `JsonLoader.loadItems`, item detail UI, hero core-build resolution |
-| Guide JSON schema | Both `GuideLoader` and the private parser in `OverlayWidgets.kt`; Home and overlay must remain compatible |
-| Objective or spell timing | Guide `meta`, `battle_spells`, overlay timer parsing/computation, in-game behavior checks |
-| Patch schema | `JsonLoader.loadPatchNotes`, hero manifest merge, Home banner, Patch screen, entity badges |
-| Main app theme | `AppUiTheme` / `AppUiColors`, app screens, system bars |
-| Overlay appearance | `MLBBPlusTheme` / `MLBBPlusColors`, `OverlayWidgets.kt`, `LaneRing.kt` (sizes, strokes and lane geometry — overlay-only) |
-| Overlay lifecycle / permission | Manifest, `MainActivity`, `WidgetOverlayService`, `JetOverlay`, Android version behavior |
-| Gradle dependency/version | Version catalog, app plugin configuration, wrapper compatibility, clean debug and release builds |
-| Guide step text fields (`instruction`, `description`, `callout`, `phase`, `compact`, `dont`, `objective_*`) | `GuideModel` parsing, the overlay's step display, and the 286 real steps in the guide JSONs |
+| Hero or item schema | `Models.kt`, `JsonLoader`, detail/list screens, validators, existing tests |
+| Hero lane arrays or eligibility | `Hero.hasLane`, lane filters, guide candidates, `HeroLaneTest` |
+| Guide JSON schema/content | `Guides.kt`, `GuideModel.kt`, overlay parser/display, Home summaries, asset validator |
+| Objective/spell timing | Guide metadata, overlay timer and enemy spell tracker, behavior on a device |
+| Patch notes | `patch_notes.json`, hero/item patch data, `JsonLoader`, Patch screen, ID/link validator |
+| Overlay lifecycle or permissions | Manifest, `MainActivity`, `WidgetBootReceiver`, `WidgetOverlayService`, `JetOverlay`, Android API behavior |
+| Display mode or preferences | `FloatingGuideSettings.kt`, `SettingsScreen`, overlay presentation, associated tests |
+| Dependencies/build settings | Version catalog, module/root Gradle files, wrapper, setup documentation, CI workflow |
 
-## 9. Current architectural boundaries and known maintenance risks
+## 8. Known implementation boundaries
 
-1. **No repository abstraction yet.** `GameData` is a process-wide singleton that loads bundled assets directly. This is adequate for the current offline/static data model but will need a repository/data-source boundary for remote refresh, caching, or tests.
-2. **Two guide parsers.** `GuideLoader` and `OverlayWidgets.kt` parse the same guide files independently. Schema changes must be checked against both; a future shared parser/model layer would reduce drift.
-3. **Root navigation is hand-managed.** Navigation state lives in `MainActivity` rather than Navigation Compose / Navigation 3. Preserve Back and cross-screen return behavior when modifying it.
-4. **Preferences use SharedPreferences directly.** The current saved values are last role, last guide type, and auto-start-last-role. DataStore would be a reasonable future migration if settings grow.
-5. **Bundled content is static until the app is updated.** There is no in-app data downloader or background content refresh in this snapshot.
-6. **Tests are not present in this repository snapshot.** Add parser tests, schema/ID integrity tests, and service/permission behavior tests before expanding the data/update pipeline.
-7. **Build verification is environment-dependent.** A full build requires the configured Android SDK and successful dependency / Gradle distribution resolution.
+1. `GameData` is a process-wide singleton reading bundled files; no repository/database/remote-update layer is present.
+2. Guide data is consumed by both the screen-side loader and a separate overlay parser; both must be considered during schema changes.
+3. The foreground service synchronously loads data before `startForeground`; device-level startup latency/ANR behavior is not assessed here.
+4. The app uses platform-specific overlay and OEM settings behavior; automated unit tests do not replace device/OEM verification.
+5. The validator verifies structure and references, not the gameplay correctness of recommendations or patch facts.
 
-## 10. Documentation cross-links
+## 9. Documentation links
 
-- Product mission and roadmap: [overview.md](overview.md)
-- External references and sources: [links.md](links.md)
-- Matchup data methodology: [links.md](links.md#3-mlbb-game-data-and-matchup-references)
-- Kotlin review and UX/UI decisions: [refactoring-report.md](../temp/refactoring-report.md)
-
-
-## 11. UX changes and implementation boundaries
-
-The refactor improves the catalogue experience while preserving the floating guide's original in-match purpose.
-
-Implemented in this pass:
-- Hero and item grids use a fixed five-column grid. **Correction (2026-11-27):** an earlier revision of this section said "adaptive columns instead of seven fixed columns"; the shipped code uses `GridCells.Fixed(5)` in both `HeroesScreen.kt` and `ItemsScreen.kt`, with a comment recording that `GridCells.Adaptive` produced three ~102dp columns on a phone. An adaptive grid is proposed in [ux-redesign.md](ux-redesign.md), not implemented.
-- Search, category/role/tier filters, and sort selections use saveable state.
-- Hero and item sorting controls are visible and connected to their existing sort state.
-- Removed item entries remain available in the data model but are excluded from the active item catalogue.
-- Item detail relationship sections now use the JSON model's actual field names and semantics.
-- Item portraits exist for every item record and have a runtime fallback through Coil.
-- The overlay service validates role and playstyle IDs when starting or restoring the widget.
-
-Implemented in the 2026-11-27 redesign/data-sync pass (details in [ux-redesign.md](ux-redesign.md) and `overview.md` §14):
-- `HeroDetailScreen` and `ItemDetailScreen` now render a visible back control (`DetailBackBar`); both previously accepted an `onBack` callback and never used it.
-- Predictive back enabled (`android:enableOnBackInvokedCallback="true"`).
-- New Material 3 token files (`theme/Color.kt`, `theme/Type.kt`, `theme/Dimens.kt`), reusable components (`components/AppComponents.kt`), route/tab definitions (`navigation/AppRoute.kt`), and a lightweight `viewmodel/AppViewModel.kt`. `AppUiTheme` gained `darkTheme` / `dynamicColor` parameters but still defaults to dark, because screens read `AppUiColors.*` directly.
-- `PatchNotesFile.shortVersion` added and used wherever a bare patch number is compared or displayed (Patch screen, overlay patch label, Settings diagnostics, Home/Heroes/Items headers), replacing three duplicated `substringBefore("-")` expressions.
-- Settings guide-staleness now keys off the patch number rather than the self-declared `meta.latest` flag.
-
-Home simplification (2026-11-27, second pass):
-- Removed from `HomeScreen`: the CURRENT META patch banner, QUICK START card, PATCH MOVERS row, QUICK ACTIONS row and TOP META HEROES row, plus the private composables that rendered them (`PatchBanner`, `QuickStartCard`, `QuickStartStep`, `MoverCard`, `QuickActionCard`, `MetaHeroCard` — 143 lines) and the now-unused `onOpenHeroes` / `onOpenItems` / `onOpenPatchNotes` parameters. `MainActivity`'s call site was updated to match.
-- `MechanicsCard` is now a single collapsible card, **collapsed by default**, with the section title inside its 56dp header row, a chevron that rotates on expand, a saved expand/collapse state keyed on the role, and `stateDescription` semantics for TalkBack.
-- Quick-start guidance moved to `KnowledgeBase.kt` as the new first entry (`id = "quick-start"`, category "Getting Started"), so the Knowledge Base reader now opens on it. The `meta` entry's description of Home was updated to stop referencing the removed sections.
-- `GameData.topMetaHeroes` (`Models.kt`) is now unreferenced — retained as a data-layer helper, flagged as dead code.
-
-The overlay continues to provide a role-aware guide, match timer, objective timing, and enemy battle-spell cooldown tracking. It remains draggable, dismissible, and touch-pass-through outside its window. The refactor does not replace it with a generic floating button or add distracting animation.
-
-## 12. Matchup data validation record
-
-The matchup source, snapshot date, rank/timeframe, fallback method, and interpretation caveats are documented in [links.md](links.md#3-mlbb-game-data-and-matchup-references). The repository does not ship a separate machine-readable matchup audit artifact.
-
-When hero IDs, names, or matchup arrays change, validate that:
-1. Every relationship ID resolves through `GameData.heroesById`.
-2. No hero links to itself and no duplicate relationship IDs occur.
-3. The direction of `counters` and `counteredBy` remains consistent with the documented definitions.
-4. Source date, patch, rank scope, timeframe, fallback provenance, and caveats are updated together.
-
-`scripts/validate_assets.py` (recreated and extended 2026-11-27) checks: JSON syntax for all eight assets; declared hero/item totals against actual counts; duplicate hero/item IDs; every declared local portrait path; matchup arrays for self-links, duplicates, and unresolved IDs; guide hero picks resolving by name; **patch-change IDs cross-checked against the roster name** in both `patch_notes.json` and `heroes.json.patchChanges` (this is what catches a Masha-pointing-at-Baxia style bug); cross-file agreement on the bare patch number; and a warning when a guide declares `meta.latest = true` while pinned to an older patch. Current result: **pass, 1 warning** (`roam_guide.json` at 2.2.16a).
-
-It does **not** prove the accuracy or predictive power of matchup data, does not compile Kotlin, and does not exercise the overlay; those require a data audit, a Gradle build, and device testing respectively.
-
+- [Product overview and current data snapshot](overview.md)
+- [Build and setup](setup.md)
+- [Source and provenance index](links.md)
+- [Icon registry and provenance](icons.md)
+- [Temporary notes and change history](../temp/readme.md)

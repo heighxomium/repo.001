@@ -6,34 +6,12 @@
 **Revert commit:** `0f2ecd5`. Its tree is identical to `466dc0c`'s tree, except for one file (see *The exception*).
 **Head before the revert:** `b79b574` (checkpoint 4).
 
-This file consolidates the original change canvas and its open items. The change record below preserves the original scope and verification notes; the checklists track the work that remains. Anything meant to be kept current with the code belongs in [`../main/`](../main/).
+This file preserves the original change canvas and historical change/verification notes. Completed checklist entries were removed; it is an archive, not the current source of product or architecture documentation. Anything meant to stay current with the code belongs in [`../main/`](../main/).
 
-## Current status and next tasks
+## Status at the 2026-12-04 review
 
 - The current build is the new stable baseline; the old `#148` versus `61416f4` device comparison is superseded. The user reports the current build no longer crashes.
 - The boot-start receiver and setting are implemented in this checkout; the exact behavior-spec §10.1 checklist item cannot be identified because that spec is not present in the tracked docs.
-
-### Verification results
-
-
-### Resource notes
-
-
-### Major follow-up
-
-
-### Deferred tasks — ordered from minor to critical
-
-Revisit these only when the related feature or source change is in scope.
-
-#### Minor
-
-
-#### Major
-
-
-#### Critical
-
 
 ## Change record
 

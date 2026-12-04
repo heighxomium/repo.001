@@ -1,34 +1,45 @@
 name: Android Release Build
 
-# Release only: builds the signed release APK & AAB. Runs on version tags
-# (v*) and on manual dispatch. Unit tests, lint and the debug build live in
-# ci.yml and run on pull requests and pushes to main.
+# Release only: builds the signed release APK & AAB. Runs only after the CI
+# workflow passes (via workflow_run) — it has no independent triggers, so a
+# release is never built from a commit CI has not verified. Unit tests, lint
+# and the debug build live in ci.yml.
 
 on:
-  push:
-    tags:
-      - "v*"
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
   build-release:
+    # Only build a release when the triggering CI run succeeded, and never for
+    # a fork's PR: workflow_run executes with repository secrets, so building an
+    # untrusted head would expose the signing key.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run runs in the default-branch context, so check out the
+          # commit CI actually ran on, not the default branch tip.
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # Release gate: refuse to build a release from invalid bundled data,
-      # even if CI did not run on this commit (e.g. a tag pushed directly).
+      # Release gate: CI already validated this commit, but re-run the check
+      # so a release is never built from invalid bundled data.
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
 

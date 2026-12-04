@@ -1,17 +1,12 @@
 name: CI
 
 # Continuous integration: asset validation, unit tests, lint and the debug
-# build. Runs on pull requests and pushes to main, and can be started manually.
-# Release builds (signed APK & AAB) live in release.yml and run only on tags
-# and manual dispatch.
+# build. Runs on every pull request and on manual dispatch. Release builds
+# (signed APK & AAB) live in release.yml and run only after this workflow
+# passes (via workflow_run).
 
 on:
   pull_request:
-    branches:
-      - main
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:

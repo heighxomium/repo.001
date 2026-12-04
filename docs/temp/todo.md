@@ -1,18 +1,24 @@
-# Todo / Ideas
+# Todo
 
-Living backlog for future ideas. Add new ideas as checkboxes under **Ideas**,
-move them to **In progress** when work starts, and check them off (or move
-them to **Done**) when finished. This is a short-lived working note — anything
-meant to be kept current with the code belongs in [`../main/`](../main/).
-
-## Ideas
-
-- [ ] Add your next idea here
+Action items carried forward from the [#148 change canvas](revert-to-148-canvas-2026-12-04.md). Keep this list focused on work that is still open; durable documentation belongs in [`../main/`](../main/).
 
 ## In progress
 
-- [ ] _(nothing yet)_
+- [ ] Test the `#148` build and the `61416f4` build on-device, capture the crash details/logcat, and determine which side of the change set introduced the startup crash. This evidence gates Phase 4.
+
+## Blocked on device evidence
+
+- [ ] Decide whether to proceed with Phase 4 source changes after the device comparison.
+
+## Follow-up checks
+
+- [ ] Recheck crash-review finding 3: verify that hero items 3004 and 4004 are present/handled as expected.
+- [ ] Check every hero build ID against the restored `#148` `heroes.json` (the earlier check used the pre-revert file).
+- [ ] Identify the boot-start checklist entry referenced by behavior spec §10.1.
+- [ ] Review the refused-start snackbar left over from checkpoint 1 and decide whether it should be implemented.
+- [ ] Review the synchronous `GameData.load` in `WidgetOverlayService.onCreate` against behavior spec §13, row 8; preserve the documented load order unless a safe alternative is established.
+- [ ] If checkpoint 2 is reapplied, split `Models.kt` so it stays within the repository's 800-line limit.
 
 ## Done
 
-- [ ] _(nothing yet)_
+- [x] Record the reverted change set, exception, and verification status in the [change canvas](revert-to-148-canvas-2026-12-04.md).

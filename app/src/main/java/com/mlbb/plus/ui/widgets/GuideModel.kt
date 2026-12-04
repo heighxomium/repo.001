@@ -5,16 +5,16 @@ package com.mlbb.plus.ui.widgets
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.mlbb.plus.data.GameDataAssets
+import com.mlbb.plus.tts.SpokenStep
 import org.json.JSONArray
 import org.json.JSONObject
 
 // Low-distraction knobs: tweak these first.
-internal const val IDLE_FADE_MS = 4_000L // no touch for this long -> fade
-internal const val EXPANDED_IDLE_MS = 10_000L // longer grace when you expanded to read
-internal const val IDLE_ALPHA = 0.35f // idle alpha for the card chrome, controls and guide text; the two timers and the spell cells never dim
-internal const val URGENT_SECONDS = 10 // objective turns gold/red + wakes at <= this
-internal const val GAME_CLOCK_MAX_SECONDS = 18 * 60 // the overlay timer stops at 18:00
+internal const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
+internal const val EXPANDED_IDLE_MS = 10_000L  // longer grace when you expanded to read
+internal const val IDLE_ALPHA = 0.35f          // idle alpha for the card chrome, controls and guide text; the two timers and the spell cells never dim
+internal const val URGENT_SECONDS = 10         // objective turns gold/red + wakes at <= this
+internal const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
 
 internal data class GuideStep(
     val startSeconds: Int,
@@ -224,30 +224,8 @@ private fun parseBuffList(array: JSONArray?): List<GuideBlessing> {
     }
 }
 
-/**
- * The guide of one role for the overlay: the downloaded copy when there is one, the
- * bundled file otherwise.
- *
- * This is the overlay's own parser, and it reads the same way [GuideLoader] does, so
- * an installed update reaches the overlay and the screens alike. A download that
- * cannot be parsed falls back to the bundle instead of leaving the guide empty.
- */
-internal fun loadGuide(context: Context, role: String): GuideData {
-    val assetName = guideAssetFor(role)
-    val downloaded = GameDataAssets.overlayText(context, assetName)
-    if (downloaded != null) {
-        val parsed = runCatching { parseGuide(downloaded) }.getOrNull()
-        if (parsed != null && parsed.plans.isNotEmpty()) return parsed
-        android.util.Log.w("RoamGuideWidget", "Could not read the downloaded $assetName; using the bundled file")
-    }
-    return runCatching { parseGuide(GameDataAssets.bundledText(context, assetName)) }
-        .getOrElse { e ->
-            android.util.Log.w("RoamGuideWidget", "Could not load $assetName: ${e.message}")
-            GuideData()
-        }
-}
-
-private fun parseGuide(source: String): GuideData {
+internal fun loadGuide(context: Context, role: String): GuideData = runCatching {
+    val source = context.assets.open(guideAssetFor(role)).bufferedReader().use { it.readText() }
     val root = JSONObject(source)
     val roles = root.optJSONArray("roles") ?: root.optJSONArray("plans") ?: root.optJSONArray("types") ?: JSONArray()
     val plans = buildList {
@@ -279,23 +257,22 @@ private fun parseGuide(source: String): GuideData {
             }
         }
     }
-    val globalRules = meta?.optJSONArray("global_rules")?.let { rules ->
-        buildList {
-            for (index in 0 until rules.length()) {
-                rules.optString(index).takeIf(String::isNotBlank)?.let(::add)
-            }
-        }
-    }.orEmpty()
-    return GuideData(
+    GuideData(
         patch = meta?.optString("patch").orEmpty(),
         blessings = parseBuffList(root.optJSONArray("blessings")),
         plans = plans,
         retributions = parseBuffList(root.optJSONArray("retribution_types")),
-        globalRules = globalRules,
+        globalRules = meta?.let { m ->
+            val a = m.optJSONArray("global_rules")
+            if (a == null) emptyList() else buildList { for (i in 0 until a.length()) a.optString(i).takeIf(String::isNotBlank)?.let(::add) }
+        }.orEmpty(),
         timers = parseTimers(meta),
         spells = spells,
         spellDefaults = defaults
     )
+}.getOrElse { e ->
+    android.util.Log.w("RoamGuideWidget", "Could not load ${guideAssetFor(role)}: ${e.message}")
+    GuideData()
 }
 
 internal fun formatGameTime(seconds: Int): String {
@@ -369,3 +346,11 @@ internal fun computeObjective(
         secondsUntil = (nextTurtle - elapsedSeconds).coerceAtLeast(0)
     )
 }
+
+internal fun GuideStep.toSpoken(planId: String, index: Int): SpokenStep = SpokenStep(
+    key = "$planId#$index#$startSeconds",
+    startSeconds = startSeconds,
+    fragments = listOf(phase, callout, description.ifBlank { compact })
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+)

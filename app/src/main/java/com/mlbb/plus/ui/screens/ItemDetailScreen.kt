@@ -45,17 +45,17 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.TierBadge
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.tierSemanticColor
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class ItemDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -73,27 +73,25 @@ fun ItemDetailScreen(
 ) {
     var selectedTab by rememberSaveable(item.id) { mutableStateOf(ItemDetailTab.OVERVIEW) }
 
-    // The catalogue revision is part of the key: a downloaded update replaces the
-    // item index these lists are read from.
-    val buildPathItems = remember(item.id, GameData.revision) {
+    val buildPathItems = remember(item.id) {
         val byIds = item.buildPathIds.mapNotNull { GameData.itemsById[it] }
         if (byIds.isNotEmpty()) byIds else item.buildPath.mapNotNull { comp ->
             GameData.items.firstOrNull { it.name.equals(comp.trim(), ignoreCase = true) }
         }
     }
-    val buildsIntoItems = remember(item.id, GameData.revision) {
+    val buildsIntoItems = remember(item.id) {
         item.buildsInto.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
     }
-    val goodAgainstItems = remember(item.id, GameData.revision) {
+    val goodAgainstItems = remember(item.id) {
         item.goodAgainstItemIds.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
     }
-    val badAgainstItems = remember(item.id, GameData.revision) {
+    val badAgainstItems = remember(item.id) {
         item.badAgainstItemIds.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
     }
-    val relatedItems = remember(item.id, GameData.revision) { (goodAgainstItems + badAgainstItems).distinctBy { it.id } }
-    val synergyHeroes = remember(item.id, GameData.revision) { item.goodWithHeroes.mapNotNull { GameData.heroesById[it] } }
-    val matchupHeroes = remember(item.id, GameData.revision) { item.goodAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
-    val badMatchupHeroes = remember(item.id, GameData.revision) { item.badAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
+    val relatedItems = remember(item.id) { (goodAgainstItems + badAgainstItems).distinctBy { it.id } }
+    val synergyHeroes = remember(item.id) { item.goodWithHeroes.mapNotNull { GameData.heroesById[it] } }
+    val matchupHeroes = remember(item.id) { item.goodAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
+    val badMatchupHeroes = remember(item.id) { item.badAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
 
     Column(
         modifier = Modifier

@@ -39,7 +39,7 @@ This index separates **official platform documentation**, **UX references**, **g
 | [Material Design 3](https://m3.material.io/) | Design tokens, component behavior, hierarchy, and interaction patterns. |
 | [Material Design — Accessibility](https://m3.material.io/foundations/accessible-design/overview) | Contrast, readable typography, accessible controls, and inclusive interaction. |
 
-These are design references, not a claim that every recommendation has already been implemented. See `refactoring-report.md` (not in this snapshot) for the file-by-file review and implemented UX changes.
+These are design references, not a claim that every recommendation has already been implemented. See [refactoring-report.md](../temp/refactoring-report.md) for the file-by-file review and implemented UX changes.
 
 ## 3. MLBB game-data and matchup references
 
@@ -103,8 +103,8 @@ Exact dependency versions are recorded in `gradle/libs.versions.toml`; see [stru
 
 - [overview.md](overview.md) — mission, vision, current capabilities, technology stack, and roadmap.
 - [structure.md](structure.md) — file-by-file map, dependency/data flow, service lifecycle, and change-impact guide.
-- `refactoring-report.md` (not in this snapshot) — exhaustive Kotlin review, per-file recommendations, UI changes, and validation notes (see its 27 November 2026 addendum for the data-refresh sync).
-- `ux-redesign.md` (not in this snapshot) — Material 3 UX audit, information architecture, design system, screen-by-screen redesign, key flows, accessibility and QA checklists.
+- [refactoring-report.md](../temp/refactoring-report.md) — exhaustive Kotlin review, per-file recommendations, UI changes, and validation notes (see its 27 November 2026 addendum for the data-refresh sync).
+- [ux-redesign.md](ux-redesign.md) — Material 3 UX audit, information architecture, design system, screen-by-screen redesign, key flows, accessibility and QA checklists.
 - `../scripts/validate_assets.py` — the asset validator referenced throughout these docs.
 
 ## 6. Maintenance rules for this link index
@@ -155,46 +155,17 @@ The machine-readable audit reports:
 
 **Re-verified 2026-11-27** against the refreshed `heroes.json` (`version 2.2.23-tier-2026-11-23`) with `scripts/validate_assets.py`: 133 heroes, every favorable/toughest/ally list populated, toughest 3–5 and favorable/ally 4–5 entries per hero, no self-links, no duplicate IDs, and every relationship ID resolving to a roster hero. The `matchupData`, `matchupDataset`, and per-hero `matchupData*` provenance fields in the asset match the values recorded above (source, 2026-11-21, all ranks, past 1 day, 43-hero MLBBHub fallback).
 
-### Rate and tier snapshot (refreshed 2026-12-03)
+### Tier snapshot (added 2026-11-23)
 
-Recorded in `heroes.json.tierSnapshot` and mirrored per hero in `tier` / `tierSource` / `tierSourceUrl` / `tierUpdated` / `tierPatch`:
+Recorded in `heroes.json.tierSnapshot` and mirrored per hero in `tier` / `tierSource` / `tierUpdated`:
 
-- Source: **Rone Arena API** (`https://arena.rone.dev/api/heroes/rank`), all ranks, past 7 days, measured **2026-12-03**. Rone reads Moonton's public game services and re-serves them; it is an independent, unofficial aggregation with no uptime promise and no accuracy guarantee, and the app presents the figures as such.
-- Method: `score = 100 × winRate_adj + 0.25 × 100 × banRate`, where `winRate_adj` is the win rate shrunk toward the roster mean by sample size, and `banRate` is the ban rate exactly as the API reports it — the share of a hero's *appearances* that ended in a ban, not the share of all matches.
-- Bands: the roster is split by score — S+ the top 10 %, S to 25 %, A to 55 %, B to 80 %, C the rest — so the list adjusts when the whole meta shifts.
-- Floors: absolute score floors (S+ 56, S 53, A 50.5, B 48) applied as a **downward veto only**, so "S+" keeps meaning genuinely strong and a flat patch can correctly show no S+ at all.
-- Sample gate: a hero whose appearance rate is below 0.5 % has too few games for its numbers to be stable. It keeps the tier it had, it takes no slot in the bands, and the count of carried-forward tiers is recorded in `_meta.tierMethod.gated` rather than implied. The published MLBBDex list marks the same heroes with an asterisk and ranks them below the heroes with stable numbers.
-- Damping: a tier change needs the score to clear the band cut-off by 0.4 points, so the list does not flip every week. The heroes whose tier is not the band they were put in — moved by the damping or by a floor — are recorded in `_meta.tierMethod.adjusted`, and the heroes whose sample was too thin to rank are recorded in `_meta.tierMethod.gated`. Both lists are stable for a given set of numbers, so a run that changes nothing else does not rewrite the file.
-- Distribution: **S+ 12, S 19, A 31, B 45, C 26** (133 total; 44 tiers carried forward from the previous snapshot because the sample was too thin to rank).
+- Source: **MLBBDex** tier list (`https://mlbbdex.com/en/tier-list`), patch 2.2.23, updated **2026-11-23**, scope all ranks / all lanes.
+- Method: win rate + 0.25 × ban rate, recomputed from the published tier snapshot.
+- Distribution: **S+ 18, S 16, A 32, B 46, C 21** (133 total).
 - Rule: `isMeta` is true exactly when tier is **S+** — the Home "meta heroes" and Patch "meta heroes by lane" cards derive from this flag, not from a hardcoded list.
 - Tier definitions ship with the data (S+ = current-patch meta / high-priority bans; C = needs favorable drafts or buffs), so the UI can explain a tier instead of implying a guarantee.
 
-The scope of a run — endpoint, window, writable fields, checks, attribution — is declared in `scripts/refresh.yml` and enforced by `scripts/refresh_plan.py`; `scripts/update_hero_rates.py` runs it and `scripts/tests/test_refresh.py` proves it behaves. The weekly run is published as a pull request.
-
-The previous snapshot (2026-11-23) was recomputed from the **MLBBDex** published tier list (`https://mlbbdex.com/en/tier-list`), patch 2.2.23, with the distribution S+ 18, S 16, A 32, B 46, C 21. That list remains the closest thing to an independent oracle for the method: it uses the same `win rate + 0.25 × ban rate` formula on the same per-appearance ban rate, and it marks rarely played heroes with an asterisk, which is what the sample gate reproduces.
-
-Tier lists move faster than matchup data; treat them as draft guidance for the stated window, not as a guarantee.
-
-### Data sources, attribution, and what this project is not
-
-| Source | URL | Recorded use |
-|---|---|---|
-| Rone Arena API | `https://arena.rone.dev/api/heroes/rank` | The win/pick/ban figures and the tiers in `heroes.json`. Unofficial, community-maintained, BSD-3-Clause, with its own hosted-service terms. |
-| Moonton (the publisher) | `https://www.mobilelegends.com/` | The original publisher of the game and the owner of the game data. MLBB Plus is not connected to it. |
-
-The credit the data service requires, and the line that says what this project is not, are declared in `scripts/refresh.yml` and written into `heroes.json` (root `source`), the Patch screen footer, the hero detail screen, and Settings:
-
-> Data from Rone Arena API. Game data © Moonton.
-> MLBB Plus is an independent fan project. It is not affiliated with, endorsed by, or sponsored by Moonton or Rone Arena.
-
-Standing constraints that follow from the service terms and from the publisher's own terms:
-
-- **Free and non-commercial.** The service permits personal projects, community tools, and an individual's own stream without asking. **Advertising, a paid tier, or selling the data would need written permission first**, and that permission arrives with a User-Agent the project must send exactly on every request.
-- **No warranty.** The service promises no accuracy, completeness, timeliness, or availability, so the rates are presented as an unofficial aggregation and never as the publisher's own statistics.
-- **Caching.** Answers are cached for 300 seconds; a run makes one request, because the endpoint returns the whole roster at once.
-- **Rate limits.** 50 requests every 10 seconds per address. A 429 that carries `UPSTREAM_RATE_LIMITED` means the game's own service is throttling: the updater stops rather than retrying harder. A 503 names an alternative endpoint in its body, which is read rather than assumed.
-- **The source can disappear.** The service operates a takedown route, so the pipeline keeps the last good file intact and never applies a partial refresh.
-- **The mark.** The product name and the `com.mlbb.plus` application id use the game's name in nominative use, as a fan companion does. That naming decision belongs to the project owner rather than to this document, and it is recorded rather than assumed. Nothing in the app, the data, or the docs claims a partnership with the publisher or with the data service.
+Tier lists are editorial aggregations of win/ban rates and move faster than matchup data; treat them as draft guidance for the stated patch and refresh them with each patch.
 
 ### Item catalogue and build-tree provenance (updated 2026-11-26)
 

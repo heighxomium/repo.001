@@ -65,10 +65,7 @@ class RememberBatteryStateTest {
         val owner = createdOwner()
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-                rememberIgnoringBatteryOptimizations(read = {
-                    reads += 1
-                    false
-                })
+                rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
             }
         }
         composeRule.waitForIdle()
@@ -81,10 +78,7 @@ class RememberBatteryStateTest {
         val owner = createdOwner()
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-                rememberIgnoringBatteryOptimizations(read = {
-                    reads += 1
-                    false
-                })
+                rememberIgnoringBatteryOptimizations(read = { reads += 1; false })
             }
         }
         composeRule.waitForIdle()

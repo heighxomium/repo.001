@@ -1,7 +1,6 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
-import com.mlbb.plus.data.GameDataAssets
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -136,29 +135,9 @@ object GuideLoader {
         return (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { parseBuff(it) } }
     }
 
-    /**
-     * The guide of one role: the downloaded copy when there is one, the bundled file
-     * otherwise. A download that cannot be parsed falls back to the bundle, so a
-     * broken update never takes a guide away from the overlay.
-     */
-    private fun load(context: Context, role: String, heroesByName: Map<String, Hero>): GuideFile? {
+    private fun load(context: Context, role: String, heroesByName: Map<String, Hero>): GuideFile? = runCatching {
         val assetName = assetNameFor(role)
-        val downloaded = GameDataAssets.overlayText(context, assetName)
-        if (downloaded != null) {
-            val parsed = parse(role, assetName, downloaded, heroesByName)
-            if (parsed != null) return parsed
-            android.util.Log.w("GuideLoader", "The downloaded $assetName could not be parsed; using the bundled file")
-        }
-        return parse(role, assetName, GameDataAssets.bundledText(context, assetName), heroesByName)
-    }
-
-    private fun parse(
-        role: String,
-        assetName: String,
-        source: String,
-        heroesByName: Map<String, Hero>
-    ): GuideFile? = runCatching {
-        val root = JSONObject(source)
+        val root = JSONObject(context.assets.open(assetName).bufferedReader().use { it.readText() })
         val meta = root.optJSONObject("meta") ?: JSONObject()
         val key = role.lowercase()
 
@@ -184,7 +163,6 @@ object GuideLoader {
                 }
             }
         }
-
         // Mapping keys are the archetype ("burst"); type ids carry a lane suffix ("burst_gold").
         fun blurbFor(typeId: String): String = blurbs.entries
             .filter { typeId == it.key || typeId.startsWith(it.key + "_") }

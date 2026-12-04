@@ -6,7 +6,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.content.edit
 
 /**
- * How much the floating guide shows, in one preference. It uses the same plain [SharedPreferences]
+ * How much the floating guide shows, in one preference. Sits beside
+ * [com.mlbb.plus.tts.VoiceGuideSettings] on the same plain [SharedPreferences]
  * mechanism the rest of the app uses (no DataStore, no DI), so the choice survives a
  * process death and a device restart and the overlay comes back in the same shape.
  *
@@ -15,7 +16,7 @@ import androidx.core.content.edit
  *  - [MODE_FULL]: the whole guide — header card, the −/+ that folds Row 2,
  *    the step description with the clock corrections, and the collapsed enemy spell tracker.
  *  - [MODE_SIMPLIFIED]: the header card alone. No −/+ button and no Row 2, so the card is
- *    one row tall; the spell tracker stays.
+ *    one row tall; the spell tracker and the Voice Guide On / Off control stay.
  *  - [MODE_MINI] (default): no card at all — five circular lane buttons and a small return control.
  *    The game clock starts on its own, so enemy spell cooldowns keep counting down even
  *    while the widget is collapsed back to the bubble.
@@ -25,7 +26,7 @@ import androidx.core.content.edit
  */
 object FloatingGuideSettings {
 
-    /** Header card + guide row + spell tracker. */
+    /** Header card + guide row + spell tracker + voice control. */
     const val MODE_FULL = "full"
 
     /** Header card only: −/+ and Row 2 are gone, the spell tracker stays collapsed. */
@@ -57,7 +58,8 @@ object FloatingGuideSettings {
     /**
      * Bumped on every user-facing write. The Settings screen and the overlay widget both read
      * [revision] during composition, so flipping the mode reaches an already-running overlay
-     * immediately instead of at the next launch.
+     * immediately instead of at the next launch — the same mechanism
+     * [com.mlbb.plus.tts.VoiceGuideSettings.revision] uses for the voice preferences.
      */
     private val revisionState = mutableIntStateOf(0)
 

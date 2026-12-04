@@ -9,10 +9,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,8 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -37,8 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.icons.AppIcon
 
 /**
  * Mini mode's whole widget: the five enemy lanes as 44 dp circles at the points of a pentagon, each
@@ -70,6 +70,7 @@ internal fun MiniSpellCluster(
     onTrackedSpellsChange: (List<TrackedLaneSpell>) -> Unit,
     fadeAlpha: Float,
     returnLabel: String,
+    onSpellUsed: (spellName: String, cooldownSeconds: Int) -> Unit,
     onReturnToBubble: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -130,6 +131,7 @@ internal fun MiniSpellCluster(
                         }
                         .combinedClickable(
                             onClick = {
+                                if (!isCoolingDown) onSpellUsed(spell.name, spell.cooldownSeconds)
                                 onTrackedSpellsChange(
                                     trackedSpells.map { current ->
                                         if (current.lane == lane) {

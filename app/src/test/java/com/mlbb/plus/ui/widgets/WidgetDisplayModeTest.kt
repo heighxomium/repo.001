@@ -2,8 +2,8 @@ package com.mlbb.plus.ui.widgets
 
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -119,6 +119,8 @@ class WidgetDisplayModeTest {
         composeRule.onNodeWithTag("overlay_card").assertDoesNotExist()
         composeRule.onNodeWithTag("overlay_timer_button").assertDoesNotExist()
         composeRule.onNodeWithTag("overlay_role_selector").assertDoesNotExist()
+        // No voice row of its own: the global Voice Guide setting is the one that speaks here.
+        composeRule.onNodeWithTag("overlay_voice_toggle").assertDoesNotExist()
     }
 
     @Test

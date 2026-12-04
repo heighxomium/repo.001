@@ -151,8 +151,8 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 ### Next priorities — reliability and maintainability
 
 - [x] Reproducible build: the Gradle wrapper (9.3.1) is committed, CI runs `./gradlew`, and JDK 17 / SDK 37 are recorded in `docs/main/setup.md`. The CI workflow is green on GitHub (PR #28: 3m56s, all steps passed), closing OPEN-1 in `docs/temp/review-2026-11-27.md`.
-- [x] Wire `scripts/validate_assets.py` into CI: `ci.yml` runs it on every PR and `release.yml` re-runs it before building, so a bad data push fails the build.
-- [x] Gate releases on CI: `release.yml` has no independent triggers and runs only via `workflow_run` after the `CI` workflow concludes successfully (and never for fork PRs), so no release is built from an unverified commit.
+- [x] Wire `scripts/validate_assets.py` into CI and release builds: the unified `release.yml` workflow runs it on every PR and before every release build.
+- [x] Consolidate CI and release builds in `release.yml`: PRs run CI only; manual dispatch defaults both the CI and release-build checkboxes to enabled, and the release build waits for successful CI. Unchecking CI permits a build-only manual run.
 - [x] Workflow actions run on Node 24: checkout v7, setup-python v7, setup-java v6, setup-android v4, upload-artifact v7, setup-gradle v5. `gradle/actions` is deliberately held at v5 — v6 relicenses its caching component (`gradle-actions-caching`) as proprietary commercial software, so upgrading is a licensing decision, not a routine bump.
 - [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
 - [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.

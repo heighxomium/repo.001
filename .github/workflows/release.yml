@@ -1,49 +1,43 @@
-name: Android Release Build
+name: CI and Android Release Build
 
-# Release only: builds the signed release APK & AAB. Runs only after the CI
-# workflow passes (via workflow_run) — it has no independent triggers, so a
-# release is never built from a commit CI has not verified. Unit tests, lint
-# and the debug build live in ci.yml.
+# Pull requests run CI only. Manual dispatch exposes two independent checkboxes:
+# by default CI runs first and the release build follows only if CI succeeds.
+# Uncheck CI to run the release build by itself, or uncheck the build to run CI only.
 
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_ci:
+        description: Run asset validation, unit tests, lint, and the debug build
+        type: boolean
+        required: true
+        default: true
+      run_release:
+        description: Build the signed release APK and AAB
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: read
 
 jobs:
-  build-release:
-    # Only build a release when the triggering CI run succeeded, and never for
-    # a fork's PR: workflow_run executes with repository secrets, so building an
-    # untrusted head would expose the signing key.
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event != 'pull_request' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+  ci:
+    # PRs always get CI. On manual runs, honor the CI checkbox.
+    if: github.event_name == 'pull_request' || inputs.run_ci
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          # workflow_run runs in the default-branch context, so check out the
-          # commit CI actually ran on, not the default branch tip. checkout v7
-          # refuses fork PR refs here by default unless allow-unsafe-pr-checkout
-          # is set, which is a second guard behind the job-level `if:`.
-          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      # Release gate: CI already validated this commit, but re-run the check
-      # so a release is never built from invalid bundled data.
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
 
@@ -57,6 +51,70 @@ jobs:
       # defaults to `platform-tools` only, so build-tools and the platform must be
       # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
       # (`android-37` does not exist).
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0"
+
+      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      # Debug builds need no keystore: AGP signs them with its default debug key.
+      - name: Unit tests, lint and debug build
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Upload test, lint & debug artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-and-reports
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/lint-results-debug.html
+            app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
+
+  build-release:
+    needs: ci
+    # A release build is manual-only, avoiding release-secret access from PRs.
+    # If CI was selected, it must have succeeded. If CI was unchecked, its job
+    # must be skipped and the release build runs on its own.
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.run_release &&
+      (
+        (inputs.run_ci && needs.ci.result == 'success') ||
+        (!inputs.run_ci && needs.ci.result == 'skipped')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Release gate: validate bundled data even if the user chose build-only.
+      - name: Validate bundled JSON & portrait assets
+        run: python3 scripts/validate_assets.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Pin every component the build needs for a deterministic SDK.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:

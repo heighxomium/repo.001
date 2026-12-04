@@ -69,6 +69,19 @@
                 android:value="Roam guide overlay" />
         </service>
 
+        <!-- A second launcher entry for the run logs. It opens the Diagnostics screen directly,
+             so the logs can be read even when the main screens cannot be reached. -->
+        <activity
+            android:name=".ui.DiagnosticsActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_logs"
+            android:label="@string/diagnostics_launcher_label">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- Restarts the overlay after boot when “Auto start from background” is enabled. -->
         <receiver
             android:name=".ui.WidgetBootReceiver"

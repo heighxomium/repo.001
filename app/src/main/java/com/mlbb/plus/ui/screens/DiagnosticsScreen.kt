@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.mlbb.plus.AppLogger
+import com.mlbb.plus.LogSource
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.screenBackground
@@ -34,13 +36,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Shows this run's full log and shares it. The log is written by [AppLogger]. Sharing goes
+ * Shows a run's full log and shares it. The logs are written by [AppLogger]. Sharing goes
  * through a snapshot copy in the cache directory, which the app's FileProvider serves.
+ * [initialSource] picks the run shown first; the launcher entry opens on the previous run,
+ * where a crash is recorded.
  */
 @Composable
-fun DiagnosticsScreen(onBack: () -> Unit) {
+fun DiagnosticsScreen(
+    initialSource: LogSource = LogSource.THIS_RUN,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var source by remember { mutableStateOf(initialSource) }
     var lines by remember { mutableStateOf<List<String>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var sharing by remember { mutableStateOf(false) }
@@ -48,7 +56,8 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     fun reload() {
         scope.launch {
             loading = true
-            lines = withContext(Dispatchers.IO) { AppLogger.readActiveLog().lines() }
+            val text = withContext(Dispatchers.IO) { AppLogger.readLog(source) }
+            lines = text.lines()
             loading = false
         }
     }
@@ -56,7 +65,8 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     fun share() {
         scope.launch {
             sharing = true
-            val file = withContext(Dispatchers.IO) { AppLogger.prepareShareCopy(context) }
+            val shared = source
+            val file = withContext(Dispatchers.IO) { AppLogger.prepareShareCopy(context, shared) }
             sharing = false
             if (file == null) return@launch
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
@@ -70,7 +80,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) { reload() }
+    LaunchedEffect(source) { reload() }
 
     Column(
         modifier = Modifier
@@ -79,7 +89,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     ) {
         AppTopBar(
             title = "Diagnostics",
-            subtitle = "This run's log",
+            subtitle = "App run logs",
             onBack = onBack
         )
         Column(
@@ -88,8 +98,20 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space8),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                FilterChip(
+                    selected = source == LogSource.PREVIOUS_RUN,
+                    onClick = { source = LogSource.PREVIOUS_RUN },
+                    label = { Text("Previous run") }
+                )
+                FilterChip(
+                    selected = source == LogSource.THIS_RUN,
+                    onClick = { source = LogSource.THIS_RUN },
+                    label = { Text("This run") }
+                )
+            }
             Text(
-                text = "Logs from earlier runs are saved to Downloads/MLBB Plus.",
+                text = "Every run is also saved to Downloads/MLBB Plus.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -113,7 +135,11 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 )
 
                 lines.isEmpty() -> Text(
-                    text = "No log entries yet.",
+                    text = if (source == LogSource.PREVIOUS_RUN) {
+                        "No earlier run yet. It appears here after the app starts again."
+                    } else {
+                        "No log entries yet."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

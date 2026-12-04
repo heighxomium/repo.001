@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MLBB Plus</string>
+    <string name="diagnostics_launcher_label">MLBB Plus Logs</string>
     <string name="app_running_title">MLBB Plus running</string>
 
     <!-- Foreground-service notification (WidgetOverlayService) -->

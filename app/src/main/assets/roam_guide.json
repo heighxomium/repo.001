@@ -4,10 +4,10 @@
     "title": "Roam Timeframe Table — Enhanced",
     "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
     "patch": "2.2.16a",
-    "latest": true,
+    "latest": false,
     "season": "Season 42 — Starward Decade",
-    "updated": "2026-11-18",
-    "based_on": "Original timeframe JSON (5 roam archetypes, 0:00-18:00) + online verification for Season 42",
+    "updated": "2026-12-04",
+    "based_on": "Content review in progress (2026-12-04). Candidate mechanics were compared with the bundled 2.2.23 item/patch data and available official/secondary references, but all role examples, tactical guidance, objective claims, and spell/emblem recommendations have not yet been independently verified. Keep this guide marked stale until the full source audit is complete.",
     "how_to_use": "Each role has steps aligned to real objective spawns. Use startSeconds/endSeconds for your in-game timer UI. Check 'objective' and 'checklist' for what to do, 'decision' for start fight vs run away, and 'dont' for the most common throw in that window. In solo queue, prioritize the checklist over forcing a fight — if your team is not in position, take vision + trade instead.",
     "objective_timers": {
       "turtle": {
@@ -18,7 +18,7 @@
         "auto_convert_to_lord_at_seconds": 480,
         "auto_convert_delay_if_no_damage_seconds": 5,
         "auto_convert_latest_seconds": 540,
-        "reward": "60/70/80 gold per hero for 1st/2nd/3rd Turtle + large EXP + 120s team shield. Last-hit: instant heal + self-repairing shield + adaptive damage.",
+        "reward": "Team reward includes Gold, EXP, and a temporary shield; the last hitter receives additional benefits. The Season 42 Healing Turtle variant can change the reward/effect; check the in-game description.",
         "note": "First Turtle always spawns next to EXP lane. Countdown for next Turtle shows in-game within 120s after death. In Season 42 Healing Turtle variant, killing it summons a Turtle that pushes strongest lane + heals instead of shield."
       },
       "lord": {
@@ -27,7 +27,7 @@
         "respawn_seconds_before_18min": 180,
         "respawn_seconds_after_18min": 120,
         "evolves_at_seconds": 1080,
-        "reward": "Lord pushes weakest lane, buffs minion waves, charges turret for 30% Max HP True damage (8-18min), nearby allies deal +250 (+50% ATK +50% Magic +2.5% HP) Magic Damage every 2s.",
+        "reward": "Lord joins the slaying team and pushes a lane. Siege and battlefield effects can vary by mode; use the in-game description.",
         "note": "Lord is NOT fixed at 8:00 if you tap slain. Widget counts 2 min after last Turtle if you tap. If you never tap, widget falls back to 8:00."
       },
       "lithowanderer": {
@@ -41,21 +41,23 @@
       }
     },
     "roam_mechanics": {
-      "buy_first": "Buy Roam boots (600 gold, +40 MS, +18 Magic Defense) at 0:00. Do NOT delay it for another item — you lose Thriving gold/EXP.",
-      "devotion": "For the first 8 minutes, you get only 30% gold from a minion/creep you take with no ally nearby. Leave waves and camps to laners/jungler.",
-      "thriving": "If you are the lowest-gold ally, you gain passive gold + EXP every 5s: ~6 gold + 12 EXP before 8:00, ~8 gold + 16 EXP after 8:00 (capped). This is your farm. Stay lowest-gold on purpose.",
-      "blessing_unlock": "Blessing unlocks after accumulating 1000 Gold from Thriving (usually around 4-5 min). Conceal is the only active blessing; others are passive.",
-      "vision_rule": "MLBB has no wards. You are the ward. Face-check with HP, never alone at low HP, and always check the bush your carry is about to walk into first.",
-      "five_second_rule": "Revealing an enemy grants gold/EXP. After an enemy disappears, wait ~5s and re-reveal for another proc — don't spam face-checks with no value.",
-      "solo_queue_note": "Solo queue teams often expect you to babysit the Marksman. Don't. Protect marksman early, then follow the next fight. If your team won't group for Turtle/Lord, trade: take opposite buff, tower, or a safe pick instead of dying 1v4."
+      "buy_first": "Buy a suitable pair of Boots and select a Roaming Blessing early. There is no single separate \"Roam Boots\" statline in the bundled item catalogue; choose equipment for your hero and match.",
+      "devotion": "During the first 8 minutes, solo minion/creep income for a Roaming Blessing holder is reduced to 30% under the current official rule. Avoid taking farm that a nearby teammate needs.",
+      "thriving": "Roaming Blessings can generate Gold and EXP through hero damage, revealing vision, and shared minion/creep income. Exact payouts and eligibility are mode- and game-state-dependent; use the current in-game tooltip rather than relying on a fixed per-five-second estimate.",
+      "blessing_unlock": "The bundled 2.2.23 item data lists 1000 Gold from Thriving/Devotion to unlock a blessing. Use the in-game progress indicator; unlock timing varies by activity and game state.",
+      "vision_rule": "MLBB has no purchasable wards. Use safe bush/river presence to reveal enemies; check HP, nearby allies, and an exit before entering fog.",
+      "five_second_rule": "Revealing enemy vision can grant Roaming Blessing income. Do not assume a fixed repeat interval; avoid repeated face-checks without a teammate, useful information, and an exit.",
+      "solo_queue_note": "Adapt to the map rather than following one fixed lane route. Protect the teammate under pressure, rotate toward available fights/objectives, and trade safely when your team cannot contest."
     },
     "global_rules": [
-      "Arrive 20-30s BEFORE Turtle/Lord spawns, not at spawn time.",
-      "Never start Lord with enemy jungler + Retribution alive and nearby.",
-      "Trade your life only for an objective or your carry's life.",
-      "Don't take last hits from carries — your income is assists + Thriving + reveals.",
-      "After a won fight, convert to tower or objective immediately. Don't chase into dark bush.",
-      "If you lose lanes, give up Turtle and take the opposite side (buff/tower) instead of forcing a losing fight."
+      "Set up 20–30 seconds before an objective using the in-game timer; actual Turtle and Lord timing depends on the prior objective.",
+      "Avoid a 50/50 Lord while the enemy jungler with Retribution is alive and in range; secure a pick, zone them, or trade instead.",
+      "Trade your life only when it secures an objective or saves a high-value teammate; avoid pointless deaths.",
+      "Don't take last hits from carries when they can safely farm; earn value through assists, Thriving, and safe vision.",
+      "After a won fight, convert to a tower or objective when safe. Don't chase into an unscouted area.",
+      "If your team is outnumbered or poorly positioned, trade the opposite side rather than forcing a losing objective fight.",
+      "Patch 2.2.23: Concussive Blast deals 50% less damage to minions; do not rely on it for wave clear.",
+      "Patch 2.2.23 defense items: Antique Cuirass reduces the attacker's Physical Damage by 8% per stack (was 6%); Chastise Pauldron leaves attackers at 80% Attack Speed (was 75%)."
     ],
     "compact_mode": {
       "goal": "Widget must stay 2 rows tall in landscape. Collapsed shows callout only. Expanded shows full description, checklist, vision, decision, dont.",
@@ -66,71 +68,58 @@
     "beginner_friendly": "Merged objective + description into one instruction per step. Tuned for Grandmaster to Epic: keep Ultimate, Retribution, Turtle, Lord. Explain peel, zone, engage, disengage, fog, CC, AoE in simple words.",
     "adaptive_height": "Collapsed has no maxLines limit, height wraps to fit full description. No truncation.",
     "roam_types_verified": {
-      "note": "Old 5 archetypes (Engage/Pickoff/Healer/Utility/Damage) were guide archetypes, not in-game labels. New 6 types use verified in-game Hero Specialty tags shown on hero card / filter + Roamer categories from wiki. Verified 2026-11-18.",
-      "source": "Hero specialties page: Regen, Crowd Control, Charge, Initiator, Control, Support, Guard, etc. Roamer page: unofficially 4 categories Setter / Initiator / Utility-Healing / Damage.",
+      "note": "These six are editorial playstyles, not official in-game Roam classifications or a tier list. Role examples are curated from the app-eligible Roam pool; a hero can fit more than one style.",
+      "source": "Roam eligibility comes from the bundled heroes.json lane labels. Specialty tags and current hero kits inform the examples, but do not establish a single mandatory category or meta ranking.",
       "mapping": {
-        "crowd_control": "Old Engage -> Crowd Control (Setter). AoE CC, controls many at once.",
-        "initiator": "NEW. Initiator specialty. Starts fight on 1-2, comeback starter.",
-        "charge": "Old Damage -> Charge. Dash fast into teamfight.",
-        "control": "Old Pickoff -> Control. Guaranteed single-target disable / lock.",
-        "support": "Old Utility -> Support + Guard. Save allies from certain death, shields/cleanse.",
-        "heal": "Old Healer -> Heal / Regen. Regenerate HP, sustain heal."
+        "crowd_control": "Area control / frontline setup. Use crowd control to zone or peel; initiation is conditional on allied follow-up.",
+        "initiator": "Fight-starting / engage. Engage only when teammates can follow; switch to peeling if an ally is threatened.",
+        "charge": "Mobility / rapid rotation. Use the selected hero’s actual movement or engage tool; do not assume every pick has the same dash or scout ability.",
+        "control": "Pick / lockdown. Hold the relevant control skill for an exposed threat or a diver; follow-up is required.",
+        "support": "Utility / protection. Use the selected hero’s actual shield, cleanse, mobility, or control tools; not every pick has every tool.",
+        "heal": "Ally sustain. Prioritize healing allies and safe positioning; self-sustain alone does not make a hero an ally healer."
       },
-      "not_a_roam_type": "Damage, Finisher, Burst, Poke, Push, Chase, Magic Damage are also specialties but not roam playstyles - they are covered by Charge/Control. Heal in game = Regen specialty."
+      "not_a_roam_type": "These labels describe advice groupings, not official in-game tags. Damage, Burst, Poke, Push, Chase, and other specialties can still contribute to roaming."
     },
     "hero_pool_rule": {
-      "rule": "Tank or Support only AND in current Roam heroes list (Lane contains Roam, Nov 2026, patch 2.2.16). Removed if not Roam.",
-      "current_roam_source": "MLBB.io Nov 2026 hero list by Role & Lane + Fandom Roamer page: 34 heroes recommended as Roamer. Roamers are often associated with Supports or Tanks.",
-      "current_roam_34": [
+      "rule": "In-app Roam candidates are heroes whose lanes array in the bundled heroes.json includes Roam. The six playstyle hero lists below are curated subsets of that candidate pool.",
+      "current_roam_source": "Bundled heroes.json v2.2.23-tier-2026-11-23 lanes array; authoritative for the app's current lane labels.",
+      "kept_note": "The role lists are checked against heroes.json lane labels. Flex picks such as Baxia, Gatotkaca, Gloo, Kaja, Kalea, and Mathilda remain eligible where their current lanes include Roam.",
+      "counts": "Crowd Control 6, Initiator 6, Charge 5, Control 4, Support 6, Heal 6 = 33 slots",
+      "current_roam": [
+        "Tigreal",
         "Akai",
-        "Angela",
-        "Atlas",
-        "Badang",
-        "Baxia",
-        "Belerick",
-        "Carmilla",
-        "Chip",
-        "Chou",
-        "Diggie",
-        "Estes",
-        "Faramis",
-        "Floryn",
         "Franco",
-        "Gatotkaca",
-        "Gloo",
-        "Grock",
-        "Helcurt",
+        "Rafaela",
+        "Minotaur",
+        "Lolita",
+        "Natalia",
+        "Chou",
+        "Johnson",
+        "Estes",
         "Hilda",
+        "Gatotkaca",
+        "Grock",
+        "Diggie",
         "Hylos",
         "Jawhead",
-        "Johnson",
+        "Angela",
+        "Uranus",
         "Kaja",
-        "Kalea",
-        "Khaleed",
+        "Belerick",
         "Khufra",
-        "Lolita",
-        "Marcel",
+        "Baxia",
+        "Carmilla",
+        "Atlas",
+        "Barats",
         "Mathilda",
-        "Minotaur",
-        "Natalia",
-        "Rafaela",
-        "Saber",
-        "Tigreal"
+        "Gloo",
+        "Edith",
+        "Floryn",
+        "Chip",
+        "Kalea",
+        "Marcel"
       ],
-      "removed_this_turn": {
-        "charge": [
-          "Barats"
-        ],
-        "control": [
-          "Edith"
-        ]
-      },
-      "removed_this_turn_reason": {
-        "Barats": "Tank/Fighter - Exp Lane only in Nov 2026 list, not Roam. Was in Charge.",
-        "Edith": "Tank/Marksman - Exp Lane only in Nov 2026 list, not Roam. Was in Control."
-      },
-      "kept_note": "Baxia (Jungle/Roam), Gatotkaca (Roam/Exp), Gloo (Roam/Exp) kept - they ARE in Roam list, Roam is one of their lanes. Kaja, Kalea, Mathilda kept - Support primary + Roam, even though secondary is Fighter/Assassin.",
-      "counts": "Crowd Control 6, Initiator 6, Charge 5, Control 4, Support 6, Heal 6 = 33 slots"
+      "current_roam_count": 32
     }
   },
   "blessings": [
@@ -138,48 +127,47 @@
       "id": "conceal",
       "name": "Conceal",
       "type": "Active",
-      "effect": "Conceals you + nearby allies and grants ~40% extra Movement Speed for 5s, or until you deal/take damage. Breaks on damage.",
-      "cooldown": "Active cooldown ~60s (in-game). Use to start a coordinated fight or to run away a losing one — not to walk into empty jungle.",
+      "effect": "Conceals you and nearby allied heroes, granting 40% Movement Speed for 5 seconds or until you deal or take damage.",
+      "cooldown": "60-second cooldown. Use to engage or disengage with nearby allies; the effect breaks when damage is dealt or taken.",
       "best_for": [
         "start fight",
         "pickoff"
       ],
-      "unlock": "1000 Gold from Thriving"
+      "unlock": "1000 Gold from Thriving/Devotion"
     },
     {
       "id": "encourage",
       "name": "Encourage",
       "type": "Passive",
-      "effect": "Nearby allies (incl. self) gain +12 to +30 Physical Attack & Magic Power (scales with Thriving gold) and +15% Attack Speed. Recent rework also adds hybrid defense in team fights.",
-      "cooldown": "Always on while near allies",
+      "effect": "Grants you and nearby allied heroes 20 extra Hybrid Defense.",
+      "cooldown": "Passive aura while allies are in range.",
       "best_for": [
         "start fight",
         "utility"
       ],
-      "unlock": "1000 Gold from Thriving"
+      "unlock": "1000 Gold from Thriving/Devotion"
     },
     {
       "id": "favor",
       "name": "Favor",
       "type": "Passive",
-      "effect": "Every 10s, your next heal/shield restores an extra 300-750 HP to the lowest-HP ally (incl. self) within range.",
-      "cooldown": "10s proc",
+      "effect": "Every 15 seconds, your next healing or shield skill restores 400 extra HP to the lowest-HP allied hero (including yourself) within 5 units. Self-only skills cannot trigger it.",
+      "cooldown": "15-second proc interval.",
       "best_for": [
         "healer"
       ],
-      "unlock": "1000 Gold from Thriving"
+      "unlock": "1000 Gold from Thriving/Devotion"
     },
     {
       "id": "dire_hit",
       "name": "Dire Hit",
       "type": "Passive",
-      "effect": "Every 30s, your damage to an enemy below 35% HP deals an extra ~12% of target's Max HP as hybrid damage. Finisher, not a poke tool.",
-      "cooldown": "30s per target",
+      "effect": "Gains Force while moving, gradually increasing Movement Speed (up to 40 stacks). At 20 stacks, the next skill or Basic Attack consumes all stacks to deal extra True Damage based on the stack count.",
+      "cooldown": "Passive; no fixed 30-second per-target execute trigger in the current item data.",
       "best_for": [
-        "pickoff",
-        "damage"
+        "mobile damage-focused roamers"
       ],
-      "unlock": "1000 Gold from Thriving"
+      "unlock": "1000 Gold from Thriving/Devotion"
     }
   ],
   "roles": [
@@ -189,7 +177,7 @@
       "blessing": "Conceal / Encourage",
       "blessing_id": "conceal",
       "blessing_alt": "encourage",
-      "playstyle": "AoE Crowd Control setter. Tank only. In-game specialty: Crowd Control - Capable of controlling multiple enemies at once. Your Ultimate is the AoE set-up - save it for Turtle/Lord.",
+      "playstyle": "Curated playstyle: area crowd control and frontline setup. Tank examples; engage only when teammates can follow, and peel when an ally is threatened.",
       "heroes": [
         {
           "name": "Atlas",
@@ -223,20 +211,20 @@
         }
       ],
       "battle_spells": [
-        "Flicker (default for fight starters)",
-        "Vengeance (vs burst / when you will be focused)",
-        "Petrify (second area skill stun if team lacks stun/slow)"
+        "Options (choose for the hero and matchup): Flicker (default for fight starters)",
+        "Options (choose for the hero and matchup): Vengeance (vs burst / when you will be focused)",
+        "Options (choose for the hero and matchup): Petrify (second area skill stun if team lacks stun/slow)"
       ],
-      "emblem": "Tank Emblem — Concussive Blast or Focusing Mark. Prioritize HP + Hybrid Defense + Tenacity.",
+      "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Tank Emblem — Concussive Blast or Focusing Mark. Prioritize HP + Hybrid Defense + Tenacity. Patch 2.2.23: it deals 50% less damage to minions, so do not rely on it for wave clear.",
       "strengths": [
         "Wins Turtle/Lord fights with one good start fight",
-        "Best vision + walk alone into dark bush tank"
+        "Can lead safe vision checks when teammates can follow"
       ],
       "weaknesses": [
         "Useless if you start fight without damage follow-up",
         "Long cooldowns — if you miss Ultimate, run away"
       ],
-      "win_condition": "Land a mUltimatei-man stun/slow when your damage dealers are in range, then convert to Turtle/Lord/tower.",
+      "win_condition": "Land a multi-man stun/slow when your damage dealers are in range, then convert to Turtle/Lord/tower.",
       "lose_condition": "Starting a fight alone, or using Conceal to walk into dark bush with no team behind you.",
       "steps": [
         {
@@ -244,7 +232,7 @@
           "endSeconds": 40,
           "timeLabel": "0:00-0:40",
           "phase": "Setup",
-          "description": "Buy Roam boots. Stay near your jungler's first buff and watch the bush. Don't fight alone at level 1, you will die first.",
+          "description": "Buy Boots and select a Roaming Blessing early. Scout your jungler's starting area and watch for an invade; avoid a level-one fight unless teammates can follow.",
           "checklist": [
             "Buy Roam blessing",
             "Stand in bush near jungler's buff",
@@ -255,29 +243,29 @@
           "dont": "Don't walk alone into dark bush enemy jungle alone at Lv1.",
           "callout": "Guard buff, don't feed",
           "compact": "Setup - Guard buff, don't feed",
-          "instruction": "Buy Roam boots. Stay near your jungler's first buff and watch the bush. Don't fight alone at level 1, you will die first.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "Buy Boots and select a Roaming Blessing early. Scout your jungler's starting area and watch for an invade; avoid a level-one fight unless teammates can follow.",
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 40,
           "endSeconds": 80,
           "timeLabel": "0:40-1:20",
           "phase": "Early Rotate",
-          "description": "Help mid clear the first wave, then stay with your jungler. Keep your stun ready. Only fight if your team is nearby.",
+          "description": "After mid clears, rotate toward your jungler or the lane under pressure if it is safe. Do not take last hits; keep crowd control ready for a coordinated play.",
           "checklist": [
             "Help mid (don't take last hits)",
             "Move to jungler's second buff",
             "Reveal enemy jungler/mid if safe"
           ],
           "vision": "Mid river bush + Gold-lane river bush",
-          "decision": "Start fight only if mid + jungler can follow in 2s.",
+          "decision": "Engage only when nearby teammates can follow up.",
           "dont": "Don't stay in mid to farm.",
           "callout": "Help mid, stay with jungler",
           "compact": "Early Rotate - Help mid, stay with jungler",
-          "instruction": "Help mid clear the first wave, then stay with your jungler. Keep your stun ready. Only fight if your team is nearby.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "After mid clears, rotate toward your jungler or the lane under pressure if it is safe. Do not take last hits; keep crowd control ready for a coordinated play.",
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 80,
@@ -296,35 +284,35 @@
           "callout": "Go Turtle early",
           "compact": "Turtle Setup - Go Turtle early",
           "instruction": "Go to Turtle early, about 30 seconds before it appears at 2:00. Check bushes and keep a way to run away.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 120,
           "endSeconds": 150,
           "timeLabel": "2:00-2:30",
           "phase": "First Turtle",
-          "description": "Stand in front of Turtle pit to block enemies (zoning). Save AoE Ultimate to control many enemies or protect jungler's Retribution.",
+          "description": "At Turtle, zone likely entry routes and protect your jungler. Use available crowd control or Ultimate only if unlocked and your team can follow.",
           "checklist": [
             "Block enemy jungler/mid from pit",
-            "Save Ultimate for enemy start fight or Retribution denial",
+            "Use available crowd control to zone or protect the secure",
             "Protect if enemy dives your jungler"
           ],
           "vision": "Pit + flanking bush",
           "decision": "Start fight if enemy jungler is isolated or uses Retribution early.",
           "dont": "Don't chase a low-HP enemy while Turtle is up.",
-          "callout": "Block Turtle, save AoE Ultimate",
-          "compact": "First Turtle - Block Turtle pit, save Ultimate",
-          "instruction": "Stand in front of Turtle pit to block enemies (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "callout": "Zone Turtle approaches",
+          "compact": "First Turtle - Zone and protect the secure",
+          "instruction": "At Turtle, zone likely entry routes and protect your jungler. Use available crowd control or Ultimate only if unlocked and your team can follow.",
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 150,
           "endSeconds": 240,
           "timeLabel": "2:30-4:00",
           "phase": "Post-Turtle",
-          "description": "After Turtle, stay near carry and mid. You have Turtle shield, can play forward, but don't chase into dark bush.",
+          "description": "After Turtle, regroup with the team and protect the nearest carry. You only have the Turtle shield if your team secured it; avoid chasing into unseen areas.",
           "checklist": [
             "Escort marksman or mid back to lane",
             "Check Gold-lane bush before marksman walks in",
@@ -335,56 +323,56 @@
           "dont": "Don't stay in river alone after Turtle.",
           "callout": "Stay with carry, reset",
           "compact": "Post-Turtle - Stay with carry, reset",
-          "instruction": "After Turtle, stay near carry and mid. You have Turtle shield, can play forward, but don't chase into dark bush.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "After Turtle, regroup with the team and protect the nearest carry. You only have the Turtle shield if your team secured it; avoid chasing into unseen areas.",
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 240,
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
-          "phase": "Second Turtle",
-          "description": "Next Turtle near 4:00. Go early, save Ultimate. After 5:00 towers lose shield, pushing matters more.",
+          "phase": "Turtle Setup / Mid Game",
+          "description": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Set up 20–30 seconds before it appears; use your available crowd control only when your team can follow. After 5:00 towers lose shield, pushing matters more.",
           "checklist": [
             "Check actual Turtle timer (in-game)",
             "Setup 20s early again",
             "After 5:00, help push weakest tower"
           ],
           "vision": "Turtle pit + enemy rotation path",
-          "decision": "If enemy is ahead, give Turtle and take tower/buff trade.",
+          "decision": "If outnumbered or poorly positioned, trade safely elsewhere instead of forcing Turtle.",
           "dont": "Don't force second Turtle if your team is behind and split.",
-          "callout": "2nd Turtle, push after 5:00",
-          "compact": "Second Turtle - 2nd Turtle, push after 5:00",
-          "instruction": "Next Turtle near 4:00. Go early, save Ultimate. After 5:00 towers lose shield, pushing matters more.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "callout": "Check the in-game Turtle timer and set up",
+          "compact": "Turtle Setup - Check timer and position",
+          "instruction": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Set up 20–30 seconds before it appears; use your available crowd control only when your team can follow. After 5:00 towers lose shield, pushing matters more.",
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 300,
           "endSeconds": 480,
           "timeLabel": "5:00-8:00",
-          "phase": "Mid Game / Third Turtle",
-          "description": "Walk with team through river, stay in front of damage dealers. Conceal ready, use only when team is together.",
+          "phase": "Mid Game / Rotations",
+          "description": "Move with teammates through safe routes and hold the frontline when needed. Use Conceal only if unlocked and allies are ready to engage or disengage together.",
           "checklist": [
             "Unlock Conceal/Encourage",
             "Rotate mid <-> Gold <-> Turtle side",
             "Buy anti-heal if enemy sustains (Dominance Ice)"
           ],
           "vision": "Lord pit entrance by 7:30",
-          "decision": "Use Conceal only when team is grouped and ready to fight.",
+          "decision": "Use Conceal only when nearby allies are ready to engage or disengage.",
           "dont": "Don't use Conceal to roam alone.",
-          "callout": "Control river, get ready for Lord",
-          "compact": "Mid Game / Third Turtle - Control river, get ready for Lord",
-          "instruction": "Walk with team through river, stay in front of damage dealers. Conceal ready, use only when team is together.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "callout": "Rotate safely and prepare for Lord",
+          "compact": "Mid Game - Rotate safely, prepare for Lord",
+          "instruction": "Move with teammates through safe routes and hold the frontline when needed. Use Conceal only if unlocked and allies are ready to engage or disengage together.",
+          "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+          "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
         {
           "startSeconds": 480,
           "endSeconds": 600,
           "timeLabel": "8:00-10:00",
-          "phase": "First Lord",
-          "description": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get vision around Lord early. Only start Lord if more of your team is alive than theirs.",
+          "phase": "Lord Setup",
+          "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Get vision with teammates; start only with a safe setup and secure plan.",
           "checklist": [
             "Vision Lord pit by 7:40",
             "Force a pick before Lord if possible",
@@ -393,11 +381,11 @@
           "vision": "Lord pit + both jungle exits",
           "decision": "Start Lord only after won fight or enemy jungler dead/missing far.",
           "dont": "Don't start Lord while your marksman is clearing bot alone.",
-          "callout": "Get vision at Lord, need more players",
-          "compact": "First Lord - Get vision at Lord, need more players",
-          "instruction": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get vision around Lord early. Only start Lord if more of your team is alive than theirs.",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "callout": "Check Lord timer and get safe vision",
+          "compact": "Lord Setup - Check timer and get vision",
+          "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Get vision with teammates; start only with a safe setup and secure plan.",
+          "objective_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
+          "objective_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
         },
         {
           "startSeconds": 600,
@@ -416,35 +404,35 @@
           "callout": "Push with Lord",
           "compact": "Lord Push - Push with Lord",
           "instruction": "Push with the Lord wave. Check bushes before your carry walks in. After you win a fight, take a tower or another Lord.",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "objective_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
+          "objective_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
         },
         {
           "startSeconds": 720,
           "endSeconds": 900,
           "timeLabel": "12:00-15:00",
           "phase": "Mid-Late",
-          "description": "Don't walk alone into a dark bush. Keep one stun ready to protect your carry if an enemy jumps on them (this is called peel).",
+          "description": "Do not face-check dark bushes alone. Keep crowd control ready to peel for your carry, or engage only when your team is close enough to follow.",
           "checklist": [
-            "Stay within 2s of carry",
+            "Stay close enough to protect carry",
             "Save stun/slow for diver",
-            "Ward Lord pit via presence"
+            "Maintain safe vision near Lord with teammates"
           ],
           "vision": "Lord pit + enemy jungle exit",
           "decision": "Start fight if enemy diver commits and your carry is safe.",
           "dont": "Don't chase a kill across map with Lord up.",
           "callout": "Keep stun, don't walk alone",
           "compact": "Mid-Late - Keep stun, don't walk alone",
-          "instruction": "Don't walk alone into a dark bush. Keep one stun ready to protect your carry if an enemy jumps on them (this is called peel).",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "instruction": "Do not face-check dark bushes alone. Keep crowd control ready to peel for your carry, or engage only when your team is close enough to follow.",
+          "objective_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
+          "objective_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
         },
         {
           "startSeconds": 900,
           "endSeconds": 1080,
           "timeLabel": "15:00-18:00",
           "phase": "Late / Evolved Lord",
-          "description": "Stay close to carry and protect them (peel). Use Conceal to start fight together or run away together (disengage).",
+          "description": "Stay close enough to protect your carry or coordinate an engage. Use Conceal only when teammates are ready to move together; disengage if the fight turns unsafe.",
           "checklist": [
             "Group before Evolved Lord",
             "Conceal + Ultimate combo ready",
@@ -455,16 +443,16 @@
           "dont": "Don't die alone scouting with no info gained.",
           "callout": "Protect carry, use Conceal together",
           "compact": "Late / Evolved Lord - Protect carry, use Conceal together",
-          "instruction": "Stay close to carry and protect them (peel). Use Conceal to start fight together or run away together (disengage).",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "instruction": "Stay close enough to protect your carry or coordinate an engage. Use Conceal only when teammates are ready to move together; disengage if the fight turns unsafe.",
+          "objective_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
+          "objective_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
         }
       ],
       "objective_templates": {
-        "turtle_contest": "Go Turtle pit early, stand in front (zoning). Save AoE Ultimate to control many enemies or protect jungler's Retribution.",
-        "turtle_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't waste AoE Ultimate on 4v5 without team.",
-        "lord_contest": "Go Lord pit early, zone front. Save AoE Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-        "lord_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+        "turtle_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+        "turtle_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone.",
+        "lord_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
+        "lord_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
       }
     },
     {
@@ -473,7 +461,7 @@
       "blessing": "Conceal",
       "blessing_id": "conceal",
       "blessing_alt": "encourage",
-      "playstyle": "In-game specialty: Initiator - Good at starting teamfights and can start important comebacks. Tank/Support only. You start on 1-2 enemies, not full AoE.",
+      "playstyle": "Curated playstyle: start a fight on an exposed target only when teammates can follow. Examples include Tank and Support roamers; protect the carry instead when a safe engage is unavailable.",
       "heroes": [
         {
           "name": "Atlas",
@@ -491,7 +479,7 @@
           "note": ""
         },
         {
-          "name": "Hylos",
+          "name": "Carmilla",
           "archetype": "",
           "note": ""
         },
@@ -507,20 +495,20 @@
         }
       ],
       "battle_spells": [
-        "Flicker (default for fight starters)",
-        "Vengeance (vs burst / when you will be focused)",
-        "Petrify (second area skill stun if team lacks stun/slow)"
+        "Options (choose for the hero and matchup): Flicker (default for fight starters)",
+        "Options (choose for the hero and matchup): Vengeance (vs burst / when you will be focused)",
+        "Options (choose for the hero and matchup): Petrify (second area skill stun if team lacks stun/slow)"
       ],
-      "emblem": "Tank Emblem — Concussive Blast or Focusing Mark. Prioritize HP + Hybrid Defense + Tenacity.",
+      "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Tank Emblem — Concussive Blast or Focusing Mark. Prioritize HP + Hybrid Defense + Tenacity. Patch 2.2.23: it deals 50% less damage to minions, so do not rely on it for wave clear.",
       "strengths": [
         "Wins Turtle/Lord fights with one good start fight",
-        "Best vision + walk alone into dark bush tank"
+        "Can lead safe vision checks when teammates can follow"
       ],
       "weaknesses": [
         "Useless if you start fight without damage follow-up",
         "Long cooldowns — if you miss Ultimate, run away"
       ],
-      "win_condition": "Land a mUltimatei-man stun/slow when your damage dealers are in range, then convert to Turtle/Lord/tower.",
+      "win_condition": "Land a multi-man stun/slow when your damage dealers are in range, then convert to Turtle/Lord/tower.",
       "lose_condition": "Starting a fight alone, or using Conceal to walk into dark bush with no team behind you.",
       "steps": [
         {
@@ -528,7 +516,7 @@
           "endSeconds": 40,
           "timeLabel": "0:00-0:40",
           "phase": "Setup",
-          "description": "Buy Roam boots. Stay near jungler's buff, watch bush. You start fights - don't start alone at Lv1, team must follow.",
+          "description": "Buy Boots and select a Roaming Blessing early and scout the enemy jungle entrance. Do not start a fight unless an ally can follow.",
           "checklist": [
             "Buy Roam blessing",
             "Stand in bush near jungler's buff",
@@ -539,36 +527,36 @@
           "dont": "Don't walk alone into dark bush enemy jungle alone at Lv1.",
           "callout": "Guard buff, don't start alone",
           "compact": "Setup - Guard buff, don't feed",
-          "instruction": "Buy Roam boots. Stay near your jungler's first buff and watch the bush. Don't fight alone at level 1, you will die first.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "Buy Boots and select a Roaming Blessing early and scout the enemy jungle entrance. Do not start a fight unless an ally can follow.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 40,
           "endSeconds": 80,
           "timeLabel": "0:40-1:20",
           "phase": "Early Rotate",
-          "description": "Help mid clear first wave, then stay with jungler. Keep start skill ready. Only start if team can follow in 2s.",
+          "description": "After the first mid wave, coordinate a safe rotation with mid or your jungler. Avoid taking lane last hits; look for a setup, not a solo duel.",
           "checklist": [
             "Help mid (don't take last hits)",
             "Move to jungler's second buff",
             "Reveal enemy jungler/mid if safe"
           ],
           "vision": "Mid river bush + Gold-lane river bush",
-          "decision": "Start fight only if mid + jungler can follow in 2s.",
+          "decision": "Engage only when nearby teammates can follow up.",
           "dont": "Don't stay in mid to farm.",
           "callout": "Help mid, stay ready to start",
           "compact": "Early Rotate - Help mid, stay with jungler",
-          "instruction": "Help mid clear the first wave, then stay with your jungler. Keep your stun ready. Only fight if your team is nearby.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "After the first mid wave, coordinate a safe rotation with mid or your jungler. Avoid taking lane last hits; look for a setup, not a solo duel.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 80,
           "endSeconds": 120,
           "timeLabel": "1:20-2:00",
           "phase": "Turtle Setup",
-          "description": "Go Turtle early, about 30s before 2:00. Hide in bush, check bushes. You start when team is close.",
+          "description": "Move toward Turtle-side river 20–30 seconds before its expected spawn. Check the in-game timer, keep an exit route, and wait for teammates before engaging.",
           "checklist": [
             "Be at Turtle-side river by 1:30",
             "Check 2 bushes: river + pit entrance",
@@ -579,16 +567,16 @@
           "dont": "Don't start Turtle without your jungler.",
           "callout": "Go Turtle early, hide to start",
           "compact": "Turtle Setup - Go Turtle early",
-          "instruction": "Go to Turtle early, about 30 seconds before it appears at 2:00. Check bushes and keep a way to run away.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "Move toward Turtle-side river 20–30 seconds before its expected spawn. Check the in-game timer, keep an exit route, and wait for teammates before engaging.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 120,
           "endSeconds": 150,
           "timeLabel": "2:00-2:30",
           "phase": "First Turtle",
-          "description": "Hide then start fight on 1-2 enemies (not full AoE). Catch jungler or mid = Turtle is 5v4. Save follow-up for Retribution.",
+          "description": "Start on an exposed enemy only when your damage dealers are close enough to follow. If no safe engage is available, zone the pit and protect your jungler from a steal attempt.",
           "checklist": [
             "Block enemy jungler/mid from pit",
             "Save Ultimate for enemy start fight or Retribution denial",
@@ -597,18 +585,18 @@
           "vision": "Pit + flanking bush",
           "decision": "Start fight if enemy jungler is isolated or uses Retribution early.",
           "dont": "Don't chase a low-HP enemy while Turtle is up.",
-          "callout": "Start Turtle fight, catch 1-2",
-          "compact": "First Turtle - Block Turtle pit, save Ultimate",
-          "instruction": "Stand in front of Turtle pit to block enemies (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "callout": "Engage only with follow-up",
+          "compact": "First Turtle - Wait for team follow-up",
+          "instruction": "Start on an exposed enemy only when your damage dealers are close enough to follow. If no safe engage is available, zone the pit and protect your jungler from a steal attempt.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 150,
           "endSeconds": 240,
           "timeLabel": "2:30-4:00",
           "phase": "Post-Turtle",
-          "description": "After Turtle, stay near carry/mid. You started, now protect. Don't chase dark bush alone.",
+          "description": "After the fight, cover the nearest carry or help the team reset and rotate. Do not chase into unseen areas alone.",
           "checklist": [
             "Escort marksman or mid back to lane",
             "Check Gold-lane bush before marksman walks in",
@@ -619,56 +607,56 @@
           "dont": "Don't stay in river alone after Turtle.",
           "callout": "Stay with carry, reset",
           "compact": "Post-Turtle - Stay with carry, reset",
-          "instruction": "After Turtle, stay near carry and mid. You have Turtle shield, can play forward, but don't chase into dark bush.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "instruction": "After the fight, cover the nearest carry or help the team reset and rotate. Do not chase into unseen areas alone.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 240,
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
-          "phase": "Second Turtle",
-          "description": "Next Turtle near 4:00. Go early, start fight on isolated enemy. After 5:00 towers lose shield, pushing matters more.",
+          "phase": "Turtle Setup / Mid Game",
+          "description": "Check the in-game Turtle timer; the next spawn depends on the previous Turtle's defeat time. Set up early and engage only if allies are in position.",
           "checklist": [
             "Check actual Turtle timer (in-game)",
             "Setup 20s early again",
             "After 5:00, help push weakest tower"
           ],
           "vision": "Turtle pit + enemy rotation path",
-          "decision": "If enemy is ahead, give Turtle and take tower/buff trade.",
+          "decision": "If outnumbered or poorly positioned, trade safely elsewhere instead of forcing Turtle.",
           "dont": "Don't force second Turtle if your team is behind and split.",
-          "callout": "2nd Turtle, start again",
-          "compact": "Second Turtle - 2nd Turtle, push after 5:00",
-          "instruction": "Next Turtle near 4:00. Go early, save Ultimate. After 5:00 towers lose shield, pushing matters more.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "callout": "Check the in-game Turtle timer and set up",
+          "compact": "Turtle Setup - Check timer and position",
+          "instruction": "Check the in-game Turtle timer; the next spawn depends on the previous Turtle's defeat time. Set up early and engage only if allies are in position.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 300,
           "endSeconds": 480,
           "timeLabel": "5:00-8:00",
-          "phase": "Mid Game / Third Turtle",
-          "description": "Walk with team through river, stay in front. Conceal ready, use only when team grouped. Start on isolated enemy, not 5v5 head-on.",
+          "phase": "Mid Game / Rotations",
+          "description": "Move with your team and create an engage angle from safe vision. Use Conceal if it is unlocked and allies are ready; otherwise hold crowd control to peel.",
           "checklist": [
             "Unlock Conceal/Encourage",
             "Rotate mid <-> Gold <-> Turtle side",
             "Buy anti-heal if enemy sustains (Dominance Ice)"
           ],
           "vision": "Lord pit entrance by 7:30",
-          "decision": "Use Conceal only when team is grouped and ready to fight.",
+          "decision": "Use Conceal only when nearby allies are ready to engage or disengage.",
           "dont": "Don't use Conceal to roam alone.",
-          "callout": "Mid game, control river",
-          "compact": "Mid Game / Third Turtle - Control river, get ready for Lord",
-          "instruction": "Walk with team through river, stay in front of damage dealers. Conceal ready, use only when team is together.",
-          "objective_contest": "Go Turtle pit early, stand in front (zoning). Save Ultimate to start fight or protect jungler's Retribution.",
-          "objective_trade": "Give Turtle. Push opposite lane + take tower / steal buff. Don't fight 4v5 without Ultimate."
+          "callout": "Rotate safely and prepare for Lord",
+          "compact": "Mid Game - Rotate safely, prepare for Lord",
+          "instruction": "Move with your team and create an engage angle from safe vision. Use Conceal if it is unlocked and allies are ready; otherwise hold crowd control to peel.",
+          "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+          "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
         {
           "startSeconds": 480,
           "endSeconds": 600,
           "timeLabel": "8:00-10:00",
-          "phase": "First Lord",
-          "description": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get vision early. Only start Lord if more of your team alive. Start Lord fight after pick, not 50/50.",
+          "phase": "Lord Setup",
+          "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Secure vision with teammates and look for a favorable fight before starting.",
           "checklist": [
             "Vision Lord pit by 7:40",
             "Force a pick before Lord if possible",
@@ -677,18 +665,18 @@
           "vision": "Lord pit + both jungle exits",
           "decision": "Start Lord only after won fight or enemy jungler dead/missing far.",
           "dont": "Don't start Lord while your marksman is clearing bot alone.",
-          "callout": "First Lord, vision then start",
-          "compact": "First Lord - Get vision at Lord, need more players",
-          "instruction": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get vision around Lord early. Only start Lord if more of your team is alive than theirs.",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "callout": "Check Lord timer and get safe vision",
+          "compact": "Lord Setup - Check timer and get vision",
+          "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Secure vision with teammates and look for a favorable fight before starting.",
+          "objective_contest": "Use the in-game timer, establish vision with teammates, and look for a favorable pick before Lord. Do not take a 50/50 secure against a nearby enemy jungler.",
+          "objective_trade": "Give Lord when the setup is unsafe. Defend together and engage only if the enemy splits and allies can follow."
         },
         {
           "startSeconds": 600,
           "endSeconds": 720,
           "timeLabel": "10:00-12:00",
           "phase": "Lord Push",
-          "description": "Push with Lord wave. Check bush before carry walks in. After won fight, take tower or Lord.",
+          "description": "After a won fight, choose a tower or Lord based on the timer, nearby enemies, and your team's health. Push with the wave and protect your damage dealers.",
           "checklist": [
             "Push with Lord wave",
             "Check bush before team crosses river",
@@ -699,16 +687,16 @@
           "dont": "Don't dive inhibitor without minions.",
           "callout": "Push with Lord",
           "compact": "Lord Push - Push with Lord",
-          "instruction": "Push with the Lord wave. Check bushes before your carry walks in. After you win a fight, take a tower or another Lord.",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "instruction": "After a won fight, choose a tower or Lord based on the timer, nearby enemies, and your team's health. Push with the wave and protect your damage dealers.",
+          "objective_contest": "Use the in-game timer, establish vision with teammates, and look for a favorable pick before Lord. Do not take a 50/50 secure against a nearby enemy jungler.",
+          "objective_trade": "Give Lord when the setup is unsafe. Defend together and engage only if the enemy splits and allies can follow."
         },
         {
           "startSeconds": 720,
           "endSeconds": 900,
           "timeLabel": "12:00-15:00",
           "phase": "Mid-Late",
-          "description": "Don't walk alone dark bush. Keep start skill to catch diver or start fight when carry safe.",
+          "description": "If an enemy diver threatens your carry, save crowd control to stop them. Engage only when your follow-up is close and the target is safe to reach.",
           "checklist": [
             "Stay within 2s of carry",
             "Save stun/slow for diver",
@@ -719,16 +707,16 @@
           "dont": "Don't chase a kill across map with Lord up.",
           "callout": "Keep start skill, don't walk alone",
           "compact": "Mid-Late - Keep stun, don't walk alone",
-          "instruction": "Don't walk alone into a dark bush. Keep one stun ready to protect your carry if an enemy jumps on them (this is called peel).",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "instruction": "If an enemy diver threatens your carry, save crowd control to stop them. Engage only when your follow-up is close and the target is safe to reach.",
+          "objective_contest": "Use the in-game timer, establish vision with teammates, and look for a favorable pick before Lord. Do not take a 50/50 secure against a nearby enemy jungler.",
+          "objective_trade": "Give Lord when the setup is unsafe. Defend together and engage only if the enemy splits and allies can follow."
         },
         {
           "startSeconds": 900,
           "endSeconds": 1080,
           "timeLabel": "15:00-18:00",
           "phase": "Late / Evolved Lord",
-          "description": "Stay close to carry, protect (peel). Use Conceal to start together or run away together (disengage).",
+          "description": "Group for the 18:00 Evolved Lord setup. Protect your carry or coordinate a clear engage; use Conceal to enter or disengage only when teammates are ready.",
           "checklist": [
             "Group before Evolved Lord",
             "Conceal + Ultimate combo ready",
@@ -739,16 +727,16 @@
           "dont": "Don't die alone scouting with no info gained.",
           "callout": "Late, start together",
           "compact": "Late / Evolved Lord - Protect carry, use Conceal together",
-          "instruction": "Stay close to carry and protect them (peel). Use Conceal to start fight together or run away together (disengage).",
-          "objective_contest": "Go Lord pit early, zone front. Save Ultimate for Lord fight. Don't start Lord if enemy jungler + Retribution alive.",
-          "objective_trade": "Give Lord. Defend base together, clear waves, push opposite lane while Lord pushes."
+          "instruction": "Group for the 18:00 Evolved Lord setup. Protect your carry or coordinate a clear engage; use Conceal to enter or disengage only when teammates are ready.",
+          "objective_contest": "Use the in-game timer, establish vision with teammates, and look for a favorable pick before Lord. Do not take a 50/50 secure against a nearby enemy jungler.",
+          "objective_trade": "Give Lord when the setup is unsafe. Defend together and engage only if the enemy splits and allies can follow."
         }
       ],
       "objective_templates": {
-        "turtle_contest": "Go Turtle early, hide in bush, then start fight on 1-2 enemies. Catch jungler/mid = Turtle is 5v4. Don't start if team not near.",
-        "turtle_trade": "Give Turtle. Push opposite lane + take tower. Don't start 4v5 alone to be hero.",
-        "lord_contest": "Go Lord early, get vision, start fight after pick. Don't start Lord 50/50 vs alive enemy jungler.",
-        "lord_trade": "Give Lord. Defend base together, start fight when enemy splits to push."
+        "turtle_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
+        "turtle_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick.",
+        "lord_contest": "Use the in-game timer, establish vision with teammates, and look for a favorable pick before Lord. Do not take a 50/50 secure against a nearby enemy jungler.",
+        "lord_trade": "Give Lord when the setup is unsafe. Defend together and engage only if the enemy splits and allies can follow."
       }
     },
     {
@@ -756,7 +744,7 @@
       "label": "Charge - Dash In",
       "blessing": "Conceal / Dire Hit",
       "blessing_id": "dire_hit",
-      "playstyle": "In-game specialty: Charge - Has guaranteed ability to dash fast into teamfights. Tank/Support + Current Roam only. Johnson, Grock, Kaja, Chip, Baxia dash fast in. Official Charge tag is mostly Fighters (Jawhead, Alpha, etc.), so those are excluded. Barats removed - Exp Lane only, not Roam.",
+      "playstyle": "Curated playstyle: mobile rotations and rapid engagement. Selected examples have different movement/engage tools; use the actual hero kit and keep an exit.",
       "heroes": [
         {
           "name": "Johnson",
@@ -785,14 +773,14 @@
         }
       ],
       "battle_spells": [
-        "Execute (finish)",
-        "Flicker (reposition for burst)",
-        "Petrify (extra lock)"
+        "Options (choose for the hero and matchup): Execute (finish)",
+        "Options (choose for the hero and matchup): Flicker (reposition for burst)",
+        "Options (choose for the hero and matchup): Petrify (extra lock)"
       ],
-      "emblem": "Assassin Emblem — Killing Spree or Focusing Mark. Prioritize Adaptive Attack + Move Speed + Penetration.",
+      "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Assassin Emblem — Killing Spree or Focusing Mark. Prioritize Adaptive Attack + Move Speed + Penetration.",
       "strengths": [
-        "Best early picks + vision (Selena traps)",
-        "Dire Hit finishes low-HP targets"
+        "Can pressure isolated enemies and help control safe routes",
+        "Dire Hit converts movement-built Force stacks into damage"
       ],
       "weaknesses": [
         "No frontline — team will be squishy",
@@ -806,10 +794,10 @@
           "endSeconds": 40,
           "timeLabel": "0:00-0:40",
           "phase": "Setup",
-          "description": "Buy Roam boots. Scout, don't force Lv1 fight. Your dash is your start - save it, don't waste on poke.",
+          "description": "Buy Boots and select a Roaming Blessing early and scout safely; do not force a level-one fight. Use your hero's scouting tools if available, and leave if outnumbered.",
           "checklist": [
             "Buy Roam",
-            "Place trap/scout",
+            "Scout safely with your hero's available tools",
             "Ping enemy positions"
           ],
           "vision": "Enemy buff + river",
@@ -817,9 +805,9 @@
           "dont": "Don't force Lv1 fight.",
           "callout": "Scout, don't force fight",
           "compact": "Setup - Scout, don't force fight",
-          "instruction": "Buy Roam boots. Scout, don't force level 1 fight. Leave if outnumbered. Selena: traps at buff/river.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "instruction": "Buy Boots and select a Roaming Blessing early and scout safely; do not force a level-one fight. Use your hero's scouting tools if available, and leave if outnumbered.",
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 40,
@@ -838,8 +826,8 @@
           "callout": "Help mid, look for side chance",
           "compact": "Early Rotate - Help mid, look for side chance",
           "instruction": "Help mid get control, then look for a chance on a side lane. Don't steal your jungler's monsters.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 80,
@@ -848,7 +836,7 @@
           "phase": "Turtle Setup",
           "description": "Look for a safe pick near Turtle. Keep your burst skill ready for the Turtle fight. Vision is more important than a risky kill.",
           "checklist": [
-            "Trap/scout Turtle river",
+            "Scout Turtle river safely with a teammate",
             "Keep burst ready",
             "Be at Turtle river by 1:30"
           ],
@@ -858,15 +846,15 @@
           "callout": "Safe pick, save burst",
           "compact": "Turtle Setup - Safe pick, save burst",
           "instruction": "Look for a safe pick near Turtle. Keep your burst skill ready for the Turtle fight. Vision is more important than a risky kill.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 120,
           "endSeconds": 150,
           "timeLabel": "2:00-2:30",
           "phase": "First Turtle",
-          "description": "Dash fast to Turtle pit, burst jungler or lone enemy, then leave. Keep escape ready. Turtle > solo kill.",
+          "description": "At Turtle, pressure enemy approaches and help protect your jungler's Retribution. Commit your dash only if an ally can follow, and prioritize the objective over a solo chase.",
           "checklist": [
             "Reveal enemy jungler",
             "Pressure approaches",
@@ -875,18 +863,18 @@
           "vision": "Pit + approaches",
           "decision": "Burst enemy jungler if they step for steal.",
           "dont": "Don't dive pit alone.",
-          "callout": "Dash to Turtle, burst then leave",
-          "compact": "First Turtle - Show enemies, protect Retribution",
-          "instruction": "At Turtle, use traps/burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "callout": "Pressure approaches, protect Retribution",
+          "compact": "First Turtle - Protect the secure",
+          "instruction": "At Turtle, pressure enemy approaches and help protect your jungler's Retribution. Commit your dash only if an ally can follow, and prioritize the objective over a solo chase.",
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 150,
           "endSeconds": 240,
           "timeLabel": "2:30-4:00",
           "phase": "Post-Turtle",
-          "description": "Move through dark bushes with teammate, punish lone enemy. If fail, leave in 10s. Don't get surrounded.",
+          "description": "Move through risky bushes with a teammate and look for an isolated target. If no safe opportunity appears, leave rather than waiting where the enemy team can collapse.",
           "checklist": [
             "Rotate with ally",
             "Pick squishy",
@@ -897,16 +885,16 @@
           "dont": "Don't solo dive 1v2.",
           "callout": "Catch alone enemy, leave fast",
           "compact": "Post-Turtle - Catch alone enemy, leave fast",
-          "instruction": "Move through dark bushes with teammate, punish lone enemy. If fail, leave in 10s. Don't get surrounded.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "instruction": "Move through risky bushes with a teammate and look for an isolated target. If no safe opportunity appears, leave rather than waiting where the enemy team can collapse.",
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 240,
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
-          "phase": "Second Turtle",
-          "description": "Next Turtle is near 4:00. Pressure the enemy damage dealer before your team starts Turtle. One pick means easy Turtle.",
+          "phase": "Turtle Setup / Mid Game",
+          "description": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Look for a safe pick only when your team can follow, then help secure Turtle; do not force a fight for the objective.",
           "checklist": [
             "Setup 20s early",
             "Pressure enemy marksman/mid",
@@ -915,18 +903,18 @@
           "vision": "Turtle pit",
           "decision": "Pick = Turtle.",
           "dont": "Don't chase after pick.",
-          "callout": "Catch one before Turtle",
-          "compact": "Second Turtle - Catch one before Turtle",
-          "instruction": "Next Turtle is near 4:00. Pressure the enemy damage dealer before your team starts Turtle. One pick means easy Turtle.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "callout": "Check the in-game Turtle timer and set up",
+          "compact": "Turtle Setup - Check timer and position",
+          "instruction": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Look for a safe pick only when your team can follow, then help secure Turtle; do not force a fight for the objective.",
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 300,
           "endSeconds": 480,
           "timeLabel": "5:00-8:00",
-          "phase": "Mid Game",
-          "description": "Control side bushes and stop enemy rotations. Don't trade your life for a low-value support. Save your burst for the enemy carry.",
+          "phase": "Mid Game / Rotations",
+          "description": "Control a safe approach with your team and save burst for a vulnerable high-priority target. Do not trade your life for a low-value pick or dive without an exit.",
           "checklist": [
             "Control side bush",
             "Deny rotation",
@@ -935,18 +923,18 @@
           "vision": "Side bushes + Lord pit by 7:30",
           "decision": "Burst carry if isolated.",
           "dont": "Don't trade 1-for-1 with support.",
-          "callout": "Control bush, save burst",
-          "compact": "Mid Game - Control bush, save burst",
-          "instruction": "Control side bushes and stop enemy rotations. Don't trade your life for a low-value support. Save your burst for the enemy carry.",
-          "objective_contest": "Traps / burst to show enemies. Protect jungler's Retribution. Turtle > solo kill.",
-          "objective_trade": "Give Turtle. Move with teammate, punish lone enemy elsewhere. If fail in 10s, leave."
+          "callout": "Rotate safely and prepare for Lord",
+          "compact": "Mid Game - Rotate safely, prepare for Lord",
+          "instruction": "Control a safe approach with your team and save burst for a vulnerable high-priority target. Do not trade your life for a low-value pick or dive without an exit.",
+          "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+          "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
         },
         {
           "startSeconds": 480,
           "endSeconds": 600,
           "timeLabel": "8:00-10:00",
-          "phase": "First Lord",
-          "description": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get vision and look for an enemy who checks alone. Don't start Lord while your team is split.",
+          "phase": "Lord Setup",
+          "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Get vision with teammates and do not start while your team is split.",
           "checklist": [
             "Vision Lord pit",
             "Pick lone checker",
@@ -955,18 +943,18 @@
           "vision": "Lord pit",
           "decision": "Pick = Lord. No pick = don't start.",
           "dont": "Don't start Lord split.",
-          "callout": "Catch lone checker, group up",
-          "compact": "First Lord - Catch lone checker, group up",
-          "instruction": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get vision and look for an enemy who checks alone. Don't start Lord while your team is split.",
-          "objective_contest": "Burst to remove vision, threaten backline. Keep escape. Dire Hit finishes low HP, not starts fight.",
-          "objective_trade": "Give Lord. Wait for enemy split, then jump in. Don't start Lord alone."
+          "callout": "Check Lord timer and get safe vision",
+          "compact": "Lord Setup - Check timer and get vision",
+          "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Get vision with teammates and do not start while your team is split.",
+          "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+          "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
         },
         {
           "startSeconds": 600,
           "endSeconds": 720,
           "timeLabel": "10:00-12:00",
           "phase": "Lord Push",
-          "description": "Use burst on backline, keep escape. Dire Hit finishes low-health enemies.",
+          "description": "Look for a safe angle on a vulnerable target, then keep an escape route. Dire Hit is a finishing option when available; do not dive solely to trigger it.",
           "checklist": [
             "Burst backline",
             "Keep exit",
@@ -977,16 +965,16 @@
           "dont": "Don't dive without exit.",
           "callout": "Burst backline, keep escape",
           "compact": "Lord Push - Burst backline, keep escape",
-          "instruction": "Use burst on backline, keep escape. Dire Hit finishes low-health enemies.",
-          "objective_contest": "Burst to remove vision, threaten backline. Keep escape. Dire Hit finishes low HP, not starts fight.",
-          "objective_trade": "Give Lord. Wait for enemy split, then jump in. Don't start Lord alone."
+          "instruction": "Look for a safe angle on a vulnerable target, then keep an escape route. Dire Hit is a finishing option when available; do not dive solely to trigger it.",
+          "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+          "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
         },
         {
           "startSeconds": 720,
           "endSeconds": 900,
           "timeLabel": "12:00-15:00",
           "phase": "Mid-Late",
-          "description": "Watch enemy defensive skills like Purify or Immortality. If the enemy carry is protected, go back to scouting and pressuring Lord.",
+          "description": "Track important enemy defensive abilities such as Purify. If the priority target is protected or hard to reach, keep scouting and help your team control the Lord area.",
           "checklist": [
             "Track enemy Purify/Immortality",
             "Scout if carry protected",
@@ -997,16 +985,16 @@
           "dont": "Don't dive protected carry.",
           "callout": "Watch Purify, then decide",
           "compact": "Mid-Late - Watch Purify, then decide",
-          "instruction": "Watch enemy defensive skills like Purify or Immortality. If the enemy carry is protected, go back to scouting and pressuring Lord.",
-          "objective_contest": "Burst to remove vision, threaten backline. Keep escape. Dire Hit finishes low HP, not starts fight.",
-          "objective_trade": "Give Lord. Wait for enemy split, then jump in. Don't start Lord alone."
+          "instruction": "Track important enemy defensive abilities such as Purify. If the priority target is protected or hard to reach, keep scouting and help your team control the Lord area.",
+          "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+          "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
         },
         {
           "startSeconds": 900,
           "endSeconds": 1080,
           "timeLabel": "15:00-18:00",
           "phase": "Late / Evolved Lord",
-          "description": "Wait until enemy team splits before you jump in. Dire Hit finishes, not starts fight.",
+          "description": "Wait for a safe opening and nearby follow-up before committing. Dire Hit can help finish a low-health target; it is not a reason to start a fight.",
           "checklist": [
             "Wait for break",
             "Finish low-HP carry",
@@ -1017,16 +1005,16 @@
           "dont": "Don't dive first into 5.",
           "callout": "Wait for split, finish target",
           "compact": "Late / Evolved Lord - Wait for split, finish target",
-          "instruction": "Wait until enemy team splits before you jump in. Dire Hit finishes, not starts fight.",
-          "objective_contest": "Burst to remove vision, threaten backline. Keep escape. Dire Hit finishes low HP, not starts fight.",
-          "objective_trade": "Give Lord. Wait for enemy split, then jump in. Don't start Lord alone."
+          "instruction": "Wait for a safe opening and nearby follow-up before committing. Dire Hit can help finish a low-health target; it is not a reason to start a fight.",
+          "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+          "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
         }
       ],
       "objective_templates": {
-        "turtle_contest": "Dash fast into Turtle pit, burst jungler or backline, then leave. Don't stay to tank. Turtle > solo kill.",
-        "turtle_trade": "Give Turtle. Dash to punish lone enemy elsewhere. If fail in 10s, leave.",
-        "lord_contest": "Dash to remove vision, threaten backline. Keep escape. Dire Hit finishes low HP, not starts fight.",
-        "lord_trade": "Give Lord. Wait for enemy split, then dash in. Don't start Lord alone."
+        "turtle_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+        "turtle_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick.",
+        "lord_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+        "lord_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
       }
     },
     {
@@ -1035,7 +1023,7 @@
       "blessing": "Conceal / Dire Hit",
       "blessing_id": "conceal",
       "blessing_alt": "dire_hit",
-      "playstyle": "In-game specialty: Control - Has guaranteed disable on one or multiple abilities. Tank/Support + Current Roam only. One lock = pick. Edith removed - Exp Lane only, not Roam.",
+      "playstyle": "Curated playstyle: pick and lockdown. Selected examples have different control skills; do not assume a guaranteed hook/suppress, and coordinate follow-up.",
       "heroes": [
         {
           "name": "Franco",
@@ -1059,11 +1047,11 @@
         }
       ],
       "battle_spells": [
-        "Flicker (extend hook/suppress range)",
-        "Petrify (extra lock after pull)",
-        "Sprint (reposition for flank)"
+        "Options (choose for the hero and matchup): Flicker (reposition for a catch)",
+        "Options (choose for the hero and matchup): Petrify (follow up after control)",
+        "Options (choose for the hero and matchup): Sprint (reposition for flank)"
       ],
-      "emblem": "Tank or Support — Focusing Mark to amplify team burst after catch. Move Speed + HP.",
+      "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Tank or Support — Focusing Mark to amplify team burst after catch. Move Speed + HP.",
       "strengths": [
         "One pick = objective",
         "Best at denying enemy Retribution user"
@@ -1073,14 +1061,14 @@
         "Squishier than start fight tanks if you get surrounded"
       ],
       "win_condition": "Catch the enemy jungler, mid, or marksman before objective, then take objective 5v4.",
-      "lose_condition": "Forcing hooks when your burst ally is clearing wave or dead.",
+      "lose_condition": "Using your control skill without an ally ready to follow up.",
       "steps": [
         {
           "startSeconds": 0,
           "endSeconds": 40,
           "timeLabel": "0:00-0:40",
           "phase": "Setup",
-          "description": "Buy Roam boots. Try to guess where the enemy jungler starts. Don't fight alone.",
+          "description": "Buy Boots with a Roaming Blessing. Try to guess where the enemy jungler starts. Don't fight alone.",
           "checklist": [
             "Buy Roam",
             "Check enemy buff bush from safe angle",
@@ -1088,59 +1076,59 @@
           ],
           "vision": "Enemy buff entrance",
           "decision": "Only invade if you have 3+ and enemy is spotted opposite side.",
-          "dont": "Don't hook Lv1 with no follow-up.",
+          "dont": "Don't use your control skill at level 1 without follow-up.",
           "callout": "Guess jungler start",
           "compact": "Setup - Guess jungler start",
-          "instruction": "Buy Roam boots. Try to guess where the enemy jungler starts. Don't fight alone.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "instruction": "Buy Boots with a Roaming Blessing. Try to guess where the enemy jungler starts. Don't fight alone.",
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 40,
           "endSeconds": 80,
           "timeLabel": "0:40-1:20",
           "phase": "Early Rotate",
-          "description": "Hide in the mid bush. Only use your lock or grab if a teammate is close enough to help you kill.",
+          "description": "Use the mid bush for vision. Only use your control skill if a teammate is close enough to follow up.",
           "checklist": [
             "Stay in mid bush, not in lane",
             "Wait for mid to be in burst range",
             "Reveal enemy for Thriving"
           ],
           "vision": "Mid river bush",
-          "decision": "Hook if ally can burst in 1s and you have escape.",
+          "decision": "Use your control skill only if an ally can follow up and you have a safe exit.",
           "dont": "Don't show yourself for poke.",
-          "callout": "Hide, hook with help",
-          "compact": "Early Rotate - Hide, hook with help",
-          "instruction": "Hide in the mid bush. Only use your hook or grab if a teammate is close enough to help you kill.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "callout": "Use control with follow-up",
+          "compact": "Early Rotate - Control with team follow-up",
+          "instruction": "Use the mid bush for vision. Only use your control skill if a teammate is close enough to follow up.",
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 80,
           "endSeconds": 120,
           "timeLabel": "1:20-2:00",
           "phase": "Turtle Setup",
-          "description": "Go to Turtle river and watch the enemy jungler or mid. Keep your lock ready, don't use it on the enemy tank.",
+          "description": "Move to Turtle river and track the enemy jungler or mid. Hold your control skill for an exposed threat; do not spend it only on the tank.",
           "checklist": [
             "Be in Turtle-side bush by 1:30",
             "Ping enemy jungler position",
-            "Save hook/suppress for Turtle fight"
+            "Save control skill for Turtle fight"
           ],
           "vision": "Turtle pit bush + river",
           "decision": "Catch if enemy jungler steps up alone.",
-          "dont": "Don't hook the tank to start Turtle.",
-          "callout": "Watch jungler, save hook",
-          "compact": "Turtle Setup - Watch jungler, save hook",
-          "instruction": "Go to Turtle river and watch the enemy jungler or mid. Keep your hook ready, don't use it on the enemy tank.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "dont": "Do not spend control on a durable tank unless it protects the secure or your team can follow up.",
+          "callout": "Track enemy and hold control",
+          "compact": "Turtle Setup - Track enemy, hold control",
+          "instruction": "Move to Turtle river and track the enemy jungler or mid. Hold your control skill for an exposed threat; do not spend it only on the tank.",
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 120,
           "endSeconds": 150,
           "timeLabel": "2:00-2:30",
           "phase": "First Turtle",
-          "description": "At Turtle, grab the enemy jungler or a lone enemy. This stops them from stealing Turtle with Retribution. Stay near your jungler.",
+          "description": "At Turtle, use your lock on the enemy jungler or another exposed threat when your team can follow. Time control to disrupt a secure attempt, but do not assume one catch guarantees the objective.",
           "checklist": [
             "Hook/suppress enemy jungler when Turtle low",
             "Body-block pit entrance",
@@ -1149,11 +1137,11 @@
           "vision": "Pit entrance",
           "decision": "Use Ultimate on jungler if Turtle < Retribution range.",
           "dont": "Don't chase kill while Turtle is being stolen.",
-          "callout": "Hook jungler, stop Retribution",
-          "compact": "First Turtle - Hook jungler, stop Retribution",
-          "instruction": "At Turtle, grab the enemy jungler or a lone enemy. This stops them from stealing Turtle with Retribution. Stay near your jungler.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "callout": "Disrupt a secure attempt",
+          "compact": "First Turtle - Disrupt secure with team follow-up",
+          "instruction": "At Turtle, use your lock on the enemy jungler or another exposed threat when your team can follow. Time control to disrupt a secure attempt, but do not assume one catch guarantees the objective.",
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 150,
@@ -1172,15 +1160,15 @@
           "callout": "Short wait, then leave",
           "compact": "Roam Pick - Short wait, then leave",
           "instruction": "Move between mid and Gold lane. Wait in a bush for a short time, try for a catch, then leave before the whole enemy team comes.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 240,
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
-          "phase": "Second Turtle",
-          "description": "Next Turtle near 4:00. Catch one enemy first. 5 vs 4 = easy Turtle. Don't chase second kill.",
+          "phase": "Turtle Setup / Mid Game",
+          "description": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Set up early, look for a safe catch, then regroup to secure only with a clear advantage.",
           "checklist": [
             "Setup 20s early",
             "Catch before Turtle starts",
@@ -1189,18 +1177,18 @@
           "vision": "Turtle pit",
           "decision": "If pick lands, take Turtle immediately.",
           "dont": "Don't chase second kill after pick.",
-          "callout": "Catch one before Turtle",
-          "compact": "Second Turtle - Catch one before Turtle",
-          "instruction": "Next Turtle near 4:00. Catch one enemy first. 5 vs 4 = easy Turtle. Don't chase second kill.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "callout": "Check the in-game Turtle timer and set up",
+          "compact": "Turtle Setup - Check timer and position",
+          "instruction": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Set up early, look for a safe catch, then regroup to secure only with a clear advantage.",
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 300,
           "endSeconds": 480,
           "timeLabel": "5:00-8:00",
-          "phase": "Mid Game",
-          "description": "Watch where the enemy carry goes and hide on the side. Save your Ultimate for the enemy carry or jungler, not the tank.",
+          "phase": "Mid Game / Rotations",
+          "description": "Watch enemy positions and hold your lock for a vulnerable high-priority target or a diver threatening your carry. Do not use Ultimate on a target just because they are visible.",
           "checklist": [
             "Flank from side bush",
             "Save Ultimate for carry/jungler",
@@ -1209,31 +1197,31 @@
           "vision": "Side bushes + Lord pit by 7:30",
           "decision": "Catch carry if they check bush alone.",
           "dont": "Don't Ultimate the roamer/tank.",
-          "callout": "Hide for carry, save Ultimate",
-          "compact": "Mid Game - Hide for carry, save Ultimate",
-          "instruction": "Watch where the enemy carry goes and hide on the side. Save your Ultimate for the enemy carry or jungler, not the tank.",
-          "objective_contest": "Hide in bush near pit, hook / catch jungler or lone enemy before Turtle. Catch = Turtle is 5v4.",
-          "objective_trade": "Give Turtle. Catch lone enemy on opposite side, push tower. Don't force hook into 1v4."
+          "callout": "Rotate safely and prepare for Lord",
+          "compact": "Mid Game - Rotate safely, prepare for Lord",
+          "instruction": "Watch enemy positions and hold your lock for a vulnerable high-priority target or a diver threatening your carry. Do not use Ultimate on a target just because they are visible.",
+          "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+          "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
         },
         {
           "startSeconds": 480,
           "endSeconds": 600,
           "timeLabel": "8:00-10:00",
-          "phase": "First Lord",
-          "description": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Hide on the side of Lord pit and try to catch an enemy who walks alone. Only start Lord if you have more players.",
+          "phase": "Lord Setup",
+          "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Look for a safe catch with team follow-up; assess health, Retribution, and enemy positions before starting Lord.",
           "checklist": [
             "Side bush at Lord pit",
             "Catch rotator",
             "Start Lord only 5v4"
           ],
           "vision": "Lord pit sides",
-          "decision": "If no pick, don't start Lord 50/50.",
+          "decision": "If no safe catch appears, protect allies or reset; do not force a 50/50 secure.",
           "dont": "Don't start Lord while enemy jungler alive.",
-          "callout": "Catch someone alone, then Lord",
-          "compact": "First Lord - Catch someone alone, then Lord",
-          "instruction": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Hide on the side of Lord pit and try to catch an enemy who walks alone. Only start Lord if you have more players.",
-          "objective_contest": "Hide near Lord, threaten catch. Catch = free Lord. No catch = protect carry, don't start Lord 50/50.",
-          "objective_trade": "Give Lord. Hide for pick on Lord defender, or split push while enemy groups for Lord."
+          "callout": "Check Lord timer and get safe vision",
+          "compact": "Lord Setup - Check timer and get vision",
+          "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Look for a safe catch with team follow-up; assess health, Retribution, and enemy positions before starting Lord.",
+          "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+          "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
         },
         {
           "startSeconds": 600,
@@ -1247,13 +1235,13 @@
             "Push with Lord wave"
           ],
           "vision": "Push lane bush",
-          "decision": "Start fight only if burst ally is within 2s.",
-          "dont": "Don't hook without burst ally.",
+          "decision": "Start a catch only when damage follow-up is close enough to act.",
+          "dont": "Don't use control without follow-up.",
           "callout": "Stay with burst teammate",
           "compact": "Lord Push - Stay with burst teammate",
           "instruction": "Stay next to your teammate who has big burst damage (quick big damage). Don't start a fight while they are busy clearing minions.",
-          "objective_contest": "Hide near Lord, threaten catch. Catch = free Lord. No catch = protect carry, don't start Lord 50/50.",
-          "objective_trade": "Give Lord. Hide for pick on Lord defender, or split push while enemy groups for Lord."
+          "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+          "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
         },
         {
           "startSeconds": 720,
@@ -1272,43 +1260,43 @@
           "callout": "Threaten catch, else protect carry",
           "compact": "Mid-Late - Threaten catch, else protect carry",
           "instruction": "Hide near Lord, threaten catch. No safe catch = stay near carry and protect them.",
-          "objective_contest": "Hide near Lord, threaten catch. Catch = free Lord. No catch = protect carry, don't start Lord 50/50.",
-          "objective_trade": "Give Lord. Hide for pick on Lord defender, or split push while enemy groups for Lord."
+          "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+          "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
         },
         {
           "startSeconds": 900,
           "endSeconds": 1080,
           "timeLabel": "15:00-18:00",
           "phase": "Late / Evolved Lord",
-          "description": "Save your grab for the most dangerous enemy carry. One good catch late in the game can win.",
+          "description": "Save your control skill for a high-priority target or a diver threatening your carry. Coordinate with allies; convert a catch safely.",
           "checklist": [
             "Save Ultimate for carry/jungler",
             "Group before Evolved Lord",
             "Conceal to flank"
           ],
           "vision": "Evolved Lord pit",
-          "decision": "Catch = start Lord. Miss = run away.",
+          "decision": "Start Lord only with favorable positioning, team health, and a secure plan. If no safe catch appears, protect allies or reset.",
           "dont": "Don't Ultimate early on tank in late game.",
           "callout": "Save catch for carry",
           "compact": "Late / Evolved Lord - Save catch for carry",
-          "instruction": "Save your grab for the most dangerous enemy carry. One good catch late in the game can win.",
-          "objective_contest": "Hide near Lord, threaten catch. Catch = free Lord. No catch = protect carry, don't start Lord 50/50.",
-          "objective_trade": "Give Lord. Hide for pick on Lord defender, or split push while enemy groups for Lord."
+          "instruction": "Save your control skill for a high-priority target or a diver threatening your carry. Coordinate with allies; convert a catch safely.",
+          "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+          "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
         }
       ],
       "objective_templates": {
-        "turtle_contest": "Hide in bush near pit, lock jungler or lone enemy before Turtle. Lock = Turtle is 5v4. Don't waste lock on tank.",
-        "turtle_trade": "Give Turtle. Lock lone enemy on opposite side, push tower. Don't force lock into 1v4.",
-        "lord_contest": "Hide near Lord, threaten lock. Lock = free Lord. No lock = protect carry, don't start Lord 50/50.",
-        "lord_trade": "Give Lord. Hide for lock on Lord defender, or split push while enemy groups for Lord."
+        "turtle_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+        "turtle_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up.",
+        "lord_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+        "lord_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
       }
     },
     {
       "id": "support",
-      "label": "Support - Guard",
+      "label": "Support - Utility / Guard",
       "blessing": "Encourage / Favor",
       "blessing_id": "encourage",
-      "playstyle": "In-game specialties: Support + Guard - Save allies from certain death. Support only. You save allies with shield / cleanse / speed, not heal.",
+      "playstyle": "Curated playstyle: utility and protection. Use the selected hero’s actual shield, cleanse, mobility, or control tools; not every pick has every tool.",
       "heroes": [
         {
           "name": "Angela",
@@ -1342,11 +1330,11 @@
         }
       ],
       "battle_spells": [
-        "Flicker (reposition for Ultimate)",
-        "Revitalize (sustain)",
-        "Purify (if you will be focused)"
+        "Options (choose for the hero and matchup): Flicker (reposition for Ultimate)",
+        "Options (choose for the hero and matchup): Revitalize (sustain)",
+        "Options (choose for the hero and matchup): Purify (if you will be focused)"
       ],
-      "emblem": "Support Emblem — Focusing Mark or Pull Yourself Together (reduces Ultimate cooldown). Move Speed + Heal Effect.",
+      "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Support Emblem — Focusing Mark or Pull Yourself Together (reduces Ultimate cooldown). Move Speed + Heal Effect.",
       "strengths": [
         "Best at stopping enemy start fight",
         "Wins fights by resetting bad fights"
@@ -1355,7 +1343,7 @@
         "No hard start fight alone",
         "Utility wasted if used on poke"
       ],
-      "win_condition": "Use utility when mUltimateiple allies benefit — cleanse the start fight, shield the carry, portal for numbers.",
+      "win_condition": "Use utility when multiple allies benefit — cleanse the start fight, shield the carry, portal for numbers.",
       "lose_condition": "Spending Ultimate/cleanse on one low-value target or on harmless poke.",
       "steps": [
         {
@@ -1363,7 +1351,7 @@
           "endSeconds": 40,
           "timeLabel": "0:00-0:40",
           "phase": "Setup",
-          "description": "Buy Roam boots. Scout safely and see what your team needs: protection, speed, or a way to start fights.",
+          "description": "Buy Boots with a Roaming Blessing. Scout safely and see what your team needs: protection, speed, or a way to start fights.",
           "checklist": [
             "Buy Roam",
             "Scout enemy jungle entrance",
@@ -1374,9 +1362,9 @@
           "dont": "Don't spend escape/cleanse Lv1.",
           "callout": "Scout, see what team needs",
           "compact": "Setup - Scout, see what team needs",
-          "instruction": "Buy Roam boots. Scout safely and see what your team needs: protection, speed, or a way to start fights.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "instruction": "Buy Boots with a Roaming Blessing. Scout safely and see what your team needs: protection, speed, or a way to start fights.",
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 40,
@@ -1395,8 +1383,8 @@
           "callout": "Help mid, save cleanse",
           "compact": "Early Rotate - Help mid, save cleanse",
           "instruction": "Help mid clear and keep the river safe. Don't use your escape or cleanse skill too early.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 80,
@@ -1415,8 +1403,8 @@
           "callout": "Get vision with teammate",
           "compact": "Turtle Setup - Get vision with teammate",
           "instruction": "Go to Turtle with a teammate and get vision. Keep a safe way to run away. You are not the tank.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 120,
@@ -1435,8 +1423,8 @@
           "callout": "Shield / cleanse when fight starts",
           "compact": "First Turtle - Shield / cleanse when fight starts",
           "instruction": "At Turtle, use shields, cleanse, or speed. Use when fight starts, not for small damage.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 150,
@@ -1455,15 +1443,15 @@
           "callout": "Help lanes move faster, save skills",
           "compact": "Post-Turtle - Help lanes move faster, save skills",
           "instruction": "Help your teammates move between lanes faster. Use your defensive skills when the enemy jumps in, not for small poke.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 240,
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
-          "phase": "Second Turtle",
-          "description": "Next Turtle is near 4:00. Walk with your jungler through the river. Save your cleanse or escape for the Turtle fight.",
+          "phase": "Turtle Setup / Mid Game",
+          "description": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Rotate with your jungler on a safe route and keep key defensive utility available if a fight is likely.",
           "checklist": [
             "Escort jungler",
             "Setup 20s early",
@@ -1472,18 +1460,18 @@
           "vision": "Turtle pit",
           "decision": "If enemy engages, cleanse + run away.",
           "dont": "Don't start Turtle without team.",
-          "callout": "Walk with jungler, save cleanse",
-          "compact": "Second Turtle - Walk with jungler, save cleanse",
-          "instruction": "Next Turtle is near 4:00. Walk with your jungler through the river. Save your cleanse or escape for the Turtle fight.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "callout": "Check the in-game Turtle timer and set up",
+          "compact": "Turtle Setup - Check timer and position",
+          "instruction": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Rotate with your jungler on a safe route and keep key defensive utility available if a fight is likely.",
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 300,
           "endSeconds": 480,
           "timeLabel": "5:00-8:00",
-          "phase": "Mid Game",
-          "description": "Make safe paths, block side attacks. Use area skills to split enemy. Encourage helps when grouped.",
+          "phase": "Mid Game / Rotations",
+          "description": "Help the team take safe routes and deny flanks with vision. Use area control when it creates space; Encourage grants nearby allies Hybrid Defense while they are in range.",
           "checklist": [
             "Create safe path",
             "Deny flank bush",
@@ -1492,38 +1480,38 @@
           "vision": "Lord pit by 7:30",
           "decision": "Split fight if enemy groups.",
           "dont": "Don't group in one area skill.",
-          "callout": "Make safe paths, block side attack",
-          "compact": "Mid Game - Make safe paths, block side attack",
-          "instruction": "Make safe paths, block side attacks. Use area skills to split enemy. Encourage helps when grouped.",
-          "objective_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Block side attacks.",
-          "objective_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle."
+          "callout": "Rotate safely and prepare for Lord",
+          "compact": "Mid Game - Rotate safely, prepare for Lord",
+          "instruction": "Help the team take safe routes and deny flanks with vision. Use area control when it creates space; Encourage grants nearby allies Hybrid Defense while they are in range.",
+          "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+          "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
         },
         {
           "startSeconds": 480,
           "endSeconds": 600,
           "timeLabel": "8:00-10:00",
-          "phase": "First Lord",
-          "description": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get ready with safe routes around Lord. If the setup is bad, run away and reset, don't gamble on a 50/50 Lord.",
+          "phase": "Lord Setup",
+          "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Stay with teammates, establish vision safely, and reset instead of forcing a bad contest.",
           "checklist": [
             "Vision Lord pit",
             "Prepare reset route",
-            "Portal if numbers advantage"
+            "Use mobility to regroup or disengage if available"
           ],
           "vision": "Lord pit",
           "decision": "Reset if setup is bad.",
           "dont": "Don't force Lord 50/50.",
-          "callout": "Get ready, run if setup bad",
-          "compact": "First Lord - Get ready, run if setup bad",
-          "instruction": "Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Get ready with safe routes around Lord. If the setup is bad, run away and reset, don't gamble on a 50/50 Lord.",
-          "objective_contest": "At Lord, shields / speed when fight starts. Keep skill to stop enemy dive. Don't start Lord without team.",
-          "objective_trade": "Give Lord. Stay grouped, stop dive on carry, clear waves. Trade opposite tower while Lord pushes."
+          "callout": "Check Lord timer and get safe vision",
+          "compact": "Lord Setup - Check timer and get vision",
+          "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Stay with teammates, establish vision safely, and reset instead of forcing a bad contest.",
+          "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+          "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
         },
         {
           "startSeconds": 600,
           "endSeconds": 720,
           "timeLabel": "10:00-12:00",
           "phase": "Lord Push",
-          "description": "Stay near the teammate most likely to get caught. Show where enemies are coming from and keep your skill ready to stop their fight.",
+          "description": "Stay near the teammate most likely to be caught. Reveal enemy approaches with safe vision and hold utility to interrupt a dive or help allies disengage.",
           "checklist": [
             "Stay near marksman",
             "Reveal flank",
@@ -1534,36 +1522,36 @@
           "dont": "Don't use utility to start fight alone.",
           "callout": "Stay near teammate who may get caught",
           "compact": "Lord Push - Stay near teammate who may get caught",
-          "instruction": "Stay near the teammate most likely to get caught. Show where enemies are coming from and keep your skill ready to stop their fight.",
-          "objective_contest": "At Lord, shields / speed when fight starts. Keep skill to stop enemy dive. Don't start Lord without team.",
-          "objective_trade": "Give Lord. Stay grouped, stop dive on carry, clear waves. Trade opposite tower while Lord pushes."
+          "instruction": "Stay near the teammate most likely to be caught. Reveal enemy approaches with safe vision and hold utility to interrupt a dive or help allies disengage.",
+          "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+          "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
         },
         {
           "startSeconds": 720,
           "endSeconds": 900,
           "timeLabel": "12:00-15:00",
           "phase": "Mid-Late",
-          "description": "Stay near teammate who may get caught. Show enemy path, save skill to stop their fight.",
+          "description": "Stay near vulnerable teammates and watch likely enemy approaches. Use cleanse only against effects it can remove; otherwise save the right defensive skill to stop a dive.",
           "checklist": [
-            "Wait for mUltimatei-ally value",
-            "Cleanse mUltimatei-stun/slow",
+            "Wait for multi-ally value",
+            "Cleanse multi-stun/slow",
             "Protect diver"
           ],
           "vision": "Lord pit",
           "decision": "Use Ultimate if 2+ allies benefit.",
           "dont": "Don't Ultimate for one target.",
-          "callout": "Ultimate for 2+ teammates",
-          "compact": "Mid-Late - Ultimate for 2+ teammates",
-          "instruction": "Stay near teammate who may get caught. Show enemy path, save skill to stop their fight.",
-          "objective_contest": "At Lord, shields / speed when fight starts. Keep skill to stop enemy dive. Don't start Lord without team.",
-          "objective_trade": "Give Lord. Stay grouped, stop dive on carry, clear waves. Trade opposite tower while Lord pushes."
+          "callout": "Use utility when it can meaningfully protect or help the team",
+          "compact": "Mid-Late - Use utility when it can meaningfully protect or help the team",
+          "instruction": "Stay near vulnerable teammates and watch likely enemy approaches. Use cleanse only against effects it can remove; otherwise save the right defensive skill to stop a dive.",
+          "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+          "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
         },
         {
           "startSeconds": 900,
           "endSeconds": 1080,
           "timeLabel": "15:00-18:00",
           "phase": "Late / Evolved Lord",
-          "description": "Stay grouped. Stop enemies diving carry, help carry to safe spot, use Encourage together.",
+          "description": "Stay grouped and use your kit to stop dives or help the carry reposition. Encourage grants nearby allies Hybrid Defense while they are in range; retreat and regroup when the team cannot safely fight.",
           "checklist": [
             "Stay grouped",
             "Stop dive with stun/slow/cleanse",
@@ -1574,16 +1562,16 @@
           "dont": "Don't split late.",
           "callout": "Stay grouped, protect carry",
           "compact": "Late / Evolved Lord - Stay grouped, protect carry",
-          "instruction": "Stay grouped. Stop enemies diving carry, help carry to safe spot, use Encourage together.",
-          "objective_contest": "At Lord, shields / speed when fight starts. Keep skill to stop enemy dive. Don't start Lord without team.",
-          "objective_trade": "Give Lord. Stay grouped, stop dive on carry, clear waves. Trade opposite tower while Lord pushes."
+          "instruction": "Stay grouped and use your kit to stop dives or help the carry reposition. Encourage grants nearby allies Hybrid Defense while they are in range; retreat and regroup when the team cannot safely fight.",
+          "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+          "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
         }
       ],
       "objective_templates": {
-        "turtle_contest": "At Turtle, shields / cleanse / speed when fight starts, not for poke. Save ally from certain death (Guard). Block side attacks.",
-        "turtle_trade": "Give Turtle. Make safe path opposite side, vision + push tower. Don't die for lost Turtle.",
-        "lord_contest": "At Lord, shields / speed when fight starts. Keep skill to save carry from dive. Don't start Lord without team.",
-        "lord_trade": "Give Lord. Stay grouped, save carry, clear waves. Trade opposite tower while Lord pushes."
+        "turtle_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+        "turtle_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest.",
+        "lord_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+        "lord_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
       }
     },
     {
@@ -1591,7 +1579,7 @@
       "label": "Heal - Regen",
       "blessing": "Favor",
       "blessing_id": "favor",
-      "playstyle": "In-game specialty: Regen (Heal) - Has ability to regenerate lost HP during laning / clashes. Support/Tank only. You heal team through poke, stay behind tank, save Ultimate for fight.",
+      "playstyle": "Curated playstyle: allied healing and sustain. Stay safely positioned and prioritize threatened allies; self-sustain alone is not an ally-healing kit.",
       "heroes": [
         {
           "name": "Estes",
@@ -1614,7 +1602,7 @@
           "note": ""
         },
         {
-          "name": "Carmilla",
+          "name": "Kalea",
           "archetype": "",
           "note": ""
         },
@@ -1625,11 +1613,11 @@
         }
       ],
       "battle_spells": [
-        "Revitalize (sustain in long fights)",
-        "Aegis (burst protection)",
-        "Flicker (escape / reposition)"
+        "Options (choose for the hero and matchup): Revitalize (sustain in long fights)",
+        "Options (choose for the hero and matchup): Aegis (burst protection)",
+        "Options (choose for the hero and matchup): Flicker (escape / reposition)"
       ],
-      "emblem": "Support Emblem — Focusing Mark. Prioritize Heal Effect + Movement Speed + Hybrid Defense.",
+      "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Support Emblem — Focusing Mark. Prioritize Heal Effect + Movement Speed + Hybrid Defense.",
       "strengths": [
         "Wins poke wars and long fights",
         "Best at keeping marksman alive vs dive"
@@ -1646,7 +1634,7 @@
           "endSeconds": 40,
           "timeLabel": "0:00-0:40",
           "phase": "Setup",
-          "description": "Buy Roam boots. Stay near your team. Don't take jungle monsters or minions, your gold comes from helping.",
+          "description": "Buy Boots and select a Roaming Blessing early and stay with the team. Avoid taking minions or jungle camps when doing so would deny a teammate farm; use safe rotations to earn assist and vision value.",
           "checklist": [
             "Buy Roam",
             "Stay near mid/jungler",
@@ -1657,9 +1645,9 @@
           "dont": "Don't take jungler's camps.",
           "callout": "Stay safe, don't take farm",
           "compact": "Setup - Stay safe, don't take farm",
-          "instruction": "Buy Roam boots. Stay near your team. Don't take jungle monsters or minions, your gold comes from helping.",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "instruction": "Buy Boots and select a Roaming Blessing early and stay with the team. Avoid taking minions or jungle camps when doing so would deny a teammate farm; use safe rotations to earn assist and vision value.",
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 40,
@@ -1678,15 +1666,15 @@
           "callout": "Help mid, heal and rotate",
           "compact": "Early Rotate - Help mid, heal and rotate",
           "instruction": "Help mid clear and heal them after they take damage. Then go to the lane that needs help most.",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 80,
           "endSeconds": 120,
           "timeLabel": "1:20-2:00",
           "phase": "Turtle Setup",
-          "description": "Go with a teammate to Turtle river. Keep your heal ready for the first fight. Stay behind your tank.",
+          "description": "Rotate with a teammate toward Turtle river before the expected spawn. Keep healing utility ready and stay behind a frontline ally; do not enter dark areas alone.",
           "checklist": [
             "Be at Turtle river by 1:30 with ally",
             "Favor proc ready",
@@ -1697,9 +1685,9 @@
           "dont": "Don't stand in area skill at pit entrance.",
           "callout": "Go with teammate, save heal",
           "compact": "Turtle Setup - Go with teammate, save heal",
-          "instruction": "Go with a teammate to Turtle river. Keep your heal ready for the first fight. Stay behind your tank.",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "instruction": "Rotate with a teammate toward Turtle river before the expected spawn. Keep healing utility ready and stay behind a frontline ally; do not enter dark areas alone.",
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 120,
@@ -1713,20 +1701,20 @@
             "Don't stack with team in pit"
           ],
           "vision": "Pit entrance",
-          "decision": "Save Ultimate for enemy start fight.",
+          "decision": "Use major healing or control when it can change the fight; do not spend it on harmless poke.",
           "dont": "Don't Ultimate at full HP.",
           "callout": "Heal jungler, don't group too close",
           "compact": "First Turtle - Heal jungler, don't group too close",
           "instruction": "Get to Turtle early. Heal jungler, don't stand together where one skill hits everyone (AoE).",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 150,
           "endSeconds": 240,
           "timeLabel": "2:30-4:00",
           "phase": "Post-Turtle",
-          "description": "Follow strongest teammate. Heal after fights, go base if low. Don't walk dark river alone.",
+          "description": "Follow the team or the ally who needs support most. Heal after trades when safe, reset if low, and avoid crossing dark river alone.",
           "checklist": [
             "Heal lowest-HP ally",
             "Reset if low",
@@ -1737,35 +1725,35 @@
           "dont": "Don't walk alone into dark bush river alone.",
           "callout": "Follow carry, go back if low",
           "compact": "Post-Turtle - Follow carry, go back if low",
-          "instruction": "Follow strongest teammate. Heal after fights, go base if low. Don't walk dark river alone.",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "instruction": "Follow the team or the ally who needs support most. Heal after trades when safe, reset if low, and avoid crossing dark river alone.",
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 240,
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
-          "phase": "Second Turtle",
-          "description": "Next Turtle near 4:00. Heal team to full first. Don't start Turtle while heal is cooling down.",
+          "phase": "Turtle Setup / Mid Game",
+          "description": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Heal or reset when safe, but do not delay or force the objective solely around one healing cooldown.",
           "checklist": [
-            "Heal team to full before Turtle",
+            "Heal or reset if safe before Turtle",
             "Setup 20s early",
             "Favor proc ready"
           ],
           "vision": "Turtle pit",
-          "decision": "If team low, delay Turtle and heal first.",
-          "dont": "Don't start Turtle while healing on cooldown.",
-          "callout": "Heal full before Turtle",
-          "compact": "Second Turtle - Heal full before Turtle",
-          "instruction": "Next Turtle near 4:00. Heal team to full first. Don't start Turtle while heal is cooling down.",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "decision": "If the team is low, reset if safe; do not force or abandon the objective solely around a heal cooldown.",
+          "dont": "Don't force a fight solely because a healing skill is ready or on cooldown.",
+          "callout": "Check the in-game Turtle timer and set up",
+          "compact": "Turtle Setup - Check timer and position",
+          "instruction": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Heal or reset when safe, but do not delay or force the objective solely around one healing cooldown.",
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 300,
           "endSeconds": 480,
           "timeLabel": "5:00-8:00",
-          "phase": "Mid Game",
+          "phase": "Mid Game / Rotations",
           "description": "Stay near frontline + marksman. Save Ultimate for team fight, not for small poke damage.",
           "checklist": [
             "Stay behind tank, near marksman",
@@ -1775,58 +1763,58 @@
           "vision": "Mid + Lord pit by 7:30",
           "decision": "Use Ultimate when enemy commits, not on poke.",
           "dont": "Don't use Ultimate to heal one poke.",
-          "callout": "Save Ultimate for team fight",
-          "compact": "Mid Game - Save Ultimate for team fight",
+          "callout": "Rotate safely and prepare for Lord",
+          "compact": "Mid Game - Rotate safely, prepare for Lord",
           "instruction": "Stay near frontline + marksman. Save Ultimate for team fight, not for small poke damage.",
-          "objective_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all.",
-          "objective_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone."
+          "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+          "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
         },
         {
           "startSeconds": 480,
           "endSeconds": 600,
           "timeLabel": "8:00-10:00",
-          "phase": "First Lord",
-          "description": "Group up before Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Heal between small fights and stay behind your tank. Let the tank check bushes first.",
+          "phase": "Lord Setup",
+          "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Group with teammates, heal between trades, and let a durable ally check vision while the team can follow.",
           "checklist": [
             "Group before Lord",
             "Heal between pokes",
             "Stay behind tank"
           ],
           "vision": "Lord pit entrance",
-          "decision": "If team low, reset before Lord.",
+          "decision": "If the team is low, reset when safe rather than forcing Lord.",
           "dont": "Don't enter dark river first.",
-          "callout": "Group, heal between fights",
-          "compact": "First Lord - Group, heal between fights",
-          "instruction": "Group up before Lord spawns 2:00 after the last Turtle (8:00 if none was killed). Heal between small fights and stay behind your tank. Let the tank check bushes first.",
-          "objective_contest": "Stay behind frontline, heal team to full before Lord. Save Ultimate for Lord fight, not poke.",
-          "objective_trade": "Give Lord. Stay with carry, defend base, heal through Lord push. Don't fight without Ultimate."
+          "callout": "Check Lord timer and group safely",
+          "compact": "Lord Setup - Check timer and group safely",
+          "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Group with teammates, heal between trades, and let a durable ally check vision while the team can follow.",
+          "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+          "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
         },
         {
           "startSeconds": 600,
           "endSeconds": 720,
           "timeLabel": "10:00-12:00",
           "phase": "Lord Push",
-          "description": "Walk with your team and let the tank walk first into dark areas. Heal your team while pushing with Lord.",
+          "description": "Walk with your team and let a durable ally lead vision checks with teammates close enough to help. Heal while pushing safely with Lord; do not send the frontline alone into a dark bush.",
           "checklist": [
             "Escort marksman",
-            "Let tank walk alone into dark bush",
+            "Let a durable ally lead while teammates stay close",
             "Heal after tower poke"
           ],
           "vision": "Push lane",
           "decision": "Push with Lord wave if team healthy.",
           "dont": "Don't walk ahead of tank.",
-          "callout": "Let tank check, walk together",
-          "compact": "Lord Push - Let tank check, walk together",
-          "instruction": "Walk with your team and let the tank walk first into dark areas. Heal your team while pushing with Lord.",
-          "objective_contest": "Stay behind frontline, heal team to full before Lord. Save Ultimate for Lord fight, not poke.",
-          "objective_trade": "Give Lord. Stay with carry, defend base, heal through Lord push. Don't fight without Ultimate."
+          "callout": "Stay together; frontline checks with support",
+          "compact": "Lord Push - Stay together and support vision",
+          "instruction": "Walk with your team and let a durable ally lead vision checks with teammates close enough to help. Heal while pushing safely with Lord; do not send the frontline alone into a dark bush.",
+          "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+          "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
         },
         {
           "startSeconds": 720,
           "endSeconds": 900,
           "timeLabel": "12:00-15:00",
           "phase": "Mid-Late",
-          "description": "Heal the teammate who deals the most damage first, usually your marksman or jungler. Use Favor to heal the lowest health teammate.",
+          "description": "Prioritize the ally under the greatest immediate threat, often your carry or jungler. Favor targets the lowest-HP nearby ally when its proc is ready; position safely behind the frontline.",
           "checklist": [
             "Heal marksman/jungler first",
             "Save Ultimate for dive",
@@ -1837,52 +1825,44 @@
           "dont": "Don't heal tank while marksman dies.",
           "callout": "Heal marksman first",
           "compact": "Mid-Late - Heal marksman first",
-          "instruction": "Heal the teammate who deals the most damage first, usually your marksman or jungler. Use Favor to heal the lowest health teammate.",
-          "objective_contest": "Stay behind frontline, heal team to full before Lord. Save Ultimate for Lord fight, not poke.",
-          "objective_trade": "Give Lord. Stay with carry, defend base, heal through Lord push. Don't fight without Ultimate."
+          "instruction": "Prioritize the ally under the greatest immediate threat, often your carry or jungler. Favor targets the lowest-HP nearby ally when its proc is ready; position safely behind the frontline.",
+          "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+          "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
         },
         {
           "startSeconds": 900,
           "endSeconds": 1080,
           "timeLabel": "15:00-18:00",
           "phase": "Late / Evolved Lord",
-          "description": "Keep carry alive through first burst (quick big damage). No Ultimate = run away and regroup.",
+          "description": "Keep vulnerable allies alive through the enemy's opening damage and use your available defensive skills. Disengage and regroup when the team cannot safely continue; lacking Ultimate alone does not decide the fight.",
           "checklist": [
             "Save Ultimate for Evolved Lord fight",
             "Stay near carry",
             "Buy Immortality / Winter Crown"
           ],
           "vision": "Evolved Lord pit",
-          "decision": "Fight only if heal/Ultimate ready.",
+          "decision": "Assess health, available utility, and enemy positions before fighting; Ultimate readiness alone does not decide the fight.",
           "dont": "Don't fight without Ultimate.",
           "callout": "Keep carry alive",
           "compact": "Late / Evolved Lord - Keep carry alive",
-          "instruction": "Keep carry alive through first burst (quick big damage). No Ultimate = run away and regroup.",
-          "objective_contest": "Stay behind frontline, heal team to full before Lord. Save Ultimate for Lord fight, not poke.",
-          "objective_trade": "Give Lord. Stay with carry, defend base, heal through Lord push. Don't fight without Ultimate."
+          "instruction": "Keep vulnerable allies alive through the enemy's opening damage and use your available defensive skills. Disengage and regroup when the team cannot safely continue; lacking Ultimate alone does not decide the fight.",
+          "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+          "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
         }
       ],
       "objective_templates": {
-        "turtle_contest": "Get to Turtle early, stay behind tank. Heal jungler, don't group where one AoE hits all. Save heal for fight.",
-        "turtle_trade": "Give Turtle. Follow carry, heal + farm safe. Don't walk dark river alone.",
-        "lord_contest": "Stay behind frontline, heal team to full before Lord. Save Ultimate for Lord fight, not poke.",
-        "lord_trade": "Give Lord. Stay with carry, defend base, heal through Lord push. Don't fight without Ultimate."
+        "turtle_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+        "turtle_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone.",
+        "lord_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+        "lord_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
       }
     }
   ],
-  "changelog": {
-    "from_v1_to_v2": [
-      "Fixed Turtle timing: first Turtle 2:00, respawn ~2 min, stops at 8:00 — original 110-150s window overlapped spawn and missed respawn logic",
-      "Fixed Lord timing: first Lord 8:00, Evolved Lord ~18:00 — original said 'Lord becomes available' vaguely at 480-600s without evolve note",
-      "Added outer turret shield end at 5:00, Lithowanderer at 0:45, jungler Lv4 window 1:35-1:45",
-      "Changed heroes from single string to structured array with archetype + S42 notes; added Marcel (S-tier), Carmilla, Kaja buff, Kalea buff, and clarified flex picks (Natalia, Hirara, Alice, Nana)",
-      "Added blessings as structured objects with exact effects, cooldowns, and unlock (1000g Thriving)",
-      "Added roam economy: Devotion 30% rule, Thriving 6g+12exp -> 8g+16exp per 5s, stay lowest gold",
-      "Added per-step phase, objective, checklist, vision, decision, dont — so table is usable as in-game timer UI",
-      "Added solo-queue adaptations: 5-second reveal rule, fake rotation note, don't babysit marksman, trade objectives when behind",
-      "Added battle spells + emblem per role"
-    ]
-  },
+  "changelog": [
+    "from_v1_to_v2",
+    "partial_patch_2_2_23_2026_12_04",
+    "content_review_in_progress_2026_12_04"
+  ],
   "objectives": {
     "turtle": {
       "first_spawn": 120,

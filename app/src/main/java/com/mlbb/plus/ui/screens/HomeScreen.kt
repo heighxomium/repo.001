@@ -54,7 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.BackgroundStartSettings
-import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
@@ -62,18 +61,19 @@ import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.GradientHairline
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.model.HeroPick
 import com.mlbb.plus.ui.model.RoleTypes
+import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 
 @Composable
 fun HomeScreen(
@@ -85,7 +85,7 @@ fun HomeScreen(
     overlayRunning: Boolean,
     onLaunchWidget: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
-    onHeroClick: (Int) -> Unit,
+    onHeroClick: (Int) -> Unit
 ) {
     val roles = remember { RoleTypes.roles }
     // A downloaded guide replaces the role types, so the revision is part of the key.
@@ -197,7 +197,7 @@ private fun RolePanel(
     overlayGranted: Boolean,
     overlayRunning: Boolean,
     onBackgroundStartReturned: () -> Unit,
-    onHeroClick: (Int) -> Unit,
+    onHeroClick: (Int) -> Unit
 ) {
     val ext = AppTheme.colors
     val context = LocalContext.current

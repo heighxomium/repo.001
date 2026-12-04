@@ -11,11 +11,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // Low-distraction knobs: tweak these first.
-internal const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
-internal const val EXPANDED_IDLE_MS = 10_000L  // longer grace when you expanded to read
-internal const val IDLE_ALPHA = 0.35f          // idle alpha for the card chrome, controls and guide text; the two timers and the spell cells never dim
-internal const val URGENT_SECONDS = 10         // objective turns gold/red + wakes at <= this
-internal const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
+internal const val IDLE_FADE_MS = 4_000L // no touch for this long -> fade
+internal const val EXPANDED_IDLE_MS = 10_000L // longer grace when you expanded to read
+internal const val IDLE_ALPHA = 0.35f // idle alpha for the card chrome, controls and guide text; the two timers and the spell cells never dim
+internal const val URGENT_SECONDS = 10 // objective turns gold/red + wakes at <= this
+internal const val GAME_CLOCK_MAX_SECONDS = 18 * 60 // the overlay timer stops at 18:00
 
 internal data class GuideStep(
     val startSeconds: Int,

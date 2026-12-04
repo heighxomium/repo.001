@@ -4,8 +4,8 @@ package com.mlbb.plus.ui.widgets
 
 import android.content.Context
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
@@ -16,6 +16,7 @@ import com.mlbb.plus.ui.FloatingGuideSettings
 // The expanded header holds the timer, controls and five spell cells.
 private const val WIDGET_WIDTH_FRACTION_LANDSCAPE = 0.70f
 private const val WIDGET_MIN_WIDTH_DP = 300f
+
 // Card width while the spell tracker is hidden: fits the header row, which has no spell cells.
 internal const val HEADER_COMPACT_WIDTH_DP = 360f
 
@@ -29,17 +30,21 @@ internal val MINI_LANE_SIZE = 44.dp
 internal val MINI_CENTER_SIZE = 36.dp
 internal val MINI_CLUSTER_SIZE = 134.dp
 internal const val MINI_PENTAGON_RADIUS_DP = 43f
+
 // The emblem inside a lane circle: the card's own 20 dp, so one tile size serves both shapes. It
 // used to be 28 dp, which was the room the lane name now occupies — a 44 dp circle is a 31 dp
 // inscribed square, and 20 dp of art plus a 7 sp line is 28 dp of that.
 internal val MINI_LANE_ICON_SIZE = 20.dp
+
 // The lane's name under the emblem or the seconds, so which lane a number belongs to is never a
 // matter of remembering the pentagon's clock positions.
 internal val MINI_LANE_LABEL_SIZE = 7.sp
+
 // The same names on the bubble's ring band. 6 sp is the pick, not the limit: at the band's centre
 // radius a 66° sector offers ~27 dp of arc and 9 dp of thickness, and "ROAM" at 6 sp needs ~15 x 4.
 // 7 sp still fits and 5 sp fits easily; 6 is where four capitals stop looking like a smudge.
 internal val RING_BAND_LABEL_SIZE = 6.sp
+
 // The gap between neighbouring letters of a band name, along the arc. The names are bent glyph by
 // glyph (see `drawLaneRingLabels`), so this is added between measured glyph widths.
 internal val RING_BAND_LABEL_TRACKING = 0.2.sp

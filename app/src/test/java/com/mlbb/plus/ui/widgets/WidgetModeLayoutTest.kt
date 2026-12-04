@@ -121,7 +121,8 @@ class WidgetModeLayoutTest {
         val roster = listOf("Flicker", "Sprint", "Execute", "Recover", "Purify")
         assertEquals(
             listOf("Execute", "Flicker", "Purify", "Recover", "Sprint"),
-            inPickerOrder(roster) { it })
+            inPickerOrder(roster) { it }
+        )
     }
 
     @Test
@@ -130,7 +131,8 @@ class WidgetModeLayoutTest {
         // name above every lowercase one, which would bury "arrow" under "Flicker"; A→Z means a→z.
         assertEquals(
             listOf("arrow", "Bolt", "Flicker"),
-            inPickerOrder(listOf("Flicker", "Bolt", "arrow")) { it })
+            inPickerOrder(listOf("Flicker", "Bolt", "arrow")) { it }
+        )
     }
 
     @Test

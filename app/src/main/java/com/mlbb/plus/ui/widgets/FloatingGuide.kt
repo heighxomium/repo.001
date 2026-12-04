@@ -30,9 +30,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.tts.VoiceGuideManager
 import com.mlbb.plus.ui.FloatingGuideSettings
-import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.theme.MLBBPlusColors
 
 /**
  * The floating roam guide in its two shapes:

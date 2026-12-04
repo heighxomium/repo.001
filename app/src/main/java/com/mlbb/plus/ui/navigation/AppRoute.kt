@@ -1,8 +1,8 @@
 package com.mlbb.plus.ui.navigation
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.serialization.Serializable
-import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Top-level bottom bar / navigation rail destinations, rendered with Tabler icons. */
 enum class AppTab(val label: String, val icon: ImageVector, val testTag: String) {

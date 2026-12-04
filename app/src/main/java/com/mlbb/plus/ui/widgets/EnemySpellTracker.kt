@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -40,12 +40,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mlbb.plus.R
-import com.mlbb.plus.ui.theme.MLBBPlusColors
-import com.mlbb.plus.ui.icons.AppIcons
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.theme.MLBBPlusColors
 
 internal val TrackerSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
 internal val TrackerSurfaceCooling = Color(0x663A2E0D)
@@ -63,10 +63,15 @@ internal data class TrackedLaneSpell(
 // Save only Bundle-compatible primitives; the lane and spell data classes are not Parcelable.
 internal val trackedSpellsSaver = listSaver<List<TrackedLaneSpell>, Any>(
     save = { lanes -> lanes.flatMap { listOf(it.lane, it.spell.name, it.spell.cooldownSeconds, it.usedAtSeconds ?: -1) } },
-    restore = { values -> values.chunked(4).map { lane ->
-        TrackedLaneSpell(lane[0] as String, TrackedSpell(lane[1] as String, lane[2] as Int),
-            (lane[3] as Int).takeIf { it >= 0 })
-    } }
+    restore = { values ->
+        values.chunked(4).map { lane ->
+            TrackedLaneSpell(
+                lane[0] as String,
+                TrackedSpell(lane[1] as String, lane[2] as Int),
+                (lane[3] as Int).takeIf { it >= 0 }
+            )
+        }
+    }
 )
 
 // FALLBACK only: used when a guide file has no battle_spells block. The live values come from
@@ -85,7 +90,6 @@ internal val fallbackSpells = listOf(
     TrackedSpell("Sprint", 75),
     TrackedSpell("Vengeance", 75)
 )
-
 
 /** Seconds left as a short label that fits a 26 dp cell: always plain seconds ("108", "42"). */
 internal fun shortCooldown(seconds: Int): String = seconds.toString()

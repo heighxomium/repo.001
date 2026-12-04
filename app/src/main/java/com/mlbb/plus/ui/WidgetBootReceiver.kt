@@ -21,8 +21,8 @@ class WidgetBootReceiver : BroadcastReceiver() {
         if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return
 
         val prefs = context.getSharedPreferences(AppViewModel.PREFS_NAME, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(AppViewModel.KEY_AUTO_START_FROM_BACKGROUND, false)) return
-        if (!Settings.canDrawOverlays(context)) return
+        val optedIn = prefs.getBoolean(AppViewModel.KEY_AUTO_START_FROM_BACKGROUND, false)
+        if (!LaunchPolicy.shouldStartOnBoot(optedIn, Settings.canDrawOverlays(context))) return
 
         val role = prefs.getString(AppViewModel.KEY_LAST_ROLE, "Roam") ?: "Roam"
         val roleType = prefs.getString(AppViewModel.KEY_LAST_ROLE_TYPE, "") ?: ""

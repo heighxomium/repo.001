@@ -10,11 +10,13 @@ import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.mlbb.plus.AppLogger
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
@@ -59,6 +61,14 @@ class WidgetOverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        // Without the permission the overlay cannot be drawn. Staying up would leave a notification
+        // that says the guide is running while nothing is on screen, so the service stops instead.
+        if (!LaunchPolicy.shouldShowOverlay(Settings.canDrawOverlays(this))) {
+            AppLogger.log("Overlay start refused: the \"Display over other apps\" permission is missing")
             stopSelf()
             return START_NOT_STICKY
         }

@@ -153,8 +153,15 @@ class MainActivity : ComponentActivity() {
             putExtra(WidgetOverlayService.EXTRA_ROLE, role)
             putExtra(WidgetOverlayService.EXTRA_ROLE_TYPE, roleType)
         }
-        ContextCompat.startForegroundService(this, intent)
-        return true
+        // Android refuses a foreground-service start it does not allow (ForegroundServiceStartNotAllowedException).
+        // That must not crash the app: the player is told the guide did not start and can try again.
+        return try {
+            ContextCompat.startForegroundService(this, intent)
+            true
+        } catch (e: RuntimeException) {
+            AppLogger.log("Guide start was refused: ${e.javaClass.simpleName}: ${e.message}")
+            false
+        }
     }
 }
 
@@ -209,12 +216,14 @@ private fun MLBBPlusApp(
         uiState.selectedRoleType,
         uiState.preferencesLoaded
     ) {
-        if (uiState.preferencesLoaded &&
-            uiState.autoStartLastRole &&
-            uiState.overlayGranted &&
-            !uiState.overlayRunning &&
-            !autoStartTriggeredThisSession
-        ) {
+        val autoStart = LaunchPolicy.shouldAutoStartOnLaunch(
+            preferencesLoaded = uiState.preferencesLoaded,
+            autoStartLastRole = uiState.autoStartLastRole,
+            overlayGranted = uiState.overlayGranted,
+            overlayRunning = uiState.overlayRunning,
+            alreadyTriggeredThisSession = autoStartTriggeredThisSession
+        )
+        if (autoStart) {
             autoStartTriggeredThisSession = true
             val started = onLaunchWidget(uiState.selectedRole, uiState.selectedRoleType)
             if (started) {

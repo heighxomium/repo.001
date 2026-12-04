@@ -2,7 +2,7 @@ package com.mlbb.plus.ui.widgets
 
 /*
  * The in-game roam widget: timer, objective tracker, enemy battle-spell cooldowns and the
- * role/type guide, plus the optional Voice Guide controls. The overlay engine lives in JetOverlay.kt.
+ * role/type guide. The overlay engine lives in JetOverlay.kt.
  *
  * Roles: the header selector opens Role -> Type menus. The role loads
  * assets/<role>_guide.json; its type is one entry of that file's "roles" array. A role whose
@@ -13,7 +13,7 @@ package com.mlbb.plus.ui.widgets
 // Split by concern (every Kotlin file stays under 800 lines):
 //   OverlayWidgets.kt     RoamGuideWidget, the card itself
 //   WidgetLayout.kt       width + mini sizes, WidgetModeLayout
-//   GuideModel.kt         guide JSON model, parsing, objective timers, toSpoken
+//   GuideModel.kt         guide JSON model, parsing, objective timers
 //   EnemySpellTracker.kt  enemy spell tracker, lane helpers, picker
 //   MiniSpellCluster.kt   mini mode's pentagon of lane circles
 //   GuideControls.kt      OutlinedText, GuideControl
@@ -73,7 +73,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.R
-import com.mlbb.plus.tts.VoiceGuideManager
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusColors
@@ -100,7 +99,7 @@ internal val GuideRed = MLBBPlusColors.Red
  * and **mini** swaps the card for [MiniSpellCluster] and starts the game clock by itself.
  *
  * Row 1, the header: < back to bubble | timer | role and plan (e.g. "E4") | turtle or lord
- * timer ("T 00:23") | guide + / - | voice On / Off | > spell tracker.
+ * timer ("T 00:23") | guide + / - | > spell tracker.
  *
  * The idle fade dims the card, the controls and the guide text, but the two timers (game
  * clock and objective) and the spell tracker cells never join it: they are the glanceable
@@ -110,8 +109,6 @@ internal val GuideRed = MLBBPlusColors.Red
  *
  * Row 2, the guide: the current step, shown while the guide is open (the + / - button).
  *
- * There are no voice transport controls. The coach reads each step once, automatically, when the
- * step begins, so there is nothing to replay, pause or skip.
  *
  * Width comes from [screenWidthDp] (the live overlay window), not from LocalConfiguration.
  */
@@ -120,9 +117,6 @@ internal val GuideRed = MLBBPlusColors.Red
 fun RoamGuideWidget(
     role: String = "Roam",
     roleType: String = "",
-    // Voice Guide coach. Null (the default) keeps previews and existing callers working,
-    // and hides the On / Off control.
-    voice: VoiceGuideManager? = null,
     // Width of the screen in dp. Defaults to the live overlay window (JetOverlay); tests pass a fixed value.
     screenWidthDp: Float = JetOverlay.screenWidthDp,
     spellsOpen: Boolean? = null,
@@ -243,31 +237,6 @@ fun RoamGuideWidget(
     val currentStep = selectedPlan?.steps?.getOrNull(currentStepIndex)
     val hasGuide = selectedPlan != null && currentStep != null
 
-    // ---------------- Voice Guide (floating TTS coach) ----------------
-    // Inert unless the service handed us a manager AND the player switched the feature on.
-    // `voice` is null until the overlay host attaches a manager (and in previews), so
-    // voiceOn proves both voiceState and voice are non-null.
-    val voiceState = voice?.state
-    val voiceOn = voiceState?.enabled == true
-    val spokenSteps = remember(selectedPlan) {
-        selectedPlan?.steps?.mapIndexed { index, step -> step.toSpoken(selectedPlan.id, index) }
-            ?: emptyList()
-    }
-    val currentSpoken = spokenSteps.getOrNull(currentStepIndex)
-    val coachIsSpeakingThisStep = voiceOn &&
-        voiceState.phase == VoiceGuideManager.Phase.SPEAKING &&
-        voiceState.speakingKey == currentSpoken?.key
-    // Auto-speak once per step change. The key carries the plan id, the index
-    // and the start time, so a recomposition or a 1 Hz clock tick cannot
-    // re-trigger it, and switching plan or role always does.
-    LaunchedEffect(currentSpoken?.key) {
-        val step = currentSpoken ?: return@LaunchedEffect
-        // Always register, even while the feature is off: the notification's
-        // Play action then has a current step the moment the player turns it on.
-        voice?.setCurrentStep(step)
-        if (voiceOn) voice.onStepAdvanced(step)
-    }
-
     val objective = computeObjective(elapsedSeconds, turtleSlain, lordSlain, lastSlainAt, lastSlainWasLord, guide.timers)
     val isTurtle = objective.type == ObjectiveType.TURTLE
     // "T 00:23" counts down to the turtle; "T UP" while it is alive (tap to mark it slain).
@@ -312,8 +281,8 @@ fun RoamGuideWidget(
     } else 0f
 
     // ---- Mini mode: the lane cluster in place of the card ----
-    // Everything above — the game clock, the objective countdown, the shared cooldown list and
-    // the voice coach — keeps running; only the pixels change. Returning early means the card is
+    // Everything above — the game clock, the objective countdown and the shared cooldown
+    // list — keeps running; only the pixels change. Returning early means the card is
     // never composed in mini, which is the point of the mode.
     if (layout.showsMiniCluster) {
         // The bubble out there is the rest state of this widget, so it gets the same countdowns:
@@ -330,9 +299,7 @@ fun RoamGuideWidget(
             onTrackedSpellsChange = { trackedSpells = it },
             fadeAlpha = fadeAlpha,
             returnLabel = stringResource(R.string.guide_mini_return),
-            onSpellUsed = { spellName, cooldownSeconds ->
-                if (voiceOn) voice?.announceSpell(spellName, cooldownSeconds)
-            },
+            onSpellUsed = { _, _ -> },
             onReturnToBubble = onCollapseToBubble
         )
         return
@@ -583,28 +550,6 @@ fun RoamGuideWidget(
                     }
                 }
 
-                // Voice mode On / Off. Turning it on downloads the selected voice once, as before.
-                // Mini drops the control, not the feature: the global setting still speaks.
-                if (voice != null && layout.showsVoiceControl) {
-                    GuideControl(
-                        if (voiceOn) "On" else "Off",
-                        if (voiceOn) GuideAccent else GuideMuted,
-                        Modifier
-                            .width(32.dp)
-                            .testTag("overlay_voice_toggle")
-                            .graphicsLayer { alpha = fadeAlpha },
-                        fontSize = 10.sp,
-                        compact = true,
-                        contentDescription = if (voiceOn) {
-                            "Voice guide is on. Tap to turn it off."
-                        } else {
-                            "Voice guide is off. Tap to turn it on."
-                        }
-                    ) {
-                        voice.setEnabled(!voiceOn)
-                    }
-                }
-
                 // x exit is gone: the bubble is dismissed by dragging it onto the trash
                 // target at the bottom of the screen (see FloatingGuide / JetOverlay).
 
@@ -620,9 +565,7 @@ fun RoamGuideWidget(
                         spells = availableSpells,
                         trackedSpells = trackedSpells,
                         onTrackedSpellsChange = { trackedSpells = it },
-                        onSpellUsed = { spellName, cooldownSeconds ->
-                            if (voiceOn) voice.announceSpell(spellName, cooldownSeconds)
-                        },
+                        onSpellUsed = { _, _ -> },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -663,7 +606,7 @@ fun RoamGuideWidget(
                 if (objectiveDescription.isNotBlank()) {
                     OutlinedText(
                         text = objectiveDescription,
-                        color = if (coachIsSpeakingThisStep) GuideGold else GuideText,
+                        color = GuideText,
                         fontSize = 10.sp,
                         lineHeight = 13.sp,
                         maxLines = 2,

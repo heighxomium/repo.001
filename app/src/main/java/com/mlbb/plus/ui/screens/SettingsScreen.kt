@@ -72,7 +72,7 @@ fun SettingsScreen(
     ) {
         AppTopBar(
             title = "Settings",
-            subtitle = "Overlay permissions, voice coach & data health",
+            subtitle = "Overlay permissions & data health",
             leadingIcon = AppIcons.Gear
         )
         SettingsContent(
@@ -284,7 +284,6 @@ private fun SettingsContent(
                 )
             }
 
-            VoiceGuideSection()
 
             SectionLabel("HELP")
             AppCard(

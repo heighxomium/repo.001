@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.mlbb.plus.tts.VoiceGuideManager
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcon
@@ -49,15 +48,14 @@ import com.mlbb.plus.ui.icons.AppIcons
  *   game.
  *
  * The transition animates in both directions. The card grows out of the bubble's position.
- * The card stays composed while the bubble is shown, so its game clock, objective state and
- * voice coach keep their state across a collapse.
+ * The card stays composed while the bubble is shown, so its game clock and objective state
+ * keep their state across a collapse.
  */
 @Composable
 fun FloatingGuide(
     role: String,
     roleType: String,
-    onBack: () -> Unit,
-    voice: VoiceGuideManager?
+    onBack: () -> Unit
 ) {
     val landscape = JetOverlay.isLandscape
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -117,7 +115,6 @@ fun FloatingGuide(
             RoamGuideWidget(
                 role = role,
                 roleType = roleType,
-                voice = voice,
                 spellsOpen = spellsOpen,
                 onSpellsOpenChange = { spellsOpen = it },
                 onCollapseToBubble = { expanded = false }

@@ -8,20 +8,13 @@
     <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Voice Guide only: downloads a neural voice pack (up to ~103 MB) from the sherpa-onnx
-         GitHub release when the player turns Voice Guide on. Nothing else uses the network.
-         The packs go to app-specific external storage, which needs no storage permission. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The app makes no network requests: all data ships in the APK. -->
 
-    <!-- Android 11+ package visibility. Without this query the platform TTS engine is hidden
-         from the app: TextToSpeech never reports ready, and no voice plays (system TTS included). -->
+    <!-- Android 11+ package visibility. Background-autostart deep links
+         (BackgroundStartSettings.kt): resolveActivity can only see the vendor
+         security/battery apps listed here, and the platform Settings screens for the
+         battery-optimization / app-details fallbacks. -->
     <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
-        <!-- Background-autostart deep links (BackgroundStartSettings.kt): resolveActivity
-             can only see the vendor security/battery apps listed here, and the platform
-             Settings screens for the battery-optimization / app-details fallbacks. -->
         <intent>
             <action android:name="android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS" />
         </intent>
@@ -42,8 +35,8 @@
         <package android:name="com.asus.mobilemanager" />
     </queries>
 
-    <!-- Backup is disabled, and the extraction rules exclude everything, because the voice
-         packs (up to ~160 MB unpacked) are re-downloaded on demand. -->
+    <!-- Backup is disabled, and the extraction rules exclude everything, so a restore
+         never carries stale settings onto a new device. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

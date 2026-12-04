@@ -13,10 +13,12 @@ object DatasetUpdater {
     suspend fun updateAll(context: Context) = withContext(Dispatchers.IO) {
         val downloaded = LinkedHashMap<String, ByteArray>()
         val coroutineContext = currentCoroutineContext()
+        coroutineContext.ensureActive()
+        val sourceCommit = fetchCurrentCommitSha()
         DatasetStore.files.forEach { dataset ->
             coroutineContext.ensureActive()
             downloaded[dataset.fileName] = try {
-                download(DatasetStore.rawUrl(dataset.fileName))
+                download(DatasetStore.rawUrl(sourceCommit, dataset.fileName))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -27,6 +29,39 @@ object DatasetUpdater {
         DatasetStore.requireNotOlderThanInstalled(context.applicationContext, downloaded)
         DatasetStore.installGeneration(context.applicationContext, downloaded)
         DatasetStore.versionStatuses(context.applicationContext)
+    }
+
+    private fun fetchCurrentCommitSha(): String {
+        val connection = URL(DatasetStore.commitShaUrl()).openConnection() as? HttpsURLConnection
+            ?: error("Could not open GitHub's secure API connection.")
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        connection.instanceFollowRedirects = true
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("Cache-Control", "no-cache")
+        connection.setRequestProperty("User-Agent", "MLBB-Plus-Android")
+        try {
+            check(connection.responseCode == 200) { "GitHub could not resolve the current dataset revision." }
+            require(connection.contentLengthLong < 0 || connection.contentLengthLong <= 128 * 1024) {
+                "GitHub commit response is unexpectedly large."
+            }
+            val body = connection.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(output.size() + count <= 128 * 1024) {
+                        "GitHub commit response is unexpectedly large."
+                    }
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray().toString(Charsets.UTF_8)
+            }
+            return DatasetStore.parseCommitSha(body)
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun download(address: String): ByteArray {

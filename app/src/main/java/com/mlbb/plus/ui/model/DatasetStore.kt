@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
@@ -96,13 +97,16 @@ object DatasetStore {
         check(staging.mkdirs()) { "Could not create dataset staging directory." }
 
         try {
+            val parsedDatasets = LinkedHashMap<String, JSONObject>()
             files.forEach { descriptor ->
                 val bytes = requireNotNull(downloaded[descriptor.fileName])
                 require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "Invalid size for ${descriptor.fileName}." }
                 val json = JSONObject(bytes.toString(Charsets.UTF_8))
                 validateDataset(descriptor.fileName, json)
+                parsedDatasets[descriptor.fileName] = json
                 File(staging, descriptor.fileName).writeBytes(bytes)
             }
+            validateCrossReferences(parsedDatasets)
 
             val stagedGeneration = File(root, generation)
             check(staging.renameTo(stagedGeneration)) { "Could not stage the downloaded datasets." }
@@ -127,6 +131,9 @@ object DatasetStore {
         }
     }
 
+    private fun normalizeEntityName(value: String): String =
+        value.trim().lowercase().replace(Regex("([a-z])['’]s\\b"), "\\$1").filter(Char::isLetterOrDigit)
+
     private fun datasetUpdated(root: JSONObject): String =
         root.optString("updated").ifBlank {
             root.optJSONObject("meta")?.optString("updated").orEmpty()
@@ -146,18 +153,126 @@ object DatasetStore {
         require(version.isNotBlank() || root.optString("patch").isNotBlank()) {
             "$fileName has no version metadata."
         }
-        require(datasetUpdated(root).isNotBlank()) { "$fileName has no update date." }
+        require(datasetUpdated(root).toLocalDateOrNull() != null) { "$fileName has no valid update date." }
         when (fileName) {
-            "heroes.json", "hero_rankings.json" -> require(root.optJSONArray("heroes") != null) {
-                "$fileName is missing its heroes array."
-            }
-            "items.json" -> require(root.optJSONArray("items") != null) {
-                "$fileName is missing its items array."
-            }
+            "heroes.json" -> requireObjects(root, "heroes", minimum = 100)
+            "hero_rankings.json" -> requireObjects(root, "heroes", minimum = 100)
+            "items.json" -> requireObjects(root, "items", minimum = 50)
             "patch_notes.json" -> require(root.has("version")) { "patch_notes.json has no version." }
-            else -> require(root.optJSONObject("meta") != null && root.optJSONArray("roles") != null) {
-                "$fileName is missing guide metadata or roles."
+            else -> {
+                require(root.optJSONObject("meta") != null) { "$fileName has no guide metadata." }
+                requireObjects(root, "roles", minimum = 3)
             }
+        }
+    }
+
+    private fun validateCrossReferences(datasets: Map<String, JSONObject>) {
+        val heroesRoot = requireNotNull(datasets["heroes.json"])
+        val itemsRoot = requireNotNull(datasets["items.json"])
+        val patchesRoot = requireNotNull(datasets["patch_notes.json"])
+        val heroes = requireObjects(heroesRoot, "heroes", minimum = 100)
+        val items = requireObjects(itemsRoot, "items", minimum = 50)
+        val heroIds = uniqueIds(heroes, "id", "heroes.json")
+        val itemIds = uniqueIds(items, "id", "items.json")
+        val heroNames = heroes.map { normalizeEntityName(it.optString("name")) }.toSet()
+        val itemNames = items.map { normalizeEntityName(it.optString("name")) }.toSet()
+
+        heroes.forEach { hero ->
+            listOf("coreItems", "coreBuild").forEach { key ->
+                requireIdReferences(hero, key, itemIds, "Hero ${hero.optString("name")} -> item")
+            }
+            listOf("counters", "counteredBy", "synergies", "bestPartners", "goodAgainst", "badAgainst", "goodWith")
+                .forEach { key -> requireIdReferences(hero, key, heroIds, "Hero ${hero.optString("name")} -> hero") }
+        }
+        items.forEach { item ->
+            listOf("buildPathIds", "buildsInto").forEach { key ->
+                requireIdReferences(item, key, itemIds, "Item ${item.optString("name")} -> item")
+            }
+        }
+
+        val rankings = requireObjects(requireNotNull(datasets["hero_rankings.json"]), "heroes", minimum = 100)
+        val rankingIds = uniqueIds(rankings, "heroId", "hero_rankings.json")
+        require(heroIds.containsAll(rankingIds)) { "hero_rankings.json references an unknown hero id." }
+
+        listOf("heroes", "items", "patch_notes").forEach { name ->
+            val root = requireNotNull(datasets["$name.json"])
+            val patch = root.optString("version").substringBefore('-')
+            require(patch.isNotBlank()) { "$name.json has no comparable patch version." }
+        }
+        val heroesPatch = heroesRoot.optString("version").substringBefore('-')
+        val itemsPatch = itemsRoot.optString("version").substringBefore('-')
+        val notesPatch = patchesRoot.optString("version").substringBefore('-')
+        require(heroesPatch == itemsPatch && itemsPatch == notesPatch) {
+            "heroes.json, items.json, and patch_notes.json target different patches."
+        }
+
+        val patchHeroes = patchesRoot.optJSONArray("heroChanges") ?: JSONArray()
+        requireIdReferences(patchHeroes, "heroId", heroIds, "patch_notes.json -> hero")
+        val patchItems = patchesRoot.optJSONArray("itemChanges") ?: JSONArray()
+        requireIdReferences(patchItems, "itemId", itemIds, "patch_notes.json -> item")
+        val manifestChanges = heroesRoot.optJSONArray("patchChanges") ?: JSONArray()
+        requireIdReferences(manifestChanges, "id", heroIds, "heroes.json patchChanges -> hero")
+
+        listOf("roam_guide.json", "jungle_guide.json", "mid_guide.json", "gold_guide.json", "exp_guide.json")
+            .forEach { fileName ->
+                val guide = requireNotNull(datasets[fileName])
+                val roles = requireObjects(guide, "roles", minimum = 3)
+                roles.forEach { role ->
+                    require(role.optString("id").isNotBlank()) { "$fileName contains a role with no id." }
+                    require(role.optJSONArray("steps")?.length()?.let { it >= 3 } == true) {
+                        "$fileName role ${role.optString("id")} has too few guide steps."
+                    }
+                    val picks = role.optJSONArray("heroes") ?: JSONArray()
+                    require(picks.length() > 0) { "$fileName role ${role.optString("id")} has no hero picks." }
+                    for (index in 0 until picks.length()) {
+                        val name = normalizeEntityName(picks.optJSONObject(index)?.optString("name").orEmpty())
+                        require(name.isNotBlank() && name in heroNames) {
+                            "$fileName references an unknown hero '$name'."
+                        }
+                    }
+                    val coreItems = role.optJSONArray("core_items") ?: JSONArray()
+                    for (index in 0 until coreItems.length()) {
+                        val name = normalizeEntityName(coreItems.optString(index))
+                        require(name.isNotBlank() && name in itemNames) {
+                            "$fileName references an unknown item '$name'."
+                        }
+                    }
+                }
+            }
+    }
+
+    private fun requireObjects(root: JSONObject, key: String, minimum: Int): List<JSONObject> {
+        val array = root.optJSONArray(key) ?: error("Dataset is missing '$key'.")
+        require(array.length() >= minimum) { "Dataset '$key' is unexpectedly small (${array.length()} entries)." }
+        return (0 until array.length()).map { index ->
+            array.optJSONObject(index) ?: error("Dataset '$key' contains a malformed entry at $index.")
+        }
+    }
+
+    private fun uniqueIds(entries: List<JSONObject>, key: String, fileName: String): Set<Int> {
+        val ids = entries.map { entry ->
+            entry.optInt(key, -1).also { id ->
+                val hasRequiredName = key == "heroId" || entry.optString("name").isNotBlank()
+                require(id > 0 && hasRequiredName) { "$fileName has a missing or invalid $key." }
+            }
+        }
+        require(ids.distinct().size == ids.size) { "$fileName contains duplicate $key values." }
+        return ids.toSet()
+    }
+
+    private fun requireIdReferences(owner: JSONObject, key: String, validIds: Set<Int>, label: String) {
+        if (!owner.has(key)) return
+        val values = owner.optJSONArray(key) ?: error("$label has malformed '$key'.")
+        for (index in 0 until values.length()) {
+            val id = values.optInt(index, -1)
+            require(id in validIds) { "$label has unresolved id $id in '$key'." }
+        }
+    }
+
+    private fun requireIdReferences(values: JSONArray, key: String, validIds: Set<Int>, label: String) {
+        for (index in 0 until values.length()) {
+            val id = values.optJSONObject(index)?.optInt(key, -1) ?: -1
+            require(id in validIds) { "$label has unresolved id $id." }
         }
     }
 
@@ -205,8 +320,20 @@ object DatasetStore {
         root.listFiles()?.filter { it.name.startsWith("staging-") }?.forEach { it.deleteRecursively() }
     }
 
-    internal fun rawUrl(fileName: String): String =
-        "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/$REF/app/src/main/assets/$fileName"
+    internal fun commitShaUrl(): String =
+        "https://api.github.com/repos/$OWNER/$REPOSITORY/commits/$REF"
+
+    internal fun parseCommitSha(responseBody: String): String {
+        val sha = JSONObject(responseBody).optString("sha")
+        require(sha.matches(Regex("[a-fA-F0-9]{40}"))) { "GitHub did not return a valid commit SHA." }
+        return sha
+    }
+
+    internal fun rawUrl(commitSha: String, fileName: String): String {
+        require(commitSha.matches(Regex("[a-fA-F0-9]{40}"))) { "Invalid dataset commit SHA." }
+        require(files.any { it.fileName == fileName }) { "Unknown dataset file." }
+        return "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/$commitSha/app/src/main/assets/$fileName"
+    }
 
     internal fun maxFileBytes(): Int = MAX_FILE_BYTES
 }

@@ -60,7 +60,7 @@ docs/main/                      # maintained project documentation
 docs/temp/                      # dated notes and historical change record
 ```
 
-The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. `hero_rankings.json` is bundled separately from the catalogue. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all nine JSON datasets from the public GitHub `main` branch; there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation.
+The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. `hero_rankings.json` is bundled separately from the catalogue. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all nine JSON datasets from the public GitHub `main` branch; there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation, including minimum catalogue sizes, record IDs, patch-version agreement, and hero/item/guide references.
 
 ## 3. Startup and data loading
 
@@ -78,7 +78,7 @@ When the overlay service is created, `WidgetOverlayService.onCreate()` calls `Ga
 
 - `ui/model/Models.kt` defines hero/item/patch data models, JSON loading, and the `GameData` singleton and indexes.
 - `ui/model/DatasetStore.kt` resolves installed override files over APK assets, reports per-file versions, validates downloaded generations, and switches generations with an active pointer.
-- `ui/model/DatasetUpdater.kt` fetches the nine JSON files over HTTPS from `raw.githubusercontent.com` when the user taps Update all.
+- `ui/model/DatasetUpdater.kt` resolves `main` to one immutable Git commit via the GitHub API, then fetches all nine JSON files over HTTPS from `raw.githubusercontent.com` at that commit.
 - `ui/model/Guides.kt` loads role guides for the main-app UI and resolves referenced heroes.
 - `ui/widgets/GuideModel.kt` and `OverlayWidgets.kt` contain overlay-side guide parsing/display behavior.
 - `ui/model/KnowledgeBase.kt` contains in-app help content.

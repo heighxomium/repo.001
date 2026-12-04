@@ -22,11 +22,16 @@ class DatasetStoreTest {
     }
 
     @Test
-    fun allDatasetEndpointsUseCanonicalHttpsRawFiles() {
+    fun allDatasetEndpointsUseOneImmutableCommit() {
+        val sha = "a".repeat(40)
         assertEquals(DatasetStore.files.size, DatasetStore.files.map { it.fileName }.distinct().size)
         assertTrue(DatasetStore.files.all { file ->
-            DatasetStore.rawUrl(file.fileName).startsWith("https://raw.githubusercontent.com/heighxomium/repo.001/main/app/src/main/assets/")
+            DatasetStore.rawUrl(sha, file.fileName) ==
+                "https://raw.githubusercontent.com/heighxomium/repo.001/$sha/app/src/main/assets/${file.fileName}"
         })
+        assertEquals(sha, DatasetStore.parseCommitSha("{\"sha\":\"$sha\"}"))
+        runCatching { DatasetStore.parseCommitSha("{\"sha\":\"main\"}") }
+            .onSuccess { error("Moving refs must not be accepted as a pinned commit.") }
     }
 
     @Test
@@ -50,6 +55,42 @@ class DatasetStoreTest {
                 assertTrue(input.readBytes().isNotEmpty())
             }
         }
+    }
+
+    @Test
+    fun emptyCatalogueIsRejectedWithoutInstallingAnyDataset() {
+        val incomplete = bundledDatasetBytes().toMutableMap()
+        val heroes = org.json.JSONObject(incomplete.getValue("heroes.json").toString(Charsets.UTF_8))
+        heroes.put("heroes", org.json.JSONArray())
+        incomplete["heroes.json"] = heroes.toString().toByteArray()
+
+        runCatching { DatasetStore.installGeneration(app, incomplete) }
+            .onSuccess { error("An empty hero catalogue must be rejected.") }
+        assertTrue(DatasetStore.versionStatuses(app).none { it.isDownloadedOverride })
+    }
+
+    @Test
+    fun unresolvedBuildReferencesAreRejected() {
+        val incompatible = bundledDatasetBytes().toMutableMap()
+        val items = org.json.JSONObject(incompatible.getValue("items.json").toString(Charsets.UTF_8))
+        items.getJSONArray("items").getJSONObject(0).put("id", 999999)
+        incompatible["items.json"] = items.toString().toByteArray()
+
+        runCatching { DatasetStore.installGeneration(app, incompatible) }
+            .onSuccess { error("An unresolved hero build item must be rejected.") }
+        assertTrue(DatasetStore.versionStatuses(app).none { it.isDownloadedOverride })
+    }
+
+    @Test
+    fun mismatchedCataloguePatchVersionsAreRejected() {
+        val incompatible = bundledDatasetBytes().toMutableMap()
+        val items = org.json.JSONObject(incompatible.getValue("items.json").toString(Charsets.UTF_8))
+        items.put("version", "2.2.24-buildtree-test")
+        incompatible["items.json"] = items.toString().toByteArray()
+
+        runCatching { DatasetStore.installGeneration(app, incompatible) }
+            .onSuccess { error("Catalogues for different patches must not be mixed.") }
+        assertTrue(DatasetStore.versionStatuses(app).none { it.isDownloadedOverride })
     }
 
     @Test

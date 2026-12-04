@@ -107,7 +107,7 @@ object AppLogger {
                 ?: return
             resolver.openOutputStream(destination, "w")?.use { output ->
                 file.inputStream().use { input -> input.copyTo(output) }
-            } ?: throw IllegalStateException("Could not open the Downloads log file")
+            } ?: error("Could not open the Downloads log file")
             // Clear only after a complete successful export. The next session keeps logging.
             file.writeText("", Charsets.UTF_8)
         } catch (_: Exception) {

@@ -1,6 +1,6 @@
 # Hero-ranking data implementation canvas
 
-**Status:** Python Rone importer/calculator and offline tests are implemented; the user confirms free non-profit distribution with no ads, which fits Rone's documented hosted-use terms subject to visible attribution. No live snapshot, bundled ranking asset, or app behavior has been changed. Live verification and data-updater integration remain blocked.
+**Status:** Python Rone importer/calculator, offline tests, and a manual repository-update workflow are implemented. Pushes and PRs run tests; only `workflow_dispatch` fetches Rone and commits a validated asset to the selected branch. No live snapshot has yet been generated, and the app's version-check/download integration remains unimplemented. The user confirms free non-profit distribution with no ads; visible attribution is required.
 **Selected data source:** Rone Arena API, repository `ridwaanhall/rone-arena-api` at inspected commit `9fa5a03bae2f0036f8cb76930ca8602e5680cf7e`; the user confirms free non-profit/no-ads use, with attribution required.
 **Requested slice:** all ranks, past 7 days.  
 **Related research:** [`hero-ranking-source-audit.md`](hero-ranking-source-audit.md).
@@ -107,9 +107,10 @@ This is a draft-priority/meta index, not an objective probability of winning or 
 
 ### Phase 4 — refresh workflow and release checks
 
-- Run the source refresh as a manual or reviewed scheduled job, not on every Android client launch. Validate first; publish only a complete, internally consistent snapshot.
-- Pin the API/schema revision used by tests and record the fetch timestamp; do not infer a patch from the calendar date.
-- Add CI tests for asset validation and score calculations. Keep a manual live smoke test separate from deterministic PR tests to avoid flaky builds/rate-limit use.
+- **Implemented:** `.github/workflows/update-dataset.yml` runs deterministic Python tests on pushes and PRs. A manual `workflow_dispatch` fetches Rone, builds and validates the complete snapshot, then commits the generated asset directly to the selected branch. It does not fetch data on ordinary pushes or PRs.
+- GitHub exposes manual dispatch after the workflow is present on the default branch; choose the desired branch in the Actions UI. The workflow's commit triggers tests, not another dataset fetch.
+- A live refresh remains unverified until the Rone response covers the complete roster and passes the producer's checks. Do not infer a game patch from the calendar date.
+- Keep network-dependent refreshes separate from deterministic PR tests to avoid flaky builds and unnecessary API calls.
 
 ## Acceptance criteria
 

@@ -1,8 +1,8 @@
 name: Update Rone Hero Dataset
 
-# Pushes and PRs run deterministic Python tests only. A manual dispatch is the
-# only event that contacts Rone. It creates a unique date/run-ID branch, commits
-# a validated dataset there, and opens a PR to main.
+# Pushes and PRs run deterministic Python tests only. A manual dispatch from
+# main is the only event that contacts Rone; it commits a validated data update
+# directly to main after the test and asset-validation jobs pass.
 on:
   push:
   pull_request:
@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: update-dataset-${{ github.ref }}-${{ github.event_name }}
@@ -43,19 +42,16 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Check out main as the dataset baseline
+      - name: Require dispatch from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run the manual dataset update from main; successful updates are committed directly to main."
+          exit 1
+
+      - name: Check out the exact main commit that passed tests
         uses: actions/checkout@v7
         with:
-          ref: main
-
-      - name: Create unique date-stamped update branch
-        id: update_branch
-        run: |
-          set -euo pipefail
-          branch_name="update-datasets-$(date -u +%m%d%Y)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git check-ref-format --branch "$branch_name" >/dev/null
-          git switch --create "$branch_name"
-          echo "branch_name=$branch_name" >> "$GITHUB_OUTPUT"
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -68,23 +64,15 @@ jobs:
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
 
-      - name: Commit dataset and open a pull request
-        env:
-          BRANCH_NAME: ${{ steps.update_branch.outputs.branch_name }}
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit validated dataset directly to main
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- app/src/main/assets/hero_rankings.json
           if git diff --cached --quiet; then
-            echo "The generated dataset is unchanged; no pull request is needed."
+            echo "The generated dataset is unchanged; nothing to commit."
             exit 0
           fi
           git commit -m "Update Rone hero ranking dataset"
-          git push origin "HEAD:refs/heads/${BRANCH_NAME}"
-          gh pr create \
-            --base main \
-            --head "$BRANCH_NAME" \
-            --title "Update Rone hero ranking dataset" \
-            --body "Manual Rone all-ranks, 7-day snapshot. The producer validated the complete roster and applied the documented achedon12/mlbb calculation reference. Please review the generated data and attribution before merging; this workflow never auto-merges."
+          git push origin HEAD:refs/heads/main

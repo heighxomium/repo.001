@@ -112,6 +112,8 @@ data class Hero(
     val status: String = "live"
 ) {
     val isLive: Boolean get() = status != "advanced-server-only"
+    fun hasLane(target: String): Boolean =
+        (lanes.ifEmpty { listOf(lane) }).any { it.equals(target, ignoreCase = true) }
     // heroes.json fills win/pick/ban with 0.50 / 0.03 / 0.03 / 0.0 for heroes that have no
     // tracked data yet. Showing those as real stats is misleading, so the screens use this.
     val hasLiveStats: Boolean get() =
@@ -603,7 +605,7 @@ object GameData {
         liveHeroes.filter { it.isMeta }.sortedByDescending { it.winRate }.take(8)
             .ifEmpty { liveHeroes.sortedByDescending { it.winRate }.take(8) }
 
-    val roamHeroes: List<Hero> get() = liveHeroes.filter { it.lane == "Roam" }
+    val roamHeroes: List<Hero> get() = liveHeroes.filter { it.hasLane("Roam") }
 
     // Synchronized and idempotent, and uses the application context only. Call it from an
     // Activity or Service onCreate() before the first composition. Do not call it from a

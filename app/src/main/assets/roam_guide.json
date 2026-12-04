@@ -3,23 +3,23 @@
     "game": "Mobile Legends: Bang Bang",
     "title": "Roam Timeframe Table — Enhanced",
     "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
-    "patch": "2.2.16a",
-    "latest": false,
+    "patch": "2.2.23",
+    "latest": true,
     "season": "Season 42 — Starward Decade",
     "updated": "2026-12-04",
-    "based_on": "Content review in progress (2026-12-04). Candidate mechanics were compared with the bundled 2.2.23 item/patch data and available official/secondary references, but all role examples, tactical guidance, objective claims, and spell/emblem recommendations have not yet been independently verified. Keep this guide marked stale until the full source audit is complete.",
+    "based_on": "Content audit 2026-12-04 against trusted third-party references MLBBDex and Rone Arena, plus bundled 2.2.23 assets. MLBBDex's patch API distinguishes Advanced Server 2.2.32 from latest Original Server patch 2.2.23; the guide targets 2.2.23. Roam route and recommendations use dated community guidance and aggregated build data, while the in-game timer/tooltips take precedence for match-specific values.",
     "how_to_use": "Each role has steps aligned to real objective spawns. Use startSeconds/endSeconds for your in-game timer UI. Check 'objective' and 'checklist' for what to do, 'decision' for start fight vs run away, and 'dont' for the most common throw in that window. In solo queue, prioritize the checklist over forcing a fight — if your team is not in position, take vision + trade instead.",
     "objective_timers": {
       "turtle": {
         "first_spawn_seconds": 120,
         "respawn_seconds": 120,
-        "max_per_game": 3,
+        "max_per_game": 4,
         "no_new_turtle_if_last_slain_after_seconds": 360,
         "auto_convert_to_lord_at_seconds": 480,
         "auto_convert_delay_if_no_damage_seconds": 5,
         "auto_convert_latest_seconds": 540,
-        "reward": "Team reward includes Gold, EXP, and a temporary shield; the last hitter receives additional benefits. The Season 42 Healing Turtle variant can change the reward/effect; check the in-game description.",
-        "note": "First Turtle always spawns next to EXP lane. Countdown for next Turtle shows in-game within 120s after death. In Season 42 Healing Turtle variant, killing it summons a Turtle that pushes strongest lane + heals instead of shield."
+        "reward": "Rewards depend on the battlefield/map variant. On the Season 42 Healing Turtle map, the Turtle pushes the strongest lane and heals nearby allied heroes; Patch 2.2.23 increased the Gold and EXP for killing an enemy Healing Turtle, shared among nearby allies. Do not assume a shield or last-hit bonus; check the in-game Battlefield Overview.",
+        "note": "The first Turtle is shown at the EXP-side river on the standard map. Spawn countdown and battlefield effects can vary; use the in-game objective timer and map description. Season 42's Healing Turtle pushes the strongest lane and heals nearby allies rather than granting the old Turtle shield."
       },
       "lord": {
         "first_spawn_rule": "Exactly 120s after last Turtle slain. Example: Turtle slain 7:45 -> Lord 9:45. If Turtle not slain by 8:00 and no damage for 5s, Lord replaces Turtle position after 5s, delayed up to 9:00.",
@@ -37,20 +37,20 @@
       },
       "outer_turret_shield": {
         "ends_seconds": 300,
-        "note": "Outer turret shields drop at 5:00."
+        "note": "Turret protection and battlefield effects can vary by map and mode. Check the current in-game turret indicator and Battlefield Overview before committing to a push."
       }
     },
     "roam_mechanics": {
       "buy_first": "Buy a suitable pair of Boots and select a Roaming Blessing early. There is no single separate \"Roam Boots\" statline in the bundled item catalogue; choose equipment for your hero and match.",
-      "devotion": "During the first 8 minutes, solo minion/creep income for a Roaming Blessing holder is reduced to 30% under the current official rule. Avoid taking farm that a nearby teammate needs.",
+      "devotion": "Roaming Blessing income rules depend on whether you are near allied heroes and on the current in-game implementation. Avoid taking minion or creep farm a nearby teammate needs; verify the exact Devotion effect in the current tooltip.",
       "thriving": "Roaming Blessings can generate Gold and EXP through hero damage, revealing vision, and shared minion/creep income. Exact payouts and eligibility are mode- and game-state-dependent; use the current in-game tooltip rather than relying on a fixed per-five-second estimate.",
-      "blessing_unlock": "The bundled 2.2.23 item data lists 1000 Gold from Thriving/Devotion to unlock a blessing. Use the in-game progress indicator; unlock timing varies by activity and game state.",
+      "blessing_unlock": "The bundled 2.2.23 data and Rone Academy docs both state a 1000-Gold unlock, but differ on whether Devotion earnings count. Watch the in-game Roam progress indicator and current tooltip; it is the final authority.",
       "vision_rule": "MLBB has no purchasable wards. Use safe bush/river presence to reveal enemies; check HP, nearby allies, and an exit before entering fog.",
       "five_second_rule": "Revealing enemy vision can grant Roaming Blessing income. Do not assume a fixed repeat interval; avoid repeated face-checks without a teammate, useful information, and an exit.",
       "solo_queue_note": "Adapt to the map rather than following one fixed lane route. Protect the teammate under pressure, rotate toward available fights/objectives, and trade safely when your team cannot contest."
     },
     "global_rules": [
-      "Set up 20–30 seconds before an objective using the in-game timer; actual Turtle and Lord timing depends on the prior objective.",
+      "Use the in-game timer to begin preparing shortly before an objective; Turtle and Lord timing depends on prior events and the current map.",
       "Avoid a 50/50 Lord while the enemy jungler with Retribution is alive and in range; secure a pick, zone them, or trade instead.",
       "Trade your life only when it secures an objective or saves a high-value teammate; avoid pointless deaths.",
       "Don't take last hits from carries when they can safely farm; earn value through assists, Thriving, and safe vision.",
@@ -81,45 +81,120 @@
       "not_a_roam_type": "These labels describe advice groupings, not official in-game tags. Damage, Burst, Poke, Push, Chase, and other specialties can still contribute to roaming."
     },
     "hero_pool_rule": {
-      "rule": "In-app Roam candidates are heroes whose lanes array in the bundled heroes.json includes Roam. The six playstyle hero lists below are curated subsets of that candidate pool.",
-      "current_roam_source": "Bundled heroes.json v2.2.23-tier-2026-11-23 lanes array; authoritative for the app's current lane labels.",
-      "kept_note": "The role lists are checked against heroes.json lane labels. Flex picks such as Baxia, Gatotkaca, Gloo, Kaja, Kalea, and Mathilda remain eligible where their current lanes include Roam.",
+      "rule": "In-app Roam candidates are heroes whose lanes array in bundled heroes.json includes Roam. The bundled lanes array was reconciled to the MLBBDex hero API lane=Roam list on 2026-12-04. The six playstyle hero lists below are curated subsets of that candidate pool.",
+      "current_roam_source": "MLBBDex public heroes API filtered to lane=Roam, checked 2026-12-04; underlying data identifies Mobile Legends Wiki as source.",
+      "kept_note": "All listed role examples are present in the MLBBDex Roam lane set. Flex picks are included if the API lists Roam in their lanes; this is eligibility, not a meta ranking.",
       "counts": "Crowd Control 6, Initiator 6, Charge 5, Control 4, Support 6, Heal 6 = 33 slots",
       "current_roam": [
-        "Tigreal",
         "Akai",
-        "Franco",
-        "Rafaela",
-        "Minotaur",
-        "Lolita",
-        "Natalia",
+        "Angela",
+        "Atlas",
+        "Badang",
+        "Baxia",
+        "Belerick",
+        "Carmilla",
+        "Chip",
         "Chou",
-        "Johnson",
-        "Estes",
-        "Hilda",
-        "Gatotkaca",
-        "Grock",
         "Diggie",
+        "Estes",
+        "Faramis",
+        "Floryn",
+        "Franco",
+        "Gatotkaca",
+        "Gloo",
+        "Grock",
+        "Helcurt",
+        "Hilda",
         "Hylos",
         "Jawhead",
-        "Angela",
-        "Uranus",
+        "Johnson",
         "Kaja",
-        "Belerick",
-        "Khufra",
-        "Baxia",
-        "Carmilla",
-        "Atlas",
-        "Barats",
-        "Mathilda",
-        "Gloo",
-        "Edith",
-        "Floryn",
-        "Chip",
         "Kalea",
-        "Marcel"
+        "Khaleed",
+        "Khufra",
+        "Lolita",
+        "Marcel",
+        "Mathilda",
+        "Minotaur",
+        "Natalia",
+        "Rafaela",
+        "Saber",
+        "Tigreal"
       ],
-      "current_roam_count": 32
+      "current_roam_count": 34
+    },
+    "source_audit": {
+      "checked_on": "2026-12-04",
+      "live_patch_reference": "2.2.23 (Original Server per MLBBDex guide snapshot; do not confuse with Advanced Server 2.2.32 listings)",
+      "references": [
+        {
+          "source": "MLBBDex Roam guide",
+          "url": "https://mlbbdex.com/en/guides/roam",
+          "checked": "2026-12-04",
+          "use": "General role duties, 2:00 Turtle / EXP-side setup, situational rotations, and aggregated Roam spells/emblems."
+        },
+        {
+          "source": "MLBBDex Roaming vision guide",
+          "url": "https://mlbbdex.com/en/guides/roaming-vision",
+          "checked": "2026-12-04",
+          "use": "First-minute buff protection, first-wave rotations, objective vision, and situational bush checks."
+        },
+        {
+          "source": "MLBBDex map guide",
+          "url": "https://mlbbdex.com/en/map",
+          "checked": "2026-12-04",
+          "use": "Turtle 2:00 spawn, EXP-side first location, 120-second respawn, and third-party stated maximum of four."
+        },
+        {
+          "source": "MLBBDex objective timer",
+          "url": "https://mlbbdex.com/en/tools/timer",
+          "checked": "2026-12-04",
+          "use": "Last Turtle at 6:00; untouched Turtle-to-Lord conversion window 8:00–9:00; objective times."
+        },
+        {
+          "source": "Rone Arena Academy docs",
+          "url": "https://arena.rone.dev/docs/academy",
+          "checked": "2026-12-04",
+          "use": "Roaming Blessing effect wording; source example is not demonstrably versioned to 2.2.23."
+        },
+        {
+          "source": "Official patch notes located",
+          "url": "https://www.mobilelegends.com/news/articleldetail?newsid=3503357",
+          "checked": "2026-12-04",
+          "use": "Official 2.2.16 notes describe Season 42 Healing Turtle; no official 2.2.23 patch archive page was located."
+        },
+        {
+          "source": "Patch 2.2.23 transcription",
+          "url": "https://liquipedia.net/mobilelegends/Patch_2.2.23",
+          "checked": "2026-12-04",
+          "use": "Secondary transcription of live patch changes, including Healing Turtle reward adjustment and Concussive Blast minion damage."
+        },
+        {
+          "source": "MLBBDex public hero API, filtered lane=Roam",
+          "url": "https://mlbbdex.com/api/v1/heroes?lane=Roam",
+          "checked": "2026-12-04",
+          "use": "Third-party lane-tag set of 34. Compared against the bundled 32-entry in-app candidate contract; used to audit, not silently override, the app source of truth."
+        },
+        {
+          "source": "MLBBDex public patch API",
+          "url": "https://mlbbdex.com/api/v1/patches",
+          "checked": "2026-12-04",
+          "use": "Confirms the latest Original Server entry is 2.2.23; separates Advanced Server 2.2.32."
+        }
+      ],
+      "confirmed_or_corrected": [
+        "Roam advice is general and game-state-dependent, not a fixed lane script.",
+        "Turtle starts at 2:00 near EXP lane; use the match HUD for subsequent timing/location.",
+        "Turtle maximum updated to four based on the consulted map source; the HUD takes precedence.",
+        "The guide must not imply that every Turtle variant grants the old Turtle shield.",
+        "The guide’s six role example lists (33 slots) are contained in the consulted MLBBDex Roam lane set; this confirms lane tags only, not role fit or meta strength.",
+        "Reconciled bundled heroes.json multi-lane labels to MLBBDex API lane=Roam set; current candidate pool is 34 and all 33 role-example slots resolve to eligible heroes."
+      ],
+      "conflicts": [
+        "Rone Academy example equipment record is older than the bundled 2.2.23 item descriptions and differs on Devotion/Thriving mechanics. For patch-specific numeric effects, use the versioned 2.2.23 bundle; the in-game tooltip remains the match-time authority."
+      ],
+      "limitations": "MLBBDex is the trusted source for current lane eligibility and published meta/build aggregates. Rone Arena Academy equipment records may be older/versioned differently than bundled patch 2.2.23 item descriptions, so patch-versioned item data is used for exact numeric item effects. Role groupings remain editorial; popularity statistics describe usage, not universal best-in-slot recommendations.",
+      "current_patch_status": "MLBBDex public patch API lists 2.2.32 as Advanced Server and 2.2.23 as the latest Original Server patch (2026-11-11); guide patch 2.2.23 is current for Original Server as checked 2026-12-04."
     }
   },
   "blessings": [
@@ -133,7 +208,7 @@
         "start fight",
         "pickoff"
       ],
-      "unlock": "1000 Gold from Thriving/Devotion"
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
     },
     {
       "id": "encourage",
@@ -145,7 +220,7 @@
         "start fight",
         "utility"
       ],
-      "unlock": "1000 Gold from Thriving/Devotion"
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
     },
     {
       "id": "favor",
@@ -156,7 +231,7 @@
       "best_for": [
         "healer"
       ],
-      "unlock": "1000 Gold from Thriving/Devotion"
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
     },
     {
       "id": "dire_hit",
@@ -167,7 +242,7 @@
       "best_for": [
         "mobile damage-focused roamers"
       ],
-      "unlock": "1000 Gold from Thriving/Devotion"
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
     }
   ],
   "roles": [
@@ -272,9 +347,9 @@
           "endSeconds": 120,
           "timeLabel": "1:20-2:00",
           "phase": "Turtle Setup",
-          "description": "Go to Turtle early, about 30 seconds before it appears at 2:00. Check bushes and keep a way to run away.",
+          "description": "Begin rotating toward Turtle around 1:40–1:45 for its 2:00 spawn; check the in-game timer and keep an exit route.",
           "checklist": [
-            "Be at Turtle-side river by 1:30",
+            "Begin rotating toward Turtle-side river around 1:40–1:45; adapt to the in-game timer and map position",
             "Check 2 bushes: river + pit entrance",
             "Ping Turtle spawn timer"
           ],
@@ -283,7 +358,7 @@
           "dont": "Don't start Turtle without your jungler.",
           "callout": "Go Turtle early",
           "compact": "Turtle Setup - Go Turtle early",
-          "instruction": "Go to Turtle early, about 30 seconds before it appears at 2:00. Check bushes and keep a way to run away.",
+          "instruction": "Begin rotating toward Turtle around 1:40–1:45 for its 2:00 spawn; check the in-game timer and keep an exit route.",
           "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
           "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
@@ -312,7 +387,7 @@
           "endSeconds": 240,
           "timeLabel": "2:30-4:00",
           "phase": "Post-Turtle",
-          "description": "After Turtle, regroup with the team and protect the nearest carry. You only have the Turtle shield if your team secured it; avoid chasing into unseen areas.",
+          "description": "After Turtle, regroup with the team and protect the nearest carry. Check the map-specific reward in-game and avoid chasing into unseen areas.",
           "checklist": [
             "Escort marksman or mid back to lane",
             "Check Gold-lane bush before marksman walks in",
@@ -323,7 +398,7 @@
           "dont": "Don't stay in river alone after Turtle.",
           "callout": "Stay with carry, reset",
           "compact": "Post-Turtle - Stay with carry, reset",
-          "instruction": "After Turtle, regroup with the team and protect the nearest carry. You only have the Turtle shield if your team secured it; avoid chasing into unseen areas.",
+          "instruction": "After Turtle, regroup with the team and protect the nearest carry. Check the map-specific reward in-game and avoid chasing into unseen areas.",
           "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
           "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
@@ -332,7 +407,7 @@
           "endSeconds": 300,
           "timeLabel": "4:00-5:00",
           "phase": "Turtle Setup / Mid Game",
-          "description": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Set up 20–30 seconds before it appears; use your available crowd control only when your team can follow. After 5:00 towers lose shield, pushing matters more.",
+          "description": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Set up shortly before it appears; use your available crowd control only when your team can follow. Check the current turret protection indicator and map rules before deciding whether to push.",
           "checklist": [
             "Check actual Turtle timer (in-game)",
             "Setup 20s early again",
@@ -343,7 +418,7 @@
           "dont": "Don't force second Turtle if your team is behind and split.",
           "callout": "Check the in-game Turtle timer and set up",
           "compact": "Turtle Setup - Check timer and position",
-          "instruction": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Set up 20–30 seconds before it appears; use your available crowd control only when your team can follow. After 5:00 towers lose shield, pushing matters more.",
+          "instruction": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Set up shortly before it appears; use your available crowd control only when your team can follow. Check the current turret protection indicator and map rules before deciding whether to push.",
           "objective_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
           "objective_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone."
         },
@@ -453,7 +528,9 @@
         "turtle_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone.",
         "lord_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
         "lord_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
-      }
+      },
+      "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+      "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
     },
     {
       "id": "initiator",
@@ -556,9 +633,9 @@
           "endSeconds": 120,
           "timeLabel": "1:20-2:00",
           "phase": "Turtle Setup",
-          "description": "Move toward Turtle-side river 20–30 seconds before its expected spawn. Check the in-game timer, keep an exit route, and wait for teammates before engaging.",
+          "description": "Begin rotating toward Turtle-side river around 1:40–1:45. Check the in-game timer, keep an exit route, and wait for teammates before engaging.",
           "checklist": [
-            "Be at Turtle-side river by 1:30",
+            "Begin rotating toward Turtle-side river around 1:40–1:45; adapt to the in-game timer and map position",
             "Check 2 bushes: river + pit entrance",
             "Ping Turtle spawn timer"
           ],
@@ -567,7 +644,7 @@
           "dont": "Don't start Turtle without your jungler.",
           "callout": "Go Turtle early, hide to start",
           "compact": "Turtle Setup - Go Turtle early",
-          "instruction": "Move toward Turtle-side river 20–30 seconds before its expected spawn. Check the in-game timer, keep an exit route, and wait for teammates before engaging.",
+          "instruction": "Begin rotating toward Turtle-side river around 1:40–1:45. Check the in-game timer, keep an exit route, and wait for teammates before engaging.",
           "objective_contest": "Set up early from safe vision. Engage on an exposed target only when damage dealers can follow; otherwise zone the pit and protect your jungler.",
           "objective_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick."
         },
@@ -737,7 +814,9 @@
         "turtle_trade": "If outnumbered, avoid a forced engage. Trade on the opposite side and wait for a safer pick.",
         "lord_contest": "Use the in-game timer, establish vision with teammates, and look for a favorable pick before Lord. Do not take a 50/50 secure against a nearby enemy jungler.",
         "lord_trade": "Give Lord when the setup is unsafe. Defend together and engage only if the enemy splits and allies can follow."
-      }
+      },
+      "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+      "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
     },
     {
       "id": "charge",
@@ -838,7 +917,7 @@
           "checklist": [
             "Scout Turtle river safely with a teammate",
             "Keep burst ready",
-            "Be at Turtle river by 1:30"
+            "Begin rotating toward Turtle around 1:40–1:45"
           ],
           "vision": "Turtle river",
           "decision": "Pick only if you can still contest Turtle.",
@@ -1015,7 +1094,9 @@
         "turtle_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick.",
         "lord_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
         "lord_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
-      }
+      },
+      "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+      "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
     },
     {
       "id": "control",
@@ -1110,7 +1191,7 @@
           "phase": "Turtle Setup",
           "description": "Move to Turtle river and track the enemy jungler or mid. Hold your control skill for an exposed threat; do not spend it only on the tank.",
           "checklist": [
-            "Be in Turtle-side bush by 1:30",
+            "Begin rotating toward Turtle around 1:40–1:45",
             "Ping enemy jungler position",
             "Save control skill for Turtle fight"
           ],
@@ -1289,7 +1370,9 @@
         "turtle_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up.",
         "lord_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
         "lord_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
-      }
+      },
+      "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+      "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
     },
     {
       "id": "support",
@@ -1393,7 +1476,7 @@
           "phase": "Turtle Setup",
           "description": "Go to Turtle with a teammate and get vision. Keep a safe way to run away. You are not the tank.",
           "checklist": [
-            "Be at Turtle river by 1:30 with teammate",
+            "Begin rotating toward Turtle around 1:40–1:45 with a teammate; adapt to the in-game timer",
             "Vision pit entrance",
             "Plan retreat"
           ],
@@ -1572,7 +1655,9 @@
         "turtle_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest.",
         "lord_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
         "lord_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
-      }
+      },
+      "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+      "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
     },
     {
       "id": "heal",
@@ -1676,7 +1761,7 @@
           "phase": "Turtle Setup",
           "description": "Rotate with a teammate toward Turtle river before the expected spawn. Keep healing utility ready and stay behind a frontline ally; do not enter dark areas alone.",
           "checklist": [
-            "Be at Turtle river by 1:30 with ally",
+            "Begin rotating toward Turtle around 1:40–1:45 with an ally; adapt to the in-game timer",
             "Favor proc ready",
             "Position behind frontline"
           ],
@@ -1855,19 +1940,25 @@
         "turtle_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone.",
         "lord_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
         "lord_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
-      }
+      },
+      "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+      "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
     }
   ],
   "changelog": [
     "from_v1_to_v2",
     "partial_patch_2_2_23_2026_12_04",
-    "content_review_in_progress_2026_12_04"
+    "content_review_in_progress_2026_12_04",
+    "source_audit_followup_2026_12_04: corrected Healing Turtle reward wording, removed unsupported Devotion percentage and universal turret-shield timing claim, clarified spell/emblem options are unverified general suggestions, and recorded primary-source limitations in meta.source_audit.",
+    "third_party_source_review_2026_12_04: consulted MLBBDex Roam/map/vision/timer guides and Rone Arena Academy docs; corrected Turtle cap to 4 per consulted map source, removed fixed Roam blessing unlock source claims due conflicting descriptions, and recorded source/version limits.",
+    "third_party_roam_audit_2026_12_04: compared guide with MLBBDex Roam, vision, map and timer guides/API plus Rone Arena Academy; aligned patch baseline to 2.2.23, corrected Turtle maximum to four per consulted map source, and documented candidate-pool and Roam-blessing source conflicts. latest stays false pending current live patch confirmation.",
+    "mlbbdex_roam_pool_reconciliation_2026_12_04: synchronized heroes.json multi-lane eligibility and the guide candidate pool to the trusted MLBBDex lane=Roam API (34 heroes); retained the app primary lane field and recorded source attribution."
   ],
   "objectives": {
     "turtle": {
       "first_spawn": 120,
       "respawn_after_slain": 120,
-      "max_count": 3,
+      "max_count": 4,
       "no_new_after_last_slain": 360,
       "auto_convert_at": 480
     },

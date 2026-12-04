@@ -21,11 +21,11 @@
     "Original 41 items kept unchanged (IDs, stats, buildPaths) so heroes.json references still work. New items use IDs 1017-1018, 2007-2013, 3010-3015, 4105-4112, 5006-5007, 5101, 6101, 9101-9103, 1101-1112, 2101-2110, 3101-3111, 9901-9903."
   ],
   "notes": [
-    "broadsword",
-    "portraitPattern",
-    "blessings",
-    "equipmentSource",
-    "portraitOverrides",
+    "broadsword: No item is literally named Broadsword in MLBB; the relevant Tier 2 component is Legion Sword (1106), as also recorded in patchChanges.",
+    "portraitPattern: All 99 item records have explicit portrait and fandomFile values. Their URLs use static.wikia.nocookie.net/mobile-legends/images/{first MD5 character}/{first two MD5 characters}/{fandomFile}; the per-file hash path is retained explicitly.",
+    "blessings: Individual Roam/Jungle blessing records are items 4106–4112; their effects are stored on each item's passive or active description. There is no separate root-level blessings map in this catalogue.",
+    "equipmentSource: The catalogue source URL is https://mobile-legends.fandom.com/wiki/Equipment (see the root source field).",
+    "portraitOverrides: There is no separate portraitOverrides map. All 99 item records carry explicit portrait and fandomFile values; use those per-item values rather than generating URLs from item names.",
     "Removed legacy entries: Roam Boots, Blade of Despair Fragment, Pirate's Dagger, and Mana Necklace. Equipment page direct access was blocked; names were cross-checked against its search-indexed mirrored list where available. This list may not be exhaustive.",
     "Removed Twilight Armor; replaced by Chastise Pauldron."
   ],
@@ -54,7 +54,8 @@
     "priceNote": "Explanation when there is no standalone shop price",
     "goodAgainst": "Item IDs this equipment counters",
     "badAgainst": "Item IDs that counter this equipment",
-    "goodWith": "Hero IDs with synergy for this equipment"
+    "goodWith": "Hero IDs with synergy for this equipment",
+    "notes": "Plain-language catalogue notes and verified asset/provenance clarifications."
   },
   "items": [
     {

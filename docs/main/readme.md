@@ -1,16 +1,13 @@
 # Main documentation
 
-Long-lived documentation for MLBB Plus lives here: the product overview, project
-structure, and feature/implementation guides that are kept up to date as the
-codebase changes.
+Maintained documentation for the current MLBB Plus codebase.
 
 | File | Contents |
 |---|---|
-| `setup.md` | Build & setup: JDK/SDK/Gradle versions, signing, data validator |
-| `overview.md` | Product purpose, capabilities, bundled-data snapshot, roadmap |
-| `structure.md` | Project structure, runtime flows, architecture, change-impact map |
-| `links.md` | Official Android/Kotlin/library docs, UX references, game-data provenance |
-| `icons.md` | Tabler Icons (KMP dependency): registry, mapping notes, license |
+| [`setup.md`](setup.md) | Toolchain, build/test commands, release signing, asset validation |
+| [`overview.md`](overview.md) | Product purpose, implemented capabilities, data snapshot, roadmap and source notes |
+| [`structure.md`](structure.md) | Current repository map, startup/data flow, platform boundaries and change-impact guide |
+| [`links.md`](links.md) | Platform/library references and game-data provenance/methodology |
+| [`icons.md`](icons.md) | Tabler icon registry and lane-emblem provenance |
 
-Temporary or dated documents (reviews, check reports, working notes) belong in
-[`../temp/`](../temp/) instead.
+Dated reviews and historical work notes belong in [`../temp/`](../temp/). The architecture and capability descriptions should match current source; historical implementation records should be read as dated context, not current specifications.

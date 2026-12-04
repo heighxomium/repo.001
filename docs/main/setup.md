@@ -42,9 +42,10 @@ Unit tests (JVM only, no device or emulator needed):
 python3 scripts/validate_assets.py
 ```
 
-Confirms every declared hero/item portrait path resolves and cross-checks the
-JSON catalogues. Engine and manifest maintenance scripts are described in
-[structure.md](structure.md#2-repository-layout).
+Checks JSON syntax, catalogue totals and IDs, portrait paths, and cross-file
+references. The repository also includes `scripts/build_hero_rankings.py` and
+its unit tests; see the script help and `docs/temp/hero-ranking-source-audit.md`
+for its current input/provenance notes.
 
 ## Bundled assets
 

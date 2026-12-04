@@ -112,6 +112,8 @@ data class Hero(
     val status: String = "live"
 ) {
     val isLive: Boolean get() = status != "advanced-server-only"
+    fun hasLane(target: String): Boolean =
+        (lanes.ifEmpty { listOf(lane) }).any { it.equals(target, ignoreCase = true) }
     // heroes.json fills win/pick/ban with 0.50 / 0.03 / 0.03 / 0.0 for heroes that have no
     // tracked data yet. Showing those as real stats is misleading, so the screens use this.
     val hasLiveStats: Boolean get() =
@@ -277,7 +279,7 @@ object JsonLoader {
 
     fun loadHeroes(context: Context): List<Hero> {
         return try {
-            val text = context.assets.open("heroes.json").bufferedReader().use { it.readText() }
+            val text = DatasetStore.open(context, "heroes.json").bufferedReader().use { it.readText() }
             val arr = JSONObject(text).getJSONArray("heroes")
             val out = mutableListOf<Hero>()
             for (i in 0 until arr.length()) {
@@ -382,7 +384,7 @@ object JsonLoader {
 
     fun loadItems(context: Context): List<Item> {
         return try {
-            val text = context.assets.open("items.json").bufferedReader().use { it.readText() }
+            val text = DatasetStore.open(context, "items.json").bufferedReader().use { it.readText() }
             val arr = JSONObject(text).getJSONArray("items")
             val out = mutableListOf<Item>()
             for (i in 0 until arr.length()) {
@@ -476,7 +478,7 @@ object JsonLoader {
 
     fun loadPatchNotes(context: Context): PatchNotesFile {
         return try {
-            val text = context.assets.open("patch_notes.json").bufferedReader().use { it.readText() }
+            val text = DatasetStore.open(context, "patch_notes.json").bufferedReader().use { it.readText() }
             val root = JSONObject(text)
             // Flat layout (the shipped patch_notes.json): the root IS the Original Server block.
             // Falling back to the root keeps every hero change, item change, highlight and note.
@@ -495,7 +497,7 @@ object JsonLoader {
             // The new heroes.json is the authoritative patch manifest for hero changes.
             // Merge its compact {hero,id,type,detail} entries into the richer legacy patch model.
             val heroRoot = runCatching {
-                JSONObject(context.assets.open("heroes.json").bufferedReader().use { it.readText() })
+                JSONObject(DatasetStore.open(context, "heroes.json").bufferedReader().use { it.readText() })
             }.getOrNull() ?: return fileNotes
             val manifestChanges = heroRoot.optJSONArray("patchChanges") ?: JSONArray()
             val manifestHeroes = (0 until manifestChanges.length()).mapNotNull { index ->
@@ -603,7 +605,7 @@ object GameData {
         liveHeroes.filter { it.isMeta }.sortedByDescending { it.winRate }.take(8)
             .ifEmpty { liveHeroes.sortedByDescending { it.winRate }.take(8) }
 
-    val roamHeroes: List<Hero> get() = liveHeroes.filter { it.lane == "Roam" }
+    val roamHeroes: List<Hero> get() = liveHeroes.filter { it.hasLane("Roam") }
 
     // Synchronized and idempotent, and uses the application context only. Call it from an
     // Activity or Service onCreate() before the first composition. Do not call it from a
@@ -622,10 +624,10 @@ object GameData {
         items = it
         patchNotes = p
         heroesLatest = runCatching {
-            JSONObject(appContext.assets.open("heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
+            JSONObject(DatasetStore.open(appContext, "heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
         }.getOrDefault(false)
         itemsLatest = runCatching {
-            JSONObject(appContext.assets.open("items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
+            JSONObject(DatasetStore.open(appContext, "items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
         }.getOrDefault(false)
         cachedHeroesById = heroes.associateBy { hero -> hero.id }
         cachedItemsById = items.associateBy { item -> item.id }

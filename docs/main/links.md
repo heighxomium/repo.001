@@ -1,6 +1,6 @@
 # MLBB Plus — Documentation, Resources, and Data Sources
 
-This index separates **official platform documentation**, **UX references**, **game-data / matchup sources**, and **project-local documentation**. A link being listed does not mean the app calls that website at runtime. The current app ships local JSON assets and does not fetch these sources while running.
+This index separates **official platform documentation**, **UX references**, **game-data / matchup sources**, and **project-local documentation**. A link being listed does not mean the app calls that website at runtime. The app uses local JSON assets for normal operation; only the explicit Settings dataset-update action fetches the repository's JSON files from GitHub.
 
 ## 1. Android platform and app architecture
 
@@ -39,7 +39,7 @@ This index separates **official platform documentation**, **UX references**, **g
 | [Material Design 3](https://m3.material.io/) | Design tokens, component behavior, hierarchy, and interaction patterns. |
 | [Material Design — Accessibility](https://m3.material.io/foundations/accessible-design/overview) | Contrast, readable typography, accessible controls, and inclusive interaction. |
 
-These are design references, not a claim that every recommendation has already been implemented. See [refactoring-report.md](../temp/refactoring-report.md) for the file-by-file review and implemented UX changes.
+These are design references, not a claim that every recommendation has already been implemented. See [overview.md](overview.md) for the product capabilities and [structure.md](structure.md) for the current implementation map.
 
 ## 3. MLBB game-data and matchup references
 
@@ -97,15 +97,15 @@ The current snapshot method and interpretation limits are described in this sect
 | Coil 3 | [Coil documentation](https://coil-kt.github.io/coil/) | Compose image loading / bundled asset image rendering. |
 | Gradle version catalog | [Gradle version catalogs](https://docs.gradle.org/current/userguide/version_catalogs.html) | Centralized dependency/plugin versions in `gradle/libs.versions.toml`. |
 
-Exact dependency versions are recorded in `gradle/libs.versions.toml`; see [structure.md](structure.md#7-build-platform-and-dependencies) for the snapshot's version table.
+Exact dependency versions are recorded in `gradle/libs.versions.toml`; see [setup.md](setup.md#requirements) and [structure.md](structure.md#6-platform-and-build-facts) for the current build configuration.
 
 ## 5. Project-local documentation
 
-- [overview.md](overview.md) — mission, vision, current capabilities, technology stack, and roadmap.
-- [structure.md](structure.md) — file-by-file map, dependency/data flow, service lifecycle, and change-impact guide.
-- [refactoring-report.md](../temp/refactoring-report.md) — exhaustive Kotlin review, per-file recommendations, UI changes, and validation notes (see its 27 November 2026 addendum for the data-refresh sync).
-- [ux-redesign.md](ux-redesign.md) — Material 3 UX audit, information architecture, design system, screen-by-screen redesign, key flows, accessibility and QA checklists.
-- `../scripts/validate_assets.py` — the asset validator referenced throughout these docs.
+- [overview.md](overview.md) — mission, capabilities, bundled-data snapshot, and roadmap.
+- [structure.md](structure.md) — repository map, runtime/data flow, service lifecycle, and change-impact guide.
+- [setup.md](setup.md) — build, test, signing, and validator instructions.
+- [icons.md](icons.md) — icon registry and bundled lane-emblem provenance.
+- `../../scripts/validate_assets.py` — the asset validator referenced throughout these docs.
 
 ## 6. Maintenance rules for this link index
 
@@ -198,11 +198,10 @@ These are design references, not evidence that every recommendation is fully imp
 
 ## 9. Canonical documentation map
 
-The current documentation set is:
+The current maintained documentation set is:
 - `overview.md` — product mission, capabilities, snapshot, and roadmap.
 - `structure.md` — repository map, runtime/data flow, file responsibilities, and change-impact guide.
 - `links.md` — external platform/design/game-data references, matchup methodology, and maintenance caveats.
-- `refactoring-report.md` — Kotlin file-by-file review, applied refactors, remaining recommendations, and validation record.
 
 
 ## 10. Additional references used by the refactor

@@ -5,7 +5,7 @@
   "patchDate": "2026-11-11",
   "patchName": "Patch 2.2.23 — Popol and Kupa Revamp (Original Server)",
   "season": "Season 42 — Starward Decade",
-  "source": "MLBB Plus local data, updated to Patch 2.2.23 (Nov 11, 2026 Original Server). Hero base stats, titles, roles, skills and lore cross-checked vs MLBB in-game patch notes (Kazuki Official / mlbb.tools / timesaver.gg mirror), MLBB Wiki (Fandom) hero stats tables, and MLBBGuides / MLBB Draft hero DB (Nov 2026). Win/Pick/Ban rates are Nov 2026 community tracker estimates (MLBBGuides Nov 1 2026 + MLBBDex 2.2.23 tier list) — they shift daily, treat as tier guidance not live ranked data. New heroes Obsidia (130), Sora (131), Marcel (132), Hirara (133) are 2025-2026 additions included in 133 roster. Dori (Advance Server 2.2.30) is NOT in Original Server 2.2.23, so not included.",
+  "source": "MLBB Plus local data, updated to Patch 2.2.23 (Nov 11, 2026 Original Server). Hero base stats, titles, roles, skills and lore cross-checked vs MLBB in-game patch notes (Kazuki Official / mlbb.tools / timesaver.gg mirror), MLBB Wiki (Fandom) hero stats tables, and MLBBGuides / MLBB Draft hero DB (Nov 2026). Win/Pick/Ban rates are Nov 2026 community tracker estimates (MLBBGuides Nov 1 2026 + MLBBDex 2.2.23 tier list) — they shift daily, treat as tier guidance not live ranked data. New heroes Obsidia (130), Sora (131), Marcel (132), Hirara (133) are 2025-2026 additions included in 133 roster. Dori (Advance Server 2.2.30) is NOT in Original Server 2.2.23, so not included. Roam and multi-lane tags reconciled to MLBBDex public hero API (2026-12-04; upstream Mobile Legends Wiki, CC BY-SA); see laneSource.",
   "totalHeroes": 133,
   "patchChanges": [
     {
@@ -434,7 +434,8 @@
       "secondaryRole": null,
       "lane": "Jungle",
       "lanes": [
-        "Jungle"
+        "Jungle",
+        "Roam"
       ],
       "tier": "S+",
       "difficulty": 4,
@@ -539,7 +540,8 @@
       },
       "tags": [
         "assassin",
-        "jungle"
+        "jungle",
+        "roam"
       ],
       "patchVersion": "2.2.23",
       "file": "saber.webp",
@@ -7783,7 +7785,8 @@
       "secondaryRole": null,
       "lane": "Jungle",
       "lanes": [
-        "Jungle"
+        "Jungle",
+        "Roam"
       ],
       "tier": "B",
       "difficulty": 5,
@@ -7888,7 +7891,8 @@
       },
       "tags": [
         "assassin",
-        "jungle"
+        "jungle",
+        "roam"
       ],
       "patchVersion": "2.2.23",
       "file": "helcurt.webp",
@@ -9008,8 +9012,7 @@
       "secondaryRole": null,
       "lane": "EXP Lane",
       "lanes": [
-        "EXP Lane",
-        "Roam"
+        "EXP Lane"
       ],
       "tier": "B",
       "difficulty": 4,
@@ -11614,7 +11617,8 @@
       "secondaryRole": "Support",
       "lane": "Mid Lane",
       "lanes": [
-        "Mid Lane"
+        "Mid Lane",
+        "Roam"
       ],
       "tier": "B",
       "difficulty": 6,
@@ -11719,7 +11723,8 @@
       },
       "tags": [
         "mage",
-        "mid-lane"
+        "mid-lane",
+        "roam"
       ],
       "patchVersion": "2.2.23",
       "file": "faramis.webp",
@@ -11767,8 +11772,9 @@
       "title": "Tribal Warrior",
       "role": "Fighter",
       "secondaryRole": null,
-      "lane": "EXP Lane",
+      "lane": "Roam",
       "lanes": [
+        "Roam",
         "EXP Lane"
       ],
       "tier": "A",
@@ -11872,6 +11878,7 @@
       },
       "tags": [
         "fighter",
+        "roam",
         "exp-lane"
       ],
       "patchVersion": "2.2.23",
@@ -14987,8 +14994,9 @@
       "title": "Desert Scimitar",
       "role": "Fighter",
       "secondaryRole": null,
-      "lane": "EXP Lane",
+      "lane": "Roam",
       "lanes": [
+        "Roam",
         "EXP Lane"
       ],
       "tier": "B",
@@ -15094,6 +15102,7 @@
       },
       "tags": [
         "fighter",
+        "roam",
         "exp-lane"
       ],
       "patchVersion": "2.2.23",
@@ -15142,10 +15151,9 @@
       "title": "Dino Rider",
       "role": "Tank",
       "secondaryRole": "Fighter",
-      "lane": "Jungle",
+      "lane": "EXP Lane",
       "lanes": [
-        "Jungle",
-        "Roam"
+        "EXP Lane"
       ],
       "tier": "A",
       "difficulty": 4,
@@ -15250,7 +15258,7 @@
       },
       "tags": [
         "tank",
-        "jungle"
+        "exp-lane"
       ],
       "patchVersion": "2.2.23",
       "file": "barats.webp",
@@ -16991,9 +16999,8 @@
       "title": "Ancient Guard",
       "role": "Tank",
       "secondaryRole": "Marksman",
-      "lane": "Roam",
+      "lane": "EXP Lane",
       "lanes": [
-        "Roam",
         "EXP Lane"
       ],
       "tier": "S",
@@ -17099,7 +17106,7 @@
       },
       "tags": [
         "tank",
-        "roam"
+        "exp-lane"
       ],
       "patchVersion": "2.2.23",
       "file": "edith.webp",
@@ -20553,5 +20560,13 @@
       "C": "Currently weaker picks that need favorable drafts or buffs."
     },
     "metaFlagRule": "isMeta is true exactly when tier is S+."
+  },
+  "laneSource": {
+    "name": "MLBBDex public hero API, lane=Roam",
+    "url": "https://mlbbdex.com/api/v1/heroes?lane=Roam",
+    "checked": "2026-12-04",
+    "candidateCount": 34,
+    "upstreamSource": "Mobile Legends Wiki via MLBBDex API (CC BY-SA)",
+    "note": "The API returns multi-lane labels. Primary lane remains in hero.lane; all supported lanes are represented in hero.lanes."
   }
 }

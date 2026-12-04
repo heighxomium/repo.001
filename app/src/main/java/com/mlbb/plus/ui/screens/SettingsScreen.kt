@@ -285,6 +285,9 @@ private fun SettingsContent(
             }
 
 
+            SectionLabel("DATASETS")
+            DatasetUpdateCard()
+
             SectionLabel("HELP")
             AppCard(
                 onClick = onOpenKnowledgeBase,

@@ -137,7 +137,7 @@ object GuideLoader {
 
     private fun load(context: Context, role: String, heroesByName: Map<String, Hero>): GuideFile? = runCatching {
         val assetName = assetNameFor(role)
-        val root = JSONObject(context.assets.open(assetName).bufferedReader().use { it.readText() })
+        val root = JSONObject(DatasetStore.open(context, assetName).bufferedReader().use { it.readText() })
         val meta = root.optJSONObject("meta") ?: JSONObject()
         val key = role.lowercase()
 

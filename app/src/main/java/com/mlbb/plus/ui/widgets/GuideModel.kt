@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.widgets
 
+import com.mlbb.plus.ui.model.DatasetStore
+
 /* Guide JSON model, parsing, objective timers and the step-to-speech mapping. See OverlayWidgets.kt for the file map. */
 
 import android.content.Context
@@ -224,7 +226,7 @@ private fun parseBuffList(array: JSONArray?): List<GuideBlessing> {
 }
 
 internal fun loadGuide(context: Context, role: String): GuideData = runCatching {
-    val source = context.assets.open(guideAssetFor(role)).bufferedReader().use { it.readText() }
+    val source = DatasetStore.open(context, guideAssetFor(role)).bufferedReader().use { it.readText() }
     val root = JSONObject(source)
     val roles = root.optJSONArray("roles") ?: root.optJSONArray("plans") ?: root.optJSONArray("types") ?: JSONArray()
     val plans = buildList {

@@ -39,7 +39,7 @@ This index separates **official platform documentation**, **UX references**, **g
 | [Material Design 3](https://m3.material.io/) | Design tokens, component behavior, hierarchy, and interaction patterns. |
 | [Material Design — Accessibility](https://m3.material.io/foundations/accessible-design/overview) | Contrast, readable typography, accessible controls, and inclusive interaction. |
 
-These are design references, not a claim that every recommendation has already been implemented. See [refactoring-report.md](../temp/refactoring-report.md) for the file-by-file review and implemented UX changes.
+These are design references, not a claim that every recommendation has already been implemented. See `refactoring-report.md` (not in this snapshot) for the file-by-file review and implemented UX changes.
 
 ## 3. MLBB game-data and matchup references
 
@@ -103,8 +103,8 @@ Exact dependency versions are recorded in `gradle/libs.versions.toml`; see [stru
 
 - [overview.md](overview.md) — mission, vision, current capabilities, technology stack, and roadmap.
 - [structure.md](structure.md) — file-by-file map, dependency/data flow, service lifecycle, and change-impact guide.
-- [refactoring-report.md](../temp/refactoring-report.md) — exhaustive Kotlin review, per-file recommendations, UI changes, and validation notes (see its 27 November 2026 addendum for the data-refresh sync).
-- [ux-redesign.md](ux-redesign.md) — Material 3 UX audit, information architecture, design system, screen-by-screen redesign, key flows, accessibility and QA checklists.
+- `refactoring-report.md` (not in this snapshot) — exhaustive Kotlin review, per-file recommendations, UI changes, and validation notes (see its 27 November 2026 addendum for the data-refresh sync).
+- `ux-redesign.md` (not in this snapshot) — Material 3 UX audit, information architecture, design system, screen-by-screen redesign, key flows, accessibility and QA checklists.
 - `../scripts/validate_assets.py` — the asset validator referenced throughout these docs.
 
 ## 6. Maintenance rules for this link index

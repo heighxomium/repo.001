@@ -112,13 +112,14 @@ MLBB-Plus/
 │   │   ├── overview.md                       (product overview & data snapshot)
 │   │   ├── structure.md                      (this file: architecture & flows)
 │   │   ├── links.md                          (external references & provenance)
-│   │   ├── icons.md                          (Tabler icon system)
-│   │   ├── spell-tracker-window.md           (overlay window sizing notes)
-│   │   └── ux-redesign.md                    (Material 3 UX audit & design system)
+│   │   └── icons.md                          (Tabler icon system)
 │   └── temp/                                 (short-lived / dated docs)
-│       ├── refactoring-report.md
-│       ├── review-2026-11-27.md
-│       └── static-checks-2026-11-28.md
+│       ├── behavior-spec-2026-12-04.md       (expected behaviour, derived from source)
+│       ├── canvas-12022026.md
+│       ├── launch-crash-review-2026-12-04.md
+│       ├── rebuild-canvas-2026-12-04.md
+│       ├── readme.md
+│       └── review-2026-12-03.md
 ├── scripts/
 │   ├── refresh.yml                           (the refresh scope contract)
 │   ├── refresh_plan.py                       (validates the plan, runs its checks)
@@ -167,7 +168,7 @@ scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named
 
 ### The two CI workflows
 
-`.github/workflows/agent.yml` (Android CI) is the gate: it compiles, lints and runs the unit tests on every pull request. `.github/workflows/release.yml` (Android Release Build) only produces the artifacts — the debug APK, the release APK and the AAB — and does **not** run the unit tests again, because the CI workflow already ran them on the same commit. Both workflows turn a failure into an annotation: the Kotlin compiler errors with their file and line, and a Gradle failure (a dependency that cannot be resolved, a task that cannot run) or a failing test with its reason, so a red check says why it is red without opening the log.
+`.github/workflows/ci.yml` (Android CI) is the gate: it compiles, lints and runs the unit tests on every pull request. `.github/workflows/release.yml` (Android Release Build) only produces the artifacts — the debug APK, the release APK and the AAB — and does **not** run the unit tests again, because the CI workflow already ran them on the same commit. Both workflows turn a failure into an annotation: the Kotlin compiler errors with their file and line, and a Gradle failure (a dependency that cannot be resolved, a task that cannot run) or a failing test with its reason, so a red check says why it is red without opening the log.
 
 ## 3. Startup and navigation chain
 
@@ -402,7 +403,7 @@ The versions above are read from `gradle/libs.versions.toml`, `app/build.gradle.
 3. **Root navigation is hand-managed.** Navigation state lives in `MainActivity` rather than Navigation Compose / Navigation 3. Preserve Back and cross-screen return behavior when modifying it.
 4. **Preferences use SharedPreferences directly.** The current saved values are last role, last guide type, and auto-start-last-role. DataStore would be a reasonable future migration if settings grow.
 5. **Bundled content is static until the app is updated.** There is no in-app data downloader or background content refresh in this snapshot.
-6. **Tests are not present in this repository snapshot.** Add parser tests, schema/ID integrity tests, and service/permission behavior tests before expanding the data/update pipeline.
+6. **Tests exist but do not cover everything.** `app/src/test/` holds 14 test files (JUnit and Robolectric), covering the launch policy, the game-data update, the catalogue snapshot, app state and navigation, and others. Count them with `grep -r @Test app/src/test`. Guide linking and patch merging are still untested.
 7. **Build verification is environment-dependent.** A full build requires the configured Android SDK and successful dependency / Gradle distribution resolution.
 
 ## 10. Documentation cross-links
@@ -410,7 +411,7 @@ The versions above are read from `gradle/libs.versions.toml`, `app/build.gradle.
 - Product mission and roadmap: [overview.md](overview.md)
 - External references and sources: [links.md](links.md)
 - Matchup data methodology: [links.md](links.md#3-mlbb-game-data-and-matchup-references)
-- Kotlin review and UX/UI decisions: [refactoring-report.md](../temp/refactoring-report.md)
+- Kotlin review and UX/UI decisions: `refactoring-report.md` (not in this snapshot)
 
 
 ## 11. UX changes and implementation boundaries
@@ -418,7 +419,7 @@ The versions above are read from `gradle/libs.versions.toml`, `app/build.gradle.
 The refactor improves the catalogue experience while preserving the floating guide's original in-match purpose.
 
 Implemented in this pass:
-- Hero and item grids use a fixed five-column grid. **Correction (2026-11-27):** an earlier revision of this section said "adaptive columns instead of seven fixed columns"; the shipped code uses `GridCells.Fixed(5)` in both `HeroesScreen.kt` and `ItemsScreen.kt`, with a comment recording that `GridCells.Adaptive` produced three ~102dp columns on a phone. An adaptive grid is proposed in [ux-redesign.md](ux-redesign.md), not implemented.
+- Hero and item grids use a fixed five-column grid. **Correction (2026-11-27):** an earlier revision of this section said "adaptive columns instead of seven fixed columns"; the shipped code uses `GridCells.Fixed(5)` in both `HeroesScreen.kt` and `ItemsScreen.kt`, with a comment recording that `GridCells.Adaptive` produced three ~102dp columns on a phone. An adaptive grid is proposed in `ux-redesign.md` (not in this snapshot), not implemented.
 - Search, category/role/tier filters, and sort selections use saveable state.
 - Hero and item sorting controls are visible and connected to their existing sort state.
 - Removed item entries remain available in the data model but are excluded from the active item catalogue.
@@ -426,7 +427,7 @@ Implemented in this pass:
 - Item portraits exist for every item record and have a runtime fallback through Coil.
 - The overlay service validates role and playstyle IDs when starting or restoring the widget.
 
-Implemented in the 2026-11-27 redesign/data-sync pass (details in [ux-redesign.md](ux-redesign.md) and `overview.md` §14):
+Implemented in the 2026-11-27 redesign/data-sync pass (details in `ux-redesign.md` (not in this snapshot) and `overview.md` §14):
 - `HeroDetailScreen` and `ItemDetailScreen` now render a visible back control (`DetailBackBar`); both previously accepted an `onBack` callback and never used it.
 - Predictive back enabled (`android:enableOnBackInvokedCallback="true"`).
 - New Material 3 token files (`theme/Color.kt`, `theme/Type.kt`, `theme/Dimens.kt`), reusable components (`components/AppComponents.kt`), route/tab definitions (`navigation/AppRoute.kt`), and a lightweight `viewmodel/AppViewModel.kt`. `AppUiTheme` gained `darkTheme` / `dynamicColor` parameters but still defaults to dark, because screens read `AppUiColors.*` directly.

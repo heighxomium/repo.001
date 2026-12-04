@@ -181,7 +181,7 @@ MLBB Plus is free, has no ads, and sells nothing; that is what keeps the use ins
 | Service | Android foreground service declared as `specialUse` for the overlay use case |
 | Release optimization | R8 minification and resource shrinking enabled for release |
 
-There is currently no remote backend, authentication, analytics SDK, database, dependency-injection framework, repository layer, or automated test suite in this repository snapshot. Do not document these as existing features until they are implemented.
+There is currently no remote backend, authentication, analytics SDK, database, dependency-injection framework, or repository layer in this repository snapshot. Unit tests live under `app/src/test/`. Do not document these as existing features until they are implemented.
 
 ## 8. Roadmap
 
@@ -257,8 +257,8 @@ A release should not be considered ready until:
 
 - Read [structure.md](structure.md) for the detailed file map, dependency chains, and data flow.
 - Read [links.md](links.md) for Android documentation, UX references, game-data sources, matchup methodology, and the external source index.
-- Read [refactoring-report.md](../temp/refactoring-report.md) for the exhaustive Kotlin review and applied refactors.
-- Read [ux-redesign.md](ux-redesign.md) for the Material 3 UX audit, design system, screen-by-screen redesign, and the accessibility / QA checklists.
+- Read `refactoring-report.md` (not in this snapshot) for the exhaustive Kotlin review and applied refactors.
+- Read `ux-redesign.md` (not in this snapshot) for the Material 3 UX audit, design system, screen-by-screen redesign, and the accessibility / QA checklists.
 
 
 ## 11. UX / UI implementation record
@@ -286,7 +286,7 @@ Home is now: header → guide setup card (position, playstyle, briefing, picks, 
 
 Two follow-on corrections: `HomeScreen` no longer accepts `onOpenHeroes` / `onOpenItems` / `onOpenPatchNotes` (their only consumers were removed, and an accepted-but-unwired callback is a silent no-op), and `GameData.topMetaHeroes` in `Models.kt` now has no caller — it is retained as a data-layer helper but is currently dead code.
 
-> **Correction (27 November 2026):** this section previously stated that `MLBBPlusTheme.kt` was unchanged. It has since been extended: the file holds two separate themes — `AppUiTheme` / `AppUiColors` for the main app and `MLBBPlusTheme` / `MLBBPlusColors` for the floating overlay. The Material 3 redesign pass added `darkTheme` / `dynamicColor` parameters to `AppUiTheme` and pointed it at the new `Color.kt` / `Type.kt` token files. **The overlay theme and overlay behaviour were not changed**, and `AppUiTheme` still defaults to dark because screens read `AppUiColors.*` directly. See [ux-redesign.md](ux-redesign.md).
+> **Correction (27 November 2026):** this section previously stated that `MLBBPlusTheme.kt` was unchanged. It has since been extended: the file holds two separate themes — `AppUiTheme` / `AppUiColors` for the main app and `MLBBPlusTheme` / `MLBBPlusColors` for the floating overlay. The Material 3 redesign pass added `darkTheme` / `dynamicColor` parameters to `AppUiTheme` and pointed it at the new `Color.kt` / `Type.kt` token files. **The overlay theme and overlay behaviour were not changed**, and `AppUiTheme` still defaults to dark because screens read `AppUiColors.*` directly. See `ux-redesign.md` (not in this snapshot).
 
 ## 12. Matchup snapshot audit summary
 
@@ -303,9 +303,9 @@ The audit is a coverage/shape check, not proof that every recommendation is stra
 
 ## 13. Refactoring snapshot (21 November 2026, re-verified 27 November 2026)
 
-The latest repository refactor fixes model/UI mismatches in the item and hero screens, restores the shared `AssetImage` API expected by catalogue screens, adds item status handling, makes catalogue filters and sorting saveable, and validates overlay role/playstyle defaults. All item JSON image paths resolve to local WebP files — re-verified on 2026-11-27 for all **99** active item records and all **133** hero records. See [refactoring-report.md](../temp/refactoring-report.md) for the complete file-by-file review and build-validation caveat.
+The latest repository refactor fixes model/UI mismatches in the item and hero screens, restores the shared `AssetImage` API expected by catalogue screens, adds item status handling, makes catalogue filters and sorting saveable, and validates overlay role/playstyle defaults. All item JSON image paths resolve to local WebP files — re-verified on 2026-11-27 for all **99** active item records and all **133** hero records. See `refactoring-report.md` (not in this snapshot) for the complete file-by-file review and build-validation caveat.
 
-> **Correction (27 November 2026):** this section previously said the refactor "switches hero/item catalogues to adaptive grids". The shipped code uses `GridCells.Fixed(5)` in both `HeroesScreen.kt` and `ItemsScreen.kt`, with an explicit comment that `Adaptive` produced three ~102dp columns on a phone. Fixed(5) is the current reality; an adaptive grid (`GridCells.Adaptive(64.dp)`, which equals five columns on a 360dp phone) is a *proposal* in [ux-redesign.md](ux-redesign.md), not implemented behaviour.
+> **Correction (27 November 2026):** this section previously said the refactor "switches hero/item catalogues to adaptive grids". The shipped code uses `GridCells.Fixed(5)` in both `HeroesScreen.kt` and `ItemsScreen.kt`, with an explicit comment that `Adaptive` produced three ~102dp columns on a phone. Fixed(5) is the current reality; an adaptive grid (`GridCells.Adaptive(64.dp)`, which equals five columns on a 360dp phone) is a *proposal* in `ux-redesign.md` (not in this snapshot), not implemented behaviour.
 
 ## 14. Data refresh record (27 November 2026)
 

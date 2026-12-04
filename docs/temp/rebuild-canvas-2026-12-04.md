@@ -44,7 +44,7 @@ One caveat shapes the whole plan. The survey (§3–§4) found **no defect in th
 
 The review also contains a stale statement that `build.gradle.kts` cites a missing review file. That citation is no longer in the build file.
 
-**Documentation errors found during the survey, to fix in the rebuild:**
+**Documentation errors found during the survey (fixed in checkpoint 3):**
 
 - `docs/main/structure.md` §9 says "Tests are not present in this repository snapshot". Twelve test files exist.
 - 11 relative links in `docs/main` point at files that do not exist (`refactoring-report.md`, `ux-redesign.md`).
@@ -130,10 +130,10 @@ The result selects C, B, or a targeted fix.
 | `scripts/tests/test_refresh.py` | Local, and `refresh.yml` | Passes (exit 0) |
 | `scripts/refresh_plan.py --check` | Local, and `refresh.yml` | Passes, 0 errors, 3 warnings |
 | `scripts/validate_assets.py` | Local, `refresh.yml`, `release.yml` | Passes, 1 warning |
-| ktlint and detekt | `ci.yml` | Green in run 47269948254 (latest on this branch) |
-| Qodana JVM community | `ci.yml` | Green in run 47269948254 |
-| Android lint, `assembleDebug`, `testDebugUnitTest` | `ci.yml` | Green in run 47269948254 |
-| `assembleRelease` and `bundleRelease` | `release.yml` | Green in run 47261375217 (`workflow_dispatch` on `main`) |
+| ktlint and detekt | `ci.yml` | Green in run 47307429433 (`ee192d0`) |
+| Qodana JVM community | `ci.yml` | Green in run 47307429433 (`ee192d0`) |
+| Android lint, `assembleDebug`, `testDebugUnitTest` | `ci.yml` | Green in run 47307429433 (`ee192d0`) |
+| `assembleRelease` and `bundleRelease` | `release.yml` | Green in run 47307429460 (`ee192d0`); earlier run 47261375217 on `main` |
 | Gradle build locally | Not possible here: no JDK, no Android SDK, and `services.gradle.org`, `dl.google.com` and `repo1.maven.org` are unreachable | Not run |
 | Device launch, overlay start, boot start | The user's device | Not run |
 

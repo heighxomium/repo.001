@@ -112,7 +112,10 @@ class MainActivity : ComponentActivity() {
             initializeAfterData()
         } else {
             lifecycleScope.launch {
-                withContext(Dispatchers.IO) { GameData.load(this@MainActivity) }
+                // The files are read off the main thread. The catalogue is published back here, on the
+                // main thread, so the screens never see it change under them.
+                val catalogue = withContext(Dispatchers.IO) { GameData.prepare(this@MainActivity) }
+                GameData.publish(catalogue)
                 AppLogger.log("MainActivity game data loaded")
                 dataReady = true
                 initializeAfterData()

@@ -1,6 +1,8 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.mlbb.plus.data.GameDataAssets
@@ -614,15 +616,47 @@ object JsonLoader {
 // ---------- GameData - single source of truth ----------
 
 object GameData {
+    /**
+     * Everything the screens and the overlay read, as one immutable value.
+     *
+     * It is built off the main thread and published in a single write, so a reader never sees
+     * the new heroes next to the old items, or a new index next to an old catalogue.
+     */
+    internal class Catalogue(
+        val heroes: List<Hero>,
+        val items: List<Item>,
+        val patchNotes: PatchNotesFile,
+        val guides: Map<String, GuideFile>,
+        val heroesLatest: Boolean,
+        val itemsLatest: Boolean,
+        val loaded: Boolean,
+        val heroesById: Map<Int, Hero>,
+        val itemsById: Map<Int, Item>,
+        val heroGuideIndex: Map<Int, List<HeroGuideRef>>,
+        val itemGuideIndex: Map<String, List<ItemGuideRef>>,
+        val heroesByCoreItem: Map<Int, List<Hero>>
+    ) {
+        companion object {
+            val EMPTY = Catalogue(
+                heroes = emptyList(),
+                items = emptyList(),
+                patchNotes = PatchNotesFile(),
+                guides = emptyMap(),
+                heroesLatest = false,
+                itemsLatest = false,
+                loaded = false,
+                heroesById = emptyMap(),
+                itemsById = emptyMap(),
+                heroGuideIndex = emptyMap(),
+                itemGuideIndex = emptyMap(),
+                heroesByCoreItem = emptyMap()
+            )
+        }
+    }
+
     // The catalogue is snapshot state, so every screen that reads it recomposes when a
     // downloaded update replaces it. The public API below stays the same.
-    private val heroesState = mutableStateOf(emptyList<Hero>())
-    private val itemsState = mutableStateOf(emptyList<Item>())
-    private val patchNotesState = mutableStateOf(PatchNotesFile())
-    private val guidesState = mutableStateOf<Map<String, GuideFile>>(emptyMap())
-    private val heroesLatestState = mutableStateOf(false)
-    private val itemsLatestState = mutableStateOf(false)
-    private val isLoadedState = mutableStateOf(false)
+    private val catalogueState = mutableStateOf(Catalogue.EMPTY)
 
     /**
      * Bumped every time the catalogue is replaced.
@@ -632,30 +666,26 @@ object GameData {
      */
     private val revisionState = mutableIntStateOf(0)
 
-    val heroes: List<Hero> get() = heroesState.value
-    val items: List<Item> get() = itemsState.value
-    val patchNotes: PatchNotesFile get() = patchNotesState.value
-    val guides: Map<String, GuideFile> get() = guidesState.value
-    val heroesLatest: Boolean get() = heroesLatestState.value
-    val itemsLatest: Boolean get() = itemsLatestState.value
-    val isLoaded: Boolean get() = isLoadedState.value
+    private val catalogue: Catalogue get() = catalogueState.value
+
+    val heroes: List<Hero> get() = catalogue.heroes
+    val items: List<Item> get() = catalogue.items
+    val patchNotes: PatchNotesFile get() = catalogue.patchNotes
+    val guides: Map<String, GuideFile> get() = catalogue.guides
+    val heroesLatest: Boolean get() = catalogue.heroesLatest
+    val itemsLatest: Boolean get() = catalogue.itemsLatest
+    val isLoaded: Boolean get() = catalogue.loaded
 
     /** Counts up whenever the catalogue was replaced by a downloaded update. */
     val revision: Int get() = revisionState.intValue
 
-    // Maps are built once in load(). Rebuilding them on every read caused per-recomposition work.
-    @Volatile private var cachedHeroesById: Map<Int, Hero> = emptyMap()
+    val heroesById: Map<Int, Hero> get() = catalogue.heroesById
+    val itemsById: Map<Int, Item> get() = catalogue.itemsById
 
-    @Volatile private var cachedItemsById: Map<Int, Item> = emptyMap()
-    val heroesById: Map<Int, Hero> get() = cachedHeroesById
-    val itemsById: Map<Int, Item> get() = cachedItemsById
-
-    // Indexes over the guide files, built once in load().
-    @Volatile private var heroGuideIndex: Map<Int, List<HeroGuideRef>> = emptyMap()
-
-    @Volatile private var itemGuideIndex: Map<String, List<ItemGuideRef>> = emptyMap()
-
-    @Volatile private var heroesByCoreItem: Map<Int, List<Hero>> = emptyMap()
+    // Indexes over the guide files, read from the same catalogue as the lists above.
+    private val heroGuideIndex get() = catalogue.heroGuideIndex
+    private val itemGuideIndex get() = catalogue.itemGuideIndex
+    private val heroesByCoreItem get() = catalogue.heroesByCoreItem
 
     /** Every guide type that lists this hero as a pick (heroes.json id). */
     fun guideRefsForHero(heroId: Int): List<HeroGuideRef> = heroGuideIndex[heroId].orEmpty()
@@ -690,12 +720,12 @@ object GameData {
 
     val roamHeroes: List<Hero> get() = liveHeroes.filter { it.lane == "Roam" }
 
-    // Synchronized and idempotent, and uses the application context only. Call it from an
-    // Activity or Service onCreate() before the first composition.
+    // Synchronized and idempotent. Reads and publishes on the calling thread, so call it from the
+    // main thread (an Activity or Service onCreate() before the first composition).
     @Synchronized
     fun load(context: Context) {
         if (isLoaded) return
-        loadInto(context)
+        publish(prepare(context))
     }
 
     /**
@@ -704,33 +734,31 @@ object GameData {
      * A downloaded copy wins over the bundled one, so an installed update is visible
      * everywhere at once, and [revision] changes — that is how a screen that kept a
      * list in a `remember` block learns that it has to read the new data.
+     *
+     * Safe from any thread: the files are read on the calling thread and the new catalogue is
+     * published on the main thread.
      */
     @Synchronized
     fun reload(context: Context) {
-        loadInto(context)
-        revisionState.intValue++
+        publish(prepare(context), bumpRevision = true)
     }
 
-    private fun loadInto(context: Context) {
+    /**
+     * Reads every game-data file into a new [Catalogue]. It changes nothing the screens can see,
+     * so it can run on a background thread. Hand the result to [publish].
+     */
+    internal fun prepare(context: Context): Catalogue {
         val appContext = context.applicationContext
         // Each file is read once: the latest flag comes from the same load as the data.
         val heroFile = JsonLoader.loadHeroes(appContext)
         val itemFile = JsonLoader.loadItems(appContext)
         val items = itemFile.value
-        val p = JsonLoader.loadPatchNotes(appContext)
+        val patchNotes = JsonLoader.loadPatchNotes(appContext)
         val itemsMap = items.associateBy { item -> item.id }
         val loadedHeroes = heroFile.value.map { hero ->
             hero.copy(coreItems = hero.coreItems.map { b -> b.copy(name = itemsMap[b.itemId]?.name ?: b.name) })
         }
-        heroesState.value = loadedHeroes
-        itemsState.value = items
-        patchNotesState.value = p
-        heroesLatestState.value = heroFile.latest
-        itemsLatestState.value = itemFile.latest
-        cachedHeroesById = loadedHeroes.associateBy { hero -> hero.id }
-        cachedItemsById = items.associateBy { item -> item.id }
         val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes)
-        guidesState.value = loadedGuides
 
         val heroRefs = HashMap<Int, MutableList<HeroGuideRef>>()
         val itemRefs = HashMap<String, MutableList<ItemGuideRef>>()
@@ -745,11 +773,39 @@ object GameData {
                 }
             }
         }
-        heroGuideIndex = heroRefs
-        itemGuideIndex = itemRefs
         val byItem = HashMap<Int, MutableList<Hero>>()
         for (hero in loadedHeroes) for (b in hero.coreItems) byItem.getOrPut(b.itemId) { mutableListOf() }.add(hero)
-        heroesByCoreItem = byItem
-        isLoadedState.value = loadedHeroes.isNotEmpty() || items.isNotEmpty()
+
+        return Catalogue(
+            heroes = loadedHeroes,
+            items = items,
+            patchNotes = patchNotes,
+            guides = loadedGuides,
+            heroesLatest = heroFile.latest,
+            itemsLatest = itemFile.latest,
+            loaded = loadedHeroes.isNotEmpty() || items.isNotEmpty(),
+            heroesById = loadedHeroes.associateBy { hero -> hero.id },
+            itemsById = items.associateBy { item -> item.id },
+            heroGuideIndex = heroRefs,
+            itemGuideIndex = itemRefs,
+            heroesByCoreItem = byItem
+        )
+    }
+
+    /**
+     * Makes [value] the catalogue the screens and the overlay read. The whole value changes in
+     * one write. On the main thread this happens at once. From another thread it is posted to the
+     * main thread, which keeps it in order with main-thread work that was queued before it.
+     */
+    internal fun publish(value: Catalogue, bumpRevision: Boolean = false) {
+        val write = Runnable {
+            catalogueState.value = value
+            if (bumpRevision) revisionState.intValue++
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            write.run()
+        } else {
+            Handler(Looper.getMainLooper()).post(write)
+        }
     }
 }

@@ -3,10 +3,10 @@
 ## Scope selected so far
 
 - Requested slice: **all ranks, past 7 days**.
-- User-provided primary source for the next implementation phase: **Rone Arena API** (`ridwaanhall/rone-arena-api`). The endpoint has not been called live from this environment; treat the GitHub OpenAPI example as schema evidence only.
+- **Selected data provider:** Rone Arena API (`ridwaanhall/rone-arena-api`). Its endpoint has not been called live from this environment; treat its GitHub OpenAPI example as schema evidence only. The user confirms free non-profit distribution with no ads, fitting the hosted-use terms; visible attribution must still be shown.
 - Requested slice: all ranks, past 7 days. No provider data has been written into `heroes.json` or shipped as a new runtime asset in this step.
 
-## User-provided source: Rone Arena API
+## Selected data source: Rone Arena API
 
 Repository: [ridwaanhall/rone-arena-api](https://github.com/ridwaanhall/rone-arena-api), BSD-3-Clause for its source code. Source revision inspected: [`9fa5a03bae2f0036f8cb76930ca8602e5680cf7e`](https://github.com/ridwaanhall/rone-arena-api/commit/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e), committed 2026-12-03. The [README](https://github.com/ridwaanhall/rone-arena-api/blob/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e/README.md) documents the public API and states that the live service is unofficial/community-maintained; the [hero router](https://github.com/ridwaanhall/rone-arena-api/blob/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e/src/app/api/routers/heroes.py) defines the endpoint and OpenAPI example. The [Hosted API Terms](https://github.com/ridwaanhall/rone-arena-api/blob/9fa5a03bae2f0036f8cb76930ca8602e5680cf7e/HOSTED_API_TERMS.md) are separate from the code license: visible attribution is required; free, non-profit community use is allowed; advertising or commercial use needs written permission. The app's distribution/use must be checked against those terms before shipping its data.
 
@@ -46,7 +46,7 @@ Mapping for a ranking importer:
 - `main_hero_win_rate`, `main_hero_appearance_rate`, and `main_hero_ban_rate` → win/pick/ban rates as **0–1 fractions**. The sample's `0.506002` means 50.6002%.
 - `data.total` and `index`/`size` → pagination completeness checks. Aggregate all pages and require exactly one row per expected local hero ID before writing a snapshot.
 
-The API returns metrics, not `meta_score`, tier, or a composite rank. Its `sort_field` only accepts `pick_rate`, `ban_rate`, or `win_rate`; the composite order must be calculated locally after collecting the complete selected slice. Applying the provisional 50/30/20 formula to the OpenAPI Sora example gives components 26.5005 + 30 + 5.6912 = **62.1917**, displayed as 62.2, tier **S** under the documented thresholds. This is a transform test against an illustrative fixture, not proof of current live data.
+The API returns metrics, not `meta_score`, tier, or a composite rank. Its `sort_field` only accepts `pick_rate`, `ban_rate`, or `win_rate`; the composite order must be calculated locally after collecting the complete selected slice. Applying the now-verified `achedon12/mlbb` reference method to the OpenAPI Sora example (win 50.6002%, ban 83.4702%, pick 1.4228%) gives raw score 71.46775, displayed score 71.47, adjusted score 71.36, and tier S+. It is not fragile by the reference heuristic. This is a transform check against an illustrative fixture, not proof of current live data.
 
 ## Additional candidate: MLBB Meta Analyser
 
@@ -77,13 +77,14 @@ meta_score     = round(win_component + ban_component + pick_component, 1)
 
 Its tier thresholds are `S+ >= 75`, `S >= 60`, `A >= 45`, `B >= 30`, `C >= 20`, and `D < 20`. Recomputing from the full-precision `all_7d.json` rates reproduces the score and tier for **all 133/133 records**. Recomputing from the CSV's percentage columns does not always reproduce its score because those displayed rates are rounded to two decimal places; use the full-precision JSON or the published `meta_score` rather than recomputing from rounded CSV percentages.
 
-For the selected all-ranks / 7-day snapshot, the provider distribution is: **S+ 0, S 6, A 10, B 43, C 59, D 15**. Do not manufacture S+ heroes to force a distribution. To honor the app's requested C–S+ scale without changing the provider's score, fold D into C and explain C as the lowest bucket.
+For the inspected MLBB Meta Analyser all-ranks / 7-day snapshot, its distribution is: **S+ 0, S 6, A 10, B 43, C 59, D 15**. Do not manufacture S+ heroes to force a distribution. This distribution is specific to that candidate, not Rone. The current project method instead follows the separate `achedon12/mlbb` calculation reference.
 
-### Provisional ranking method
+### Computation reference verified
 
-For this source candidate, use the provider's 50/30/20 score as the base meta/draft-priority score; it is reproducible from the available full-precision rates and avoids inventing new weights. Calculate the unrounded value from the six-decimal rates for ordering, display the provider's one-decimal `meta_score`, and assign the provider thresholds with D folded into C. Sort by unrounded score descending, then win rate descending, then hero ID ascending for deterministic ties. Keep the provider's `ranking` field separately labeled as its win-rate-only rank.
+The user designated [`achedon12/mlbb`](https://github.com/achedon12/mlbb) as a **ranking-computation reference**, not as the selected live data provider. At `develop` HEAD [`66d14898cde5e7d44ebe4ce0d80a955c3e56cfd4`](https://github.com/achedon12/mlbb/commit/66d14898cde5e7d44ebe4ce0d80a955c3e56cfd4), `src/lib/tier-list.ts` implements `score = winRate + 0.25 * banRate`, with tiers S+ >= 56, S >= 53, A >= 50.5, B >= 48, else C. Pick rate does not enter the raw score. It shrinks win rate toward 50 using `50 + (winRate - 50) * pickRate / (pickRate + 0.3)`; a record is fragile if pick rate < 0.3 or the shrinkage changes win rate by at least 2 percentage points. Tier uses unrounded score; exported score and adjusted score are rounded to two decimals. Within each tier, reliable entries sort first, then adjusted score descending, then raw displayed score descending. Unit tests in `tests/unit/tier-list-confidence.test.ts` cover these behaviors and leader selection.
 
-This measures observed meta/draft priority, not intrinsic hero strength or causal win impact. The source has no match counts, so do not present the result as statistically confidence-adjusted. Do not show a distinct score precision beyond what the rate inputs justify.
+The repository's `LICENSE` contains an MIT license for its code/text, but explicitly excludes game datasets and visual assets. It must not be treated as permission to reuse the repository's data. The verified method supersedes the provisional 50/30/20 proposal described in earlier audit notes; implementation guidance is in [`hero-ranking-implementation-canvas.md`](hero-ranking-implementation-canvas.md).
+
 
 ## Precision and provenance limits
 
@@ -97,4 +98,4 @@ The checked-out app source currently loads bundled assets through `GameData` and
 
 ## Remaining implementation decisions
 
-Rone Arena is the user-selected source to implement against. The current bundled tier snapshot remains MLBBDex-sourced until a live API sample, legal/attribution fit, and stable-build downloader contract have been verified. Next, implement a deterministic acquisition/normalization pipeline for the all-ranks / 7-day slice, validate the full roster and rates, compute C–S+ locally, write atomically, and publish complete source/scope/date metadata in the existing ready-to-use data bundle. Do not add a second Android network fetch path if the stable build already downloads repository bundles.
+Rone is now the user-selected data provider; `achedon12/mlbb` is solely the user-designated calculation reference. The current bundled tier snapshot remains MLBBDex-sourced. The offline Rone producer and reference-based calculator now live in `scripts/build_hero_rankings.py`, with tests in `scripts/test_build_hero_rankings.py`. Before generating distributable data, verify an authorized live response/schema, legal/attribution fit, complete roster coverage, and the stable-build downloader contract. App integration and the repository-hosted version-check/download path remain unimplemented because this checkout does not contain that updater contract. Do not add an Android network fetch path unless that integration review establishes it as necessary.

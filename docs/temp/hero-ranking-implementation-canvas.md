@@ -1,19 +1,19 @@
 # Hero-ranking data implementation canvas
 
-**Status:** design plan; no ranking data or app behavior changed yet.  
-**Source target:** Rone Arena API, repository `ridwaanhall/rone-arena-api` at inspected commit `9fa5a03bae2f0036f8cb76930ca8602e5680cf7e`.  
+**Status:** Python Rone importer/calculator and offline tests are implemented; the user confirms free non-profit distribution with no ads, which fits Rone's documented hosted-use terms subject to visible attribution. No live snapshot, bundled ranking asset, or app behavior has been changed. Live verification and data-updater integration remain blocked.
+**Selected data source:** Rone Arena API, repository `ridwaanhall/rone-arena-api` at inspected commit `9fa5a03bae2f0036f8cb76930ca8602e5680cf7e`; the user confirms free non-profit/no-ads use, with attribution required.
 **Requested slice:** all ranks, past 7 days.  
 **Related research:** [`hero-ranking-source-audit.md`](hero-ranking-source-audit.md).
 
 ## Goal
 
-Take the public Rone hero-rank data through one auditable pipeline, calculate a deterministic C–S+ meta/draft-priority rating, publish it as ready-to-use repository data, and let the app's existing version-check/download flow install that bundle. Keep core app use offline. Do not add a second runtime API client unless inspection of the stable build proves there is no existing bundle updater.
+Take the selected Rone all-ranks / past-7-days hero rates through one auditable pipeline, calculate a deterministic C–S+ meta/draft-priority rating using the verified reference method, publish ready-to-use repository data, and let the app's existing version-check/download flow install that bundle. Rone live data is not yet verified and hosted-use terms must be satisfied before publishing it. Keep core app use offline. Do not add a second runtime API client unless inspection of the stable build proves there is no existing bundle updater.
 
 ## Contract map (skill: producer → asset → consumer)
 
 ```text
-Rone Arena API
-  GET /api/heroes/rank?days=7&rank=all&...
+Rone Arena API (selected provider; live verification pending)
+  all-ranks / 7-day hero-rank request
       ↓ acquisition + validation
 repository data producer (Python, pinned/configured source and scope)
       ↓ atomic, deterministic output
@@ -22,7 +22,7 @@ versioned hero-ranking asset + bundle manifest/checksum/attribution
 Android data updater → GameData → hero list/detail/meta UI
 ```
 
-The current checked-out branch does not show the download flow described for the stable build (`AndroidManifest.xml` lacks `INTERNET`; `GameData` loads bundled assets). **Phase 0 must reconcile the exact stable-build updater and file contract first.** Reuse it if present; do not invent a parallel updater or assume its schema.
+The checked-out branch does not contain the described data-download flow (`AndroidManifest.xml` lacks `INTERNET`; `GameData` loads bundled assets). **Phase 0 remains a blocker for app integration:** reconcile the stable-build updater and file contract before adding runtime networking or an asset consumer. Reuse it if present; do not invent a parallel updater or assume its schema.
 
 ## Proposed data contract
 
@@ -30,13 +30,13 @@ Prefer a separate `hero_rankings.json` data file if the existing downloader supp
 
 Root metadata should identify:
 
-- `schemaVersion`, unique `datasetVersion`, and UTC `generatedAt`;
+- `schemaVersion`, unique `version`, and UTC `generatedAt`;
 - provider name, API route, source repository/revision, attribution string, and license/terms notice;
 - `rank: all`, `days: 7`, locale, calculator version, formula ID, and bucket definitions;
 - `gamePatch` only when independently verified. Rone's documented rank response has no patch field, so otherwise leave it unknown/null;
 - optional payload SHA-256 in the outer update manifest, not a self-referential hash inside the JSON.
 
-Each hero row should use stable `heroId`, fractional `winRate`, `pickRate`, `banRate`, unrounded calculation value for deterministic sorting, display `score` (one decimal), `tier` (`C`, `B`, `A`, `S`, `S+`), `compositeRank`, and a separately named `winRateRank`. Do not call the API's win-rate sort position a composite rank. Do not write generated default statistics for missing source rows.
+Each hero row should use stable `heroId`, fractional `winRate`, `pickRate`, `banRate`, `score` (reference score rounded to two decimal places), `adjustedScore` (two decimals, for within-tier ordering), `lowSample`, `tier` (`C`, `B`, `A`, `S`, `S+`), `compositeRank`, and a separately named `winRateRank`. Calculate tiers from the unrounded raw score; do not round before tier comparison. Store thresholds and reliability heuristics through `formulaId`/`calculatorVersion`; do not duplicate constants inconsistently per row. Do not call the API's win-rate sort position a composite rank. Do not write generated default statistics for missing source rows.
 
 ## Acquisition and normalization
 
@@ -48,32 +48,34 @@ Each hero row should use stable `heroId`, fractional `winRate`, `pickRate`, `ban
 
 Do not poll the API on every app launch. The data is prepared off-device and included in the same repository bundle the app already checks for updates.
 
-## Rating and rank calculation (proposed project rule)
+## Rating and rank calculation (reference-verified method; adaptation pending data decision)
 
-The Rone endpoint supplies rates but no tier/score. Use a transparent 0–100 score with bounded contributions:
+The user designated [`achedon12/mlbb`](https://github.com/achedon12/mlbb) as a **computation reference**, not as a chosen live data provider. I inspected `src/lib/tier-list.ts` and `tests/unit/tier-list-confidence.test.ts` on `develop` at reference HEAD `66d14898cde5e7d44ebe4ce0d80a955c3e56cfd4` (2026-12-04). The implementation explicitly says win rate measures results after play, ban rate captures draft denial, and pick rate is excluded from power score but used to judge measurement reliability and order heroes within a tier.
+
+### Reference algorithm
+
+The reference operates on rates expressed in **percentage points** (e.g. `50.6`, not `0.506`):
 
 ```text
-clamp(x, lo, hi) = min(hi, max(lo, x))
-winComponent  = 50 * clamp((winRate - 0.40) / 0.20, 0, 1)
-banComponent  = 30 * clamp(banRate / 0.50, 0, 1)
-pickComponent = 20 * clamp(pickRate / 0.05, 0, 1)
-rawScore      = winComponent + banComponent + pickComponent
-score         = round(rawScore, 1)
+rawScore     = winRate + 0.25 * banRate
+thresholds   = S+ >= 56; S >= 53; A >= 50.5; B >= 48; C otherwise
+adjustedWR   = 50 + (winRate - 50) * pickRate / (pickRate + 0.3)
+score        = round(rawScore, 2)
+adjustedScore = round(adjustedWR + 0.25 * banRate, 2)
+fragile      = pickRate < 0.3 OR abs(winRate - adjustedWR) >= 2
 ```
 
-This deliberately floors the win-rate contribution at 40% and caps it at 60%; it also caps the ban- and pick-rate contributions at 50% and 5%. The clamps keep the total in `[0, 100]` even if a future source returns extreme but valid rates. This is a **project-defined bounded adaptation** of the 50/30/20 weights reproduced from the other candidate's code, not a score published by Rone; it agrees with that formula for win rates up to 60% and differs only above that point. It is a **meta/draft-priority index**, not an objective probability of winning or a causal hero-strength measure.
+The unrounded raw score determines the tier. The reference rounds both exported scores to two decimal places and orders within each tier by reliable measurements first, rounded `adjustedScore` descending, then rounded `score` descending; add stable hero ID ascending only as a deterministic final tie-break. `pickRate` is not part of the raw score. The reference promotes a tier leader from the first reliable measurement, falling back to the first entry only when all are flagged fragile. The code's rank list is `S+`, `S`, `A`, `B`, `C`.
 
-Tier the unrounded score with fixed non-percentile thresholds; merge D-level scores into the requested C floor instead of hiding heroes or forcing a balanced distribution:
+The `0.3` and `2` constants are heuristics documented in that source, not match-count-based confidence intervals. Its tests verify the adjustment at threshold, for common and no-pick cases; fragility below the pick threshold and for an extreme high win rate; and the reliable-first ordering / raw-score tier rule. The reference has no count-based sample-size guarantee in this algorithm.
 
-- S+: `rawScore >= 75`
-- S: `rawScore >= 60`
-- A: `rawScore >= 45`
-- B: `rawScore >= 30`
-- C: otherwise
+### Adaptation to this app and selected source
 
-Sort composite rank by `rawScore DESC`, then `winRate DESC`, then `heroId ASC` for deterministic ties. Calculate win-rate rank separately as `winRate DESC`, then hero ID. Display score to one decimal only; the API has six-decimal rates but no match counts, so extra decimals would overstate statistical certainty. No sample-size floor or confidence interval is possible from this endpoint. The 40% contribution floor is not a minimum-sample rule.
+Implement equivalent behavior as a versioned local calculator. The provider choice is now Rone; confirm its live response and hosted-use fit before publishing imported data. Convert fractional API fields to percentage points exactly once for calculation (`0.506 -> 50.6`) and preserve normalized fractions in source data if that matches the asset contract. Keep full precision through tier and fragility calculations; reproduce the reference's two-decimal score rounding for within-tier order, then use stable hero ID as a final deterministic tie-break. Do not conflate source API ordering with this composite ordering, and keep scope at **all ranks, past 7 days**.
 
-The illustrative Sora OpenAPI example scores 62.1917 before display rounding (62.2, tier S) under this rule. This is a fixture transform check, not a live 7-day result. A live snapshot may have no S+ heroes; preserve the data distribution rather than inventing top-tier entries.
+This method is now the implementation target in place of the former provisional 50/30/20 bounded score. Do not silently clamp or replace the reference thresholds. Before release, test source units and the adaptation with fixtures, plus boundaries at each tier and fragility threshold. The reference's GitHub `LICENSE` identifies its source code as MIT, but explicitly excludes game datasets and visual assets; treat that repository as a method reference, not a license for reusing its data. If implementation copies substantial code, preserve the MIT notice; do not copy source data absent its own rights basis.
+
+This is a draft-priority/meta index, not an objective probability of winning or a causal estimate of hero strength. Do not imply these are provider-published tiers; they are tiers calculated by this app using the documented reference method.
 
 ## Implementation phases
 
@@ -85,22 +87,22 @@ The illustrative Sora OpenAPI example scores 62.1917 before display rounding (62
 
 ### Phase 1 — pin and validate source data
 
-- Add a Python acquisition module with typed records and injectable HTTP transport/base URL for tests. Keep provider parsing separate from rating math.
-- Add checked-in fixtures from the documented OpenAPI shape and, when available, a sanitized live response captured by an allowed runner. The sandbox cannot call the hosted Rone domains, so live smoke validation must run in GitHub Actions or another permitted environment.
-- Test pagination, envelope errors, 429, 503/failover, timeouts, fractional-rate validation, duplicates, roster drift, missing rows, and unknown heroes.
+- **Implemented:** `scripts/build_hero_rankings.py` contains typed Rone response parsing, injectable transport, documented-host allowlisting, pagination, bounded retries, response limits, and strict fractional-rate/roster validation. Provider parsing is separate from rating math.
+- **Tests present:** raw Rone and compact Termux-projection parsing, pagination, bad envelope, units, duplicates, 503 failover, and host/redirect checks. Live responses and actual provider edge cases remain unverified; the sandbox cannot call Rone hosts.
+- Before publishing, capture an authorized live response from an allowed runner and confirm the current endpoint schema and complete 133-ID roster coverage. The user confirms non-profit/no-ads use; implement visible Rone attribution in app UI.
 
 ### Phase 2 — calculate and build ready-to-use data
 
-- Implement the bounded scoring function as a pure function with boundary and tie-order tests.
-- Generate a deterministic snapshot for all-ranks / 7-day data; include source/scope/calculator metadata and attribution.
-- Compare full hero IDs and counts with the current roster. Validate the JSON with the general asset validator and add dedicated source/score checks.
+- **Implemented:** reference-equivalent score, thresholds, pick-based adjustment, fragility flag, rounded ordering, deterministic ID tie-break, data fingerprint, metadata, JSON validation, and atomic write in the producer.
+- **Tests present:** formula/unit conversion, tier boundaries, low-sample cases, ordering, roster mismatch, deterministic metadata, and preservation of a prior file on validation failure.
+- Snapshot generation is intentionally blocked until a live, complete Rone slice is available and terms permit distribution. Then compare the full IDs/count with the roster and run both the general and dedicated validators.
 - Keep source API responses out of app runtime and do not commit secrets or unnecessary raw source dumps.
 
 ### Phase 3 — integrate with existing bundle updater
 
 - Add the ranking asset to the updater's manifest only after Phase 0 confirms its contract.
 - Stage downloaded data, verify version/schema/hash and complete roster, then publish atomically; retain a last-known-good snapshot on parse, network, or integrity failures.
-- Expose score/rank/tier and source date/scope in the relevant hero screens, with a visible Rone attribution and the caveat that rates have no sample counts.
+- Expose score/rank/tier and source date/scope in the relevant hero screens, with attribution required by the ultimately selected provider and the caveat that rates have no sample counts.
 - Preserve old bundle compatibility with optional/default parsing or an explicit schema migration.
 
 ### Phase 4 — refresh workflow and release checks
@@ -111,17 +113,17 @@ The illustrative Sora OpenAPI example scores 62.1917 before display rounding (62
 
 ## Acceptance criteria
 
-- A live, authorized Rone response for `rank=all`, `days=7` has been captured and its schema matches the repository contract; the OpenAPI example alone is not treated as live verification.
+- A live, authorized Rone response for `rank=all`, `days=7` has been captured and its schema matches the importer contract; the OpenAPI example alone is not treated as live verification.
 - Every imported hero maps by ID; missing/duplicate/unmatched IDs fail the update without modifying the last-good bundle.
 - Decimal rates remain fractions end-to-end; display conversion is isolated to UI formatting.
-- Scores are finite, bounded, reproducible; boundary, tier, tie, malformed, and compatibility tests pass.
+- The reference-equivalent score, tier, adjusted ordering, and low-sample flag are reproducible; percentage-point conversion, tier/fragility boundaries, tie, malformed-input, and compatibility tests pass.
 - The data package records source, UTC snapshot time, scope, formula/calculator version, and required attribution; unknown patch/sample-count metadata stays unknown.
 - The stable app's existing version-check/download path can install the ready bundle, continue offline, and fall back to its previous data on failure.
-- Rone's hosted-use terms are satisfied: visible attribution, non-profit use, and written permission before any advertising/commercial use.
+- Rone's hosted-use terms are satisfied before publishing imported data: visible attribution, non-profit use, and written permission before any advertising/commercial use.
 
 ## Skill.md quality gates
 
-- **Current use:** no schema changes reach `GameData` until the stable producer→bundle→consumer contract is verified; previous bundle defaults remain parseable.
+- **Current use:** producer and tests are isolated from `GameData`; no consumer schema changes reach the app until the stable producer→bundle→consumer contract is verified.
 - **Continuous future use:** pinned scope/version, bounded retries, atomic writes, complete-roster validation, last-known-good rollback, and no per-launch API dependency.
 - **Contribution/reuse:** source parsing, score calculation, and bundle output are separate testable functions; validation plugs into the existing asset validator.
 - **Future-proof:** schema/calculator versions and source provenance travel with the dataset; patch and unavailable sample-size facts are never guessed.

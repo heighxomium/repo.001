@@ -107,8 +107,8 @@ This is a draft-priority/meta index, not an objective probability of winning or 
 
 ### Phase 4 — refresh workflow and release checks
 
-- **Implemented:** `.github/workflows/update-dataset.yml` runs deterministic Python tests on pushes and PRs. A manual `workflow_dispatch` fetches Rone, builds and validates the complete snapshot, then commits the generated asset directly to the selected branch. It does not fetch data on ordinary pushes or PRs.
-- GitHub exposes manual dispatch after the workflow is present on the default branch; choose the desired branch in the Actions UI. The workflow's commit triggers tests, not another dataset fetch.
+- **Implemented:** `.github/workflows/update-dataset.yml` runs deterministic Python tests on pushes and PRs. A manual `workflow_dispatch` on a non-main branch fetches Rone, builds and validates the complete snapshot, commits the generated asset to that selected branch, and opens a PR to `main` (or reuses that branch's existing open PR). It does not fetch data on ordinary pushes or PRs and never commits dataset changes directly to `main`.
+- GitHub exposes manual dispatch after the workflow is present on the default branch; choose a topic branch in the Actions UI. The workflow's resulting commit triggers tests, not another dataset fetch.
 - A live refresh remains unverified until the Rone response covers the complete roster and passes the producer's checks. Do not infer a game patch from the calendar date.
 - Keep network-dependent refreshes separate from deterministic PR tests to avoid flaky builds and unnecessary API calls.
 

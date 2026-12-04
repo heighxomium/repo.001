@@ -1,8 +1,8 @@
 name: Update Rone Hero Dataset
 
 # Pushes and PRs run deterministic Python tests only. A manual dispatch is the
-# only event that contacts Rone and commits a validated dataset to the selected
-# branch, keeping source refreshes intentional and reviewable. Once this workflow
+# only event that contacts Rone, commits a validated dataset to a non-main
+# selected branch, and opens or reuses a PR to main. Once this workflow
 # is on the default branch, choose the target branch in the Actions UI.
 on:
   push:
@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: update-dataset-${{ github.ref }}-${{ github.event_name }}
@@ -43,10 +44,10 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Require a branch ref
-        if: github.ref_type != 'branch'
+      - name: Require a non-main branch ref
+        if: github.ref_type != 'branch' || github.ref_name == 'main'
         run: |
-          echo "::error::Dataset updates must run against a branch ref."
+          echo "::error::Select a topic branch; dataset updates are proposed via pull request, never committed directly to main."
           exit 1
 
       - name: Check out selected branch
@@ -65,17 +66,47 @@ jobs:
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
 
-      - name: Commit validated dataset to the selected branch
+      - name: Commit dataset and open or reuse its pull request
         env:
           BRANCH_NAME: ${{ github.ref_name }}
+          BASE_BRANCH: main
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- app/src/main/assets/hero_rankings.json
+          dataset_changed=false
           if git diff --cached --quiet; then
             echo "The generated dataset is unchanged; nothing to commit."
-            exit 0
+          else
+            git commit -m "Update Rone hero ranking dataset"
+            git push origin "HEAD:refs/heads/${BRANCH_NAME}"
+            dataset_changed=true
           fi
-          git commit -m "Update Rone hero ranking dataset"
-          git push origin "HEAD:refs/heads/${BRANCH_NAME}"
+
+          existing_pr=$(gh pr list \
+            --state open \
+            --head "${REPOSITORY_OWNER}:${BRANCH_NAME}" \
+            --base "${BASE_BRANCH}" \
+            --json url \
+            --jq '.[0].url // empty')
+          if [ -n "$existing_pr" ]; then
+            echo "Updated dataset is included in existing pull request: $existing_pr"
+          elif [ "$dataset_changed" = true ]; then
+            cat > "$RUNNER_TEMP/dataset-pr-body.md" <<'EOF'
+          ## Rone hero ranking data refresh
+
+          This pull request contains a manually requested, validated Rone API snapshot for all ranks over the past seven days. The producer applied the documented `achedon12/mlbb` calculation reference and recorded source attribution and scope in the asset.
+
+          Please review the generated data before merging. The workflow does not merge pull requests automatically.
+          EOF
+            gh pr create \
+              --base "$BASE_BRANCH" \
+              --head "$BRANCH_NAME" \
+              --title "Update Rone hero ranking dataset" \
+              --body-file "$RUNNER_TEMP/dataset-pr-body.md"
+          else
+            echo "No data changed and no open pull request exists; nothing to open."
+          fi

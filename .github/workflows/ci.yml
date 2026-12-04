@@ -1,0 +1,71 @@
+name: CI
+
+# Continuous integration: asset validation, unit tests, lint and the debug
+# build. Runs on pull requests and pushes to main, and can be started manually.
+# Release builds (signed APK & AAB) live in release.yml and run only on tags
+# and manual dispatch.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate bundled JSON & portrait assets
+        run: python3 scripts/validate_assets.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Request only the components the build needs. setup-android@v3 defaults to
+      # `tools platform-tools`, and the legacy `tools` package is no longer provided by
+      # current cmdline-tools, so the default makes sdkmanager fail. platforms;android-37.0 is
+      # the id that resolves for API 37 (`android-37` does not exist).
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0"
+
+      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      # Debug builds need no keystore: AGP signs them with its default debug key.
+      - name: Unit tests, lint and debug build
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Upload test, lint & debug artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-and-reports
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/lint-results-debug.html
+            app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn

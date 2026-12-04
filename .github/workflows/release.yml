@@ -1,9 +1,13 @@
 name: Android Release Build
 
+# Release only: builds the signed release APK & AAB. Runs on version tags
+# (v*) and on manual dispatch. Unit tests, lint and the debug build live in
+# ci.yml and run on pull requests and pushes to main.
+
 on:
-  pull_request:
-    branches:
-      - main
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +27,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Release gate: refuse to build a release from invalid bundled data,
+      # even if CI did not run on this commit (e.g. a tag pushed directly).
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
 
@@ -46,10 +52,6 @@ jobs:
 
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
-
-      # Debug builds need no keystore: AGP signs them with its default debug key.
-      - name: Unit tests, lint and debug build
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       # Release signing: with the upload-key secrets the release is signed with that key.
       # Without them it is signed with the committed TEST key (app/keystore/), whose password
@@ -75,17 +77,6 @@ jobs:
 
       - name: Build release APK & AAB
         run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
-
-      - name: Upload test, lint & debug artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-and-reports
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/reports/lint-results-debug.html
-            app/build/reports/tests/testDebugUnitTest/
-          if-no-files-found: warn
 
       - name: Upload release APK & AAB artifacts
         uses: actions/upload-artifact@v4

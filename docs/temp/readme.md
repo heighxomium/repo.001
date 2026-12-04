@@ -6,7 +6,6 @@ permanent documentation set.
 
 | File | Contents |
 |---|---|
-| `todo.md` | Living backlog for future ideas (add new ideas here) |
-| `revert-to-148-canvas-2026-12-04.md` | Change canvas for the revert to Android Release Build #148 |
+| `todo.md` | Open tasks and consolidated change record for the revert to Android Release Build #148 |
 
 Anything meant to be kept current with the code belongs in [`../main/`](../main/).

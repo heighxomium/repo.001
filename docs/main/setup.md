@@ -1,9 +1,8 @@
 # Build & setup
 
-How to build MLBB Plus from source: toolchain requirements, signed builds, the
-one-time sherpa-onnx download, and the pre-build data validator. Product intent
-and the bundled-data snapshot live in [overview.md](overview.md); the file map
-is in [structure.md](structure.md).
+How to build MLBB Plus from source: toolchain requirements, signed builds, and
+the pre-build data validator. Product intent and the bundled-data snapshot live
+in [overview.md](overview.md); the file map is in [structure.md](structure.md).
 
 ## Requirements
 
@@ -36,20 +35,6 @@ Unit tests (JVM only, no device or emulator needed):
 ```bash
 ./gradlew :app:testDebugUnitTest
 ```
-
-## sherpa-onnx AAR (Voice Guide only)
-
-The optional Voice Guide needs the sherpa-onnx AAR, which is **not** on Google
-Maven. A `downloadSherpaAar` task fetches `sherpa-onnx-1.13.8.aar` into
-`app/libs/`, verifies its sha256, and runs automatically as part of
-`assembleDebug` / `assembleRelease`, so the first build needs network access
-once (or place the file yourself and the task does nothing).
-
-The voice packs are **not** bundled in the APK. When the player turns Voice
-Guide on, the app downloads the selected pack (about 21 to 103 MB) from the
-upstream sherpa-onnx release into `Android/data/<app>/files/tts/`, checks its
-sha256, and then speaks offline. Engine choice, model URLs and checksums, and
-the device test checklist are in [tts_implementation.md](tts_implementation.md).
 
 ## Validate bundled data before building
 

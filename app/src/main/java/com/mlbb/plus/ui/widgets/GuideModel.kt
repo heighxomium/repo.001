@@ -5,7 +5,6 @@ package com.mlbb.plus.ui.widgets
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.mlbb.plus.tts.SpokenStep
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -346,11 +345,3 @@ internal fun computeObjective(
         secondsUntil = (nextTurtle - elapsedSeconds).coerceAtLeast(0)
     )
 }
-
-internal fun GuideStep.toSpoken(planId: String, index: Int): SpokenStep = SpokenStep(
-    key = "$planId#$index#$startSeconds",
-    startSeconds = startSeconds,
-    fragments = listOf(phase, callout, description.ifBlank { compact })
-        .map { it.trim() }
-        .filter { it.isNotBlank() }
-)

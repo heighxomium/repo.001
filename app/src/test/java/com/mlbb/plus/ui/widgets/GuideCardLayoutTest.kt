@@ -149,11 +149,6 @@ class GuideCardLayoutTest {
     }
 
     @Test
-    fun voiceToggleIsAbsentWithoutAVoiceManager() {
-        setCard(screenWidthDp = 800f)
-        composeRule.onNodeWithTag("overlay_voice_toggle").assertDoesNotExist()
-    }
-    @Test
     fun trackerCellsAreVisibleAndCooldownSurvivesClosing() {
         setCard(screenWidthDp = 800f)
         composeRule.onNodeWithTag("overlay_spell_toggle").performClick()

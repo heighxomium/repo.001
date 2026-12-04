@@ -23,8 +23,6 @@ class WidgetModeLayoutTest {
         assertFalse("full is the card, not the cluster", layout.showsMiniCluster)
         assertTrue(layout.showsGuideRow)
         assertTrue(layout.showsGuideFold)
-        assertTrue(layout.showsVoiceControl)
-        assertFalse(layout.showsMiniCluster)
         assertFalse("full starts the clock on the timer tap, never on its own", layout.autoStartsTimer)
     }
 
@@ -34,8 +32,6 @@ class WidgetModeLayoutTest {
         assertFalse("simplified keeps the card, only the cluster replaces it", layout.showsMiniCluster)
         assertFalse(layout.showsGuideRow)
         assertFalse("no Row 2 means no −/+ either", layout.showsGuideFold)
-        assertTrue(layout.showsVoiceControl)
-        assertFalse(layout.showsMiniCluster)
         assertFalse("simplified still starts the clock on the timer tap", layout.autoStartsTimer)
     }
 
@@ -56,7 +52,6 @@ class WidgetModeLayoutTest {
             val layout = layoutFor(mode)
             val mini = mode == FloatingGuideSettings.MODE_MINI
             assertEquals("$mode: the cluster replaces the card in mini only", mini, layout.showsMiniCluster)
-            assertEquals("$mode: only mini drops the voice control", !mini, layout.showsVoiceControl)
             assertEquals("$mode: only mini auto-starts the clock", mini, layout.autoStartsTimer)
             assertEquals("$mode: a fold button needs a guide row", layout.showsGuideRow, layout.showsGuideFold)
         }

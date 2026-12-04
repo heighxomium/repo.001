@@ -47,9 +47,9 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      # Lint, the debug build and the unit tests run in ci.yml on every pull
-      # request; this job only has to produce the release artifacts, so it stays
-      # short.
+      # Debug builds need no keystore: AGP signs them with its default debug key.
+      - name: Unit tests, lint and debug build
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       # Release signing: with the upload-key secrets the release is signed with that key.
       # Without them it is signed with the committed TEST key (app/keystore/), whose password
@@ -75,6 +75,17 @@ jobs:
 
       - name: Build release APK & AAB
         run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+
+      - name: Upload test, lint & debug artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-and-reports
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/lint-results-debug.html
+            app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
 
       - name: Upload release APK & AAB artifacts
         uses: actions/upload-artifact@v4

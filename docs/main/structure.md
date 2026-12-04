@@ -49,8 +49,10 @@ The screen-side guide parser and overlay-side guide parser are separate implemen
 ```text
 MLBB-Plus/
 ├── app/
-│   ├── build.gradle.kts
+│   ├── build.gradle.kts                      (+ downloadSherpaAar task; no voice-pack bundling)
 │   ├── proguard-rules.pro
+│   ├── libs/                                 (sherpa-onnx-1.13.8.aar, fetched on
+│   │                                          demand and gitignored — never committed)
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml
@@ -66,15 +68,14 @@ MLBB-Plus/
 │       │   │   ├── heroes/*.webp   (133 portraits)
 │       │   │   └── items/*.webp    (99 portraits)
 │       │   ├── java/com/mlbb/plus/
-│       │   │   ├── data/                     (game-data update: source, validator, store, updater)
-│       │   │   │   ├── GameDataFiles.kt      (the eight refreshable JSON files)
-│       │   │   │   ├── GameDataSource.kt     (GitHub transport: repository tree + blobs)
-│       │   │   │   ├── GameDataValidator.kt  (validation + version/patch/date metadata)
-│       │   │   │   ├── GameDataOverlay.kt    (installed sets, staging, atomic pointer)
-│       │   │   │   ├── GameDataUpdater.kt    (download → validate → promote → reload)
-│       │   │   │   ├── GameDataStatus.kt     (per-file freshness for Settings)
-│       │   │   │   ├── GameDataUpdateSettings.kt (automatic-update switch)
-│       │   │   │   └── GameDataUpdateWorker.kt (the periodic WorkManager check)
+│       │   │   ├── tts/                      (Voice Guide — on-device spoken coach)
+│       │   │   │   ├── TtsTextNormalizer.kt
+│       │   │   │   ├── VoiceGuideSettings.kt
+│       │   │   │   ├── VoiceEngine.kt
+│       │   │   │   ├── SystemTtsVoiceEngine.kt
+│       │   │   │   ├── VoiceModelInstaller.kt
+│       │   │   │   ├── SherpaOnnxVoiceEngine.kt
+│       │   │   │   └── VoiceGuideManager.kt  (+ VoiceGuideTransitions)
 │       │   │   └── ui/
 │       │   │       ├── MainActivity.kt
 │       │   │       ├── BackgroundStartSettings.kt (OEM autostart/battery deep links)
@@ -93,7 +94,6 @@ MLBB-Plus/
 │       │   │       │   ├── HeroesScreen.kt
 │       │   │       │   ├── ItemsScreen.kt
 │       │   │       │   ├── PatchNotesScreen.kt
-│       │   │       │   ├── GameDataUpdateSection.kt (the Settings update card)
 │       │   │       │   └── SettingsScreen.kt
 │       │   │       ├── theme/MLBBPlusTheme.kt
 │       │   │       ├── theme/{Color,Type,Dimens}.kt  (Material 3 tokens)
@@ -107,6 +107,9 @@ MLBB-Plus/
 │       │       ├── drawable/
 │       │       ├── mipmap-anydpi-v26/
 │       │       └── values/{strings.xml,dimens.xml,themes.xml}
+│       └── test/java/com/mlbb/plus/tts/      (JVM unit tests — no device needed)
+│           ├── TtsTextNormalizerTest.kt
+│           └── VoiceGuideManagerTest.kt
 ├── docs/
 │   ├── main/                                 (long-lived docs, kept current)
 │   │   ├── overview.md                       (product overview & data snapshot)
@@ -114,19 +117,15 @@ MLBB-Plus/
 │   │   ├── links.md                          (external references & provenance)
 │   │   ├── icons.md                          (Tabler icon system)
 │   │   ├── spell-tracker-window.md           (overlay window sizing notes)
+│   │   ├── tts_implementation.md             (Voice Guide implementation record)
 │   │   └── ux-redesign.md                    (Material 3 UX audit & design system)
 │   └── temp/                                 (short-lived / dated docs)
 │       ├── refactoring-report.md
 │       ├── review-2026-11-27.md
 │       └── static-checks-2026-11-28.md
 ├── scripts/
-│   ├── refresh.yml                           (the refresh scope contract)
-│   ├── refresh_plan.py                       (validates the plan, runs its checks)
-│   ├── tier_method.py                        (the tier method, shared by updater and check)
-│   ├── update_hero_rates.py                  (refreshes heroes.json from Rone Arena)
 │   ├── validate_assets.py
-│   ├── requirements.txt                      (pinned PyYAML, hashed)
-│   └── tests/test_refresh.py                 (pipeline tests, standard library only)
+│   └── update_tts_models.py
 ├── gradle/
 │   ├── libs.versions.toml
 │   └── wrapper/{gradle-wrapper.jar,gradle-wrapper.properties}
@@ -140,34 +139,7 @@ MLBB-Plus/
 
 `app/src/main/assets/heroes/` contains **133** bundled hero portraits and `app/src/main/assets/items/` contains **99** item portraits — one WebP per active item record (`items/{id}.webp`). `app/src/main/assets/lanes/` holds the five lane emblems that BOTH in-game shapes render — the spell tracker's cells and mini's lane pentagon — quality-enhanced to 200×200 (from the community `achedon12/mlbb` lane visuals — game-derived art; see `icons.md`). Every declared local image path in both catalogues resolves; each item record additionally carries a remote `portrait` URL (Fandom) and Coil renders an initials fallback if an asset is unreadable. The resource directory contains launcher artwork and Android theme resources.
 
-`scripts/validate_assets.py` was referenced by `readme.md` and `refactoring-report.md` but was absent from the repository; it was recreated on 2026-11-27 and extended with cross-file referential checks (patch-change ID ↔ roster name, version agreement, guide staleness warnings, and hero → item references: every item ID a hero lists must exist in `items.json`). It currently passes with one warning: `roam_guide.json` declares `meta.latest = true` while pinned to patch 2.2.16a.
-
-### The hero rate refresh pipeline (added 2026-12-03)
-
-The win/pick/ban figures and the tiers in `heroes.json` are the only fields a machine writes. The pipeline has four pieces and a contract:
-
-```text
-scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named in the plan
-        (scope)              (validates the scope)         (rates.units, tier.monotonic, …)
-                                   │
-                                   ▼
-                          scripts/update_hero_rates.py  ──►  heroes.json (atomic replace)
-                                   │      ▲
-                                   │      └── scripts/tier_method.py  (one copy of the tier rule)
-                                   ▼
-                          scripts/tests/test_refresh.py
-```
-
-- `scripts/refresh.yml` declares the endpoint, the window, the fields each task may write, the fields it must never touch, the tier method's parameters, and the attribution the data requires. Unknown keys are errors, so a typo cannot read as "off".
-- `scripts/refresh_plan.py` validates that plan, runs the checks it names against the bundled assets, and prints the write scope. It needs PyYAML (pinned and hashed in `scripts/requirements.txt`); everything else stays on the standard library.
-- `scripts/update_hero_rates.py` fetches the roster from the Rone Arena API, validates the response shape before trusting it, computes the tiers with `scripts/tier_method.py`, and replaces `heroes.json` atomically: a temporary file is written, parsed back, and only then swapped in. A failed run leaves the bundled file untouched.
-- `scripts/tier_method.py` holds the tier rule once, so the tier the updater writes and the tier the validator expects cannot drift apart.
-- `.github/workflows/refresh.yml` runs the plan, the asset gate, and the tests on every pull request that touches the assets or the scripts. It touches no network, so it cannot be throttled and cannot fail because the upstream service is down.
-- `.github/workflows/update-hero-rates.yml` runs the refresh weekly and on demand, and publishes the result as a pull request. On a pull request that touches the pipeline it runs without publishing and attaches the refreshed catalogue for review.
-
-### The two CI workflows
-
-`.github/workflows/agent.yml` (Android CI) is the gate: it compiles, lints and runs the unit tests on every pull request. `.github/workflows/release.yml` (Android Release Build) only produces the artifacts — the debug APK, the release APK and the AAB — and does **not** run the unit tests again, because the CI workflow already ran them on the same commit. Both workflows turn a failure into an annotation: the Kotlin compiler errors with their file and line, and a Gradle failure (a dependency that cannot be resolved, a task that cannot run) or a failing test with its reason, so a red check says why it is red without opening the log.
+`scripts/validate_assets.py` was referenced by `readme.md` and `refactoring-report.md` but was absent from the repository; it was recreated on 2026-11-27 and extended with cross-file referential checks (patch-change ID ↔ roster name, version agreement, guide staleness warnings). It currently passes with one warning: `roam_guide.json` declares `meta.latest = true` while pinned to patch 2.2.16a. `scripts/update_tts_models.py` (added 2026-11-27) maintains `app/src/main/assets/tts/tts-models.json`: it downloads and verifies the bundled voice packs against upstream `checksum.txt`, validates their layout, and regenerates the manifest (`--check` mode verifies without writing; `.github/workflows/update-tts-models.yml` runs it weekly and on dispatch).
 
 ## 3. Startup and navigation chain
 
@@ -176,13 +148,13 @@ scripts/refresh.yml  ──►  scripts/refresh_plan.py  ──►  checks named
 1. Android launches `MainActivity` from the `MAIN` / `LAUNCHER` intent filter in `AndroidManifest.xml`.
 2. `MainActivity.onCreate()` calls `GameData.load(this)` before Compose content is installed.
 3. `GameData.load()` is synchronized and idempotent (`isLoaded` prevents a second load).
-4. `JsonLoader` parses `heroes.json`, `items.json`, and `patch_notes.json` into Kotlin model objects. Every file is read through `GameDataAssets`, which prefers a downloaded copy and falls back to the bundled asset.
+4. `JsonLoader` parses `heroes.json`, `items.json`, and `patch_notes.json` into Kotlin model objects.
 5. Hero core-build item names are reconciled with the parsed item catalogue by item ID.
 6. `GuideLoader.loadAll()` parses the five guide JSON assets and links guide hero picks to `Hero.id` using case-insensitive hero-name matching.
 7. `GameData` builds lookup/index maps for hero IDs, item IDs, guide references, and heroes grouped by core item.
 8. `MLBBPlusApp` renders the main navigation and selected screen from this in-memory data.
 
-`GameData` is the current in-process single source of truth for loaded catalogue data. There is no Room database or dependency-injection graph in this snapshot. The JSON is bundled locally, so core catalogue browsing does not require a network connection; the update flow (`data/`) may download a newer copy of the same files and replace the in-memory catalogue with `GameData.reload()`, which also bumps `GameData.revision` so the screens that cached a list recompose.
+`GameData` is the current in-process single source of truth for loaded catalogue data. There is no Room database, remote API client, repository interface, dependency-injection graph, or ViewModel layer in this snapshot. JSON is bundled locally, so core catalogue browsing does not require a network connection.
 
 ### 3.2 Main screen navigation
 
@@ -318,9 +290,29 @@ sequenceDiagram
     end
 ```
 
-`AndroidManifest.xml` declares `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, and `INTERNET`. `INTERNET` is used by the game-data update check and download (`GameDataSource.kt`). The service is non-exported and declared with foreground type `specialUse` plus a subtype explanation. `WidgetOverlayService` creates an ongoing notification with an app-open intent and Stop action, updates the active role/type, initializes the overlay once per service instance, and hides/stops the overlay on destruction.
+`AndroidManifest.xml` declares `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, and `INTERNET`. `INTERNET` is used only by the Voice Guide pack download. The voice packs are not bundled in the APK: they are downloaded when Voice Guide is turned on, into app-specific external storage, which needs no storage permission. The service is non-exported and declared with foreground type `specialUse` plus a subtype explanation. `WidgetOverlayService` creates an ongoing notification with an app-open intent and Stop action, updates the active role/type, initializes the overlay once per service instance, and hides/stops the overlay on destruction.
 
 `JetOverlay.kt` is the low-level window host. It owns the overlay window, ComposeView attachment, and lifecycle / saved-state / ViewModel-store owners needed by Compose outside an Activity. `OverlayWidgets.kt` owns the visible guide, overlay-specific parsing, interaction state, game timer, objective timers, and enemy spell tracker UI.
+
+### 5.1 Voice Guide chain (off by default)
+
+`WidgetOverlayService` constructs one `VoiceGuideManager` and passes it into `RoamGuideWidget` as an optional parameter; the widget passes nothing back except calls. There is deliberately no second service, no DI and no shared ViewModel.
+
+```text
+timer advances / player taps Next
+  → OverlayWidgets maps GuideStep → SpokenStep(key = "planId#index#startSeconds")
+  → LaunchedEffect(key) registers the step, and calls onStepAdvanced() when the feature is on
+  → VoiceGuideManager.shouldAutoSpeak() (VoiceGuideTransitions) decides: once per step, never on a
+    recomposition or a 1 Hz clock tick
+  → resolveEngine(): System preference → SystemTtsVoiceEngine; otherwise first installed model →
+    SherpaOnnxVoiceEngine; on load failure → System (Auto) or an explained error (Neural)
+  → TtsTextNormalizer condenses the step to the word budget and phrases the clock
+  → audio focus GAIN_TRANSIENT_MAY_DUCK (game ducked, never muted) → speak
+  → VoiceUiState flows back to the header On / Off control and the status line (label/action from VoiceGuideTransitions) and to the
+    notification via observeVoiceForNotification()
+```
+
+Guards that matter when touching this path: TalkBack on ⇒ the coach refuses to speak and shows a hint; 30 s idle ⇒ the engine is released (`IDLE_RELEASE_MS`); phone call / `AUDIOFOCUS_LOSS` ⇒ stop. `VoiceGuideSettings.revision` + `bump()` keeps the Settings-screen manager and the service manager in step — only **user-facing** setters may bump, or a manager would release its own engine mid-sentence or cancel its own install. Full detail: [`tts_implementation.md`](tts_implementation.md).
 
 ## 6. Kotlin file responsibilities
 
@@ -329,33 +321,32 @@ sequenceDiagram
 | `MainActivity.kt` | Activity entry point, root navigation, settings/preferences, permission flow, service launch | `GameData`, all screens, `WidgetOverlayService`, `AppUiTheme` |
 | `ui/BackgroundStartSettings.kt` | Two deep-link chains into vendor settings: `resolveAutostart` (OEM auto-launch screens) and `resolveBackgroundStart` (OEM background-activity/battery screens → battery-optimization list → app-details fallback), all resolveActivity-guarded; feeds the Home setup card and the Settings STARTUP PERMISSIONS indicator rows | Home and Settings screens; `<queries>` entries in `AndroidManifest.xml` |
 | `ui/FloatingGuideSettings.kt` | The floating guide's one preference — `widgetDisplayMode` (`full` / `simplified` / `mini`, default `mini`) on its own SharedPreferences file, unknown values sanitised on read, plus the `revision` counter both Settings and the overlay observe so a mode change reaches a running overlay | `screens/SettingsScreen.kt`, `widgets/OverlayWidgets.kt`, `widgets/FloatingGuide.kt` |
-| `WidgetOverlayService.kt` | Foreground service lifecycle, notification, active role/type, overlay initialization/show/hide | `GameData`, `JetOverlay`, `RoamGuideWidget`, `MLBBPlusTheme` |
+| `WidgetOverlayService.kt` | Foreground service lifecycle, notification (now with Play/Pause + Stop voice actions), active role/type, overlay initialization/show/hide; owns the `VoiceGuideManager` and pushes its state into the notification | `GameData`, `JetOverlay`, `RoamGuideWidget`, `MLBBPlusTheme`, `tts/VoiceGuideManager` |
 | `components/UiKit.kt` | Shared app composables, role/tier colors, gradient accents, search/filter/sort primitives | Main screens |
 | `icons/AppIcons.kt` | Tabler icon registry (via `dev.seyfarth:tabler-icons-kmp`) and the `AppIcon` renderer | Every UI surface (screens, components, overlay widgets) |
 | `model/Models.kt` | Hero/item/patch models, JSON parsers, `JsonLoader`, `GameData` and cross-reference indexes | Activity, screens, settings diagnostics, overlay service |
 | `model/Guides.kt` | Guide screen models, guide asset parser, hero/item guide reference models | `GameData`, Home and detail screens |
-| `data/GameDataFiles.kt` | The eight refreshable game-data files (catalogue, patch notes, five guides) and the catalogue group that has to stay on one patch | `data/*`, the update flow |
-| `data/GameDataSource.kt` | The HTTP seam and the GitHub transport: one repository-tree request for the published blob ids, one blob request per changed file, the raw file as the fallback | `data/GameDataUpdater`, unit tests |
-| `data/GameDataValidator.kt` | Validates a downloaded file before it may be installed and reads the version, patch and date it declares | `data/GameDataUpdater`, `data/GameDataOverlay` |
-| `data/GameDataOverlay.kt` | The download store: installed sets under `sets/<id>/`, downloads in `staging/`, and `pointer.json` as the single atomically swapped document that says what is installed | `data/*`, `model/Models.kt` |
-| `data/GameDataUpdater.kt` | One update run: download → validate → catalogue coherence → promote together → reload the catalogue | `data/*`, `model/Models.kt`, the Settings card |
-| `data/GameDataStatus.kt` | The per-file freshness the Settings card shows, decided on the patch a file describes (never on the `latest` flag alone) | `screens/GameDataUpdateSection.kt` |
-| `data/GameDataUpdateSettings.kt` | The automatic-update switch on its own SharedPreferences file, with the `revision` counter the Settings card observes | `screens/GameDataUpdateSection.kt`, `data/GameDataUpdateWorker` |
-| `data/GameDataUpdateWorker.kt` | The periodic check (WorkManager, every six hours, network constraint) and its scheduling | `data/GameDataUpdater` |
 | `screens/HomeScreen.kt` | Home dashboard: role/type picker, guide briefing, collapsible lane-mechanics card, launch CTA | `GameData`, guide models, shared components, images |
 | `screens/HeroesScreen.kt` | Hero catalogue, filters/search/sort, hero detail and relationship tabs | `Hero`, `GameData`, `HeroImage`, `ItemImage` |
 | `screens/ItemsScreen.kt` | Item catalogue, filters/search/sort, item detail and related entities | `Item`, `GameData`, `ItemImage`, `HeroImage` |
 | `screens/PatchNotesScreen.kt` | Patch note sections/cards and navigation to changed entities | `PatchData`, `GameData` |
-| `screens/SettingsScreen.kt` | Overlay permission request UI, the floating guide's display-mode drop-down (full / simplified / mini, mini the default), auto-start setting, data-file status/diagnostics, and Knowledge Base reader | Activity callbacks, `GameData`, `KnowledgeBase`, `ui/FloatingGuideSettings` |
+| `screens/SettingsScreen.kt` | Overlay permission request UI, the floating guide's display-mode drop-down (full / simplified / mini, mini the default), auto-start setting, data-file status/diagnostics, Knowledge Base reader, and the Voice Guide section (engine/voice/speed/auto-speak/announce-spells, model install, test line) | Activity callbacks, `GameData`, `KnowledgeBase`, `ui/FloatingGuideSettings`, `tts/*` |
 | `screens/AssetImage.kt` | Coil asset model resolution, hero/item portrait rendering and fallbacks | Bundled image assets, `Hero`, `Item` |
 | `theme/MLBBPlusTheme.kt` | Separate Compose color schemes / typography for app and overlay | Main app and overlay service |
 | `widgets/JetOverlay.kt` | WindowManager overlay host and Compose lifecycle owners | `WidgetOverlayService`, Compose and lifecycle APIs |
-| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; draws the two-row guide card (header with the spell tracker, then the step row). `widgetModeLayout(mode)` turns `FloatingGuideSettings.widgetDisplayMode` into the layout: simplified drops the step row and its −/+, mini draws the lane cluster instead of the card and starts the game clock itself. Mini's cluster is a pentagon of five 44 dp lane circles (the 20 dp lane emblem over its name at 7 sp, or the seconds left over the name, with a gold charge arc per circle that is FULL while ready) around a 36 dp collapse control; the emblems are the same `LaneIcon` render of `assets/lanes/` the card's tracker uses, and the same names go on the bubble's ring band at 6 sp, bent along the arc glyph by glyph in `LaneRing.kt`'s own draw pass (EXP and GOLD, on the lower half, are written counter-clockwise so every name reads left to right) | Role guide JSON, `GameData`, overlay theme, `ui/FloatingGuideSettings`, `widgets/LaneRing.kt` |
-| `widgets/FloatingGuide.kt` | The floating guide's two shapes and the transition between them: the card grows from the bubble's position while the bubble shrinks away (`guideOpen(landscape, expanded)` is the single gate, so the whole guide stays landscape-only in all three modes). In mini it paints the published lane ring onto the bubble, grows it 52 dp → 56 dp to make room for the band, and the five lane names are bent onto that band by the same `laneRing` modifier (they are drawn, not composed, so they are invisible to TalkBack — the bubble's own sentence already says how many are cooling) | `widgets/JetOverlay.kt`, `widgets/LaneRing.kt`, `ui/FloatingGuideSettings` |
+| `widgets/OverlayWidgets.kt` | Shared role guide overlay UI, local JSON parser, timers and spell tracker; maps the current step to a `SpokenStep`, draws the two-row guide card (header with the On / Off control and the spell tracker, then the step row), and tints the line being read aloud. `widgetModeLayout(mode)` turns `FloatingGuideSettings.widgetDisplayMode` into the layout: simplified drops the step row and its −/+, mini draws the lane cluster instead of the card and starts the game clock itself. Mini's cluster is a pentagon of five 44 dp lane circles (the 20 dp lane emblem over its name at 7 sp, or the seconds left over the name, with a gold charge arc per circle that is FULL while ready) around a 36 dp collapse control; the emblems are the same `LaneIcon` render of `assets/lanes/` the card's tracker uses, and the same names go on the bubble's ring band at 6 sp, bent along the arc glyph by glyph in `LaneRing.kt`'s own draw pass (EXP and GOLD, on the lower half, are written counter-clockwise so every name reads left to right) | Role guide JSON, `GameData`, overlay theme, `ui/FloatingGuideSettings`, `widgets/LaneRing.kt`, `tts/VoiceGuideManager` |
+| `widgets/FloatingGuide.kt` | The floating guide's two shapes and the transition between them: the card grows from the bubble's position while the bubble shrinks away (`guideOpen(landscape, expanded)` is the single gate, so the whole guide stays landscape-only in all three modes). In mini it paints the published lane ring onto the bubble, grows it 52 dp → 56 dp to make room for the band, and the five lane names are bent onto that band by the same `laneRing` modifier (they are drawn, not composed, so they are invisible to TalkBack — the bubble's own sentence already says how many are cooling) | `widgets/JetOverlay.kt`, `widgets/LaneRing.kt`, `ui/FloatingGuideSettings`, `ui/voice/VoiceGuideManager` |
 | `widgets/LaneRing.kt` | Mini's readout at rest: the bubble's five lane sectors. Owns the shared geometry (`LANE_RING_ORDER`, sector span/step, `lanePentagonOffsets` so the pentagon and the ring put the same lane on the same clock position), the charge rule (`laneRingCharge`: a **full** sector means the enemy still has his spell, and it refills empty → full), `showsLaneRing` (mini + landscape + something publishing), `laneShortLabel` (the lane's four-character HUD name — `JG` in the data reads `JGL` on screen) and the one-way `LaneRing.publish` handoff — the countdowns stay owned by `RoamGuideWidget`, so there is no second copy to drift | `widgets/OverlayWidgets.kt`, `widgets/FloatingGuide.kt`, overlay theme |
 | `model/KnowledgeBase.kt` | In-app help library: 19 topics with details, quick-reference tables, common mistakes, app tips and related-topic links | Settings Knowledge Base reader |
+| `tts/TtsTextNormalizer.kt` | Pure JVM: guide text → condensed spoken English (clock phrasing, abbreviation expansion, symbol cleanup, word-budget truncation) | `tts/VoiceGuideManager`, overlay widget, unit tests |
+| `tts/VoiceGuideSettings.kt` | SharedPreferences for the feature plus a `revision` counter so the two manager instances stay in step | Settings screen, manager, overlay service |
+| `tts/VoiceEngine.kt` | Engine contract (`prepare`/`speak`/`pause`/`resume`/`stop`/`setSpeechRate`/`release`, `supportsPause`) | Both engine implementations, manager |
+| `tts/SystemTtsVoiceEngine.kt` | Android `TextToSpeech` adapter — the always-available fallback | Manager |
+| `tts/VoiceModelInstaller.kt` | Manifest-driven model catalogue (`assets/tts/tts-models.json`), download → verify → extract into `Android/data/<package>/files/tts/` | Manager, Settings screen |
+| `tts/SherpaOnnxVoiceEngine.kt` | sherpa-onnx Kokoro/Piper configuration and `AudioTrack` playback | Manager, sherpa-onnx AAR |
+| `tts/VoiceGuideManager.kt` | State machine (`Phase`, `VoiceUiState`), speak/pause/resume/repeat/step APIs, audio focus, TalkBack, idle release, install orchestration; `object VoiceGuideTransitions` is the shared decision table | Overlay service, widget, Settings screen, unit tests |
 
-**File size limit.** No Kotlin file may exceed 800 lines. The overlay UI is therefore split across `widgets/OverlayWidgets.kt` (`RoamGuideWidget`), `WidgetLayout.kt` (width rules, `WidgetModeLayout`), `GuideModel.kt` (guide JSON model, parser, objective timers), `EnemySpellTracker.kt` (tracker, lane helpers, picker), `MiniSpellCluster.kt` (mini mode) and `GuideControls.kt` (`OutlinedText`, `GuideControl`). These share a package, so a declaration used from more than one file is `internal`.
+**File size limit.** No Kotlin file may exceed 800 lines. The overlay UI is therefore split across `widgets/OverlayWidgets.kt` (`RoamGuideWidget`), `WidgetLayout.kt` (width rules, `WidgetModeLayout`), `GuideModel.kt` (guide JSON model, parser, objective timers, `toSpoken`), `EnemySpellTracker.kt` (tracker, lane helpers, picker), `MiniSpellCluster.kt` (mini mode) and `GuideControls.kt` (`OutlinedText`, `GuideControl`). Settings keeps the Voice Guide section in `screens/VoiceGuideSection.kt`, and `tts/VoiceGuideTransitions.kt` holds `SpokenStep` and `object VoiceGuideTransitions`. These share a package, so a declaration used from more than one file is `internal`.
 
 ## 7. Build, platform, and dependencies
 
@@ -370,10 +361,13 @@ sequenceDiagram
 - Activity Compose: `1.13.0`.
 - Coil Compose: `3.6.3`.
 - SavedState: `1.5.0`.
-- WorkManager: `2.10.0` (`androidx.work:work-runtime`) — the periodic game-data check.
 - Other UI: Compose UI, Foundation, Material 3, tooling preview.
-- Repositories: Google and Maven Central.
-- `junit:4.13.2` (`testImplementation`) with `testOptions { unitTests.isReturnDefaultValues = true }` for the JVM tests under `app/src/test/`.
+- Repositories: Google and Maven Central. **No JitPack** — sherpa-onnx has no builds there.
+- TTS: `sherpa-onnx-1.13.8.aar`, vendored as `implementation(files("libs/sherpa-onnx-1.13.8.aar"))` and fetched on demand by the `downloadSherpaAar` task (sha256-verified, `.part` → rename, `onlyIf { !exists() }`, wired into `preBuild` and every `*compile*Kotlin*` task). Pinned to 1.13.8 deliberately: on 2.0.x Piper fails to initialise and Kokoro needs an extra lexicon file.
+- TTS voice packs: downloaded at runtime, not bundled. `assets/tts/tts-models.json` lists each pack's upstream URL and sha256. `scripts/update_tts_models.py` maintains the manifest (`.github/workflows/update-tts-models.yml` runs it weekly).
+- `org.apache.commons:commons-compress:1.28.0` — `.tar.bz2` extraction (1.26+ would pull commons-io and commons-lang3).
+- `junit:4.13.2` (`testImplementation`) with `testOptions { unitTests.isReturnDefaultValues = true }` for the 36 JVM tests in `app/src/test/java/com/mlbb/plus/tts/`.
+- Network: `INTERNET` is used only by the Voice Guide pack download. Packs are stored in `Android/data/<package>/files/tts/` and checked against their sha256 before use.
 - The AAR carries `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64` native libs; the release build keeps only `arm64-v8a` (`ndk { abiFilters }` in `buildTypes.release`); debug builds keep all four.
 - Release build enables code minification and resource shrinking; debug disables both.
 - Gradle wrapper distribution: Gradle `9.3.1` (`gradle/wrapper/gradle-wrapper.properties`; `gradlew` is committed).
@@ -394,6 +388,10 @@ The versions above are read from `gradle/libs.versions.toml`, `app/build.gradle.
 | Overlay appearance | `MLBBPlusTheme` / `MLBBPlusColors`, `OverlayWidgets.kt`, `LaneRing.kt` (sizes, strokes and lane geometry — overlay-only) |
 | Overlay lifecycle / permission | Manifest, `MainActivity`, `WidgetOverlayService`, `JetOverlay`, Android version behavior |
 | Gradle dependency/version | Version catalog, app plugin configuration, wrapper compatibility, clean debug and release builds |
+| Guide step text fields (`instruction`, `description`, `callout`, `phase`, `compact`, `dont`, `objective_*`) | `OverlayWidgets.toSpoken()` fallback chain, `TtsTextNormalizer` budgets and abbreviation table, `TtsTextNormalizerTest`, and a re-run over all 286 real steps |
+| Voice Guide settings or pref keys | `VoiceGuideSettings` (including which setters call `bump()`), both manager instances, `SettingsScreen.VoiceGuideSection`, `VoiceGuideManagerTest` |
+| sherpa-onnx version or a voice model | `downloadSherpaAar` sha256 + `VoiceModelInstaller` model table (`VoiceModel`) URLs/checksums/sizes, `SherpaOnnxVoiceEngine` config and thread counts, the sid ↔ voice-name mapping, and the 1.13.8 pin rationale in `docs/main/tts_implementation.md` §2 |
+| `VoiceGuideTransitions` decision table | Manager `compose()`/auto-speak gate, header On / Off control label + click dispatch, notification Play/Pause label, `VoiceGuideManagerTest` |
 
 ## 9. Current architectural boundaries and known maintenance risks
 

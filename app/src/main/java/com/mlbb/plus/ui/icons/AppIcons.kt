@@ -10,73 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import com.mlbb.plus.ui.theme.AppDimens
 import dev.seyfarth.tablericons.TablerIcons
-import dev.seyfarth.tablericons.outlined.Adjustments
-import dev.seyfarth.tablericons.outlined.AlertTriangle
-import dev.seyfarth.tablericons.outlined.ArrowLeft
-import dev.seyfarth.tablericons.outlined.ArrowRight
-import dev.seyfarth.tablericons.outlined.Bolt
-import dev.seyfarth.tablericons.outlined.Book
-import dev.seyfarth.tablericons.outlined.Book2
-import dev.seyfarth.tablericons.outlined.Bulb
-import dev.seyfarth.tablericons.outlined.Check
-import dev.seyfarth.tablericons.outlined.ChevronDown
-import dev.seyfarth.tablericons.outlined.ChevronLeft
-import dev.seyfarth.tablericons.outlined.ChevronRight
-import dev.seyfarth.tablericons.outlined.Circle
-import dev.seyfarth.tablericons.outlined.CircleCheck
-import dev.seyfarth.tablericons.outlined.CircleX
-import dev.seyfarth.tablericons.outlined.Clock
-import dev.seyfarth.tablericons.outlined.Compass
-import dev.seyfarth.tablericons.outlined.Crosshair
-import dev.seyfarth.tablericons.outlined.Crown
-import dev.seyfarth.tablericons.outlined.DeviceGamepad
-import dev.seyfarth.tablericons.outlined.DeviceMobile
-import dev.seyfarth.tablericons.outlined.Download
-import dev.seyfarth.tablericons.outlined.ExternalLink
-import dev.seyfarth.tablericons.outlined.Eye
-import dev.seyfarth.tablericons.outlined.Filter
-import dev.seyfarth.tablericons.outlined.FlagCheck
-import dev.seyfarth.tablericons.outlined.Flame
-import dev.seyfarth.tablericons.outlined.GripHorizontal
-import dev.seyfarth.tablericons.outlined.Hammer
-import dev.seyfarth.tablericons.outlined.Heartbeat
-import dev.seyfarth.tablericons.outlined.Help
-import dev.seyfarth.tablericons.outlined.History
-import dev.seyfarth.tablericons.outlined.Home
-import dev.seyfarth.tablericons.outlined.Hourglass
-import dev.seyfarth.tablericons.outlined.InfoCircle
-import dev.seyfarth.tablericons.outlined.Link
-import dev.seyfarth.tablericons.outlined.ListCheck
-import dev.seyfarth.tablericons.outlined.Medal
-import dev.seyfarth.tablericons.outlined.Microphone
-import dev.seyfarth.tablericons.outlined.News
-import dev.seyfarth.tablericons.outlined.PlayerPlay
-import dev.seyfarth.tablericons.outlined.PlayerStop
-import dev.seyfarth.tablericons.outlined.Point
-import dev.seyfarth.tablericons.outlined.Quote
-import dev.seyfarth.tablericons.outlined.Robot
-import dev.seyfarth.tablericons.outlined.Rocket
-import dev.seyfarth.tablericons.outlined.RotateClockwise
-import dev.seyfarth.tablericons.outlined.Search
-import dev.seyfarth.tablericons.outlined.Settings
-import dev.seyfarth.tablericons.outlined.Shield
-import dev.seyfarth.tablericons.outlined.ShieldHalf
-import dev.seyfarth.tablericons.outlined.ShoppingCart
-import dev.seyfarth.tablericons.outlined.SortDescending
-import dev.seyfarth.tablericons.outlined.Stack2
-import dev.seyfarth.tablericons.outlined.Star
-import dev.seyfarth.tablericons.outlined.Stopwatch
-import dev.seyfarth.tablericons.outlined.Target
-import dev.seyfarth.tablericons.outlined.Trash
-import dev.seyfarth.tablericons.outlined.TrendingDown
-import dev.seyfarth.tablericons.outlined.TrendingUp
-import dev.seyfarth.tablericons.outlined.Trophy
-import dev.seyfarth.tablericons.outlined.User
-import dev.seyfarth.tablericons.outlined.Users
-import dev.seyfarth.tablericons.outlined.Volume
-import dev.seyfarth.tablericons.outlined.VolumeOff
-import dev.seyfarth.tablericons.outlined.Wand
-import dev.seyfarth.tablericons.outlined.X
+import dev.seyfarth.tablericons.outlined.*
 
 // ============================================================
 // MLBB Plus — Tabler Icons through the Tabler Icons KMP library.
@@ -92,8 +26,8 @@ import dev.seyfarth.tablericons.outlined.X
 // each property points at the Tabler equivalent (nearest match —
 // see docs/main/icons.md for the mapping notes). To add an icon:
 // add a property pointing at TablerIcons.Outlined.<Name> and
-// import its extension property (the explicit imports below
-// cover every Tabler icon this registry uses).
+// import the extension property (the wildcard import below
+// already covers every Tabler icon).
 // ============================================================
 
 /**

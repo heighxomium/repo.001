@@ -315,9 +315,6 @@ private fun DrawScope.drawLaneRingLabels(snapshot: LaneRingSnapshot, center: Off
                 centerDeg = laneRingSectorCenterDeg(index) + 90f,
                 flipped = flipped
             )
-            // Geometry returns no angles for a non-positive radius, and it returns one angle per glyph
-            // otherwise. Skip the sector rather than index past the end on a draw pass.
-            if (angles.size != label.length) return@forEach
             label.forEachIndexed { i, glyph ->
                 val text = glyph.toString()
                 native.save()

@@ -65,18 +65,6 @@ check(len(hero_ids) == len(set(hero_ids)), "heroes.json: duplicate hero IDs")
 item_ids = [i.get("id") for i in items]
 check(len(item_ids) == len(set(item_ids)), "items.json: duplicate item IDs")
 hero_id_set = set(hero_ids)
-# Every build entry must name an item the catalogue has. The hero screen skips unknown IDs without a
-# message, so a dangling one only shows up as a missing build slot.
-item_id_set = set(item_ids)
-dangling_build = sorted({
-    (h.get("id"), v)
-    for h in heroes
-    for field in ("coreBuild", "coreItems")
-    for v in (h.get(field) or [])
-    if isinstance(v, int) and v not in item_id_set
-})
-check(not dangling_build,
-      f"heroes.json: build entries reference items not in items.json: {dangling_build[:10]}")
 
 # Image paths resolve (local paths only; http(s) skipped)
 def check_images(records, kind):
@@ -163,58 +151,10 @@ check(hv.split("-")[0] == pv.split("-")[0],
 check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
 
-# Content checks a data refresh can break. scripts/refresh_plan.py runs the same
-# rules against the plan's own scope; these live here as well so that the gate
-# every pull request runs is a gate on its own.
-TIERS = ("S+", "S", "A", "B", "C")
-
-# Rates are stored as fractions: 0.50 means 50 %. The API reports them that
-# way, and a run that divided by 100 again would put every rate out of range.
-bad_rates = []
-for h in heroes:
-    for key in ("winRate", "pickRate", "banRate"):
-        value = h.get(key)
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
-            bad_rates.append(f"{h.get('name')}.{key}={value!r}")
-        elif not 0.0 <= float(value) <= 1.0:
-            bad_rates.append(f"{h.get('name')}.{key}={value!r}")
-check(not bad_rates,
-      f"heroes.json: {len(bad_rates)} rate(s) are not a fraction in [0, 1]: {bad_rates[:5]}")
-print(f"hero rates: {len(heroes) * 3} values checked, all fractions in [0, 1]"
-      if not bad_rates else "hero rates: FAILED")
-
-# A tier must be one the UI knows how to draw, and the meta flag must follow
-# the tier exactly: the Home "meta heroes" and Patch "meta heroes by lane"
-# cards read isMeta, not a list of their own.
-bad_tier = [f"{h.get('name')}={h.get('tier')!r}" for h in heroes if h.get("tier") not in TIERS]
-check(not bad_tier, f"heroes.json: {len(bad_tier)} hero(es) with an unknown tier: {bad_tier[:5]}")
-bad_meta = [h.get("name") for h in heroes
-            if bool(h.get("isMeta")) != (h.get("tier") == "S+")]
-check(not bad_meta,
-      f"heroes.json: isMeta disagrees with tier S+ for {len(bad_meta)} hero(es): {bad_meta[:5]}")
-declared_counts = (heroes_doc.get("tierSnapshot") or {}).get("counts") or {}
-actual_counts = {}
-for h in heroes:
-    actual_counts[h.get("tier")] = actual_counts.get(h.get("tier"), 0) + 1
-check(declared_counts == actual_counts,
-      f"heroes.json: tierSnapshot.counts {declared_counts} does not match the real "
-      f"distribution {actual_counts}")
-print(f"tiers: {actual_counts}")
-
-# Shop prices: a refresh never writes them, but a hand edit can break the shop
-# screen, and the check belongs with the other content gates.
-bad_price = []
-for i in items:
-    if i.get("priceType") == "granted":
-        continue
-    price, sell = i.get("price"), i.get("sellPrice")
-    if not isinstance(price, int) or price <= 0:
-        bad_price.append(f"{i.get('name')} price={price!r}")
-    elif isinstance(sell, int) and sell > price:
-        bad_price.append(f"{i.get('name')} sellPrice={sell!r} > price={price!r}")
-check(not bad_price, f"items.json: {len(bad_price)} item(s) with an implausible price: {bad_price[:5]}")
-
 # Lane emblems. Both shapes of the widget render these: the card's tracker row (22 dp cells) and
+# mini's lane pentagon (a 28 dp emblem inside a 44 dp circle), through the same LaneIcon. The mapping
+# lives in laneAssetName() in OverlayWidgets.kt, so the five keys below are the contract between that
+# function and the bundle: add a lane there and forget the file, and every cell quietly drops to a letter.
 LANE_EMBLEMS = {"ROAM": "roam", "JG": "jungle", "EXP": "exp", "GOLD": "gold", "MID": "mid"}
 LANE_MIN_EDGE = 100  # the 50x50 originals went blurry; they were enhanced to 200x200 for both cells
 

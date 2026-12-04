@@ -51,17 +51,17 @@ import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.TierBadge
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.tierSemanticColor
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class HeroDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -79,11 +79,9 @@ fun HeroDetailScreen(
 ) {
     var selectedTab by rememberSaveable(hero.id) { mutableStateOf(HeroDetailTab.OVERVIEW) }
 
-    // The catalogue revision is part of the key: a downloaded update replaces the
-    // hero index these lists are read from.
-    val counters = remember(hero.id, GameData.revision) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
-    val badMatchups = remember(hero.id, GameData.revision) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
-    val synergies = remember(hero.id, GameData.revision) { hero.goodWith.mapNotNull { GameData.heroesById[it] } }
+    val counters = remember(hero.id) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
+    val badMatchups = remember(hero.id) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
+    val synergies = remember(hero.id) { hero.goodWith.mapNotNull { GameData.heroesById[it] } }
     val coreBuild = remember(hero.id, hero.coreItems) {
         hero.coreItems.filter { it.itemId != 0 }
     }
@@ -187,13 +185,6 @@ fun HeroDetailScreen(
                             color = MaterialTheme.colorScheme.tertiary
                         )
                     }
-                    // The credit the data requires, next to the numbers it
-                    // belongs to rather than buried in a settings screen.
-                    Text(
-                        text = "Data from Rone Arena API. Game data © Moonton.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
 

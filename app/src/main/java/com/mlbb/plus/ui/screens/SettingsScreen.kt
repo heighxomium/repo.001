@@ -39,37 +39,31 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.BackgroundStartSettings
-import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
-import com.mlbb.plus.ui.components.screenBackground
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.model.GameData
-import com.mlbb.plus.ui.model.GameDataCredits
-import com.mlbb.plus.ui.model.RoleTypes
+import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
+import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
-import com.mlbb.plus.ui.viewmodel.GameDataUpdateUiState
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 
 @Composable
 fun SettingsScreen(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {},
-    onOpenDiagnostics: () -> Unit = {},
-    onBackgroundStartReturned: () -> Unit = {},
-    dataUpdate: GameDataUpdateUiState = GameDataUpdateUiState(),
-    onCheckGameDataUpdates: () -> Unit = {},
-    onAutoGameDataUpdatesChange: (Boolean) -> Unit = {}
+    onBackgroundStartReturned: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -78,18 +72,14 @@ fun SettingsScreen(
     ) {
         AppTopBar(
             title = "Settings",
-            subtitle = "Overlay permissions & data health",
+            subtitle = "Overlay permissions, voice coach & data health",
             leadingIcon = AppIcons.Gear
         )
         SettingsContent(
             overlayGranted = overlayGranted,
             onOverlayGrantedChange = onOverlayGrantedChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
-            onOpenDiagnostics = onOpenDiagnostics,
             onBackgroundStartReturned = onBackgroundStartReturned,
-            dataUpdate = dataUpdate,
-            onCheckGameDataUpdates = onCheckGameDataUpdates,
-            onAutoGameDataUpdatesChange = onAutoGameDataUpdatesChange,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -102,11 +92,7 @@ private fun SettingsContent(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
-    onOpenDiagnostics: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
-    dataUpdate: GameDataUpdateUiState,
-    onCheckGameDataUpdates: () -> Unit,
-    onAutoGameDataUpdatesChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -298,6 +284,8 @@ private fun SettingsContent(
                 )
             }
 
+            VoiceGuideSection()
+
             SectionLabel("HELP")
             AppCard(
                 onClick = onOpenKnowledgeBase,
@@ -334,69 +322,7 @@ private fun SettingsContent(
                 }
             }
 
-            AppCard(
-                onClick = onOpenDiagnostics,
-                modifier = Modifier.testTag("settings_diagnostics_card")
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppDimens.TouchTargetMin),
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconTile(
-                        icon = AppIcons.CircleInfo,
-                        size = 40.dp
-                    )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                        Text(
-                            text = "Diagnostics",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "View and share this run's log",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    AppIcon(
-                        icon = AppIcons.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
             DataFilesSection()
-
-            GameDataUpdateSection(
-                state = dataUpdate,
-                onCheck = onCheckGameDataUpdates,
-                onAutoChange = onAutoGameDataUpdatesChange
-            )
-
-            // The credit the data requires, and the line that says what this
-            // project is not. The win/pick/ban numbers in the catalogue come
-            // from a third party that reads the game's public services, so a
-            // reader of the numbers has to be able to see where they came
-            // from and what this app is not.
-            SectionLabel("DATA CREDITS")
-            AppCard(modifier = Modifier.testTag("settings_data_credits_card")) {
-                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
-                    Text(
-                        text = GameDataCredits.ATTRIBUTION,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = GameDataCredits.NON_AFFILIATION + GameDataCredits.NON_AFFILIATION_DETAIL,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
 
             Text(
                 text = "MLBB Plus v${BuildConfig.VERSION_NAME}",

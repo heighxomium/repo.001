@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
@@ -50,12 +51,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -64,19 +63,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.mlbb.plus.AppLogger
 import com.mlbb.plus.R
-import com.mlbb.plus.data.GameDataUpdateScheduler
-import com.mlbb.plus.data.GameDataUpdateSettings
 import com.mlbb.plus.ui.components.EmptyState
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
 import com.mlbb.plus.ui.navigation.toRoute
-import com.mlbb.plus.ui.screens.DiagnosticsScreen
 import com.mlbb.plus.ui.screens.HeroDetailScreen
 import com.mlbb.plus.ui.screens.HeroesScreen
 import com.mlbb.plus.ui.screens.HomeScreen
@@ -89,55 +82,26 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
-import kotlinx.coroutines.Dispatchers
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels()
 
-    /** False until the catalogue is in memory. The screens are composed only after this is true. */
-    private var dataReady by mutableStateOf(false)
-
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppLogger.log("MainActivity.onCreate begin")
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        AppLogger.log("MainActivity.onCreate after super")
-        // The catalogue is parsed on a background thread, so a large file cannot stall the first frame
-        // or trip an ANR. Until it is ready the window shows its own background.
-        if (GameData.isLoaded) {
-            dataReady = true
-            initializeAfterData()
-        } else {
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) { GameData.load(this@MainActivity) }
-                AppLogger.log("MainActivity game data loaded")
-                dataReady = true
-                initializeAfterData()
-            }
-        }
-        // The periodic game-data check follows the player's choice in Settings.
-        GameDataUpdateScheduler.sync(this, GameDataUpdateSettings.autoUpdateEnabled(this))
-        setContent {
-            if (dataReady) {
-                MLBBPlusApp(
-                    viewModel = appViewModel,
-                    onLaunchWidget = { role, roleType -> launchWidget(role, roleType) }
-                )
-            } else {
-                Box(Modifier.fillMaxSize())
-            }
-        }
-    }
-
-    /** Set-up that reads the catalogue, so it runs only once the catalogue is loaded. */
-    private fun initializeAfterData() {
+        GameData.load(this)
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)
-        appViewModel.refreshGameDataStatus(this)
-        AppLogger.log("MainActivity preferences and data status initialized")
+        setContent {
+            MLBBPlusApp(
+                viewModel = appViewModel,
+                onLaunchWidget = { role, roleType -> launchWidget(role, roleType) }
+            )
+        }
     }
 
     private fun launchWidget(role: String, roleType: String): Boolean {
@@ -252,8 +216,7 @@ private fun MLBBPlusApp(
         } == true
         AppTab.PATCH -> currentDestination?.hierarchy?.any { it.hasRoute<AppRoute.PatchRoute>() } == true
         AppTab.SETTINGS -> currentDestination?.hierarchy?.any {
-            it.hasRoute<AppRoute.SettingsRoute>() || it.hasRoute<AppRoute.KnowledgeBaseRoute>() ||
-                it.hasRoute<AppRoute.DiagnosticsRoute>()
+            it.hasRoute<AppRoute.SettingsRoute>() || it.hasRoute<AppRoute.KnowledgeBaseRoute>()
         } == true
     }
 
@@ -475,10 +438,6 @@ private fun MLBBPlusApp(
                         }
 
                         composable<AppRoute.SettingsRoute> {
-                            // The status can have changed while the app was in the
-                            // background (a periodic check, for instance), so it is read
-                            // again whenever Settings comes to the front.
-                            LaunchedEffect(Unit) { viewModel.refreshGameDataStatus(ctx) }
                             SettingsScreen(
                                 overlayGranted = uiState.overlayGranted,
                                 onOverlayGrantedChange = { wanted ->
@@ -494,24 +453,12 @@ private fun MLBBPlusApp(
                                 onOpenKnowledgeBase = {
                                     navController.navigate(AppRoute.KnowledgeBaseRoute)
                                 },
-                                onOpenDiagnostics = {
-                                    navController.navigate(AppRoute.DiagnosticsRoute)
-                                },
                                 onBackgroundStartReturned = {
                                     coroutineScope.launch {
                                         snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
                                     }
-                                },
-                                dataUpdate = uiState.dataUpdate,
-                                onCheckGameDataUpdates = { viewModel.checkGameDataUpdates(ctx) },
-                                onAutoGameDataUpdatesChange = { enabled ->
-                                    viewModel.setAutoGameDataUpdates(enabled, ctx)
                                 }
                             )
-                        }
-
-                        composable<AppRoute.DiagnosticsRoute> {
-                            DiagnosticsScreen(onBack = { navController.popBackStack() })
                         }
 
                         composable<AppRoute.KnowledgeBaseRoute> {

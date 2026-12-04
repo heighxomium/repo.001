@@ -60,8 +60,8 @@ The app should avoid assuming that every user understands game abbreviations or 
 | Heroes | Search, filters, sorting, hero cards, hero detail, skills/build/profile data, hero relationships and guide references |
 | Items | Search, filters, sorting, item details, stats/passives/actives, build relationships, heroes using an item |
 | Patch | Original Server patch summary, hero/item changes, equipment/battlefield/system notes, links to affected entities |
-| Settings | Overlay permission flow, a **STARTUP PERMISSIONS section of status-indicator rows** (redesigned 2026-11-29 — the former in-app switches became permission indicators in the style of the overlay card: "Autostart / Auto launch" and "Background autostart & battery", each showing a status badge and redirecting to the owning phone-settings screen on tap; MIUI/HyperOS Autostart and Background autostart are separate screens and separate chains), Help & Knowledge Base reader, bundled-data diagnostics |
-| Knowledge Base | In-app help library (`KnowledgeBase.kt`): **18 topics**, list + reader with prev/next, related topics, quick-reference tables, common mistakes, and "using this in MLBB Plus" tips. Two-pane on windows ≥840dp, list → reader on phones. The reader opens on the first entry, which is now **Quick Start: Set Up Your Floating Guide** (moved here from Home on 2026-11-27). |
+| Settings | Overlay permission flow, a **STARTUP PERMISSIONS section of status-indicator rows** (redesigned 2026-11-29 — the former in-app switches became permission indicators in the style of the overlay card: "Autostart / Auto launch" and "Background autostart & battery", each showing a status badge and redirecting to the owning phone-settings screen on tap; MIUI/HyperOS Autostart and Background autostart are separate screens and separate chains), Help & Knowledge Base reader, bundled-data diagnostics, and a **Voice Guide** section (engine, voice, speed, auto-speak, announce enemy spells, model install with real size/progress/cancel, test line) |
+| Knowledge Base | In-app help library (`KnowledgeBase.kt`): **19 topics**, list + reader with prev/next, related topics, quick-reference tables, common mistakes, and "using this in MLBB Plus" tips. Two-pane on windows ≥840dp, list → reader on phones. The reader opens on the first entry, which is now **Quick Start: Set Up Your Floating Guide** (moved here from Home on 2026-11-27); the second is **Voice Guide: Hear Your Next Play**, added with the spoken coach. |
 
 ### Floating guide overlay
 
@@ -71,15 +71,34 @@ The app should avoid assuming that every user understands game abbreviations or 
 - Objective timing support for Turtle and Lord.
 - Battle-spell defaults and enemy spell cooldown tracking.
 - Compact / expanded presentation and touch interaction state.
-- **Orientation modes (added 2026-11-27).** Portrait shows only a round bubble, which can be dragged — and dropped onto the trash target at the bottom of the screen to close the widget. Landscape opens the bubble into the full guide with a smooth transition (tap the bubble). Rotating to portrait collapses the guide to the bubble again. The card keeps its clock and objective state while folded. The guide card has **two rows**. Row 1 is the header: a chevron that collapses the card back to the floating bubble (parked beside the timer: `| < | 00:01 | R2 | …`), the timer, role and plan (e.g. `E4`), turtle or lord timer (`T 00:23`, `L UP`), a + / − button that folds the guide, and > to open the spell tracker. When the card idles it still dims to 35%, but the two timers (game clock and objective) and the spell tracker cells never join the fade — they stay fully visible so they can be read mid-fight (added 2026-11-28). There is no x button: the floating widget is dismissed chat-head style — drag the bubble, a trash target appears at the bottom of the screen, and releasing the bubble on it closes the overlay (an intentional drop only; a cancelled gesture never closes it). The tracker is hidden by default; opening it widens the card to 70% of the screen width without making it taller. Its five cells are one letter per enemy lane (E J M G R) and show seconds left while cooling down. Row 2 is the current step, shown while the guide is open. Each orientation's screen size is recorded automatically on launch and on rotation (`ScreenProfiles.kt`), and each orientation keeps its own bubble position as a fraction of the screen.
+- **Orientation modes (added 2026-11-27).** Portrait shows only a round bubble, which can be dragged — and dropped onto the trash target at the bottom of the screen to close the widget. Landscape opens the bubble into the full guide with a smooth transition (tap the bubble). Rotating to portrait collapses the guide to the bubble again. The card keeps its clock and objective state while folded. The guide card has **two rows**. Row 1 is the header: a chevron that collapses the card back to the floating bubble (parked beside the timer: `| < | 00:01 | R2 | …`), the timer, role and plan (e.g. `E4`), turtle or lord timer (`T 00:23`, `L UP`), a + / − button that folds the guide, voice On / Off, and > to open the spell tracker. When the card idles it still dims to 35%, but the two timers (game clock and objective) and the spell tracker cells never join the fade — they stay fully visible so they can be read mid-fight (added 2026-11-28). There is no x button: the floating widget is dismissed chat-head style — drag the bubble, a trash target appears at the bottom of the screen, and releasing the bubble on it closes the overlay (an intentional drop only; a cancelled gesture never closes it). The tracker is hidden by default; opening it widens the card to 70% of the screen width without making it taller. Its five cells are one letter per enemy lane (E J M G R) and show seconds left while cooling down. Row 2 is the current step, shown while the guide is open. The coach reads each step once, automatically; there are no replay, pause or skip controls. Each orientation's screen size is recorded automatically on launch and on rotation (`ScreenProfiles.kt`), and each orientation keeps its own bubble position as a fraction of the screen.
 - Foreground notification with an explicit Stop action.
+- **Voice Guide — spoken coach (added 2026-11-27, default OFF).** Reads the step the player is on
+  in condensed spoken English and auto-speaks each new step **once** as the match timer advances. The
+  widget has no voice transport controls (no replay, pause, prev or next): the header's On / Off
+  button turns the coach on or off, and the line being read aloud is tinted gold. The notification
+  keeps Play/Pause and Stop. With the feature off the overlay composes exactly what it did before.
+- **On-device voices, fully offline.** Kokoro (most natural) or the smaller/faster Piper
+  voices through **sherpa-onnx 1.13.8**, with Android's own TTS as the last fallback. No cloud TTS
+  is used: the selected voice pack is downloaded once, when Voice Guide is turned on, from the
+  upstream release (checksum-verified) into `Android/data/<app>/files/tts/`, and every utterance is
+  synthesised on the device. Game audio is ducked
+  rather than muted, TalkBack pauses the coach, and the notification gains Play/Pause and Stop voice
+  actions. Engine choice, model URLs and checksums, the text-normalisation contract and the device
+  test checklist are in [tts_implementation.md](tts_implementation.md).
+  Startup limits so the widget can never sit at "loading model" forever: the neural model has a
+  20 s load limit (a late load is discarded), the Android voice has a 5 s init limit and a 6 s
+  first-audio watchdog, and any failure is shown in the overlay status line and in Settings. The
+  app declares `<queries>` for `android.intent.action.TTS_SERVICE` (Android 11+ package visibility),
+  without which the system voice cannot initialise.
+
 ### Bundled data snapshot
 
 Verified against the bundled assets on 2026-11-27 (`python3 scripts/validate_assets.py`).
 
 | Dataset | Snapshot contents |
 |---|---|
-| `heroes.json` | **133** hero records (`version 2.2.23-tier-2026-12-03`, `updated 2026-12-03`, `patchDate 2026-11-11`), tier snapshot, matchup provenance, **13** hero patch changes, **2** equipment changes. Newest roster entries: Obsidia (130), Sora (131), Marcel (132), Hirara (133). Dori (Advance Server 2.2.30) is deliberately excluded — Original Server 2.2.23 only. The win/pick/ban figures and the tiers were refreshed from the Rone Arena API on 2026-12-03; the hero content, relationships and portraits are unchanged. |
+| `heroes.json` | **133** hero records (`version 2.2.23-tier-2026-11-23`, `updated 2026-11-23`, `patchDate 2026-11-11`), tier snapshot, matchup provenance, **13** hero patch changes, **2** equipment changes. Newest roster entries: Obsidia (130), Sora (131), Marcel (132), Hirara (133). Dori (Advance Server 2.2.30) is deliberately excluded — Original Server 2.2.23 only. |
 | `items.json` | **99** item records, **all active** (`totalItems=99`, `totalActiveItems=99`; `version 2.2.23-buildtree-2026-11-23`, `updated 2026-11-26`, build tree 2026-11-23) plus **10** item patch notes. Categories: Attack 31, Magic 25, Defense 25, Movement 8, Roam 6, Jungle 3, Attack & Magic 1. Grew from the original 41 records: 66 items added 2026-11-21 (Tier 1/2 components + missing Tier 3), then legacy/duplicate entries removed 2026-11-26 (Courage Mask 4003, shop Favor 4004, Athena's Shield 3004 → Valkyrie's Shield 3015, Twilight Armor 3007). |
 | `patch_notes.json` | Patch 2.2.23 Original Server, dated **2026-11-11**, Season 42: **10** hero changes, **2** item changes, 3 battlefield, 2 system, 4 highlights, meta notes, Roam guide link. `previousPatch` records 2.2.16a (14 Oct 2026) as archived — only the latest patch is kept in the file. No `originalServer` / `advancedServer` / `nov01` blocks, so the Patch screen shows the Current tab only. |
 | Five guide JSON files | **26** role/playstyle types, **286** timed steps (6 Roam types / 66 steps; 5 each for Jungle, Mid, Gold, EXP / 55 steps each). Jungle, Mid, Gold and EXP are written for **2.2.23** (updated 2026-11-20). **`roam_guide.json` is still pinned to 2.2.16a** (updated 2026-11-18) — see the data-quality note below. |
@@ -90,60 +109,7 @@ Verified against the bundled assets on 2026-11-27 (`python3 scripts/validate_ass
 
 The matchup snapshot is dated 2026-11-21, all ranks, past one day. It contains three relationship concepts: toughest matchups, favorable matchups, and best measured allies. The derivation and fallback approach are documented in [links.md](links.md#3-mlbb-game-data-and-matchup-references). These are statistical associations, not deterministic advice.
 
-The tier snapshot is dated 2026-12-03 (all ranks, past 7 days): S+ 12, S 19, A 31, B 45, C 26. `isMeta` is true exactly when tier is S+. The rates and the tiers are computed from the Rone Arena API — an unofficial aggregation that reads Moonton's public game services — and the file carries the credit and the non-affiliation line the data requires. Provenance and method are in [links.md](links.md).
-
-#### The refresh pipeline
-
-The win/pick/ban figures and the tiers are the only parts of `heroes.json` a machine writes. Everything else in the catalogue is hand-maintained content.
-
-| Piece | What it does |
-|---|---|
-| `scripts/refresh.yml` | The scope contract: which endpoint, which window, which fields a task may write, which fields it must never touch, the tier method's parameters, and the attribution the data requires. Unknown keys are errors, so a typo cannot silently disable a task. |
-| `scripts/refresh_plan.py` | Validates that plan, runs the checks it names (`rates.units`, `rates.coverage`, `tier.invariant`, `tier.counts`, `tier.monotonic`, `provenance.version`, …) and prints the write scope. |
-| `scripts/tier_method.py` | The tier method itself, in one place: shrink the win rate toward the roster mean by sample size, gate the heroes whose sample is too thin to rank, band the rest by score, damp the boundary, apply the absolute floors as a downward veto. The updater and the validator share it, so they cannot drift apart. |
-| `scripts/update_hero_rates.py` | Fetches the roster, validates the response shape, computes the tiers, and replaces `heroes.json` atomically. A failed run leaves the bundled file exactly as it was. |
-| `scripts/tests/test_refresh.py` | The API shape, the rate units, the tier method, the atomic write, the rollback, and the enforcement of the plan. |
-| `.github/workflows/refresh.yml` | The gate every pull request runs: the plan, the assets, and the pipeline tests. It touches no network. |
-| `.github/workflows/update-hero-rates.yml` | The weekly refresh, published as a pull request so the change of numbers is reviewed. On a pull request that touches the pipeline it runs without publishing, and attaches the result for review. |
-
-The method, the failure rules and the reasoning are in [links.md](links.md#7-current-matchup-snapshot-provenance-methodology-and-audit) and in `docs/temp/canvas-12022026.md`.
-
-#### The in-app game-data update
-
-The catalogue in the APK is the offline fallback, not the only copy: the app can download the eight game-data JSON files from the public repository and install them, either by hand or on a periodic check.
-
-| Piece | What it does |
-|---|---|
-| `com.mlbb.plus.data.GameDataFiles` | The eight refreshable files: `heroes.json`, `items.json`, `patch_notes.json` and the five role guides. |
-| `com.mlbb.plus.data.GameDataSource` | The transport: one request for the repository tree (the git blob id of every file comes with it), and one blob request per file that actually changed. The raw file is the fallback when the blob API is unavailable. |
-| `com.mlbb.plus.data.GameDataValidator` | Validates a downloaded file before it may be installed: the shape of the catalogue, unique hero and item ids, the guide steps — and reads the version, patch and date the file declares. |
-| `com.mlbb.plus.data.GameDataOverlay` | The store: `sets/<id>/<file>` for the installed copies, `staging/` for the downloads in progress, and `pointer.json` — the single document that says what is installed, written to a temp file and renamed over the old one. |
-| `com.mlbb.plus.data.GameDataUpdater` | The run: download, validate, check that the catalogue describes one patch, promote everything together, reload the catalogue. |
-| `com.mlbb.plus.data.GameDataUpdateWorker` | The periodic check (WorkManager, every six hours, with the network constraint). |
-| `com.mlbb.plus.ui.screens.GameDataUpdateSection` | The Settings card: the button, the per-file status, the automatic-updates switch and the credit. |
-
-The rules the flow follows:
-
-1. **The bundle is always the fallback.** A file that is not installed is read from the APK, and a download that cannot be parsed falls back to the bundle as well. The app works with no network at all.
-2. **Nothing is installed before it is validated.** A download that fails the validator is thrown away and the installed data set stays exactly as it was.
-3. **The update is all or nothing.** Every file that needs an update is downloaded and validated first; only then are they promoted together through one atomic pointer write. A file that cannot be downloaded keeps the whole update from happening, so the app never shows half a data set.
-4. **The catalogue may not mix patches.** `heroes.json`, `items.json` and `patch_notes.json` have to describe the same patch, because a catalogue that mixes patches is exactly the half-updated data set the app must never show.
-5. **Freshness comes from the real metadata.** The status in Settings compares the patch a file describes with the patch the catalogue is on. The `latest` flag a file carries is never the answer on its own — the bundled `roam_guide.json` claims to be the latest one and still describes 2.2.16a, and it is shown as older for that reason.
-
-Every file carries one of four badges: **CURRENT** (the source publishes the same bytes and the file describes the current patch), **UPDATE** (the source publishes a different file), **OLDER** (the file describes an older patch) and **FAILED** (the last check could not read or validate that file). A failed check names the files it could not fetch, so the badge points at the problem instead of the whole set.
-
-Only the files whose published blob id differs from the copy the app already has are downloaded, and the bundled files are compared by the same git blob id, so an unchanged catalogue costs one small request and no data at all.
-
-The portraits are not part of the update: they stay the ones in the APK. A downloaded catalogue that names a hero the APK has no portrait for falls back to the initials tile, exactly as a missing bundled portrait does today.
-
-#### Attribution, and what this project is not
-
-The rates are an unofficial aggregation. The data service requires a visible credit, and the game's publisher owns the game data, so the file and the app carry both lines where the numbers are read:
-
-> Data from Rone Arena API. Game data © Moonton.
-> MLBB Plus is an independent fan project. It is not affiliated with, endorsed by, or sponsored by Moonton or Rone Arena.
-
-MLBB Plus is free, has no ads, and sells nothing; that is what keeps the use inside what the data service permits without asking. Adding advertising or a paid tier would need written permission first, and that permission would come with a User-Agent the project would have to send exactly on every request. The product name and the `com.mlbb.plus` application id keep the game's mark in nominative use; that naming decision belongs to the project owner, and it is recorded rather than assumed.
+The tier snapshot is dated 2026-11-23 (all ranks, all lanes): S+ 18, S 16, A 32, B 46, C 21. `isMeta` is true exactly when tier is S+. Provenance and method are in [links.md](links.md).
 
 #### Known data-quality issues (open)
 
@@ -195,6 +161,8 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [x] Five role guide assets: Roam, Jungle, Mid, Gold, and EXP.
 - [x] Shared role-aware floating overlay and foreground notification / Stop action.
 - [x] Objective timers and enemy battle-spell tracking in overlay.
+- [x] Optional **Voice Guide**: on-device spoken coach in the overlay (Kokoro / Piper via sherpa-onnx 1.13.8, Android TTS fallback), default OFF. Turning it on downloads the selected voice pack once (checksum-verified) into `Android/data/<app>/files/tts/`; speech is fully offline after that.
+- [x] First Kotlin unit tests: **40 JVM tests** (3 classes, including Robolectric on SDK 35) covering the TTS text normalizer (time phrasing, abbreviation expansion, truncation) and the voice-guide state transitions, plus the extracted `VoiceGuideTransitions` decision table shared by manager, widget and UI.
 - [x] Patch-note integration and guide references on hero/item details.
 - [x] Matchup and synergy fields for all 133 heroes, with methodology and source notes.
 - [x] UX refinements for quick start, search/filter/sort, navigation, and settings diagnostics.
@@ -203,15 +171,15 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 ### Next priorities — reliability and maintainability
 
 - [~] Reproducible build: the Gradle wrapper (9.3.1) is committed, CI runs `./gradlew`, and JDK 17 / SDK 37 are recorded in `docs/main/setup.md`. Still needed: a green GitHub run of the release workflow (see `docs/temp/review-2026-11-27.md`, OPEN-1).
-- [x] Wire `scripts/validate_assets.py` into CI: `release.yml`, `refresh.yml`, and `update-hero-rates.yml` run it, so a bad data push fails the build.
+- [x] Wire `scripts/validate_assets.py` into CI: `release.yml` and `update-tts-models.yml` run it, so a bad data push fails the build.
 - [ ] Refresh `roam_guide.json` from 2.2.16a to 2.2.23 (hero pools, Sprint 100s → 75s, Chastise Pauldron / Antique Cuirass, Concussive Blast vs minions) and clear its `meta.latest` flag mismatch.
 - [ ] Repair `heroes.json.fixNotes` (character-split first entry) and `items.json.notes` (five orphaned keys), and decide whether `items.json.patchChanges` should be surfaced on the Patch screen.
 - [ ] Collapse the duplicated hero relationship fields (`counters`/`counteredBy`/`synergies` vs `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners`) to one canonical pair.
-- [~] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging. The game-data update flow has its own suite now (`GameDataUpdateTest`, 12 tests: the bundled fallback, the atomic install, the validation, the mixed-patch refusal and the per-file status); the guide linking and the patch merging are still untested.
-- [x] The release workflow builds the artifacts only: the unit tests run in the Android CI workflow on every pull request, and a failing build — a Gradle error or a failing test — now says why it failed in the check itself.
+- [ ] Add Kotlin unit tests for JSON parsing, guide linking, matchup resolution, and patch merging.
 - [ ] Consolidate the duplicated guide JSON parsing logic so screen summaries and overlay execution cannot silently diverge.
 - [ ] Add a visible data freshness / source details screen and a consistent stale-data warning.
 - [ ] Audit all guide steps, objective timings, and role recommendations against the current live patch before publishing a new data snapshot.
+- [ ] Run the Voice Guide device checklist ([tts_implementation.md](tts_implementation.md) §9): first-use install and time-to-first-audio, in-game ducking, fallback when a model directory is deleted, TalkBack, incoming call, rapid Next/Prev taps, and settings persistence across restart. The feature was compile- and unit-test-verified off-device but never run on a phone.
 - [~] `./gradlew assembleDebug`, `assembleRelease` and `bundleRelease` pass on JDK 17 / SDK 37 in the 2 GB sandbox (2026-11-27 later pass). The release is test-signed unless upload-key secrets are set. Remaining: a green GitHub run, and reducing native size by ABI filtering (review DEC-1).
 - [ ] Verify accessibility, large text, landscape, and tablet/foldable layouts on real devices or emulators.
 - [ ] Test overlay permission, foreground-service start/stop, notification behavior, and OEM-specific restrictions across supported Android versions.
@@ -224,7 +192,8 @@ Roadmap status is based on code and bundled assets in this repository snapshot, 
 - [ ] Add per-hero role/loadout recommendations and draft planning that accounts for the full team composition.
 - [ ] Add bookmarks / favorites and recently viewed heroes or items.
 - [ ] Add overlay customization for size, opacity, position, and compactness, with sensible defaults.
-- [ ] Add optional guide-language support and clearer glossary explanations for game terms.
+- [ ] Add optional guide-language support and clearer glossary explanations for game terms. Voice Guide is English-only today: both the neural voice models and the normalizer's abbreviation/clock table are English, so another language means new models plus a new normalizer table, not a toggle.
+- [ ] Let Voice Guide share one `espeak-ng-data/` copy between installed models (~18 MB duplicated per model today) and consider a first-run latency probe that recommends Piper instead of Kokoro on low-end hardware.
 
 ### Longer-term possibilities — only after data quality and reliability are established
 

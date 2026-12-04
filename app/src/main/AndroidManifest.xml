@@ -8,12 +8,17 @@
     <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Network access: the game-data update flow reads the catalogue, the patch notes and the
-         role guides from the public repository. The data goes to the app's own files directory. -->
+    <!-- Voice Guide only: downloads a neural voice pack (up to ~103 MB) from the sherpa-onnx
+         GitHub release when the player turns Voice Guide on. Nothing else uses the network.
+         The packs go to app-specific external storage, which needs no storage permission. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Android 11+ package visibility for the background-autostart deep links. -->
+    <!-- Android 11+ package visibility. Without this query the platform TTS engine is hidden
+         from the app: TextToSpeech never reports ready, and no voice plays (system TTS included). -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- Background-autostart deep links (BackgroundStartSettings.kt): resolveActivity
              can only see the vendor security/battery apps listed here, and the platform
              Settings screens for the battery-optimization / app-details fallbacks. -->
@@ -37,9 +42,9 @@
         <package android:name="com.asus.mobilemanager" />
     </queries>
 
-    <!-- Backup is disabled, and the extraction rules exclude everything. -->
+    <!-- Backup is disabled, and the extraction rules exclude everything, because the voice
+         packs (up to ~160 MB unpacked) are re-downloaded on demand. -->
     <application
-        android:name=".MLBBPlusApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -69,19 +74,6 @@
                 android:value="Roam guide overlay" />
         </service>
 
-        <!-- A second launcher entry for the run logs. It opens the Diagnostics screen directly,
-             so the logs can be read even when the main screens cannot be reached. -->
-        <activity
-            android:name=".ui.DiagnosticsActivity"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_logs"
-            android:label="@string/diagnostics_launcher_label">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
         <!-- Restarts the overlay after boot when “Auto start from background” is enabled. -->
         <receiver
             android:name=".ui.WidgetBootReceiver"
@@ -90,18 +82,6 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
-
-        <!-- Shares the copy of the run log that Diagnostics makes in the cache directory. Only
-             the paths in res/xml/file_paths.xml are readable through it, and it is not exported. -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.provider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
 
     </application>
 

@@ -63,6 +63,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.mlbb.plus.AppLogger
 import com.mlbb.plus.R
 import com.mlbb.plus.data.GameDataUpdateScheduler
 import com.mlbb.plus.data.GameDataUpdateSettings
@@ -93,12 +94,16 @@ class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLogger.log("MainActivity.onCreate begin")
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AppLogger.log("MainActivity.onCreate after super")
         GameData.load(this)
+        AppLogger.log("MainActivity game data loaded")
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)
         appViewModel.refreshGameDataStatus(this)
+        AppLogger.log("MainActivity preferences and data status initialized")
         // The periodic game-data check follows the player's choice in Settings.
         GameDataUpdateScheduler.sync(this, GameDataUpdateSettings.autoUpdateEnabled(this))
         setContent {

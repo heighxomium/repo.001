@@ -47,6 +47,7 @@
     <!-- Backup is disabled, and the extraction rules exclude everything, because the voice
          packs (up to ~160 MB unpacked) are re-downloaded on demand. -->
     <application
+        android:name=".MLBBPlusApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

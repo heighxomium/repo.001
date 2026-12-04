@@ -1,0 +1,201 @@
+package com.mlbb.plus.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.mlbb.plus.ui.components.AppButton
+import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppStatusBadge
+import com.mlbb.plus.ui.components.IconTile
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.model.DatasetStore
+import com.mlbb.plus.ui.model.DatasetUpdater
+import com.mlbb.plus.ui.model.DatasetVersionStatus
+import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+internal fun DatasetUpdateCard() {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val ext = AppTheme.colors
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var statuses by remember { mutableStateOf<List<DatasetVersionStatus>>(emptyList()) }
+    var loadingStatus by remember { mutableStateOf(false) }
+    var updating by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var updateSucceeded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(expanded) {
+        if (expanded && statuses.isEmpty()) {
+            loadingStatus = true
+            try {
+                statuses = withContext(Dispatchers.IO) { DatasetStore.versionStatuses(context) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                statuses = emptyList()
+            } finally {
+                loadingStatus = false
+            }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
+        AppCard(
+            onClick = {
+                expanded = !expanded
+                message = null
+            },
+            modifier = Modifier.testTag("settings_dataset_update_toggle")
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconTile(icon = AppIcons.Download, size = 40.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                    Text(
+                        text = "Game datasets",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "View versions or update all nine datasets",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                AppIcon(
+                    icon = AppIcons.ChevronDown,
+                    contentDescription = if (expanded) "Collapse dataset updates" else "Expand dataset updates",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+                )
+            }
+        }
+
+        if (expanded) {
+            AppCard(modifier = Modifier.testTag("settings_dataset_update_content")) {
+                Text(
+                    text = "Installed dataset versions",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                when {
+                    loadingStatus -> Text(
+                        "Reading installed versions…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    statuses.isEmpty() -> Text(
+                        "Dataset version information could not be read.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ext.warning
+                    )
+                    else -> statuses.forEach { status ->
+                        DatasetVersionRow(status)
+                    }
+                }
+
+                AppButton(
+                    onClick = {
+                        if (!updating) {
+                            scope.launch {
+                                updating = true
+                                updateSucceeded = false
+                                message = "Downloading and validating all datasets…"
+                                try {
+                                    statuses = DatasetUpdater.updateAll(context)
+                                    updateSucceeded = true
+                                    message = "All nine datasets updated. Stop the floating guide, then force-stop and reopen MLBB Plus to apply them."
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    message = "Update failed; your installed datasets were kept. ${error.message.orEmpty()}"
+                                } finally {
+                                    updating = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !updating,
+                    loading = updating,
+                    modifier = Modifier.testTag("settings_update_all_datasets_button")
+                ) {
+                    Text(if (updating) "Updating datasets…" else "Update all datasets")
+                }
+
+                message?.let { text ->
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (updateSucceeded) ext.success else if (updating) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            ext.warning
+                        }
+                    )
+                }
+                Text(
+                    text = "Fetches the public MLBB Plus JSON files over HTTPS on request. The nine files are installed together, and any download or validation failure keeps the prior set. New files load when the app process restarts; stop and restart a running floating guide after relaunch to use its refreshed guide data.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DatasetVersionRow(status: DatasetVersionStatus) {
+    val ext = AppTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = AppDimens.Space2)
+            .testTag("dataset_version_${status.fileName}"),
+        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+            Text("${status.title} · ${status.fileName}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = buildString {
+                    append(status.version)
+                    if (status.updated.isNotBlank()) append(" • as of ${status.updated}")
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        AppStatusBadge(
+            text = if (status.isDownloadedOverride) "UPDATED" else "BUNDLED",
+            color = if (status.isDownloadedOverride) ext.info else ext.success
+        )
+    }
+}

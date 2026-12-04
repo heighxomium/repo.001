@@ -60,7 +60,7 @@ docs/main/                      # maintained project documentation
 docs/temp/                      # dated notes and historical change record
 ```
 
-The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. `hero_rankings.json` is bundled separately from the catalogue. Local JSON/assets provide offline reference content; an online source is not queried by the app at runtime.
+The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. `hero_rankings.json` is bundled separately from the catalogue. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all nine JSON datasets from the public GitHub `main` branch; there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation.
 
 ## 3. Startup and data loading
 
@@ -77,13 +77,15 @@ When the overlay service is created, `WidgetOverlayService.onCreate()` calls `Ga
 ## 4. Data and models
 
 - `ui/model/Models.kt` defines hero/item/patch data models, JSON loading, and the `GameData` singleton and indexes.
+- `ui/model/DatasetStore.kt` resolves installed override files over APK assets, reports per-file versions, validates downloaded generations, and switches generations with an active pointer.
+- `ui/model/DatasetUpdater.kt` fetches the nine JSON files over HTTPS from `raw.githubusercontent.com` when the user taps Update all.
 - `ui/model/Guides.kt` loads role guides for the main-app UI and resolves referenced heroes.
 - `ui/widgets/GuideModel.kt` and `OverlayWidgets.kt` contain overlay-side guide parsing/display behavior.
 - `ui/model/KnowledgeBase.kt` contains in-app help content.
 - `scripts/validate_assets.py` checks JSON syntax, catalogue totals and IDs, portrait references, hero relationships/build references, guide references and patch consistency. Run `python3 scripts/validate_assets.py` after asset edits.
-- `app/src/test/` contains Kotlin tests for app state/navigation, overlay layout and behavior, settings helpers, and model lane matching. Run `./gradlew :app:testDebugUnitTest` where the Android SDK/toolchain is available.
+- `app/src/test/` contains Kotlin tests for app state/navigation, overlay layout and behavior, settings helpers, model lane matching, and installed-dataset generation/version safety. Run `./gradlew :app:testDebugUnitTest` where the Android SDK/toolchain is available.
 
-Asset content is versioned in the repository and ships in the APK; there is no runtime data downloader, database, or remote API client. `hero_rankings.json` is bundled but is not currently consumed by Kotlin code.
+Asset content is versioned in the repository and ships in the APK as the offline baseline. The Settings dataset updater is the only runtime network client; there is no database or general-purpose remote API layer. `hero_rankings.json` is bundled and can be updated, but is not currently consumed by Kotlin code.
 
 ## 5. UI, navigation, and state
 

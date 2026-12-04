@@ -8,7 +8,8 @@
     <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- The app makes no network requests: all data ships in the APK. -->
+    <!-- Optional user-triggered refresh for the bundled JSON datasets. Core app use stays offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ package visibility. Background-autostart deep links
          (BackgroundStartSettings.kt): resolveActivity can only see the vendor

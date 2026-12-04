@@ -1,6 +1,6 @@
 # MLBB Plus — Documentation, Resources, and Data Sources
 
-This index separates **official platform documentation**, **UX references**, **game-data / matchup sources**, and **project-local documentation**. A link being listed does not mean the app calls that website at runtime. The current app ships local JSON assets and does not fetch these sources while running.
+This index separates **official platform documentation**, **UX references**, **game-data / matchup sources**, and **project-local documentation**. A link being listed does not mean the app calls that website at runtime. The app uses local JSON assets for normal operation; only the explicit Settings dataset-update action fetches the repository's JSON files from GitHub.
 
 ## 1. Android platform and app architecture
 

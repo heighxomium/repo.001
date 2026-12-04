@@ -3,8 +3,8 @@
 ## Scope selected so far
 
 - Requested slice: **all ranks, past 7 days**.
-- The provider has not yet been chosen as the production source. This is a source-discovery result, not an instruction to replace the current bundled tier snapshot.
-- No provider data has been written into `heroes.json` or shipped as a new runtime asset in this step.
+- User-provided primary source for the next implementation phase: **Rone Arena API** (`ridwaanhall/rone-arena-api`). The endpoint has not been called live from this environment; treat the GitHub OpenAPI example as schema evidence only.
+- Requested slice: all ranks, past 7 days. No provider data has been written into `heroes.json` or shipped as a new runtime asset in this step.
 
 ## User-provided source: Rone Arena API
 
@@ -95,6 +95,6 @@ This measures observed meta/draft priority, not intrinsic hero strength or causa
 
 The checked-out app source currently loads bundled assets through `GameData` and has no visible remote-data updater: `AndroidManifest.xml` does not request `INTERNET`, `GameData` has no network repository, and the code search did not find the previously described new-version/data-download flow. This conflicts with the stated behavior of the stable build. Before wiring a generated ranking asset into an update package, reconcile the active stable-build implementation with this branch so the producer and downloader agree on the ready-to-use file format, version manifest, integrity checks, and rollback behavior.
 
-## Decision still open
+## Remaining implementation decisions
 
-Production provider selection is intentionally deferred. The current app tier snapshot remains MLBBDex-sourced; the result above evaluates the existing documented MLBB Meta Analyser candidate only. Once the provider is selected and data terms are resolved, implement a deterministic importer that pins the upstream revision, validates the entire selected slice against the local hero IDs, computes or verifies the C–S+ rating, writes atomically, and emits complete source/scope/date metadata. Keep data fetching out of the Android runtime if the agreed design is to download ready-to-use repository bundles.
+Rone Arena is the user-selected source to implement against. The current bundled tier snapshot remains MLBBDex-sourced until a live API sample, legal/attribution fit, and stable-build downloader contract have been verified. Next, implement a deterministic acquisition/normalization pipeline for the all-ranks / 7-day slice, validate the full roster and rates, compute C–S+ locally, write atomically, and publish complete source/scope/date metadata in the existing ready-to-use data bundle. Do not add a second Android network fetch path if the stable build already downloads repository bundles.

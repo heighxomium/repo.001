@@ -59,9 +59,18 @@ class AppViewModel : ViewModel() {
             // A failed probe must not surface as a crash. The report is left as it was,
             // which never invents a verified verdict: the policy only upgrades to
             // VERIFIED from a real signer/debugger/root evaluation.
-            runCatching { withContext(Dispatchers.IO) { checks.run() } }
-                .onSuccess { report -> _uiState.update { it.copy(integrityReport = report) } }
-            _uiState.update { it.copy(integrityRunning = false) }
+            // Cancellation must propagate untouched: swallowing it would turn a cleared
+            // ViewModel's cancellation into a normal completion.
+            try {
+                val report = withContext(Dispatchers.IO) { checks.run() }
+                _uiState.update { it.copy(integrityReport = report) }
+            } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                throw cancellation
+            } catch (failure: Exception) {
+                // Keep the previous report; the spinner still stops below.
+            } finally {
+                _uiState.update { it.copy(integrityRunning = false) }
+            }
         }
     }
 

@@ -66,7 +66,15 @@ object DatasetUpdater {
         connection.setRequestProperty("Cache-Control", "no-cache")
         connection.setRequestProperty("User-Agent", "MLBB-Plus-Android")
         try {
-            check(connection.responseCode == 200) { "GitHub could not resolve the current dataset revision." }
+            val responseCode = connection.responseCode
+            check(responseCode == 200) {
+                when (responseCode) {
+                    403 -> "GitHub API denied the request or rate limit was reached (HTTP 403). Try again later."
+                    429 -> "GitHub API rate limit reached (HTTP 429). Try again later."
+                    404 -> "Public dataset repository or branch was not found (HTTP 404)."
+                    else -> "GitHub could not resolve the current dataset revision (HTTP $responseCode)."
+                }
+            }
             require(connection.contentLengthLong < 0 || connection.contentLengthLong <= 128 * 1024) {
                 "GitHub commit response is unexpectedly large."
             }
@@ -90,7 +98,7 @@ object DatasetUpdater {
     }
 
     private fun download(address: String): ByteArray {
-        require(address.startsWith("https://raw.githubusercontent.com/")) { "Untrusted dataset URL." }
+        require(address.startsWith(DatasetStore.rawUrlPrefix())) { "Untrusted dataset URL." }
         val connection = URL(address).openConnection() as? HttpsURLConnection
             ?: error("Could not open the secure dataset server connection.")
         connection.connectTimeout = 15_000

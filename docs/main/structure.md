@@ -69,7 +69,7 @@ docs/main/                      # maintained project documentation
 docs/temp/                      # dated notes and historical change record
 ```
 
-The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. Hero and item JSON is split by concern (catalogue identity plus ranking/lore/skills/synergies/stats/build and price/buildpath/stats/description/matchup sidecars), guide JSON is split into per-role `meta.json` plus per-type `profile.json`/`steps.json`, and the generated Rone rankings live under `heroes/ranking.json` alongside the tier snapshot. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all eight dataset groups from the public GitHub `main` branch; there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation, including minimum catalogue sizes, record IDs, patch-version agreement, and hero/item/guide references.
+The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. Hero and item JSON is split by concern (catalogue identity plus ranking/lore/skills/synergies/stats/build and price/buildpath/stats/description/matchup sidecars), guide JSON is split into per-role `meta.json` plus per-type `profile.json`/`steps.json`, and the generated Rone rankings live under `heroes/ranking.json` alongside the tier snapshot. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all eight JSON dataset groups from the public mirror repository `heighxomium/repo.cdn` (`main`, under `repo.001/datasets/`); there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation, including minimum catalogue sizes, record IDs, patch-version agreement, and hero/item/guide references.
 
 ## 3. Startup and data loading
 
@@ -87,7 +87,8 @@ When the overlay service is created, `WidgetOverlayService.onCreate()` calls `Ga
 
 - `ui/model/Models.kt` defines hero/item/patch data models, JSON loading, and the `GameData` singleton and indexes.
 - `ui/model/DatasetStore.kt` resolves installed override files over APK assets, reports per-file versions, validates downloaded generations, and switches generations with an active pointer.
-- `ui/model/DatasetUpdater.kt` resolves `main` to one immutable Git commit via the GitHub API, then fetches every JSON file in the manifest (71 files across eight dataset groups) over HTTPS from `raw.githubusercontent.com` at that commit.
+- `ui/model/DatasetUpdater.kt` resolves `heighxomium/repo.cdn`'s `main` branch to one immutable Git commit via the GitHub API, then fetches every JSON file in the manifest (71 files across eight dataset groups) over HTTPS via jsDelivr from `cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`. The `.webp` portraits and emblems stay bundled in the APK and are not mirrored.
+- `scripts/sync_cdn_assets.py` (invoked by the `sync_cdn` job in `.github/workflows/release.yml`, after `ci` and before `build-release`) mirrors the validated JSON datasets from this private repository's `main` branch into `heighxomium/repo.cdn` under `repo.001/datasets/`.
 - `ui/model/Guides.kt` loads role guides for the main-app UI and resolves referenced heroes.
 - `ui/widgets/GuideModel.kt` and `OverlayWidgets.kt` contain overlay-side guide parsing/display behavior.
 - `ui/model/KnowledgeBase.kt` contains in-app help content.

@@ -22,3 +22,4 @@ __pycache__/
 # Private Android signing keystores (the public test .jks remains tracked).
 *.p12
 *.pfx
+secrets.txt

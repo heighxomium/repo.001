@@ -120,7 +120,7 @@ Risks: five tabs on narrow phones (mitigated: `PrimaryTabRow` scrolls); Kotlin i
 
 ## 7. Implementation record (2026-12-05)
 
-Applied on branch `arena/f67bd1b8-repo-001`. No dataset, producer or validator change was needed — every key already reached `Models.kt`; this pass only gives each one a surface. Kotlin is **not compiled in this environment** (no JDK/Android SDK); the screens were verified statically (brace balance, `!!` sweep, duplicate/unused imports, symbol resolution against `AppIcons`/`Models.kt`, exhaustive tab `when`s, no `remember` inside a `LazyListScope`, every layout composable has its content lambda). CI's `./gradlew :app:testDebugUnitTest` + lint is the compile gate.
+Applied on branch `arena/f67bd1b8-repo-001`. No dataset, producer or validator change was needed — every key already reached `Models.kt`; this pass only gives each one a surface. Kotlin is **not compiled in this environment** (no JDK/Android SDK); the screens were verified statically (brace balance, `!!` sweep, duplicate/unused imports, symbol resolution against `AppIcons`/`Models.kt`, exhaustive tab `when`s, no `remember` inside a `LazyListScope`, every layout composable has its content lambda). CI's `./gradlew :app:testDebugUnitTest` + lint is the compile gate — verdict and the fixes it forced: §7.6.
 
 ### 7.1 What changed
 
@@ -150,7 +150,7 @@ Kotlin static sweep (5 screens + components + Models.kt)  -> braces/parens 0/0, 
 
 ### 7.4 Known gaps
 
-1. Kotlin uncompiled (as above). The riskiest constructs are the two sealed `ListEntry` hierarchies and the `key` lambdas that switch on them (stable Kotlin/Compose APIs, mirroring the existing `items(count, key = …)` idiom) and, from §7.5, the `ModalBottomSheet` + generic `FilterChipGroup` in the Heroes filter sheet and the per-hero `expandedBuilds` set on the Builds tab.
+1. Kotlin uncompiled *locally* (as above); CI has since compiled all of it (§7.6). The riskiest constructs are the two sealed `ListEntry` hierarchies and the `key` lambdas that switch on them (stable Kotlin/Compose APIs, mirroring the existing `items(count, key = …)` idiom) and, from §7.5, the `ModalBottomSheet` + generic `FilterChipGroup` in the Heroes filter sheet and the per-hero `expandedBuilds` set on the Builds tab.
 2. With the current seed the Stats tab's trend card, the ranks/scores and the Item Usage tab populate only for hero 122 and the three items it builds; everything else shows the absent-safe form until the first `update_assets` + `update_academy` dispatch.
 3. The trend chart's 40–60 % window is the same fixed scale as the duration chart; a hero whose daily win rate leaves that range is clamped at the edge rather than rescaled.
 
@@ -173,3 +173,16 @@ Changes (all in the uncompiled Kotlin surface; CI is the gate):
 | `screens/ItemDetailScreen.kt` | `HeroBuildTile` 84 → 68 dp (matches `LinkedHeroTile`/`LinkedItemTile`), label "WR 52.3%". |
 
 Result: Heroes list is three rows (search, Filters + role chips, count/Clear/Layout/Sort, ≈ 190 dp); the Builds tab's worst case drops from ≈ 13 full cards to ≈ 7 (one full + two compact rows per lane). Sizes: every chip/button keeps the 48 dp `TouchTargetMin`, compact item icons are 36 dp (below the 44 dp inline tiles, above nothing interactive), everything else unchanged. All existing test tags are kept; `hero_tier_chip_*` / `hero_lane_chip_*` now exist only while the sheet is open. New tags: `heroes_filters_chip`, `heroes_filters_clear`, `heroes_filters_show`, `academy_build_<rank>_collapsed`. Verified with the same static sweep (balance 0/0, `!!` 0, no duplicate imports, every new symbol resolves, the sheet call sits in the `Column`, not a `LazyListScope`); Python untouched (196 OK).
+
+### 7.6 CI compile record (2026-12-05)
+
+PR #46's `ci` job was the first real compile of this branch. Three rounds, each read from the job's error annotations (the raw log is not reachable from this sandbox):
+
+| Run | Failed at | Errors | Fix |
+|---|---|---|---|
+| 1 (`48f9ad4`) | `compileDebugKotlin` | `Models.kt` keyed the build-usage index by the catalogue `Item` instead of its `Int` id; `HeroesScreen.kt` `compareByDescending { it.hasLiveStats }.thenByDescending { … }` could not infer `T` through `sortedWith`'s `Comparator<in T>`; `ItemDetailScreen.kt` had `@Composable` twice on `HeroBuildTile` and none on `LinkedItemTile` (dropped when BUILT BY moved tabs) | `catalogItemFor(it)?.id`; explicit `compareByDescending<Hero>`; annotations corrected |
+| 2 (`d79b264`, + §7.5 density pass) | `compileDebugKotlin` | `ModalBottomSheet` is `@ExperimentalMaterial3Api` on this BOM; `AssetImage.contentDescription` is non-null (`BuildItemIcon` passed `null`) | `@OptIn(ExperimentalMaterial3Api::class)` on `HeroFiltersSheet`; `item.name` |
+| 3 (`856c861`) | `compileDebugUnitTestKotlin` | `HeroAcademyEnrichmentTest.kt` KDoc contained `academy/*.json` — Kotlin block comments nest, so that `/*` left the file unclosed; three "unnecessary safe call" warnings in `ItemDetailScreen.kt` (the compiler already smart-casts `academyEntry`) | glob spelled out; redundant `?.` dropped |
+| 4 (`47d2dc0`) | — | **pass** (5m30s): `compileDebugKotlin`, `compileDebugUnitTestKotlin`, `testDebugUnitTest`, lint, `assembleDebug`; no annotations; `debug-and-reports` artifact uploaded | — |
+
+Lesson for later uncompiled work: a `/*` inside any comment (including a path glob) nests; `sortedWith(compareByX { … }.thenByX { … })` needs the explicit type argument; `ModalBottomSheet` needs the M3 opt-in on this BOM.

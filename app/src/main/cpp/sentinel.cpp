@@ -32,11 +32,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 #ifdef SENTINEL_HOST_TEST
 #include <cstdio>
-#include <cstdlib>
 #else
 #include <jni.h>
 #include <fcntl.h>
@@ -385,39 +385,50 @@ bool package_matches(const char *cmdline) {
 
 namespace {
 
-/* The APK the app is running from: first mapping ending in /base.apk. */
+/* The APK the app is running from: first mapping ending in /base.apk.
+   Reads up to 256 KiB of /proc/self/maps — a fixed 4 KiB window could end
+   before the base.apk line on a process with many mappings, and a miss here
+   would silently turn the signer check into a no-op. */
 bool find_apk_path(char *out, size_t cap) {
     int fd = open("/proc/self/maps", O_RDONLY);
     if (fd < 0) return false;
-    char buf[4096];
-    ssize_t n = read(fd, buf, sizeof(buf) - 1);
+    static const size_t kMaxMaps = 262144;
+    char *buf = (char *)malloc(kMaxMaps);
+    if (!buf) {
+        close(fd);
+        return false;
+    }
+    size_t total = 0;
+    while (total < kMaxMaps - 1) {
+        ssize_t n = read(fd, buf + total, kMaxMaps - 1 - total);
+        if (n <= 0) break;
+        total += (size_t)n;
+    }
     close(fd);
-    if (n <= 0) return false;
-    buf[n] = 0;
+    buf[total] = 0;
 
-    /* maps lines are longer than buf in theory; walk line by line over what we
-       read. base.apk mappings are early enough that this is reliable in
-       practice, and a miss fails open. */
+    bool found = false;
+    static const char kSuffix[] = "/base.apk";
+    const size_t sl = sizeof(kSuffix) - 1;
     char *line = buf;
-    while (line && *line) {
+    while (!found && line && *line) {
         char *eol = strchr(line, '\n');
         if (eol) *eol = 0;
-        static const char kSuffix[] = "/base.apk";
         size_t ll = strlen(line);
-        size_t sl = sizeof(kSuffix) - 1;
         if (ll > sl && strcmp(line + ll - sl, kSuffix) == 0) {
             char *start = strchr(line, '/');
             if (start) {
                 size_t len = strlen(start);
                 if (len < cap) {
                     memcpy(out, start, len + 1);
-                    return true;
+                    found = true;
                 }
             }
         }
         line = eol ? eol + 1 : nullptr;
     }
-    return false;
+    free(buf);
+    return found;
 }
 
 /*
@@ -527,8 +538,9 @@ int main(int argc, char **argv) {
         long sz = ftell(f);
         fseek(f, 0, SEEK_SET);
         buf = (unsigned char *)malloc((size_t)sz);
-        if (!buf || fread(buf, 1, (size_t)sz, f) != (size_t)sz) return 2;
+        bool read_ok = buf && fread(buf, 1, (size_t)sz, f) == (size_t)sz;
         fclose(f);
+        if (!read_ok) return 2;
         len = (size_t)sz;
     }
 

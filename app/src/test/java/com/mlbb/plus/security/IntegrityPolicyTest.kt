@@ -342,7 +342,7 @@ class IntegrityGuardTest {
             IntegrityGuard.assertUntampered(clone)
         } catch (failure: IllegalStateException) {
             thrown = true
-            assertTrue(failure.message!!.contains("renamed"))
+            assertTrue((failure.message ?: "").contains("renamed"))
         }
         assertTrue("a renamed clone must be refused at every enforcement point", thrown)
     }
@@ -354,6 +354,6 @@ class IntegrityGuardTest {
         }
         val reason = IntegrityGuard.blockingReason(clone)
         assertNotNull("a renamed clone must be stopped at launch", reason)
-        assertTrue(reason!!.contains("renamed"))
+        assertTrue((reason ?: "").contains("renamed"))
     }
 }

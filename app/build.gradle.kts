@@ -1,3 +1,8 @@
+import java.io.File
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.Certificate
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
@@ -212,22 +217,23 @@ dependencies {
  * BuildConfig, so the runtime integrity card can tell a test-signed release apart from
  * one signed with the real upload key. It reads a public certificate, not a secret.
  */
-// java.io.File / java.security.* are spelled out because Gradle Kotlin DSL auto-imports
-// org.gradle.api.* only. Every Java-interop call is explicit (getEncoded(), typed lambda
-// parameters) because the Kotlin DSL script compiler is stricter about synthetic
+// Explicit imports + short names: inside a .kts script the bare name `java` can resolve
+// to the project's java extension, so qualified spellings of the JDK packages fail with
+// "Unresolved reference". Every Java-interop call is also explicit (getEncoded(), typed
+// lambda parameters) because the Kotlin DSL script compiler is stricter about synthetic
 // property access and lambda inference than regular .kt sources.
-fun testKeyFingerprint(keystore: java.io.File, password: String): String {
+fun testKeyFingerprint(keystore: File, password: String): String {
   if (!keystore.isFile) return ""
   return runCatching {
-    val store = java.security.KeyStore.getInstance(keystore, password.toCharArray())
+    val store = KeyStore.getInstance(keystore, password.toCharArray())
     val alias: String? = store.aliases().toList().firstOrNull { candidate -> store.isKeyEntry(candidate) }
-    val certificate: java.security.cert.Certificate? =
+    val certificate: Certificate? =
       if (alias == null) null else store.getCertificate(alias)
     val encoded: ByteArray? = certificate?.getEncoded()
     if (encoded == null) {
       ""
     } else {
-      java.security.MessageDigest.getInstance("SHA-256")
+      MessageDigest.getInstance("SHA-256")
         .digest(encoded)
         .joinToString("") { byte: Byte -> "%02X".format(byte) }
     }

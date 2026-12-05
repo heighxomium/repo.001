@@ -30,6 +30,9 @@ Status vocabulary:
 | `play-integrity` | `Play Integrity API` | `server` | `Deferred` | `app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt`, prerequisites below |
 | `native` | `O-MVLL / dProtect` | `native build` | `Not applicable` | No C/C++ sources; guidance below |
 
+Alternatives to Obfuscapk that are actually maintained (LSParanoid, DexCfgObfuscator,
+XopProtector) are compared in [§3](#maintained-alternatives-checked-2026-12-05).
+
 The app surfaces the runtime part of this table in **Settings → Security & integrity**
 (see [`structure.md`](structure.md#5-ui-navigation-and-state)), so a tester can tell a
 test-signed build from a real upload-key build without a shell.
@@ -187,6 +190,52 @@ Rules for this repo when using it:
   signing must come last. Play App Signing is unaffected because it re-signs uploads.
 - The app's runtime integrity card will correctly report a tampered/re-signed copy as
   `Signature unreadable` or a custom signer — that is the intended behaviour, not a bug.
+
+### Maintained alternatives (checked 2026-12-05)
+
+Obfuscapk's model — decompile to smali, transform, reassemble — is the reason it is
+fragile: a single unsupported opcode or an anti-repackaging check breaks the whole
+build. The alternatives that are actually maintained split into three different
+approaches, and none of them is a drop-in replacement:
+
+| Tool | Approach | Maintenance | AGP story | Fit for this repo |
+|---|---|---|---|---|
+| `Mobile-IoT-Security-Lab/Obfuscapk` | post-build smali rewrite | active fork, Docker image | none (black-box APK) | Optional, as above |
+| **LSParanoid** (`LSPosed/LSParanoid`) | Gradle plugin, string obfuscation before D8/R8 | active, 9 contributors, Maven Central (last commit 2025-06) | AGP 8.x plugin; built against AGP 8.8 | **Best fit** — the only lane with a real, current flow here |
+| **DexCfgObfuscator** (`w296488320/DexCfgObfuscator`) | Gradle plugin, string encryption pre-D8 + DEX control-flow flattening post-D8 | active, 0.1.2 (Sep 2026), **1 contributor** | **AGP 9.3.1 / Gradle 9.6.1** — the closest match to this build | Capable but young; single-maintainer bus factor |
+| **XopProtector** (`xopJack/XopProtector`) | APK-level shell: DEX encryption, method VMP, `.so` protection, anti-Frida/RASP | very active (0.8.7, Dec 2026), 2 contributors, Apache-2.0 | black-box packer CLI; README is Chinese-first | Overkill and hard to audit; a whole hardening stack |
+| **BlackObfuscator** (`CodingGay/BlackObfuscator`) | DEX control-flow flattening | last release 2.2, Oct 2023; repo touched 2025 | old AS plugin | Not recommended — stale |
+| **dProtect** (`open-obfuscator/dProtect`) | ProGuard fork with extra passes | last commit 2023-06, GPL-2.0 | replaces R8 | Not recommended — stale |
+
+Two notes for this project specifically:
+
+- **`LSPosed/LSParanoid` is the one worth trying.** It is a Gradle plugin (no
+  smali/repackage step, so it cannot break the APK the way Obfuscapk can), it is on
+  Maven Central under `org.lsposed.lsparanoid`, it supports configuration cache, and
+  its `classFilter` can be narrowed to specific packages instead of the whole app. It
+  is *not* a replacement for R8: R8 still does the shrinking and renaming, LSParanoid
+  only adds a string-decode indirection on top.
+  Be honest about the value here: this app's strings are UI labels and JSON keys that
+  a player already sees, so string obfuscation buys little beyond what R8 already
+  does. Its real justification would be a future feature with a non-public constant.
+  Downside: the plugin targets AGP 8.x, so it needs a throwaway branch test against
+  AGP 9.1.1 before adoption, exactly like AndResGuard.
+- **`DexCfgObfuscator` is the only one that names AGP 9.3.1**, and it explicitly
+  documents AGP `InstrumentationScope.ALL` + `retrace<Variant>DexCfgStackTrace`, which
+  is the right shape for this build. But it is a **single-contributor project at
+  0.1.2**, it resolves the plugin from the author's GitHub Pages rather than Maven
+  Central, its string protection is documented as *not* compatible with the Gradle
+  configuration cache (this repo has `org.gradle.configuration-cache=true`), and its
+  control-flow pass changes stack traces. If strings ever need protection, test
+  LSParanoid first.
+
+Nothing in this section is adopted. The lane table at the top of this page stays
+accurate: `obfuscapk` is `Optional`, and no alternative is wired into the build.
+These tools also have different threat models — a repackager disassembles and
+reassembles, which is exactly what Obfuscapk/XopProtector/Frida-era tooling already
+handles, so none of them stops a determined repack. They raise cost, nothing more.
+When one is adopted, add it to `LANES` in `scripts/hardening_lanes.py` and to the
+table — the test suite fails until the docs and the registry agree.
 
 ## 4. RootBeer — applied
 

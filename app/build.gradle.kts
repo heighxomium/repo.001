@@ -1,3 +1,8 @@
+import java.io.File
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.Certificate
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
@@ -7,6 +12,18 @@ plugins {
 android {
   namespace = "com.mlbb.plus"
   compileSdk = 37
+
+  // Native integrity sentinel (libsentinel.so, docs/main/hardening.md §5). Pinned so CI
+  // and local builds produce the same binary; Android Studio fetches both components
+  // automatically on first sync.
+  ndkVersion = "27.2.12479018"
+
+  externalNativeBuild {
+    cmake {
+      path = file("src/main/cpp/CMakeLists.txt")
+      version = "3.22.1"
+    }
+  }
 
   defaultConfig {
     applicationId = "com.mlbb.plus"
@@ -45,12 +62,53 @@ android {
     }
   }
 
+  // Release hardening: the runtime integrity lane needs to know which public test key the
+  // committed keystore carries, so a test-signed release cannot report itself as verified.
+  // The constant is derived at configuration time from app/keystore/mlbb-test-release.jks
+  // (no secret: the password is public). See docs/main/hardening.md.
+  // This reads a tracked file at configuration time. The keystore changes only when the
+  // test key itself is rotated, which also changes every output that embeds the constant.
+  val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
+
+  // Pin the certificate this release is expected to be installed under, so a re-signed copy
+  // can be told apart from the real build. The fingerprint is public (it ships inside every
+  // APK as a constant), and EXPECTED_CERT_SHA256 lets CI pass the right one without editing
+  // this file. Note the value is the *installed* certificate: your own key when you sign
+  // standalone, the Play app-signing certificate when Play App Signing is used. Unset means
+  // "UNPINNED" and the Security card makes no claim about the signer -- see
+  // docs/main/hardening.md §1.
+  //
+  // The same pin reaches the native sentinel (app/src/main/cpp/sentinel.cpp; §5). The
+  // salt changes with every release so the pin's obfuscated bytes differ per build and a
+  // binary patch written against one version does not carry over to the next. Each build
+  // type passes the COMPLETE define list (no reliance on AGP argument merging), and the
+  // only difference is the application id the process must run under.
+  val sentinelPin = System.getenv("EXPECTED_CERT_SHA256")?.trim()?.takeIf { it.isNotBlank() } ?: "UNPINNED"
+  val sentinelSalt = (
+    (defaultConfig.versionName ?: "0").hashCode().toUInt() * 2654435761u +
+      (defaultConfig.versionCode ?: 0).toUInt()
+  ).toString()
+  fun sentinelArgs(appPackage: String): List<String> = listOf(
+    "-DSENTINEL_PIN_HEX=${if (sentinelPin == "UNPINNED") "" else sentinelPin}",
+    // The committed test certificate is the report-only tier at every layer:
+    // SignerKind.resolve never refuses it, so the sentinel must not either.
+    "-DSENTINEL_TEST_KEY_HEX=$testKeySha256",
+    "-DSENTINEL_HAS_PIN=${if (sentinelPin == "UNPINNED") 0 else 1}",
+    "-DSENTINEL_SALT=$sentinelSalt",
+    "-DSENTINEL_APP_PACKAGE=$appPackage"
+  )
+
   buildTypes {
     release {
       isCrunchPngs = false
       isMinifyEnabled = true
       isShrinkResources = true
       isDebuggable = false
+      externalNativeBuild {
+        cmake {
+          arguments += sentinelArgs("com.mlbb.plus")
+        }
+      }
       // Native code for 64-bit ARM only (about 90 MB smaller than four ABIs). Debug builds keep
       // every ABI so x86 emulators still run them. Add armeabi-v7a here if 32-bit phones matter.
       ndk {
@@ -64,6 +122,11 @@ android {
       isShrinkResources = false
       applicationIdSuffix = ".debug"
       versionNameSuffix = "-debug"
+      externalNativeBuild {
+        cmake {
+          arguments += sentinelArgs("com.mlbb.plus.debug")
+        }
+      }
     }
   }
 
@@ -75,6 +138,11 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+  }
+
+  defaultConfig {
+    buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
+    buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$sentinelPin\"")
   }
 
   packaging {
@@ -127,6 +195,11 @@ dependencies {
 
   implementation(libs.coil.compose)
 
+  // Runtime hardening lane (docs/main/hardening.md): root indication for the Settings
+  // security card. Apache-2.0; ships arm64-v8a plus the other three ABIs, like the app's
+  // other dependencies (the release APK keeps arm64-v8a only).
+  implementation(libs.rootbeer)
+
   testImplementation(libs.junit)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
@@ -136,4 +209,33 @@ dependencies {
   testImplementation(platform(libs.compose.bom))
   testImplementation(libs.compose.ui.test.junit4)
   debugImplementation(libs.compose.ui.test.manifest)
+}
+
+/**
+ * SHA-256 (upper-case hex) of a keystore's signing certificate, or "" when the file is
+ * missing or unreadable. Used only to embed a fingerprint of the committed TEST key in
+ * BuildConfig, so the runtime integrity card can tell a test-signed release apart from
+ * one signed with the real upload key. It reads a public certificate, not a secret.
+ */
+// Explicit imports + short names: inside a .kts script the bare name `java` can resolve
+// to the project's java extension, so qualified spellings of the JDK packages fail with
+// "Unresolved reference". Every Java-interop call is also explicit (getEncoded(), typed
+// lambda parameters) because the Kotlin DSL script compiler is stricter about synthetic
+// property access and lambda inference than regular .kt sources.
+fun testKeyFingerprint(keystore: File, password: String): String {
+  if (!keystore.isFile) return ""
+  return runCatching {
+    val store = KeyStore.getInstance(keystore, password.toCharArray())
+    val alias: String? = store.aliases().toList().firstOrNull { candidate -> store.isKeyEntry(candidate) }
+    val certificate: Certificate? =
+      if (alias == null) null else store.getCertificate(alias)
+    val encoded: ByteArray? = certificate?.getEncoded()
+    if (encoded == null) {
+      ""
+    } else {
+      MessageDigest.getInstance("SHA-256")
+        .digest(encoded)
+        .joinToString("") { byte: Byte -> "%02X".format(byte) }
+    }
+  }.getOrDefault("")
 }

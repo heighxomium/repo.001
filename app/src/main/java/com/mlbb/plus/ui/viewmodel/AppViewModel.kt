@@ -4,13 +4,18 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mlbb.plus.security.IntegrityChecks
+import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class AppUiState(
     val isDataReady: Boolean = GameData.isLoaded,
@@ -23,15 +28,62 @@ data class AppUiState(
     val autoStartFromBackground: Boolean = false,
     val preferencesLoaded: Boolean = false,
     val overlayGranted: Boolean = false,
-    val overlayRunning: Boolean = false
+    val overlayRunning: Boolean = false,
+    /** Null until the first background check finishes; see [AppViewModel.refreshIntegrity]. */
+    val integrityReport: IntegrityReport? = null,
+    val integrityRunning: Boolean = false
 )
 
-class AppViewModel : ViewModel() {
+class AppViewModel(
+    // Injectable so unit tests can run the probes deterministically on the calling
+    // thread; production uses Dispatchers.IO. All-default parameters keep the
+    // parameterless constructor that the ViewModel factory instantiates.
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
+    /** Kept so the Settings "Run again" button can re-check the current install. */
+    private var integrityChecks: IntegrityChecks? = null
+
+    /**
+     * Root detection and the debugger probes do package-manager and disk I/O, so they
+     * run on [Dispatchers.IO] and land in state on the main dispatcher. Repeated calls
+     * are ignored while a run is in flight, so a fast resume/resume sequence cannot
+     * queue duplicate work.
+     *
+     * [force] re-runs the probes (Settings "Run checks again"); without it a verdict
+     * that is already in state is kept, so switching tabs never re-scans the device.
+     */
+    fun refreshIntegrity(context: Context, force: Boolean = false) {
+        if (_uiState.value.integrityRunning) return
+        if (!force && _uiState.value.integrityReport != null) return
+        val checks = integrityChecks ?: IntegrityChecks(context.applicationContext).also { integrityChecks = it }
+        _uiState.update { it.copy(integrityRunning = true) }
+        viewModelScope.launch {
+            // A failed probe must not surface as a crash. The report is left as it was,
+            // which never invents a verified verdict: the policy only upgrades to
+            // VERIFIED from a real signer/debugger/root evaluation.
+            // Cancellation must propagate untouched: swallowing it would turn a cleared
+            // ViewModel's cancellation into a normal completion.
+            try {
+                val report = withContext(ioDispatcher) { checks.run() }
+                _uiState.update { it.copy(integrityReport = report) }
+            } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                throw cancellation
+            } catch (failure: Exception) {
+                // Keep the previous report; the spinner still stops below.
+            } finally {
+                _uiState.update { it.copy(integrityRunning = false) }
+            }
+        }
+    }
+
     fun loadPreferences(context: Context) {
+        // Redundant launch gate (deliberate): one of several enforcement points, so no
+        // single patched `if` brings a modified copy back to life.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(context)
         if (_uiState.value.preferencesLoaded) return
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedRole = prefs.getString(KEY_LAST_ROLE, "Roam") ?: "Roam"

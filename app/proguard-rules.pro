@@ -24,3 +24,19 @@
 -keep class kotlin.Metadata { *; }
 -keepattributes Signature
 -dontwarn kotlin.**
+
+# ---------------------------------------------------------------------------
+# Release hardening (docs/main/hardening.md)
+# ---------------------------------------------------------------------------
+
+# RootBeer reaches its native library from Java, and the JNI symbols are named
+# Java_com_scottyab_rootbeer_RootBeerNative_<method>. Renaming either the class or the
+# native methods breaks System.loadLibrary + JNI resolution in a release build.
+-keep class com.scottyab.rootbeer.RootBeerNative { *; }
+-keepclasseswithmembernames class com.scottyab.rootbeer.** {
+    native <methods>;
+}
+
+# Security diagnostics are addressed by name in unit tests (Robolectric) and read the
+# build-time test-key fingerprint; keep the seams stable but let R8 rename internals.
+-keep class com.mlbb.plus.security.IntegrityConfig { *; }

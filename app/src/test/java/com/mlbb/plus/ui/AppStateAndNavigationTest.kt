@@ -3,11 +3,15 @@ package com.mlbb.plus.ui
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.R
+import com.mlbb.plus.security.IntegritySignal
+import com.mlbb.plus.security.SignerKind
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
 import com.mlbb.plus.ui.navigation.toRoute
+import com.mlbb.plus.ui.screens.signalLabel
+import com.mlbb.plus.ui.screens.signerLine
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -129,5 +133,24 @@ class AppStateAndNavigationTest {
 
         val mappedTabRoutes = AppTab.entries.map { it.toRoute() }.toSet()
         assertEquals(AppTab.entries.size, mappedTabRoutes.size)
+    }
+
+    @Test
+    fun `security card explains every signer and signal`() {
+        // The Settings card maps enums to one-line copy; an unmapped value would be a
+        // compile error in the `when`, but a wrong/null line would still show to the user.
+        assertEquals(
+            "Signed with the committed test key (app/keystore) — testing and sideloading only.",
+            signerLine(SignerKind.TEST_KEY)
+        )
+        SignerKind.entries.forEach { signer ->
+            assertTrue("no copy for $signer", signerLine(signer).isNotBlank())
+        }
+        // A re-signed copy must read as tampering, not as a key label the user has to interpret.
+        assertTrue(signerLine(SignerKind.SIGNING_KEY_MISMATCH).contains("modified copy"))
+        IntegritySignal.entries.forEach { signal ->
+            assertTrue("no label for $signal", signalLabel(signal).isNotBlank())
+        }
+        assertTrue(signerLine(null).isNotBlank())
     }
 }

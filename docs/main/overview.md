@@ -130,6 +130,7 @@ The tier snapshot is dated 2026-11-23 (all ranks, all lanes): S+ 18, S 16, A 32,
 | Overlay | `WindowManager` / `TYPE_APPLICATION_OVERLAY` host with ComposeView (`JetOverlay`) |
 | Service | Android foreground service declared as `specialUse` for the overlay use case |
 | Release optimization | R8 minification and resource shrinking enabled for release |
+| Runtime hardening | RootBeer 0.1.2 root indication; in-app RASP (signer, debuggable, debugger, tracer) shown in Settings; Play Integrity deferred; see [hardening.md](hardening.md) |
 
 There is no remote backend, authentication, analytics SDK, database, dependency-injection framework, or repository layer in this snapshot. The repository does include JVM unit tests (including Robolectric and Compose tests); these do not replace device/OEM verification.
 

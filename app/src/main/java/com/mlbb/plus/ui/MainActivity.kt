@@ -93,6 +93,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Launch gate: a renamed or re-signed copy must not run at all (see
+        // IntegrityGuard). The exception is the point — the app crashes before the
+        // first frame instead of showing someone else's rebrand of MLBB Plus.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         GameData.load(this)
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)
@@ -105,6 +109,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchWidget(role: String, roleType: String): Boolean {
+        // Redundant launch gate (deliberate): re-checked on the user-triggered path too.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         if (!Settings.canDrawOverlays(this)) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -163,6 +169,13 @@ private fun MLBBPlusApp(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Integrity checks are cheap after the first run (the verdict is cached), but the
+    // probes touch disk and the PackageManager, so they run once on IO after the first
+    // frame instead of inside MainActivity.onCreate.
+    LaunchedEffect(Unit) {
+        viewModel.refreshIntegrity(ctx)
     }
 
     LaunchedEffect(
@@ -440,6 +453,9 @@ private fun MLBBPlusApp(
                         composable<AppRoute.SettingsRoute> {
                             SettingsScreen(
                                 overlayGranted = uiState.overlayGranted,
+                                integrityReport = uiState.integrityReport,
+                                integrityRunning = uiState.integrityRunning,
+                                onRunIntegrityChecks = { viewModel.refreshIntegrity(ctx, force = true) },
                                 onOverlayGrantedChange = { wanted ->
                                     if (wanted) {
                                         ctx.startActivity(

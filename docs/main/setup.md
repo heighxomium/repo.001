@@ -23,12 +23,46 @@ repositories, so it needs network access once.
 ./gradlew :app:assembleRelease
 ```
 
+The first build downloads the pinned NDK (27.2.12479018) and CMake (3.22.1) for the
+native integrity sentinel (`app/src/main/cpp/`, [`hardening.md` §5](hardening.md));
+Android Studio fetches both on first sync. CI pins the same versions.
+
 Release builds are signed with the committed **test** key
 (`app/keystore/mlbb-test-release.jks`, public password), so they are for testing
 only. To sign with a real upload key, set `KEYSTORE_PATH`, `STORE_PASSWORD` and
 `KEY_PASSWORD` (and optionally `KEY_ALIAS`). The release build also runs R8
 minification and resource shrinking, and it packages native code for
 `arm64-v8a` only. Debug builds keep all four ABIs.
+
+`app/build.gradle.kts` embeds the SHA-256 of the committed test certificate in
+`BuildConfig.INTERNAL_TEST_CERT_SHA256` at configuration time. The runtime
+integrity card (Settings → Security & integrity) uses it to label a test-signed
+release as such; a release signed with the upload key reads `Verified` on a clean
+device. Nothing secret is embedded — it is a public certificate fingerprint.
+
+To make a re-signed copy visible, also set `EXPECTED_CERT_SHA256` to the SHA-256 of
+the certificate the app will be **installed** with (your upload key when you sign
+yourself; the Play app-signing certificate once Play App Signing is on). A release
+whose installed certificate does not match reads **Modified copy** in Settings and
+crashes at launch instead of running. CI derives it from the signing keystore
+automatically; see [`hardening.md` §1](hardening.md#pinning-the-expected-signer).
+
+### Verify a release APK (hardening gate)
+
+```bash
+python3 scripts/hardening_lanes.py list        # every hardening lane and its status
+python3 scripts/hardening_lanes.py verify-apk \
+  app/build/outputs/apk/release/app-release.apk \
+  --mapping app/build/outputs/mapping/release/mapping.txt \
+  --report build/hardening/report.json
+```
+
+Fails when R8 renamed no app classes, when a required APK entry is missing, or when
+`apkanalyzer` reports `android:debuggable=true`. Add `--require-signer-pin` to also
+require `EXPECTED_CERT_SHA256`; CI passes it for every build made with the signing
+secrets. CI runs the gate on every release build.
+The full lane table, and the opt-in AndResGuard/Obfuscapk runbooks, are in
+[`hardening.md`](hardening.md).
 
 Unit tests (JVM only, no device or emulator needed):
 

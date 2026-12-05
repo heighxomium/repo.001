@@ -35,6 +35,12 @@ class WidgetOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        // Same launch gate as MainActivity: the overlay is the app's whole point, so a
+        // tampered copy must not get it either. Crashing the process is the refusal.
+        com.mlbb.plus.security.IntegrityGuard.blockingReason(this)?.let { reason ->
+            stopSelf()
+            throw IllegalStateException(reason)
+        }
         // Service can start without MainActivity - load JSONs here too
         GameData.load(this)
         if (currentRoleType !in RoleTypes.typesFor(currentRole)) {
@@ -56,6 +62,9 @@ class WidgetOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Redundant launch gate (deliberate): onCreate already checked, but every entry
+        // point repeats the decision, so patching one call site is never enough.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         if (intent?.action == ACTION_STOP) {
             stopSelf()
             return START_NOT_STICKY

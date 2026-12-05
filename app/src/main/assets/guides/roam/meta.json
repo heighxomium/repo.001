@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "game": "Mobile Legends: Bang Bang",
+    "title": "Roam Timeframe Table — Enhanced",
+    "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+    "patch": "2.2.23",
+    "latest": true,
+    "season": "Season 42 — Starward Decade",
+    "updated": "2026-12-04",
+    "based_on": "Content audit 2026-12-04 against trusted third-party references MLBBDex and Rone Arena, plus bundled 2.2.23 assets. MLBBDex's patch API distinguishes Advanced Server 2.2.32 from latest Original Server patch 2.2.23; the guide targets 2.2.23. Roam route and recommendations use dated community guidance and aggregated build data, while the in-game timer/tooltips take precedence for match-specific values.",
+    "how_to_use": "Each role has steps aligned to real objective spawns. Use startSeconds/endSeconds for your in-game timer UI. Check 'objective' and 'checklist' for what to do, 'decision' for start fight vs run away, and 'dont' for the most common throw in that window. In solo queue, prioritize the checklist over forcing a fight — if your team is not in position, take vision + trade instead.",
+    "objective_timers": {
+      "turtle": {
+        "first_spawn_seconds": 120,
+        "respawn_seconds": 120,
+        "max_per_game": 4,
+        "no_new_turtle_if_last_slain_after_seconds": 360,
+        "auto_convert_to_lord_at_seconds": 480,
+        "auto_convert_delay_if_no_damage_seconds": 5,
+        "auto_convert_latest_seconds": 540,
+        "reward": "Rewards depend on the battlefield/map variant. On the Season 42 Healing Turtle map, the Turtle pushes the strongest lane and heals nearby allied heroes; Patch 2.2.23 increased the Gold and EXP for killing an enemy Healing Turtle, shared among nearby allies. Do not assume a shield or last-hit bonus; check the in-game Battlefield Overview.",
+        "note": "The first Turtle is shown at the EXP-side river on the standard map. Spawn countdown and battlefield effects can vary; use the in-game objective timer and map description. Season 42's Healing Turtle pushes the strongest lane and heals nearby allies rather than granting the old Turtle shield."
+      },
+      "lord": {
+        "first_spawn_rule": "Exactly 120s after last Turtle slain. Example: Turtle slain 7:45 -> Lord 9:45. If Turtle not slain by 8:00 and no damage for 5s, Lord replaces Turtle position after 5s, delayed up to 9:00.",
+        "first_spawn_fallback_seconds": 480,
+        "respawn_seconds_before_18min": 180,
+        "respawn_seconds_after_18min": 120,
+        "evolves_at_seconds": 1080,
+        "reward": "Lord joins the slaying team and pushes a lane. Siege and battlefield effects can vary by mode; use the in-game description.",
+        "note": "Lord is NOT fixed at 8:00 if you tap slain. Widget counts 2 min after last Turtle if you tap. If you never tap, widget falls back to 8:00."
+      },
+      "lithowanderer": {
+        "first_spawn_seconds": 45,
+        "respawn_seconds": 120,
+        "note": "River crab. Small team reward + short river benefit."
+      },
+      "outer_turret_shield": {
+        "ends_seconds": 300,
+        "note": "Turret protection and battlefield effects can vary by map and mode. Check the current in-game turret indicator and Battlefield Overview before committing to a push."
+      }
+    },
+    "roam_mechanics": {
+      "buy_first": "Buy a suitable pair of Boots and select a Roaming Blessing early. There is no single separate \"Roam Boots\" statline in the bundled item catalogue; choose equipment for your hero and match.",
+      "devotion": "Roaming Blessing income rules depend on whether you are near allied heroes and on the current in-game implementation. Avoid taking minion or creep farm a nearby teammate needs; verify the exact Devotion effect in the current tooltip.",
+      "thriving": "Roaming Blessings can generate Gold and EXP through hero damage, revealing vision, and shared minion/creep income. Exact payouts and eligibility are mode- and game-state-dependent; use the current in-game tooltip rather than relying on a fixed per-five-second estimate.",
+      "blessing_unlock": "The bundled 2.2.23 data and Rone Academy docs both state a 1000-Gold unlock, but differ on whether Devotion earnings count. Watch the in-game Roam progress indicator and current tooltip; it is the final authority.",
+      "vision_rule": "MLBB has no purchasable wards. Use safe bush/river presence to reveal enemies; check HP, nearby allies, and an exit before entering fog.",
+      "five_second_rule": "Revealing enemy vision can grant Roaming Blessing income. Do not assume a fixed repeat interval; avoid repeated face-checks without a teammate, useful information, and an exit.",
+      "solo_queue_note": "Adapt to the map rather than following one fixed lane route. Protect the teammate under pressure, rotate toward available fights/objectives, and trade safely when your team cannot contest."
+    },
+    "global_rules": [
+      "Use the in-game timer to begin preparing shortly before an objective; Turtle and Lord timing depends on prior events and the current map.",
+      "Avoid a 50/50 Lord while the enemy jungler with Retribution is alive and in range; secure a pick, zone them, or trade instead.",
+      "Trade your life only when it secures an objective or saves a high-value teammate; avoid pointless deaths.",
+      "Don't take last hits from carries when they can safely farm; earn value through assists, Thriving, and safe vision.",
+      "After a won fight, convert to a tower or objective when safe. Don't chase into an unscouted area.",
+      "If your team is outnumbered or poorly positioned, trade the opposite side rather than forcing a losing objective fight.",
+      "Patch 2.2.23: Concussive Blast deals 50% less damage to minions; do not rely on it for wave clear.",
+      "Patch 2.2.23 defense items: Antique Cuirass reduces the attacker's Physical Damage by 8% per stack (was 6%); Chastise Pauldron leaves attackers at 80% Attack Speed (was 75%)."
+    ],
+    "compact_mode": {
+      "goal": "Widget must stay 2 rows tall in landscape. Collapsed shows callout only. Expanded shows full description, checklist, vision, decision, dont.",
+      "collapsed_height_target_dp": 48,
+      "heroes_note": "Heroes are pre-game only. Hide heroes in live view, show only when timer is 0 and expanded.",
+      "width_rule": "Portrait 98% width, landscape 62% width so it does not cover the fight."
+    },
+    "beginner_friendly": "Merged objective + description into one instruction per step. Tuned for Grandmaster to Epic: keep Ultimate, Retribution, Turtle, Lord. Explain peel, zone, engage, disengage, fog, CC, AoE in simple words.",
+    "adaptive_height": "Collapsed has no maxLines limit, height wraps to fit full description. No truncation.",
+    "roam_types_verified": {
+      "note": "These six are editorial playstyles, not official in-game Roam classifications or a tier list. Role examples are curated from the app-eligible Roam pool; a hero can fit more than one style.",
+      "source": "Roam eligibility comes from the bundled heroes.json lane labels. Specialty tags and current hero kits inform the examples, but do not establish a single mandatory category or meta ranking.",
+      "mapping": {
+        "crowd_control": "Area control / frontline setup. Use crowd control to zone or peel; initiation is conditional on allied follow-up.",
+        "initiator": "Fight-starting / engage. Engage only when teammates can follow; switch to peeling if an ally is threatened.",
+        "charge": "Mobility / rapid rotation. Use the selected hero’s actual movement or engage tool; do not assume every pick has the same dash or scout ability.",
+        "control": "Pick / lockdown. Hold the relevant control skill for an exposed threat or a diver; follow-up is required.",
+        "support": "Utility / protection. Use the selected hero’s actual shield, cleanse, mobility, or control tools; not every pick has every tool.",
+        "heal": "Ally sustain. Prioritize healing allies and safe positioning; self-sustain alone does not make a hero an ally healer."
+      },
+      "not_a_roam_type": "These labels describe advice groupings, not official in-game tags. Damage, Burst, Poke, Push, Chase, and other specialties can still contribute to roaming."
+    },
+    "hero_pool_rule": {
+      "rule": "In-app Roam candidates are heroes whose lanes array in bundled heroes.json includes Roam. The bundled lanes array was reconciled to the MLBBDex hero API lane=Roam list on 2026-12-04. The six playstyle hero lists below are curated subsets of that candidate pool.",
+      "current_roam_source": "MLBBDex public heroes API filtered to lane=Roam, checked 2026-12-04; underlying data identifies Mobile Legends Wiki as source.",
+      "kept_note": "All listed role examples are present in the MLBBDex Roam lane set. Flex picks are included if the API lists Roam in their lanes; this is eligibility, not a meta ranking.",
+      "counts": "Crowd Control 6, Initiator 6, Charge 5, Control 4, Support 6, Heal 6 = 33 slots",
+      "current_roam": [
+        "Akai",
+        "Angela",
+        "Atlas",
+        "Badang",
+        "Baxia",
+        "Belerick",
+        "Carmilla",
+        "Chip",
+        "Chou",
+        "Diggie",
+        "Estes",
+        "Faramis",
+        "Floryn",
+        "Franco",
+        "Gatotkaca",
+        "Gloo",
+        "Grock",
+        "Helcurt",
+        "Hilda",
+        "Hylos",
+        "Jawhead",
+        "Johnson",
+        "Kaja",
+        "Kalea",
+        "Khaleed",
+        "Khufra",
+        "Lolita",
+        "Marcel",
+        "Mathilda",
+        "Minotaur",
+        "Natalia",
+        "Rafaela",
+        "Saber",
+        "Tigreal"
+      ],
+      "current_roam_count": 34
+    },
+    "source_audit": {
+      "checked_on": "2026-12-04",
+      "live_patch_reference": "2.2.23 (Original Server per MLBBDex guide snapshot; do not confuse with Advanced Server 2.2.32 listings)",
+      "references": [
+        {
+          "source": "MLBBDex Roam guide",
+          "url": "https://mlbbdex.com/en/guides/roam",
+          "checked": "2026-12-04",
+          "use": "General role duties, 2:00 Turtle / EXP-side setup, situational rotations, and aggregated Roam spells/emblems."
+        },
+        {
+          "source": "MLBBDex Roaming vision guide",
+          "url": "https://mlbbdex.com/en/guides/roaming-vision",
+          "checked": "2026-12-04",
+          "use": "First-minute buff protection, first-wave rotations, objective vision, and situational bush checks."
+        },
+        {
+          "source": "MLBBDex map guide",
+          "url": "https://mlbbdex.com/en/map",
+          "checked": "2026-12-04",
+          "use": "Turtle 2:00 spawn, EXP-side first location, 120-second respawn, and third-party stated maximum of four."
+        },
+        {
+          "source": "MLBBDex objective timer",
+          "url": "https://mlbbdex.com/en/tools/timer",
+          "checked": "2026-12-04",
+          "use": "Last Turtle at 6:00; untouched Turtle-to-Lord conversion window 8:00–9:00; objective times."
+        },
+        {
+          "source": "Rone Arena Academy docs",
+          "url": "https://arena.rone.dev/docs/academy",
+          "checked": "2026-12-04",
+          "use": "Roaming Blessing effect wording; source example is not demonstrably versioned to 2.2.23."
+        },
+        {
+          "source": "Official patch notes located",
+          "url": "https://www.mobilelegends.com/news/articleldetail?newsid=3503357",
+          "checked": "2026-12-04",
+          "use": "Official 2.2.16 notes describe Season 42 Healing Turtle; no official 2.2.23 patch archive page was located."
+        },
+        {
+          "source": "Patch 2.2.23 transcription",
+          "url": "https://liquipedia.net/mobilelegends/Patch_2.2.23",
+          "checked": "2026-12-04",
+          "use": "Secondary transcription of live patch changes, including Healing Turtle reward adjustment and Concussive Blast minion damage."
+        },
+        {
+          "source": "MLBBDex public hero API, filtered lane=Roam",
+          "url": "https://mlbbdex.com/api/v1/heroes?lane=Roam",
+          "checked": "2026-12-04",
+          "use": "Third-party lane-tag set of 34. Compared against the bundled 32-entry in-app candidate contract; used to audit, not silently override, the app source of truth."
+        },
+        {
+          "source": "MLBBDex public patch API",
+          "url": "https://mlbbdex.com/api/v1/patches",
+          "checked": "2026-12-04",
+          "use": "Confirms the latest Original Server entry is 2.2.23; separates Advanced Server 2.2.32."
+        }
+      ],
+      "confirmed_or_corrected": [
+        "Roam advice is general and game-state-dependent, not a fixed lane script.",
+        "Turtle starts at 2:00 near EXP lane; use the match HUD for subsequent timing/location.",
+        "Turtle maximum updated to four based on the consulted map source; the HUD takes precedence.",
+        "The guide must not imply that every Turtle variant grants the old Turtle shield.",
+        "The guide’s six role example lists (33 slots) are contained in the consulted MLBBDex Roam lane set; this confirms lane tags only, not role fit or meta strength.",
+        "Reconciled bundled heroes.json multi-lane labels to MLBBDex API lane=Roam set; current candidate pool is 34 and all 33 role-example slots resolve to eligible heroes."
+      ],
+      "conflicts": [
+        "Rone Academy example equipment record is older than the bundled 2.2.23 item descriptions and differs on Devotion/Thriving mechanics. For patch-specific numeric effects, use the versioned 2.2.23 bundle; the in-game tooltip remains the match-time authority."
+      ],
+      "limitations": "MLBBDex is the trusted source for current lane eligibility and published meta/build aggregates. Rone Arena Academy equipment records may be older/versioned differently than bundled patch 2.2.23 item descriptions, so patch-versioned item data is used for exact numeric item effects. Role groupings remain editorial; popularity statistics describe usage, not universal best-in-slot recommendations.",
+      "current_patch_status": "MLBBDex public patch API lists 2.2.32 as Advanced Server and 2.2.23 as the latest Original Server patch (2026-11-11); guide patch 2.2.23 is current for Original Server as checked 2026-12-04."
+    }
+  },
+  "blessings": [
+    {
+      "id": "conceal",
+      "name": "Conceal",
+      "type": "Active",
+      "effect": "Conceals you and nearby allied heroes, granting 40% Movement Speed for 5 seconds or until you deal or take damage.",
+      "cooldown": "60-second cooldown. Use to engage or disengage with nearby allies; the effect breaks when damage is dealt or taken.",
+      "best_for": [
+        "start fight",
+        "pickoff"
+      ],
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
+    },
+    {
+      "id": "encourage",
+      "name": "Encourage",
+      "type": "Passive",
+      "effect": "Grants you and nearby allied heroes 20 extra Hybrid Defense.",
+      "cooldown": "Passive aura while allies are in range.",
+      "best_for": [
+        "start fight",
+        "utility"
+      ],
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
+    },
+    {
+      "id": "favor",
+      "name": "Favor",
+      "type": "Passive",
+      "effect": "Every 15 seconds, your next healing or shield skill restores 400 extra HP to the lowest-HP allied hero (including yourself) within 5 units. Self-only skills cannot trigger it.",
+      "cooldown": "15-second proc interval.",
+      "best_for": [
+        "healer"
+      ],
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
+    },
+    {
+      "id": "dire_hit",
+      "name": "Dire Hit",
+      "type": "Passive",
+      "effect": "Gains Force while moving, gradually increasing Movement Speed (up to 40 stacks). At 20 stacks, the next skill or Basic Attack consumes all stacks to deal extra True Damage based on the stack count.",
+      "cooldown": "Passive; no fixed 30-second per-target execute trigger in the current item data.",
+      "best_for": [
+        "mobile damage-focused roamers"
+      ],
+      "unlock": "1000 Gold progress; sources differ on whether Devotion earnings count, so follow the in-game progress indicator."
+    }
+  ],
+  "changelog": [
+    "from_v1_to_v2",
+    "partial_patch_2_2_23_2026_12_04",
+    "content_review_in_progress_2026_12_04",
+    "source_audit_followup_2026_12_04: corrected Healing Turtle reward wording, removed unsupported Devotion percentage and universal turret-shield timing claim, clarified spell/emblem options are unverified general suggestions, and recorded primary-source limitations in meta.source_audit.",
+    "third_party_source_review_2026_12_04: consulted MLBBDex Roam/map/vision/timer guides and Rone Arena Academy docs; corrected Turtle cap to 4 per consulted map source, removed fixed Roam blessing unlock source claims due conflicting descriptions, and recorded source/version limits.",
+    "third_party_roam_audit_2026_12_04: compared guide with MLBBDex Roam, vision, map and timer guides/API plus Rone Arena Academy; aligned patch baseline to 2.2.23, corrected Turtle maximum to four per consulted map source, and documented candidate-pool and Roam-blessing source conflicts. latest stays false pending current live patch confirmation.",
+    "mlbbdex_roam_pool_reconciliation_2026_12_04: synchronized heroes.json multi-lane eligibility and the guide candidate pool to the trusted MLBBDex lane=Roam API (34 heroes); retained the app primary lane field and recorded source attribution."
+  ],
+  "objectives": {
+    "turtle": {
+      "first_spawn": 120,
+      "respawn_after_slain": 120,
+      "max_count": 4,
+      "no_new_after_last_slain": 360,
+      "auto_convert_at": 480
+    },
+    "lord": {
+      "delay_after_last_turtle": 120,
+      "respawn_before_18min": 180,
+      "respawn_after_18min": 120,
+      "evolves_at": 1080
+    }
+  },
+  "battle_spells": {
+    "source": "Liquipedia Battle Spells ledger, Season 42 Patch 2.2.23 - 12 spells. Sprint updated 100s -> 75s in 2.2.23.",
+    "note": "Defaults for enemy tracker: JG = Retribution, EXP/MID/GOLD/ROAM = Flicker. Tap = enemy used spell, bar fills empty->full over CD. Long-press = switch spell.",
+    "spells": [
+      {
+        "name": "Flicker",
+        "cooldown_seconds": 120,
+        "note": "Blink, longest CD"
+      },
+      {
+        "name": "Retribution",
+        "cooldown_seconds": 35,
+        "note": "Jungle, shortest CD, secures Turtle/Lord"
+      },
+      {
+        "name": "Purify",
+        "cooldown_seconds": 90,
+        "note": "Cleanse, raised from 75 to 90"
+      },
+      {
+        "name": "Sprint",
+        "cooldown_seconds": 75,
+        "note": "+50% MS 6s, slow immune"
+      },
+      {
+        "name": "Execute",
+        "cooldown_seconds": 90,
+        "note": "Finisher true damage"
+      },
+      {
+        "name": "Petrify",
+        "cooldown_seconds": 75,
+        "note": "AoE stun 0.8s"
+      },
+      {
+        "name": "Inspire",
+        "cooldown_seconds": 75,
+        "note": "Attack speed burst"
+      },
+      {
+        "name": "Aegis",
+        "cooldown_seconds": 75,
+        "note": "Shield"
+      },
+      {
+        "name": "Vengeance",
+        "cooldown_seconds": 75,
+        "note": "Reflect + damage reduction"
+      },
+      {
+        "name": "Flameshot",
+        "cooldown_seconds": 50,
+        "note": "Shortest non-Retri CD, knockback"
+      },
+      {
+        "name": "Arrival",
+        "cooldown_seconds": 75,
+        "note": "Teleport to turret/minion"
+      },
+      {
+        "name": "Revitalize",
+        "cooldown_seconds": 75,
+        "note": "AoE heal zone"
+      }
+    ],
+    "defaults": {
+      "EXP": "Flicker",
+      "JG": "Retribution",
+      "MID": "Flicker",
+      "GOLD": "Flicker",
+      "ROAM": "Flicker"
+    }
+  },
+  "types": [
+    "crowd_control",
+    "initiator",
+    "charge",
+    "control",
+    "support",
+    "heal"
+  ]
+}

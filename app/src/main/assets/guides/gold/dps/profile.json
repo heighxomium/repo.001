@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "dps",
+  "label": "Sustained DPS - Tank Shred",
+  "playstyle": "Sustained DPS. Shred tanks, kite, constant damage.",
+  "heroes": [
+    {
+      "name": "Karrie",
+      "archetype": "",
+      "note": "Adjusted in 2.2.23 - less Skill 1, stronger ult + dash tracking"
+    },
+    {
+      "name": "Claude",
+      "archetype": "",
+      "note": "AoE + dash, kite"
+    },
+    {
+      "name": "Moskov",
+      "archetype": "",
+      "note": "Stun + push"
+    },
+    {
+      "name": "Granger",
+      "archetype": "",
+      "note": "Skill + burst - Gold-only in trackers"
+    },
+    {
+      "name": "Irithel",
+      "archetype": "",
+      "note": "AoE + kite"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (escape)",
+    "Sprint (75s - kite)",
+    "Purify (vs CC)"
+  ],
+  "emblem": "Marksman Emblem — Swift + Bargain Hunter + Weakness Finder.",
+  "core_items": [
+    "Corrosion Scythe",
+    "Demon Hunter Sword",
+    "Golden Staff",
+    "Malefic Gun"
+  ],
+  "strengths": [
+    "Best vs tanks"
+  ],
+  "weaknesses": [
+    "Needs peel vs dive"
+  ],
+  "win_condition": "Win by kite + shred",
+  "lose_condition": "Lose if dove with no peel",
+  "objective_templates": {
+    "turtle_contest": "Kite Turtle fight, shred frontline.",
+    "turtle_trade": "Give Turtle, farm + push.",
+    "lord_contest": "Kite Lord fight, shred.",
+    "lord_trade": "Give Lord, kite + defend."
+  }
+}

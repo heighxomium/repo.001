@@ -1,0 +1,226 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Buy Boots and select a Roaming Blessing early and scout safely; do not force a level-one fight. Use your hero's scouting tools if available, and leave if outnumbered.",
+      "checklist": [
+        "Buy Roam",
+        "Scout safely with your hero's available tools",
+        "Ping enemy positions"
+      ],
+      "vision": "Enemy buff + river",
+      "decision": "Leave if enemy collapses 3+.",
+      "dont": "Don't force Lv1 fight.",
+      "callout": "Scout, don't force fight",
+      "compact": "Setup - Scout, don't force fight",
+      "instruction": "Buy Boots and select a Roaming Blessing early and scout safely; do not force a level-one fight. Use your hero's scouting tools if available, and leave if outnumbered.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early Rotate",
+      "description": "Help mid get control, then look for a chance on a side lane. Don't steal your jungler's monsters.",
+      "checklist": [
+        "Help mid",
+        "Threaten Gold/EXP angle",
+        "Don't take camps"
+      ],
+      "vision": "Mid + side bush",
+      "decision": "Pick if enemy overextends with no escape.",
+      "dont": "Don't steal camps.",
+      "callout": "Help mid, look for side chance",
+      "compact": "Early Rotate - Help mid, look for side chance",
+      "instruction": "Help mid get control, then look for a chance on a side lane. Don't steal your jungler's monsters.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Look for a safe pick near Turtle. Keep your burst skill ready for the Turtle fight. Vision is more important than a risky kill.",
+      "checklist": [
+        "Scout Turtle river safely with a teammate",
+        "Keep burst ready",
+        "Begin rotating toward Turtle around 1:40–1:45"
+      ],
+      "vision": "Turtle river",
+      "decision": "Pick only if you can still contest Turtle.",
+      "dont": "Don't burn all cooldowns before Turtle.",
+      "callout": "Safe pick, save burst",
+      "compact": "Turtle Setup - Safe pick, save burst",
+      "instruction": "Look for a safe pick near Turtle. Keep your burst skill ready for the Turtle fight. Vision is more important than a risky kill.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "At Turtle, pressure enemy approaches and help protect your jungler's Retribution. Commit your dash only if an ally can follow, and prioritize the objective over a solo chase.",
+      "checklist": [
+        "Reveal enemy jungler",
+        "Pressure approaches",
+        "Protect jungler's Retribution"
+      ],
+      "vision": "Pit + approaches",
+      "decision": "Burst enemy jungler if they step for steal.",
+      "dont": "Don't dive pit alone.",
+      "callout": "Pressure approaches, protect Retribution",
+      "compact": "First Turtle - Protect the secure",
+      "instruction": "At Turtle, pressure enemy approaches and help protect your jungler's Retribution. Commit your dash only if an ally can follow, and prioritize the objective over a solo chase.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Move through risky bushes with a teammate and look for an isolated target. If no safe opportunity appears, leave rather than waiting where the enemy team can collapse.",
+      "checklist": [
+        "Rotate with ally",
+        "Pick squishy",
+        "Leave after 10s if fail"
+      ],
+      "vision": "Dark bush bushes",
+      "decision": "Pick if ally can follow.",
+      "dont": "Don't solo dive 1v2.",
+      "callout": "Catch alone enemy, leave fast",
+      "compact": "Post-Turtle - Catch alone enemy, leave fast",
+      "instruction": "Move through risky bushes with a teammate and look for an isolated target. If no safe opportunity appears, leave rather than waiting where the enemy team can collapse.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Turtle Setup / Mid Game",
+      "description": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Look for a safe pick only when your team can follow, then help secure Turtle; do not force a fight for the objective.",
+      "checklist": [
+        "Setup 20s early",
+        "Pressure enemy marksman/mid",
+        "Take Turtle after pick"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Pick = Turtle.",
+      "dont": "Don't chase after pick.",
+      "callout": "Check the in-game Turtle timer and set up",
+      "compact": "Turtle Setup - Check timer and position",
+      "instruction": "The next Turtle timing depends on when the previous one was defeated; check the in-game timer. Look for a safe pick only when your team can follow, then help secure Turtle; do not force a fight for the objective.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Rotations",
+      "description": "Control a safe approach with your team and save burst for a vulnerable high-priority target. Do not trade your life for a low-value pick or dive without an exit.",
+      "checklist": [
+        "Control side bush",
+        "Deny rotation",
+        "Save burst for carry"
+      ],
+      "vision": "Side bushes + Lord pit by 7:30",
+      "decision": "Burst carry if isolated.",
+      "dont": "Don't trade 1-for-1 with support.",
+      "callout": "Rotate safely and prepare for Lord",
+      "compact": "Mid Game - Rotate safely, prepare for Lord",
+      "instruction": "Control a safe approach with your team and save burst for a vulnerable high-priority target. Do not trade your life for a low-value pick or dive without an exit.",
+      "objective_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+      "objective_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "Lord Setup",
+      "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Get vision with teammates and do not start while your team is split.",
+      "checklist": [
+        "Vision Lord pit",
+        "Pick lone checker",
+        "Group before Lord"
+      ],
+      "vision": "Lord pit",
+      "decision": "Pick = Lord. No pick = don't start.",
+      "dont": "Don't start Lord split.",
+      "callout": "Check Lord timer and get safe vision",
+      "compact": "Lord Setup - Check timer and get vision",
+      "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Get vision with teammates and do not start while your team is split.",
+      "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+      "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Look for a safe angle on a vulnerable target, then keep an escape route. Dire Hit is a finishing option when available; do not dive solely to trigger it.",
+      "checklist": [
+        "Burst backline",
+        "Keep exit",
+        "Push with Lord wave"
+      ],
+      "vision": "Push lane",
+      "decision": "Dive only with exit.",
+      "dont": "Don't dive without exit.",
+      "callout": "Burst backline, keep escape",
+      "compact": "Lord Push - Burst backline, keep escape",
+      "instruction": "Look for a safe angle on a vulnerable target, then keep an escape route. Dire Hit is a finishing option when available; do not dive solely to trigger it.",
+      "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+      "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Track important enemy defensive abilities such as Purify. If the priority target is protected or hard to reach, keep scouting and help your team control the Lord area.",
+      "checklist": [
+        "Track enemy Purify/Immortality",
+        "Scout if carry protected",
+        "Pressure Lord"
+      ],
+      "vision": "Lord pit",
+      "decision": "Burst only if defensive cooldowns down.",
+      "dont": "Don't dive protected carry.",
+      "callout": "Watch Purify, then decide",
+      "compact": "Mid-Late - Watch Purify, then decide",
+      "instruction": "Track important enemy defensive abilities such as Purify. If the priority target is protected or hard to reach, keep scouting and help your team control the Lord area.",
+      "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+      "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Wait for a safe opening and nearby follow-up before committing. Dire Hit can help finish a low-health target; it is not a reason to start a fight.",
+      "checklist": [
+        "Wait for break",
+        "Finish low-HP carry",
+        "Group for Evolved Lord"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Dive only when formation breaks.",
+      "dont": "Don't dive first into 5.",
+      "callout": "Wait for split, finish target",
+      "compact": "Late / Evolved Lord - Wait for split, finish target",
+      "instruction": "Wait for a safe opening and nearby follow-up before committing. Dire Hit can help finish a low-health target; it is not a reason to start a fight.",
+      "objective_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+      "objective_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
+    }
+  ]
+}

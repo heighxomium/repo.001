@@ -32,12 +32,14 @@ flowchart TD
 app/src/main/
 ├── AndroidManifest.xml
 ├── assets/
-│   ├── heroes.json, items.json, patch_notes.json, hero_rankings.json
-│   ├── roam_guide.json, jungle_guide.json, mid_guide.json,
-│   │   gold_guide.json, exp_guide.json
-│   ├── heroes/                 # bundled hero portraits
-│   ├── items/                  # bundled item portraits
-│   └── lanes/                  # five lane emblems
+│   ├── catalog/               # heroes.json, items.json (identity + patch manifest)
+│   ├── patches/               # latest.json (current patch notes)
+│   ├── heroes/                # concern sidecars (ranking/lore/skills/synergies/stats/build)
+│   │                          # + portraits/*.webp
+│   ├── items/                 # concern sidecars (price/buildpath/stats/description/matchup)
+│   │                          # + portraits/*.webp
+│   ├── guides/                # <role>/meta.json + <role>/<type>/{profile,steps}.json
+│   └── lanes/                 # five lane emblems
 ├── java/com/mlbb/plus/ui/
 │   ├── MainActivity.kt         # app entry, navigation, launch flow
 │   ├── WidgetOverlayService.kt # foreground service and overlay lifecycle
@@ -60,13 +62,13 @@ docs/main/                      # maintained project documentation
 docs/temp/                      # dated notes and historical change record
 ```
 
-The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. `hero_rankings.json` is bundled separately from the catalogue. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all nine JSON datasets from the public GitHub `main` branch; there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation, including minimum catalogue sizes, record IDs, patch-version agreement, and hero/item/guide references.
+The app has 133 hero records, 99 item records, five lane guide assets (26 playstyle types and 286 steps in total), 133 hero portraits, 99 item portraits, and five lane emblems. Hero and item JSON is split by concern (catalogue identity plus ranking/lore/skills/synergies/stats/build and price/buildpath/stats/description/matchup sidecars), guide JSON is split into per-role `meta.json` plus per-type `profile.json`/`steps.json`, and the generated Rone rankings live under `heroes/ranking.json` alongside the tier snapshot. JSON/assets provide offline reference content. An explicit user action in Settings can fetch all eight dataset groups from the public GitHub `main` branch; there is no automatic/background refresh. Downloaded files are staged and validated as one generation before activation, including minimum catalogue sizes, record IDs, patch-version agreement, and hero/item/guide references.
 
 ## 3. Startup and data loading
 
 ### Main app
 
-`MainActivity.onCreate()` calls `GameData.load(this)` before installing Compose content. The synchronized, idempotent loader parses `heroes.json`, `items.json`, `patch_notes.json`, and the five guide files, reconciles build item names with the item catalogue, and builds lookup/reference indexes. Navigation and screens consume these in-memory models.
+`MainActivity.onCreate()` calls `GameData.load(this)` before installing Compose content. The synchronized, idempotent loader reads the catalogue and re-joins the concern sidecars (`ranking/lore/skills/synergies/stats/build` for heroes, `price/buildpath/stats/description/matchup` for items) by id, reads `patches/latest.json`, and rebuilds each guide from its `meta.json` and per-type `profile.json`/`steps.json`, reconciles build item names with the item catalogue, and builds lookup/reference indexes. Navigation and screens consume these in-memory models.
 
 ### Floating overlay
 
@@ -78,14 +80,14 @@ When the overlay service is created, `WidgetOverlayService.onCreate()` calls `Ga
 
 - `ui/model/Models.kt` defines hero/item/patch data models, JSON loading, and the `GameData` singleton and indexes.
 - `ui/model/DatasetStore.kt` resolves installed override files over APK assets, reports per-file versions, validates downloaded generations, and switches generations with an active pointer.
-- `ui/model/DatasetUpdater.kt` resolves `main` to one immutable Git commit via the GitHub API, then fetches all nine JSON files over HTTPS from `raw.githubusercontent.com` at that commit.
+- `ui/model/DatasetUpdater.kt` resolves `main` to one immutable Git commit via the GitHub API, then fetches every JSON file in the manifest (71 files across eight dataset groups) over HTTPS from `raw.githubusercontent.com` at that commit.
 - `ui/model/Guides.kt` loads role guides for the main-app UI and resolves referenced heroes.
 - `ui/widgets/GuideModel.kt` and `OverlayWidgets.kt` contain overlay-side guide parsing/display behavior.
 - `ui/model/KnowledgeBase.kt` contains in-app help content.
 - `scripts/validate_assets.py` checks JSON syntax, catalogue totals and IDs, portrait references, hero relationships/build references, guide references and patch consistency. Run `python3 scripts/validate_assets.py` after asset edits.
 - `app/src/test/` contains Kotlin tests for app state/navigation, overlay layout and behavior, settings helpers, model lane matching, and installed-dataset generation/version safety. Run `./gradlew :app:testDebugUnitTest` where the Android SDK/toolchain is available.
 
-Asset content is versioned in the repository and ships in the APK as the offline baseline. The Settings dataset updater is the only runtime network client; there is no database or general-purpose remote API layer. `hero_rankings.json` is bundled and can be updated, but is not currently consumed by Kotlin code.
+Asset content is versioned in the repository and ships in the APK as the offline baseline. The Settings dataset updater is the only runtime network client; there is no database or general-purpose remote API layer. `heroes/ranking.json` (tier snapshot plus the generated Rone `rankings` block) is bundled and can be updated by `scripts/build_hero_rankings.py`, but the rankings block is not currently consumed by Kotlin code.
 
 ## 5. UI, navigation, and state
 

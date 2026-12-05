@@ -1,0 +1,56 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "id": "control",
+  "label": "Control - Single Lock",
+  "blessing": "Conceal / Dire Hit",
+  "blessing_id": "conceal",
+  "blessing_alt": "dire_hit",
+  "playstyle": "Curated playstyle: pick and lockdown. Selected examples have different control skills; do not assume a guaranteed hook/suppress, and coordinate follow-up.",
+  "heroes": [
+    {
+      "name": "Franco",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Kaja",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Kalea",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Gloo",
+      "archetype": "",
+      "note": ""
+    }
+  ],
+  "battle_spells": [
+    "Options (choose for the hero and matchup): Flicker (reposition for a catch)",
+    "Options (choose for the hero and matchup): Petrify (follow up after control)",
+    "Options (choose for the hero and matchup): Sprint (reposition for flank)"
+  ],
+  "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Tank or Support — Focusing Mark to amplify team burst after catch. Move Speed + HP.",
+  "strengths": [
+    "One pick = objective",
+    "Best at denying enemy Retribution user"
+  ],
+  "weaknesses": [
+    "No teamfight if you miss catch",
+    "Squishier than start fight tanks if you get surrounded"
+  ],
+  "win_condition": "Catch the enemy jungler, mid, or marksman before objective, then take objective 5v4.",
+  "lose_condition": "Using your control skill without an ally ready to follow up.",
+  "objective_templates": {
+    "turtle_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+    "turtle_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up.",
+    "lord_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+    "lord_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
+  },
+  "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+  "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
+}

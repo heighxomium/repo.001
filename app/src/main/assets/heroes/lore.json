@@ -1,0 +1,804 @@
+{
+  "version": "2.2.23-tier-2026-11-23",
+  "updated": "2026-11-23",
+  "heroes": [
+    {
+      "lore": "Born at the end of the Era of Strife, Miya bore witness to the unspeakable tragedies that befell the elves during the Endless War. She saw how the Abyss defiled the Shadow Swamp and corrupted many of her people into Dark Elves. It was not until the Moon Goddess created the Lunar Aegis over Azrya that the Moon Elves were able to thrive again under its protection. Miya became the Priestess of the Moon, and for thousands of years she served faithfully in the Lunar Temple, diligently watching over her people. However, with the continued expansion of the Abyss and its dark legions, the Land of Dawn is once again shrouded by the fog of war. From the Moonlit Forest, a call to war that has not been heard in thousands of years sounded again. Miya took up her silver bow and swore by the light of the moon to fight for her people.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Miya",
+      "id": 1
+    },
+    {
+      "lore": "Born in a traditional Orc tribe in the Roaring Wilderness, Balmond learned combat from his father and tales of the Orcs' lost northern glory. After defeat and exile, the Orcs were scattered and oppressed by demons who plundered their tribes. Balmond slew a demon raiding leader and sparked a rebellion that united the scattered tribes. Surrounded and facing extinction, he tore a demon's throat with his teeth, drank its blood, and went berserk with power that broke the demon lines. Alice promised the return of the Roaring Wilderness for Orc loyalty, so Balmond swore to the Abyss while secretly planning to use that strength to revive the Orc kingdom.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Balmond",
+      "id": 2
+    },
+    {
+      "lore": "Once called Duan Meng, Saber grew up in a quiet village in the northern mountains of the Cadia Riverlands, home to the Tianyin Swordmaster Sect. Under Master Longma, he became the Sect's leading young swordsman, then travelled undefeated until the mysterious Zhixu defeated him twice, even shattering his sword. Desperate for invincible swordsmanship, he went to Laboratory 1718, where scientists transformed him into a mechanical human weapon and erased his memory. Reborn as Saber, he served as the laboratory's killing tool until buried memories stirred and he severed his neural control implant and destroyed the laboratory. Now he wanders the Land of Dawn searching for his lost past, certain that a destined opponent still awaits his next challenge.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Saber",
+      "id": 3
+    },
+    {
+      "lore": "Alice was the illegitimate daughter of a nobleman and a lowly dancer in the Antalus family, born with a powerful affinity for dark magic. Believing love meant serving her family, she acted as its hidden knife on southern battlefields, even enduring capture and torture by the Monastery of Light without betraying its secrets. Imprisoned, she learned she had been a pawn: her capture was a calculated deal between her family and the Monastery, and her father met her return with only cold eyes. In despair, she unleashed a mysterious orb's Abyssal power, gained crimson wings, and destroyed her family. Reborn as Queen of Blood, she led the Blood Demons to the Abyss and now fights to be the player who moves the pieces, never a pawn again.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Alice",
+      "id": 4
+    },
+    {
+      "lore": "Nana was the naughtiest Leonin of the Moonlit Forest in Azrya, born on a moonlit night with great spiritual power she could not control. Her reckless magic ruined the Leonins' newly built Meow Playground, and guilt drove her to leave home in search of a way to control her power. The little tanuki Molina, whom Nana had once saved, secretly followed her to the Shadow Swamp near the Land of Despair, where a mystical fruit could tame unruly energy. As Nana reached for the fruit, an Abyss-corrupted monster attacked, and Molina used her faltering transformation power to take Nana's form and shield her friend. Molina died, but shared her transformation power with Nana, who now continues her journey carrying Molina's blessing and the strength to protect others.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Nana",
+      "id": 5
+    },
+    {
+      "lore": "Tigreal was born into the noble Wertz family of the Moniyan Empire, whose generations had guarded Moniyan's imperial power and security. Trained from childhood in Lumina City, he joined the Imperial Army at sixteen and became the youngest member ever of the Knights of Light, the Light's Order. As commander of the Second Regiment in the Barren Lands, his troops advanced alone through a command mistake, were besieged, and suffered heavy losses while his deputy Roland stayed behind to cover their retreat. The high command then blamed the regiment as disobedient, denied its honor, and tried to buy Tigreal's silence with medals and promotion. He left for the Northern Vale, learned that a companion's life matters more than victory, and returned to lead the Light's Order in guarding Moniyan against darkness.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Tigreal",
+      "id": 6
+    },
+    {
+      "lore": "Alucard's father, a comrade of Tigreal, disappeared with the Second Regiment in a battle against demons and was later declared dead and labelled disobedient. Determined to restore his father's honor and destroy all demons, Alucard joined the Monastery of Light, trained under Tigreal's visits, and became its Arbiter of Light. During a hunt in the Barren Lands, a magic blade wounded him, darkness entered his body, and his right arm began a strange transformation that he hid beneath a gauntlet. An old survivor then revealed the truth: glory-hungry high knights had trapped the regiment, and Alucard's father had covered Tigreal's retreat before vanishing. When the Empire refused to clear his father's name and the Monastery called him a heretic, Alucard left in anger and now hunts demons alone while searching for clues about his father.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Alucard",
+      "id": 7
+    },
+    {
+      "lore": "Karina was the finest killer among the Dark Elves of the Shadow Swamp, trained from childhood as a cold-hearted assassin who would use any means to complete a mission. Yet she shielded her younger sister Selena from that violent world, keeping Selena ignorant of her work and treasuring her as her only comfort and home. As Selena grew uneasy over Karina's long absences and wounds, she followed her sister, witnessed her in battle, and sought power for herself from their clan leader. That leader, already corrupted by the Abyss, led Selena to sacrifice herself, and the Lord of the Abyss warped her wish to protect Karina into a tool of destruction. Karina failed to defeat her transformed sister, so she left the Shadow Swamp to take vengeance on the Abyss and demons, still hoping one day to bring Selena home.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Karina",
+      "id": 8
+    },
+    {
+      "lore": "Akai was a chubby panda fish seller in Stream Valley who dreamed of becoming a hero but whose eager help usually caused more trouble than it solved. While fishing, he caught a frog who called himself the Frog Immortal, claimed to be a disciple of the Great Dragon, and became Akai's demanding martial-arts master. Akai learned his Panda Punches, then grew dazzled by the four Oriental Fighters - Zilong, Wanwan, Ling, and Baxia - and abandoned his master to seek true training at the Dragon Altar. Disaster struck when Yu Zhong marched on the Dragon Altar and the released Sun stormed Stream Valley to reclaim it from the pandas, forcing Akai to choose between glory and his people. Remembering that a true hero fights for the people, not glory, Akai returned and fought Sun beside the Frog Immortal, becoming Stream Valley's true panda hero.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Akai",
+      "id": 9
+    },
+    {
+      "lore": "Franco grew up on the Frozen Sea coast of the Northern Vale, where his people prized tall, rugged warriors descended from the Iceland Golem, while small Franco was mocked as fit only to be a merchant. Refusing that judgment, he left his tribe and trained alone for years in the mountains, enduring bitter cold, beasts, and danger until he gained strength far beyond an ordinary man. Meanwhile, the cruel pirate Captain Bane broke the pirates' old rules, built the Black Sharks fleet, and blockaded Franco's tribe, demanding submission or annihilation. Franco returned, crushed Bane's raiders, united the Northern Vale against him, and sank Bane's flagship Behemoth by infiltrating the pirate fleet after seeing through Bane's false peace offer. He restored the harbor and trade and was hailed as the Frozen Warrior, yet he fights on because Bane survived, gained new power, and is gathering his men to return.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Franco",
+      "id": 10
+    },
+    {
+      "lore": "Born into a pirate family in the Northern Vale, Bane was raised and trained strictly until he became the most feared pirate of his time. His ambition was greater still, so he murdered his uncle, seized the fortress-ship Behemoth, and broke the pirates' ancient rule of non-interference by annexing other territories. With his Black Sharks fleet, he ruled the Frozen Sea with an iron fist, called himself Lord of the Seven Seas, and drove resistance under his nemesis Franco to fight back. Seeking the Aurora Heart, a fragment of the Twilight Orb with regenerative power, Bane manipulated the Moniyan Empire's navy and Franco's fleet into battle so he could seize it amid the chaos. Franco saw through the plot and sank the Behemoth, but Bane awoke in a sunken ruin, fused with a giant octopus by the Aurora Heart's residual energy, and now seeks to renew his reign.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Bane",
+      "id": 11
+    },
+    {
+      "lore": "Bruno grew up in a desert town on the edge of Eruditio, where children chased footballs across the dunes and he trained from dawn to dusk without formal coaching. His talent carried him onto Eruditio's premier team, but as a lone-wolf player he learned through crushing defeats that football, like any battle, cannot be won alone. He became captain by trusting his teammates, yet at the award ceremony Sand Hunters raided the stadium, and Bruno dove with a slide tackle to clear a bomb rolling toward the crowd. The explosion saved the crowd but took the legs he was most proud of, until Dr. Rooney of the Council of Scholars gave him mechanical legs built with Eruditio's most advanced technology. When the Sand Hunters returned for the Starlium Reactor and Captain Thomas fell wounded, Bruno took command of the Eruditio Rangers, rallied them like a team, and defended his home field.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Bruno",
+      "id": 12
+    },
+    {
+      "lore": "Clint was sheriff of a small town on the desolate frontier between the Moniyan Empire and Agelta, where he kept an uneasy peace between gold prospectors and Sand Hunters. When the Sand Hunter Blandy, nephew of Los Pecados ruler Waldo Kane, clashed with the prospectors, Clint's staged clash left Blandy captured, but the frightened townsfolk blamed Clint and demanded his exile to avoid Kane's wrath. Blandy soon returned with a larger posse to seize the rumored treasure, and the prospectors and Sand Hunters slaughtered each other in a brutal shootout over it. Clint returned at dusk with his hidden partner Mathilda, who had spread the treasure rumor to bait the two forces into destroying each other, and he incapacitated Blandy in the final showdown. Refusing to stay as sheriff, Clint set off with Mathilda for Los Pecados, vowing that his gun would not rest until Kane's evil and the last trace of darkness were crushed.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Clint",
+      "id": 13
+    },
+    {
+      "lore": "Rafaela and her twin brother Argus were born in the Moniyan Empire after their mother was forced by the Monastery of Light to bear an angel, dying in childbirth. Legend held that only females could be angels, so Argus, born a boy yet gifted with angelic power, was kept secret, kept in shadow, and denied the glory given to his sister. The twins loved each other and swore to protect peace and spread the Light, but all praise fell on Rafaela while Argus was treated as an outcast despite his equal effort and sacrifice. On the battlefield, Argus chased swift victory, fell into a demons' trap, seized a demonic blade, and broke away after slaying troops around Rafaela, falling deeper into the Abyss. Rafaela left the Monastery to find him, could not bring herself to kill him when they met in the Barren Lands, and now remains an admired angel haunted by a brother sinking in pain.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Rafaela",
+      "id": 14
+    },
+    {
+      "lore": "Eudora was born a half-elf in a remote mountain village deep in the Moniyan Empire, where her blood and innate lightning magic made her an outcast. Her family fled seeking a new start, but she lost her loved ones on the perilous journey north, and the tempest of her grief drew Archmage Theresa, who brought her to the Magic Academy. At the Academy she cautiously emerged from her shell, until an accident in a magic lesson injured a classmate and the whispers of monster returned, driving her back into silence. Years later, Theresa declined the headmaster's post and recommended the forgotten Eudora, then challenged her to a public duel to prove her worth before the doubters. Eudora refused to surrender, stopped fleeing her power, and unleashed her lightning to win the duel, becoming headmaster and proving that prejudice would not define her.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Eudora",
+      "id": 15
+    },
+    {
+      "lore": "Zilong was taken in as a child by the Tianyin Swordmaster Sect in the Cadia Riverlands, famous for the sword, yet he chose the spear and practiced its basic moves without a teacher. Judged to have will but not talent for the sword, he left the Sect alone, still unable to explain why the spear felt as natural as breathing. His old friend Ling and Baxia, the Mystic Tortoise, found him and brought him to the Dragon Altar, where he became a disciple of the Great Dragon and learned he was chosen by the Cloud Dragon. When Ling touched the Black Dragon seal and clashed with Baxia, Zilong drew on the Cloud Dragon's power in desperation and, for the first time, sent both brothers staggering back. He finally understood his answer - the spear is him, and he is the spear - and now guards the Cadia Riverlands, protecting what is dear to him as long as he breathes.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Zilong",
+      "id": 16
+    },
+    {
+      "lore": "Fanny Wertz was the youngest daughter of the Wertz family and younger sister of Tigreal, in a Moniyan house where men served in the army for generations while women were kept from war. As a child she idolized Tigreal, and when he promised to show her the Light's Order base at eighteen, she dreamed of fighting beside him on the front lines. Instead, Tigreal disappeared after a frontier battle, was branded a deserter and coward, and the once-famous Wertz family was discredited, leaving Fanny torn between love for her brother and overwhelming rumors. Defying her mother and elders, she joined the army, endured mockery and harsh training in the Imperial Garrison's scout unit, and designed cable-bladed swords that let her fly between cliffs like a free bird. Her missions earned her the name Blade Dancer and a place in the Light's Order, where the returned Tigreal praised her and invited her to fight shoulder to shoulder with him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Fanny",
+      "id": 17
+    },
+    {
+      "lore": "In Eruditio, the City of Scholars, Layla Grant grew up in the streets under the care of her grandfather Thomas, the former captain of the Eruditio Rangers, after losing her parents to tragedy. As a child she stopped asking about them because the questions pained Thomas, yet she later followed him to a cemetery and learned her mother Lillian was a great Scholar who died for Eruditio. Brave and selfless, Layla became a prominent member of the Eruditio Rangers and nearly died protecting the Starlium Reactor, the core of Eruditio's technology, during a vicious attack on the city. Afterward Thomas gave her the prototype gun her mother and father had made, locked away for fifteen years. Now called the Shining Star and daughter of Eruditio, Layla carries that gun to protect the city her mother died for and to honor the parents watching over her from the skies.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Layla",
+      "id": 18
+    },
+    {
+      "lore": "In olden times, Prince Minotaur was the most esteemed warrior of Minoa, a prosperous state in the Agelta Drylands famed for trade along the Emerald Road and its martial traditions. His rage and savagery worried his father, the old king, who arranged a trial duel to forge him into a worthy heir, but Minotaur unknowingly beat his disguised father to death in a fit of fury. Consumed by shame, he exiled himself to the Minoan Labyrinth to train and repent, learning at last to control his rage. While he trained, the Twilight Orb exploded and flattened Minoa, and a fragment sealed him inside the labyrinth in a deep slumber until it became Lunox and left. Awakened to find his state turned to dust and his kin gone, Minotaur now follows his father's dying charge to find his lost people and rebuild Minoan civilization.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Minotaur",
+      "id": 19
+    },
+    {
+      "lore": "Lolita, whose true name is Xaxufm, was a gentle half-elf girl born in a village later destroyed by war, leaving her its sole survivor. Rescued and brought to Eruditio, the City of Scholars, she was taken in by the Leviathan Workshop, where she dreamed of joining the Eruditio Rangers who had saved her. Though kind and determined, she could not bear to hurt anyone and failed trial after trial, believing herself too weak to fight. During a surprise attack on the workshop, she shielded the Noumenon Energy Core, the Starlium Reactor, with her bare body and was severely wounded, yet her courage awakened the shield magic in her elven blood and saved Eruditio. Welcomed into the Rangers and armed by the workshop, she now fights not to destroy but to protect, proving that gentleness and courage can be stronger than steel.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lolita",
+      "id": 20
+    },
+    {
+      "lore": "Hayabusa was the second heir of the Shadow Sect of the Scarlet Shadow in the Cadia Riverlands, raised in his elder brother's shadow while admiring his brother's vision of nindo, ending hostility between ninja clans. To preserve the fragile balance between the Shadow and Scarlet Sects, Hayabusa willingly took his brother's place as a political hostage and pawn, growing up in the rival Scarlet Sect and forging a bond with the kunoichi Hanabi. That peace shattered when Hanzo stole the sealed weapon Ame no Habakiri and Hayabusa's brother vanished without a trace. Ordered to reclaim the weapon and kill Hanzo, Hayabusa pursued them and broke through the weapon's illusions, which conjured his brother's murderous image. Even without the moonlight that once guided him, he now walks his brother's path through the shadows, determined to find his brother and restore peace.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Hayabusa",
+      "id": 21
+    },
+    {
+      "lore": "Freya grew up in the Northern Vale watching her elder sister Skuld, newly chosen as the next Valkyrie, take up the ancient sword and shield of Sessrumnir. Years later Skuld perished on a perilous mission, and with her death the Aurora Heart, Sessrumnir's sacred relic and a fragment of the Twilight Orb, disappeared, leaving whispers that branded Skuld a traitor. Refusing to let her sister's name be stained or the Valkyrie legacy fade, Freya set out through howling blizzards to recover the Aurora Heart and uncover the truth. She learned that followers of light had trapped Skuld and sought to drain the forge that kept the Northern Vale alive, then chose duty over vengeance when Sessrumnir burned. Casting herself into the forge's flames like the first Valkyrie Sigrun, Freya was reborn as the new Valkyrie and now defends the Northern Vale to the death.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Freya",
+      "id": 22
+    },
+    {
+      "lore": "Gord was born with a rare gift for mystic magic and became living proof of excellence at the Magic Academy, mastering sophisticated spells while still young. His brilliance bred arrogance, and he secretly studied a forbidden book that promised to forge a pure mystic existence from a human body using mystic power. At first pure mystic energy flowed through his veins and strengthened his spells, but he could not control it, and seeking a remedy in ancient magic nearly destroyed his body. Only the chief wizard Elward calmed the warring energies inside him, leaving Gord half red and half blue and unable ever again to wield the purest arcane magic. Encouraged by Elward, Gord returned as the strictest professor of the Magic Academy, hoping to find a student who will carry on his studies without repeating his mistakes.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Gord",
+      "id": 23
+    },
+    {
+      "lore": "Natalia was orphaned by war as a little girl and raised by the Monastery of Light, where she was trained to become one of its Light assassins. Through outstanding talent she rose to become the Monastery's top assassin, the chief assassin of the Church of Light. On one assassination mission, however, she failed, and her companions met unprecedented disaster and death, a blow that wounded her pride deeply. Though she escaped with Tigreal's help, she could not forgive herself for the loss. To prove herself again, she exiled herself to the outskirts far from the Moniyan Empire and the Monastery, taking on ever more dangerous missions. Now no one knows her target or where she will strike next, only that she fights to win back all she once possessed.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Natalia",
+      "id": 24
+    },
+    {
+      "lore": "Kagura's origins were sketchy at best: an elderly man found her as an abandoned infant under an umbrella on a rainy spring day and named her Kagura, and the Shadow Sect of the Scarlet Shadow raised her. A mysterious power within her rejected their ninjutsu, and she never understood their nindo, finding companionship only in her umbrella and later in Hayabusa, who taught her of peace. Through the umbrella's memories she learned she was the spirit of the Seimei Umbrella, created by the legendary spirit craftsman Seimei from longing for his dead sister, until a fragment of the Twilight Orb drove him to madness. She also heard the lingering souls gathered in the umbrella, who wished only to see the beauty of the Cadia Riverlands once more. Born from their regrets, Kagura now chooses freedom over sorrow, carrying their hopes as she experiences the mortal beauty they were denied.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Kagura",
+      "id": 25
+    },
+    {
+      "lore": "Chou was born in a secluded slum deep in poverty in the Land of Dawn, living the lowest quality of life yet keeping a kind heart. Day after day he looked after the old and the young of his slum with passion, even as turmoil and mayhem spread across the land and reached his remote home. One day he rescued a mystic monk pursued by captors and nursed him back to health in the slum. In return the monk taught Chou ancient oriental kung fu and told him the world needed a real hero to stand up and end the chaos. Chou vowed then to journey across the Land of Dawn and become that true hero without looking back, fighting with chivalry for those who cannot fight for themselves.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Chou",
+      "id": 26
+    },
+    {
+      "lore": "Sun was born from a magical stone as an immortal mountain spirit and roamed freely between heaven and earth, knowing nothing of death. He learned of death from a group of pandas who mistook him for the deity of the mountain, and a small panda named Li Li devoted himself to bringing Sun peaches. When a flash flood swept Li Li away while he searched for peaches, Sun arrived too late and, unable to bring his friend back, experienced loss and grief for the first time. Overwhelmed, he fell into a slumber lasting millennia until a battle between dragons awakened him, and after slaying the Black Dragon he unknowingly saved the Cadia Riverlands. The Silver Dragon gave him the name Sun and charged him with guarding the land, a purpose Sun still seeks to understand as he keeps his vigil.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Sun",
+      "id": 27
+    },
+    {
+      "lore": "Alpha was a pure cyborg forged by Laboratory 1718, the island laboratory founded by Dr. Baker after he split from Eruditio over human experimentation, later seized by Professor Giraad. The scientist Octavius proposed the Alpha-Beta project to create superpowered twins with conscious minds, Alpha and Beta, and when the augmented human Saber escaped and destroyed much of the laboratory, Beta was ruined while Alpha remained unbuilt. Created as a loyal knight in heavy armor, Alpha was given his first mission: destroy the traitor Saber. Yet Alpha and Beta had awakened together, linked so deeply that Alpha felt Beta's terror as his own when Saber struck Beta down, and that new feeling was hatred. Though Saber spared them and mocked them as soulless, Alpha now carries the wounded Beta and fights to grow stronger and find the soul Saber told him he lacked.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Alpha",
+      "id": 28
+    },
+    {
+      "lore": "Ruby was a little girl living in a remote village near the outskirts of the Dark Forest in the Land of Dawn, where the legendary hunter Roger had once saved her family and stayed to train the villagers. Years later Roger vanished without a trace, and on a silent, moonless night Pale Tusk, the new Wolf King, led his pack into the unguarded village. Ruby's grandparents died protecting her as she hid beneath their bodies, and when she emerged, grief turned to outrage as she seized a giant scythe and slaughtered almost all the wolves. Pale Tusk, the sole survivor, clawed her left eye when she hesitated, then fled instead of killing her, leaving her with one eye and a rage that burns whenever wolves howl. Now Ruby prays for Roger's return no longer, but fights herself, determined to end those responsible for the deaths of the innocent people she loved.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Ruby",
+      "id": 29
+    },
+    {
+      "lore": "Yi Sun-shin was born and raised in the City of the Dragon in the northeast Cadia Riverlands, where he grew up watching pirates from the Frozen Sea and the Sea of Hope raid ships and murder fishermen in cold blood. Determined to protect his homeland, he trained in sailing, archery, and fighting, studied at the Dragon's Altar, and rose over a decade from sailor to captain of the Paenlong Fleet. Under his command the fleet drove the pirates back again and again, until the desperate pirates spread false rumors that he sought to rule the city, and its rulers believed them and demoted him to a commoner. Lured into a trap, the leaderless fleet was nearly wiped out by a pirate coalition of more than one hundred fifty ships. Yi Sun-shin rallied the frightened people, rebuilt a fleet from twelve vessels and fishing boats, won the desperate battle, and still keeps watch over the seas for the City of the Dragon.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Yi_Sun-shin",
+      "id": 30
+    },
+    {
+      "lore": "Moskov was once a valiant and fearless desert warrior who fought for his tribe against his rival Khaleed until countless spears pinned him to the sand and his tribe fell. In death his soul encountered a great vortex of darkness buried beneath the desert by the tyrant Khufra, a weapon that had fed for centuries on war, death, and anguish while inciting discord among the desert tribes. The vortex revealed that Moskov and Khaleed, and all the tribes, had been only lambs fattened for slaughter, pawns of Khufra as he gathered power for his return. Tempted by the promise of revenge, Moskov extracted the vortex's core, the Spear of Quiescence, and was reborn in darkness. Now he roams the sands seeking revenge upon Khufra in the name of the desert, determined to silence its endless cycle of strife.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Moskov",
+      "id": 31
+    },
+    {
+      "lore": "Johnson was originally a delivery driver from the planet Varis, a world where speed was everything and auto racing was monopolized by the rich and elite. As a boy he lived by his father's words, be fast, and he twice outran death, first rescuing an old construction worker from debt collectors and later surviving a terrible crash that killed his father. Unable to afford prosthetics, he allowed doctors to fuse him with his car in an experimental procedure, gaining a roaring engine for a heart and a carbon frame for a body. At Varis Speedway he became the first commoner to win an official race, shattering the elite's mold and becoming a beacon of hope for the lower class. As he crossed the finish line, a slip-space device hidden in his chassis tore open space and carried him into the Land of Dawn, where he now races toward new faces, new places, and new speed limits to break.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Johnson",
+      "id": 32
+    },
+    {
+      "lore": "To the far east of the Land of Dawn lies the unexplored Land of the Giants, home to Cyclops, a one-eyed dwarf-giant with a surprisingly tiny frame. Unlike other giants he could not rely on brute force, but from childhood he was obsessed with stars and skies, gazing at them day and night until he discovered that planets were always in orbital motion. He realized that motion contained unbelievable magical power, and with an hourglass to hold and control it he became the famous Starsoul Magician of his homeland, able to travel between space. Because planetary motion never stops, his power never fades, yet that realization left him lonely. During one of his space travels he arrived in the Land of Dawn, found many strong opponents waiting for him, and ventured in determined to make his name one of the greatest heroes ever known.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Cyclops",
+      "id": 33
+    },
+    {
+      "lore": "Estes is the Elf King who rules the Moon Elves, born in the Tree of Life at the center of the Emerald Woodland west of Moonlake, birthplace of the first elves. During the Second Plane War he was badly injured and fell into a deep sleep in the Emerald Woodland, leaving the Moon Elves without their king's guidance. In his absence the young Moonlight Archer Miya stood up and gathered the elves to defend their homeland against war between humans and orcs. Later, seduced by the Blood Queen Alice, some young elves fell to the Abyss, and its dark force grew stronger in secret. When the Moon Elves were again in imminent danger, Estes woke on a night of lightning and thunder, strict but benevolent, empowered by sacred moonlight. With the Code of Moonlight in hand, he now swears to protect his people and repel every enemy who dares violate his homeland.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Estes",
+      "id": 34
+    },
+    {
+      "lore": "Hilda grew up in the Megalith Wasteland, between the Northern Vale and the Moniyan Plain, as the expected heir of the Garland tribe. Her mother, the previous Power of Megalith, had died defending the tribe ten years earlier, leaving it besieged and placing all its hope on Hilda. Though she became the tribe's strongest warrior, at twenty she could not lift the stone disc at the Megalith's center, and an elder revealed she was adopted, found abandoned as a baby. Rejected in rage and despair, she remembered her mother's words that each Power of Megalith must find its own meaning, a heart as resilient as stone, and left to wander the Land of Dawn as a mercenary. Years later she returned to free her enslaved people, proving leadership was not blood, and now she journeys on still seeking her own meaning.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Hilda",
+      "id": 35
+    },
+    {
+      "lore": "Aurora, the Maiden of the Glacier, was born with a tormenting gift for Frost Magic in the North. Taken by disciples of the Light to Queen's Peak, she received an infusion of light that granted immortality, while her mother tearfully bade her farewell and succumbed to the blizzard. Aurora then slumbered a thousand years atop the peak, awakening to learn that true eternity lay not in endless life but in fleeting emotions, like her mother's final comforting smile. In the legends of the North, those near death climb Queen's Peak seeking her frigid embrace, leaving their memories, longings, and emotions to her so they might live on in eternity. She now bestows that eternity upon the world, cherishing what mortals entrust to her until the end of time.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Aurora",
+      "id": 36
+    },
+    {
+      "lore": "Lapu-Lapu was the most famous warrior of the Dorik people on the Vonetis Islands, southeast of the mainland, where his people had lived since the Era of Strife. Weary of endless tribal wars fought for hire, he retired to live quietly as a hunter, hoping to remain apart from worldly strife. That peace broke when warlords defected from the Moniyan Empire invaded, and after breaking a non-aggression pact they ransacked his tribe while he was away, leaving his home devastated. Enraged, Lapu-Lapu assembled the tribe's youth, waged guerrilla war against Moniyan bases and supply lines, and then united all Dorik willing to resist into a rebel army. In a final night attack down cliff ropes, he beheaded the Moniyan warlord, drove the invaders back to the mainland, and restored the Vonetis Islands as a free paradise.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lapu-Lapu",
+      "id": 37
+    },
+    {
+      "lore": "Princess Vexana Gaius had never left Lumina City, the warm and opulent capital of the Moniyan Empire, until her father arranged her marriage to Duke Atticus of Ridgeburg. She traveled south to a grim fortress, and over two lonely years grew from a princess into Ridgeburg's capable duchess, becoming her people's greatest hope after Atticus vanished. When Atticus finally returned, his wedding gift unleashed a wicked voice, and he and his men twisted into demons of the Abyss, ravaging the city they had sworn to protect. Atticus regained a trace of himself, begged Leomord to pierce his heart, and entrusted Ridgeburg to Vexana, who raised his scepter and unleashed a dark Mist that saved the people but trapped them undead. Now ruler of Necrokeep, she guards that cursed land as the gentle mother of the undead, still believing she will one day lift the curse and restore life to her people.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Vexana",
+      "id": 38
+    },
+    {
+      "lore": "Roger was a former imperial soldier who settled by the Black Forest, a few miles east of the Megalith Wasteland, determined to live by hunting after his army days. The forest was terrorized by wolves led by Whitefang, the Wolf King, whose ancient magic made the pack ferocious and drove them to attack travelers and villages. When Whitefang was about to devour an injured little girl, Ruby, Roger snatched her to safety and drove the pack back, but Whitefang's claws left him wounded and infected. Haunted by fear of revenge, he trained the villagers, then fled when the curse took hold, transforming under the full moon into a spitting image of Whitefang himself. Fearing he would harm those he swore to protect, he left home for a lone journey, vowing to eradicate the werewolf threat and avenge what the curse had stolen from him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Roger",
+      "id": 39
+    },
+    {
+      "lore": "Karrie was a Yasson of Alaghat, a mysterious high-tech empire whose people looked human but had deformed feet and were agile, born fighters and masters of technology. Gifted from childhood, she endured cruel training to become an excellent but arrogant warrior leader, losing her feelings until she became like a war machine. In one battle her overconfidence left her gravely wounded, but a prophet from another race saved her and injected his consciousness into her mind. The prophet's voice warned that ruin was coming for her empire and that no Yasson would remain, a warning she first disbelieved until returning home made her suspect it was true. Seeking to save her empire and redeem herself, she left Alaghat for the Land of Dawn to find a way to break the prophecy.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Karrie",
+      "id": 40
+    },
+    {
+      "lore": "Gatotkaca was the son of Bima and Arimbi of the Arcapada universe, and from childhood he fought as a champion of the gods against the wicked enemies of his homeland. He once lost a battle and was beaten near death, but he rose again as a mighty warrior of the Pandava clan. After training within Candradimuka, the cauldron of heaven, he gained supernatural power, and with his Antakusuma armor and Brajamusti-Brajadenta gauntlets he could fly like lightning. As the Knight of Pringgadani, he became a symbol of bravery and devotion, hunting down his sworn enemies, the wrathful Asuras. He still fights as that mighty legend, defending his homeland against evil and proving that defeat could not end him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Gatotkaca",
+      "id": 41
+    },
+    {
+      "lore": "Harley was the only son of Duke Vance and heir to Castle Grandrock, yet he lacked talent for magic or combat and his disappointed father paid him little attention. Close to his adopted sister Lesley, he longed for his father's love and performed conjuring tricks, pretending he could do real magic, until rumors of his gift led his father's political enemies to kidnap him. Duke Vance refused to bargain for him, but Lesley defied orders and fought alone to rescue him, taking a dark arrow that blinded her left eye. In that crisis Harley's true magic awakened in a burst of fire that burned away his ropes and destroyed their attackers, proving his gift was real and powerful. Lesley then took him north to the Magic Academy to study, promising they would always be together, and he now trains there to master the power that saved them both.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Harley",
+      "id": 42
+    },
+    {
+      "lore": "Irithel was an elf infant born beneath an ominous red moon, marked with crimson markings and abandoned as an ill omen, left to die in the Moonlit Forest. Hunters had used infants as bait to lure smilodons, whose spirit bones held coveted magic, but the Primal Matriarch, who had just lost her own cub, followed Irithel's cries and protected her instead. Raised by the matriarch beside her surviving cub Leo, Irithel learned to hunt and survive, and later learned human speech through the kindness of the Leonin girl Nana, who called herself her little teacher. When the matriarch grew old, she led Irithel to the smilodons' graveyard and died in her lap, leaving her own bones as a mother's gift. With Estes and Miya's blessing, Irithel forged those bones with a silver branch of the Tree of Life into her crossbow, and now she and Leo guard the Moonlit Forest against every hunter who threatens it.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Irithel",
+      "id": 43
+    },
+    {
+      "lore": "Grock was born when Master Thoth, a mage of the Ancient Ones who could read rocks and ley lines, implanted a mysterious Thunder Core into a stone embryo. The Ancient Ones, angels and demons guided by the Goddess of Twilight who sought to save all living beings, raised him in their castle, where he learned that time stands on stone's side. One lightless morning Thoth told him to stay and protect their home until he grew strong, then left for war, and the castle was later shattered by twisted invaders wielding obsidian blades. With no home left but the tower he caught and swung in defense, Grock set out carrying fragments of the castle in his body and the tower on his shoulder to find his teacher. He now roams the Land of Dawn with childlike wonder, listening to birds and preserving memories in stone, seeking his creators and kindred spirits to carry on the Ancients' legacy.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Grock",
+      "id": 44
+    },
+    {
+      "lore": "Argus and his twin sister Rafaela were raised by their mother, but while Rafaela was exalted, Argus was rejected from birth because legend held that all angels were female. The Monastery of Light hid him in shadow, using his power to eradicate heresy while giving Rafaela alone the glory, and Argus grew to despise humankind, blaming its chaos for the Endless War's return. On a battlefield he seized the legendary Meteoric Sword from the demons' camp, and its memories revealed the truth: his mother had fled the Monastery with her lover, who was slain by Sacrists, and Argus was no angel but a son of man. Realizing humans had slain his parents and exploited his power, he left Rafaela behind, and the sword's curse from the God of Destruction, Cyd, tainted his mind with rage and brutality. His radiant wings gave way to dark wings, and as the only Dark Angel he now turns his fury on mankind, unable to return to the Light.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Argus",
+      "id": 45
+    },
+    {
+      "lore": "Odette, daughter of Prince Alvin, grew up sheltered in Swan Castle near Azure Lake, a seemingly obedient lady who secretly yearned for adventure beyond her family's territory. Sneaking out in a mantle, she was harassed by thugs in a tavern until a drunken Lancelot drew his sword to defend her, was wounded, and collapsed near death. Against family rules, Odette carried him into Swan Castle, dressed his wounds, and watched over him day and night, listening as he sang of his travels and taught her swordplay. As his songs turned to love songs for a kind and beautiful princess, she realized he was courting her, and when she learned he was Duke Baroque's son, she understood the proposal that had troubled her. When Lancelot left without farewell to become a true knight, Odette finally knew she loved him, left Swan Castle, and set out across the world to follow his traces and find him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Odette",
+      "id": 46
+    },
+    {
+      "lore": "Lancelot, eldest son of Duke Baroque of House Baroque, ruled Castle Gorge in the southwest of the Moniyan Empire, a handsome youth with unmatched swordsmanship and his father's haughtiness. When his declining father planned to sell his marriage for a rich dowry, Lancelot refused to profit from marriage, quarreled with his father, and left home to live by winning contests across the country. Calling himself the Blade of Roses, he wandered in drink and romance until at Azure Lake he defended a veiled maiden from drunkards in a tavern and was gravely wounded. He woke in Swan Castle, where Princess Odette, the maiden he had saved, had hidden him and nursed him back to life, and guilt over his boasts turned to love for her. Learning another suitor sought Odette, he left her a letter promising to return as a true knight, and now he travels the Land of Dawn to earn the honor worthy of her.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lancelot",
+      "id": 47
+    },
+    {
+      "lore": "Diggie is a small owl scholar from Eruditio who lives in Antoinerei, the city where scholars and thinkers from across the world gather. Many overlooked him for his small frame until they discovered his exceptional research in chronoscience, for he believed clocks held many secrets yet to be discovered. Through his Time Nest he can control the flow of time and free his friends from time's physical shackles, taking them with him on journeys unhindered by outside forces. He loves clocks and warns that anyone who angers him should be prepared for his Hoot Hoot Time Bomb. When Eruditio was thrown into crisis, the wise little owl served as mastermind and messenger, passing information on small wings so Layla and the others could reunite.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Diggie",
+      "id": 48
+    },
+    {
+      "lore": "Hylos lives in the Misty Mountains in the northern reaches of the Land of Dawn, a centaur of the ancient race that guards a fountain on the highest peak. That fountain was said to grant immortality and infinite wisdom, and dark forces relentlessly tried to seize its waters, only to be thwarted again and again by the centaurs. As time passed, however, the centaurs grew tired and attrition took hold, leaving their sacred watch weakened. Then Hylos arrived, unleashing his mastery of nature's wrath to crush and punish every invader of the fountain, becoming a legend in the Land of Dawn. He can turn natural magic into life force, spending his own life to punish invaders, and he still stands as Grand Warden, guarding the Misty Mountains against any enemy who dares approach.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Hylos",
+      "id": 49
+    },
+    {
+      "lore": "Zhask was king of Kastiya, whose Swarm had plundered and devoured for countless eons to maintain its prosperity, appearing anywhere in the universe and leaving ruin behind. After a veteran hunter from Mithlora destroyed Kastiya, the Swarm's rage only drove it to expand more wildly, while Mithlora sent the hunter Yve to restore the universe's balance. Zhask reveled in the chase, always escaping Yve and leaving plundered planets behind, until he passed through spacetime and reached the Land of Dawn. His Swarm devastated the Northern Vale, but the young knight Tobias sacrificed his life fighting him, and Tobias's lover Aurora dealt Zhask a devastating blow, his first grave wound except by Yve. Unable to escape through the Chrono Rift, he hibernated in Kastiya to recuperate while Aurora guarded the Frozen Ocean and Yve drew near, leaving a duel of astronomic proportions imminent.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Zhask",
+      "id": 50
+    },
+    {
+      "lore": "Helcurt was born into the Styx Clan of the Abyss, deadly shadow hunters who once bared their fangs against the Lord of the Abyss and were branded traitors for it. Defeated, the clan was gifted the Lord's blood, shackled to his will like tamed dogs, and Helcurt grew up watching his kin used as cannon fodder, thinking only of surviving. Mocked as the Lord's most loyal dog, he was placed on the Tribunal to judge and execute traitors, and he obeyed, even slitting the throats of his own kin, marking each year he lived with a knot on a rope. When the Lord's madness spread through the Abyss, the demons led by Thamuz rose against him, and Helcurt, guarding the palace as the last defense, turned instead on his master. Purging the cursed blood until his bones burst from his skin like blades, he slew the Lord of the Abyss, proving that though born a traitor he had the right to live.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Helcurt",
+      "id": 51
+    },
+    {
+      "lore": "Pharsa was the princess of the Crow Clan of Askati Forest, born with mutated blood said to hold enormous power if it could ever be awakened. Her people, united long ago by Crow King Osana, had perfected Sky Magic, yet her strange blood first made her a target for opportunists across the Land of Dawn. On the day of her wedding, the witch Alice invaded Askati Forest and slaughtered countless Crows, leaving ruin in her wake. Numbed by the carnage, Pharsa dropped Osana's ancient crown, and her blood finally awakened as one side of her hair turned white and her eyes clouded over. She soared into the sky and drove Alice away, but the awakening cost her eyesight, so her betrothed Verri bound himself to her as a crow so she could see through his eyes. Now Pharsa fights for vengeance, wishing her power had never awakened and her home had never fallen.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Pharsa",
+      "id": 52
+    },
+    {
+      "lore": "Lesley grew up in the Vance household, where her father presided over the noble family's security. During an attack by a rival family, her father was killed, and as the assailants advanced on the household, Lesley took up his black long rifle and fulfilled his final mission. Through tears, she fired shot after shot, and every shot found an assassin until the last attacker fell. The Vance family adopted her, and its patriarch placed their sole heir, the mischievous young mage Harley, under her care. Only Lesley could keep Harley in check, and his troublemaking became the last warmth in her conscience. When Harley later travelled to the dangerous Land of Dawn, Lesley followed with her heirloom rifle, choosing to let him train alone while she silently protected him from the shadows.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lesley",
+      "id": 53
+    },
+    {
+      "lore": "Jawhead began as SMART-01, a prototype robot created by Professor Henry and his wife, researchers for the Dawn Council in the Land of Dawn. The robot was more intelligent and powerful than any android before it, and the Dawn Council wanted its technology mass-produced for warfare. When the Henrys refused, they ordered their prototype to destroy all of the experiment's data, and then mysteriously disappeared. Their young daughter, Ailee, knew none of this, only that the gentle robot had always protected and accompanied her, calling her Honey as her father once had. She affectionately named him Jawhead, and her parents left her only a pocket watch as a clue. Now Ailee and Jawhead journey together, seeking the truth about her parents' disappearance while he keeps his promise to protect her.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Jawhead",
+      "id": 54
+    },
+    {
+      "lore": "Angela was created by Dr. Baker, a co-founder of Laboratory 1718, an institution founded to bring peace to the world. When his colleagues sank into depraved human weaponization experiments, Baker left that work and built a new kind of life from a mechanical skeleton, puppet strings, and synthetic skin. He programmed the world's most moving stories into her heart, believing love and hope were humanity's greatest inventions, and named the awakened android Angela. Their peaceful life ended when the mad scientists of Laboratory 1718 heard Baker had created a living soul outside a human body and accused him of betrayal. They sent his past creations, Alpha and Beta, to hunt them down. As the hunters closed in, Baker placed Angela in a flight capsule and told her to find his friend Rooney. The capsule was struck by a thunderstorm and crashed in the Land of Dawn, so Angela now journeys to find Rooney and save her father.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Angela",
+      "id": 55
+    },
+    {
+      "lore": "Gusion Paxley was born into House Paxley, the powerful magic family that ruled Castle Aberleen in the south of Moniyan and guarded the Moniyan Empire against the Abyss. Unlike his relatives, who prized spellcraft above all else, Gusion showed a natural gift for blades and daggers from childhood and a strong affinity for holy light. The family elders ordered him to abandon daggers and study magic, and even his elder brother Aamon, the new duke, urged him to follow tradition. Gusion refused to hide what he loved, answering that a Paxley could fight as a blade-wielding assassin. At his coming-of-age contest, the eighteen-year-old defeated the young mages with swift, light-guided dagger work and openly defied the elders. Aamon then expelled him to save him from the elders' punishment, and Gusion walked away free, determined to make his name across the Land of Dawn.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Gusion",
+      "id": 56
+    },
+    {
+      "lore": "Valir came from Agelta, the land of Fire Throat, and showed remarkable talent for arcane energy when he arrived at the Magic Academy. His mentor Gord prized him until he discovered Valir had woven his hometown flame spells into the arcane, which Gord called a defilement. After a bitter battle between master and disciple, Valir left the Academy and dwelled for five years beside the Inferno of Fire, a deadly volcano in the southwest of the Land of Dawn. There he carried a ten-year promise with his childhood friend Vale, hoping the day would come and fearing it at once. When Vale arrived, their reunion became a clash of fire and wind, until Gord appeared, determined to strip Valir of his arcane power. Their combined powers aggravated the volcano until it collapsed, and Valir vanished afterward. Vale still believes his brother lives, and knows their next meeting will be a fight for their lives.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Valir",
+      "id": 57
+    },
+    {
+      "lore": "Martis was born to the Shura clan, which had thrived in isolation for countless generations in the Arcapada universe. The Shura prized their men as the world's bravest fighters and their women as its greatest beauties, and at the heart of their belief lay the legend of the Three Thousand Worlds. Each secret world demanded psychic and physical trials, and conquering three hundred worlds earned a warrior the demigod title of Asura. In all of Shura history, no one had ever conquered all three thousand worlds, until Martis appeared. With ambition that could shake the heavens, he trained every day and advanced world after world, finding satisfaction in each breakthrough. After repeated defeats in the final world, he fell into despair but refused to surrender, turning his thirst for victory into twin blades called the Asura's Teeth. At last he became the first Asura to defeat the Three Thousand Worlds, and he has ruled ever since as the Asura King.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Martis",
+      "id": 58
+    },
+    {
+      "lore": "Uranus was created eons ago by the ruler of the Celestial Palace, a city floating above the skies of the Land of Dawn that was once said to be home to the gods. Using the technological secrets of the Ancient Ones, the ruler made Uranus from lightning and air and commanded him to guard the city until a new ruler emerged. Uranus then lay dormant in the depths of the palace while ages passed. When scholars from the Land of Dawn found and opened the palace gates, the battle between Dawn Zenith and the Dark Abyss spread through the ancient city. Both sides sought the palace as a symbol of victory, and their heroes unleashed their full power until they reached an impasse. The massive energy of their endless battles fed the city's defenses and reawakened Uranus. Roaring for the intruders to leave, he charged into battle, ready at last to fulfill his destiny and expel those disturbing the Celestial Palace's tranquility.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Uranus",
+      "id": 59
+    },
+    {
+      "lore": "Hanabi was the pride of the Scarlet Sect in the Scarlet Shadow upon the Cadia Riverlands, and owner of Higanbana, one of the seven great armaments of her clan. To carry on her father's will, she sought power from childhood and closed herself off from feeling and emotion, yet Higanbana never truly accepted her. Her rival Hayabusa of the Shadow Sect defeated her again and again, driving her to train harder to reach the distant shore in her dreams. When the ninja Hanzo stole the Ame no Habakiri and became an enemy of both sects, Hanabi chased him alone and found herself losing. Facing death, she swore allegiance to Higanbana and offered her body to its power. As the weapon's sealed souls dragged her toward the riverbed, Hayabusa's voice pulled her back, and she saw the first Scarlet leader's grief. She finally understood that power without emotion was volatile and fleeting, and she embraced her feelings as she became one with Higanbana.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Hanabi",
+      "id": 60
+    },
+    {
+      "lore": "Chang'e was the youngest disciple of the Great Dragon, and from an early age she showed amazing magical potential, quickly mastering his greatest spell, the Sacred Satellite. Her energetic, fun-loving nature, however, gave the Great Dragon constant headaches, from shattered antique vases to chaos caused by her jade bunny. At last he asked his adopted son Zilong to look after her, hoping his patience and diligence would guide her. The two grew close as Zilong taught her kung fu, meditation, and archery, and carried her home after training. During the second War of the Planes, Zilong left to assist the rulers of the land, and Chang'e returned to her naughty ways. One day she swallowed the Great Dragon's sacred immortality pills, mistaking them for candy. Furious, the Great Dragon cast her out of the sanctuary and ordered her to assist Zilong and atone, giving her his precious Crescent Moon for protection as she eagerly set out to find her big brother.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Chang%27e",
+      "id": 61
+    },
+    {
+      "lore": "Kaja, the Nazar King, was born of thunder and forged by the Ancient Ones from Primal Lightning, after they saw a flock of birds defy a raging storm. As the Ancient Ones' most loyal blade, he judged the sins of all creatures with his lightning whip and safeguarded Sanctum Island, the palace above the sea of clouds. He guarded that golden age alongside Uranus and Edith, until the war against the two gods shattered their world. The Ancient Ones spent their last power sealing the gods to the Land of Dawn, while Edith was gravely injured, Uranus sank into slumber, and Kaja fought until he too fell unconscious. When he awoke thousands of years later, the hidden island had reappeared as the Celestial Palace, but invaders soon attacked it for the Heart of Anima, a fragment of the Twilight Orb. The palace fell after the fragment was taken, yet the fall stirred Edith's memories and woke Uranus. Kaja realized what he protected was not a ruined castle, but every life struggling against the odds, and he now fights for the weak beneath the sky.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Kaja",
+      "id": 62
+    },
+    {
+      "lore": "In the southern Moniyan Empire, a scarred landscape called the Abyss marked the ancient realm of the God of Darkness in the Land of Dawn. In the god's absence, demons and misguided followers schemed for power, offering sacrifices that fed the purest dark energy. One day, fanatic dark elves sacrificed the young dark elf Selena in exchange for dark energy, throwing her into the Abyss. Abyssal Demons filled her with pain and despair until a mysterious warm-blue light enveloped her and battled the darkness for her body. When she woke, her skin glowed strangely blue and her lavender eyes burned scarlet, with an Abyssal Demon resting within her. The God of Darkness declared that a great power dwelled in her blood, inherited from her ancestry, and named her its voice and new master of the darkness. With Abyssal Demons at her side, Selena learned to absorb the Abyss's power and transform into a full demon, and even Alice felt unsettled by the power slumbering within her.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Selena",
+      "id": 63
+    },
+    {
+      "lore": "Aldous was a guard of the Minos Labyrinth in the Western Desert's Minoan Kingdom, whose people treasured a giant minotaur statue as their kingdom's mecca. The kingdom grew rich from precious jade, and soon the intoxicating allure of gems corrupted many of its mercenary guardians, who abandoned their duty. Only Aldous stayed, never forgetting his pledge to guard the labyrinth. One day, a god came from the heavens to punish the land, and powers of light and darkness decimated the entire Minoan Kingdom. Streams of dark and light energy surged into Aldous's body, and although he thought he would die, the collision transformed him, giving him black scales and a monstrously large arm. When he awoke, his kingdom was gone and the maze was sealed by an unknown force. The remaining minotaurs decided Aldous would stay to defend the maze while the others crossed the Land of Dawn seeking answers. Now Selena has brought her Abyssal Demons to the maze's entrance to gather its strange energy, and Aldous still stands to block them.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Aldous",
+      "id": 64
+    },
+    {
+      "lore": "Claude was born in Los Pecados, a western city in the Land of Dawn infamous as a lawless city of sins without ruler or order. Growing up as an orphan, he learned to fight, lie, gamble, and steal simply to survive, and his sharp eye and nimble fingers soon made him leader of a band of vagrants. The ambitious Waldo Kane offered the children protection, masking his manipulation with false compassion until they called him Father. At eighteen, Claude was sent to Castle Grandrock in northern Moniyan to steal from the Duke of Vance's home, believing he would earn his gang a home of their own. Instead, Kane had betrayed him as a pawn, and Claude was captured and imprisoned after a hasty trial. In prison he met Merlin, the legendary god of thieves, who passed on his legacy in exchange for a promise: Claude must loot every city in the Land of Dawn and leave his name behind. After escaping, Claude travelled the land, gained the monkey Dexter as his partner, and returned to Los Pecados to take revenge on Kane.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Claude",
+      "id": 65
+    },
+    {
+      "lore": "Vale was the heir of Wind Fort and the only genius in his family who could change the form of wind magic at will. He met Valir of Fire Throat at a royal party, and the two boys felt a strong affinity for each other's magic, becoming inseparable. Together they left memories across the Valley of the Winds, the Fire Kingdom, and many other exotic lands. When unrest flooded the Fire Kingdom, Valir quickly left, and only Vale knew how much his friend had sacrificed that day. As the day of their pact approached, Vale's command of wind grew more sophisticated, yet he had never shown his magic to anyone. He waited faithfully for Valir's return, planning to display his wind magic as a spectacular welcome. Vale believed that when Valir saw it, he would remember their precious youth and return things to how they once were. In his letter, Vale promised to restore the Fire Kingdom and pleaded with Valir to cast away the storm within his heart.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Vale",
+      "id": 66
+    },
+    {
+      "lore": "Leomord was born in Ridgeburg, a border fortress perched in the Lantis Mountains overlooking the blackened plains of the Abyss. Coming from a long line of Royal Guards, he was pledged as personal squire to Atticus, son of the Duke of Ridgeburg, and the boys trained together like brothers. At seven, Leomord named his pony Barbiel, who became his closest ally and friend. When the Old Duke died, Atticus became Duke and Leomord became captain of his Royal Guard, and together they cleansed the border of demonic intruders. Before Atticus left on a dangerous quest, he made Leomord a Sworn Knight and charged him with guarding Ridgeburg and protecting his betrothed, Princess Vexana. Two years later, Atticus returned possessed by Abyssal magic, and his wedding to Vexana became a massacre. With his lord begging to be freed, Leomord drove his blade into Atticus's chest, shattering his oath. For a hundred years since, Leomord has guarded the cursed city of Necrokeep, neither living nor dead, hoping he and Vexana will reverse the curse of the Mist.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Leomord",
+      "id": 67
+    },
+    {
+      "lore": "Lunox was born with magical powers, and her dreamworld reflected and changed the real world. As the final battle began, the Twilight Orb devoured the energies within the Mage and opened, and from it stepped a girl surrounded by the powers of Chaos and Order. Her eyes were deep as an ancient lake, and her presence drew the heroes into dreamland. Since ancient times, the powers of Chaos and Order had struggled against each other and driven the world toward desperation. One day, a voice whispered to Lunox and told her to balance the two powers with her dreamland ability, though the cost would be greater than ever. For the world she loved, she accepted this fate and channeled both powers into her dreamland. The effort made her fall into an endless sleep and turn into one of the Twilight Orbs. Yet the voice also promised that one day she would wake to continue her fate and find the other Twilight Orbs forgotten by history.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lunox",
+      "id": 68
+    },
+    {
+      "lore": "Hanzo was an orphan beggar adopted by the Shadow Sect of the Scarlet Shadow, where he learned Nindo and became its sharpest blade. Over a decade of perilous missions, he rose second only to Kuren, the clan heir, and vowed to serve him. His loyalty shattered when he learned the elders secretly sacrificed fellow orphans to awaken the cursed blade Ame no Habakiri. When Kuren offered only patient compromise, Hanzo seized the blade, tamed its vortex of sacrificed souls, and struck Kuren down. Severed from his clan and calling himself Akuma, he now fights to carve the rot from the Scarlet Shadow.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Hanzo",
+      "id": 69
+    },
+    {
+      "lore": "Belerick was a young sapling when the Ancient Ones chose him, giving him life's essence, wisdom, and reincarnation. When the Endless War scattered the elemental creatures, he wandered the Land of Dawn for ages, helping the weak and seeking his lost ancestors. In ruined Agelta, where war over the Twilight Orbs had turned oases to desert, he spent all his strength raising a great oasis and slept for a millennium. Awakened by the Orbs' return, he freed Lunox and later wrapped his body around Azrya's burning Tree of Life, dying to save it before rebirth from one seed. He now journeys with Lunox seeking the remaining Orbs, convinced life's meaning is helping others with all his strength.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Belerick",
+      "id": 70
+    },
+    {
+      "lore": "Kimmy was born into a traditional military family of the Moniyan Empire, where her general father wanted her to live a peaceful, carefree life. She refused to abandon her dream of soaring, studied in secret, and found her freest days in Eruditio, where her friend Beatrix urged her to enlist first and tell him later. Kimmy joined the Western Border Guard, topped the Imperial Joint Tactical Exercise, and mastered a Starlium-powered jetpack and rifle no other tester could control. On her first rescue mission, she infiltrated an enemy stronghold, freed more than a dozen prisoners, and found one wounded officer was her father. He saluted her as a new recruit without naming her, and Kimmy now flies onward carrying his unspoken expectations.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Kimmy",
+      "id": 71
+    },
+    {
+      "lore": "Thamuz rose from the molten depths of the Abyss to become the mightiest Fire Demon, and the former Lord of Lava entrusted him with the cooling Heart of Lava. Seeing the gods treat all life as pawns in the Endless War, he led the Fire Demons in rebellion, fought into the Night Palace, and ended the Sovereign of the Abyss. Victory curdled when the Sovereign's blood curse spread, driving his brethren mad and chilling even the Heart of Lava he had sworn to keep burning. Former allies feared his ruthlessness, but Thamuz concluded only transcendent power could subdue the corruption and the mad beings hunting the Sovereign's remains. He now wages endless war to ascend toward godhood and become the new sun of the Abyss, so his blood keeps the lava burning eternal.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Thamuz",
+      "id": 72
+    },
+    {
+      "lore": "Harith was born among the Leonin Elves of the Enchanted Forest, a small cat-like people allied with the Moon Elves, and soon became their strongest mage. He grew discontent as his safe, complacent people abandoned the magic arts, so at fifteen he left to see the outside world and become his people's leader in magic. In the Moniyan Empire he fought invading orc tribes, earned Tigreal's respect, and became a lieutenant soon to be Imperial Master of Magic, trusted to use space and time to seal away evil. The mission consumed his life, leaving him lonely and unable to answer the affection of fellow Leonin Nana, whom he kept distant to protect her. He still marches forward alone, answering whenever the Empire needs magic to seal danger and protect justice.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Harith",
+      "id": 73
+    },
+    {
+      "lore": "Minsitthar was the crown prince of Mahar Pura on the Vonetis Sea, a golden-armoured warrior his people called the sun of Mahar Pura. He fell in love with a civilian girl, a little rosewood flower, and set aside royal comfort to share her hard life of paddies, sackcloth, and fieldwork. His forbidden love led to exile from the palace, yet he could not turn away when his homeland was threatened, so he reforged his Sacred Spear and returned to war. On the battlefield he blocked enemy attacks, rallied desperate soldiers, and drove back the darkness that had swallowed the sun. His people knelt before him as their new king, though loneliness remained in his eyes, and he now rules so Mahar Pura may shine forever.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Minsitthar",
+      "id": 74
+    },
+    {
+      "lore": "Kadita was the beloved princess of Blue Flame in the Vonetis Sea, called Daughter of the Ocean because she understood tides and warned fishermen from tempests. When Abyss-corrupted waves attacked her island, she ventured alone into the ruins beneath the tides to seal the corrupted Eye of the Sea, but the corruption mutated her into a hideous monster. A scheming minister branded her an incarnation of calamity, her people shunned her, and she was exiled to a deserted island, tormented in body and heart. Refusing to abandon her oath, she plunged into the deepest trenches, grasped the Trident of the Seas, and was restored as the Ocean Goddess, shifting between human and mermaid to guard the waters against the Abyss.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Kadita",
+      "id": 75
+    },
+    {
+      "lore": "Faramis came from a long line of physicians whose grandfather combined magic and medicine to cure once-incurable diseases, yet young Faramis was bullied as a mere servant's son. Frail and sickly from birth, he vowed to conquer death itself, remembering when a highborn girl tended him fainted in a garden. Leaving Lumina City to chase diseases no one else could cure, he reached Necrokeep, where the Mist plagued the city and Duchess Vexana handed out Moonlight Brew to save her people. When his experiments failed, he tested each remedy on himself, collapsed, and was saved again by Vexana, the same girl from the garden, so he surrendered his staff's protection and let the Mist erode him to reverse the curse.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Faramis",
+      "id": 76
+    },
+    {
+      "lore": "Badang was raised on Solari Isle in the Vonetis Sea, where islanders once offered fruit and grain to the great sea beast Tidecaller for calm waves. One day Tidecaller stopped appearing, and a vast, distorted creature rose instead, striking boats and starving the island, until Badang realized his people must stand alone. Watching from the reefs, he saw the creature weaken in shallow water, rallied a handful of islanders, and dragged it ashore with ropes that cut their hands until blood ran into the sea. On land its corruption fell away, revealing the true Tidecaller, which offered Badang a Gem of Power, and he now guards Solari Isle beside Kalea against the Abyss.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Badang",
+      "id": 77
+    },
+    {
+      "lore": "Khufra was the greedy, cold-blooded ruler of ancient Tivacan in the Western Desert, who led the army of Arnak to conquer the desert yet failed against the Minoan Empire. Hungry for more power, he sought the astrologers' help, slew the astrologer who refused him, and won the love of young astrologer Eslora, who granted him unnatural magic. As his conquests grew crueller and he demanded every spell to destroy the Minoan Empire, Eslora wept and, embracing him, sealed him in eternal slumber to save him from becoming a hated tyrant. Hundreds of years later, energy from an orb awakened him, swelling with hatred at his lover's betrayal. He now seeks Eslora's descendants and the Land of Dawn itself, vowing to finish his centuries-old conquest.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Khufra",
+      "id": 78
+    },
+    {
+      "lore": "Granger's childhood ended when demons attacked his town and his parents hid him beneath the floorboards, leaving him with cries that became a constant ringing in his ears. A gentle priest of the Monastery of Light calmed that ringing with the Hymn of Light on violin, and Granger followed him to the monastery, though he could only make discordant noise on the instrument. Granger instead showed rare talent for hunting demons, and the Church gifted him demon-devouring guns, yet he refused to hunt with friends like Alucard. When he returned to the monastery, he found only burning ruins and the priest dead in a pool of blood, so he named his guns Dirge and Requiem and now hunts every demon as a requiem for those he lost.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Granger",
+      "id": 79
+    },
+    {
+      "lore": "Guinevere was the youngest daughter of House Baroque, one of the few noble households in the Land of Dawn, famed for fencing, beauty, and wisdom. She disliked fencing and was sent to the Magic Academy, where by age ten she combined mental perception with super energy to invent her own magic superpower, often testing it on her brother Lancelot. Her family later welcomed a marriage proposal from the high-magical Paxley nobles, and her father seemed willing, though Guinevere refused to be used as a political bargaining chip. Unwilling to surrender her freedom, she decided to seek help from Lancelot, the brother who always smiled through her experiments. She now fights to choose her own path rather than be traded for status.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Guinevere",
+      "id": 80
+    },
+    {
+      "lore": "Esmeralda was born into a family of Agelta astrologers in the Western Desert and, after rigorous trials of willpower and astrology, was chosen by the elders as the astrologers' new successor. Guarding the inherited Starmoon Casket, she journeyed toward the Minos Labyrinth to unlock its ancient power, but a black sandstorm split the desert and the casket opened, flooding her with Frostmoon and Stardust. The power awakened old memories and a sorrowful love story between the tyrant Khufra and an astrologer, while warning her that Khufra had recovered. Following the casket's lead into the deep desert, she reached the ancient city where he slept. Her mission now is to seal Khufra again and return peace to the Western Desert.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Esmeralda",
+      "id": 81
+    },
+    {
+      "lore": "Terizla was the respected head of the Free Smiths' Guild in Lumina City, a master craftsman who declared smiths must stay free of the Church's rule. Jealous competitors bribed his apprentices to tell the Church he used black magic, and on his son's birthday the Ravens ambushed him, burned the guild fortress, and forced him to watch his family perish. The Church threw him into the Monastery of Light's dungeons, where his own forged chains held him, until Alice, the Demon Queen, offered him revenge for joining the Abyss. He accepted, carried away only the family statue he had carved, and now, as the Executioner of the Abyss, wields his hammer solely for revenge and to soothe his kin's restless souls.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Terizla",
+      "id": 82
+    },
+    {
+      "lore": "X.Borg was a poor boy working in a mine with his brother, where he earned his forehead scar by shielding his brother from a falling rock with his own head. The mine served an energy tower built on Eruditio's orders, and its ore sickened workers until X.Borg fainted and fell into the liquid agent, his skin burning from within. Eruditio's scholars operated on him, fused him with the ore's power, and hailed him as their first successful case, promising to care for his family and town if he stayed to help their research. When he returned home, he found the ore poisoning the land and every villager buried for that research, so he burned his home for three days and three nights and now carries fire as his gift to a cruel world.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/X.Borg",
+      "id": 83
+    },
+    {
+      "lore": "Ling was taken in as an orphan by the Finch Sect, a feared order of assassins from the Cadia Riverlands, where no Finch had ever left the nest. He became its prodigy, never failing a mission, yet his friend Zilong of the Tianyin Swordmaster Sect planted in him a yearning for freedom. Sent to assassinate Baxia, guardian of the Dragon Altar, Ling nearly died until the Vermilion Bird appeared, and Baxia took him to Zilong, where the three became brothers. The Finch elder later ordered him to find a forbidden seal, and when Zilong defeated him and asked whom he drew his blade for, the Vermilion Bird revealed it had given him its power to save his life, so Ling now flies freely as the Cyan Finch, protector of the Cadia Riverlands.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Ling",
+      "id": 84
+    },
+    {
+      "lore": "Dyrroth was born a prince of the Moniyan Empire, a symbol of salvation and justice, but as an infant he was snatched by Alice, Queen of the Blood Demons, and raised in the Abyss. Alice laid the Abyss before him as his birthright, Thamuz taught him, and the demons rejoiced at their Son of Darkness, while Dyrroth hastened his own corruption to prove his allegiance. Leading the Abyssal forces in the Dawnbreak invasion, he nearly drowned the Empire in darkness until his sister Silvanna called him brother and pierced his chest with her holy spear. Alice carried him away to recover in the Sanguine Lair, where he descended into the blood pool again, merging light and darkness, and now marches to extinguish the Light and sever his blood ties.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Dyrroth",
+      "id": 85
+    },
+    {
+      "lore": "Hundreds of years ago, Dark Mages helped found the Magic Academy in the Land of Dawn, yet their Alien Space Summoning - magic that opened portals to unknown worlds - put them at odds with the White Mages. After a failed summoning killed a high-ranking White Magician, Dark Magic was banished and Lylia, the Academy's most gifted and naughtiest student, became its lonely sole successor. Misunderstood and called the Little Witch, she captured a returning Void Monster, named him Gloom, and tried to prove he could be a friend. When the other magicians accused her of scheming to destroy the Academy and attacked Gloom, he opened a portal and summoned more Void Monsters in fury. Horrified by the destruction, Lylia sealed the monsters inside Gloom and saved Eudora, fighting now to show that magic is judged by its wielder, not its nature.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lylia",
+      "id": 86
+    },
+    {
+      "lore": "Born a wild Nature Spirit whose flames scorched the earth, Baxia was feared as a beast until the White Dragon chose him as successor to the Mystic Tortoise of the Four Immortals. Under the White Dragon's teaching, he learned to control his flames and swore to protect the Cadia Riverlands alongside the other Oriental Fighters. That oath was tested in the Battle of the Twin Dragons, when the Black Dragon's corruption shook the land and Baxia's comrades fell shielding him. Left as the only survivor, he concealed the Dragon Altar, repaired the Black Dragon's destruction, and fell into a long slumber beneath the weight of grief. Awakened to a new age and challenged by Yu Zhong's return, Baxia now walks the Cadia Riverlands again, determined to honor his fallen comrades without living only in the past.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Baxia",
+      "id": 87
+    },
+    {
+      "lore": "In the snowbound Northern Vale, closest to the Frozen Sea, the Sarmi Tribe and the bears had shared the land in peace for generations, bound by a common ancestor. That peace shattered when pirates from the Frozen Sea invaded, plundering villages, scattering tribes, and hunting the bears. As leader of the Sarmi, Masha defended her people again and again, never forgetting the tribe's vow to protect the bears. She found the bears' habitat in ruins and fought beside the dying Bear King as he shielded the injured cubs, then rescued the cubs and carried them to safety. With his last strength, the Bear King passed his Beast Power to her, and Masha now guards the Northern Vale so no invader will ever escape her wrath.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Masha",
+      "id": 88
+    },
+    {
+      "lore": "Wanwan was left as a stillborn infant in the mountains, until the Spirit of the Agile Tiger gave her new life, tiger marks, and a tiger's tail. Found and adopted by the master of the Tang Clan, she grew up carefree in a secluded mountain home, dreaming of the world beyond the forest. She nursed the injured stranger Yu Zhong back to health, and before he left, he gave her a cold Dragon Orb, saying it would one day lead her to him. Years later, the orb grew hot as rumors of the Black Dragon spread, and she followed it to the Dragon Altar, where she realized she had long been chosen as an Oriental Fighter. Though she was unknowingly drawn into Yu Zhong's plan, Wanwan now sets out on her own path, determined to protect the Cadia Riverlands as Tang Wanwan, not merely as a chosen guardian.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Wanwan",
+      "id": 89
+    },
+    {
+      "lore": "Silvanna was the princess of the Moniyan Empire, raised with justice and compassion, until her younger brother, the prince, vanished without a trace. While King Aurelius II expanded the Imperial Knight's Order to search the Land of Dawn, Silvanna kept her grieving queen company, waiting year after year for a miracle that never came. At her coming-of-age ceremony, she renounced royal privilege, joined the Imperial Knights, and endured harsh training until she became their finest female knight. When demons threatened Moniyan, she broke into the forbidden Imperial Sanctuary to prove herself and faced the creature guarding the Seed of Light. Her resolve moved the God of Light, who granted her holy power, and Silvanna now stands as protector of her empire, still carrying the sorrow of her lost brother.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Silvanna",
+      "id": 90
+    },
+    {
+      "lore": "In Avalor, Cecilion was the most celebrated opera actor in the land, yet applause could not ease his loneliness as the last of his kind, a Blood Demon hiding among humans. His people had fled the Despair Place seeking forgiveness from the God of Light, only to face human hostility and hunting by the Abyss, leaving Cecilion alone to conceal his true nature. That solitude broke when he met Carmilla, and the two lonely souls fell in love, singing and dancing together beneath the moonlight. Her father, Earl Ansaac, imprisoned Carmilla, closed the opera house, exiled Cecilion, and prepared to marry her to Baron Tawil, so Cecilion sorrowfully chose to walk away. Believing life without him was meaningless, Carmilla took her own life, and Cecilion revived her with his own blood, turning her into a Blood Demon so they could wander together forever, hunted by humans and Abyss alike.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Cecilion",
+      "id": 91
+    },
+    {
+      "lore": "Carmilla was born the only daughter of Earl Ansaac of House Ansaac in Castle Aberleen, beloved, beautiful, and destined by her father to be married for political power. She refused every suitor until she heard Cecilion, the finest opera singer in the southern Empire, and fell in love with the melancholy and mystery in his eyes. Though she sensed his pale skin, solitude, and hidden connection to the legendary Blood Demons, she trusted that his love was real and vowed to belong to him. Her father forbade the match, imprisoned her, closed the opera house, and forced her toward marriage with Baron Tawil, the imperial general stationed near Castle Aberleen. After Cecilion left her a farewell letter and a rose, Carmilla cut her wrist rather than live without him, and she awoke in his arms as a Blood Demon, choosing eternity beside him over a life arranged by others.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Carmilla",
+      "id": 92
+    },
+    {
+      "lore": "Far below the Land of Dawn lies the Abysmal Sea, a dark, crushing deep where the Ancient Ones imprisoned the oldest creatures for devouring elemental beings. There Atlas and his kind shed their shells, survived in endless darkness, and watched their world wither as wars above the sea made their prison ever harsher. When the largest creatures rushed upward and were torn apart by the Injunction sealing them in, Atlas, the most experienced among them, sought another way out. Wandering the seabed, he found the Mecha Sentry, a giant war machine built by the Iceland Golems of the Northern Vale, and poured his tentacles into its joints until it lived again. Breaking through the Injunction, Atlas rose to the surface to learn from every sea and civilization, driven by one plan: to free his kind from their eternal imprisonment.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Atlas",
+      "id": 93
+    },
+    {
+      "lore": "Popol was a naughty, lonely boy of the Feldan nomads in the Northern Vale, dreaming of becoming a hero like those sung about by campfires, yet mocked by his tribe for his pranks. Desperate to prove himself, he set out alone to kill a frost wolf, but fell into a trap where a starving frost wolf called Kupa lay clamped by a beast trap. Seeing the same loneliness in Kupa's eyes, Popol lowered his spear, shared his food, and slowly earned the wolf's trust. When vultures attacked them in the pit, Popol tore open the trap to free Kupa, and Kupa leapt out to save Popol from a vulture's grasp. Fighting side by side, they drove the vultures away, and Popol and Kupa now roam the frozen land as closest partners, beginning a new chapter of adventure together.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Popol_and_Kupa",
+      "id": 94
+    },
+    {
+      "lore": "Thirty-five years ago, the Black Dragon's power was reborn as a boy, and Baxia, unable to harm the innocent child, brought him to the Dragon Altar and named him Yu Zhong. Raised among the Oriental Fighters, Yu Zhong grew into a formidable warrior, yet he began to question why people must always wait for heroes to save them from suffering. Believing the Cadia Riverlands must be forged through fire into warriors able to defend themselves, he entered the Forbidden Area to reclaim the Black Dragon's Reverse Scale. Baxia defeated him and left him for dead, but Yu Zhong survived, traveled for ten years with Luo Yi, and returned to break the seal at the Dragon Altar. With Wanwan's help, he resisted the Evil God Lieh, who had once corrupted the Black Dragon, and now sets out on conquest to forge the future he believes the Cadia Riverlands needs.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Yu_Zhong",
+      "id": 95
+    },
+    {
+      "lore": "Luo Yi was an orphan raised in Zhu'an as the sole successor of its Grand Sorceress, lonely, friendless, and haunted by one question: what are Yin and Yang? Following a spirit to the Cliff of Endless Lights, she saw a vision of Fu Yang and Su Yin, the Ancient Ones who harmonized Yin and Yang, and learned she was descended from those ancient Cadians. That vision showed her a lost utopia where Yin and Yang existed in perfect balance, and she left Zhu'an determined to restore that harmony to the Cadia Riverlands. She became Yu Zhong's loyal strategist, using her mastery to trap Baxia and the other Oriental Fighters so Yu Zhong could reclaim the Black Dragon's power. Yet beneath her veil, Luo Yi serves a greater purpose: she needs Yu Zhong's strength to unify the land, so she can restore Yin and Yang to their primal form and bring true, everlasting peace.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Luo_Yi",
+      "id": 96
+    },
+    {
+      "lore": "After the Abyss returned, the southern Land of Dawn withered into the Despair Place, a barren land south of the Rantha Mountains where refugees struggled to survive among monsters. Benedetta was the daughter of an ordinary Moniyan soldier whose second division was branded rebels after defeat, leaving her orphaned, dishonored, and denied even the Monastery of Light's protection. She inherited her father's long sword, trained to reclaim his glory, and was rejected from the Empire Army because she was a descendant of a supposed rebel. Enraged, she left Moniyan for the Barren Lands, named her sword Alecto, and learned she could not save the Despair Place alone. Joining a ranger squad, she now leads the fight to protect the survivors' settlements, avenge her father, and prove to the Empire that honor is earned, never given.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Benedetta",
+      "id": 97
+    },
+    {
+      "lore": "Khaleed was the adventurous prince of the Artha Clan, whose people built villages along the Emerald Road in the endless Agelta Drylands. On his journeys, he befriended Moskov, prince of the Wildsand Clan, and together they led the clans against the Thornwolf Clan's invasion. When the Thornwolf Clan awakened the tyrant Khufra from Tihuacan, Khaleed ordered a retreat to save the alliance, but Moskov called him a coward and led his own people to disaster. Khaleed returned alone too late, finding the Wildsand Clan annihilated and only Moskov's shattered spear left among the dead. Carrying that guilt, he led years of war, pierced Khufra's Orb of Sand with Moskov's spear, and gained power over sand, vowing to restore peace to Agelta while his lost friend watches from the shadows.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Khaleed",
+      "id": 98
+    },
+    {
+      "lore": "Barats was a naughty, lazy Politan boy from a small mountain village between Albata and the Moniyan Empire, where his clever people prized money above all else. Dreaming of sudden riches, he stole his village's sacred treasure map, fled, and wandered the desert toward Los Pecados until hunger and thirst left him waiting for death. A small dragon lizard saved him by leading him to water, and Barats named the lonely creature Detona and took it as his companion. A sandstorm later separated them, and years afterward Barats joined the Steel Hands hunters, only to discover their captured giant beast was the grown Detona. Choosing friendship over the bounty, he freed Detona, rode back into Los Pecados as the Dino Rider, and now travels the desert with Detona as its most famous trader.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Barats",
+      "id": 99
+    },
+    {
+      "lore": "Brody appeared in a village on the border between the Barren Lands and the Abyss, his right hand corrupted by Abyssal power and his past lost. Though no one knew where he came from, the villagers fed him, and he repaid them by driving back demons while fighting to recover his memories. He later learned he had been a soldier in a village beneath the Lantis Mountains, whose comrades were twisted by demonic corruption, and he fled after failing to find a way to save them. The whispers haunting him proved to be his commander, who had stayed behind, killed the infected soldiers himself, and been consumed by the same corruption. Honoring the commander's final plea, Brody ended his suffering, took the pain into his own hand, and now patrols the frontier with Benedetta and Aulus as the Lone Star who bears pain to protect others.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Brody",
+      "id": 100
+    },
+    {
+      "lore": "Yve came from Mithlora, a mysterious region of the galaxy whose few people possess immense strength and hunt the Swarm wherever it appears. Her people's endless enemy is the Swarm, and its most powerful dominator, Zhask, seeks to multiply and spread across the galaxy, making their duel a matter of destiny and honor. Though Yve had defeated many threats to the balance of the universe, Zhask always slipped away from planet to planet, leaving ruined homes in his wake. She tracked him to the Land of Dawn, arriving above the Frozen Ocean, where Aurora first saw her close the ancient time rift with a burst of tremendous energy. Finding the Land of Dawn's heroes strong enough to slow Zhask, Yve now waits for the final battle there, determined to end the chase and prove herself to her people.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Yve",
+      "id": 101
+    },
+    {
+      "lore": "In the vast Western Desert, Mathilda's ancient tribe lived a hard, quiet life guarding its sacred Holy Mountain for generations under her father, Thasgard. When sand hunters from Los Pecados appeared near death, the tribe saved them, only to learn they were the Iceberg Sand Hunters under Waldo Kane, who coveted the gold beneath the mountain. Kane's nephew Blandy returned with thugs, shot Thasgard, and demanded the tribe abandon its homeland within a month or be wiped out. While her frightened tribesmen prepared to leave, Mathilda stood alone for justice, left to seek help, and found Clint, an old cowboy also seeking vengeance on Blandy. Together with Clint and Claude, she drove Blandy away, reclaimed her home, inherited the Holy Mountain's long-lost mysterious power, and now travels with Clint to bring justice to the oppressed.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Mathilda",
+      "id": 102
+    },
+    {
+      "lore": "As a child, Paquito crossed the Vonetis Sea with his tribe aboard a great balangay, surviving a storm that drove them to a shore beneath the Lantis Mountains, where they built a new home. When he turned sixteen, demons attacked the village, the chief died urging his people never to give up, and Paquito felt helpless after a demon shattered his wooden staff. With no gift for magic or ancient artifact, he left to train with only his two fists, enduring defeat after defeat until people began calling him the Heavenly Fist. On his return, a far larger demon horde knocked him to the ground, but his people charged past him with spears and torches, showing him that true strength was resolve, not unbeatable fists. Now he fights beside them, his balangay tattoo etched among his scars, refusing to let the demons take another life.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Paquito",
+      "id": 103
+    },
+    {
+      "lore": "Deep in the Shadow Swamp of the Azrya Woodlands dwells Gloo, an amalgamation of mischievous little creatures that can merge and split at will. To frightened humans, Gloo seems like a nightmare haunting the swamp, but to Gloo the chases, grabs, and startling appearances are only harmless fun with new friends. When a Moniyan survey team wandered into deadly miasma while mapping the swamp, only one soldier survived, and Gloo's playful pursuit terrified him until he collapsed in panic. Imperial scholars later concluded that Gloo was a Nature Spirit born when the forest's magic met creatures who died lonely deaths in the miasma, and that it harbored no ill will. Unseen by the soldier, the little creatures gently carried him past miasma and beasts to the forest's edge, whispering for him to come play again. Now Gloo still waits in the silent swamp, hoping each stranger will stay and play.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Gloo",
+      "id": 104
+    },
+    {
+      "lore": "Beatrix was born in Castle Gorge in the Moniyan Empire to a wealthy merchant family, and was raised largely by the loyal butler Morgan while her parents travelled the Land of Dawn. Gifts of advanced gadgets from Eruditio sparked her obsession with technology, and by sixteen she left for Eruditio to study Leviathan technologies. When the Scholars' Union rejected her proposal for a direct neurological connection between people and communication terminals, she stormed out, built her Survival: Nexus competition in Castle Gorge, and watched it take Eruditio by storm. Disaster followed when Laboratory 1718 hacked her terminals, seized the sealed Iron Guardians, and turned Eruditio's citizens into an unwitting robot army. Beatrix returned in her airship, helped the Eruditio City Guard and Dr. Rooney retake the Leviathan Workshop and Congress Building from Octavius, and earned her place to study there. Now she fights to prove technology should protect people, not be twisted by power-seekers.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Beatrix",
+      "id": 105
+    },
+    {
+      "lore": "Phoveus was once a Moniyan soldier from the borders of the Lantis Mountains, leading fourteen hardened warriors famed for reckless bravery against the Abyss. During a disastrous offensive, he invoked an Evil God's power to save his men, then defied Tigreal's orders and broke the demon's seal to push back the Abyss and let thirteen thousand soldiers retreat. The Empire branded him a traitor and sent him toward execution, even though border villagers still regarded him as a hero who had saved their lives. On the prison wagon, the Evil God tried to seize his body, but Phoveus bound both their souls to the ancient stone monolith inscribed, 'Our will is your eternal shackle.' Now, chained to that monolith and carrying Astaros's power, he returns to the border to defend the people who never stopped believing in him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Phoveus",
+      "id": 106
+    },
+    {
+      "lore": "Natan was born in Eruditio into an age when the Lord of the Abyss and Lord of Light had awakened again, and the Endless War was tearing the Land of Dawn apart. Gifted in science and magic, he became Eruditio's leader by twenty-eight and led humanity's last hope as the Moniyan Empire fell into desolation and the Abyss seized the Twilight Orbs. When weapons and research failed to halt the demons, he proposed a desperate idea: build a time machine and change the past before the world ended. As demons flooded Eruditio and humanity made its last stand, the Twilight Orbs' explosive power resonated with his unfinished machine, giving him one untested chance. He stepped inside carrying everyone's hope, vowing to search time and space for a way to save the world, no matter the cost.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Natan",
+      "id": 107
+    },
+    {
+      "lore": "As a cub surviving alone in the Lantis Mountains, a young Leonin was saved from demons by the fiery warrior Aulus, who told him he could lift the great War Axe only when he became a hero. The cub trained obsessively in the Gleaming Marsh, left to prove himself, and retraced Aulus's path through the Northern Vale, Agelta sandstorms, and Moniyan battlefields, learning that Aulus had become a Guardian of the Border. When he returned, Aulus was retreating with villagers and later stayed behind alone to cover their escape, leaving word of apology for the boy. The cub rushed to the border, fought beside him until his own stone axe shattered, and caught the War Axe when Aulus threw it to him. Now bearing Aulus's name and axe, he fights to blaze his own trail, not merely live in his predecessor's shadow.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Aulus",
+      "id": 108
+    },
+    {
+      "lore": "Aamon was born heir to House Paxley at Castle Aberleen, the most powerful duchy in the Moniyan Empire, and was raised under strict discipline unlike his free-spirited younger brother Gusion. His father secretly taught him the family's ruthless inherited spell, and at eighteen Aamon became head of the house after his parents vanished in a sandstorm near Altair. He devoted himself to protecting House Paxley above all else, yet his duty collided with love when he found the prophesied dark mark on Gusion, marking his brother as a vessel for a deity. Rather than let the elders kill Gusion, Aamon imprisoned him, then secretly freed him and kept watch as Gusion hid in Castle Aberleen. Now Aamon seeks the root of the dark-mark curse himself, determined to save his brother and end the tragedies that have bound House Paxley for centuries.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Aamon",
+      "id": 109
+    },
+    {
+      "lore": "Valentina, eldest daughter of House Paxley, grew up near the Lantis Mountains in the south of the Moniyan Empire, trained to lead a house that guarded the Empire against the Abyss. She won the Elves as allies when the Elf hero Irlan, moved by her plea in the Moonlit Forest, followed her despite Elf King Estes's refusal, and the two fell in love and married. In the Lantis Battle, Valentina planned the forbidden Soul Casket spell, but her uncle betrayed her by triggering it early; Irlan pushed her out of the deadly zone and lost his soul saving her. Desperate to revive him, she awakened the Evil God of Trickery, Kalon, and signed a blood pact gaining immortality and shadow power at the price of tainting all Paxley souls. Now she hides among shadows, warning descendants against the Cursed One, and waits for the Heart of Anima, the broken Twilight Orb fragment said to restore Irlan's soul.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Valentina",
+      "id": 110
+    },
+    {
+      "lore": "Created by the Ancient Ones, Edith was the Primal Warden who guarded sealed Evil Gods in the Temple of Thunder on Sanctum Island in the Sea of Hope, wielding Primal Lightning through her Mecha Phylax. After the Ancient Ones vanished in the Endless War, she fell into slumber until an earthquake woke her, injured and memoryless, and a poor rag-man raised her for ten years in a seaside village. When she returned with her foster father to gather scraps in the temple ruins, her memories returned as Uranus, guardian of the Celestial Palace, attacked them for leaving her post. Humanity overpowered her divine duty: she fought Uranus to protect her father, and as the Celestial Palace fell, the sealed Evil Gods began to escape. Now, after bidding her foster father farewell, Edith drives Phylax across the Land of Dawn to hunt the fleeing Evil Gods.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Edith",
+      "id": 111
+    },
+    {
+      "lore": "When the treant Belerick found the Agelta Drylands dying, a small blooming flower moved him to create the Oasis, and his overflowing power transformed that flower into Floryn, a life form never seen in the Land of Dawn. She lived carefree inside the Oasis, puzzling over a glowing seed, until a smiling young caravan traveller she trusted stole it and fled. Following him, Floryn saw the desert for the first time: sandstorms, cracked farmland, dried wells, and desperate people, and learned he had tried to sell the seed to feed his family. When the seed withered away from her, her resolve resonated with Belerick's will inside it, reviving the seed and hatching Dew, a creature whose rain made the village bloom green. Now Floryn travels with Dew from place to place, determined to spread greenery across the whole desert and end its desolation and despair.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Floryn",
+      "id": 112
+    },
+    {
+      "lore": "Yin was found as a nameless baby drifting down a river in a bamboo basket to Floral Falls, where hermits named him for the start of the lunar year and raised him in martial arts and chivalry. His longing for the outside world drew negative energy, and the fleeing Evil God Lieh entered his body, until his childhood friend Wanwan's return helped him break free and Yu Zhong warned him he was Lieh's vessel. To protect Floral Falls and the Cadia Riverlands, Yin quietly left under moonlight and journeyed toward the Moniyan Empire to find a way to defeat Lieh. Yet Lieh thrives on chaos, so the more Yin fights righteously, the faster Lieh recovers, offering Yin power while pulling him toward madness and self-destruction. Even knowing the risk, Yin refuses to abandon his code or ignore suffering, and keeps fighting to master the god within him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Yin",
+      "id": 113
+    },
+    {
+      "lore": "Melissa grew up in Lumina City, capital of the Moniyan Empire, in a small tailor shop run by her elegant, ailing mother, who sewed her a beloved rag doll from shredded cloth. After her mother's death, her never-met noble father took her to his house, where she learned her mother had been a Paxley who eloped for love, and her half-sister bullied her and tore her doll. Poking the doll in revenge, Melissa discovered her pokes truly hurt her sister, and at her sister's coming-of-age ceremony she used the cursed doll to ruin the piano performance before fleeing. That night, a dream of her mother speaking through the doll awakened the dark curse magic she had inherited, and she opened her own tailor shop in Lumina City. Now, with Cuddles, Giggles, and Muddles, she solves clients' problems in her own ruthless, unexpected ways and punishes those who come seeking revenge with her cursed needles.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Melissa",
+      "id": 114
+    },
+    {
+      "lore": "Xavier was born in Lumina City to an ordinary merchant father and a Light Elf mother, and his Mystic magic first awakened as a child when he shielded a cat from stray dogs. He joined the Monastery of Light, rose through the Knights of Light, and became the youngest Arbiter of Light, famed for his talent and quirks. His faith cracked when he breached the Free Smiths' Guild fortress and found women, children, and a mother shielding her baby, learning the purge was meant to steal the Smiths' enchantment secrets, not punish heresy. Banished to a decade of dangerous border missions against the Abyss, he later refused to arrest the injured Yin and Melissa, who were protecting a child, and chose conscience over duty. Now, as a member of Forsaken Light, Xavier fights to forge his own path and defy the Church that demanded blind obedience.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Xavier",
+      "id": 115
+    },
+    {
+      "lore": "Julian was the six-year-old son of Terizla, leader of the Free Smiths' Guild, and survived when the Church of Light exterminated the guild on charges of heresy during a winter snowstorm. The Archbishop adopted him, renamed him for an ancient saint, and sent him to Raven's Nest, where orphans were trained to forget their pasts and serve as the secret Ravens. Haunted by a false memory that his mother abandoned him, Julian forced a smile he did not understand, until a mission to 'purify' Xavier revealed the truth. Xavier told him his mother had hidden him, forced his smile, and lured the Ravens away to save him, and Julian then held off Alice and her demons so Xavier, Yin, and Melissa could cross the rope bridge. Now Julian fights no longer as a blind Raven, but as a boy searching for his home and the family he never truly lost.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Julian",
+      "id": 116
+    },
+    {
+      "lore": "Fredrinn, son of Duke Vance of Castle Grandrock, rejected noble etiquette, ran away from home, and became a famed adventurer across the Land of Dawn. Beside him always was his best friend Fray, until their last adventure together led them to an ancient altar where Fredrinn disturbed a ward by touching a giant crystal. As the altar collapsed, Fray pressed a crystal shard into Fredrinn's chest, giving Fredrinn the only chance to survive, and then vanished with the ruins, leaving only his magic compass. The crystal merged with Fredrinn's heart, and its compass pointer still spun like a heartbeat, convincing Fredrinn that Fray was still alive. Now the notorious money-grubber of Los Pecados appraises treasures and builds an intelligence network, spending every coin to find Fray and prove he never killed his partner.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Fredrinn",
+      "id": 117
+    },
+    {
+      "lore": "Joy was born in the Gleaming Marsh holding a Leonin Crystal, the clan's prophesied miracle child, but at three she fell into a river and was later found wearing the crystal necklace by an adoptive grandmother in Lumina City's slums. After her grandmother died, Joy survived by stealing food and outrunning the city guard, earning a reputation as Lumina City's most infamous petty thief and a shame to the Leonin clan. The enforcer Harith brought her back to the Gleaming Marsh, where the patriarch recognized her necklace as the Leonin Crystal and the villagers loved her without demanding she fulfil the prophecy. When an abyssal thunderstorm threatened the Leonin Temple, Joy ran through the lightning, absorbed it, and embraced the love she had feared losing, declaring herself Joy. Now she fights as the golden flash of the Leonins, using her life to protect those who loved her first.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Joy",
+      "id": 118
+    },
+    {
+      "lore": "Novaria was born in the Valley of Stars as the last Astral Artificer, and her people, blessed with a fragment of the stars' power, sought to build the Star Atlas to unlock their secrets. The stars had designed her as the First Observer, destined to awaken as a half-astral being, destroy the Star Atlas, and doom her people, so she hid her power in fear. When she foresaw tragedy for her mother, she altered the Atlas to save her, then kept making small changes until star patterns marked her body and she believed she had saved her people. On her sixteenth birthday, the Atlas tore open, a rift dragged her toward it, and the stars shackled her with astral rings for defying their design. She shattered a star, broke free, and now leaves the Valley of Stars to rebuild the Star Atlas herself, determined that destiny will belong to mortals, not the stars.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Novaria",
+      "id": 119
+    },
+    {
+      "lore": "Born half-demon and half-human, Arlott was scorned in the borderlands of the Moniyan Empire until demons in the Barren Lands took him in. He rose to captain under Alice and helped besiege Lumina City, only to be betrayed and pierced by his own demonic companions in battle. Gravely wounded, he was rescued by Mila, a young girl who ran a bakery, and her kindness slowly taught him to trust humans again. That peace shattered when the Church of Light accused Mila of heresy for sheltering him and executed her. In grief and rage, Arlott slew those responsible before laying Mila to rest in a lakeside forest, and now he walks a third path, driven by vengeance against both the Church and the demons who betrayed him.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Arlott",
+      "id": 120
+    },
+    {
+      "lore": "Born to the Sand Hunters of the Agelta Drylands, Ixia grew up amid desert hardship and became leader of Bad Soul at a young age. Unlike most Sand Hunters, who lived only for plunder, she stole books from caravans bound for Eruditio because she dreamed of becoming an inventor. She believed science should not belong only to Eruditio's academics, yet when she brought an invention to the Festival of Enlightenment, guards stopped her, smashed her contraption, and made her a laughingstock. The humiliation hardened her defiance rather than breaking it, and her own people grew divided over her ideals. Now Ixia lives by her own rules like the shifting sands, determined to prove that an outlaw can also be an inventor.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Ixia",
+      "id": 121
+    },
+    {
+      "lore": "Nolan was a poised scholar of Eruditio who devoted his life to unlocking the secrets of the multiverse through the Infinite Gateway Project. With his wife Lillian, he crossed into the cosmos and discovered that the Calamity was surging toward the Land of Dawn far faster than feared. Lillian sacrificed herself, dissolving into stardust to stall the Calamity and buy sixteen years for their world. Left alone, Nolan fractured his soul into fragments scattered across the multiverse as beacons to lure and trap the Calamity in the Void. Through loneliness and unbearable pain, he kept going for one reason: his daughter Layla, the anchor who would one day guide him home.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Nolan",
+      "id": 122
+    },
+    {
+      "lore": "Cici is the lead act of the Whimsical Wonders theater troupe, traveling with her magical companion Yoyo to spread fun and wonder wherever she goes. For her annual tour, she chose Castle Aberleen, where her aunt Madam Mimi had once been called the Queen of Revelry. On arrival, she learned the city had forbidden unsanctioned folk performances and that her aunt had been exiled after standing against the aristocracy. Undaunted, Cici staged her show anyway, drawing the city's long-muted performers out of hiding despite soldiers and red-eyed ravens hunting her. Now she fights to carry on what her aunt could not finish, determined to bring joy back to Castle Aberleen.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Cici",
+      "id": 123
+    },
+    {
+      "lore": "Chip was once an ordinary little fox struggling to survive in the harsh deserts of Agelta until Dr. Baker found him and brought him to Laboratory 1718. There, strange science gave him extraordinary intelligence, and he was tasked with testing the lab's portal technology. Lazy by nature, Chip only wanted a carefree life of lounging and eating potato chips, but that dream collapsed when Dr. Octavius seized the lab and turned it into a weapons factory for Los Pecados. Forced into endless overtime, Chip tracked down the missing Dr. Baker and brought him back to reclaim the lab. Now Chip fights one last time so that Baker can retake control, the suffering can end, and he can finally retire to the golden beaches of Agelta.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Chip",
+      "id": 124
+    },
+    {
+      "lore": "A thousand years ago, Zhuxin was an orphan wandering the streets of Zhu'an in the Cadia Riverlands, shunned as an ill omen for her extreme Yin energy. When war shattered the balance of Yin and Yang, monsters terrorized the city, and little Zhuxin died alone in the cold darkness. Her Yin energy kept her soul from dissipating, and the Great Dragon, guardian deity of the Cadia Riverlands, gave her a flowerlike Lantern of Spirits. He told her she could not pass on because she had no wish, and that she must seek one for herself. Since then she has wandered with her Ember butterflies, testing mortal hearts and granting only the purest wishes, hoping that one day she will find her own.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Zhuxin",
+      "id": 125
+    },
+    {
+      "lore": "Suyou grew up in Zhu'an, where more than a decade ago the lingering obsessions of the dead gathered into echoes of malice that threatened to consume his village. He survived only because an Exorcist of Nuo broke through the clouds with a trident and swept the scourge away, and that miracle shaped his life. For years he roamed the land helping others, until he found that same savior, now an old exorcist, holding back echoes in a small town through reassurance and faith. At first Suyou mistook the old man's gentleness for deceit, but he soon learned that Nuo is faith itself, born from people's hearts. Inheriting the sacred Nuo mask and blade, he now wanders as the last Exorcist of Nuo, purging evil and guiding people toward enlightenment.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Suyou",
+      "id": 126
+    },
+    {
+      "lore": "Lukas is a legendary Sacred Beast whose special bloodline lets him take human form, and long ago he fought a titanic three-day battle with a young man who would become Emperor Gaius. Neither could defeat the other, so they became friends and fought together to found the glorious Moniyan Empire. After Gaius died, the grief-stricken Lukas sealed himself and Gaius's holy lance inside the Imperial Sanctuary, waiting a thousand years for a descendant to awaken him. That descendant was Princess Silvanna, who entered the Sanctuary, drew the lance, and refused to retreat even before the Beast of Light. Seeing Gaius's spirit in her resolve, Lukas rose again and now stands at Silvanna's side to herald a new era for the Empire.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Lukas",
+      "id": 127
+    },
+    {
+      "lore": "A thousand years ago, the legendary Great Serpent gave its life protecting Solari Isle in the Vonetis Sea, swallowing typhoons and holding back mountain-high waves before leaving behind an egg. From that egg hatched Kalea, with a human body gifted by the land and a sea serpent's tail blessed by the ocean, and the goddess Kadita named her and watched over her. Kalea long resented her human-like body, believing it kept her from carrying the Great Serpent's full power. When corrupted elementals attacked, villagers led by Badang came to her aid, and she learned that her power naturally sought out those in need and healed them. Now she embraces who she is, fighting with fists and tail to protect the Vonetis Sea and the people who pray to her.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Kalea",
+      "id": 128
+    },
+    {
+      "lore": "Millennia ago, Zetian used the last of her phoenix spirit's power to found Shendu, the Divine Capital of the Cadia Riverlands, as a sanctuary for mortals, then fell into slumber at the bottom of the Lake of Reflection. She later awakened as a mortal orphan with no memory, found by a merchant named Wu, who raised her and taught her compassion for all beneath heaven. Over two decades she rose through study, statecraft, and war, enduring praise and slander alike, without knowing the path was her own legacy. At the Lake of Reflection she finally remembered her past life as Shendu's founder and Tomb Keeper of the Ancient Ones. Now she ascends the throne as Empress again, her phoenix revived by the people's will, to usher in peace and prosperity.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Zetian",
+      "id": 129
+    },
+    {
+      "lore": "Obsidia was among the scattered races driven underground to survive, until the God of Darkness offered her power when her people faced extinction. She used it to unify the underground world, named it the Abyss, and became its sovereign, feared as the Goddess of Death. But the Abyss became the god's tool, her subjects were spent in endless war, and her mind was corrupted by its influence. In fury, she struck a devastating blow against the God of Darkness during its war with the God of Light, only to be mortally wounded and betrayed by her own creatures. Sealed and slumbering for ages, she has awakened to find the god's corruption spreading again, and now hunts the Spawns of Decay to slay the God of Darkness once and for all.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Obsidia",
+      "id": 130
+    },
+    {
+      "lore": "Centuries ago, greed triggered the explosion of a fragment of the Twilight Orb in Agelta, destroying ancient cities and reducing the Emerald Road to ruins, leaving the Agelta Drylands parched. As a boy in a drought-stricken tribe, Sora heard the Cloudseeker's Song and vowed to find the mystical clouds and bring life back to the desert. He led his companions across ninety-nine oases and ninety-nine sandstorms, until despair overtook them and no clouds awaited them in the desert's heart. Refusing to surrender, Sora leaped into a colossal sandstorm, where the Twilight Orb fragment turned the unfulfilled dreams of past seekers into living clouds. Now Sora himself has become the cloud, wandering the Emerald Road with Belerick and Floryn to carry rain and hope to every desperate tribe.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Sora",
+      "id": 131
+    },
+    {
+      "lore": "Marcel Paxley was born in House Paxley in Castle Aberleen, inheriting his father's dark magic and the brand of being a traitor's son. After his father's suicide, his mother fled House Paxley, forced to leave her son behind, and Marcel endured cruel discipline alone. In a near-death moment, his consciousness slipped into her camera, sealing his pain inside it, and a second soul named Clemar was born within the lens. For years Marcel stored his suffering in Clemar while serving his cousin Aamon, until news arrived that his mother had remarried, borne a daughter named Melissa, and died. At last Marcel turned the lens on himself, embraced the frozen self he had abandoned, and now stands with Clemar as witness and companion, ready to face an imperfect world together.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Marcel",
+      "id": 132
+    },
+    {
+      "lore": "Hirara was a geisha of the Flower District whose teacher, terrified of aging, set their teahouse ablaze and taught her that only by becoming ash could fleeting beauty be saved. In the fire, Hanabi of the Scarlet Shadow grabbed her wrist and pulled her out, and Hirara later volunteered to become Hanabi's guard. To save Hanabi from erosion, the decay of the fleeting world, Hirara seized the Great Armament Ukifune, twin fans forged from Kaerazu and Meisen-e, from behind a forbidden gate. The fans gave her power but trapped her soul in a hell beneath the Meisen, where she slaughtered evil spirits to grow stronger. Now she has given herself wholly to the armament, determined to ferry Hanabi to a place free of erosion through a grand ritual of death.",
+      "loreSource": "Mobile Legends Wiki (Fandom)",
+      "loreSourceUrl": "https://mobile-legends.fandom.com/wiki/Hirara",
+      "id": 133
+    }
+  ]
+}

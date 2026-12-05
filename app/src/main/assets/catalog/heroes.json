@@ -1,0 +1,4161 @@
+{
+  "version": "2.2.23-tier-2026-11-23",
+  "latest": true,
+  "updated": "2026-11-23",
+  "patchDate": "2026-11-11",
+  "patchName": "Patch 2.2.23 — Popol and Kupa Revamp (Original Server)",
+  "season": "Season 42 — Starward Decade",
+  "source": "MLBB Plus local data, updated to Patch 2.2.23 (Nov 11, 2026 Original Server). Hero base stats, titles, roles, skills and lore cross-checked vs MLBB in-game patch notes (Kazuki Official / mlbb.tools / timesaver.gg mirror), MLBB Wiki (Fandom) hero stats tables, and MLBBGuides / MLBB Draft hero DB (Nov 2026). Win/Pick/Ban rates are Nov 2026 community tracker estimates (MLBBGuides Nov 1 2026 + MLBBDex 2.2.23 tier list) — they shift daily, treat as tier guidance not live ranked data. New heroes Obsidia (130), Sora (131), Marcel (132), Hirara (133) are 2025-2026 additions included in 133 roster. Dori (Advance Server 2.2.30) is NOT in Original Server 2.2.23, so not included. Roam and multi-lane tags reconciled to MLBBDex public hero API (2026-12-04; upstream Mobile Legends Wiki, CC BY-SA); see laneSource.",
+  "totalHeroes": 133,
+  "patchChanges": [
+    {
+      "hero": "Popol and Kupa",
+      "id": 94,
+      "type": "REVAMP",
+      "detail": "Full revamp: Popol can now ride Kupa. New Passive Biting Cold, S1 Icefield Sprint / Alpha Assault, S2 Kupa Help Me / Surprise Attack, S3 We Are Icefield Predators (mount form with CC immunity)."
+    },
+    {
+      "hero": "Freya",
+      "id": 22,
+      "type": "BUFF+NERF",
+      "detail": "Passive: Orb consumption now heals 20 (+3*Level) (+20% PA). Ult CD 44-28s -> 60-44s, HP Regen on Basic during Ult removed, Enhanced Basic 30-60 (+100%) -> 100-200 (+70%), +30 MS while active."
+    },
+    {
+      "hero": "Kaja",
+      "id": 62,
+      "type": "BUFF",
+      "detail": "S1 and S2 damage increased. S2 extra Basic Attack damage 30-45 (+30%) -> 60-90 (+40%)."
+    },
+    {
+      "hero": "Aldous",
+      "id": 64,
+      "type": "BUFF",
+      "detail": "S1 Physical Attack Bonus 90% -> 110% early."
+    },
+    {
+      "hero": "Lunox",
+      "id": 68,
+      "type": "BUFF",
+      "detail": "S1 range increased, S2 minion/creep detection, Ult Light form debuff immunity -> CC immunity."
+    },
+    {
+      "hero": "Melissa",
+      "id": 114,
+      "type": "BUFF",
+      "detail": "S1 slow -> removes boot MS effect, S2 minion/creep detection."
+    },
+    {
+      "hero": "Xavier",
+      "id": 115,
+      "type": "BUFF",
+      "detail": "S1 PA Bonus 60% -> 75%, S2 PA Bonus 30% -> 50%."
+    },
+    {
+      "hero": "Lukas",
+      "id": 127,
+      "type": "BUFF",
+      "detail": "S1 100-300 -> 120-320, S2 150-350 -> 180-380."
+    },
+    {
+      "hero": "Karrie",
+      "id": 40,
+      "type": "NERF+BUFF",
+      "detail": "S1 PA Bonus 90%->20% base, 20%->10% sustained (NERF), S2 detection improved, Ult Lightwheel 40->50, MS 20%->30% (BUFF)."
+    },
+    {
+      "hero": "Gloo",
+      "id": 104,
+      "type": "NERF",
+      "detail": "S2 Growth 9->12, Total MP Bonus 45%->35%, Ult 400-650->350-500 base, 80%->70% Total MP."
+    },
+    {
+      "hero": "Masha",
+      "id": 88,
+      "type": "NERF",
+      "detail": "Passive Basic Attack bonus 30%->15%, S2 HP Threshold no longer stacks."
+    },
+    {
+      "hero": "Atlas",
+      "id": 93,
+      "type": "NERF",
+      "detail": "S1 Base Damage 115-300 -> 90-260, CD 4.5s -> 5.0s."
+    },
+    {
+      "hero": "Kagura",
+      "id": 25,
+      "type": "VISUAL",
+      "detail": "Optimized indicator for max separation between Seimei Umbrella and Kagura. No damage change."
+    }
+  ],
+  "equipmentPatchChanges": [
+    "Chastise Pauldron NERFED: Chastise 75% -> 80%",
+    "Antique Cuirass BUFFED: Deter 6% -> 8%"
+  ],
+  "schema": {
+    "id": "Official Moonton hero ID, stable across patches. Use this as primary key, NOT name.",
+    "name": "Display name",
+    "role": "Primary role: Tank / Fighter / Assassin / Mage / Marksman / Support",
+    "secondaryRole": "Secondary role or null",
+    "lane": "Best lane: Gold Lane / Mid Lane / EXP Lane / Jungle / Roam",
+    "tier": "Current Original Server meta tier: S+ / S / A / B / C",
+    "coreItems": "List of item IDs from items.json",
+    "counters/counteredBy/synergies": "Lists of hero IDs from this file",
+    "image": "AssetManager path, relative to src/main/assets/. Your webp filenames: lowercase, remove spaces, -, ', . — e.g. popolandkupa.webp, luoyi.webp, yuzhong.webp, change.webp. Load as file:///android_asset/heroes/{clean}.webp",
+    "patchVersion": "Patch version this entry reflects",
+    "patchNotes": "Patch 2.2.23 change for this hero, if any",
+    "patchTrend": "Estimated win-rate trend from Patch 2.2.23 (+ = buffed, - = nerfed)",
+    "matchupDataSource": "Source name for sourced matchup data; blank when unavailable",
+    "matchupDataUpdated": "Date of the matchup snapshot (YYYY-MM-DD)",
+    "matchupDataWindow": "Sampling window used for matchup and ally data",
+    "matchupDataRank": "Rank scope used for matchup and ally data",
+    "goodAgainst": "Hero IDs this hero counters",
+    "badAgainst": "Hero IDs that counter this hero",
+    "goodWith": "Hero IDs with positive synergy",
+    "tierUpdated": "Date of tier snapshot (YYYY-MM-DD)",
+    "tierSource": "Tier-list source and methodology"
+  },
+  "fixNotes": [
+    "Fix 2026-11-21: Removed self-references in counters/synergies/bestPartners (6 heroes). Angela synergies [34,55] -> [79,95]. Hayabusa [21,47] -> [6,102]. Lancelot [21,47] -> [6,26]. Hanabi counters [60,65] -> [15,25]. Claude counters [60,65] -> [70,41]. Atlas synergies [6,93] -> [115,60]. Added .kt defensive filter recommendation.",
+    "2026-11-21: Removed duplicated placeholder counter/counteredBy/synergy arrays that assigned the same few heroes to most of the roster.",
+    "2026-11-21: Added source-dated, all-rank 7-day matchup and ally data for Hayabusa, Saber, Lancelot, Hanabi, and Eudora from MLBB Core pages using Moonton GMS data.",
+    "2026-11-21: Unverified hero relationships are empty instead of displaying invented or repeated recommendations.",
+    "2026-11-21: refreshed verified all-rank matchup lists for Miya, Aldous, Beatrix, Khufra, Terizla, Valir, and Hanabi from MLBB Core per-hero matchup pages; kept unsupported categories unfilled rather than inventing entries."
+  ],
+  "laneSource": {
+    "name": "MLBBDex public hero API, lane=Roam",
+    "url": "https://mlbbdex.com/api/v1/heroes?lane=Roam",
+    "checked": "2026-12-04",
+    "candidateCount": 34,
+    "upstreamSource": "Mobile Legends Wiki via MLBBDex API (CC BY-SA)",
+    "note": "The API returns multi-lane labels. Primary lane remains in hero.lane; all supported lanes are represented in hero.lanes."
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Miya",
+      "slug": "miya",
+      "title": "Moonlight Archer",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Push"
+      ],
+      "difficulty": 3,
+      "description": "Miya counters targeted CC heroes with her invisibility and out-scales most marksmen late game. Weak to burst assassins who can catch her before she goes invisible.",
+      "image": "heroes/portraits/miya.webp",
+      "portrait": "heroes/portraits/miya.webp",
+      "file": "miya.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 2,
+      "name": "Balmond",
+      "slug": "balmond",
+      "title": "Bloody Beast",
+      "role": "Fighter",
+      "secondaryRole": "Tank",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Regen"
+      ],
+      "difficulty": 3,
+      "description": "Balmond bullies squishy laners early and secures objectives with True Damage execute. Falls off late vs kiting marksmen.",
+      "image": "heroes/portraits/balmond.webp",
+      "portrait": "heroes/portraits/balmond.webp",
+      "file": "balmond.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 3,
+      "name": "Saber",
+      "slug": "saber",
+      "title": "Wandering Sword",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "Roam"
+      ],
+      "specialty": [
+        "Burst",
+        "Chase"
+      ],
+      "difficulty": 4,
+      "description": "Saber counters immobile mages and marksmen with guaranteed lockdown. Weak vs tanks and heroes who can break his combo with CC immunity.",
+      "image": "heroes/portraits/saber.webp",
+      "portrait": "heroes/portraits/saber.webp",
+      "file": "saber.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2016,
+      "tags": [
+        "assassin",
+        "jungle",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 4,
+      "name": "Alice",
+      "slug": "alice",
+      "title": "Queen of the Blood",
+      "role": "Mage",
+      "secondaryRole": "Tank",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Regen"
+      ],
+      "difficulty": 5,
+      "description": "Alice counters low-mobility teams with sustain and AoE drain. Needs orbs to scale — weak early if denied farm.",
+      "image": "heroes/portraits/alice.webp",
+      "portrait": "heroes/portraits/alice.webp",
+      "file": "alice.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 5,
+      "name": "Nana",
+      "slug": "nana",
+      "title": "Sweet Leonin",
+      "role": "Mage",
+      "secondaryRole": "Support",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Control",
+        "Poke"
+      ],
+      "difficulty": 4,
+      "description": "Nana counters dive assassins with Molina transform and passive revive. Strong in lane poke, weak vs high-burst who can one-shot through her passive.",
+      "image": "heroes/portraits/nana.webp",
+      "portrait": "heroes/portraits/nana.webp",
+      "file": "nana.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 6,
+      "name": "Tigreal",
+      "slug": "tigreal",
+      "title": "Warrior of Dawn",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Control",
+        "Initiate"
+      ],
+      "difficulty": 4,
+      "description": "Tigreal counters grouped enemies with Implosion. Needs Flicker to land the perfect engage. Weak if his ultimate is baited.",
+      "image": "heroes/portraits/tigreal.webp",
+      "portrait": "heroes/portraits/tigreal.webp",
+      "file": "tigreal.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 7,
+      "name": "Alucard",
+      "slug": "alucard",
+      "title": "Demon Hunter",
+      "role": "Fighter",
+      "secondaryRole": "Assassin",
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Lifesteal",
+        "Chase"
+      ],
+      "difficulty": 5,
+      "description": "Alucard counters squishy backlines with lifesteal sustain. Hard-countered by anti-heal (Sea Halberd, Dominance Ice, Glowing Wand) and CC chains.",
+      "image": "heroes/portraits/alucard.webp",
+      "portrait": "heroes/portraits/alucard.webp",
+      "file": "alucard.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 8,
+      "name": "Karina",
+      "slug": "karina",
+      "title": "Shadow Blade",
+      "role": "Assassin",
+      "secondaryRole": "Mage",
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Execute"
+      ],
+      "difficulty": 5,
+      "description": "Karina counters low-HP squishies with True Damage execute. Weak vs tanks and CC that stops her reset chain.",
+      "image": "heroes/portraits/karina.webp",
+      "portrait": "heroes/portraits/karina.webp",
+      "file": "karina.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 9,
+      "name": "Akai",
+      "slug": "akai",
+      "title": "Panda Warrior",
+      "role": "Tank",
+      "secondaryRole": "Fighter",
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "Jungle"
+      ],
+      "specialty": [
+        "Control",
+        "Initiate"
+      ],
+      "difficulty": 4,
+      "description": "Akai counters grouped enemies and can isolate carries. His ultimate is one of the best peel and engage tools in the game.",
+      "image": "heroes/portraits/akai.webp",
+      "portrait": "heroes/portraits/akai.webp",
+      "file": "akai.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 10,
+      "name": "Franco",
+      "slug": "franco",
+      "title": "Frozen Warrior",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Control",
+        "Hook"
+      ],
+      "difficulty": 6,
+      "description": "Franco counters immobile carries with hook + suppress. High skill ceiling — a missed hook can lose a fight, a landed hook wins it.",
+      "image": "heroes/portraits/franco.webp",
+      "portrait": "heroes/portraits/franco.webp",
+      "file": "franco.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 11,
+      "name": "Bane",
+      "slug": "bane",
+      "title": "Lord of the Seven Seas",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Push",
+        "Burst"
+      ],
+      "difficulty": 4,
+      "description": "Bane counters turtling teams with turret pressure and AoE ultimate. Strong in side lanes, weak in early teamfights if behind.",
+      "image": "heroes/portraits/bane.webp",
+      "portrait": "heroes/portraits/bane.webp",
+      "file": "bane.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 12,
+      "name": "Bruno",
+      "slug": "bruno",
+      "title": "The Protector",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Crit"
+      ],
+      "difficulty": 5,
+      "description": "Bruno counters grouped enemies with bouncing crits. One of the strongest late-game marksmen when protected.",
+      "image": "heroes/portraits/bruno.webp",
+      "portrait": "heroes/portraits/bruno.webp",
+      "file": "bruno.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 13,
+      "name": "Clint",
+      "slug": "clint",
+      "title": "West Justice",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Poke"
+      ],
+      "difficulty": 4,
+      "description": "Clint counters immobile mages with poke and burst. Strong in lane, needs positioning in teamfights.",
+      "image": "heroes/portraits/clint.webp",
+      "portrait": "heroes/portraits/clint.webp",
+      "file": "clint.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 14,
+      "name": "Rafaela",
+      "slug": "rafaela",
+      "title": "Wings of Holiness",
+      "role": "Support",
+      "secondaryRole": "Mage",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Heal",
+        "Speed"
+      ],
+      "difficulty": 3,
+      "description": "Rafaela counters poke comps with sustain and speed. Best with dive comps that need healing and Move Speed.",
+      "image": "heroes/portraits/rafaela.webp",
+      "portrait": "heroes/portraits/rafaela.webp",
+      "file": "rafaela.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 15,
+      "name": "Eudora",
+      "slug": "eudora",
+      "title": "Lightning Sorceress",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 3,
+      "description": "Eudora counters squishy carries with one-shot combo. Weak vs tanks and heroes with CC immunity or high Magic Defense.",
+      "image": "heroes/portraits/eudora.webp",
+      "portrait": "heroes/portraits/eudora.webp",
+      "file": "eudora.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 16,
+      "name": "Zilong",
+      "slug": "zilong",
+      "title": "Spear of the Dragon",
+      "role": "Fighter",
+      "secondaryRole": "Assassin",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Chase",
+        "Push"
+      ],
+      "difficulty": 3,
+      "description": "Zilong counters immobile backlines with chase and split-push. Falls off vs CC-heavy teams.",
+      "image": "heroes/portraits/zilong.webp",
+      "portrait": "heroes/portraits/zilong.webp",
+      "file": "zilong.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 17,
+      "name": "Fanny",
+      "slug": "fanny",
+      "title": "Blade Dancer",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Mobility",
+        "Burst"
+      ],
+      "difficulty": 9,
+      "description": "Fanny counters squishy backlines with unmatched mobility. Hard-countered by CC, anti-heal and heroes who can lock her down mid-flight.",
+      "image": "heroes/portraits/fanny.webp",
+      "portrait": "heroes/portraits/fanny.webp",
+      "file": "fanny.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 18,
+      "name": "Layla",
+      "slug": "layla",
+      "title": "Malefic Gunner",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Range",
+        "Push"
+      ],
+      "difficulty": 2,
+      "description": "Layla counters low-range marksmen with superior range late game. Very weak early and to dive assassins — needs protection.",
+      "image": "heroes/portraits/layla.webp",
+      "portrait": "heroes/portraits/layla.webp",
+      "file": "layla.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 19,
+      "name": "Minotaur",
+      "slug": "minotaur",
+      "title": "Son of the Minotaur",
+      "role": "Tank",
+      "secondaryRole": "Support",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Heal",
+        "Control"
+      ],
+      "difficulty": 4,
+      "description": "Minotaur counters grouped enemies with Enraged Minoan Fury. Needs to manage Rage — a well-timed Enraged ultimate wins teamfights.",
+      "image": "heroes/portraits/minotaur.webp",
+      "portrait": "heroes/portraits/minotaur.webp",
+      "file": "minotaur.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 20,
+      "name": "Lolita",
+      "slug": "lolita",
+      "title": "Steel Elf",
+      "role": "Tank",
+      "secondaryRole": "Support",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Shield",
+        "Control"
+      ],
+      "difficulty": 5,
+      "description": "Lolita counters projectile mages and marksmen with Bulwark. Her ultimate needs setup — Flicker + Blast is the classic combo.",
+      "image": "heroes/portraits/lolita.webp",
+      "portrait": "heroes/portraits/lolita.webp",
+      "file": "lolita.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 21,
+      "name": "Hayabusa",
+      "slug": "hayabusa",
+      "title": "Shadow of Obscurity",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Mobility"
+      ],
+      "difficulty": 7,
+      "description": "Hayabusa counters squishy backlines with Shadow Kill. Weak vs CC that stops his shadow escapes.",
+      "image": "heroes/portraits/hayabusa.webp",
+      "portrait": "heroes/portraits/hayabusa.webp",
+      "file": "hayabusa.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 22,
+      "name": "Freya",
+      "slug": "freya",
+      "title": "Valkyrie",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Sustain"
+      ],
+      "difficulty": 5,
+      "description": "Freya counters squishy backlines with Orb-empowered burst. 2.2.23 shifts her power out of her ultimate into sustained Orb healing — stronger in lane, less ultimate uptime.",
+      "image": "heroes/portraits/freya.webp",
+      "portrait": "heroes/portraits/freya.webp",
+      "file": "freya.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: Passive BUFFED (Orb heal), Ultimate NERFED (CD 44-28s -> 60-44s, HP Regen removed, Enhanced Basic damage 30-60 (+100%) -> 100-200 (+70%), +30 MS while active)"
+    },
+    {
+      "id": 23,
+      "name": "Gord",
+      "slug": "gord",
+      "title": "Mystic Soul",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Poke"
+      ],
+      "difficulty": 4,
+      "description": "Gord counters grouped enemies with Mystic Gush. Very immobile — needs Flicker and peel to survive dives.",
+      "image": "heroes/portraits/gord.webp",
+      "portrait": "heroes/portraits/gord.webp",
+      "file": "gord.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 24,
+      "name": "Natalia",
+      "slug": "natalia",
+      "title": "Bright Claw",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "Jungle"
+      ],
+      "specialty": [
+        "Stealth",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Natalia counters squishy mages and marksmen with silence + stealth. Weak vs tanks and heroes with true sight or AoE.",
+      "image": "heroes/portraits/natalia.webp",
+      "portrait": "heroes/portraits/natalia.webp",
+      "file": "natalia.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "assassin",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 25,
+      "name": "Kagura",
+      "slug": "kagura",
+      "title": "Onmyoji Master",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 7,
+      "description": "Kagura counters immobile mages with umbrella poke and burst. 2.2.23 is visual-only — no balance change.",
+      "image": "heroes/portraits/kagura.webp",
+      "portrait": "heroes/portraits/kagura.webp",
+      "file": "kagura.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: Visual only — optimized indicator for max separation between Seimei Umbrella and Kagura."
+    },
+    {
+      "id": 26,
+      "name": "Chou",
+      "slug": "chou",
+      "title": "Kung Fu Boy",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Roam"
+      ],
+      "specialty": [
+        "Control",
+        "Chase"
+      ],
+      "difficulty": 7,
+      "description": "Chou counters squishy carries with Way of Dragon kick. The best playmaker fighter — a good kick wins teamfights.",
+      "image": "heroes/portraits/chou.webp",
+      "portrait": "heroes/portraits/chou.webp",
+      "file": "chou.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 27,
+      "name": "Sun",
+      "slug": "sun",
+      "title": "Monkey King",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Push",
+        "Clone"
+      ],
+      "difficulty": 4,
+      "description": "Sun counters squishy backlines with clone overwhelm. Strong in split-push, weak vs AoE that clears clones.",
+      "image": "heroes/portraits/sun.webp",
+      "portrait": "heroes/portraits/sun.webp",
+      "file": "sun.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 28,
+      "name": "Alpha",
+      "slug": "alpha",
+      "title": "Blade of Enmity",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Sustain"
+      ],
+      "difficulty": 4,
+      "description": "Alpha counters squishy backlines with dive + sustain. Strong in lane, needs to land Spear of Alpha to engage.",
+      "image": "heroes/portraits/alpha.webp",
+      "portrait": "heroes/portraits/alpha.webp",
+      "file": "alpha.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 29,
+      "name": "Ruby",
+      "slug": "ruby",
+      "title": "Little Red Hood",
+      "role": "Fighter",
+      "secondaryRole": "Tank",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Lifesteal",
+        "Control"
+      ],
+      "difficulty": 5,
+      "description": "Ruby counters grouped enemies with I'm Offended! pull. High sustain, needs to land her ultimate to win teamfights.",
+      "image": "heroes/portraits/ruby.webp",
+      "portrait": "heroes/portraits/ruby.webp",
+      "file": "ruby.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 30,
+      "name": "Yi Sun-shin",
+      "slug": "yi-sun-shin",
+      "title": "Paean of the Seas",
+      "role": "Marksman",
+      "secondaryRole": "Assassin",
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Vision"
+      ],
+      "difficulty": 6,
+      "description": "Yi Sun-shin counters squishy backlines with glaive burst and map-wide ultimate. High skill ceiling — weapon switching is key.",
+      "image": "heroes/portraits/yisunshin.webp",
+      "portrait": "heroes/portraits/yisunshin.webp",
+      "file": "yisunshin.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 31,
+      "name": "Moskov",
+      "slug": "moskov",
+      "title": "Spear of Quiescence",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Attack Speed",
+        "Pierce"
+      ],
+      "difficulty": 5,
+      "description": "Moskov counters grouped enemies with piercing Basic Attacks. One of the strongest late-game marksmen.",
+      "image": "heroes/portraits/moskov.webp",
+      "portrait": "heroes/portraits/moskov.webp",
+      "file": "moskov.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 32,
+      "name": "Johnson",
+      "slug": "johnson",
+      "title": "Wild Engine",
+      "role": "Tank",
+      "secondaryRole": "Support",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Initiate",
+        "Drive"
+      ],
+      "difficulty": 4,
+      "description": "Johnson counters grouped enemies with car crash engage. Needs map awareness — a good drive wins games, a bad drive feeds.",
+      "image": "heroes/portraits/johnson.webp",
+      "portrait": "heroes/portraits/johnson.webp",
+      "file": "johnson.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 33,
+      "name": "Cyclops",
+      "slug": "cyclops",
+      "title": "Starsoul Magician",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 3,
+      "description": "Cyclops counters squishy carries with lockdown ultimate. Strong in 1v1, weak vs grouped teams.",
+      "image": "heroes/portraits/cyclops.webp",
+      "portrait": "heroes/portraits/cyclops.webp",
+      "file": "cyclops.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 34,
+      "name": "Estes",
+      "slug": "estes",
+      "title": "Moon Elf King",
+      "role": "Support",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Heal",
+        "Sustain"
+      ],
+      "difficulty": 3,
+      "description": "Estes counters poke comps with massive healing. Hard-countered by anti-heal (Sea Halberd, Dominance Ice, Glowing Wand).",
+      "image": "heroes/portraits/estes.webp",
+      "portrait": "heroes/portraits/estes.webp",
+      "file": "estes.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2016,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 35,
+      "name": "Hilda",
+      "slug": "hilda",
+      "title": "Power of the Wilderness",
+      "role": "Fighter",
+      "secondaryRole": "Tank",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Roam"
+      ],
+      "specialty": [
+        "Burst",
+        "Regen"
+      ],
+      "difficulty": 4,
+      "description": "Hilda counters squishy laners with bush regen and burst. Strong early, falls off late vs kiting.",
+      "image": "heroes/portraits/hilda.webp",
+      "portrait": "heroes/portraits/hilda.webp",
+      "file": "hilda.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 36,
+      "name": "Aurora",
+      "slug": "aurora",
+      "title": "Maiden of the Glacier",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Freeze"
+      ],
+      "difficulty": 4,
+      "description": "Aurora counters grouped enemies with freeze AoE. No fresh nerf in 2.2.23 — her pain is landing directional control vs divers.",
+      "image": "heroes/portraits/aurora.webp",
+      "portrait": "heroes/portraits/aurora.webp",
+      "file": "aurora.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 37,
+      "name": "Lapu-Lapu",
+      "slug": "lapu-lapu",
+      "title": "Blade of the Seven Seas",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Mobility"
+      ],
+      "difficulty": 5,
+      "description": "Lapu-Lapu counters squishy backlines with dual-stance burst. Strong in lane and teamfights.",
+      "image": "heroes/portraits/lapulapu.webp",
+      "portrait": "heroes/portraits/lapulapu.webp",
+      "file": "lapulapu.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 38,
+      "name": "Vexana",
+      "slug": "vexana",
+      "title": "Necromancer",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 4,
+      "description": "Vexana counters grouped enemies with Eternal Guard. Strong in teamfights, weak vs dive assassins.",
+      "image": "heroes/portraits/vexana.webp",
+      "portrait": "heroes/portraits/vexana.webp",
+      "file": "vexana.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 39,
+      "name": "Roger",
+      "slug": "roger",
+      "title": "Dire Wolf Hunter",
+      "role": "Fighter",
+      "secondaryRole": "Marksman",
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Transform",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Roger counters squishy backlines with wolf burst. High skill ceiling — form switching is key.",
+      "image": "heroes/portraits/roger.webp",
+      "portrait": "heroes/portraits/roger.webp",
+      "file": "roger.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 40,
+      "name": "Karrie",
+      "slug": "karrie",
+      "title": "Lost Star",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "True Damage",
+        "Attack Speed"
+      ],
+      "difficulty": 5,
+      "description": "Karrie counters tanks with True Damage. 2.2.23 shifts her power from Skill 1 poke to Ultimate DPS — stronger in teamfights, weaker in lane poke.",
+      "image": "heroes/portraits/karrie.webp",
+      "portrait": "heroes/portraits/karrie.webp",
+      "file": "karrie.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 Physical Attack Bonus 90%->20% base, 20%->10% sustained (NERF), S2 detection improved (BUFF), Ult Lightwheel 40->50, MS 20%->30% (BUFF)"
+    },
+    {
+      "id": 41,
+      "name": "Gatotkaca",
+      "slug": "gatotkaca",
+      "title": "Wings of the Archipelago",
+      "role": "Tank",
+      "secondaryRole": "Fighter",
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Control",
+        "Initiate"
+      ],
+      "difficulty": 4,
+      "description": "Gatotkaca counters grouped enemies with Avatar engage. One of the best Roam initiators.",
+      "image": "heroes/portraits/gatotkaca.webp",
+      "portrait": "heroes/portraits/gatotkaca.webp",
+      "file": "gatotkaca.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 42,
+      "name": "Harley",
+      "slug": "harley",
+      "title": "Great Magician",
+      "role": "Mage",
+      "secondaryRole": "Assassin",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Mobility"
+      ],
+      "difficulty": 5,
+      "description": "Harley counters squishy carries with one-shot combo. High mobility, needs to land Poker Trick to set up ultimate.",
+      "image": "heroes/portraits/harley.webp",
+      "portrait": "heroes/portraits/harley.webp",
+      "file": "harley.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 43,
+      "name": "Irithel",
+      "slug": "irithel",
+      "title": "Jungle Heart",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Mobility",
+        "Burst"
+      ],
+      "difficulty": 4,
+      "description": "Irithel counters immobile backlines with mobile DPS. Strong kiting, needs to keep moving to maximize passive.",
+      "image": "heroes/portraits/irithel.webp",
+      "portrait": "heroes/portraits/irithel.webp",
+      "file": "irithel.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 44,
+      "name": "Grock",
+      "slug": "grock",
+      "title": "Fortress Titan",
+      "role": "Tank",
+      "secondaryRole": "Fighter",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Control",
+        "Initiate"
+      ],
+      "difficulty": 4,
+      "description": "Grock counters grouped enemies with Wild Charge + Barrier. The best wall-control tank in the game.",
+      "image": "heroes/portraits/grock.webp",
+      "portrait": "heroes/portraits/grock.webp",
+      "file": "grock.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2016,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 45,
+      "name": "Argus",
+      "slug": "argus",
+      "title": "Dark Angel",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Immortal",
+        "Burst"
+      ],
+      "difficulty": 4,
+      "description": "Argus counters burst comps with Eternal Evil immunity. A 1v1 monster when ultimate is up, weak when it's down.",
+      "image": "heroes/portraits/argus.webp",
+      "portrait": "heroes/portraits/argus.webp",
+      "file": "argus.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2016,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 46,
+      "name": "Odette",
+      "slug": "odette",
+      "title": "Swan Princess",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 4,
+      "description": "Odette counters grouped enemies with Swan Song. Best paired with Johnson — Johnson + Odette is the classic wombo.",
+      "image": "heroes/portraits/odette.webp",
+      "portrait": "heroes/portraits/odette.webp",
+      "file": "odette.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 47,
+      "name": "Lancelot",
+      "slug": "lancelot",
+      "title": "Blade of Roses",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Mobility"
+      ],
+      "difficulty": 7,
+      "description": "Lancelot counters squishy backlines with untargetable burst. High skill ceiling — Puncture resets are key.",
+      "image": "heroes/portraits/lancelot.webp",
+      "portrait": "heroes/portraits/lancelot.webp",
+      "file": "lancelot.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 48,
+      "name": "Diggie",
+      "slug": "diggie",
+      "title": "Timekeeper Owl",
+      "role": "Support",
+      "secondaryRole": "Mage",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Control",
+        "Anti-CC"
+      ],
+      "difficulty": 5,
+      "description": "Diggie counters all CC comps with Time Journey. The best counter-pick to Tigreal, Atlas and Franco.",
+      "image": "heroes/portraits/diggie.webp",
+      "portrait": "heroes/portraits/diggie.webp",
+      "file": "diggie.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2017,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 49,
+      "name": "Hylos",
+      "slug": "hylos",
+      "title": "Grand Warden",
+      "role": "Tank",
+      "secondaryRole": "Mage",
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Tank",
+        "Sustain"
+      ],
+      "difficulty": 4,
+      "description": "Hylos counters squishy backlines with high HP + AoE burn. Best with Guardian Helmet for infinite sustain.",
+      "image": "heroes/portraits/hylos.webp",
+      "portrait": "heroes/portraits/hylos.webp",
+      "file": "hylos.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 50,
+      "name": "Zhask",
+      "slug": "zhask",
+      "title": "King of Nightmares",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Summon",
+        "Push"
+      ],
+      "difficulty": 5,
+      "description": "Zhask counters squishy backlines with Spawn pressure. Strong in lane, weak vs dive that kills Spawn.",
+      "image": "heroes/portraits/zhask.webp",
+      "portrait": "heroes/portraits/zhask.webp",
+      "file": "zhask.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 51,
+      "name": "Helcurt",
+      "slug": "helcurt",
+      "title": "Shadow of Styx",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "Roam"
+      ],
+      "specialty": [
+        "Silence",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Helcurt counters squishy backlines with silence + global blind. Hard-counters mages who need vision.",
+      "image": "heroes/portraits/helcurt.webp",
+      "portrait": "heroes/portraits/helcurt.webp",
+      "file": "helcurt.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "assassin",
+        "jungle",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 52,
+      "name": "Pharsa",
+      "slug": "pharsa",
+      "title": "Wings of Vengeance",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Range"
+      ],
+      "difficulty": 6,
+      "description": "Pharsa counters grouped enemies with Feathered Air Strike. Her flight lets her reposition and escape dives.",
+      "image": "heroes/portraits/pharsa.webp",
+      "portrait": "heroes/portraits/pharsa.webp",
+      "file": "pharsa.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 53,
+      "name": "Lesley",
+      "slug": "lesley",
+      "title": "Deadly Sniper",
+      "role": "Marksman",
+      "secondaryRole": "Assassin",
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Range"
+      ],
+      "difficulty": 5,
+      "description": "Lesley counters squishy carries with sniper crits. One-shot potential late game, needs protection early.",
+      "image": "heroes/portraits/lesley.webp",
+      "portrait": "heroes/portraits/lesley.webp",
+      "file": "lesley.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 54,
+      "name": "Jawhead",
+      "slug": "jawhead",
+      "title": "Steel Sweetheart",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Roam"
+      ],
+      "specialty": [
+        "Throw",
+        "Control"
+      ],
+      "difficulty": 4,
+      "description": "Jawhead counters squishy carries with Ejector throw. Can throw an ally into a fight or an enemy into his team.",
+      "image": "heroes/portraits/jawhead.webp",
+      "portrait": "heroes/portraits/jawhead.webp",
+      "file": "jawhead.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 55,
+      "name": "Angela",
+      "slug": "angela",
+      "title": "Cute Puppet",
+      "role": "Support",
+      "secondaryRole": "Mage",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Heal",
+        "Possess"
+      ],
+      "difficulty": 4,
+      "description": "Angela counters burst comps with Heartguard save. The best save support — a well-timed Heartguard turns a lost fight.",
+      "image": "heroes/portraits/angela.webp",
+      "portrait": "heroes/portraits/angela.webp",
+      "file": "angela.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 56,
+      "name": "Gusion",
+      "slug": "gusion",
+      "title": "Holy Blade",
+      "role": "Assassin",
+      "secondaryRole": "Mage",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Mobility"
+      ],
+      "difficulty": 8,
+      "description": "Gusion counters squishy carries with dagger burst. High skill ceiling — dagger recall timing is key.",
+      "image": "heroes/portraits/gusion.webp",
+      "portrait": "heroes/portraits/gusion.webp",
+      "file": "gusion.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "assassin",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 57,
+      "name": "Valir",
+      "slug": "valir",
+      "title": "Son of Flames",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Poke",
+        "Control"
+      ],
+      "difficulty": 4,
+      "description": "Valir counters dive comps with knockback + burn. Strong in lane poke, weak vs high-burst who can one-shot him.",
+      "image": "heroes/portraits/valir.webp",
+      "portrait": "heroes/portraits/valir.webp",
+      "file": "valir.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 58,
+      "name": "Martis",
+      "slug": "martis",
+      "title": "Ashura King",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Execute"
+      ],
+      "difficulty": 5,
+      "description": "Martis counters low-HP teams with Decimation resets. A teamfight monster when ahead.",
+      "image": "heroes/portraits/martis.webp",
+      "portrait": "heroes/portraits/martis.webp",
+      "file": "martis.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 59,
+      "name": "Uranus",
+      "slug": "uranus",
+      "title": "Aethereal Defender",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Regen",
+        "Tank"
+      ],
+      "difficulty": 4,
+      "description": "Uranus counters poke comps with Radiance regen. Unkillable in long fights, weak vs burst that can one-shot him.",
+      "image": "heroes/portraits/uranus.webp",
+      "portrait": "heroes/portraits/uranus.webp",
+      "file": "uranus.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2017,
+      "tags": [
+        "tank",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 60,
+      "name": "Hanabi",
+      "slug": "hanabi",
+      "title": "Scarlet Flower",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Bounce",
+        "Immune"
+      ],
+      "difficulty": 4,
+      "description": "Hanabi counters grouped enemies with bouncing Basic Attacks. Strong late game, needs Mana management early.",
+      "image": "heroes/portraits/hanabi.webp",
+      "portrait": "heroes/portraits/hanabi.webp",
+      "file": "hanabi.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 61,
+      "name": "Chang'e",
+      "slug": "change",
+      "title": "Moon Palace Immortal",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Poke",
+        "Burst"
+      ],
+      "difficulty": 4,
+      "description": "Chang'e counters grouped enemies with Meteor Shower. Strong poke, weak vs dive assassins.",
+      "image": "heroes/portraits/change.webp",
+      "portrait": "heroes/portraits/change.webp",
+      "file": "change.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 62,
+      "name": "Kaja",
+      "slug": "kaja",
+      "title": "Nazar King",
+      "role": "Fighter",
+      "secondaryRole": "Support",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Suppress",
+        "Pull"
+      ],
+      "difficulty": 5,
+      "description": "Kaja counters squishy carries with Divine Judgment suppress. 2.2.23 buff makes his poke and Basic Attack follow-up hit much harder — stronger in lane and Roam.",
+      "image": "heroes/portraits/kaja.webp",
+      "portrait": "heroes/portraits/kaja.webp",
+      "file": "kaja.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 damage increased, S2 extra Basic Attack damage 30-45 (+30%) -> 60-90 (+40%) (BUFF)"
+    },
+    {
+      "id": 63,
+      "name": "Selena",
+      "slug": "selena",
+      "title": "Abyssal Witch",
+      "role": "Assassin",
+      "secondaryRole": "Mage",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Stun"
+      ],
+      "difficulty": 7,
+      "description": "Selena counters squishy backlines with long-range stun. High skill ceiling — Abyssal Arrow accuracy is key.",
+      "image": "heroes/portraits/selena.webp",
+      "portrait": "heroes/portraits/selena.webp",
+      "file": "selena.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "assassin",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 64,
+      "name": "Aldous",
+      "slug": "aldous",
+      "title": "Contractor of Hell",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Stack",
+        "Chase"
+      ],
+      "difficulty": 5,
+      "description": "Aldous counters squishy carries with one-punch Soul Steal. 2.2.23 buff makes his early Soul Steal hit harder — stronger lane pressure before stacking.",
+      "image": "heroes/portraits/aldous.webp",
+      "portrait": "heroes/portraits/aldous.webp",
+      "file": "aldous.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 Physical Attack Bonus 90%->110% early (BUFF)"
+    },
+    {
+      "id": 65,
+      "name": "Claude",
+      "slug": "claude",
+      "title": "Blazing Duellist",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Attack Speed",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Claude counters grouped enemies with Blazing Duet. One of the strongest teamfight marksmen.",
+      "image": "heroes/portraits/claude.webp",
+      "portrait": "heroes/portraits/claude.webp",
+      "file": "claude.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 66,
+      "name": "Vale",
+      "slug": "vale",
+      "title": "Windtalker",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 4,
+      "description": "Vale counters grouped enemies with Windstorm. Strong AoE, needs to choose skill enhancements wisely.",
+      "image": "heroes/portraits/vale.webp",
+      "portrait": "heroes/portraits/vale.webp",
+      "file": "vale.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 67,
+      "name": "Leomord",
+      "slug": "leomord",
+      "title": "Shadow Knight",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Mount",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Leomord counters squishy backlines with mounted charge. Strong in teamfights when mounted.",
+      "image": "heroes/portraits/leomord.webp",
+      "portrait": "heroes/portraits/leomord.webp",
+      "file": "leomord.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 68,
+      "name": "Lunox",
+      "slug": "lunox",
+      "title": "Twilight Goddess",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Immune"
+      ],
+      "difficulty": 7,
+      "description": "Lunox counters tanks with Dark form burst and Light form sustain. 2.2.23 buff makes her Light ultimate a true CC immunity — much harder to lock down.",
+      "image": "heroes/portraits/lunox.webp",
+      "portrait": "heroes/portraits/lunox.webp",
+      "file": "lunox.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 range increased, S2 minion/creep detection, Ult Light form debuff immunity -> CC immunity (BUFF)"
+    },
+    {
+      "id": 69,
+      "name": "Hanzo",
+      "slug": "hanzo",
+      "title": "Akuma Ninja",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Steal",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Hanzo counters squishy backlines with demon assassination. Unique playstyle — body is vulnerable while demon is out.",
+      "image": "heroes/portraits/hanzo.webp",
+      "portrait": "heroes/portraits/hanzo.webp",
+      "file": "hanzo.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 70,
+      "name": "Belerick",
+      "slug": "belerick",
+      "title": "Thorn of the Flower",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Reflect",
+        "Heal"
+      ],
+      "difficulty": 4,
+      "description": "Belerick counters Basic Attack marksmen with reflect. Strong vs Miya, Moskov, Claude and other Basic Attack heroes.",
+      "image": "heroes/portraits/belerick.webp",
+      "portrait": "heroes/portraits/belerick.webp",
+      "file": "belerick.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2018,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 71,
+      "name": "Kimmy",
+      "slug": "kimmy",
+      "title": "Splat Queen",
+      "role": "Marksman",
+      "secondaryRole": "Mage",
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Poke",
+        "Mobility"
+      ],
+      "difficulty": 6,
+      "description": "Kimmy counters immobile backlines with mobile poke. Unique aim-while-moving playstyle.",
+      "image": "heroes/portraits/kimmy.webp",
+      "portrait": "heroes/portraits/kimmy.webp",
+      "file": "kimmy.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 72,
+      "name": "Thamuz",
+      "slug": "thamuz",
+      "title": "Lord of Lava",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Sustain",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Thamuz counters squishy backlines with lava burn + sustain. Strong in lane, needs to land scythes to maximize damage.",
+      "image": "heroes/portraits/thamuz.webp",
+      "portrait": "heroes/portraits/thamuz.webp",
+      "file": "thamuz.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 73,
+      "name": "Harith",
+      "slug": "harith",
+      "title": "Time Traveller",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Dash",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Harith counters immobile backlines with infinite dashes. High skill ceiling — Chrono Dash timing is key.",
+      "image": "heroes/portraits/harith.webp",
+      "portrait": "heroes/portraits/harith.webp",
+      "file": "harith.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 74,
+      "name": "Minsitthar",
+      "slug": "minsitthar",
+      "title": "Courageous Warrior",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Control",
+        "Anti-Dash"
+      ],
+      "difficulty": 4,
+      "description": "Minsitthar counters dash heroes with King's Calling. The best anti-mobility fighter — pick him vs Fanny, Lancelot, Hayabusa.",
+      "image": "heroes/portraits/minsitthar.webp",
+      "portrait": "heroes/portraits/minsitthar.webp",
+      "file": "minsitthar.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 75,
+      "name": "Kadita",
+      "slug": "kadita",
+      "title": "Ocean Goddess",
+      "role": "Mage",
+      "secondaryRole": "Assassin",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Dive"
+      ],
+      "difficulty": 6,
+      "description": "Kadita counters squishy backlines with wave dive. Strong in bush plays, needs to land Breath of the Ocean to set up ultimate.",
+      "image": "heroes/portraits/kadita.webp",
+      "portrait": "heroes/portraits/kadita.webp",
+      "file": "kadita.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 76,
+      "name": "Faramis",
+      "slug": "faramis",
+      "title": "Soul Binder",
+      "role": "Mage",
+      "secondaryRole": "Support",
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane",
+        "Roam"
+      ],
+      "specialty": [
+        "Revive",
+        "Control"
+      ],
+      "difficulty": 6,
+      "description": "Faramis counters burst comps with Cult Altar revive. A well-timed altar turns a lost teamfight into a win.",
+      "image": "heroes/portraits/faramis.webp",
+      "portrait": "heroes/portraits/faramis.webp",
+      "file": "faramis.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 77,
+      "name": "Badang",
+      "slug": "badang",
+      "title": "Tribal Warrior",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Wall",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Badang counters squishy backlines with wall trap + Fist Crack. Needs to land Fist Break wall to maximize ultimate.",
+      "image": "heroes/portraits/badang.webp",
+      "portrait": "heroes/portraits/badang.webp",
+      "file": "badang.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "roam",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 78,
+      "name": "Khufra",
+      "slug": "khufra",
+      "title": "Desert Tyrant",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Anti-Dash",
+        "Control"
+      ],
+      "difficulty": 5,
+      "description": "Khufra counters all dash heroes with Bouncing Ball. The best anti-mobility tank in the game.",
+      "image": "heroes/portraits/khufra.webp",
+      "portrait": "heroes/portraits/khufra.webp",
+      "file": "khufra.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 79,
+      "name": "Granger",
+      "slug": "granger",
+      "title": "Death Sonata",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Poke"
+      ],
+      "difficulty": 5,
+      "description": "Granger counters squishy backlines with Rhapsody burst. Strong in lane poke, needs to manage bullets.",
+      "image": "heroes/portraits/granger.webp",
+      "portrait": "heroes/portraits/granger.webp",
+      "file": "granger.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 80,
+      "name": "Guinevere",
+      "slug": "guinevere",
+      "title": "Ms. Violet",
+      "role": "Fighter",
+      "secondaryRole": "Mage",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Knock-Up"
+      ],
+      "difficulty": 6,
+      "description": "Guinevere counters squishy backlines with knock-up + Violet Requiem. Needs to land Spatial Migration to set up ultimate.",
+      "image": "heroes/portraits/guinevere.webp",
+      "portrait": "heroes/portraits/guinevere.webp",
+      "file": "guinevere.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 81,
+      "name": "Esmeralda",
+      "slug": "esmeralda",
+      "title": "Astrologer",
+      "role": "Mage",
+      "secondaryRole": "Tank",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Shield",
+        "Steal"
+      ],
+      "difficulty": 6,
+      "description": "Esmeralda counters shield heroes with Starmoon Shield steal. Strong vs Angela, Estes, Floryn and other shielders.",
+      "image": "heroes/portraits/esmeralda.webp",
+      "portrait": "heroes/portraits/esmeralda.webp",
+      "file": "esmeralda.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 82,
+      "name": "Terizla",
+      "slug": "terizla",
+      "title": "Executioner",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 5,
+      "description": "Terizla counters grouped enemies with Penalty Zone. Slow but devastating — a well-timed ultimate wins teamfights.",
+      "image": "heroes/portraits/terizla.webp",
+      "portrait": "heroes/portraits/terizla.webp",
+      "file": "terizla.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 83,
+      "name": "X.Borg",
+      "slug": "xborg",
+      "title": "Firaga Armor",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burn",
+        "Armor"
+      ],
+      "difficulty": 5,
+      "description": "X.Borg counters grouped enemies with Last Insanity. Strong in lane, needs to manage Firaga Armor.",
+      "image": "heroes/portraits/xborg.webp",
+      "portrait": "heroes/portraits/xborg.webp",
+      "file": "xborg.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 84,
+      "name": "Ling",
+      "slug": "ling",
+      "title": "Cyan Finch",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Wall",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Ling counters squishy backlines with wall mobility. One of the hardest assassins to catch — needs Lightness management.",
+      "image": "heroes/portraits/ling.webp",
+      "portrait": "heroes/portraits/ling.webp",
+      "file": "ling.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 85,
+      "name": "Dyrroth",
+      "slug": "dyrroth",
+      "title": "Prince of the Abyss",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Defense-Break"
+      ],
+      "difficulty": 4,
+      "description": "Dyrroth counters tanks with defense break. Strong in 1v1, needs to land Abysm Strike to shred defense.",
+      "image": "heroes/portraits/dyrroth.webp",
+      "portrait": "heroes/portraits/dyrroth.webp",
+      "file": "dyrroth.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 86,
+      "name": "Lylia",
+      "slug": "lylia",
+      "title": "Little Witch",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Poke",
+        "Bomb"
+      ],
+      "difficulty": 5,
+      "description": "Lylia counters grouped enemies with Shadow Energy bombs. Strong poke, Black Shoe makes her hard to kill.",
+      "image": "heroes/portraits/lylia.webp",
+      "portrait": "heroes/portraits/lylia.webp",
+      "file": "lylia.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 87,
+      "name": "Baxia",
+      "slug": "baxia",
+      "title": "Mystic Tortoise",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "Roam"
+      ],
+      "specialty": [
+        "Anti-Heal",
+        "Tank"
+      ],
+      "difficulty": 4,
+      "description": "Baxia counters heal comps with Baxia Mark anti-heal. The best tank vs Estes, Yu Zhong and lifesteal fighters.",
+      "image": "heroes/portraits/baxia.webp",
+      "portrait": "heroes/portraits/baxia.webp",
+      "file": "baxia.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "tank",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 88,
+      "name": "Masha",
+      "slug": "masha",
+      "title": "Wild Force",
+      "role": "Fighter",
+      "secondaryRole": "Tank",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "HP",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Masha counters squishy backlines with 3 HP bars + burst. 2.2.23 nerf reduces her Basic Attack snowball — still strong in split-push, weaker in all-ins.",
+      "image": "heroes/portraits/masha.webp",
+      "portrait": "heroes/portraits/masha.webp",
+      "file": "masha.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: Passive Basic Attack bonus 30%->15%, S2 HP Threshold no longer stacks (NERF)"
+    },
+    {
+      "id": 89,
+      "name": "Wanwan",
+      "slug": "wanwan",
+      "title": "Agile Tiger",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Weakness",
+        "Ultimate"
+      ],
+      "difficulty": 7,
+      "description": "Wanwan counters squishy backlines with Crossbow of Tang. High skill ceiling — hitting all Weaknesses is key.",
+      "image": "heroes/portraits/wanwan.webp",
+      "portrait": "heroes/portraits/wanwan.webp",
+      "file": "wanwan.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 90,
+      "name": "Silvanna",
+      "slug": "silvanna",
+      "title": "Knightess of Light",
+      "role": "Fighter",
+      "secondaryRole": "Mage",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Control",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Silvanna counters squishy backlines with Imperial Justice trap. Strong in 1v1, needs to land Cometic Lance to set up ultimate.",
+      "image": "heroes/portraits/silvanna.webp",
+      "portrait": "heroes/portraits/silvanna.webp",
+      "file": "silvanna.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2018,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 91,
+      "name": "Cecilion",
+      "slug": "cecilion",
+      "title": "Embrace of the Night",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Stack",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Cecilion counters grouped enemies with Bats Feast. Late-game monster — needs to stack Overflowing early.",
+      "image": "heroes/portraits/cecilion.webp",
+      "portrait": "heroes/portraits/cecilion.webp",
+      "file": "cecilion.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 92,
+      "name": "Carmilla",
+      "slug": "carmilla",
+      "title": "Shadow of Twilight",
+      "role": "Support",
+      "secondaryRole": "Tank",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Control",
+        "Link"
+      ],
+      "difficulty": 4,
+      "description": "Carmilla counters grouped enemies with Curse of Blood link. Pair with Cecilion — Carmilla + Cecilion is the classic vampire duo.",
+      "image": "heroes/portraits/carmilla.webp",
+      "portrait": "heroes/portraits/carmilla.webp",
+      "file": "carmilla.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2019,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 93,
+      "name": "Atlas",
+      "slug": "atlas",
+      "title": "Ocean Gladiator",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Control",
+        "Initiate"
+      ],
+      "difficulty": 5,
+      "description": "Atlas counters grouped enemies with Fatal Links. 2.2.23 nerf reduces his early damage and poke — still a top initiator, just less lane pressure.",
+      "image": "heroes/portraits/atlas.webp",
+      "portrait": "heroes/portraits/atlas.webp",
+      "file": "atlas.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 Base Damage 115-300 -> 90-260, CD 4.5s -> 5.0s (NERF)"
+    },
+    {
+      "id": 94,
+      "name": "Popol and Kupa",
+      "slug": "popol-and-kupa",
+      "title": "Icefield Companions",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Pet",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Popol and Kupa counters squishy backlines with mount burst + frost. 2.2.23 revamp is the headline of the patch — now S-tier in Gold Lane.",
+      "image": "heroes/portraits/popolandkupa.webp",
+      "portrait": "heroes/portraits/popolandkupa.webp",
+      "file": "popolandkupa.webp",
+      "isOP": true,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: FULL REVAMP — Popol can now ride Kupa, new Passive/S1/S2/S3, mount form with CC immunity"
+    },
+    {
+      "id": 95,
+      "name": "Yu Zhong",
+      "slug": "yu-zhong",
+      "title": "Black Dragon",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Lifesteal",
+        "Dragon"
+      ],
+      "difficulty": 5,
+      "description": "Yu Zhong counters squishy backlines with Black Dragon dive. One of the strongest teamfight fighters.",
+      "image": "heroes/portraits/yuzhong.webp",
+      "portrait": "heroes/portraits/yuzhong.webp",
+      "file": "yuzhong.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 96,
+      "name": "Luo Yi",
+      "slug": "luo-yi",
+      "title": "Yin-Yang Geomancer",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Teleport",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Luo Yi counters grouped enemies with Yin-Yang reactions. Diversion is one of the best macro ultimates — a good teleport wins games.",
+      "image": "heroes/portraits/luoyi.webp",
+      "portrait": "heroes/portraits/luoyi.webp",
+      "file": "luoyi.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 97,
+      "name": "Benedetta",
+      "slug": "benedetta",
+      "title": "Shadow Ranger",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane",
+        "Jungle"
+      ],
+      "specialty": [
+        "Dash",
+        "Immune"
+      ],
+      "difficulty": 8,
+      "description": "Benedetta counters CC comps with An Eye for An Eye immunity. One of the hardest assassins to master — dash timing is key.",
+      "image": "heroes/portraits/benedetta.webp",
+      "portrait": "heroes/portraits/benedetta.webp",
+      "file": "benedetta.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "assassin",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 98,
+      "name": "Khaleed",
+      "slug": "khaleed",
+      "title": "Desert Scimitar",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Regen",
+        "Burst"
+      ],
+      "difficulty": 4,
+      "description": "Khaleed counters squishy backlines with regen + burst. Strong in lane, needs to land Raging Sandstorm to engage.",
+      "image": "heroes/portraits/khaleed.webp",
+      "portrait": "heroes/portraits/khaleed.webp",
+      "file": "khaleed.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "fighter",
+        "roam",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 99,
+      "name": "Barats",
+      "slug": "barats",
+      "title": "Dino Rider",
+      "role": "Tank",
+      "secondaryRole": "Fighter",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Tank",
+        "Eat"
+      ],
+      "difficulty": 4,
+      "description": "Barats counters squishy carries with Detona's Welcome eat. Can eat an enemy and spit them into his team.",
+      "image": "heroes/portraits/barats.webp",
+      "portrait": "heroes/portraits/barats.webp",
+      "file": "barats.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "tank",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 100,
+      "name": "Brody",
+      "slug": "brody",
+      "title": "Lone Star",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Stack"
+      ],
+      "difficulty": 5,
+      "description": "Brody counters squishy backlines with Abyss Mark burst. Strong in lane, needs to stack marks to maximize ultimate.",
+      "image": "heroes/portraits/brody.webp",
+      "portrait": "heroes/portraits/brody.webp",
+      "file": "brody.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2019,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 101,
+      "name": "Yve",
+      "slug": "yve",
+      "title": "Astrowarden",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Zone",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Yve counters grouped enemies with Real World Manipulation. One of the strongest zone mages — a good ultimate wins teamfights.",
+      "image": "heroes/portraits/yve.webp",
+      "portrait": "heroes/portraits/yve.webp",
+      "file": "yve.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2020,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 102,
+      "name": "Mathilda",
+      "slug": "mathilda",
+      "title": "Swift Plume",
+      "role": "Support",
+      "secondaryRole": "Assassin",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Dash",
+        "Shield"
+      ],
+      "difficulty": 6,
+      "description": "Mathilda counters squishy backlines with Circling Eagle carry. The best playmaking support — a good Circling Eagle wins games.",
+      "image": "heroes/portraits/mathilda.webp",
+      "portrait": "heroes/portraits/mathilda.webp",
+      "file": "mathilda.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2020,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 103,
+      "name": "Paquito",
+      "slug": "paquito",
+      "title": "Heavenly Fist",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Combo",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Paquito counters squishy backlines with Champ Stance combos. High skill ceiling — combo timing is key.",
+      "image": "heroes/portraits/paquito.webp",
+      "portrait": "heroes/portraits/paquito.webp",
+      "file": "paquito.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2020,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 104,
+      "name": "Gloo",
+      "slug": "gloo",
+      "title": "Swamp Spirits",
+      "role": "Tank",
+      "secondaryRole": null,
+      "lane": "Roam",
+      "lanes": [
+        "Roam",
+        "Jungle"
+      ],
+      "specialty": [
+        "Split",
+        "Control"
+      ],
+      "difficulty": 5,
+      "description": "Gloo counters squishy backlines with Grab Grab attach. 2.2.23 nerf reduces his burst — still strong in split and control, weaker in one-shot.",
+      "image": "heroes/portraits/gloo.webp",
+      "portrait": "heroes/portraits/gloo.webp",
+      "file": "gloo.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2020,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S2 Growth 9->12, Total MP Bonus 45%->35%, Ult Damage 400-650->350-500, 80%->70% Total MP (NERF)"
+    },
+    {
+      "id": 105,
+      "name": "Beatrix",
+      "slug": "beatrix",
+      "title": "Dawnbreak Soldier",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Weapons",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Beatrix counters squishy backlines with 4-weapon versatility. The hardest marksman to master — weapon switching is key.",
+      "image": "heroes/portraits/beatrix.webp",
+      "portrait": "heroes/portraits/beatrix.webp",
+      "file": "beatrix.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2020,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 106,
+      "name": "Phoveus",
+      "slug": "phoveus",
+      "title": "Chains of Sin",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Anti-Dash",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Phoveus counters dash heroes with Demonic Force. The best anti-dash fighter — pick him vs Fanny, Lancelot, Hayabusa.",
+      "image": "heroes/portraits/phoveus.webp",
+      "portrait": "heroes/portraits/phoveus.webp",
+      "file": "phoveus.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2020,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 107,
+      "name": "Natan",
+      "slug": "natan",
+      "title": "Spacetime Walker",
+      "role": "Marksman",
+      "secondaryRole": "Mage",
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Clone",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Natan counters grouped enemies with Entropy clone. Strong in teamfights, needs to position clone well.",
+      "image": "heroes/portraits/natan.webp",
+      "portrait": "heroes/portraits/natan.webp",
+      "file": "natan.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2020,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 108,
+      "name": "Aulus",
+      "slug": "aulus",
+      "title": "Warrior of the Ferocity",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Stack",
+        "Burst"
+      ],
+      "difficulty": 4,
+      "description": "Aulus counters squishy backlines with stacking burst. Needs to farm to stack — weak early, monster late.",
+      "image": "heroes/portraits/aulus.webp",
+      "portrait": "heroes/portraits/aulus.webp",
+      "file": "aulus.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2020,
+      "tags": [
+        "fighter",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 109,
+      "name": "Aamon",
+      "slug": "aamon",
+      "title": "Duke of Shards",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Burst",
+        "Stealth"
+      ],
+      "difficulty": 6,
+      "description": "Aamon counters squishy backlines with invisible burst. Strong in jungle, needs to manage invisibility.",
+      "image": "heroes/portraits/aamon.webp",
+      "portrait": "heroes/portraits/aamon.webp",
+      "file": "aamon.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 110,
+      "name": "Valentina",
+      "slug": "valentina",
+      "title": "Prophetess of the Night",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Copy",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Valentina counters any comp with I Am You steal. The most versatile mage — a good steal wins teamfights.",
+      "image": "heroes/portraits/valentina.webp",
+      "portrait": "heroes/portraits/valentina.webp",
+      "file": "valentina.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 111,
+      "name": "Edith",
+      "slug": "edith",
+      "title": "Ancient Guard",
+      "role": "Tank",
+      "secondaryRole": "Marksman",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Transform",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Edith counters squishy backlines with transform burst. Versatile — can tank and carry in the same fight.",
+      "image": "heroes/portraits/edith.webp",
+      "portrait": "heroes/portraits/edith.webp",
+      "file": "edith.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "tank",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 112,
+      "name": "Floryn",
+      "slug": "floryn",
+      "title": "Budding Hope",
+      "role": "Support",
+      "secondaryRole": "Mage",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Heal",
+        "Global"
+      ],
+      "difficulty": 3,
+      "description": "Floryn counters poke comps with global Bloom heal. The best global healer — a well-timed Bloom saves the whole team.",
+      "image": "heroes/portraits/floryn.webp",
+      "portrait": "heroes/portraits/floryn.webp",
+      "file": "floryn.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2021,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 113,
+      "name": "Yin",
+      "slug": "yin",
+      "title": "Evil Genius",
+      "role": "Fighter",
+      "secondaryRole": "Assassin",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "1v1",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Yin counters squishy carries with My Turn 1v1. The best 1v1 fighter — a good My Turn isolates and kills a carry.",
+      "image": "heroes/portraits/yin.webp",
+      "portrait": "heroes/portraits/yin.webp",
+      "file": "yin.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 114,
+      "name": "Melissa",
+      "slug": "melissa",
+      "title": "Cursed Needle",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Doll",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Melissa counters squishy backlines with doll burst. 2.2.23 buff makes her Skill 1 and Skill 2 more reliable — stronger in lane and teamfights.",
+      "image": "heroes/portraits/melissa.webp",
+      "portrait": "heroes/portraits/melissa.webp",
+      "file": "melissa.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 slow -> removes boot MS effect, S2 minion/creep detection (BUFF)"
+    },
+    {
+      "id": 115,
+      "name": "Xavier",
+      "slug": "xavier",
+      "title": "Defier of Light",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Snipe"
+      ],
+      "difficulty": 6,
+      "description": "Xavier counters squishy backlines with Dawning Light snipe. 2.2.23 buff makes his poke hit harder — stronger in lane and teamfights.",
+      "image": "heroes/portraits/xavier.webp",
+      "portrait": "heroes/portraits/xavier.webp",
+      "file": "xavier.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 PA Bonus 60%->75%, S2 PA Bonus 30%->50% (BUFF)"
+    },
+    {
+      "id": 116,
+      "name": "Julian",
+      "slug": "julian",
+      "title": "Scarlet Raven",
+      "role": "Fighter",
+      "secondaryRole": "Mage",
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle",
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Combo",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Julian counters squishy backlines with enhanced combos. High skill ceiling — chaining skills is key.",
+      "image": "heroes/portraits/julian.webp",
+      "portrait": "heroes/portraits/julian.webp",
+      "file": "julian.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "fighter",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 117,
+      "name": "Fredrinn",
+      "slug": "fredrinn",
+      "title": "Rogue Appraiser",
+      "role": "Tank",
+      "secondaryRole": "Fighter",
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Tank",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Fredrinn counters squishy backlines with Appraiser's Wrath. Strong in jungle and teamfights.",
+      "image": "heroes/portraits/fredrinn.webp",
+      "portrait": "heroes/portraits/fredrinn.webp",
+      "file": "fredrinn.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2021,
+      "tags": [
+        "tank",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 118,
+      "name": "Joy",
+      "slug": "joy",
+      "title": "Flash of Miracle",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Dash",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Joy counters squishy backlines with rhythm dashes. High skill ceiling — rhythm timing is key.",
+      "image": "heroes/portraits/joy.webp",
+      "portrait": "heroes/portraits/joy.webp",
+      "file": "joy.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2022,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 119,
+      "name": "Novaria",
+      "slug": "novaria",
+      "title": "Star Weaver",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Snipe",
+        "Vision"
+      ],
+      "difficulty": 5,
+      "description": "Novaria counters squishy backlines with Astral Meteor snipe. Strong in poke, needs to land Astral Meteor to set up ultimate.",
+      "image": "heroes/portraits/novaria.webp",
+      "portrait": "heroes/portraits/novaria.webp",
+      "file": "novaria.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2022,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 120,
+      "name": "Arlott",
+      "slug": "arlott",
+      "title": "Lone Lancer",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Dash",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Arlott counters squishy backlines with Dauntless Strike resets. Strong in 1v1, needs to mark enemies to reset.",
+      "image": "heroes/portraits/arlott.webp",
+      "portrait": "heroes/portraits/arlott.webp",
+      "file": "arlott.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2022,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 121,
+      "name": "Ixia",
+      "slug": "ixia",
+      "title": "Arc Light",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Range",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Ixia counters grouped enemies with piercing Arc Light. Strong in teamfights, needs positioning.",
+      "image": "heroes/portraits/ixia.webp",
+      "portrait": "heroes/portraits/ixia.webp",
+      "file": "ixia.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2022,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 122,
+      "name": "Nolan",
+      "slug": "nolan",
+      "title": "Cosmic Wayfinder",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Rift",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Nolan counters squishy backlines with rift burst. High mobility, needs to land rifts to maximize damage.",
+      "image": "heroes/portraits/nolan.webp",
+      "portrait": "heroes/portraits/nolan.webp",
+      "file": "nolan.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2022,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 123,
+      "name": "Cici",
+      "slug": "cici",
+      "title": "Buoyant Performer",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Bounce",
+        "Burst"
+      ],
+      "difficulty": 5,
+      "description": "Cici counters squishy backlines with bounce burst. Strong in lane, needs to land Yo-Yo Blitz to set up ultimate.",
+      "image": "heroes/portraits/cici.webp",
+      "portrait": "heroes/portraits/cici.webp",
+      "file": "cici.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2023,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 124,
+      "name": "Chip",
+      "slug": "chip",
+      "title": "Phase Technician",
+      "role": "Tank",
+      "secondaryRole": "Support",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Portal",
+        "Initiate"
+      ],
+      "difficulty": 5,
+      "description": "Chip counters grouped enemies with Shortcut portal. A good portal flanks and wins teamfights.",
+      "image": "heroes/portraits/chip.webp",
+      "portrait": "heroes/portraits/chip.webp",
+      "file": "chip.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2023,
+      "tags": [
+        "tank",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 125,
+      "name": "Zhuxin",
+      "slug": "zhuxin",
+      "title": "Beacon of Spirits",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Control",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Zhuxin counters grouped enemies with Lantern Flurry lift. Strong in teamfights, needs to land Crimson Beacon to set up ultimate.",
+      "image": "heroes/portraits/zhuxin.webp",
+      "portrait": "heroes/portraits/zhuxin.webp",
+      "file": "zhuxin.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2023,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 126,
+      "name": "Suyou",
+      "slug": "suyou",
+      "title": "Masked Vagabond",
+      "role": "Assassin",
+      "secondaryRole": "Fighter",
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Mask",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Suyou counters squishy backlines with mask burst. Versatile — Immortal for sustain, Mortal for burst.",
+      "image": "heroes/portraits/suyou.webp",
+      "portrait": "heroes/portraits/suyou.webp",
+      "file": "suyou.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2023,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 127,
+      "name": "Lukas",
+      "slug": "lukas",
+      "title": "Blade of Light and Shadow",
+      "role": "Fighter",
+      "secondaryRole": null,
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Transform",
+        "Burst"
+      ],
+      "difficulty": 6,
+      "description": "Lukas counters squishy backlines with Light/Shadow burst. 2.2.23 buff makes his early skills hit harder — stronger in lane.",
+      "image": "heroes/portraits/lukas.webp",
+      "portrait": "heroes/portraits/lukas.webp",
+      "file": "lukas.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2024,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": "Patch 2.2.23: S1 100-300 -> 120-320, S2 150-350 -> 180-380 (BUFF)"
+    },
+    {
+      "id": 128,
+      "name": "Kalea",
+      "slug": "kalea",
+      "title": "Tide Serpent",
+      "role": "Support",
+      "secondaryRole": "Fighter",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Heal",
+        "Control"
+      ],
+      "difficulty": 5,
+      "description": "Kalea counters poke comps with Tide Serpent heal. The best heal-fighter — can heal and fight in the same fight.",
+      "image": "heroes/portraits/kalea.webp",
+      "portrait": "heroes/portraits/kalea.webp",
+      "file": "kalea.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2024,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 129,
+      "name": "Zetian",
+      "slug": "zetian",
+      "title": "Celestial Empress",
+      "role": "Mage",
+      "secondaryRole": null,
+      "lane": "Mid Lane",
+      "lanes": [
+        "Mid Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Control"
+      ],
+      "difficulty": 6,
+      "description": "Zetian counters grouped enemies with Phoenix Descent. Strong in teamfights, needs to land Empress' Decree to set up ultimate.",
+      "image": "heroes/portraits/zetian.webp",
+      "portrait": "heroes/portraits/zetian.webp",
+      "file": "zetian.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2024,
+      "tags": [
+        "mage",
+        "mid-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 130,
+      "name": "Obsidia",
+      "slug": "obsidia",
+      "title": "Sovereign of Darkness",
+      "role": "Marksman",
+      "secondaryRole": null,
+      "lane": "Gold Lane",
+      "lanes": [
+        "Gold Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Dark"
+      ],
+      "difficulty": 5,
+      "description": "Obsidia counters squishy backlines with shadow burst. New in 2025 — still being explored in S42 meta.",
+      "image": "heroes/portraits/obsidia.webp",
+      "portrait": "heroes/portraits/obsidia.webp",
+      "file": "obsidia.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2025,
+      "tags": [
+        "marksman",
+        "gold-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 131,
+      "name": "Sora",
+      "slug": "sora",
+      "title": "Dawnbringer",
+      "role": "Fighter",
+      "secondaryRole": "Assassin",
+      "lane": "EXP Lane",
+      "lanes": [
+        "EXP Lane"
+      ],
+      "specialty": [
+        "Burst",
+        "Dash"
+      ],
+      "difficulty": 6,
+      "description": "Sora counters squishy backlines with Dawn's Judgment dive. New in 2025 — strong in EXP Lane.",
+      "image": "heroes/portraits/sora.webp",
+      "portrait": "heroes/portraits/sora.webp",
+      "file": "sora.webp",
+      "isOP": false,
+      "isMeta": false,
+      "releaseYear": 2025,
+      "tags": [
+        "fighter",
+        "exp-lane"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 132,
+      "name": "Marcel",
+      "slug": "marcel",
+      "title": "Guardian of Dawn",
+      "role": "Support",
+      "secondaryRole": "Tank",
+      "lane": "Roam",
+      "lanes": [
+        "Roam"
+      ],
+      "specialty": [
+        "Shield",
+        "Heal"
+      ],
+      "difficulty": 4,
+      "description": "Marcel counters burst comps with Dawn's Guardian shield. New in 2025 — strong in Roam.",
+      "image": "heroes/portraits/marcel.webp",
+      "portrait": "heroes/portraits/marcel.webp",
+      "file": "marcel.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2025,
+      "tags": [
+        "support",
+        "roam"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    },
+    {
+      "id": 133,
+      "name": "Hirara",
+      "slug": "hirara",
+      "title": "Phantom Bloom",
+      "role": "Assassin",
+      "secondaryRole": null,
+      "lane": "Jungle",
+      "lanes": [
+        "Jungle"
+      ],
+      "specialty": [
+        "Stealth",
+        "Burst"
+      ],
+      "difficulty": 7,
+      "description": "Hirara counters squishy backlines with phantom burst. Newest hero in S42 — still being explored, high skill ceiling.",
+      "image": "heroes/portraits/hirara.webp",
+      "portrait": "heroes/portraits/hirara.webp",
+      "file": "hirara.webp",
+      "isOP": false,
+      "isMeta": true,
+      "releaseYear": 2025,
+      "tags": [
+        "assassin",
+        "jungle"
+      ],
+      "patchVersion": "2.2.23",
+      "patchNotes": ""
+    }
+  ]
+}

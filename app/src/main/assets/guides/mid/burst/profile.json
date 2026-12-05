@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "burst",
+  "label": "Burst - One-Shot",
+  "playstyle": "Burst mage. One combo kills carry.",
+  "heroes": [
+    {
+      "name": "Eudora",
+      "archetype": "",
+      "note": "Queen burst - nerfed in 2.2.16a, still one-shot threat"
+    },
+    {
+      "name": "Kagura",
+      "archetype": "",
+      "note": "High skill, poke + finisher"
+    },
+    {
+      "name": "Lunox",
+      "archetype": "",
+      "note": "Buffed in 2.2.23 - Chaos ult scaling, spell vamp + pen passive"
+    },
+    {
+      "name": "Xavier",
+      "archetype": "",
+      "note": "Buffed in 2.2.23 - Skill 2 damage doubled, faster cast"
+    },
+    {
+      "name": "Aurora",
+      "archetype": "",
+      "note": "Freeze + burst"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (default)",
+    "Flameshot (finish from range)"
+  ],
+  "emblem": "Mage Emblem — Rupture + Weapon Master + Lethal Ignition.",
+  "core_items": [
+    "Clock of Destiny",
+    "Lightning Truncheon",
+    "Holy Crystal",
+    "Divine Glaive"
+  ],
+  "strengths": [
+    "One combo kills carry"
+  ],
+  "weaknesses": [
+    "Long cooldowns - useless if combo missed"
+  ],
+  "win_condition": "Win by pick + burst",
+  "lose_condition": "Lose if combo wasted on tank",
+  "objective_templates": {
+    "turtle_contest": "Burst enemy jungler/carry at Turtle, save combo.",
+    "turtle_trade": "Give Turtle, farm + wait for pick.",
+    "lord_contest": "Burst carry at Lord, save combo.",
+    "lord_trade": "Give Lord, defend."
+  }
+}

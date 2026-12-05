@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "utility_gold",
+  "label": "Utility / AoE - Zone",
+  "playstyle": "Utility marksman. AoE zone, control teamfight.",
+  "heroes": [
+    {
+      "name": "Melissa",
+      "archetype": "",
+      "note": "Buffed in 2.2.23 - Muddles transfer up"
+    },
+    {
+      "name": "Ixia",
+      "archetype": "",
+      "note": "AoE ult zone"
+    },
+    {
+      "name": "Beatrix",
+      "archetype": "",
+      "note": "Zone + burst"
+    },
+    {
+      "name": "Wanwan",
+      "archetype": "",
+      "note": "Ult + mobility"
+    },
+    {
+      "name": "Natan",
+      "archetype": "",
+      "note": "AoE + zone"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (reposition)",
+    "Purify (vs CC)"
+  ],
+  "emblem": "Marksman Emblem — Swift + Weapon Master + Weakness Finder.",
+  "core_items": [
+    "Windtalker",
+    "Haas' Claws",
+    "Golden Staff",
+    "Malefic Gun"
+  ],
+  "strengths": [
+    "AoE zone wins teamfight"
+  ],
+  "weaknesses": [
+    "Needs frontline"
+  ],
+  "win_condition": "Win by AoE zone",
+  "lose_condition": "Lose if dove alone",
+  "objective_templates": {
+    "turtle_contest": "Zone Turtle pit with AoE.",
+    "turtle_trade": "Give Turtle, zone + push.",
+    "lord_contest": "Zone Lord pit.",
+    "lord_trade": "Give Lord, zone + defend."
+  }
+}

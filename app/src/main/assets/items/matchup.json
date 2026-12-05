@@ -1,0 +1,2550 @@
+{
+  "version": "2.2.23-buildtree-2026-11-23",
+  "updated": "2026-11-26",
+  "items": [
+    {
+      "counters": [
+        3001,
+        3002
+      ],
+      "counteredBy": [
+        3001,
+        3003
+      ],
+      "synergiesHeroes": [
+        60,
+        31,
+        79
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25,
+        61
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25,
+        61
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        31,
+        79
+      ],
+      "goodAgainst": [
+        3001,
+        3002
+      ],
+      "badAgainst": [
+        3001,
+        3003
+      ],
+      "goodWith": [
+        60,
+        31,
+        79
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Assassin"
+      ],
+      "id": 1001
+    },
+    {
+      "counters": [
+        3001,
+        3003
+      ],
+      "counteredBy": [
+        3002,
+        3003,
+        3015
+      ],
+      "synergiesHeroes": [
+        60,
+        87,
+        31
+      ],
+      "worksAgainstHeroes": [
+        70,
+        104,
+        117
+      ],
+      "goodAgainstHeroes": [
+        70,
+        104,
+        117
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        87,
+        31
+      ],
+      "goodAgainst": [
+        3001,
+        3003
+      ],
+      "badAgainst": [
+        3002,
+        3003,
+        3015
+      ],
+      "goodWith": [
+        60,
+        87,
+        31
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Fighter"
+      ],
+      "id": 1002
+    },
+    {
+      "counters": [],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        13,
+        43
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        13,
+        43
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        13,
+        43
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 1003
+    },
+    {
+      "counters": [
+        3001,
+        3002,
+        3003
+      ],
+      "counteredBy": [
+        3006
+      ],
+      "synergiesHeroes": [
+        79,
+        65,
+        3
+      ],
+      "worksAgainstHeroes": [
+        70,
+        104,
+        41
+      ],
+      "goodAgainstHeroes": [
+        70,
+        104,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        79,
+        65,
+        3
+      ],
+      "goodAgainst": [
+        3001,
+        3002,
+        3003
+      ],
+      "badAgainst": [
+        3006
+      ],
+      "goodWith": [
+        79,
+        65,
+        3
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Assassin",
+        "Fighter"
+      ],
+      "id": 1004
+    },
+    {
+      "counters": [
+        3,
+        21,
+        47
+      ],
+      "counteredBy": [
+        2001,
+        2003
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40
+      ],
+      "worksAgainstHeroes": [
+        3,
+        21,
+        47
+      ],
+      "goodAgainstHeroes": [
+        3,
+        21,
+        47
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        2001,
+        2003
+      ],
+      "goodWith": [
+        60,
+        65,
+        40
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 1005
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3001,
+        3003
+      ],
+      "synergiesHeroes": [
+        3,
+        24,
+        47
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        3,
+        24,
+        47
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001,
+        3003
+      ],
+      "goodWith": [
+        3,
+        24,
+        47
+      ],
+      "recommendedFor": [
+        "Assassin",
+        "Fighter"
+      ],
+      "id": 1006
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3003
+      ],
+      "synergiesHeroes": [
+        28,
+        16,
+        3
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        28,
+        16,
+        3
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3003
+      ],
+      "goodWith": [
+        28,
+        16,
+        3
+      ],
+      "recommendedFor": [
+        "Fighter",
+        "Assassin"
+      ],
+      "id": 1007
+    },
+    {
+      "counters": [
+        3001,
+        3003
+      ],
+      "counteredBy": [
+        3002
+      ],
+      "synergiesHeroes": [
+        39,
+        7,
+        11
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        39,
+        7,
+        11
+      ],
+      "goodAgainst": [
+        3001,
+        3003
+      ],
+      "badAgainst": [
+        3002
+      ],
+      "goodWith": [
+        39,
+        7,
+        11
+      ],
+      "recommendedFor": [
+        "Fighter",
+        "Assassin"
+      ],
+      "id": 1008
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40,
+        1
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40,
+        1
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        65,
+        40,
+        1
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 1009
+    },
+    {
+      "counters": [
+        3003
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        40,
+        31,
+        65,
+        94
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        40,
+        31,
+        65,
+        94
+      ],
+      "goodAgainst": [
+        3003
+      ],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        40,
+        31,
+        65,
+        94
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 1010
+    },
+    {
+      "counters": [
+        16,
+        22
+      ],
+      "counteredBy": [
+        3001,
+        3002
+      ],
+      "synergiesHeroes": [
+        94,
+        40,
+        89
+      ],
+      "worksAgainstHeroes": [
+        16,
+        22
+      ],
+      "goodAgainstHeroes": [
+        16,
+        22
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        94,
+        40,
+        89
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001,
+        3002
+      ],
+      "goodWith": [
+        94,
+        40,
+        89
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Fighter"
+      ],
+      "id": 1011
+    },
+    {
+      "counters": [
+        70,
+        41
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        40,
+        65,
+        31
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        40,
+        65,
+        31
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        40,
+        65,
+        31
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 1012
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3002
+      ],
+      "synergiesHeroes": [
+        12,
+        79,
+        60
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        12,
+        79,
+        60
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3002
+      ],
+      "goodWith": [
+        12,
+        79,
+        60
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 1013
+    },
+    {
+      "counters": [
+        70,
+        41
+      ],
+      "counteredBy": [
+        3002,
+        3003
+      ],
+      "synergiesHeroes": [
+        95,
+        127,
+        103
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        95,
+        127,
+        103
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3002,
+        3003
+      ],
+      "goodWith": [
+        95,
+        127,
+        103
+      ],
+      "recommendedFor": [
+        "Fighter"
+      ],
+      "id": 1014
+    },
+    {
+      "counters": [
+        34,
+        14,
+        112
+      ],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40
+      ],
+      "worksAgainstHeroes": [
+        34,
+        14,
+        95
+      ],
+      "goodAgainstHeroes": [
+        34,
+        14,
+        95
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        65,
+        40
+      ],
+      "recommendedFor": [
+        "Marksman",
+        "Fighter"
+      ],
+      "id": 1015
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        3006
+      ],
+      "synergiesHeroes": [
+        3,
+        47,
+        21
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        3,
+        47,
+        21
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3006
+      ],
+      "goodWith": [
+        3,
+        47,
+        21
+      ],
+      "recommendedFor": [
+        "Assassin",
+        "Marksman"
+      ],
+      "id": 1016
+    },
+    {
+      "counters": [
+        3015,
+        3005
+      ],
+      "counteredBy": [
+        3015
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        25
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        25
+      ],
+      "goodAgainst": [
+        3015,
+        3005
+      ],
+      "badAgainst": [
+        3015
+      ],
+      "goodWith": [
+        115,
+        68,
+        25
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2001
+    },
+    {
+      "counters": [
+        3015
+      ],
+      "counteredBy": [
+        3015,
+        3005
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        61,
+        25
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        61,
+        25
+      ],
+      "goodAgainst": [
+        3015
+      ],
+      "badAgainst": [
+        3015,
+        3005
+      ],
+      "goodWith": [
+        115,
+        68,
+        61,
+        25
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2002
+    },
+    {
+      "counters": [
+        3015,
+        3005
+      ],
+      "counteredBy": [
+        3015
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        61
+      ],
+      "worksAgainstHeroes": [
+        70,
+        41
+      ],
+      "goodAgainstHeroes": [
+        70,
+        41
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        61
+      ],
+      "goodAgainst": [
+        3015,
+        3005
+      ],
+      "badAgainst": [
+        3015
+      ],
+      "goodWith": [
+        115,
+        68,
+        61
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2003
+    },
+    {
+      "counters": [
+        34,
+        14
+      ],
+      "counteredBy": [
+        3015,
+        3005
+      ],
+      "synergiesHeroes": [
+        57,
+        86,
+        61
+      ],
+      "worksAgainstHeroes": [
+        34,
+        95
+      ],
+      "goodAgainstHeroes": [
+        34,
+        95
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        57,
+        86,
+        61
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3015,
+        3005
+      ],
+      "goodWith": [
+        57,
+        86,
+        61
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2004
+    },
+    {
+      "counters": [
+        3,
+        21
+      ],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        115,
+        68,
+        91
+      ],
+      "worksAgainstHeroes": [
+        3,
+        21
+      ],
+      "goodAgainstHeroes": [
+        3,
+        21
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        91
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [
+        115,
+        68,
+        91
+      ],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2005
+    },
+    {
+      "counters": [
+        3,
+        47,
+        21
+      ],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        115,
+        68,
+        25,
+        91
+      ],
+      "worksAgainstHeroes": [
+        3,
+        47
+      ],
+      "goodAgainstHeroes": [
+        3,
+        47
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        25,
+        91
+      ],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        115,
+        68,
+        25,
+        91
+      ],
+      "recommendedFor": [
+        "Mage",
+        "Marksman"
+      ],
+      "id": 2006
+    },
+    {
+      "counters": [
+        60,
+        65,
+        12
+      ],
+      "counteredBy": [
+        1004,
+        1010
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65,
+        12
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65,
+        12
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1004,
+        1010
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 3001
+    },
+    {
+      "counters": [
+        60,
+        65,
+        34
+      ],
+      "counteredBy": [
+        1004
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65,
+        34
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65,
+        34
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1004
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Support"
+      ],
+      "id": 3002
+    },
+    {
+      "counters": [
+        3,
+        47,
+        103
+      ],
+      "counteredBy": [
+        1004
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        3,
+        47,
+        103
+      ],
+      "goodAgainstHeroes": [
+        3,
+        47,
+        103
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1004
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 3003
+    },
+    {
+      "counters": [
+        61,
+        86,
+        57
+      ],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        61,
+        86,
+        57
+      ],
+      "goodAgainstHeroes": [
+        61,
+        86,
+        57
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 3005
+    },
+    {
+      "counters": [
+        3,
+        47
+      ],
+      "counteredBy": [
+        1016
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "worksAgainstHeroes": [
+        3,
+        47
+      ],
+      "goodAgainstHeroes": [
+        3,
+        47
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1016
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Marksman",
+        "Assassin"
+      ],
+      "id": 3006
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        1002,
+        1004
+      ],
+      "synergiesHeroes": [
+        49,
+        70,
+        104
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        49,
+        70,
+        104
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1002,
+        1004
+      ],
+      "goodWith": [
+        49,
+        70,
+        104
+      ],
+      "recommendedFor": [
+        "Tank"
+      ],
+      "id": 3008
+    },
+    {
+      "counters": [
+        60,
+        65,
+        1
+      ],
+      "counteredBy": [
+        1004,
+        3003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65,
+        1
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65,
+        1
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1004,
+        3003
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        104
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 3009
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        34,
+        55,
+        102,
+        6
+      ],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        34,
+        55,
+        102,
+        6
+      ],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        34,
+        55,
+        102,
+        6
+      ],
+      "recommendedFor": [
+        "Support",
+        "Tank",
+        "Mage"
+      ],
+      "id": 4001
+    },
+    {
+      "counters": [
+        15,
+        25
+      ],
+      "counteredBy": [
+        1015,
+        2004
+      ],
+      "synergiesHeroes": [
+        34,
+        112,
+        14,
+        55
+      ],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        34,
+        112,
+        14,
+        55
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1015,
+        2004
+      ],
+      "goodWith": [
+        34,
+        112,
+        14,
+        55
+      ],
+      "recommendedFor": [
+        "Support"
+      ],
+      "id": 4002
+    },
+    {
+      "counters": [],
+      "counteredBy": [
+        3001
+      ],
+      "synergiesHeroes": [
+        60,
+        65,
+        40
+      ],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        60,
+        65,
+        40
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        3001
+      ],
+      "goodWith": [
+        60,
+        65,
+        40
+      ],
+      "recommendedFor": [
+        "Marksman"
+      ],
+      "id": 5001
+    },
+    {
+      "counters": [
+        60,
+        65
+      ],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [
+        6,
+        78,
+        41
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 5002
+    },
+    {
+      "counters": [
+        15,
+        25,
+        6
+      ],
+      "counteredBy": [
+        1004
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "worksAgainstHeroes": [
+        15,
+        25
+      ],
+      "goodAgainstHeroes": [
+        15,
+        25
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        1004
+      ],
+      "goodWith": [
+        6,
+        78,
+        41,
+        26
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Mage"
+      ],
+      "id": 5003
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        115,
+        68,
+        25,
+        34
+      ],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        115,
+        68,
+        25,
+        34
+      ],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        115,
+        68,
+        25,
+        34
+      ],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "id": 5004
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [
+        6,
+        78,
+        102,
+        10
+      ],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        102,
+        10
+      ],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [
+        6,
+        78,
+        102,
+        10
+      ],
+      "recommendedFor": [
+        "Tank",
+        "Support"
+      ],
+      "id": 5005
+    },
+    {
+      "counters": [
+        3015
+      ],
+      "counteredBy": [
+        3015,
+        3005
+      ],
+      "synergiesHeroes": [
+        73,
+        68,
+        116,
+        80
+      ],
+      "worksAgainstHeroes": [
+        60,
+        65
+      ],
+      "goodAgainstHeroes": [
+        60,
+        65
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        73,
+        68,
+        116,
+        80
+      ],
+      "goodAgainst": [
+        3015
+      ],
+      "badAgainst": [
+        3015,
+        3005
+      ],
+      "goodWith": [
+        73,
+        68,
+        116,
+        80
+      ],
+      "recommendedFor": [
+        "Mage",
+        "Fighter"
+      ],
+      "id": 6001
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Assassin",
+        "Fighter"
+      ],
+      "id": 1017
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Fighter",
+        "Marksman"
+      ],
+      "id": 1018
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1101
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1102
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1103
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1104
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1105
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1106
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1107
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1108
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1109
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1110
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1111
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 1112
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2007
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "id": 2008
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2009
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage",
+        "Tank"
+      ],
+      "id": 2010
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "id": 2011
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage",
+        "Fighter"
+      ],
+      "id": 2012
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 2013
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2101
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2102
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2103
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2104
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2105
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2106
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2107
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2108
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2109
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 2110
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Fighter",
+        "Tank"
+      ],
+      "id": 3010
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 3011
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Tank"
+      ],
+      "id": 3012
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Tank",
+        "Support"
+      ],
+      "id": 3013
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Fighter",
+        "Tank"
+      ],
+      "id": 3014
+    },
+    {
+      "counters": [],
+      "counteredBy": [
+        2003
+      ],
+      "synergiesHeroes": [
+        6,
+        78,
+        41
+      ],
+      "worksAgainstHeroes": [
+        115,
+        68,
+        15
+      ],
+      "goodAgainstHeroes": [
+        115,
+        68,
+        15
+      ],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [
+        6,
+        78,
+        41
+      ],
+      "goodAgainst": [],
+      "badAgainst": [
+        2003
+      ],
+      "goodWith": [],
+      "recommendedFor": [
+        "Tank",
+        "Fighter",
+        "Marksman"
+      ],
+      "id": 3015
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3101
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3102
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3103
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3104
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3105
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3106
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3107
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Tank",
+        "Fighter"
+      ],
+      "id": 3108
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3109
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3110
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 3111
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Tank",
+        "Support"
+      ],
+      "id": 4106
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 4107
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 4108
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 4109
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 4110
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 4111
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 4112
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage"
+      ],
+      "id": 5006
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [
+        "Mage",
+        "Support"
+      ],
+      "id": 5007
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 5101
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 6101
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 9101
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 9102
+    },
+    {
+      "counters": [],
+      "counteredBy": [],
+      "synergiesHeroes": [],
+      "worksAgainstHeroes": [],
+      "goodAgainstHeroes": [],
+      "badAgainstHeroes": [],
+      "goodWithHeroes": [],
+      "goodAgainst": [],
+      "badAgainst": [],
+      "goodWith": [],
+      "recommendedFor": [],
+      "id": 9103
+    }
+  ]
+}

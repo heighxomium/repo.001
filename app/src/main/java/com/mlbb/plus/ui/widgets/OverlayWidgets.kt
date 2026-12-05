@@ -140,8 +140,8 @@ fun RoamGuideWidget(
     // Dynamic roles: each role's JSON is parsed once and cached for the overlay's lifetime.
     val guideCache = remember { HashMap<String, GuideData>() }
     val guideFor: (String) -> GuideData = { r -> guideCache.getOrPut(r) { loadGuide(context, r) } }
-    // Which <role>_guide.json files actually exist (menu marks the missing ones).
-    val assetNames = remember(context) { runCatching { context.assets.list("")?.toSet() }.getOrNull().orEmpty() }
+    // Which guide role directories exist under assets/guides/ (menu marks the missing ones).
+    val guideAssets = remember(context) { runCatching { context.assets.list("guides")?.toSet() }.getOrNull().orEmpty() }
     // The launcher's role/type is only the START state; the in-widget selector changes it afterwards.
     val startRole = if (role in RoleTypes.roles) role else "Roam"
     var activeRole by remember { mutableStateOf(startRole) }
@@ -420,7 +420,7 @@ fun RoamGuideWidget(
                     ) {
                         if (menuStage == 1) {
                             RoleTypes.roles.forEach { r ->
-                                val hasFile = guideAssetFor(r) in assetNames
+                                val hasFile = r.lowercase() in guideAssets
                                 DropdownMenuItem(
                                     text = {
                                         Row(

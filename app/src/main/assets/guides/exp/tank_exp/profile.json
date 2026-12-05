@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "tank_exp",
+  "label": "Tank - Frontline",
+  "playstyle": "Tank EXP. Frontline, CC, soak, start fight.",
+  "heroes": [
+    {
+      "name": "Gloo",
+      "archetype": "",
+      "note": "Nerfed in 2.2.23 - shorter immobilize, less ult transfer, still playable"
+    },
+    {
+      "name": "Edith",
+      "archetype": "",
+      "note": "Tank/Marksman hybrid, rarely banned, strong value"
+    },
+    {
+      "name": "Gatotkaca",
+      "archetype": "",
+      "note": "Taunt + AoE"
+    },
+    {
+      "name": "Barats",
+      "archetype": "",
+      "note": "Tank-fighter, grows bigger"
+    },
+    {
+      "name": "Belerick",
+      "archetype": "",
+      "note": "HP + reflect"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (engage)",
+    "Vengeance (soak)",
+    "Sprint (75s)"
+  ],
+  "emblem": "Tank Emblem — Concussive Blast + Tenacity. Note: Concussive Blast 50% less damage to minions in 2.2.23.",
+  "core_items": [
+    "Cursed Helmet",
+    "Antique Cuirass",
+    "Dominance Ice",
+    "Immortality"
+  ],
+  "strengths": [
+    "Best frontline + CC"
+  ],
+  "weaknesses": [
+    "Low wave clear after Concussive nerf"
+  ],
+  "win_condition": "Win by frontline + CC",
+  "lose_condition": "Lose if team does not follow",
+  "objective_templates": {
+    "turtle_contest": "Start Turtle fight, CC jungler.",
+    "turtle_trade": "Give Turtle, hold lane + tower.",
+    "lord_contest": "Start Lord fight, zone.",
+    "lord_trade": "Give Lord, defend."
+  }
+}

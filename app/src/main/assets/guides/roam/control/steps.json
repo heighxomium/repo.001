@@ -1,0 +1,226 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Buy Boots with a Roaming Blessing. Try to guess where the enemy jungler starts. Don't fight alone.",
+      "checklist": [
+        "Buy Roam",
+        "Check enemy buff bush from safe angle",
+        "Ping jungler start"
+      ],
+      "vision": "Enemy buff entrance",
+      "decision": "Only invade if you have 3+ and enemy is spotted opposite side.",
+      "dont": "Don't use your control skill at level 1 without follow-up.",
+      "callout": "Guess jungler start",
+      "compact": "Setup - Guess jungler start",
+      "instruction": "Buy Boots with a Roaming Blessing. Try to guess where the enemy jungler starts. Don't fight alone.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early Rotate",
+      "description": "Use the mid bush for vision. Only use your control skill if a teammate is close enough to follow up.",
+      "checklist": [
+        "Stay in mid bush, not in lane",
+        "Wait for mid to be in burst range",
+        "Reveal enemy for Thriving"
+      ],
+      "vision": "Mid river bush",
+      "decision": "Use your control skill only if an ally can follow up and you have a safe exit.",
+      "dont": "Don't show yourself for poke.",
+      "callout": "Use control with follow-up",
+      "compact": "Early Rotate - Control with team follow-up",
+      "instruction": "Use the mid bush for vision. Only use your control skill if a teammate is close enough to follow up.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Move to Turtle river and track the enemy jungler or mid. Hold your control skill for an exposed threat; do not spend it only on the tank.",
+      "checklist": [
+        "Begin rotating toward Turtle around 1:40–1:45",
+        "Ping enemy jungler position",
+        "Save control skill for Turtle fight"
+      ],
+      "vision": "Turtle pit bush + river",
+      "decision": "Catch if enemy jungler steps up alone.",
+      "dont": "Do not spend control on a durable tank unless it protects the secure or your team can follow up.",
+      "callout": "Track enemy and hold control",
+      "compact": "Turtle Setup - Track enemy, hold control",
+      "instruction": "Move to Turtle river and track the enemy jungler or mid. Hold your control skill for an exposed threat; do not spend it only on the tank.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "At Turtle, use your lock on the enemy jungler or another exposed threat when your team can follow. Time control to disrupt a secure attempt, but do not assume one catch guarantees the objective.",
+      "checklist": [
+        "Hook/suppress enemy jungler when Turtle low",
+        "Body-block pit entrance",
+        "Protect if enemy dives your jungler"
+      ],
+      "vision": "Pit entrance",
+      "decision": "Use Ultimate on jungler if Turtle < Retribution range.",
+      "dont": "Don't chase kill while Turtle is being stolen.",
+      "callout": "Disrupt a secure attempt",
+      "compact": "First Turtle - Disrupt secure with team follow-up",
+      "instruction": "At Turtle, use your lock on the enemy jungler or another exposed threat when your team can follow. Time control to disrupt a secure attempt, but do not assume one catch guarantees the objective.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Roam Pick",
+      "description": "Move between mid and Gold lane. Wait in a bush for a short time, try for a catch, then leave before the whole enemy team comes.",
+      "checklist": [
+        "Bush in Gold river",
+        "Hook marksman/mid if isolated",
+        "Leave after 10s if no pick"
+      ],
+      "vision": "Gold-lane bush + mid bush",
+      "decision": "If no pick in 10s, rotate — don't camp empty bush.",
+      "dont": "Don't stay in one bush for 30s while team fights elsewhere.",
+      "callout": "Short wait, then leave",
+      "compact": "Roam Pick - Short wait, then leave",
+      "instruction": "Move between mid and Gold lane. Wait in a bush for a short time, try for a catch, then leave before the whole enemy team comes.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Turtle Setup / Mid Game",
+      "description": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Set up early, look for a safe catch, then regroup to secure only with a clear advantage.",
+      "checklist": [
+        "Setup 20s early",
+        "Catch before Turtle starts",
+        "Take Turtle 5v4"
+      ],
+      "vision": "Turtle pit",
+      "decision": "If pick lands, take Turtle immediately.",
+      "dont": "Don't chase second kill after pick.",
+      "callout": "Check the in-game Turtle timer and set up",
+      "compact": "Turtle Setup - Check timer and position",
+      "instruction": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Set up early, look for a safe catch, then regroup to secure only with a clear advantage.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Rotations",
+      "description": "Watch enemy positions and hold your lock for a vulnerable high-priority target or a diver threatening your carry. Do not use Ultimate on a target just because they are visible.",
+      "checklist": [
+        "Flank from side bush",
+        "Save Ultimate for carry/jungler",
+        "Help push after pick"
+      ],
+      "vision": "Side bushes + Lord pit by 7:30",
+      "decision": "Catch carry if they check bush alone.",
+      "dont": "Don't Ultimate the roamer/tank.",
+      "callout": "Rotate safely and prepare for Lord",
+      "compact": "Mid Game - Rotate safely, prepare for Lord",
+      "instruction": "Watch enemy positions and hold your lock for a vulnerable high-priority target or a diver threatening your carry. Do not use Ultimate on a target just because they are visible.",
+      "objective_contest": "Hold control for an exposed enemy or a secure attempt. Coordinate with damage dealers; one catch does not guarantee Turtle.",
+      "objective_trade": "If outnumbered, trade safely elsewhere. Do not force a control attempt into several enemies without follow-up."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "Lord Setup",
+      "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Look for a safe catch with team follow-up; assess health, Retribution, and enemy positions before starting Lord.",
+      "checklist": [
+        "Side bush at Lord pit",
+        "Catch rotator",
+        "Start Lord only 5v4"
+      ],
+      "vision": "Lord pit sides",
+      "decision": "If no safe catch appears, protect allies or reset; do not force a 50/50 secure.",
+      "dont": "Don't start Lord while enemy jungler alive.",
+      "callout": "Check Lord timer and get safe vision",
+      "compact": "Lord Setup - Check timer and get vision",
+      "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Look for a safe catch with team follow-up; assess health, Retribution, and enemy positions before starting Lord.",
+      "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+      "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Stay next to your teammate who has big burst damage (quick big damage). Don't start a fight while they are busy clearing minions.",
+      "checklist": [
+        "Stay near burst ally",
+        "Communicate hook cooldown",
+        "Push with Lord wave"
+      ],
+      "vision": "Push lane bush",
+      "decision": "Start a catch only when damage follow-up is close enough to act.",
+      "dont": "Don't use control without follow-up.",
+      "callout": "Stay with burst teammate",
+      "compact": "Lord Push - Stay with burst teammate",
+      "instruction": "Stay next to your teammate who has big burst damage (quick big damage). Don't start a fight while they are busy clearing minions.",
+      "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+      "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Hide near Lord, threaten catch. No safe catch = stay near carry and protect them.",
+      "checklist": [
+        "Threaten Lord pit angles",
+        "Fall back to protect if no pick",
+        "Save Ultimate for diver"
+      ],
+      "vision": "Lord pit + carry flank",
+      "decision": "Force only if enemy carry is isolated and your team is grouped.",
+      "dont": "Don't force a pick when behind.",
+      "callout": "Threaten catch, else protect carry",
+      "compact": "Mid-Late - Threaten catch, else protect carry",
+      "instruction": "Hide near Lord, threaten catch. No safe catch = stay near carry and protect them.",
+      "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+      "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Save your control skill for a high-priority target or a diver threatening your carry. Coordinate with allies; convert a catch safely.",
+      "checklist": [
+        "Save Ultimate for carry/jungler",
+        "Group before Evolved Lord",
+        "Conceal to flank"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Start Lord only with favorable positioning, team health, and a secure plan. If no safe catch appears, protect allies or reset.",
+      "dont": "Don't Ultimate early on tank in late game.",
+      "callout": "Save catch for carry",
+      "compact": "Late / Evolved Lord - Save catch for carry",
+      "instruction": "Save your control skill for a high-priority target or a diver threatening your carry. Coordinate with allies; convert a catch safely.",
+      "objective_contest": "Threaten a catch with teammates nearby. Check health, enemy positions, and Retribution before starting; a catch is valuable only if safely converted.",
+      "objective_trade": "If Lord is unsafe to contest, protect carries and clear waves; look for an isolated defender only with team follow-up."
+    }
+  ]
+}

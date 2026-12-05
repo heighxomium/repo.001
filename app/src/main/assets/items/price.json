@@ -1,0 +1,699 @@
+{
+  "version": "2.2.23-buildtree-2026-11-23",
+  "updated": "2026-11-26",
+  "items": [
+    {
+      "price": 3010,
+      "sellPrice": 1806,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1001
+    },
+    {
+      "price": 2180,
+      "sellPrice": 1308,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1002
+    },
+    {
+      "price": 2390,
+      "sellPrice": 1434,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1003
+    },
+    {
+      "price": 2060,
+      "sellPrice": 1236,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1004
+    },
+    {
+      "price": 1910,
+      "sellPrice": 1146,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1005
+    },
+    {
+      "price": 1950,
+      "sellPrice": 1170,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1006
+    },
+    {
+      "price": 2010,
+      "sellPrice": 1206,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1007
+    },
+    {
+      "price": 2330,
+      "sellPrice": 1398,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1008
+    },
+    {
+      "price": 1880,
+      "sellPrice": 1128,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1009
+    },
+    {
+      "price": 2120,
+      "sellPrice": 1272,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1010
+    },
+    {
+      "price": 2050,
+      "sellPrice": 1230,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1011
+    },
+    {
+      "price": 2000,
+      "sellPrice": 1200,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1012
+    },
+    {
+      "price": 2020,
+      "sellPrice": 1212,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1013
+    },
+    {
+      "price": 2100,
+      "sellPrice": 1260,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1014
+    },
+    {
+      "price": 2050,
+      "sellPrice": 1230,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1015
+    },
+    {
+      "price": 1500,
+      "sellPrice": 900,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1016
+    },
+    {
+      "price": 2250,
+      "sellPrice": 1350,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2001
+    },
+    {
+      "price": 2180,
+      "sellPrice": 1308,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2002
+    },
+    {
+      "price": 2000,
+      "sellPrice": 1200,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2003
+    },
+    {
+      "price": 2150,
+      "sellPrice": 1290,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2004
+    },
+    {
+      "price": 2100,
+      "sellPrice": 1260,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2005
+    },
+    {
+      "price": 1910,
+      "sellPrice": 1146,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2006
+    },
+    {
+      "price": 1910,
+      "sellPrice": 1146,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3001
+    },
+    {
+      "price": 2010,
+      "sellPrice": 1206,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3002
+    },
+    {
+      "price": 2170,
+      "sellPrice": 1302,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3003
+    },
+    {
+      "price": 1880,
+      "sellPrice": 1128,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3005
+    },
+    {
+      "price": 2120,
+      "sellPrice": 1272,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3006
+    },
+    {
+      "price": 2500,
+      "sellPrice": 1500,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3008
+    },
+    {
+      "price": 2100,
+      "sellPrice": 1260,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3009
+    },
+    {
+      "price": 2010,
+      "sellPrice": 1206,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 4001
+    },
+    {
+      "price": 1850,
+      "sellPrice": 1110,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 4002
+    },
+    {
+      "price": 710,
+      "sellPrice": 426,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5001
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5002
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5003
+    },
+    {
+      "price": 710,
+      "sellPrice": 426,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5004
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5005
+    },
+    {
+      "price": 2120,
+      "sellPrice": 1272,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 6001
+    },
+    {
+      "price": 2140,
+      "sellPrice": 1284,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1017
+    },
+    {
+      "price": 2030,
+      "sellPrice": 1218,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1018
+    },
+    {
+      "price": 250,
+      "sellPrice": 150,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1101
+    },
+    {
+      "price": 280,
+      "sellPrice": 168,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1102
+    },
+    {
+      "price": 320,
+      "sellPrice": 192,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1103
+    },
+    {
+      "price": 400,
+      "sellPrice": 240,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1104
+    },
+    {
+      "price": 450,
+      "sellPrice": 270,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1105
+    },
+    {
+      "price": 910,
+      "sellPrice": 546,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1106
+    },
+    {
+      "price": 600,
+      "sellPrice": 360,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1107
+    },
+    {
+      "price": 650,
+      "sellPrice": 390,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1108
+    },
+    {
+      "price": 830,
+      "sellPrice": 498,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1109
+    },
+    {
+      "price": 900,
+      "sellPrice": 540,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1110
+    },
+    {
+      "price": 1000,
+      "sellPrice": 600,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1111
+    },
+    {
+      "price": 1050,
+      "sellPrice": 630,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 1112
+    },
+    {
+      "price": 2250,
+      "sellPrice": 1350,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2007
+    },
+    {
+      "price": 2040,
+      "sellPrice": 1224,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2008
+    },
+    {
+      "price": 2020,
+      "sellPrice": 1212,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2009
+    },
+    {
+      "price": 2030,
+      "sellPrice": 1218,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2010
+    },
+    {
+      "price": 2070,
+      "sellPrice": 1242,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2011
+    },
+    {
+      "price": 2030,
+      "sellPrice": 1218,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2012
+    },
+    {
+      "price": 1970,
+      "sellPrice": 1182,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2013
+    },
+    {
+      "price": 300,
+      "sellPrice": 180,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2101
+    },
+    {
+      "price": 220,
+      "sellPrice": 132,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2102
+    },
+    {
+      "price": 120,
+      "sellPrice": 72,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2103
+    },
+    {
+      "price": 450,
+      "sellPrice": 270,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2104
+    },
+    {
+      "price": 820,
+      "sellPrice": 492,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2105
+    },
+    {
+      "price": 600,
+      "sellPrice": 360,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2106
+    },
+    {
+      "price": 500,
+      "sellPrice": 300,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2107
+    },
+    {
+      "price": 950,
+      "sellPrice": 570,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2108
+    },
+    {
+      "price": 700,
+      "sellPrice": 420,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2109
+    },
+    {
+      "price": 600,
+      "sellPrice": 360,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2110
+    },
+    {
+      "price": 2250,
+      "sellPrice": 1350,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3010
+    },
+    {
+      "price": 1820,
+      "sellPrice": 1092,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3011
+    },
+    {
+      "price": 1910,
+      "sellPrice": 1146,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3012
+    },
+    {
+      "price": 1860,
+      "sellPrice": 1116,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3013
+    },
+    {
+      "price": 2070,
+      "sellPrice": 1242,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3014
+    },
+    {
+      "price": 2150,
+      "sellPrice": 1290,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3015
+    },
+    {
+      "price": 300,
+      "sellPrice": 180,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3101
+    },
+    {
+      "price": 220,
+      "sellPrice": 132,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3102
+    },
+    {
+      "price": 220,
+      "sellPrice": 132,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3103
+    },
+    {
+      "price": 140,
+      "sellPrice": 84,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3104
+    },
+    {
+      "price": 450,
+      "sellPrice": 270,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3105
+    },
+    {
+      "price": 630,
+      "sellPrice": 378,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3106
+    },
+    {
+      "price": 700,
+      "sellPrice": 420,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3107
+    },
+    {
+      "price": 800,
+      "sellPrice": 480,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3108
+    },
+    {
+      "price": 730,
+      "sellPrice": 438,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3109
+    },
+    {
+      "price": 780,
+      "sellPrice": 468,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3110
+    },
+    {
+      "price": 1020,
+      "sellPrice": 612,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3111
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4106
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4107
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4108
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4109
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4110
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4111
+    },
+    {
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Granted by the corresponding Roam/Jungle blessing; not purchased as a standalone shop item.",
+      "id": 4112
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5006
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5007
+    },
+    {
+      "price": 250,
+      "sellPrice": 150,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5101
+    },
+    {
+      "price": 500,
+      "sellPrice": 300,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 6101
+    },
+    {
+      "price": 1500,
+      "sellPrice": 900,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 9101
+    },
+    {
+      "price": 1500,
+      "sellPrice": 900,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 9102
+    },
+    {
+      "price": 1500,
+      "sellPrice": 900,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 9103
+    }
+  ]
+}

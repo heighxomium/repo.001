@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "burst_gold",
+  "label": "Burst - Skill Marksman",
+  "playstyle": "Burst marksman. Skills kill, not just basic attacks.",
+  "heroes": [
+    {
+      "name": "Lesley",
+      "archetype": "",
+      "note": "Crit + burst, long range"
+    },
+    {
+      "name": "Clint",
+      "archetype": "",
+      "note": "Skill burst + poke"
+    },
+    {
+      "name": "Brody",
+      "archetype": "",
+      "note": "Burst + stun"
+    },
+    {
+      "name": "Beatrix",
+      "archetype": "",
+      "note": "Weapon swap burst"
+    },
+    {
+      "name": "Natan",
+      "archetype": "",
+      "note": "Skill + AoE burst"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (escape)",
+    "Purify (vs dive)"
+  ],
+  "emblem": "Assassin / Marksman Emblem — Fatal + Bargain Hunter + Quantum Charge.",
+  "core_items": [
+    "Blade of Despair",
+    "Malefic Roar",
+    "Berserker's Fury",
+    "Wind of Nature"
+  ],
+  "strengths": [
+    "Burst kills carry fast"
+  ],
+  "weaknesses": [
+    "Long cooldowns"
+  ],
+  "win_condition": "Win by burst pick",
+  "lose_condition": "Lose if skills wasted",
+  "objective_templates": {
+    "turtle_contest": "Burst carry at Turtle.",
+    "turtle_trade": "Give Turtle, poke + farm.",
+    "lord_contest": "Burst carry at Lord.",
+    "lord_trade": "Give Lord, poke + defend."
+  }
+}

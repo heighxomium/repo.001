@@ -70,7 +70,7 @@ internal val trackedSpellsSaver = listSaver<List<TrackedLaneSpell>, Any>(
 )
 
 // FALLBACK only: used when a guide file has no battle_spells block. The live values come from
-// <role>_guide.json -> battle_spells.spells (Sprint went 100s -> 75s in 2.2.23; this table said 100).
+// guides/<role>/meta.json -> battle_spells.spells (Sprint went 100s -> 75s in 2.2.23; this table said 100).
 internal val fallbackSpells = listOf(
     TrackedSpell("Aegis", 75),
     TrackedSpell("Arrival", 75),

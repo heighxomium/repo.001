@@ -1,0 +1,7615 @@
+{
+  "version": "2.2.23-tier-2026-11-23",
+  "updated": "2026-11-23",
+  "matchupData": {
+    "source": "MLBB Meta Analyser (Moonton GMS-derived ranked data) with MLBBHub direct-counter fallback",
+    "updated": "2026-11-21",
+    "window": "Past 1 day",
+    "rank": "All ranks",
+    "coverage": "133 of 133 heroes have sourced entries in all three categories: 4-5 favorable matchups, 4-5 best measured allies, and 3-5 toughest matchups.",
+    "method": "Favorable matchups and best measured allies use the source CSV top-five counter and synergy lists. Toughest matchups are derived by reversing favorable-counter edges and ranking by weighted appearances (5 to 1). For the 43 heroes with fewer than three reverse edges, the top three direct ranked counter picks from MLBBHub are used instead. Placeholder IDs/names are excluded. These are statistical associations, not guarantees.",
+    "sourceNotes": "MLBB Meta Analyser is a third-party project that reports extracting ranked data from Moonton GMS and refreshing daily. MLBBHub per-hero pages publish ranked counter picks with win-rate advantage and were used for 43 low-coverage counter lists. MLCounters and MLBB.gg were consulted as secondary reference sites; no relationship was filled from generic role assumptions."
+  },
+  "matchupDataset": {
+    "source": "MLBB Meta Analyser",
+    "sourceUrl": "https://github.com/lnsdeep/MLBB-Meta-Analyser/blob/main/data/exports/mlbb_meta_latest.csv",
+    "sourceWebsite": "https://lnsdeep.github.io/MLBB-Meta-Analyser/",
+    "sourceDataBasis": "Moonton Game Management System ranked data",
+    "patch": "2.2.23",
+    "rankFilter": "all",
+    "timeframe": "1d",
+    "retrievedAt": "2026-11-21",
+    "method": {
+      "favorableMatchups": "Top five counter_1..counter_5 from the source for each hero.",
+      "bestMeasuredAllies": "Top five synergy_1..synergy_5 from the source for each hero.",
+      "toughestMatchups": "Reverse index of source counter picks; ranked by weighted appearances (5 points for rank 1 through 1 point for rank 5), top five per hero. For 43 heroes with fewer than three reverse edges, use the top three direct MLBBHub ranked counter picks (pages updated Nov 17-20, 2026)."
+    },
+    "note": "All 133 heroes have sourced entries in all three categories. Favorable-matchup and ally lists contain 4-5 entries after excluding unresolved placeholders. Toughest-matchup lists contain 3-5 entries; MLBBHub direct ranked counters supplement low-coverage reverse-index results."
+  },
+  "heroes": [
+    {
+      "counters": [
+        3,
+        43,
+        80,
+        130,
+        128
+      ],
+      "counteredBy": [
+        70,
+        41,
+        98
+      ],
+      "synergies": [
+        104,
+        39,
+        9,
+        97,
+        70
+      ],
+      "bestPartners": [
+        104,
+        39,
+        9,
+        97,
+        70
+      ],
+      "goodAgainst": [
+        3,
+        43,
+        80,
+        130,
+        128
+      ],
+      "badAgainst": [
+        70,
+        41,
+        98
+      ],
+      "goodWith": [
+        104,
+        39,
+        9,
+        97,
+        70
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/miya/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 1
+    },
+    {
+      "counters": [
+        3,
+        127,
+        128,
+        106,
+        99
+      ],
+      "counteredBy": [
+        123,
+        57,
+        55,
+        47,
+        60
+      ],
+      "synergies": [
+        27,
+        32,
+        55,
+        64,
+        131
+      ],
+      "bestPartners": [
+        27,
+        32,
+        55,
+        64,
+        131
+      ],
+      "goodAgainst": [
+        3,
+        127,
+        128,
+        106,
+        99
+      ],
+      "badAgainst": [
+        123,
+        57,
+        55,
+        47,
+        60
+      ],
+      "goodWith": [
+        27,
+        32,
+        55,
+        64,
+        131
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 2
+    },
+    {
+      "counters": [
+        84,
+        122,
+        68,
+        24,
+        110
+      ],
+      "counteredBy": [
+        1,
+        2,
+        67,
+        32,
+        54
+      ],
+      "synergies": [
+        48,
+        132,
+        20,
+        98,
+        19
+      ],
+      "bestPartners": [
+        48,
+        132,
+        20,
+        98,
+        19
+      ],
+      "goodAgainst": [
+        84,
+        122,
+        68,
+        24,
+        110
+      ],
+      "badAgainst": [
+        1,
+        2,
+        67,
+        32,
+        54
+      ],
+      "goodWith": [
+        48,
+        132,
+        20,
+        98,
+        19
+      ],
+      "countersReason": "Saber has a strong measured matchup into mobile or fragile targets that can be caught by his targeted ultimate. He struggles more into durable heroes and sustained damage. Marcel is his strongest measured ally in this sample.",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 3
+    },
+    {
+      "counters": [
+        104,
+        44,
+        6,
+        99,
+        93
+      ],
+      "counteredBy": [
+        34,
+        40,
+        72,
+        111,
+        42
+      ],
+      "synergies": [
+        123,
+        45,
+        102,
+        55,
+        64
+      ],
+      "bestPartners": [
+        123,
+        45,
+        102,
+        55,
+        64
+      ],
+      "goodAgainst": [
+        104,
+        44,
+        6,
+        99,
+        93
+      ],
+      "badAgainst": [
+        34,
+        40,
+        72,
+        111,
+        42
+      ],
+      "goodWith": [
+        123,
+        45,
+        102,
+        55,
+        64
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 4
+    },
+    {
+      "counters": [
+        20,
+        46,
+        85,
+        3,
+        114
+      ],
+      "counteredBy": [
+        104,
+        93,
+        49
+      ],
+      "synergies": [
+        33,
+        20,
+        32,
+        16,
+        35
+      ],
+      "bestPartners": [
+        33,
+        20,
+        32,
+        16,
+        35
+      ],
+      "goodAgainst": [
+        20,
+        46,
+        85,
+        3,
+        114
+      ],
+      "badAgainst": [
+        104,
+        93,
+        49
+      ],
+      "goodWith": [
+        33,
+        20,
+        32,
+        16,
+        35
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 5
+    },
+    {
+      "counters": [
+        34,
+        16,
+        20,
+        53,
+        10
+      ],
+      "counteredBy": [
+        108,
+        4,
+        129
+      ],
+      "synergies": [
+        112,
+        64,
+        55,
+        24,
+        7
+      ],
+      "bestPartners": [
+        112,
+        64,
+        55,
+        24,
+        7
+      ],
+      "goodAgainst": [
+        34,
+        16,
+        20,
+        53,
+        10
+      ],
+      "badAgainst": [
+        108,
+        4,
+        129
+      ],
+      "goodWith": [
+        112,
+        64,
+        55,
+        24,
+        7
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 6
+    },
+    {
+      "counters": [
+        124,
+        73,
+        27,
+        3,
+        47
+      ],
+      "counteredBy": [
+        117,
+        99,
+        114,
+        72,
+        74
+      ],
+      "synergies": [
+        118,
+        89,
+        101,
+        6,
+        37
+      ],
+      "bestPartners": [
+        118,
+        89,
+        101,
+        6,
+        37
+      ],
+      "goodAgainst": [
+        124,
+        73,
+        27,
+        3,
+        47
+      ],
+      "badAgainst": [
+        117,
+        99,
+        114,
+        72,
+        74
+      ],
+      "goodWith": [
+        118,
+        89,
+        101,
+        6,
+        37
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 7
+    },
+    {
+      "counters": [
+        24,
+        20,
+        51,
+        87,
+        132
+      ],
+      "counteredBy": [
+        13,
+        79,
+        100,
+        133,
+        68
+      ],
+      "synergies": [
+        118,
+        97,
+        89,
+        9,
+        20
+      ],
+      "bestPartners": [
+        118,
+        97,
+        89,
+        9,
+        20
+      ],
+      "goodAgainst": [
+        24,
+        20,
+        51,
+        87,
+        132
+      ],
+      "badAgainst": [
+        13,
+        79,
+        100,
+        133,
+        68
+      ],
+      "goodWith": [
+        118,
+        97,
+        89,
+        9,
+        20
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 8
+    },
+    {
+      "counters": [
+        20,
+        79,
+        17,
+        5,
+        72
+      ],
+      "counteredBy": [
+        62,
+        78,
+        123
+      ],
+      "synergies": [
+        51,
+        24,
+        55,
+        118,
+        33
+      ],
+      "bestPartners": [
+        51,
+        24,
+        55,
+        118,
+        33
+      ],
+      "goodAgainst": [
+        20,
+        79,
+        17,
+        5,
+        72
+      ],
+      "badAgainst": [
+        62,
+        78,
+        123
+      ],
+      "goodWith": [
+        51,
+        24,
+        55,
+        118,
+        33
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 9
+    },
+    {
+      "counters": [
+        55,
+        48,
+        112,
+        17,
+        34
+      ],
+      "counteredBy": [
+        69,
+        6,
+        27,
+        32
+      ],
+      "synergies": [
+        60,
+        86,
+        128,
+        111,
+        18
+      ],
+      "bestPartners": [
+        60,
+        86,
+        128,
+        111,
+        18
+      ],
+      "goodAgainst": [
+        55,
+        48,
+        112,
+        17,
+        34
+      ],
+      "badAgainst": [
+        69,
+        6,
+        27,
+        32
+      ],
+      "goodWith": [
+        60,
+        86,
+        128,
+        111,
+        18
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 10
+    },
+    {
+      "counters": [
+        87,
+        124,
+        106,
+        46,
+        114
+      ],
+      "counteredBy": [
+        69,
+        20,
+        119
+      ],
+      "synergies": [
+        102,
+        110,
+        131,
+        26,
+        22
+      ],
+      "bestPartners": [
+        102,
+        110,
+        131,
+        26,
+        22
+      ],
+      "goodAgainst": [
+        87,
+        124,
+        106,
+        46,
+        114
+      ],
+      "badAgainst": [
+        69,
+        20,
+        119
+      ],
+      "goodWith": [
+        102,
+        110,
+        131,
+        26,
+        22
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 11
+    },
+    {
+      "counters": [
+        89,
+        84,
+        118,
+        132,
+        17
+      ],
+      "counteredBy": [
+        53,
+        46,
+        109
+      ],
+      "synergies": [
+        73,
+        125,
+        100,
+        128,
+        110
+      ],
+      "bestPartners": [
+        73,
+        125,
+        100,
+        128,
+        110
+      ],
+      "goodAgainst": [
+        89,
+        84,
+        118,
+        132,
+        17
+      ],
+      "badAgainst": [
+        53,
+        46,
+        109
+      ],
+      "goodWith": [
+        73,
+        125,
+        100,
+        128,
+        110
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 12
+    },
+    {
+      "counters": [
+        8,
+        70,
+        43,
+        68,
+        116
+      ],
+      "counteredBy": [
+        17,
+        4,
+        3
+      ],
+      "synergies": [
+        73,
+        124,
+        101,
+        94,
+        39
+      ],
+      "bestPartners": [
+        73,
+        124,
+        101,
+        94,
+        39
+      ],
+      "goodAgainst": [
+        8,
+        70,
+        43,
+        68,
+        116
+      ],
+      "badAgainst": [
+        17,
+        4,
+        3
+      ],
+      "goodWith": [
+        73,
+        124,
+        101,
+        94,
+        39
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 13
+    },
+    {
+      "counters": [
+        49,
+        57,
+        24,
+        87,
+        132
+      ],
+      "counteredBy": [
+        18,
+        131,
+        80,
+        15
+      ],
+      "synergies": [
+        128,
+        92,
+        87,
+        3,
+        93
+      ],
+      "bestPartners": [
+        128,
+        92,
+        87,
+        3,
+        93
+      ],
+      "goodAgainst": [
+        49,
+        57,
+        24,
+        87,
+        132
+      ],
+      "badAgainst": [
+        18,
+        131,
+        80,
+        15
+      ],
+      "goodWith": [
+        128,
+        92,
+        87,
+        3,
+        93
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 14
+    },
+    {
+      "counters": [
+        112,
+        51,
+        43,
+        16,
+        14
+      ],
+      "counteredBy": [
+        88,
+        93,
+        67
+      ],
+      "synergies": [
+        125,
+        110,
+        112,
+        42,
+        34
+      ],
+      "bestPartners": [
+        125,
+        110,
+        112,
+        42,
+        34
+      ],
+      "goodAgainst": [
+        112,
+        51,
+        43,
+        16,
+        14
+      ],
+      "badAgainst": [
+        88,
+        93,
+        67
+      ],
+      "goodWith": [
+        125,
+        110,
+        112,
+        42,
+        34
+      ],
+      "countersReason": "Eudora’s short-range single-target burst makes her vulnerable to durable engage and heroes that can reach or out-range her. She shows favorable measured matchups into several fragile targets. Zhuxin is her strongest measured ally in this sample.",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 15
+    },
+    {
+      "counters": [
+        48,
+        83,
+        73,
+        123,
+        115
+      ],
+      "counteredBy": [
+        6,
+        98,
+        15,
+        77,
+        94
+      ],
+      "synergies": [
+        70,
+        35,
+        32,
+        104,
+        61
+      ],
+      "bestPartners": [
+        70,
+        35,
+        32,
+        104,
+        61
+      ],
+      "goodAgainst": [
+        48,
+        83,
+        73,
+        123,
+        115
+      ],
+      "badAgainst": [
+        6,
+        98,
+        15,
+        77,
+        94
+      ],
+      "goodWith": [
+        70,
+        35,
+        32,
+        104,
+        61
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 16
+    },
+    {
+      "counters": [
+        104,
+        101,
+        79,
+        71,
+        13
+      ],
+      "counteredBy": [
+        77,
+        128,
+        9,
+        31,
+        10
+      ],
+      "synergies": [
+        118,
+        114,
+        107,
+        78,
+        76
+      ],
+      "bestPartners": [
+        118,
+        114,
+        107,
+        78,
+        76
+      ],
+      "goodAgainst": [
+        104,
+        101,
+        79,
+        71,
+        13
+      ],
+      "badAgainst": [
+        77,
+        128,
+        9,
+        31,
+        10
+      ],
+      "goodWith": [
+        118,
+        114,
+        107,
+        78,
+        76
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 17
+    },
+    {
+      "counters": [
+        48,
+        14,
+        106,
+        111,
+        114
+      ],
+      "counteredBy": [
+        32,
+        93,
+        49,
+        65
+      ],
+      "synergies": [
+        94,
+        39,
+        10,
+        49,
+        14
+      ],
+      "bestPartners": [
+        94,
+        39,
+        10,
+        49,
+        14
+      ],
+      "goodAgainst": [
+        48,
+        14,
+        106,
+        111,
+        114
+      ],
+      "badAgainst": [
+        32,
+        93,
+        49,
+        65
+      ],
+      "goodWith": [
+        94,
+        39,
+        10,
+        49,
+        14
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 18
+    },
+    {
+      "counters": [
+        32,
+        20,
+        33,
+        54,
+        78
+      ],
+      "counteredBy": [
+        101,
+        105,
+        4
+      ],
+      "synergies": [
+        3,
+        124,
+        128,
+        85,
+        24
+      ],
+      "bestPartners": [
+        3,
+        124,
+        128,
+        85,
+        24
+      ],
+      "goodAgainst": [
+        32,
+        20,
+        33,
+        54,
+        78
+      ],
+      "badAgainst": [
+        101,
+        105,
+        4
+      ],
+      "goodWith": [
+        3,
+        124,
+        128,
+        85,
+        24
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 19
+    },
+    {
+      "counters": [
+        33,
+        11,
+        42,
+        61,
+        111
+      ],
+      "counteredBy": [
+        5,
+        9,
+        25,
+        36,
+        50
+      ],
+      "synergies": [
+        128,
+        3,
+        72,
+        82,
+        69
+      ],
+      "bestPartners": [
+        128,
+        3,
+        72,
+        82,
+        69
+      ],
+      "goodAgainst": [
+        33,
+        11,
+        42,
+        61,
+        111
+      ],
+      "badAgainst": [
+        5,
+        9,
+        25,
+        36,
+        50
+      ],
+      "goodWith": [
+        128,
+        3,
+        72,
+        82,
+        69
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 20
+    },
+    {
+      "counters": [
+        101,
+        109,
+        40,
+        79,
+        43
+      ],
+      "counteredBy": [
+        117,
+        3,
+        50
+      ],
+      "synergies": [
+        118,
+        66,
+        78,
+        20,
+        106
+      ],
+      "bestPartners": [
+        118,
+        66,
+        78,
+        20,
+        106
+      ],
+      "goodAgainst": [
+        101,
+        109,
+        40,
+        79,
+        43
+      ],
+      "badAgainst": [
+        117,
+        3,
+        50
+      ],
+      "goodWith": [
+        118,
+        66,
+        78,
+        20,
+        106
+      ],
+      "countersReason": "Recent ranked results show Hayabusa struggles into reliable lockdown and durable disruption, especially Saber and Fredrinn. He performs better into several fragile or less reliable matchups. Khufra is his strongest measured ally in this sample.",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 21
+    },
+    {
+      "counters": [
+        88,
+        20,
+        25,
+        86,
+        84
+      ],
+      "counteredBy": [
+        74,
+        106,
+        28
+      ],
+      "synergies": [
+        125,
+        110,
+        11,
+        73,
+        107
+      ],
+      "bestPartners": [
+        125,
+        110,
+        11,
+        73,
+        107
+      ],
+      "goodAgainst": [
+        88,
+        20,
+        25,
+        86,
+        84
+      ],
+      "badAgainst": [
+        74,
+        106,
+        28
+      ],
+      "goodWith": [
+        125,
+        110,
+        11,
+        73,
+        107
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 22
+    },
+    {
+      "counters": [
+        99,
+        117,
+        20,
+        29,
+        111
+      ],
+      "counteredBy": [
+        84,
+        42,
+        51
+      ],
+      "synergies": [
+        33,
+        100,
+        87,
+        88,
+        78
+      ],
+      "bestPartners": [
+        33,
+        100,
+        87,
+        88,
+        78
+      ],
+      "goodAgainst": [
+        99,
+        117,
+        20,
+        29,
+        111
+      ],
+      "badAgainst": [
+        84,
+        42,
+        51
+      ],
+      "goodWith": [
+        33,
+        100,
+        87,
+        88,
+        78
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 23
+    },
+    {
+      "counters": [
+        84,
+        69,
+        83,
+        115,
+        121
+      ],
+      "counteredBy": [
+        8,
+        33,
+        78,
+        102,
+        103
+      ],
+      "synergies": [
+        78,
+        9,
+        124,
+        29,
+        112
+      ],
+      "bestPartners": [
+        78,
+        9,
+        124,
+        29,
+        112
+      ],
+      "goodAgainst": [
+        84,
+        69,
+        83,
+        115,
+        121
+      ],
+      "badAgainst": [
+        8,
+        33,
+        78,
+        102,
+        103
+      ],
+      "goodWith": [
+        78,
+        9,
+        124,
+        29,
+        112
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 24
+    },
+    {
+      "counters": [
+        20,
+        60,
+        54,
+        69,
+        93
+      ],
+      "counteredBy": [
+        106,
+        73,
+        22
+      ],
+      "synergies": [
+        125,
+        110,
+        101,
+        68,
+        33
+      ],
+      "bestPartners": [
+        125,
+        110,
+        101,
+        68,
+        33
+      ],
+      "goodAgainst": [
+        20,
+        60,
+        54,
+        69,
+        93
+      ],
+      "badAgainst": [
+        106,
+        73,
+        22
+      ],
+      "goodWith": [
+        125,
+        110,
+        101,
+        68,
+        33
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 25
+    },
+    {
+      "counters": [
+        83,
+        121,
+        105,
+        17,
+        89
+      ],
+      "counteredBy": [
+        106,
+        33,
+        81
+      ],
+      "synergies": [
+        11,
+        78,
+        70,
+        19,
+        44
+      ],
+      "bestPartners": [
+        11,
+        78,
+        70,
+        19,
+        44
+      ],
+      "goodAgainst": [
+        83,
+        121,
+        105,
+        17,
+        89
+      ],
+      "badAgainst": [
+        106,
+        33,
+        81
+      ],
+      "goodWith": [
+        11,
+        78,
+        70,
+        19,
+        44
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 26
+    },
+    {
+      "counters": [
+        54,
+        48,
+        3,
+        42,
+        10
+      ],
+      "counteredBy": [
+        71,
+        107,
+        118,
+        29,
+        77
+      ],
+      "synergies": [
+        82,
+        123,
+        2,
+        83,
+        37
+      ],
+      "bestPartners": [
+        82,
+        123,
+        2,
+        83,
+        37
+      ],
+      "goodAgainst": [
+        54,
+        48,
+        3,
+        42,
+        10
+      ],
+      "badAgainst": [
+        71,
+        107,
+        118,
+        29,
+        77
+      ],
+      "goodWith": [
+        82,
+        123,
+        2,
+        83,
+        37
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 27
+    },
+    {
+      "counters": [
+        106,
+        46,
+        3,
+        99,
+        22
+      ],
+      "counteredBy": [
+        86,
+        97,
+        47,
+        133
+      ],
+      "synergies": [
+        97,
+        98,
+        41,
+        35,
+        64
+      ],
+      "bestPartners": [
+        97,
+        98,
+        41,
+        35,
+        64
+      ],
+      "goodAgainst": [
+        106,
+        46,
+        3,
+        99,
+        22
+      ],
+      "badAgainst": [
+        86,
+        97,
+        47,
+        133
+      ],
+      "goodWith": [
+        97,
+        98,
+        41,
+        35,
+        64
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 28
+    },
+    {
+      "counters": [
+        104,
+        27,
+        89,
+        45,
+        68
+      ],
+      "counteredBy": [
+        23,
+        106,
+        120
+      ],
+      "synergies": [
+        76,
+        24,
+        88,
+        96,
+        27
+      ],
+      "bestPartners": [
+        76,
+        24,
+        88,
+        96,
+        27
+      ],
+      "goodAgainst": [
+        104,
+        27,
+        89,
+        45,
+        68
+      ],
+      "badAgainst": [
+        23,
+        106,
+        120
+      ],
+      "goodWith": [
+        76,
+        24,
+        88,
+        96,
+        27
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 29
+    },
+    {
+      "counters": [
+        78,
+        72,
+        39,
+        113
+      ],
+      "counteredBy": [
+        20,
+        59,
+        8
+      ],
+      "synergies": [
+        118,
+        112,
+        124,
+        73,
+        79
+      ],
+      "bestPartners": [
+        118,
+        112,
+        124,
+        73,
+        79
+      ],
+      "goodAgainst": [
+        78,
+        72,
+        39,
+        113
+      ],
+      "badAgainst": [
+        20,
+        59,
+        8
+      ],
+      "goodWith": [
+        118,
+        112,
+        124,
+        73,
+        79
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 30
+    },
+    {
+      "counters": [
+        104,
+        118,
+        17,
+        105,
+        93
+      ],
+      "counteredBy": [
+        58,
+        1,
+        3
+      ],
+      "synergies": [
+        96,
+        88,
+        106,
+        132,
+        76
+      ],
+      "bestPartners": [
+        96,
+        88,
+        106,
+        132,
+        76
+      ],
+      "goodAgainst": [
+        104,
+        118,
+        17,
+        105,
+        93
+      ],
+      "badAgainst": [
+        58,
+        1,
+        3
+      ],
+      "goodWith": [
+        96,
+        88,
+        106,
+        132,
+        76
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 31
+    },
+    {
+      "counters": [
+        18,
+        3,
+        113,
+        54,
+        10
+      ],
+      "counteredBy": [
+        19,
+        86,
+        98,
+        104,
+        75
+      ],
+      "synergies": [
+        16,
+        2,
+        60,
+        90,
+        5
+      ],
+      "bestPartners": [
+        16,
+        2,
+        60,
+        90,
+        5
+      ],
+      "goodAgainst": [
+        18,
+        3,
+        113,
+        54,
+        10
+      ],
+      "badAgainst": [
+        19,
+        86,
+        98,
+        104,
+        75
+      ],
+      "goodWith": [
+        16,
+        2,
+        60,
+        90,
+        5
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 32
+    },
+    {
+      "counters": [
+        24,
+        102,
+        132,
+        118,
+        89
+      ],
+      "counteredBy": [
+        20,
+        101,
+        19,
+        34
+      ],
+      "synergies": [
+        23,
+        52,
+        119,
+        5,
+        46
+      ],
+      "bestPartners": [
+        23,
+        52,
+        119,
+        5,
+        46
+      ],
+      "goodAgainst": [
+        24,
+        102,
+        132,
+        118,
+        89
+      ],
+      "badAgainst": [
+        20,
+        101,
+        19,
+        34
+      ],
+      "goodWith": [
+        23,
+        52,
+        119,
+        5,
+        46
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 33
+    },
+    {
+      "counters": [
+        4,
+        123,
+        88,
+        33,
+        76
+      ],
+      "counteredBy": [
+        6,
+        105,
+        121,
+        122,
+        131
+      ],
+      "synergies": [
+        93,
+        128,
+        121,
+        92,
+        3
+      ],
+      "bestPartners": [
+        93,
+        128,
+        121,
+        92,
+        3
+      ],
+      "goodAgainst": [
+        4,
+        123,
+        88,
+        33,
+        76
+      ],
+      "badAgainst": [
+        6,
+        105,
+        121,
+        122,
+        131
+      ],
+      "goodWith": [
+        93,
+        128,
+        121,
+        92,
+        3
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 34
+    },
+    {
+      "counters": [
+        110,
+        79,
+        48,
+        113,
+        16
+      ],
+      "counteredBy": [
+        81,
+        40,
+        125
+      ],
+      "synergies": [
+        16,
+        90,
+        83,
+        74,
+        52
+      ],
+      "bestPartners": [
+        16,
+        90,
+        83,
+        74,
+        52
+      ],
+      "goodAgainst": [
+        110,
+        79,
+        48,
+        113,
+        16
+      ],
+      "badAgainst": [
+        81,
+        40,
+        125
+      ],
+      "goodWith": [
+        16,
+        90,
+        83,
+        74,
+        52
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 35
+    },
+    {
+      "counters": [
+        20,
+        46,
+        73,
+        111,
+        117
+      ],
+      "counteredBy": [
+        97,
+        113,
+        41
+      ],
+      "synergies": [
+        110,
+        62,
+        20,
+        42,
+        33
+      ],
+      "bestPartners": [
+        110,
+        62,
+        20,
+        42,
+        33
+      ],
+      "goodAgainst": [
+        20,
+        46,
+        73,
+        111,
+        117
+      ],
+      "badAgainst": [
+        97,
+        113,
+        41
+      ],
+      "goodWith": [
+        110,
+        62,
+        20,
+        42,
+        33
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 36
+    },
+    {
+      "counters": [
+        124,
+        66,
+        90,
+        60,
+        74
+      ],
+      "counteredBy": [
+        73,
+        81,
+        65
+      ],
+      "synergies": [
+        89,
+        72,
+        27,
+        7,
+        78
+      ],
+      "bestPartners": [
+        89,
+        72,
+        27,
+        7,
+        78
+      ],
+      "goodAgainst": [
+        124,
+        66,
+        90,
+        60,
+        74
+      ],
+      "badAgainst": [
+        73,
+        81,
+        65
+      ],
+      "goodWith": [
+        89,
+        72,
+        27,
+        7,
+        78
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 37
+    },
+    {
+      "counters": [
+        104,
+        50,
+        34,
+        124,
+        46
+      ],
+      "counteredBy": [
+        4,
+        132,
+        83
+      ],
+      "synergies": [
+        33,
+        35,
+        64,
+        42,
+        39
+      ],
+      "bestPartners": [
+        33,
+        35,
+        64,
+        42,
+        39
+      ],
+      "goodAgainst": [
+        104,
+        50,
+        34,
+        124,
+        46
+      ],
+      "badAgainst": [
+        4,
+        132,
+        83
+      ],
+      "goodWith": [
+        33,
+        35,
+        64,
+        42,
+        39
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 38
+    },
+    {
+      "counters": [
+        90,
+        109,
+        56,
+        47,
+        42
+      ],
+      "counteredBy": [
+        82,
+        30,
+        125,
+        126
+      ],
+      "synergies": [
+        79,
+        18,
+        124,
+        49,
+        73
+      ],
+      "bestPartners": [
+        79,
+        18,
+        124,
+        49,
+        73
+      ],
+      "goodAgainst": [
+        90,
+        109,
+        56,
+        47,
+        42
+      ],
+      "badAgainst": [
+        82,
+        30,
+        125,
+        126
+      ],
+      "goodWith": [
+        79,
+        18,
+        124,
+        49,
+        73
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 39
+    },
+    {
+      "counters": [
+        4,
+        87,
+        49,
+        81,
+        59
+      ],
+      "counteredBy": [
+        80,
+        21,
+        45
+      ],
+      "synergies": [
+        73,
+        83,
+        44,
+        17,
+        118
+      ],
+      "bestPartners": [
+        73,
+        83,
+        44,
+        17,
+        118
+      ],
+      "goodAgainst": [
+        4,
+        87,
+        49,
+        81,
+        59
+      ],
+      "badAgainst": [
+        80,
+        21,
+        45
+      ],
+      "goodWith": [
+        73,
+        83,
+        44,
+        17,
+        118
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 40
+    },
+    {
+      "counters": [
+        113,
+        46,
+        74,
+        1,
+        45
+      ],
+      "counteredBy": [
+        64,
+        53,
+        59,
+        80
+      ],
+      "synergies": [
+        55,
+        112,
+        34,
+        89,
+        28
+      ],
+      "bestPartners": [
+        55,
+        112,
+        34,
+        89,
+        28
+      ],
+      "goodAgainst": [
+        113,
+        46,
+        74,
+        1,
+        45
+      ],
+      "badAgainst": [
+        64,
+        53,
+        59,
+        80
+      ],
+      "goodWith": [
+        55,
+        112,
+        34,
+        89,
+        28
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 41
+    },
+    {
+      "counters": [
+        114,
+        4,
+        57,
+        23,
+        118
+      ],
+      "counteredBy": [
+        20,
+        27,
+        104,
+        124,
+        39
+      ],
+      "synergies": [
+        91,
+        86,
+        125,
+        129,
+        25
+      ],
+      "bestPartners": [
+        91,
+        86,
+        125,
+        129,
+        25
+      ],
+      "goodAgainst": [
+        114,
+        4,
+        57,
+        23,
+        118
+      ],
+      "badAgainst": [
+        20,
+        27,
+        104,
+        124,
+        39
+      ],
+      "goodWith": [
+        91,
+        86,
+        125,
+        129,
+        25
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 42
+    },
+    {
+      "counters": [
+        113,
+        98,
+        83,
+        107,
+        62
+      ],
+      "counteredBy": [
+        1,
+        73,
+        100,
+        13,
+        15
+      ],
+      "synergies": [
+        73,
+        76,
+        39,
+        120,
+        55
+      ],
+      "bestPartners": [
+        73,
+        76,
+        39,
+        120,
+        55
+      ],
+      "goodAgainst": [
+        113,
+        98,
+        83,
+        107,
+        62
+      ],
+      "badAgainst": [
+        1,
+        73,
+        100,
+        13,
+        15
+      ],
+      "goodWith": [
+        73,
+        76,
+        39,
+        120,
+        55
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 43
+    },
+    {
+      "counters": [
+        66,
+        87,
+        113,
+        117,
+        32
+      ],
+      "counteredBy": [
+        4,
+        91,
+        124
+      ],
+      "synergies": [
+        102,
+        3,
+        73,
+        51,
+        16
+      ],
+      "bestPartners": [
+        102,
+        3,
+        73,
+        51,
+        16
+      ],
+      "goodAgainst": [
+        66,
+        87,
+        113,
+        117,
+        32
+      ],
+      "badAgainst": [
+        4,
+        91,
+        124
+      ],
+      "goodWith": [
+        102,
+        3,
+        73,
+        51,
+        16
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 44
+    },
+    {
+      "counters": [
+        68,
+        51,
+        40,
+        3,
+        46
+      ],
+      "counteredBy": [
+        29,
+        82,
+        87,
+        99,
+        41
+      ],
+      "synergies": [
+        98,
+        4,
+        83,
+        24,
+        32
+      ],
+      "bestPartners": [
+        98,
+        4,
+        83,
+        24,
+        32
+      ],
+      "goodAgainst": [
+        68,
+        51,
+        40,
+        3,
+        46
+      ],
+      "badAgainst": [
+        29,
+        82,
+        87,
+        99,
+        41
+      ],
+      "goodWith": [
+        98,
+        4,
+        83,
+        24,
+        32
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 45
+    },
+    {
+      "counters": [
+        62,
+        102,
+        73,
+        125,
+        12
+      ],
+      "counteredBy": [
+        66,
+        5,
+        28,
+        36,
+        41
+      ],
+      "synergies": [
+        125,
+        124,
+        33,
+        62,
+        102
+      ],
+      "bestPartners": [
+        125,
+        124,
+        33,
+        62,
+        102
+      ],
+      "goodAgainst": [
+        62,
+        102,
+        73,
+        125,
+        12
+      ],
+      "badAgainst": [
+        66,
+        5,
+        28,
+        36,
+        41
+      ],
+      "goodWith": [
+        125,
+        124,
+        33,
+        62,
+        102
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 46
+    },
+    {
+      "counters": [
+        93,
+        113,
+        28,
+        101,
+        2
+      ],
+      "counteredBy": [
+        39,
+        61,
+        7,
+        55
+      ],
+      "synergies": [
+        55,
+        118,
+        52,
+        45,
+        85
+      ],
+      "bestPartners": [
+        55,
+        118,
+        52,
+        45,
+        85
+      ],
+      "goodAgainst": [
+        93,
+        113,
+        28,
+        101,
+        2
+      ],
+      "badAgainst": [
+        39,
+        61,
+        7,
+        55
+      ],
+      "goodWith": [
+        55,
+        118,
+        52,
+        45,
+        85
+      ],
+      "countersReason": "Lancelot’s measured matchups vary with execution and timing of his invulnerability windows. The current ranked sample is unfavorable against several sustain or support-heavy picks and more favorable into a number of heroes whose control or damage he can evade. Angela is his strongest measured ally in this sample.",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 47
+    },
+    {
+      "counters": [
+        125,
+        76,
+        117,
+        89,
+        80
+      ],
+      "counteredBy": [
+        16,
+        18,
+        61,
+        113,
+        119
+      ],
+      "synergies": [
+        87,
+        92,
+        121,
+        93,
+        128
+      ],
+      "bestPartners": [
+        87,
+        92,
+        121,
+        93,
+        128
+      ],
+      "goodAgainst": [
+        125,
+        76,
+        117,
+        89,
+        80
+      ],
+      "badAgainst": [
+        16,
+        18,
+        61,
+        113,
+        119
+      ],
+      "goodWith": [
+        87,
+        92,
+        121,
+        93,
+        128
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 48
+    },
+    {
+      "counters": [
+        113,
+        110,
+        74,
+        54,
+        18
+      ],
+      "counteredBy": [
+        14,
+        40,
+        95,
+        71,
+        83
+      ],
+      "synergies": [
+        124,
+        112,
+        87,
+        14,
+        39
+      ],
+      "bestPartners": [
+        124,
+        112,
+        87,
+        14,
+        39
+      ],
+      "goodAgainst": [
+        113,
+        110,
+        74,
+        54,
+        18
+      ],
+      "badAgainst": [
+        14,
+        40,
+        95,
+        71,
+        83
+      ],
+      "goodWith": [
+        124,
+        112,
+        87,
+        14,
+        39
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 49
+    },
+    {
+      "counters": [
+        20,
+        48,
+        73,
+        54,
+        62
+      ],
+      "counteredBy": [
+        38,
+        59,
+        87,
+        70,
+        107
+      ],
+      "synergies": [
+        101,
+        42,
+        52,
+        39,
+        24
+      ],
+      "bestPartners": [
+        101,
+        42,
+        52,
+        39,
+        24
+      ],
+      "goodAgainst": [
+        20,
+        48,
+        73,
+        54,
+        62
+      ],
+      "badAgainst": [
+        38,
+        59,
+        87,
+        70,
+        107
+      ],
+      "goodWith": [
+        101,
+        42,
+        52,
+        39,
+        24
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 50
+    },
+    {
+      "counters": [
+        57,
+        83,
+        115,
+        121,
+        23
+      ],
+      "counteredBy": [
+        128,
+        130,
+        15,
+        45,
+        8
+      ],
+      "synergies": [
+        9,
+        78,
+        70,
+        104,
+        93
+      ],
+      "bestPartners": [
+        9,
+        78,
+        70,
+        104,
+        93
+      ],
+      "goodAgainst": [
+        57,
+        83,
+        115,
+        121,
+        23
+      ],
+      "badAgainst": [
+        128,
+        130,
+        15,
+        45,
+        8
+      ],
+      "goodWith": [
+        9,
+        78,
+        70,
+        104,
+        93
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 51
+    },
+    {
+      "counters": [
+        124,
+        20,
+        96,
+        106,
+        114
+      ],
+      "counteredBy": [
+        24,
+        104,
+        69
+      ],
+      "synergies": [
+        101,
+        33,
+        110,
+        87,
+        35
+      ],
+      "bestPartners": [
+        101,
+        33,
+        110,
+        87,
+        35
+      ],
+      "goodAgainst": [
+        124,
+        20,
+        96,
+        106,
+        114
+      ],
+      "badAgainst": [
+        24,
+        104,
+        69
+      ],
+      "goodWith": [
+        101,
+        33,
+        110,
+        87,
+        35
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 52
+    },
+    {
+      "counters": [
+        132,
+        65,
+        12,
+        41,
+        70
+      ],
+      "counteredBy": [
+        88,
+        34,
+        104
+      ],
+      "synergies": [
+        94,
+        73,
+        89,
+        39,
+        111
+      ],
+      "bestPartners": [
+        94,
+        73,
+        89,
+        39,
+        111
+      ],
+      "goodAgainst": [
+        132,
+        65,
+        12,
+        41,
+        70
+      ],
+      "badAgainst": [
+        88,
+        34,
+        104
+      ],
+      "goodWith": [
+        94,
+        73,
+        89,
+        39,
+        111
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 53
+    },
+    {
+      "counters": [
+        124,
+        3,
+        79,
+        51,
+        31
+      ],
+      "counteredBy": [
+        27,
+        94,
+        25,
+        19,
+        32
+      ],
+      "synergies": [
+        101,
+        98,
+        11,
+        14,
+        102
+      ],
+      "bestPartners": [
+        101,
+        98,
+        11,
+        14,
+        102
+      ],
+      "goodAgainst": [
+        124,
+        3,
+        79,
+        51,
+        31
+      ],
+      "badAgainst": [
+        27,
+        94,
+        25,
+        19,
+        32
+      ],
+      "goodWith": [
+        101,
+        98,
+        11,
+        14,
+        102
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 54
+    },
+    {
+      "counters": [
+        132,
+        4,
+        76,
+        2,
+        47
+      ],
+      "counteredBy": [
+        20,
+        10,
+        90
+      ],
+      "synergies": [
+        59,
+        47,
+        92,
+        128,
+        93
+      ],
+      "bestPartners": [
+        59,
+        47,
+        92,
+        128,
+        93
+      ],
+      "goodAgainst": [
+        132,
+        4,
+        76,
+        2,
+        47
+      ],
+      "badAgainst": [
+        20,
+        10,
+        90
+      ],
+      "goodWith": [
+        59,
+        47,
+        92,
+        128,
+        93
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 55
+    },
+    {
+      "counters": [
+        101,
+        109,
+        57,
+        83,
+        105
+      ],
+      "counteredBy": [
+        20,
+        39,
+        78
+      ],
+      "synergies": [
+        78,
+        118,
+        86,
+        114,
+        91
+      ],
+      "bestPartners": [
+        78,
+        118,
+        86,
+        114,
+        91
+      ],
+      "goodAgainst": [
+        101,
+        109,
+        57,
+        83,
+        105
+      ],
+      "badAgainst": [
+        20,
+        39,
+        78
+      ],
+      "goodWith": [
+        78,
+        118,
+        86,
+        114,
+        91
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 56
+    },
+    {
+      "counters": [
+        117,
+        4,
+        2,
+        67,
+        99
+      ],
+      "counteredBy": [
+        51,
+        14,
+        62,
+        42,
+        56
+      ],
+      "synergies": [
+        24,
+        69,
+        42,
+        88,
+        117
+      ],
+      "bestPartners": [
+        24,
+        69,
+        42,
+        88,
+        117
+      ],
+      "goodAgainst": [
+        117,
+        4,
+        2,
+        67,
+        99
+      ],
+      "badAgainst": [
+        51,
+        14,
+        62,
+        42,
+        56
+      ],
+      "goodWith": [
+        24,
+        69,
+        42,
+        88,
+        117
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/valir/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 57
+    },
+    {
+      "counters": [
+        73,
+        124,
+        31,
+        3,
+        78
+      ],
+      "counteredBy": [
+        83,
+        74,
+        132
+      ],
+      "synergies": [
+        67,
+        55,
+        106,
+        62,
+        84
+      ],
+      "bestPartners": [
+        67,
+        55,
+        106,
+        62,
+        84
+      ],
+      "goodAgainst": [
+        73,
+        124,
+        31,
+        3,
+        78
+      ],
+      "badAgainst": [
+        83,
+        74,
+        132
+      ],
+      "goodWith": [
+        67,
+        55,
+        106,
+        62,
+        84
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 58
+    },
+    {
+      "counters": [
+        106,
+        50,
+        76,
+        54,
+        41
+      ],
+      "counteredBy": [
+        85,
+        115,
+        64,
+        107,
+        91
+      ],
+      "synergies": [
+        55,
+        11,
+        51,
+        96,
+        28
+      ],
+      "bestPartners": [
+        55,
+        11,
+        51,
+        96,
+        28
+      ],
+      "goodAgainst": [
+        106,
+        50,
+        76,
+        54,
+        41
+      ],
+      "badAgainst": [
+        85,
+        115,
+        64,
+        107,
+        91
+      ],
+      "goodWith": [
+        55,
+        11,
+        51,
+        96,
+        28
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 59
+    },
+    {
+      "counters": [
+        124,
+        3,
+        94,
+        128,
+        2
+      ],
+      "counteredBy": [
+        25,
+        105,
+        86,
+        37,
+        118
+      ],
+      "synergies": [
+        10,
+        35,
+        32,
+        39,
+        2
+      ],
+      "bestPartners": [
+        10,
+        35,
+        32,
+        39,
+        2
+      ],
+      "goodAgainst": [
+        124,
+        3,
+        94,
+        128,
+        2
+      ],
+      "badAgainst": [
+        25,
+        105,
+        86,
+        37,
+        118
+      ],
+      "goodWith": [
+        10,
+        35,
+        32,
+        39,
+        2
+      ],
+      "countersReason": "Hanabi’s recent matchups are more favorable into several engage or control picks, partly because her shield can protect her from crowd control while active. She struggles more against burst and dive threats that can break through her defenses. Franco is her strongest measured ally in this sample.",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/hanabi/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 60
+    },
+    {
+      "counters": [
+        48,
+        58,
+        83,
+        47,
+        2
+      ],
+      "counteredBy": [
+        65,
+        94,
+        20
+      ],
+      "synergies": [
+        16,
+        51,
+        9,
+        90,
+        24
+      ],
+      "bestPartners": [
+        16,
+        51,
+        9,
+        90,
+        24
+      ],
+      "goodAgainst": [
+        48,
+        58,
+        83,
+        47,
+        2
+      ],
+      "badAgainst": [
+        65,
+        94,
+        20
+      ],
+      "goodWith": [
+        16,
+        51,
+        9,
+        90,
+        24
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 61
+    },
+    {
+      "counters": [
+        87,
+        57,
+        9,
+        78,
+        71
+      ],
+      "counteredBy": [
+        46,
+        68,
+        43,
+        50
+      ],
+      "synergies": [
+        128,
+        112,
+        3,
+        36,
+        124
+      ],
+      "bestPartners": [
+        128,
+        112,
+        3,
+        36,
+        124
+      ],
+      "goodAgainst": [
+        87,
+        57,
+        9,
+        78,
+        71
+      ],
+      "badAgainst": [
+        46,
+        68,
+        43,
+        50
+      ],
+      "goodWith": [
+        128,
+        112,
+        3,
+        36,
+        124
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 62
+    },
+    {
+      "counters": [
+        97,
+        121,
+        113,
+        105,
+        66
+      ],
+      "counteredBy": [
+        104,
+        106,
+        124
+      ],
+      "synergies": [
+        33,
+        42,
+        11,
+        125,
+        46
+      ],
+      "bestPartners": [
+        33,
+        42,
+        11,
+        125,
+        46
+      ],
+      "goodAgainst": [
+        97,
+        121,
+        113,
+        105,
+        66
+      ],
+      "badAgainst": [
+        104,
+        106,
+        124
+      ],
+      "goodWith": [
+        33,
+        42,
+        11,
+        125,
+        46
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 63
+    },
+    {
+      "counters": [
+        124,
+        41,
+        59,
+        83,
+        115
+      ],
+      "counteredBy": [
+        73,
+        89,
+        114,
+        130
+      ],
+      "synergies": [
+        83,
+        6,
+        4,
+        69,
+        104
+      ],
+      "bestPartners": [
+        83,
+        6,
+        4,
+        69,
+        104
+      ],
+      "goodAgainst": [
+        124,
+        41,
+        59,
+        83,
+        115
+      ],
+      "badAgainst": [
+        73,
+        89,
+        114,
+        130
+      ],
+      "goodWith": [
+        83,
+        6,
+        4,
+        69,
+        104
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/aldous/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 64
+    },
+    {
+      "counters": [
+        61,
+        121,
+        20,
+        73,
+        18
+      ],
+      "counteredBy": [
+        53,
+        109,
+        111
+      ],
+      "synergies": [
+        100,
+        73,
+        52,
+        39,
+        109
+      ],
+      "bestPartners": [
+        100,
+        73,
+        52,
+        39,
+        109
+      ],
+      "goodAgainst": [
+        61,
+        121,
+        20,
+        73,
+        18
+      ],
+      "badAgainst": [
+        53,
+        109,
+        111
+      ],
+      "goodWith": [
+        100,
+        73,
+        52,
+        39,
+        109
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 65
+    },
+    {
+      "counters": [
+        46,
+        34,
+        114,
+        3,
+        112
+      ],
+      "counteredBy": [
+        44,
+        37,
+        63,
+        104
+      ],
+      "synergies": [
+        125,
+        124,
+        33,
+        94,
+        49
+      ],
+      "bestPartners": [
+        125,
+        124,
+        33,
+        94,
+        49
+      ],
+      "goodAgainst": [
+        46,
+        34,
+        114,
+        3,
+        112
+      ],
+      "badAgainst": [
+        44,
+        37,
+        63,
+        104
+      ],
+      "goodWith": [
+        125,
+        124,
+        33,
+        94,
+        49
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 66
+    },
+    {
+      "counters": [
+        3,
+        88,
+        20,
+        15,
+        70
+      ],
+      "counteredBy": [
+        57,
+        40,
+        125
+      ],
+      "synergies": [
+        84,
+        118,
+        58,
+        106,
+        48
+      ],
+      "bestPartners": [
+        84,
+        118,
+        58,
+        106,
+        48
+      ],
+      "goodAgainst": [
+        3,
+        88,
+        20,
+        15,
+        70
+      ],
+      "badAgainst": [
+        57,
+        40,
+        125
+      ],
+      "goodWith": [
+        84,
+        118,
+        58,
+        106,
+        48
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 67
+    },
+    {
+      "counters": [
+        89,
+        8,
+        104,
+        62,
+        81
+      ],
+      "counteredBy": [
+        45,
+        80,
+        3,
+        13,
+        29
+      ],
+      "synergies": [
+        124,
+        125,
+        25,
+        79,
+        73
+      ],
+      "bestPartners": [
+        124,
+        125,
+        25,
+        79,
+        73
+      ],
+      "goodAgainst": [
+        89,
+        8,
+        104,
+        62,
+        81
+      ],
+      "badAgainst": [
+        45,
+        80,
+        3,
+        13,
+        29
+      ],
+      "goodWith": [
+        124,
+        125,
+        25,
+        79,
+        73
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 68
+    },
+    {
+      "counters": [
+        11,
+        121,
+        10,
+        48,
+        2
+      ],
+      "counteredBy": [
+        24,
+        71,
+        25,
+        84
+      ],
+      "synergies": [
+        20,
+        55,
+        64,
+        35,
+        87
+      ],
+      "bestPartners": [
+        20,
+        55,
+        64,
+        35,
+        87
+      ],
+      "goodAgainst": [
+        11,
+        121,
+        10,
+        48,
+        2
+      ],
+      "badAgainst": [
+        24,
+        71,
+        25,
+        84
+      ],
+      "goodWith": [
+        20,
+        55,
+        64,
+        35,
+        87
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 69
+    },
+    {
+      "counters": [
+        1,
+        90,
+        50,
+        32,
+        16
+      ],
+      "counteredBy": [
+        115,
+        13,
+        100,
+        105,
+        53
+      ],
+      "synergies": [
+        16,
+        51,
+        3,
+        90,
+        54
+      ],
+      "bestPartners": [
+        16,
+        51,
+        3,
+        90,
+        54
+      ],
+      "goodAgainst": [
+        1,
+        90,
+        50,
+        32,
+        16
+      ],
+      "badAgainst": [
+        115,
+        13,
+        100,
+        105,
+        53
+      ],
+      "goodWith": [
+        16,
+        51,
+        3,
+        90,
+        54
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 70
+    },
+    {
+      "counters": [
+        27,
+        113,
+        69,
+        49,
+        93
+      ],
+      "counteredBy": [
+        17,
+        131,
+        62
+      ],
+      "synergies": [
+        110,
+        34,
+        100,
+        128,
+        87
+      ],
+      "bestPartners": [
+        110,
+        34,
+        100,
+        128,
+        87
+      ],
+      "goodAgainst": [
+        27,
+        113,
+        69,
+        49,
+        93
+      ],
+      "badAgainst": [
+        17,
+        131,
+        62
+      ],
+      "goodWith": [
+        110,
+        34,
+        100,
+        128,
+        87
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 71
+    },
+    {
+      "counters": [
+        4,
+        76,
+        48,
+        46,
+        7
+      ],
+      "counteredBy": [
+        30,
+        123,
+        9
+      ],
+      "synergies": [
+        37,
+        20,
+        80,
+        97,
+        118
+      ],
+      "bestPartners": [
+        37,
+        20,
+        80,
+        97,
+        118
+      ],
+      "goodAgainst": [
+        4,
+        76,
+        48,
+        46,
+        7
+      ],
+      "badAgainst": [
+        30,
+        123,
+        9
+      ],
+      "goodWith": [
+        37,
+        20,
+        80,
+        97,
+        118
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 72
+    },
+    {
+      "counters": [
+        76,
+        43,
+        64,
+        32,
+        8
+      ],
+      "counteredBy": [
+        58,
+        87,
+        7,
+        106,
+        114
+      ],
+      "synergies": [
+        40,
+        89,
+        105,
+        100,
+        121
+      ],
+      "bestPartners": [
+        40,
+        89,
+        105,
+        100,
+        121
+      ],
+      "goodAgainst": [
+        76,
+        43,
+        64,
+        32,
+        8
+      ],
+      "badAgainst": [
+        58,
+        87,
+        7,
+        106,
+        114
+      ],
+      "goodWith": [
+        40,
+        89,
+        105,
+        100,
+        121
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 73
+    },
+    {
+      "counters": [
+        106,
+        22,
+        73,
+        127,
+        7
+      ],
+      "counteredBy": [
+        95,
+        41,
+        49,
+        37,
+        108
+      ],
+      "synergies": [
+        124,
+        98,
+        35,
+        27,
+        89
+      ],
+      "bestPartners": [
+        124,
+        98,
+        35,
+        27,
+        89
+      ],
+      "goodAgainst": [
+        106,
+        22,
+        73,
+        127,
+        7
+      ],
+      "badAgainst": [
+        95,
+        41,
+        49,
+        37,
+        108
+      ],
+      "goodWith": [
+        124,
+        98,
+        35,
+        27,
+        89
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 74
+    },
+    {
+      "counters": [
+        20,
+        121,
+        32,
+        93,
+        24
+      ],
+      "counteredBy": [
+        132,
+        4,
+        89
+      ],
+      "synergies": [
+        112,
+        55,
+        33,
+        48,
+        124
+      ],
+      "bestPartners": [
+        112,
+        55,
+        33,
+        48,
+        124
+      ],
+      "goodAgainst": [
+        20,
+        121,
+        32,
+        93,
+        24
+      ],
+      "badAgainst": [
+        132,
+        4,
+        89
+      ],
+      "goodWith": [
+        112,
+        55,
+        33,
+        48,
+        124
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 75
+    },
+    {
+      "counters": [
+        104,
+        94,
+        87,
+        84,
+        27
+      ],
+      "counteredBy": [
+        73,
+        96,
+        48,
+        72,
+        116
+      ],
+      "synergies": [
+        29,
+        89,
+        43,
+        120,
+        73
+      ],
+      "bestPartners": [
+        29,
+        89,
+        43,
+        120,
+        73
+      ],
+      "goodAgainst": [
+        104,
+        94,
+        87,
+        84,
+        27
+      ],
+      "badAgainst": [
+        73,
+        96,
+        48,
+        72,
+        116
+      ],
+      "goodWith": [
+        29,
+        89,
+        43,
+        120,
+        73
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 76
+    },
+    {
+      "counters": [
+        17,
+        27,
+        21,
+        16,
+        118
+      ],
+      "counteredBy": [
+        8,
+        81,
+        78
+      ],
+      "synergies": [
+        106,
+        124,
+        90,
+        2,
+        3
+      ],
+      "bestPartners": [
+        106,
+        124,
+        90,
+        2,
+        3
+      ],
+      "goodAgainst": [
+        17,
+        27,
+        21,
+        16,
+        118
+      ],
+      "badAgainst": [
+        8,
+        81,
+        78
+      ],
+      "goodWith": [
+        106,
+        124,
+        90,
+        2,
+        3
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 77
+    },
+    {
+      "counters": [
+        24,
+        102,
+        111,
+        9,
+        90
+      ],
+      "counteredBy": [
+        30,
+        120,
+        128,
+        62,
+        125
+      ],
+      "synergies": [
+        24,
+        51,
+        112,
+        34,
+        3
+      ],
+      "bestPartners": [
+        24,
+        51,
+        112,
+        34,
+        3
+      ],
+      "goodAgainst": [
+        24,
+        102,
+        111,
+        9,
+        90
+      ],
+      "badAgainst": [
+        30,
+        120,
+        128,
+        62,
+        125
+      ],
+      "goodWith": [
+        24,
+        51,
+        112,
+        34,
+        3
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/khufra/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 78
+    },
+    {
+      "counters": [
+        8,
+        48,
+        121,
+        105,
+        101
+      ],
+      "counteredBy": [
+        9,
+        35,
+        17,
+        54,
+        21
+      ],
+      "synergies": [
+        87,
+        112,
+        73,
+        124,
+        101
+      ],
+      "bestPartners": [
+        87,
+        112,
+        73,
+        124,
+        101
+      ],
+      "goodAgainst": [
+        8,
+        48,
+        121,
+        105,
+        101
+      ],
+      "badAgainst": [
+        9,
+        35,
+        17,
+        54,
+        21
+      ],
+      "goodWith": [
+        87,
+        112,
+        73,
+        124,
+        101
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 79
+    },
+    {
+      "counters": [
+        40,
+        68,
+        81,
+        14,
+        41
+      ],
+      "counteredBy": [
+        48,
+        89,
+        118
+      ],
+      "synergies": [
+        132,
+        95,
+        72,
+        11,
+        88
+      ],
+      "bestPartners": [
+        132,
+        95,
+        72,
+        11,
+        88
+      ],
+      "goodAgainst": [
+        40,
+        68,
+        81,
+        14,
+        41
+      ],
+      "badAgainst": [
+        48,
+        89,
+        118
+      ],
+      "goodWith": [
+        132,
+        95,
+        72,
+        11,
+        88
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 80
+    },
+    {
+      "counters": [
+        20,
+        102,
+        106,
+        54,
+        113
+      ],
+      "counteredBy": [
+        116,
+        85,
+        80,
+        40,
+        68
+      ],
+      "synergies": [
+        96,
+        48,
+        11,
+        122,
+        52
+      ],
+      "bestPartners": [
+        96,
+        48,
+        11,
+        122,
+        52
+      ],
+      "goodAgainst": [
+        20,
+        102,
+        106,
+        54,
+        113
+      ],
+      "badAgainst": [
+        116,
+        85,
+        80,
+        40,
+        68
+      ],
+      "goodWith": [
+        96,
+        48,
+        11,
+        122,
+        52
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 81
+    },
+    {
+      "counters": [
+        106,
+        39,
+        87,
+        45,
+        46
+      ],
+      "counteredBy": [
+        83,
+        101,
+        57
+      ],
+      "synergies": [
+        27,
+        20,
+        83,
+        55,
+        48
+      ],
+      "bestPartners": [
+        27,
+        20,
+        83,
+        55,
+        48
+      ],
+      "goodAgainst": [
+        106,
+        39,
+        87,
+        45,
+        46
+      ],
+      "badAgainst": [
+        83,
+        101,
+        57
+      ],
+      "goodWith": [
+        27,
+        20,
+        83,
+        55,
+        48
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/terizla/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 82
+    },
+    {
+      "counters": [
+        87,
+        99,
+        106,
+        82,
+        49
+      ],
+      "counteredBy": [
+        26,
+        97,
+        120,
+        16,
+        51
+      ],
+      "synergies": [
+        64,
+        27,
+        98,
+        35,
+        82
+      ],
+      "bestPartners": [
+        64,
+        27,
+        98,
+        35,
+        82
+      ],
+      "goodAgainst": [
+        87,
+        99,
+        106,
+        82,
+        49
+      ],
+      "badAgainst": [
+        26,
+        97,
+        120,
+        16,
+        51
+      ],
+      "goodWith": [
+        64,
+        27,
+        98,
+        35,
+        82
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 83
+    },
+    {
+      "counters": [
+        104,
+        93,
+        23,
+        90,
+        69
+      ],
+      "counteredBy": [
+        3,
+        24,
+        127,
+        12,
+        76
+      ],
+      "synergies": [
+        67,
+        118,
+        85,
+        46,
+        50
+      ],
+      "bestPartners": [
+        67,
+        118,
+        85,
+        46,
+        50
+      ],
+      "goodAgainst": [
+        104,
+        93,
+        23,
+        90,
+        69
+      ],
+      "badAgainst": [
+        3,
+        24,
+        127,
+        12,
+        76
+      ],
+      "goodWith": [
+        67,
+        118,
+        85,
+        46,
+        50
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 84
+    },
+    {
+      "counters": [
+        59,
+        81,
+        4,
+        48,
+        110
+      ],
+      "counteredBy": [
+        32,
+        5,
+        45
+      ],
+      "synergies": [
+        19,
+        84,
+        27,
+        104,
+        87
+      ],
+      "bestPartners": [
+        19,
+        84,
+        27,
+        104,
+        87
+      ],
+      "goodAgainst": [
+        59,
+        81,
+        4,
+        48,
+        110
+      ],
+      "badAgainst": [
+        32,
+        5,
+        45
+      ],
+      "goodWith": [
+        19,
+        84,
+        27,
+        104,
+        87
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 85
+    },
+    {
+      "counters": [
+        32,
+        28,
+        60,
+        46,
+        99
+      ],
+      "counteredBy": [
+        22,
+        103,
+        110
+      ],
+      "synergies": [
+        110,
+        125,
+        42,
+        20,
+        10
+      ],
+      "bestPartners": [
+        110,
+        125,
+        42,
+        20,
+        10
+      ],
+      "goodAgainst": [
+        32,
+        28,
+        60,
+        46,
+        99
+      ],
+      "badAgainst": [
+        22,
+        103,
+        110
+      ],
+      "goodWith": [
+        110,
+        125,
+        42,
+        20,
+        10
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 86
+    },
+    {
+      "counters": [
+        73,
+        50,
+        132,
+        45,
+        111
+      ],
+      "counteredBy": [
+        11,
+        62,
+        83,
+        110,
+        40
+      ],
+      "synergies": [
+        48,
+        79,
+        112,
+        105,
+        121
+      ],
+      "bestPartners": [
+        48,
+        79,
+        112,
+        105,
+        121
+      ],
+      "goodAgainst": [
+        73,
+        50,
+        132,
+        45,
+        111
+      ],
+      "badAgainst": [
+        11,
+        62,
+        83,
+        110,
+        40
+      ],
+      "goodWith": [
+        48,
+        79,
+        112,
+        105,
+        121
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 87
+    },
+    {
+      "counters": [
+        15,
+        53,
+        87,
+        51,
+        111
+      ],
+      "counteredBy": [
+        22,
+        67,
+        34,
+        108
+      ],
+      "synergies": [
+        29,
+        73,
+        83,
+        80,
+        23
+      ],
+      "bestPartners": [
+        29,
+        73,
+        83,
+        80,
+        23
+      ],
+      "goodAgainst": [
+        15,
+        53,
+        87,
+        51,
+        111
+      ],
+      "badAgainst": [
+        22,
+        67,
+        34,
+        108
+      ],
+      "goodWith": [
+        29,
+        73,
+        83,
+        80,
+        23
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 88
+    },
+    {
+      "counters": [
+        121,
+        93,
+        87,
+        64,
+        100
+      ],
+      "counteredBy": [
+        12,
+        68,
+        106,
+        133,
+        29
+      ],
+      "synergies": [
+        73,
+        55,
+        76,
+        37,
+        105
+      ],
+      "bestPartners": [
+        73,
+        55,
+        76,
+        37,
+        105
+      ],
+      "goodAgainst": [
+        121,
+        93,
+        87,
+        64,
+        100
+      ],
+      "badAgainst": [
+        12,
+        68,
+        106,
+        133,
+        29
+      ],
+      "goodWith": [
+        73,
+        55,
+        76,
+        37,
+        105
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 89
+    },
+    {
+      "counters": [
+        112,
+        109,
+        27,
+        110,
+        55
+      ],
+      "counteredBy": [
+        39,
+        70,
+        99,
+        37,
+        84
+      ],
+      "synergies": [
+        35,
+        98,
+        70,
+        104,
+        20
+      ],
+      "bestPartners": [
+        35,
+        98,
+        70,
+        104,
+        20
+      ],
+      "goodAgainst": [
+        112,
+        109,
+        27,
+        110,
+        55
+      ],
+      "badAgainst": [
+        39,
+        70,
+        99,
+        37,
+        84
+      ],
+      "goodWith": [
+        35,
+        98,
+        70,
+        104,
+        20
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 90
+    },
+    {
+      "counters": [
+        20,
+        117,
+        44,
+        59,
+        82
+      ],
+      "counteredBy": [
+        121,
+        69,
+        51
+      ],
+      "synergies": [
+        125,
+        42,
+        96,
+        89,
+        48
+      ],
+      "bestPartners": [
+        125,
+        42,
+        96,
+        89,
+        48
+      ],
+      "goodAgainst": [
+        20,
+        117,
+        44,
+        59,
+        82
+      ],
+      "badAgainst": [
+        121,
+        69,
+        51
+      ],
+      "goodWith": [
+        125,
+        42,
+        96,
+        89,
+        48
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 91
+    },
+    {
+      "counters": [
+        94,
+        124,
+        104,
+        32,
+        5
+      ],
+      "counteredBy": [
+        110,
+        83,
+        53
+      ],
+      "synergies": [
+        48,
+        112,
+        124,
+        102,
+        55
+      ],
+      "bestPartners": [
+        48,
+        112,
+        124,
+        102,
+        55
+      ],
+      "goodAgainst": [
+        94,
+        124,
+        104,
+        32,
+        5
+      ],
+      "badAgainst": [
+        110,
+        83,
+        53
+      ],
+      "goodWith": [
+        48,
+        112,
+        124,
+        102,
+        55
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 92
+    },
+    {
+      "counters": [
+        18,
+        94,
+        15,
+        34,
+        32
+      ],
+      "counteredBy": [
+        47,
+        132,
+        84,
+        89,
+        75
+      ],
+      "synergies": [
+        34,
+        112,
+        48,
+        55,
+        102
+      ],
+      "bestPartners": [
+        34,
+        112,
+        48,
+        55,
+        102
+      ],
+      "goodAgainst": [
+        18,
+        94,
+        15,
+        34,
+        32
+      ],
+      "badAgainst": [
+        47,
+        132,
+        84,
+        89,
+        75
+      ],
+      "goodWith": [
+        34,
+        112,
+        48,
+        55,
+        102
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 93
+    },
+    {
+      "counters": [
+        54,
+        20,
+        61,
+        16,
+        35
+      ],
+      "counteredBy": [
+        92,
+        76,
+        93,
+        131,
+        60
+      ],
+      "synergies": [
+        53,
+        18,
+        124,
+        105,
+        121
+      ],
+      "bestPartners": [
+        53,
+        18,
+        124,
+        105,
+        121
+      ],
+      "goodAgainst": [
+        54,
+        20,
+        61,
+        16,
+        35
+      ],
+      "badAgainst": [
+        92,
+        76,
+        93,
+        131,
+        60
+      ],
+      "goodWith": [
+        53,
+        18,
+        124,
+        105,
+        121
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 94
+    },
+    {
+      "counters": [
+        104,
+        74,
+        49,
+        20,
+        90
+      ],
+      "counteredBy": [
+        68,
+        88,
+        89
+      ],
+      "synergies": [
+        101,
+        80,
+        11,
+        27,
+        73
+      ],
+      "bestPartners": [
+        101,
+        80,
+        11,
+        27,
+        73
+      ],
+      "goodAgainst": [
+        104,
+        74,
+        49,
+        20,
+        90
+      ],
+      "badAgainst": [
+        68,
+        88,
+        89
+      ],
+      "goodWith": [
+        101,
+        80,
+        11,
+        27,
+        73
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 95
+    },
+    {
+      "counters": [
+        76,
+        34,
+        117,
+        124,
+        110
+      ],
+      "counteredBy": [
+        101,
+        51,
+        97
+      ],
+      "synergies": [
+        110,
+        125,
+        73,
+        91,
+        81
+      ],
+      "bestPartners": [
+        110,
+        125,
+        73,
+        91,
+        81
+      ],
+      "goodAgainst": [
+        76,
+        34,
+        117,
+        124,
+        110
+      ],
+      "badAgainst": [
+        101,
+        51,
+        97
+      ],
+      "goodWith": [
+        110,
+        125,
+        73,
+        91,
+        81
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 96
+    },
+    {
+      "counters": [
+        83,
+        28,
+        107,
+        93,
+        90
+      ],
+      "counteredBy": [
+        63,
+        130,
+        106
+      ],
+      "synergies": [
+        117,
+        8,
+        72,
+        11,
+        28
+      ],
+      "bestPartners": [
+        117,
+        8,
+        72,
+        11,
+        28
+      ],
+      "goodAgainst": [
+        83,
+        28,
+        107,
+        93,
+        90
+      ],
+      "badAgainst": [
+        63,
+        130,
+        106
+      ],
+      "goodWith": [
+        117,
+        8,
+        72,
+        11,
+        28
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 97
+    },
+    {
+      "counters": [
+        32,
+        113,
+        16,
+        90,
+        121
+      ],
+      "counteredBy": [
+        43,
+        124,
+        116,
+        126,
+        117
+      ],
+      "synergies": [
+        124,
+        110,
+        3,
+        83,
+        45
+      ],
+      "bestPartners": [
+        124,
+        110,
+        3,
+        83,
+        45
+      ],
+      "goodAgainst": [
+        32,
+        113,
+        16,
+        90,
+        121
+      ],
+      "badAgainst": [
+        43,
+        124,
+        116,
+        126,
+        117
+      ],
+      "goodWith": [
+        124,
+        110,
+        3,
+        83,
+        45
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 98
+    },
+    {
+      "counters": [
+        106,
+        90,
+        7,
+        45,
+        110
+      ],
+      "counteredBy": [
+        23,
+        83,
+        4,
+        28,
+        2
+      ],
+      "synergies": [
+        112,
+        14,
+        34,
+        27,
+        73
+      ],
+      "bestPartners": [
+        112,
+        14,
+        34,
+        27,
+        73
+      ],
+      "goodAgainst": [
+        106,
+        90,
+        7,
+        45,
+        110
+      ],
+      "badAgainst": [
+        23,
+        83,
+        4,
+        28,
+        2
+      ],
+      "goodWith": [
+        112,
+        14,
+        34,
+        27,
+        73
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 99
+    },
+    {
+      "counters": [
+        8,
+        43,
+        73,
+        70,
+        24
+      ],
+      "counteredBy": [
+        3,
+        88,
+        99
+      ],
+      "synergies": [
+        73,
+        65,
+        105,
+        124,
+        12
+      ],
+      "bestPartners": [
+        73,
+        65,
+        105,
+        124,
+        12
+      ],
+      "goodAgainst": [
+        8,
+        43,
+        73,
+        70,
+        24
+      ],
+      "badAgainst": [
+        3,
+        88,
+        99
+      ],
+      "goodWith": [
+        73,
+        65,
+        105,
+        124,
+        12
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-17",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 100
+    },
+    {
+      "counters": [
+        20,
+        33,
+        83,
+        102,
+        58
+      ],
+      "counteredBy": [
+        21,
+        56,
+        17,
+        110,
+        121
+      ],
+      "synergies": [
+        125,
+        115,
+        52,
+        50,
+        48
+      ],
+      "bestPartners": [
+        125,
+        115,
+        52,
+        50,
+        48
+      ],
+      "goodAgainst": [
+        20,
+        33,
+        83,
+        102,
+        58
+      ],
+      "badAgainst": [
+        21,
+        56,
+        17,
+        110,
+        121
+      ],
+      "goodWith": [
+        125,
+        115,
+        52,
+        50,
+        48
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 101
+    },
+    {
+      "counters": [
+        24,
+        83,
+        57,
+        96,
+        113
+      ],
+      "counteredBy": [
+        33,
+        46,
+        78,
+        81,
+        101
+      ],
+      "synergies": [
+        11,
+        44,
+        92,
+        93,
+        128
+      ],
+      "bestPartners": [
+        11,
+        44,
+        92,
+        93,
+        128
+      ],
+      "goodAgainst": [
+        24,
+        83,
+        57,
+        96,
+        113
+      ],
+      "badAgainst": [
+        33,
+        46,
+        78,
+        81,
+        101
+      ],
+      "goodWith": [
+        11,
+        44,
+        92,
+        93,
+        128
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 102
+    },
+    {
+      "counters": [
+        24,
+        83,
+        8,
+        34,
+        86
+      ],
+      "counteredBy": [
+        81,
+        78,
+        114
+      ],
+      "synergies": [
+        11,
+        4,
+        88,
+        62,
+        118
+      ],
+      "bestPartners": [
+        11,
+        4,
+        88,
+        62,
+        118
+      ],
+      "goodAgainst": [
+        24,
+        83,
+        8,
+        34,
+        86
+      ],
+      "badAgainst": [
+        81,
+        78,
+        114
+      ],
+      "goodWith": [
+        11,
+        4,
+        88,
+        62,
+        118
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 103
+    },
+    {
+      "counters": [
+        109,
+        32,
+        8,
+        42,
+        66
+      ],
+      "counteredBy": [
+        4,
+        17,
+        29,
+        31,
+        38
+      ],
+      "synergies": [
+        51,
+        3,
+        24,
+        90,
+        16
+      ],
+      "bestPartners": [
+        51,
+        3,
+        24,
+        90,
+        16
+      ],
+      "goodAgainst": [
+        109,
+        32,
+        8,
+        42,
+        66
+      ],
+      "badAgainst": [
+        4,
+        17,
+        29,
+        31,
+        38
+      ],
+      "goodWith": [
+        51,
+        3,
+        24,
+        90,
+        16
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 104
+    },
+    {
+      "counters": [
+        34,
+        60,
+        87,
+        70,
+        99
+      ],
+      "counteredBy": [
+        26,
+        31,
+        63,
+        79,
+        56
+      ],
+      "synergies": [
+        73,
+        48,
+        87,
+        100,
+        89
+      ],
+      "bestPartners": [
+        73,
+        48,
+        87,
+        100,
+        89
+      ],
+      "goodAgainst": [
+        34,
+        60,
+        87,
+        70,
+        99
+      ],
+      "badAgainst": [
+        26,
+        31,
+        63,
+        79,
+        56
+      ],
+      "goodWith": [
+        73,
+        48,
+        87,
+        100,
+        89
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "matchupDataSourceUrl": "https://mlbbcore.com/heroes/beatrix/counters/",
+      "matchupDataCoverage": "Source page publishes up to 8 entries per category; fewer shown here where the captured search excerpt exposed fewer entries.",
+      "id": 105
+    },
+    {
+      "counters": [
+        89,
+        73,
+        22,
+        97,
+        29
+      ],
+      "counteredBy": [
+        28,
+        59,
+        74,
+        82,
+        99
+      ],
+      "synergies": [
+        110,
+        62,
+        77,
+        80,
+        11
+      ],
+      "bestPartners": [
+        110,
+        62,
+        77,
+        80,
+        11
+      ],
+      "goodAgainst": [
+        89,
+        73,
+        22,
+        97,
+        29
+      ],
+      "badAgainst": [
+        28,
+        59,
+        74,
+        82,
+        99
+      ],
+      "goodWith": [
+        110,
+        62,
+        77,
+        80,
+        11
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 106
+    },
+    {
+      "counters": [
+        27,
+        104,
+        59,
+        50,
+        117
+      ],
+      "counteredBy": [
+        20,
+        122,
+        97
+      ],
+      "synergies": [
+        48,
+        87,
+        20,
+        98,
+        22
+      ],
+      "bestPartners": [
+        48,
+        87,
+        20,
+        98,
+        22
+      ],
+      "goodAgainst": [
+        27,
+        104,
+        59,
+        50,
+        117
+      ],
+      "badAgainst": [
+        20,
+        122,
+        97
+      ],
+      "goodWith": [
+        48,
+        87,
+        20,
+        98,
+        22
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 107
+    },
+    {
+      "counters": [
+        104,
+        6,
+        88,
+        54,
+        74
+      ],
+      "counteredBy": [
+        4,
+        112,
+        34
+      ],
+      "synergies": [
+        120,
+        62,
+        97,
+        85,
+        95
+      ],
+      "bestPartners": [
+        120,
+        62,
+        97,
+        85,
+        95
+      ],
+      "goodAgainst": [
+        104,
+        6,
+        88,
+        54,
+        74
+      ],
+      "badAgainst": [
+        4,
+        112,
+        34
+      ],
+      "goodWith": [
+        120,
+        62,
+        97,
+        85,
+        95
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 108
+    },
+    {
+      "counters": [
+        123,
+        132,
+        65,
+        115,
+        12
+      ],
+      "counteredBy": [
+        104,
+        21,
+        39,
+        56,
+        90
+      ],
+      "synergies": [
+        118,
+        125,
+        82,
+        101,
+        124
+      ],
+      "bestPartners": [
+        118,
+        125,
+        82,
+        101,
+        124
+      ],
+      "goodAgainst": [
+        123,
+        132,
+        65,
+        115,
+        12
+      ],
+      "badAgainst": [
+        104,
+        21,
+        39,
+        56,
+        90
+      ],
+      "goodWith": [
+        118,
+        125,
+        82,
+        101,
+        124
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 109
+    },
+    {
+      "counters": [
+        87,
+        101,
+        83,
+        92,
+        86
+      ],
+      "counteredBy": [
+        35,
+        124,
+        49,
+        116,
+        90
+      ],
+      "synergies": [
+        125,
+        96,
+        86,
+        36,
+        115
+      ],
+      "bestPartners": [
+        125,
+        96,
+        86,
+        36,
+        115
+      ],
+      "goodAgainst": [
+        87,
+        101,
+        83,
+        92,
+        86
+      ],
+      "badAgainst": [
+        35,
+        124,
+        49,
+        116,
+        90
+      ],
+      "goodWith": [
+        125,
+        96,
+        86,
+        36,
+        115
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 110
+    },
+    {
+      "counters": [
+        4,
+        46,
+        73,
+        89,
+        118
+      ],
+      "counteredBy": [
+        78,
+        18,
+        36,
+        20,
+        23
+      ],
+      "synergies": [
+        102,
+        87,
+        3,
+        34,
+        53
+      ],
+      "bestPartners": [
+        102,
+        87,
+        3,
+        34,
+        53
+      ],
+      "goodAgainst": [
+        4,
+        46,
+        73,
+        89,
+        118
+      ],
+      "badAgainst": [
+        78,
+        18,
+        36,
+        20,
+        23
+      ],
+      "goodWith": [
+        102,
+        87,
+        3,
+        34,
+        53
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 111
+    },
+    {
+      "counters": [
+        132,
+        4,
+        83,
+        84,
+        76
+      ],
+      "counteredBy": [
+        15,
+        90,
+        113,
+        10,
+        66
+      ],
+      "synergies": [
+        87,
+        124,
+        93,
+        128,
+        92
+      ],
+      "bestPartners": [
+        87,
+        124,
+        93,
+        128,
+        92
+      ],
+      "goodAgainst": [
+        132,
+        4,
+        83,
+        84,
+        76
+      ],
+      "badAgainst": [
+        15,
+        90,
+        113,
+        10,
+        66
+      ],
+      "goodWith": [
+        87,
+        124,
+        93,
+        128,
+        92
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 112
+    },
+    {
+      "counters": [
+        48,
+        112,
+        121,
+        124,
+        118
+      ],
+      "counteredBy": [
+        41,
+        43,
+        49,
+        47,
+        71
+      ],
+      "synergies": [
+        102,
+        98,
+        27,
+        35,
+        32
+      ],
+      "bestPartners": [
+        102,
+        98,
+        27,
+        35,
+        32
+      ],
+      "goodAgainst": [
+        48,
+        112,
+        121,
+        124,
+        118
+      ],
+      "badAgainst": [
+        41,
+        43,
+        49,
+        47,
+        71
+      ],
+      "goodWith": [
+        102,
+        98,
+        27,
+        35,
+        32
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 113
+    },
+    {
+      "counters": [
+        20,
+        73,
+        7,
+        118,
+        64
+      ],
+      "counteredBy": [
+        42,
+        66,
+        5,
+        11,
+        18
+      ],
+      "synergies": [
+        73,
+        20,
+        17,
+        110
+      ],
+      "bestPartners": [
+        73,
+        20,
+        17,
+        110
+      ],
+      "goodAgainst": [
+        20,
+        73,
+        7,
+        118,
+        64
+      ],
+      "badAgainst": [
+        42,
+        66,
+        5,
+        11,
+        18
+      ],
+      "goodWith": [
+        73,
+        20,
+        17,
+        110
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 114
+    },
+    {
+      "counters": [
+        70,
+        59,
+        19,
+        106,
+        104
+      ],
+      "counteredBy": [
+        51,
+        24,
+        109,
+        16,
+        64
+      ],
+      "synergies": [
+        101,
+        110,
+        125,
+        33,
+        128
+      ],
+      "bestPartners": [
+        101,
+        110,
+        125,
+        33,
+        128
+      ],
+      "goodAgainst": [
+        70,
+        59,
+        19,
+        106,
+        104
+      ],
+      "badAgainst": [
+        51,
+        24,
+        109,
+        16,
+        64
+      ],
+      "goodWith": [
+        101,
+        110,
+        125,
+        33,
+        128
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 115
+    },
+    {
+      "counters": [
+        81,
+        76,
+        110,
+        98,
+        4
+      ],
+      "counteredBy": [
+        80,
+        74,
+        6
+      ],
+      "synergies": [
+        89,
+        93,
+        97,
+        35,
+        6
+      ],
+      "bestPartners": [
+        89,
+        93,
+        97,
+        35,
+        6
+      ],
+      "goodAgainst": [
+        81,
+        76,
+        110,
+        98,
+        4
+      ],
+      "badAgainst": [
+        80,
+        74,
+        6
+      ],
+      "goodWith": [
+        89,
+        93,
+        97,
+        35,
+        6
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 116
+    },
+    {
+      "counters": [
+        104,
+        7,
+        103,
+        20,
+        98
+      ],
+      "counteredBy": [
+        57,
+        23,
+        91,
+        48,
+        96
+      ],
+      "synergies": [
+        48,
+        118,
+        79,
+        105,
+        55
+      ],
+      "bestPartners": [
+        48,
+        118,
+        79,
+        105,
+        55
+      ],
+      "goodAgainst": [
+        104,
+        7,
+        103,
+        20,
+        98
+      ],
+      "badAgainst": [
+        57,
+        23,
+        91,
+        48,
+        96
+      ],
+      "goodWith": [
+        48,
+        118,
+        79,
+        105,
+        55
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 117
+    },
+    {
+      "counters": [
+        27,
+        8,
+        83,
+        60,
+        98
+      ],
+      "counteredBy": [
+        31,
+        12,
+        33,
+        114,
+        42
+      ],
+      "synergies": [
+        30,
+        21,
+        17,
+        84,
+        67
+      ],
+      "bestPartners": [
+        30,
+        21,
+        17,
+        84,
+        67
+      ],
+      "goodAgainst": [
+        27,
+        8,
+        83,
+        60,
+        98
+      ],
+      "badAgainst": [
+        31,
+        12,
+        33,
+        114,
+        42
+      ],
+      "goodWith": [
+        30,
+        21,
+        17,
+        84,
+        67
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 118
+    },
+    {
+      "counters": [
+        48,
+        11,
+        57,
+        60,
+        121
+      ],
+      "counteredBy": [
+        24,
+        84,
+        104
+      ],
+      "synergies": [
+        33,
+        107,
+        98,
+        3,
+        35
+      ],
+      "bestPartners": [
+        33,
+        107,
+        98,
+        3,
+        35
+      ],
+      "goodAgainst": [
+        48,
+        11,
+        57,
+        60,
+        121
+      ],
+      "badAgainst": [
+        24,
+        84,
+        104
+      ],
+      "goodWith": [
+        33,
+        107,
+        98,
+        3,
+        35
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 119
+    },
+    {
+      "counters": [
+        83,
+        123,
+        78,
+        125,
+        29
+      ],
+      "counteredBy": [
+        45,
+        127,
+        50
+      ],
+      "synergies": [
+        124,
+        76,
+        108,
+        101,
+        127
+      ],
+      "bestPartners": [
+        124,
+        76,
+        108,
+        101,
+        127
+      ],
+      "goodAgainst": [
+        83,
+        123,
+        78,
+        125,
+        29
+      ],
+      "badAgainst": [
+        45,
+        127,
+        50
+      ],
+      "goodWith": [
+        124,
+        76,
+        108,
+        101,
+        127
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 120
+    },
+    {
+      "counters": [
+        34,
+        101,
+        106,
+        59,
+        81
+      ],
+      "counteredBy": [
+        89,
+        26,
+        63,
+        65,
+        69
+      ],
+      "synergies": [
+        48,
+        73,
+        87,
+        34,
+        117
+      ],
+      "bestPartners": [
+        48,
+        73,
+        87,
+        34,
+        117
+      ],
+      "goodAgainst": [
+        34,
+        101,
+        106,
+        59,
+        81
+      ],
+      "badAgainst": [
+        89,
+        26,
+        63,
+        65,
+        69
+      ],
+      "goodWith": [
+        48,
+        73,
+        87,
+        34,
+        117
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 121
+    },
+    {
+      "counters": [
+        34,
+        101,
+        83,
+        125,
+        112
+      ],
+      "counteredBy": [
+        3,
+        24,
+        21
+      ],
+      "synergies": [
+        118,
+        110,
+        125,
+        101,
+        81
+      ],
+      "bestPartners": [
+        118,
+        110,
+        125,
+        101,
+        81
+      ],
+      "goodAgainst": [
+        34,
+        101,
+        83,
+        125,
+        112
+      ],
+      "badAgainst": [
+        3,
+        24,
+        21
+      ],
+      "goodWith": [
+        118,
+        110,
+        125,
+        101,
+        81
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 122
+    },
+    {
+      "counters": [
+        2,
+        72,
+        4,
+        127,
+        9
+      ],
+      "counteredBy": [
+        109,
+        34,
+        120,
+        16
+      ],
+      "synergies": [
+        27,
+        4,
+        11,
+        124,
+        28
+      ],
+      "bestPartners": [
+        27,
+        4,
+        11,
+        124,
+        28
+      ],
+      "goodAgainst": [
+        2,
+        72,
+        4,
+        127,
+        9
+      ],
+      "badAgainst": [
+        109,
+        34,
+        120,
+        16
+      ],
+      "goodWith": [
+        27,
+        4,
+        11,
+        124,
+        28
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 123
+    },
+    {
+      "counters": [
+        110,
+        98,
+        44,
+        42,
+        51
+      ],
+      "counteredBy": [
+        7,
+        37,
+        52,
+        54,
+        60
+      ],
+      "synergies": [
+        49,
+        112,
+        46,
+        120,
+        92
+      ],
+      "bestPartners": [
+        49,
+        112,
+        46,
+        120,
+        92
+      ],
+      "goodAgainst": [
+        110,
+        98,
+        44,
+        42,
+        51
+      ],
+      "badAgainst": [
+        7,
+        37,
+        52,
+        54,
+        60
+      ],
+      "goodWith": [
+        49,
+        112,
+        46,
+        120,
+        92
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 124
+    },
+    {
+      "counters": [
+        104,
+        35,
+        39,
+        78,
+        24
+      ],
+      "counteredBy": [
+        48,
+        46,
+        120,
+        122
+      ],
+      "synergies": [
+        46,
+        110,
+        101,
+        25,
+        86
+      ],
+      "bestPartners": [
+        46,
+        110,
+        101,
+        25,
+        86
+      ],
+      "goodAgainst": [
+        104,
+        35,
+        39,
+        78,
+        24
+      ],
+      "badAgainst": [
+        48,
+        46,
+        120,
+        122
+      ],
+      "goodWith": [
+        46,
+        110,
+        101,
+        25,
+        86
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 125
+    },
+    {
+      "counters": [
+        24,
+        27,
+        83,
+        98,
+        39
+      ],
+      "counteredBy": [
+        73,
+        42,
+        46
+      ],
+      "synergies": [
+        85,
+        131,
+        79,
+        125,
+        99
+      ],
+      "bestPartners": [
+        85,
+        131,
+        79,
+        125,
+        99
+      ],
+      "goodAgainst": [
+        24,
+        27,
+        83,
+        98,
+        39
+      ],
+      "badAgainst": [
+        73,
+        42,
+        46
+      ],
+      "goodWith": [
+        85,
+        131,
+        79,
+        125,
+        99
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 126
+    },
+    {
+      "counters": [
+        84,
+        120,
+        20,
+        24,
+        26
+      ],
+      "counteredBy": [
+        2,
+        74,
+        123
+      ],
+      "synergies": [
+        124,
+        112,
+        120,
+        73,
+        106
+      ],
+      "bestPartners": [
+        124,
+        112,
+        120,
+        73,
+        106
+      ],
+      "goodAgainst": [
+        84,
+        120,
+        20,
+        24,
+        26
+      ],
+      "badAgainst": [
+        2,
+        74,
+        123
+      ],
+      "goodWith": [
+        124,
+        112,
+        120,
+        73,
+        106
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 127
+    },
+    {
+      "counters": [
+        51,
+        17,
+        78,
+        110
+      ],
+      "counteredBy": [
+        2,
+        60,
+        1
+      ],
+      "synergies": [
+        48,
+        112,
+        132,
+        14,
+        62
+      ],
+      "bestPartners": [
+        48,
+        112,
+        132,
+        14,
+        62
+      ],
+      "goodAgainst": [
+        51,
+        17,
+        78,
+        110
+      ],
+      "badAgainst": [
+        2,
+        60,
+        1
+      ],
+      "goodWith": [
+        48,
+        112,
+        132,
+        14,
+        62
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 128
+    },
+    {
+      "counters": [
+        20,
+        24,
+        6,
+        51,
+        52
+      ],
+      "counteredBy": [
+        110,
+        104,
+        112
+      ],
+      "synergies": [
+        125,
+        101,
+        33,
+        42,
+        24
+      ],
+      "bestPartners": [
+        125,
+        101,
+        33,
+        42,
+        24
+      ],
+      "goodAgainst": [
+        20,
+        24,
+        6,
+        51,
+        52
+      ],
+      "badAgainst": [
+        110,
+        104,
+        112
+      ],
+      "goodWith": [
+        125,
+        101,
+        33,
+        42,
+        24
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 129
+    },
+    {
+      "counters": [
+        51,
+        97,
+        113,
+        24,
+        64
+      ],
+      "counteredBy": [
+        87,
+        48,
+        34
+      ],
+      "synergies": [
+        73,
+        94,
+        39,
+        17,
+        20
+      ],
+      "bestPartners": [
+        73,
+        94,
+        39,
+        17,
+        20
+      ],
+      "goodAgainst": [
+        51,
+        97,
+        113,
+        24,
+        64
+      ],
+      "badAgainst": [
+        87,
+        48,
+        34
+      ],
+      "goodWith": [
+        73,
+        94,
+        39,
+        17,
+        20
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 130
+    },
+    {
+      "counters": [
+        34,
+        94,
+        14,
+        71,
+        8
+      ],
+      "counteredBy": [
+        78,
+        114,
+        106
+      ],
+      "synergies": [
+        11,
+        124,
+        112,
+        2,
+        72
+      ],
+      "bestPartners": [
+        11,
+        124,
+        112,
+        2,
+        72
+      ],
+      "goodAgainst": [
+        34,
+        94,
+        14,
+        71,
+        8
+      ],
+      "badAgainst": [
+        78,
+        114,
+        106
+      ],
+      "goodWith": [
+        11,
+        124,
+        112,
+        2,
+        72
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 131
+    },
+    {
+      "counters": [
+        93,
+        27,
+        32,
+        94,
+        124
+      ],
+      "counteredBy": [
+        53,
+        55,
+        112,
+        109,
+        33
+      ],
+      "synergies": [
+        128,
+        3,
+        124,
+        92,
+        80
+      ],
+      "bestPartners": [
+        128,
+        3,
+        124,
+        92,
+        80
+      ],
+      "goodAgainst": [
+        93,
+        27,
+        32,
+        94,
+        124
+      ],
+      "badAgainst": [
+        53,
+        55,
+        112,
+        109,
+        33
+      ],
+      "goodWith": [
+        128,
+        3,
+        124,
+        92,
+        80
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBB Meta Analyser reverse counter index",
+      "counteredByUpdated": "2026-11-21",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 132
+    },
+    {
+      "counters": [
+        8,
+        89,
+        28,
+        113,
+        83
+      ],
+      "counteredBy": [
+        106,
+        3,
+        101
+      ],
+      "synergies": [
+        55,
+        114,
+        110,
+        79,
+        124
+      ],
+      "bestPartners": [
+        55,
+        114,
+        110,
+        79,
+        124
+      ],
+      "goodAgainst": [
+        8,
+        89,
+        28,
+        113,
+        83
+      ],
+      "badAgainst": [
+        106,
+        3,
+        101
+      ],
+      "goodWith": [
+        55,
+        114,
+        110,
+        79,
+        124
+      ],
+      "countersReason": "",
+      "counteredBySource": "MLBBHub direct ranked counters",
+      "counteredByUpdated": "2026-11-20",
+      "matchupDataSource": "MLBB Meta Analyser (Moonton GMS); MLBBHub direct counters for low-coverage heroes",
+      "matchupDataUpdated": "2026-11-21",
+      "matchupDataWindow": "Past 1 day",
+      "matchupDataRank": "All ranks",
+      "id": 133
+    }
+  ]
+}

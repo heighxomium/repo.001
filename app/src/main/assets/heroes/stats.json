@@ -1,0 +1,1735 @@
+{
+  "version": "2.2.23-tier-2026-11-23",
+  "updated": "2026-11-23",
+  "heroes": [
+    {
+      "stats": {
+        "hp": 2225,
+        "hpGrowth": 153,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 17,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 1
+    },
+    {
+      "stats": {
+        "hp": 2736,
+        "hpGrowth": 246,
+        "attack": 119,
+        "attackGrowth": 8.4,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 2
+    },
+    {
+      "stats": {
+        "hp": 2440,
+        "hpGrowth": 180,
+        "attack": 118,
+        "attackGrowth": 9.7,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 3
+    },
+    {
+      "stats": {
+        "hp": 2570,
+        "hpGrowth": 190,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 4
+    },
+    {
+      "stats": {
+        "hp": 2320,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 5
+    },
+    {
+      "stats": {
+        "hp": 2890,
+        "hpGrowth": 210,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 6
+    },
+    {
+      "stats": {
+        "hp": 2610,
+        "hpGrowth": 195,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 7
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 165,
+        "attack": 115,
+        "attackGrowth": 9,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 8
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 9
+    },
+    {
+      "stats": {
+        "hp": 2800,
+        "hpGrowth": 205,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 10
+    },
+    {
+      "stats": {
+        "hp": 2680,
+        "hpGrowth": 200,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 11
+    },
+    {
+      "stats": {
+        "hp": 2400,
+        "hpGrowth": 140,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 17,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 12
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 138,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 17,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 13
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 105,
+        "attackGrowth": 7,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 14
+    },
+    {
+      "stats": {
+        "hp": 2360,
+        "hpGrowth": 140,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 15
+    },
+    {
+      "stats": {
+        "hp": 2680,
+        "hpGrowth": 200,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 16
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 160,
+        "attack": 115,
+        "attackGrowth": 9,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.9,
+        "movementSpeed": 265
+      },
+      "id": 17
+    },
+    {
+      "stats": {
+        "hp": 2320,
+        "hpGrowth": 135,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 17,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 18
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 210,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 19
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 195,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 20
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 21
+    },
+    {
+      "stats": {
+        "hp": 2650,
+        "hpGrowth": 195,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 22
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 23
+    },
+    {
+      "stats": {
+        "hp": 2460,
+        "hpGrowth": 165,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 265
+      },
+      "id": 24
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 25
+    },
+    {
+      "stats": {
+        "hp": 2700,
+        "hpGrowth": 200,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 265
+      },
+      "id": 26
+    },
+    {
+      "stats": {
+        "hp": 2680,
+        "hpGrowth": 200,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 27
+    },
+    {
+      "stats": {
+        "hp": 2700,
+        "hpGrowth": 205,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 28
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 115,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 29
+    },
+    {
+      "stats": {
+        "hp": 2450,
+        "hpGrowth": 155,
+        "attack": 122,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 30
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 122,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 31
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 32
+    },
+    {
+      "stats": {
+        "hp": 2360,
+        "hpGrowth": 140,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 33
+    },
+    {
+      "stats": {
+        "hp": 2450,
+        "hpGrowth": 140,
+        "attack": 105,
+        "attackGrowth": 7,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 34
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 35
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 36
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 37
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 38
+    },
+    {
+      "stats": {
+        "hp": 2600,
+        "hpGrowth": 185,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 39
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 122,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 40
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 41
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 42
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 43
+    },
+    {
+      "stats": {
+        "hp": 2900,
+        "hpGrowth": 220,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 44
+    },
+    {
+      "stats": {
+        "hp": 2680,
+        "hpGrowth": 200,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 22,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 45
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 46
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 47
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 105,
+        "attackGrowth": 7,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 48
+    },
+    {
+      "stats": {
+        "hp": 2900,
+        "hpGrowth": 220,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 49
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 50
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 51
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 52
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 53
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 54
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 105,
+        "attackGrowth": 7,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 55
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 165,
+        "attack": 115,
+        "attackGrowth": 9,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 56
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 57
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 58
+    },
+    {
+      "stats": {
+        "hp": 2900,
+        "hpGrowth": 220,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 59
+    },
+    {
+      "stats": {
+        "hp": 2520,
+        "hpGrowth": 135,
+        "attack": 118,
+        "attackGrowth": 11,
+        "defense": 17,
+        "magicDefense": 15,
+        "attackSpeed": 0.85,
+        "movementSpeed": 260
+      },
+      "id": 60
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 61
+    },
+    {
+      "stats": {
+        "hp": 2700,
+        "hpGrowth": 200,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 62
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 155,
+        "attack": 115,
+        "attackGrowth": 9,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 63
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 64
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 65
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 66
+    },
+    {
+      "stats": {
+        "hp": 2700,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 67
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 68
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 69
+    },
+    {
+      "stats": {
+        "hp": 2900,
+        "hpGrowth": 220,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 70
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 71
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 72
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 73
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 74
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 75
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 76
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 77
+    },
+    {
+      "stats": {
+        "hp": 2800,
+        "hpGrowth": 200,
+        "attack": 115,
+        "attackGrowth": 9,
+        "defense": 24,
+        "magicDefense": 14,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 78
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 79
+    },
+    {
+      "stats": {
+        "hp": 2620,
+        "hpGrowth": 185,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 80
+    },
+    {
+      "stats": {
+        "hp": 2680,
+        "hpGrowth": 200,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 81
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 82
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 83
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 84
+    },
+    {
+      "stats": {
+        "hp": 2700,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 85
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 86
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 87
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 88
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 89
+    },
+    {
+      "stats": {
+        "hp": 2620,
+        "hpGrowth": 185,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 90
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 91
+    },
+    {
+      "stats": {
+        "hp": 2650,
+        "hpGrowth": 190,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 92
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 93
+    },
+    {
+      "stats": {
+        "hp": 2500,
+        "hpGrowth": 130,
+        "attack": 116,
+        "attackGrowth": 10,
+        "defense": 16,
+        "magicDefense": 14,
+        "attackSpeed": 0.86,
+        "movementSpeed": 265
+      },
+      "id": 94
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 95
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 96
+    },
+    {
+      "stats": {
+        "hp": 2500,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 265
+      },
+      "id": 97
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 98
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 99
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 100
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 101
+    },
+    {
+      "stats": {
+        "hp": 2450,
+        "hpGrowth": 150,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 19,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 102
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 103
+    },
+    {
+      "stats": {
+        "hp": 2900,
+        "hpGrowth": 220,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 25,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 104
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 105
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 106
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 107
+    },
+    {
+      "stats": {
+        "hp": 2750,
+        "hpGrowth": 210,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 108
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 109
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 110
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 111
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 105,
+        "attackGrowth": 7,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 112
+    },
+    {
+      "stats": {
+        "hp": 2700,
+        "hpGrowth": 205,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 113
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 114
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 260
+      },
+      "id": 115
+    },
+    {
+      "stats": {
+        "hp": 2620,
+        "hpGrowth": 185,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 116
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 115,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 117
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 118
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 119
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 120
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 121
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 118,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 260
+      },
+      "id": 122
+    },
+    {
+      "stats": {
+        "hp": 2620,
+        "hpGrowth": 185,
+        "attack": 118,
+        "attackGrowth": 9,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 123
+    },
+    {
+      "stats": {
+        "hp": 2850,
+        "hpGrowth": 215,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 24,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 124
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 125
+    },
+    {
+      "stats": {
+        "hp": 2520,
+        "hpGrowth": 175,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 126
+    },
+    {
+      "stats": {
+        "hp": 2720,
+        "hpGrowth": 205,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 23,
+        "magicDefense": 15,
+        "attackSpeed": 0.84,
+        "movementSpeed": 260
+      },
+      "id": 127
+    },
+    {
+      "stats": {
+        "hp": 2550,
+        "hpGrowth": 175,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 128
+    },
+    {
+      "stats": {
+        "hp": 2380,
+        "hpGrowth": 145,
+        "attack": 112,
+        "attackGrowth": 8,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.8,
+        "movementSpeed": 255
+      },
+      "id": 129
+    },
+    {
+      "stats": {
+        "hp": 2420,
+        "hpGrowth": 145,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 18,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 130
+    },
+    {
+      "stats": {
+        "hp": 2620,
+        "hpGrowth": 185,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.86,
+        "movementSpeed": 260
+      },
+      "id": 131
+    },
+    {
+      "stats": {
+        "hp": 2600,
+        "hpGrowth": 180,
+        "attack": 110,
+        "attackGrowth": 8,
+        "defense": 21,
+        "magicDefense": 15,
+        "attackSpeed": 0.82,
+        "movementSpeed": 260
+      },
+      "id": 132
+    },
+    {
+      "stats": {
+        "hp": 2480,
+        "hpGrowth": 170,
+        "attack": 120,
+        "attackGrowth": 10,
+        "defense": 20,
+        "magicDefense": 15,
+        "attackSpeed": 0.88,
+        "movementSpeed": 265
+      },
+      "id": 133
+    }
+  ]
+}

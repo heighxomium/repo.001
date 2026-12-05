@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "assassin_mid",
+  "label": "Assassin - Roam Mid",
+  "playstyle": "Assassin mid. Roam early, kill side lanes, snowball.",
+  "heroes": [
+    {
+      "name": "Selena",
+      "archetype": "",
+      "note": "Stun + vision, early roam"
+    },
+    {
+      "name": "Kadita",
+      "archetype": "",
+      "note": "Dive + burst"
+    },
+    {
+      "name": "Julian",
+      "archetype": "",
+      "note": "Fighter/Mage combo"
+    },
+    {
+      "name": "Aamon",
+      "archetype": "",
+      "note": "Invis burst"
+    },
+    {
+      "name": "Lylia",
+      "archetype": "",
+      "note": "Poke + roam"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (default)",
+    "Execute (finish)"
+  ],
+  "emblem": "Assassin Emblem — Rupture + Weapon Master + Killing Spree / Lethal Ignition.",
+  "core_items": [
+    "Clock of Destiny",
+    "Genius Wand",
+    "Holy Crystal",
+    "Divine Glaive"
+  ],
+  "strengths": [
+    "Early roam kills snowball"
+  ],
+  "weaknesses": [
+    "Falls off if no kills"
+  ],
+  "win_condition": "Win by early picks + snowball",
+  "lose_condition": "Lose if roam fails and mid tower falls",
+  "objective_templates": {
+    "turtle_contest": "Roam to Turtle, pick jungler/carry.",
+    "turtle_trade": "Give Turtle, roam + pick side lane.",
+    "lord_contest": "Pick carry before Lord, then Lord.",
+    "lord_trade": "Give Lord, pick + defend."
+  }
+}

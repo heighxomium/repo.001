@@ -177,6 +177,7 @@ private fun parsePlan(json: JSONObject): GuidePlan {
 }
 
 // Role -> asset file: Roam -> roam_guide.json, Jungle -> jungle_guide.json, EXP -> exp_guide.json ...
+// Display/log label only; the data lives under guides/<role>/ (see GuideLoader.loadGuideRoot).
 internal fun guideAssetFor(role: String): String = "${role.lowercase()}_guide.json"
 
 // Starting type for a role. The launcher passes the guide TYPE ID ("initiator", "crit", "tank_exp").
@@ -226,8 +227,7 @@ private fun parseBuffList(array: JSONArray?): List<GuideBlessing> {
 }
 
 internal fun loadGuide(context: Context, role: String): GuideData = runCatching {
-    val source = DatasetStore.open(context, guideAssetFor(role)).bufferedReader().use { it.readText() }
-    val root = JSONObject(source)
+    val root = com.mlbb.plus.ui.model.GuideLoader.loadGuideRoot(context, role)
     val roles = root.optJSONArray("roles") ?: root.optJSONArray("plans") ?: root.optJSONArray("types") ?: JSONArray()
     val plans = buildList {
         for (index in 0 until roles.length()) {

@@ -1,0 +1,226 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Buy Boots and select a Roaming Blessing early and stay with the team. Avoid taking minions or jungle camps when doing so would deny a teammate farm; use safe rotations to earn assist and vision value.",
+      "checklist": [
+        "Buy Roam",
+        "Stay near mid/jungler",
+        "Don't walk alone into dark bush enemy buff"
+      ],
+      "vision": "Mid bush + jungler buff",
+      "decision": "If invade, retreat and ping — don't trade HP.",
+      "dont": "Don't take jungler's camps.",
+      "callout": "Stay safe, don't take farm",
+      "compact": "Setup - Stay safe, don't take farm",
+      "instruction": "Buy Boots and select a Roaming Blessing early and stay with the team. Avoid taking minions or jungle camps when doing so would deny a teammate farm; use safe rotations to earn assist and vision value.",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early Rotate",
+      "description": "Help mid clear and heal them after they take damage. Then go to the lane that needs help most.",
+      "checklist": [
+        "Help mid (don't take last hits)",
+        "Heal mid after poke",
+        "Rotate to Gold if marksman pressured"
+      ],
+      "vision": "Mid + Gold river",
+      "decision": "Follow strongest nearby teammate.",
+      "dont": "Don't heal full-HP ally — waste of Favor proc.",
+      "callout": "Help mid, heal and rotate",
+      "compact": "Early Rotate - Help mid, heal and rotate",
+      "instruction": "Help mid clear and heal them after they take damage. Then go to the lane that needs help most.",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Rotate with a teammate toward Turtle river before the expected spawn. Keep healing utility ready and stay behind a frontline ally; do not enter dark areas alone.",
+      "checklist": [
+        "Begin rotating toward Turtle around 1:40–1:45 with an ally; adapt to the in-game timer",
+        "Favor proc ready",
+        "Position behind frontline"
+      ],
+      "vision": "Turtle river bush",
+      "decision": "If team is split, don't go alone.",
+      "dont": "Don't stand in area skill at pit entrance.",
+      "callout": "Go with teammate, save heal",
+      "compact": "Turtle Setup - Go with teammate, save heal",
+      "instruction": "Rotate with a teammate toward Turtle river before the expected spawn. Keep healing utility ready and stay behind a frontline ally; do not enter dark areas alone.",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "Get to Turtle early. Heal jungler, don't stand together where one skill hits everyone (AoE).",
+      "checklist": [
+        "Heal jungler when focused",
+        "Use stun/slow to protect",
+        "Don't stack with team in pit"
+      ],
+      "vision": "Pit entrance",
+      "decision": "Use major healing or control when it can change the fight; do not spend it on harmless poke.",
+      "dont": "Don't Ultimate at full HP.",
+      "callout": "Heal jungler, don't group too close",
+      "compact": "First Turtle - Heal jungler, don't group too close",
+      "instruction": "Get to Turtle early. Heal jungler, don't stand together where one skill hits everyone (AoE).",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Follow the team or the ally who needs support most. Heal after trades when safe, reset if low, and avoid crossing dark river alone.",
+      "checklist": [
+        "Heal lowest-HP ally",
+        "Reset if low",
+        "Escort marksman/mid"
+      ],
+      "vision": "Lane bushes",
+      "decision": "If low on heal/Ultimate, run away.",
+      "dont": "Don't walk alone into dark bush river alone.",
+      "callout": "Follow carry, go back if low",
+      "compact": "Post-Turtle - Follow carry, go back if low",
+      "instruction": "Follow the team or the ally who needs support most. Heal after trades when safe, reset if low, and avoid crossing dark river alone.",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Turtle Setup / Mid Game",
+      "description": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Heal or reset when safe, but do not delay or force the objective solely around one healing cooldown.",
+      "checklist": [
+        "Heal or reset if safe before Turtle",
+        "Setup 20s early",
+        "Favor proc ready"
+      ],
+      "vision": "Turtle pit",
+      "decision": "If the team is low, reset if safe; do not force or abandon the objective solely around a heal cooldown.",
+      "dont": "Don't force a fight solely because a healing skill is ready or on cooldown.",
+      "callout": "Check the in-game Turtle timer and set up",
+      "compact": "Turtle Setup - Check timer and position",
+      "instruction": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Heal or reset when safe, but do not delay or force the objective solely around one healing cooldown.",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Rotations",
+      "description": "Stay near frontline + marksman. Save Ultimate for team fight, not for small poke damage.",
+      "checklist": [
+        "Stay behind tank, near marksman",
+        "Save Ultimate for enemy Ultimate",
+        "Buy anti-heal if needed"
+      ],
+      "vision": "Mid + Lord pit by 7:30",
+      "decision": "Use Ultimate when enemy commits, not on poke.",
+      "dont": "Don't use Ultimate to heal one poke.",
+      "callout": "Rotate safely and prepare for Lord",
+      "compact": "Mid Game - Rotate safely, prepare for Lord",
+      "instruction": "Stay near frontline + marksman. Save Ultimate for team fight, not for small poke damage.",
+      "objective_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+      "objective_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "Lord Setup",
+      "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Group with teammates, heal between trades, and let a durable ally check vision while the team can follow.",
+      "checklist": [
+        "Group before Lord",
+        "Heal between pokes",
+        "Stay behind tank"
+      ],
+      "vision": "Lord pit entrance",
+      "decision": "If the team is low, reset when safe rather than forcing Lord.",
+      "dont": "Don't enter dark river first.",
+      "callout": "Check Lord timer and group safely",
+      "compact": "Lord Setup - Check timer and group safely",
+      "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Group with teammates, heal between trades, and let a durable ally check vision while the team can follow.",
+      "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+      "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Walk with your team and let a durable ally lead vision checks with teammates close enough to help. Heal while pushing safely with Lord; do not send the frontline alone into a dark bush.",
+      "checklist": [
+        "Escort marksman",
+        "Let a durable ally lead while teammates stay close",
+        "Heal after tower poke"
+      ],
+      "vision": "Push lane",
+      "decision": "Push with Lord wave if team healthy.",
+      "dont": "Don't walk ahead of tank.",
+      "callout": "Stay together; frontline checks with support",
+      "compact": "Lord Push - Stay together and support vision",
+      "instruction": "Walk with your team and let a durable ally lead vision checks with teammates close enough to help. Heal while pushing safely with Lord; do not send the frontline alone into a dark bush.",
+      "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+      "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Prioritize the ally under the greatest immediate threat, often your carry or jungler. Favor targets the lowest-HP nearby ally when its proc is ready; position safely behind the frontline.",
+      "checklist": [
+        "Heal marksman/jungler first",
+        "Save Ultimate for dive",
+        "Position behind frontline"
+      ],
+      "vision": "Lord pit",
+      "decision": "Protect diver, don't chase.",
+      "dont": "Don't heal tank while marksman dies.",
+      "callout": "Heal marksman first",
+      "compact": "Mid-Late - Heal marksman first",
+      "instruction": "Prioritize the ally under the greatest immediate threat, often your carry or jungler. Favor targets the lowest-HP nearby ally when its proc is ready; position safely behind the frontline.",
+      "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+      "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Keep vulnerable allies alive through the enemy's opening damage and use your available defensive skills. Disengage and regroup when the team cannot safely continue; lacking Ultimate alone does not decide the fight.",
+      "checklist": [
+        "Save Ultimate for Evolved Lord fight",
+        "Stay near carry",
+        "Buy Immortality / Winter Crown"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Assess health, available utility, and enemy positions before fighting; Ultimate readiness alone does not decide the fight.",
+      "dont": "Don't fight without Ultimate.",
+      "callout": "Keep carry alive",
+      "compact": "Late / Evolved Lord - Keep carry alive",
+      "instruction": "Keep vulnerable allies alive through the enemy's opening damage and use your available defensive skills. Disengage and regroup when the team cannot safely continue; lacking Ultimate alone does not decide the fight.",
+      "objective_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+      "objective_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
+    }
+  ]
+}

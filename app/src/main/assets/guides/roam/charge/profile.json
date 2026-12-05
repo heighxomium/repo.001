@@ -1,0 +1,60 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "id": "charge",
+  "label": "Charge - Dash In",
+  "blessing": "Conceal / Dire Hit",
+  "blessing_id": "dire_hit",
+  "playstyle": "Curated playstyle: mobile rotations and rapid engagement. Selected examples have different movement/engage tools; use the actual hero kit and keep an exit.",
+  "heroes": [
+    {
+      "name": "Johnson",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Grock",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Kaja",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Chip",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Baxia",
+      "archetype": "",
+      "note": ""
+    }
+  ],
+  "battle_spells": [
+    "Options (choose for the hero and matchup): Execute (finish)",
+    "Options (choose for the hero and matchup): Flicker (reposition for burst)",
+    "Options (choose for the hero and matchup): Petrify (extra lock)"
+  ],
+  "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Assassin Emblem — Killing Spree or Focusing Mark. Prioritize Adaptive Attack + Move Speed + Penetration.",
+  "strengths": [
+    "Can pressure isolated enemies and help control safe routes",
+    "Dire Hit converts movement-built Force stacks into damage"
+  ],
+  "weaknesses": [
+    "No frontline — team will be squishy",
+    "Falls off if you don't snowball"
+  ],
+  "win_condition": "Get early picks, snowball jungler/marksman, and end before enemy tank scales.",
+  "lose_condition": "Trading your life for a support, or diving without exit.",
+  "objective_templates": {
+    "turtle_contest": "Control a safe approach and help protect Retribution. Commit mobility only with nearby follow-up; prioritize the objective over a solo chase.",
+    "turtle_trade": "If your team cannot contest, trade safely elsewhere. Do not dive alone for a low-value pick.",
+    "lord_contest": "Get vision with teammates, pressure a safe flank, and keep an exit. Dire Hit converts Force stacks into damage; avoid an unsafe 50/50 secure.",
+    "lord_trade": "Give Lord if the team is split. Defend or trade elsewhere; punish an isolated enemy only when you have follow-up."
+  },
+  "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+  "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
+}

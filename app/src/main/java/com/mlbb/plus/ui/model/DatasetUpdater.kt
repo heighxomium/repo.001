@@ -4,31 +4,56 @@ import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 object DatasetUpdater {
+    private const val DOWNLOAD_ATTEMPTS = 3
+    private const val RETRY_DELAY_MS = 500L
+
     suspend fun updateAll(context: Context) = withContext(Dispatchers.IO) {
         val downloaded = LinkedHashMap<String, ByteArray>()
         val coroutineContext = currentCoroutineContext()
         coroutineContext.ensureActive()
         val sourceCommit = fetchCurrentCommitSha()
-        DatasetStore.files.forEach { dataset ->
+        DatasetStore.allPaths.forEach { path ->
             coroutineContext.ensureActive()
-            downloaded[dataset.fileName] = try {
-                download(DatasetStore.rawUrl(sourceCommit, dataset.fileName))
+            downloaded[path] = try {
+                downloadWithRetry(sourceCommit, path)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                throw IllegalStateException("Could not download ${dataset.fileName}: ${error.message}", error)
+                throw IllegalStateException("Could not download $path: ${error.message}", error)
             }
         }
         coroutineContext.ensureActive()
         DatasetStore.requireNotOlderThanInstalled(context.applicationContext, downloaded)
         DatasetStore.installGeneration(context.applicationContext, downloaded)
         DatasetStore.versionStatuses(context.applicationContext)
+    }
+
+    /**
+     * Transient I/O failures (timeouts, resets, HTTP 5xx/429) get [DOWNLOAD_ATTEMPTS]
+     * attempts with a short backoff; deterministic errors (bad payload, untrusted URL,
+     * size limits) fail fast. Cancellation always propagates immediately.
+     */
+    private suspend fun downloadWithRetry(commit: String, path: String): ByteArray {
+        var attempt = 1
+        while (true) {
+            try {
+                return download(DatasetStore.rawUrl(commit, path))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: IOException) {
+                if (attempt >= DOWNLOAD_ATTEMPTS) throw error
+                delay(RETRY_DELAY_MS * attempt)
+                attempt++
+            }
+        }
     }
 
     private fun fetchCurrentCommitSha(): String {
@@ -77,8 +102,10 @@ object DatasetUpdater {
 
         try {
             val response = connection.responseCode
-            check(response == 200) {
-                "Dataset server returned HTTP $response."
+            if (response != 200) {
+                // IOException marks server failures (5xx/429) as retryable; a persistent
+                // 404 still fails the update once the retry budget is exhausted.
+                throw IOException("Dataset server returned HTTP $response.")
             }
             val declaredLength = connection.contentLengthLong
             require(declaredLength < 0 || declaredLength <= DatasetStore.maxFileBytes()) {

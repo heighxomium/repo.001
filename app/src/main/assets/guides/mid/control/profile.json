@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "control",
+  "label": "Control - Zone / Slow",
+  "playstyle": "Zone control mage. Slow, knockback, control pit.",
+  "heroes": [
+    {
+      "name": "Valir",
+      "archetype": "",
+      "note": "Top mid in November - slows + knockback stop dive, low ban"
+    },
+    {
+      "name": "Gord",
+      "archetype": "",
+      "note": "Control + burn, strong vs frontline"
+    },
+    {
+      "name": "Zhask",
+      "archetype": "",
+      "note": "Zone + push"
+    },
+    {
+      "name": "Vexana",
+      "archetype": "",
+      "note": "Zone + teamfight"
+    },
+    {
+      "name": "Aurora",
+      "archetype": "",
+      "note": "Freeze + zone"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (default)",
+    "Purify (vs heavy CC)",
+    "Flameshot (poke + finish)"
+  ],
+  "emblem": "Mage Emblem — Inspire + Bargain Hunter + Impure Rage.",
+  "core_items": [
+    "Glowing Wand",
+    "Ice Queen Wand",
+    "Genius Wand",
+    "Divine Glaive"
+  ],
+  "strengths": [
+    "Best Turtle/Lord zone"
+  ],
+  "weaknesses": [
+    "Low mobility - needs peel"
+  ],
+  "win_condition": "Win by zone + teamfight",
+  "lose_condition": "Lose if dove with no peel",
+  "objective_templates": {
+    "turtle_contest": "Zone Turtle pit with slows, save Ultimate.",
+    "turtle_trade": "Give Turtle, clear mid + push.",
+    "lord_contest": "Zone Lord pit, save Ultimate.",
+    "lord_trade": "Give Lord, defend + clear waves."
+  }
+}

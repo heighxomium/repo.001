@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "crit",
+  "label": "Crit - Hypercarry",
+  "playstyle": "Crit hypercarry. Scale to late, crit kills in seconds.",
+  "heroes": [
+    {
+      "name": "Obsidia",
+      "archetype": "",
+      "note": "Top Gold in November - most-picked marksman in high rank, high ban"
+    },
+    {
+      "name": "Bruno",
+      "archetype": "",
+      "note": "Revamped crit + range, strong Gold"
+    },
+    {
+      "name": "Hanabi",
+      "archetype": "",
+      "note": "AoE crit, late hypercarry"
+    },
+    {
+      "name": "Miya",
+      "archetype": "",
+      "note": "Late hypercarry, simple"
+    },
+    {
+      "name": "Layla",
+      "archetype": "",
+      "note": "Longest range, beginner-friendly"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (escape)",
+    "Inspire (burst)",
+    "Aegis (vs dive)"
+  ],
+  "emblem": "Marksman Emblem — Swift + Weapon Master / Bargain Hunter + Weakness Finder / Quantum Charge.",
+  "core_items": [
+    "Windtalker",
+    "Haas' Claws",
+    "Berserker's Fury",
+    "Malefic Gun"
+  ],
+  "strengths": [
+    "Best late damage"
+  ],
+  "weaknesses": [
+    "Weak early - needs farm"
+  ],
+  "win_condition": "Win by farm + late teamfight",
+  "lose_condition": "Lose if dove / no farm",
+  "objective_templates": {
+    "turtle_contest": "Join only if wave cleared, play behind frontline.",
+    "turtle_trade": "Give Turtle, farm + push tower.",
+    "lord_contest": "Stay behind frontline, crit Lord fight.",
+    "lord_trade": "Give Lord, farm + defend."
+  }
+}

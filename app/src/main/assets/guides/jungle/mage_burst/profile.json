@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "mage_burst",
+  "label": "Mage - Burst / Poke Jungle",
+  "playstyle": "Mage jungle flex. Burst + poke, fast clear.",
+  "heroes": [
+    {
+      "name": "Julian",
+      "archetype": "",
+      "note": "Fighter/Mage, combo burst"
+    },
+    {
+      "name": "Aamon",
+      "archetype": "",
+      "note": "Mage-assassin, burst"
+    },
+    {
+      "name": "Karina",
+      "archetype": "",
+      "note": "Buffed in 2.2.16, situational"
+    },
+    {
+      "name": "Selena",
+      "archetype": "",
+      "note": "Stun + burst, vision"
+    },
+    {
+      "name": "Harith",
+      "archetype": "",
+      "note": "Mage flex, dash + burst"
+    }
+  ],
+  "battle_spells": [
+    "Retribution (Flame - burst duel)",
+    "Retribution (Ice - stick)"
+  ],
+  "emblem": "Mage Emblem — Inspire / Rupture + Impure Rage / Lethal Ignition.",
+  "core_items": [
+    "Clock of Destiny",
+    "Lightning Truncheon",
+    "Holy Crystal",
+    "Divine Glaive"
+  ],
+  "strengths": [
+    "Burst + poke from range"
+  ],
+  "weaknesses": [
+    "Squishy, needs blue buff"
+  ],
+  "win_condition": "Win by poke + burst pick",
+  "lose_condition": "Lose if dove / CC chained",
+  "objective_templates": {
+    "turtle_contest": "Poke Turtle pit, burst jungler, secure.",
+    "turtle_trade": "Give Turtle, poke + take tower.",
+    "lord_contest": "Poke Lord pit, burst, secure.",
+    "lord_trade": "Give Lord, defend + poke."
+  }
+}

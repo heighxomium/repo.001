@@ -1,0 +1,226 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Buy Boots with a Roaming Blessing. Scout safely and see what your team needs: protection, speed, or a way to start fights.",
+      "checklist": [
+        "Buy Roam",
+        "Scout enemy jungle entrance",
+        "Ping team need"
+      ],
+      "vision": "River + jungler buff",
+      "decision": "If enemy invades, use utility to run away.",
+      "dont": "Don't spend escape/cleanse Lv1.",
+      "callout": "Scout, see what team needs",
+      "compact": "Setup - Scout, see what team needs",
+      "instruction": "Buy Boots with a Roaming Blessing. Scout safely and see what your team needs: protection, speed, or a way to start fights.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early Rotate",
+      "description": "Help mid clear and keep the river safe. Don't use your escape or cleanse skill too early.",
+      "checklist": [
+        "Help mid",
+        "Secure river bush",
+        "Save cleanse/escape"
+      ],
+      "vision": "Mid river",
+      "decision": "Use utility only if ally will die.",
+      "dont": "Don't use Ultimate on poke.",
+      "callout": "Help mid, save cleanse",
+      "compact": "Early Rotate - Help mid, save cleanse",
+      "instruction": "Help mid clear and keep the river safe. Don't use your escape or cleanse skill too early.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Go to Turtle with a teammate and get vision. Keep a safe way to run away. You are not the tank.",
+      "checklist": [
+        "Begin rotating toward Turtle around 1:40–1:45 with a teammate; adapt to the in-game timer",
+        "Vision pit entrance",
+        "Plan retreat"
+      ],
+      "vision": "Turtle pit",
+      "decision": "If enemy collapses, run away with utility.",
+      "dont": "Don't walk alone into dark bush alone.",
+      "callout": "Get vision with teammate",
+      "compact": "Turtle Setup - Get vision with teammate",
+      "instruction": "Go to Turtle with a teammate and get vision. Keep a safe way to run away. You are not the tank.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "At Turtle, use shields, cleanse, or speed. Use when fight starts, not for small damage.",
+      "checklist": [
+        "Shield/cleanse when enemy engages",
+        "Disrupt enemy jungler",
+        "Protect for jungler"
+      ],
+      "vision": "Pit",
+      "decision": "Use Ultimate when enemy commits.",
+      "dont": "Don't dive alone.",
+      "callout": "Shield / cleanse when fight starts",
+      "compact": "First Turtle - Shield / cleanse when fight starts",
+      "instruction": "At Turtle, use shields, cleanse, or speed. Use when fight starts, not for small damage.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Help your teammates move between lanes faster. Use your defensive skills when the enemy jumps in, not for small poke.",
+      "checklist": [
+        "Rotate mid <-> Gold",
+        "Use mobility to help ally escape",
+        "Save utility for fight"
+      ],
+      "vision": "Lane bushes",
+      "decision": "Rotate to lane with kill chance.",
+      "dont": "Don't waste utility on one poke.",
+      "callout": "Help lanes move faster, save skills",
+      "compact": "Post-Turtle - Help lanes move faster, save skills",
+      "instruction": "Help your teammates move between lanes faster. Use your defensive skills when the enemy jumps in, not for small poke.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Turtle Setup / Mid Game",
+      "description": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Rotate with your jungler on a safe route and keep key defensive utility available if a fight is likely.",
+      "checklist": [
+        "Escort jungler",
+        "Setup 20s early",
+        "Save Ultimate for Turtle fight"
+      ],
+      "vision": "Turtle pit",
+      "decision": "If enemy engages, cleanse + run away.",
+      "dont": "Don't start Turtle without team.",
+      "callout": "Check the in-game Turtle timer and set up",
+      "compact": "Turtle Setup - Check timer and position",
+      "instruction": "Check the in-game Turtle timer; the next spawn depends on when the previous one was defeated. Rotate with your jungler on a safe route and keep key defensive utility available if a fight is likely.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Rotations",
+      "description": "Help the team take safe routes and deny flanks with vision. Use area control when it creates space; Encourage grants nearby allies Hybrid Defense while they are in range.",
+      "checklist": [
+        "Create safe path",
+        "Deny flank bush",
+        "Use area skill to split"
+      ],
+      "vision": "Lord pit by 7:30",
+      "decision": "Split fight if enemy groups.",
+      "dont": "Don't group in one area skill.",
+      "callout": "Rotate safely and prepare for Lord",
+      "compact": "Mid Game - Rotate safely, prepare for Lord",
+      "instruction": "Help the team take safe routes and deny flanks with vision. Use area control when it creates space; Encourage grants nearby allies Hybrid Defense while they are in range.",
+      "objective_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+      "objective_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "Lord Setup",
+      "description": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Stay with teammates, establish vision safely, and reset instead of forcing a bad contest.",
+      "checklist": [
+        "Vision Lord pit",
+        "Prepare reset route",
+        "Use mobility to regroup or disengage if available"
+      ],
+      "vision": "Lord pit",
+      "decision": "Reset if setup is bad.",
+      "dont": "Don't force Lord 50/50.",
+      "callout": "Check Lord timer and get safe vision",
+      "compact": "Lord Setup - Check timer and get vision",
+      "instruction": "Use the in-game Lord timer; it depends on the last Turtle, and an untouched Turtle may convert during the 8:00–9:00 window. Stay with teammates, establish vision safely, and reset instead of forcing a bad contest.",
+      "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+      "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Stay near the teammate most likely to be caught. Reveal enemy approaches with safe vision and hold utility to interrupt a dive or help allies disengage.",
+      "checklist": [
+        "Stay near marksman",
+        "Reveal flank",
+        "Save utility for counter"
+      ],
+      "vision": "Push lane",
+      "decision": "Counter-fight when enemy dives.",
+      "dont": "Don't use utility to start fight alone.",
+      "callout": "Stay near teammate who may get caught",
+      "compact": "Lord Push - Stay near teammate who may get caught",
+      "instruction": "Stay near the teammate most likely to be caught. Reveal enemy approaches with safe vision and hold utility to interrupt a dive or help allies disengage.",
+      "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+      "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Stay near vulnerable teammates and watch likely enemy approaches. Use cleanse only against effects it can remove; otherwise save the right defensive skill to stop a dive.",
+      "checklist": [
+        "Wait for multi-ally value",
+        "Cleanse multi-stun/slow",
+        "Protect diver"
+      ],
+      "vision": "Lord pit",
+      "decision": "Use Ultimate if 2+ allies benefit.",
+      "dont": "Don't Ultimate for one target.",
+      "callout": "Use utility when it can meaningfully protect or help the team",
+      "compact": "Mid-Late - Use utility when it can meaningfully protect or help the team",
+      "instruction": "Stay near vulnerable teammates and watch likely enemy approaches. Use cleanse only against effects it can remove; otherwise save the right defensive skill to stop a dive.",
+      "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+      "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Stay grouped and use your kit to stop dives or help the carry reposition. Encourage grants nearby allies Hybrid Defense while they are in range; retreat and regroup when the team cannot safely fight.",
+      "checklist": [
+        "Stay grouped",
+        "Stop dive with stun/slow/cleanse",
+        "Save Ultimate for Evolved Lord fight"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Fight only grouped.",
+      "dont": "Don't split late.",
+      "callout": "Stay grouped, protect carry",
+      "compact": "Late / Evolved Lord - Stay grouped, protect carry",
+      "instruction": "Stay grouped and use your kit to stop dives or help the carry reposition. Encourage grants nearby allies Hybrid Defense while they are in range; retreat and regroup when the team cannot safely fight.",
+      "objective_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+      "objective_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
+    }
+  ]
+}

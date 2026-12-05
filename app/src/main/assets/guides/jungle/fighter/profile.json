@@ -1,0 +1,64 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "fighter",
+  "label": "Fighter - Bruiser / Sustain",
+  "playstyle": "Bruiser fighter. Clear fast, win early Turtle fights.",
+  "heroes": [
+    {
+      "name": "Aulus",
+      "archetype": "",
+      "note": "Top jungle fighter, high ban"
+    },
+    {
+      "name": "Sun",
+      "archetype": "",
+      "note": "Split-push + clones, high ban"
+    },
+    {
+      "name": "Lukas",
+      "archetype": "",
+      "note": "Fighter scaling in 2.2.23 - tank-leaning builds win"
+    },
+    {
+      "name": "Barats",
+      "archetype": "",
+      "note": "Tank-fighter, good when team lacks frontline"
+    },
+    {
+      "name": "Fredrinn",
+      "archetype": "",
+      "note": "Safest beginner jungler"
+    },
+    {
+      "name": "Bane",
+      "archetype": "",
+      "note": "Fast clear, niche but rarely banned"
+    }
+  ],
+  "battle_spells": [
+    "Retribution (Bloody - sustain)",
+    "Retribution (Flame - duel)"
+  ],
+  "emblem": "Fighter Emblem — Festival of Blood + Brave Smite / War Cry.",
+  "core_items": [
+    "War Axe",
+    "Brute Force Breastplate",
+    "Queen's Wings",
+    "Immortality"
+  ],
+  "strengths": [
+    "Fast clear + early Turtle power"
+  ],
+  "weaknesses": [
+    "Kited by poke / control"
+  ],
+  "win_condition": "Win by early objectives + brawl",
+  "lose_condition": "Lose if kited and poked",
+  "objective_templates": {
+    "turtle_contest": "Start Turtle fight, soak, secure with Retribution.",
+    "turtle_trade": "Give Turtle, take opposite side + push.",
+    "lord_contest": "Start Lord fight, zone front, secure.",
+    "lord_trade": "Give Lord, defend + split."
+  }
+}

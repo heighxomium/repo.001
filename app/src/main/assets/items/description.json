@@ -1,0 +1,903 @@
+{
+  "version": "2.2.23-buildtree-2026-11-23",
+  "updated": "2026-11-26",
+  "items": [
+    {
+      "description": "The highest Physical Attack item in the game. Core finisher for burst marksmen and assassins who want to snowball low-HP targets. The +5% Movement Speed helps chase and reposition.",
+      "lore": "A blade that thirsts for despair.",
+      "passive": {
+        "name": "Despair",
+        "description": "Dealing damage to non-Minion enemies below 50% HP increases Physical Attack by 25% for 2 seconds (takes effect before the damage is dealt)."
+      },
+      "active": null,
+      "id": 1001
+    },
+    {
+      "description": "The premier anti-tank marksman item. Percentage current-HP damage shreds high-HP fighters and tanks, while Devour gives sustain in extended trades. Core vs Gloo, Masha, Belerick and other high-HP frontlines.",
+      "lore": "\"A blade with its core carved from the bones of an Iceland Golem, the power that resides within almost seems to impart the fierce history of those giants in the time before they were slain.\"",
+      "passive": {
+        "name": "Engulf / Devour",
+        "description": "Engulf: Basic Attacks deal 8% of the target's current HP as extra Physical Damage (capped at 60 against minions). Devour: Each Basic Attack recovers 10 (+4*Hero Level) HP. This effect is halved against minions."
+      },
+      "active": null,
+      "id": 1002
+    },
+    {
+      "description": "Core crit item for marksmen. The +40% Crit Damage makes every crit hit much harder, and the short Physical Attack buff on crit rewards aggressive trading. Best paired with Windtalker and Haas's Claws.",
+      "lore": "Fury of a berserker.",
+      "passive": {
+        "name": "Doom",
+        "description": "Crits deal +40% extra damage. Critical strikes grant an extra 5% Physical Attack for 2 seconds."
+      },
+      "active": null,
+      "id": 1003
+    },
+    {
+      "description": "The anti-tank penetration item. Scales against high-Defense targets, so it gets stronger the tankier the enemy is. Essential vs Defense-heavy teams stacking Blade Armor, Antique Cuirass and Dominance Ice.",
+      "lore": "Roar that shatters armor.",
+      "passive": {
+        "name": "Armor Buster / Breaker",
+        "description": "Armor Buster: Increase Physical Penetration by 30%. Breaker: When attacking an enemy, gains 0.1% extra Physical Penetration for each point of the enemy's Physical Defense, capped at 30%."
+      },
+      "active": null,
+      "id": 1004
+    },
+    {
+      "description": "Defensive active for marksmen vs burst physical damage. Time it against Saber, Hayabusa, Lancelot or Moskov ultimates to survive the burst and turn the fight.",
+      "lore": "Ride the wind, dodge death.",
+      "passive": null,
+      "active": {
+        "name": "Wind Chant",
+        "description": "Become immune to all Physical Damage for 2 seconds (duration is halved if Main Role is not Marksman; 90 seconds cooldown)."
+      },
+      "id": 1005
+    },
+    {
+      "description": "Burst for assassins and poke fighters. The Ambush proc rewards roaming and bush play — open from stealth or after rotating for a huge slow + burst.",
+      "lore": "Seven seas, one strike.",
+      "passive": {
+        "name": "Ambush",
+        "description": "If no damage is taken or dealt within 5 seconds (excluding from Minions or Creeps), the next Basic Attack will deal an additional 160 (+40% Total Physical Attack) Physical Damage and slow the target by 40% for 1.5 seconds."
+      },
+      "active": null,
+      "id": 1006
+    },
+    {
+      "description": "Chase and CDR for fighters and assassins. The Movement Speed burst after 5 hits lets you stick to fleeing targets or disengage after a trade.",
+      "lore": "The hunter never stops.",
+      "passive": {
+        "name": "Retribution",
+        "description": "Dealing damage to the same enemy hero or creep 5 times in a row grants 50% extra Movement Speed that decays over 3 seconds (8 seconds cooldown)."
+      },
+      "active": null,
+      "id": 1007
+    },
+    {
+      "description": "Hybrid sustain + True Damage for skill-based fighters and assassins. Weave skill -> Basic Attack to proc Divine Justice for True Damage that ignores Defense, plus a heal. Core on Roger, Alucard, Bane and other skill-weaving fighters.",
+      "lore": "The battle never ends.",
+      "passive": {
+        "name": "Divine Justice",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals (60% Total Physical Attack) extra True Damage and recovers 80 (+40% of Total Physical Attack) HP (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "id": 1008
+    },
+    {
+      "description": "Attack Speed + wave clear + splash for marksmen. Typhoon procs clear waves fast and poke in teamfights. Pairs with Berserker's Fury for crit splash damage.",
+      "lore": "The wind speaks in storms.",
+      "passive": {
+        "name": "Typhoon",
+        "description": "Every 5-2 seconds (reduced by 0.2 seconds for each Basic Attack), the next Basic Attack will hit up to 3 enemy units for 150-362 Magic Damage. This attack can Crit and the damage increases to 200% against Minions."
+      },
+      "active": null,
+      "id": 1009
+    },
+    {
+      "description": "Range + penetration for marksmen. The +12% range lets you kite from outside enemy threat range, and the Move Speed on hit helps reposition. Core on Karrie, Moskov, Claude and other range-dependent marksmen in 2.2.23.",
+      "lore": "Shoot farther, hit harder.",
+      "passive": {
+        "name": "Armor Buster / Malefic Energy",
+        "description": "Armor Buster: Increase Physical Penetration by 30%. Malefic Energy: Increases Basic Attack range by 12%. When hitting a target, gains 10% Movement Speed for 0.5 seconds."
+      },
+      "active": null,
+      "id": 1010
+    },
+    {
+      "description": "Slow + shred for kiting marksmen. Stacking slows and Attack Speed make it hard for enemies to escape. Great on Popol and Kupa, Karrie and Wanwan in 2.2.23.",
+      "lore": "Corrosion eats away at armor and hope.",
+      "passive": {
+        "name": "Corrosive / Impulse",
+        "description": "Corrosive: Basic Attacks gain 80 extra Physical Damage and slow the target by 8% (halved for ranged Basic Attacks) for 1.5 seconds. Stacks up to 5 times. Impulse: Basic Attacks grant 6% extra Attack Speed for 3 seconds, capped at 5 stacks."
+      },
+      "active": null,
+      "id": 1011
+    },
+    {
+      "description": "Stacking Attack Speed for DPS marksmen who rely on Attack Effects (Karrie, Claude, Moskov). Converts Crit Chance into Attack Speed, so build it with items that give Crit Chance but don't want to crit.",
+      "lore": "Gold that strikes endlessly.",
+      "passive": {
+        "name": "Swift / Endless Strike",
+        "description": "Swift: Every 1% extra Crit Chance gained is converted into 1% extra Attack Speed. Endless Strike: After every 2 non-Crit Basic Attacks, the Attack Speed of the next Basic Attack is increased by 80% (and Attack Speed cap is increased to 500%) and triggers Attack Effects an additional 2 time(s)."
+      },
+      "active": null,
+      "id": 1012
+    },
+    {
+      "description": "The lifesteal + crit hybrid for marksmen. High Lifesteal keeps you in fights, Crit Chance + Frenzy Attack Speed spikes your DPS. Core on Bruno, Granger and other crit marksmen who need sustain.",
+      "lore": "Claws that drink life.",
+      "passive": {
+        "name": "Frenzy",
+        "description": "Critical strikes grant 20% extra Attack Speed for 2 seconds."
+      },
+      "active": null,
+      "id": 1013
+    },
+    {
+      "description": "Brawler sustain for fighters. Stacks Physical Attack in extended fights and converts damage to True Damage at full stacks. Best on fighters who stay in fights — Yu Zhong, Lukas, Paquito, Lapu-Lapu.",
+      "lore": "An axe forged for endless war.",
+      "passive": {
+        "name": "Fighting Spirit",
+        "description": "Attacks grant 12 extra Physical Attack per second for 4 seconds, up to 6 stacks. Deals 10% extra True Damage based on the damage dealt (no damage reduction counted) at full stacks. (Marksmen, Mages, and Supports only receive 50% of these stacked effects.)"
+      },
+      "active": null,
+      "id": 1014
+    },
+    {
+      "description": "Anti-heal for marksmen vs Estes, Rafaela, Floryn, Yu Zhong and high-regen comps. Also punishes high-HP tanks. Build it when the enemy has 2+ healers or heavy HP Regen.",
+      "lore": "A halberd that stops the tide of healing.",
+      "passive": {
+        "name": "Lifebane / Punish",
+        "description": "Lifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3 seconds. Punish: Increase damage by 8% against enemy heroes with higher extra HP."
+      },
+      "active": null,
+      "id": 1015
+    },
+    {
+      "description": "Execute for assassins and finishers. The Lethality stacks snowball — the more kills you get, the higher the execute threshold. High risk, high reward: deaths lose stacks.",
+      "lore": "Pierce the sky, finish the hunt.",
+      "passive": {
+        "name": "Lethality",
+        "description": "After dealing damage to an enemy hero, executes the hero if their HP is lower than 4%. Gains 10 stack(s) of Lethality for each kill and loses 30% current stack(s) for each death. Each stack of Lethality increases the HP threshold of the execute effect by 0.1%, stacking up 80 times."
+      },
+      "active": null,
+      "id": 1016
+    },
+    {
+      "description": "Core burst mage item. Resonate adds AoE burst to every rotation, especially strong in teamfights where enemies clump. Core on Xavier, Lunox, Kagura and most burst mages.",
+      "lore": "Lightning that echoes.",
+      "passive": {
+        "name": "Resonate",
+        "description": "Every 6 seconds, the next skill echoes, dealing 255 (+85% Magic Power) extra Magic Damage to all enemies in range."
+      },
+      "active": null,
+      "id": 2001
+    },
+    {
+      "description": "Highest Magic Power scaling. Late-game mage core — the percentage Magic Power boost gets stronger as you level and as you stack other Magic Power items. Build it 3rd-4th when you have a Magic Power base to multiply.",
+      "lore": "Crystal of holy mystery.",
+      "passive": {
+        "name": "Mystery",
+        "description": "Increases Magic Power by 21%-35% (scales with hero level)."
+      },
+      "active": null,
+      "id": 2002
+    },
+    {
+      "description": "Magic penetration + shred for mages. Stacking Magic Defense reduction makes your whole team’s magic damage hit harder. Core vs teams stacking Athena's Shield / Radiant Armor.",
+      "lore": "Genius sees through defense.",
+      "passive": {
+        "name": "Magic",
+        "description": "Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5+(0.5*Hero Level) for 2 seconds. Stacks up to 3 times."
+      },
+      "active": null,
+      "id": 2003
+    },
+    {
+      "description": "Burn + anti-heal for poke mages. Scorch shreds tanks with Max HP burn, Lifebane cuts healing from Estes, Rafaela and lifesteal heroes. Core on Valir, Lylia, Chang'e and other poke mages.",
+      "lore": "A wand that glows with burning spite.",
+      "passive": {
+        "name": "Scorch / Lifebane",
+        "description": "Scorch: Dealing Magic Damage burns the targets for 3 seconds, also dealing extra Magic Damage equal to 1% of the target's Max HP per second. Lifebane: Dealing damage to the target will reduce the Shield and HP Regen effects on them to 60% of normal for 3 seconds."
+      },
+      "active": null,
+      "id": 2004
+    },
+    {
+      "description": "Tanky mage late game. The large shield + Move Speed lets squishy mages survive dives and reposition. Pair with Holy Crystal for the biggest late-game Magic Power + shield combo.",
+      "lore": "Wings of blood, shield of magic.",
+      "passive": {
+        "name": "Guard",
+        "description": "Gains a 800 (+100% Magic Power) Shield that will regenerate 20 seconds after being damaged. The Shield also grants 30 Movement Speed while it lasts and 150 Movement Speed for 1 second after it breaks."
+      },
+      "active": null,
+      "id": 2005
+    },
+    {
+      "description": "Mage defensive active — like Wind of Nature for mages. Freeze to dodge Saber/Lancelot/Hayabusa burst, wait for cooldowns, or stall while your ultimate ticks. Use it after casting your combo so damage keeps ticking while you're untargetable.",
+      "lore": "Frozen in winter, safe from harm.",
+      "passive": null,
+      "active": {
+        "name": "Frozen",
+        "description": "Becomes frozen, untargetable, and immune to damage for 2 seconds (100 seconds cooldown). Cannot move or cast skills while frozen, but skills already cast won't be interrupted."
+      },
+      "id": 2006
+    },
+    {
+      "description": "Anti-crit / anti-marksman armor. Reflects Basic Attack damage back and slows the attacker. Core vs Bruno, Moskov, Miya, Claude and other Basic Attack marksmen. In 2.2.23 it remains the best answer to crit marksmen.",
+      "lore": "Armor with blades — hurt the attacker.",
+      "passive": {
+        "name": "Bladed Armor",
+        "description": "When struck by a Basic Attack, deals Physical Damage equal to 30 (+2% Total Physical Defense)% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1 second."
+      },
+      "active": null,
+      "id": 3001
+    },
+    {
+      "description": "Anti-attack-speed + anti-heal aura. Must-have vs marksmen and high-heal comps. The Hybrid Defense aura scales in teamfights when multiple enemies are near you.",
+      "lore": "Ice that dominates the battlefield.",
+      "passive": {
+        "name": "Fortress Shield / Lifebane",
+        "description": "Fortress Shield: For each enemy hero within 5 units, Hybrid Defense is increased by 8, up to 40. Lifebane: Reduces Shield and HP Regen effects of nearby enemies within 5 units to 60% of normal for 1 second."
+      },
+      "active": null,
+      "id": 3002
+    },
+    {
+      "description": "Anti-burst physical armor. BUFFED in Patch 2.2.23 — Deter now reduces attacker's Physical Damage by 8% per stack (was 6%), up to 24% total. Now the best physical defense vs skill-burst heroes like Saber, Lancelot and Paquito, and it finally competes with Chastise Pauldron.",
+      "lore": "Ancient armor that deters attackers.",
+      "passive": {
+        "name": "Deter",
+        "description": "When hit by a skill, reduces the attacker's Physical Damage by 8% for 2 seconds (this effect stacks up to 3 times). [BUFFED in Patch 2.2.23: 6% -> 8%]"
+      },
+      "active": null,
+      "id": 3003
+    },
+    {
+      "description": "Anti-poke magic armor vs sustained magic damage. Stacks Magic Defense the longer you take magic damage — best vs Chang'e, Lylia, Valir, Yve and other poke mages. Use Radiant for poke, Athena's for burst.",
+      "lore": "Radiant light against magic.",
+      "passive": {
+        "name": "Holy Blessing",
+        "description": "Taking Magic Damage grants 5 (+1*Hero Level) Magic Defense for 5 seconds, up to 6 stacks (can only gain 1 stack(s) every 0.4 seconds)."
+      },
+      "active": null,
+      "id": 3005
+    },
+    {
+      "description": "Second life. Core for Roam / initiators and late-game carries. Revive to turn a lost teamfight, bait enemies into overcommitting, or survive to finish an objective.",
+      "lore": "Death is not the end.",
+      "passive": {
+        "name": "Immortal",
+        "description": "Resurrect 2.5 seconds upon death and gets 16% Max HP and a shield that can absorb 150 (+70*Hero Level) damage. Shield lasts 3 seconds. This effect has a 210 seconds cooldown."
+      },
+      "active": null,
+      "id": 3006
+    },
+    {
+      "description": "Sustain tank helmet. The highest HP item + out-of-combat regen lets tanks stay on the map without recalling. Best on high-HP tanks like Hylos, Belerick, Gloo and Baxia.",
+      "lore": "A helmet that guards and heals.",
+      "passive": {
+        "name": "Recovery / Defender",
+        "description": "Recovery: After 5 seconds out of combat, recover (2.5% Total HP) HP per second. Defender: Upon taking more than 500 damage in a single instance, recover 30 (+0.3% Total HP)% HP from the excess damage beyond that amount."
+      },
+      "active": null,
+      "id": 3008
+    },
+    {
+      "description": "Anti-Attack Speed armor. NERFED in Patch 2.2.23 — attackers now keep 80% of their Attack Speed (was 75%), so it's less oppressive vs Attack Speed heroes. Still strong vs Moskov, Miya, Claude and other Attack Speed marksmen, but Antique Cuirass (buffed to 8%) now competes for the slot. Replaces Twilight Armor.",
+      "lore": "Chastise those who strike too fast.",
+      "passive": {
+        "name": "Chastise / Redemption",
+        "description": "Chastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 80% of normal for 2 seconds. [NERFED in Patch 2.2.23: 75% -> 80%]. Redemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2 seconds. This effect has a 60 seconds cooldown."
+      },
+      "active": null,
+      "id": 3009
+    },
+    {
+      "description": "Ultimate spam for supports, Roam and ultimate-dependent heroes. Every kill/assist refunds 30% of your Ultimate cooldown, so you can use game-changing ultimates much more often. Core on Estes, Angela, Mathilda, Tigreal and other Roam initiators.",
+      "lore": "Time flows faster for the swift.",
+      "passive": {
+        "name": "Timestream",
+        "description": "After killing or assisting in killing an enemy hero, reduces the cooldown of your hero's Ultimate by 30%."
+      },
+      "active": null,
+      "id": 4001
+    },
+    {
+      "description": "Healer support item. Amplifies healing/shielding and adds an emergency shield when allies drop low. Core on Estes, Floryn, Rafaela, Angela and other healers.",
+      "lore": "An oasis in the desert of battle.",
+      "passive": {
+        "name": "Blessing",
+        "description": "When casting a healing or shield skill, if the target's HP is below 35%, or falls below 35% within 3 seconds, they will get a (100*Hero Level) shield that lasts 3 seconds. When this effect triggers, it also reduces the cooldown of the caster's skills by 2 seconds. (This effect can only trigger once every 60 seconds on the same target, and will not trigger on self-only healing and shield skills.)"
+      },
+      "active": null,
+      "id": 4002
+    },
+    {
+      "description": "Attack Speed boots for marksmen and Basic Attack fighters. Best when you need Attack Speed early and the enemy has little CC or magic burst.",
+      "lore": "Swift as the wind.",
+      "passive": null,
+      "active": null,
+      "id": 5001
+    },
+    {
+      "description": "Physical Defense boots. Default vs physical-heavy enemy teams (marksman + assassin + fighter). The stacking Physical Defense makes you tankier the longer you are hit.",
+      "lore": "Boots of a warrior.",
+      "passive": {
+        "name": "Valor",
+        "description": "Taking Physical Damage increases Physical Defense. Stacks up to 5 times."
+      },
+      "active": null,
+      "id": 5002
+    },
+    {
+      "description": "Anti-CC boots vs mages and CC-heavy teams. The 30% CC reduction is huge vs Eudora, Aurora, Tigreal, Atlas and other CC chains. Default pick when enemy has 2+ CC heroes.",
+      "lore": "Tough against magic and control.",
+      "passive": {
+        "name": "Fortitude",
+        "description": "Reduces the duration of Crowd Control effects by 30%."
+      },
+      "active": null,
+      "id": 5003
+    },
+    {
+      "description": "CDR boots for mages and supports. Best when you need your skills up more often and the enemy has low burst. Core on most mages and CDR supports.",
+      "lore": "Shoes that quicken magic.",
+      "passive": null,
+      "active": null,
+      "id": 5004
+    },
+    {
+      "description": "Roam speed boots for fast rotations. The +65 Movement Speed is the highest in the game, perfect for Roamers who need to gank and rotate. Loses speed in combat, so it's for map movement, not fighting.",
+      "lore": "Run fast, roam faster.",
+      "passive": {
+        "name": "Side Effect",
+        "description": "Loses 20 Movement Speed for 5 seconds upon dealing or taking damage."
+      },
+      "active": null,
+      "id": 5005
+    },
+    {
+      "description": "Enhanced Basic Attacks for mage junglers and skill-weaving mages. The True Damage proc + slow rewards skill -> Basic Attack weaving. Core on Harith, Lunox, Julian, Guinevere and mage Junglers. In 2.2.23 it is a Magic item (not a Jungle-only item) — usable in Mid and Jungle.",
+      "lore": "A scythe that harvests stars.",
+      "passive": {
+        "name": "Crisis",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals 90 (+60% Total Magic Power) extra True Damage and reduces the target's Movement Speed by 15% for 1.5 seconds (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "id": 6001
+    },
+    {
+      "description": "CDR + Crit + Attack item for ult-reliant assassins and fighters. Core when you want to chase after ult.",
+      "lore": "",
+      "passive": {
+        "name": "Supreme Warrior",
+        "description": "After casting an Ultimate, increase Movement Speed by 30% for 7.5 seconds. This effect has a 15 seconds cooldown."
+      },
+      "active": null,
+      "id": 1017
+    },
+    {
+      "description": "Attack + lifesteal + low-HP shield item. Fighter sustain pick.",
+      "lore": "",
+      "passive": {
+        "name": "Dragon Scale / Lifeline",
+        "description": "Dragon Scale: Every 4 extra Physical Attack increases Hybrid Defense by 1, up to 50 (halved if Main Role is not Fighter). Lifeline: When taking damage that reduces HP below 30%, gains a (120*Hero Level) shield and 50% Movement Speed that rapidly decays over 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "id": 1018
+    },
+    {
+      "description": "Basic Attack component. The base unit for Physical Attack value in the shop. Builds into almost every Attack item.",
+      "lore": "The simplest blade.",
+      "passive": null,
+      "active": null,
+      "id": 1101
+    },
+    {
+      "description": "Basic Attack Speed component. Builds into Regular Spear, Rogue Meteor, Swift Crossbow and more.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1102
+    },
+    {
+      "description": "Basic Crit component. Builds into Rogue Meteor and crit items.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1103
+    },
+    {
+      "description": "Starter lifesteal component. Builds into Demon Hunter Sword, Wind of Nature, Haas's Claws and other lifesteal items.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1104
+    },
+    {
+      "description": "Early CDR + Attack component. Builds into Endless Battle, Hunter Strike, War Axe and Great Dragon Spear.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1105
+    },
+    {
+      "description": "The main Tier 2 Physical Attack component. Builds into Blade of Despair, Malefic Roar, Berserker's Fury and more. This is the MLBB equivalent of what players sometimes call a 'broadsword' — there is no item literally named Broadsword in MLBB.",
+      "lore": "A legion's standard blade.",
+      "passive": null,
+      "active": null,
+      "id": 1106
+    },
+    {
+      "description": "Balanced Attack Speed + Attack component. Builds into Demon Hunter Sword, Corrosion Scythe, Golden Staff, Sea Halberd and Wind of Nature.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1107
+    },
+    {
+      "description": "Attack + HP component. Builds into Endless Battle, War Axe and Blade of the Heptaseas.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1108
+    },
+    {
+      "description": "Penetration component. Builds into Malefic Gun, Hunter Strike and Blade of the Heptaseas.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1109
+    },
+    {
+      "description": "Attack Speed + Crit component. Builds into Windtalker and Haas's Claws.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 1110
+    },
+    {
+      "description": "Attack Speed component with on-hit damage. Builds into Corrosion Scythe and Feather of Heaven.",
+      "lore": "",
+      "passive": {
+        "name": "Crossbow / Impulse",
+        "description": "Crossbow: Each Basic Attack deals 40 extra Adaptive Damage. Impulse: Basic Attacks grant 3% extra Attack Speed for 3 seconds, capped at 5 stacks."
+      },
+      "active": null,
+      "id": 1111
+    },
+    {
+      "description": "Lifesteal + shield component. Builds into Rose Gold Meteor.",
+      "lore": "",
+      "passive": {
+        "name": "Lifeline",
+        "description": "When taking damage that reduces HP below 30%, gains a (+60*Hero Level) shield and 50% Movement Speed that rapidly decays over 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "id": 1112
+    },
+    {
+      "description": "Anti-high-HP mage item. Butterfly procs shred tanks and high-HP fighters.",
+      "lore": "",
+      "passive": {
+        "name": "Butterfly Goddess",
+        "description": "For every 900 Magic Damage dealt to an enemy hero (calculated before Damage Reduction), a Butterfly Goddess is summoned to attack the enemy hero, dealing Magic Damage equal to 8% of their Current HP."
+      },
+      "active": null,
+      "id": 2007
+    },
+    {
+      "description": "Slow-on-skill mage item. Strong for poke and control mages.",
+      "lore": "",
+      "passive": {
+        "name": "Ice Bound",
+        "description": "When a skill deals damage to an enemy hero, it will also slow them by 10% for 2 seconds (stacks up to 3 times). 0.4 seconds cooldown."
+      },
+      "active": null,
+      "id": 2008
+    },
+    {
+      "description": "Sustained-damage mage item. Rewards continuous Magic Damage.",
+      "lore": "",
+      "passive": {
+        "name": "Recharge",
+        "description": "Increases Magic Power by 5 after dealing Magic Damage (stacks up to 6 times, 1 stack every 0.4 seconds). At full stacks, increases Magic Damage by 12% for 5 seconds."
+      },
+      "active": null,
+      "id": 2009
+    },
+    {
+      "description": "Tanky mage item. For magic tanks and mages who need to survive burst.",
+      "lore": "",
+      "passive": {
+        "name": "Destiny / Gift",
+        "description": "Destiny: Gains 4.5 (+0.5*Hero Level) Hybrid Defense for 5 seconds when dealing Magic Damage to enemy heroes, stacking up to 6 times. Gift: When HP drops below 50%, recovers 15% of HP over 3 seconds. When Mana drops below 50%, restores 15% of Mana over 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "id": 2010
+    },
+    {
+      "description": "Mana + CDR mage item. Best for spammy mages and supports.",
+      "lore": "",
+      "passive": {
+        "name": "Mana Spring / Magic Mastery",
+        "description": "Mana Spring: Regenerates 15% of Max Mana every 10 seconds. Magic Mastery: Max Cooldown Reduction is increased by 5%."
+      },
+      "active": null,
+      "id": 2011
+    },
+    {
+      "description": "Magic Basic Attack item. Core for Harith, Lunox, Guinevere and other basic-attack mages.",
+      "lore": "",
+      "passive": {
+        "name": "Affliction / Impulse",
+        "description": "Affliction: Each Basic Attack deals extra 50 (+30% Total Magic Power) Magic Damage. Impulse: Basic Attacks grant 6% extra Attack Speed for 3 seconds, capped at 5 stacks."
+      },
+      "active": null,
+      "id": 2012
+    },
+    {
+      "description": "Main Magic Penetration item. Core vs high Magic Defense teams.",
+      "lore": "",
+      "passive": {
+        "name": "Spellbreaker",
+        "description": "When attacking an enemy, gains 0.1% extra Magic Penetration for each point of the enemy's Magic Defense, capped at 20%."
+      },
+      "active": null,
+      "id": 2013
+    },
+    {
+      "description": "Basic Magic Power component. Builds into Magic Wand, Exotic Veil and Mystic Container.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2101
+    },
+    {
+      "description": "Basic Mana component. Builds into Elegant Gem, Lightning Truncheon and Wishing Lantern.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2102
+    },
+    {
+      "description": "Basic Mana Regen component. Called Mana Necklace in older versions — same item, renamed. Builds into Tome of Evil, Azure Blade, Demon Shoes and Enchanted Talisman.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2103
+    },
+    {
+      "description": "Magic Power + CDR component. Builds into Tome of Evil, Clock of Destiny, Feather of Heaven and more.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2104
+    },
+    {
+      "description": "Main Tier 2 Magic Power component. Builds into Holy Crystal, Blood Wings, Genius Wand, Glowing Wand and many Magic items.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2105
+    },
+    {
+      "description": "Magic Power + Movement Speed component. Builds into Glowing Wand, Genius Wand and Ice Queen Wand.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2106
+    },
+    {
+      "description": "Spell Vamp component. Builds into Concentrated Energy and Ice Queen Wand.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2107
+    },
+    {
+      "description": "Magic Power + Mana Regen + CDR component. Builds into Enchanted Talisman.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 2108
+    },
+    {
+      "description": "HP + Mana component with Gift sustain. Builds into Clock of Destiny.",
+      "lore": "",
+      "passive": {
+        "name": "Gift",
+        "description": "When HP drops below 50%, recovers 15% of HP over the next 3 seconds. When Mana drops below 50%, restores 15% of Mana over the next 3 seconds. 60 seconds cooldown."
+      },
+      "active": null,
+      "id": 2109
+    },
+    {
+      "description": "CDR + Mana Regen component with True Damage proc. Builds into Endless Battle and Starlium Scythe in some versions.",
+      "lore": "",
+      "passive": {
+        "name": "Judgement",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals 50 extra True Damage (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "id": 2110
+    },
+    {
+      "description": "Low-HP retaliation item for fighters and sustain heroes.",
+      "lore": "",
+      "passive": {
+        "name": "Demonize / Defiance",
+        "description": "Demonize: When HP drops below 40%, gains 30% Damage Reduction for 3 seconds and reduces skill cooldowns by 2 seconds. 60 seconds cooldown. Defiance: For every 1% HP lost, damage is increased by 0.25%, up to 15%."
+      },
+      "active": null,
+      "id": 3010
+    },
+    {
+      "description": "Tank Basic Attack item. Rewards tanks who weave Basic Attacks.",
+      "lore": "",
+      "passive": {
+        "name": "Thunderbolt",
+        "description": "Every 4 seconds, the next Basic Attack deals 50 (+100% Extra Physical Defense) (+100% Extra Magic Defense) extra True Damage to the target and enemies around them, and briefly slows them by 99%. Hybrid Defense permanently increases by 1 each time the attack hits an enemy hero. Reduced to 50% for Marksmen and Mages."
+      },
+      "active": null,
+      "id": 3011
+    },
+    {
+      "description": "Tank burn + lane clear item. Upgraded Molten Essence.",
+      "lore": "",
+      "passive": {
+        "name": "Burning Soul / Curse",
+        "description": "Burning Soul: Deals (1.2% Total HP) Magic Damage to nearby enemies per second. Increased by 125 (+15*Hero Level)% against creeps and minions. Curse: Dealing damage with Burning Soul reduces the target's Hybrid Defense by 3 for 3 seconds. Stacks up to 3 times."
+      },
+      "active": null,
+      "id": 3012
+    },
+    {
+      "description": "Regen / shield amplification item. Core for healers, shielders and sustain tanks.",
+      "lore": "",
+      "passive": {
+        "name": "Bless",
+        "description": "Received Shield and HP Regen effects are increased by 25%."
+      },
+      "active": null,
+      "id": 3013
+    },
+    {
+      "description": "Fighter-tank hybrid item. Stacks Attack + Speed + CC reduction in extended fights.",
+      "lore": "",
+      "passive": {
+        "name": "Brute Force",
+        "description": "Each second after dealing damage, gain 8 extra Adaptive Attack and 2% extra Movement Speed for 4 seconds, up to 6 stacks. Gain 25% extra Control Duration Reduction at full stacks."
+      },
+      "active": null,
+      "id": 3014
+    },
+    {
+      "description": "Anti-burst Magic Defense item (formerly named Athena’s Shield). Reduces incoming Magic Damage by 25% for 3 seconds when triggered.",
+      "lore": "",
+      "passive": {
+        "name": "Shield",
+        "description": "Upon taking Magic Damage from enemy hero skills or Basic Attacks, reduces Magic Damage taken by 25% for 3 seconds (including the damage that triggers the effect). Regains this effect 5 seconds after leaving combat."
+      },
+      "active": null,
+      "id": 3015
+    },
+    {
+      "description": "Basic HP component. Builds into Ares Belt, Molten Essence, Elegant Gem, Silence Robe and almost every HP item.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3101
+    },
+    {
+      "description": "Basic Physical Defense component. Builds into Steel Legplates, Dreadnaught Armor, Black Ice Shield and more.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3102
+    },
+    {
+      "description": "Basic Magic Defense component. Builds into Black Ice Shield, Silence Robe, Thunder Belt and more.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3103
+    },
+    {
+      "description": "Basic HP Regen component. Builds into Radiant Armor and Rapid Boots.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3104
+    },
+    {
+      "description": "HP + CDR component. Builds into War Axe, Queen's Wings, Brute Force Breastplate, Oracle, Magic Shoes and Fleeting Time.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3105
+    },
+    {
+      "description": "Main Tier 2 Physical Defense component. Builds into Blade Armor, Chastise Pauldron and Antique Cuirass.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3106
+    },
+    {
+      "description": "Main Tier 2 HP component. Builds into Guardian Helmet, Queen's Wings, Thunder Belt, Brute Force Breastplate and Cursed Helmet.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3107
+    },
+    {
+      "description": "HP + burn component. Builds into Cursed Helmet. Core for tank junglers and laners who want lane clear.",
+      "lore": "",
+      "passive": {
+        "name": "Burning Soul",
+        "description": "Deals (0.6% Total HP) Magic Damage to nearby enemies per second. This damage is increased by 125 (+15*Hero Level)% against creeps and minions."
+      },
+      "active": null,
+      "id": 3108
+    },
+    {
+      "description": "Physical Defense + Deter component. Builds into Antique Cuirass.",
+      "lore": "",
+      "passive": {
+        "name": "Deter",
+        "description": "When hit by a skill, reduces the attacker's Physical Damage by 4% for 2 seconds (stacks up to 3 times)."
+      },
+      "active": null,
+      "id": 3109
+    },
+    {
+      "description": "Hybrid Defense component. Builds into Dominance Ice.",
+      "lore": "",
+      "passive": {
+        "name": "Fortress Shield",
+        "description": "For each enemy hero within 3.55 units, Hybrid Defense is increased by 4, up to 20."
+      },
+      "active": null,
+      "id": 3110
+    },
+    {
+      "description": "HP + Magic Defense component. Builds into Radiant Armor and Valkyrie's Shield / Athena's Shield.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 3111
+    },
+    {
+      "description": "Roam Blessing — stealth engage / escape for the Roamer and nearby allies.",
+      "lore": "",
+      "passive": null,
+      "active": {
+        "name": "Conceal",
+        "description": "Conceals you and nearby allied heroes, granting 40% Movement Speed for 5 seconds, or until taking or dealing damage. 60 seconds cooldown. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "id": 4106
+    },
+    {
+      "description": "Roam Blessing — movement-to-damage for aggressive Roamers.",
+      "lore": "",
+      "passive": {
+        "name": "Dire Hit",
+        "description": "Gains Force while moving, gradually increasing Movement Speed (up to 40). Upon reaching 20 stacks, the next hit consumes all stacks to deal extra True Damage based on stacks. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "active": null,
+      "id": 4107
+    },
+    {
+      "description": "Jungle Blessing — steal Attack / Magic Power from enemy hero.",
+      "lore": "",
+      "passive": null,
+      "active": {
+        "name": "Flame Retribution",
+        "description": "Retribution's damage against creeps and minions is increased to 150%. When cast on an enemy hero, deals 100 True Damage and steals 71-120 Physical Attack and Magic Power (scales with level) from them for 3 seconds. Retribution is upgraded when total creep kills, hero kills and assists reaches 5."
+      },
+      "id": 4108
+    },
+    {
+      "description": "Jungle Blessing — steal Movement Speed from enemy hero.",
+      "lore": "",
+      "passive": null,
+      "active": {
+        "name": "Ice Retribution",
+        "description": "Retribution's damage against creeps and minions is increased to 150%. When cast on an enemy hero, deals 100 True Damage and steals 52-80 Movement Speed (scales with level) from them for 3 seconds. Retribution is upgraded when total creep kills, hero kills and assists reaches 5."
+      },
+      "id": 4109
+    },
+    {
+      "description": "Jungle Blessing — steal HP from enemy hero. Tank jungler pick.",
+      "lore": "",
+      "passive": null,
+      "active": {
+        "name": "Bloody Retribution",
+        "description": "Retribution's damage against creeps and minions is increased to 150%. When cast on an enemy hero, deals 100 True Damage and steals HP equal to 300 plus 24% of the caster's extra HP from them for 3 seconds. Retribution is upgraded when total creep kills, hero kills and assists reaches 5."
+      },
+      "id": 4110
+    },
+    {
+      "description": "Roam Blessing — Hybrid Defense aura for team.",
+      "lore": "",
+      "passive": {
+        "name": "Encourage",
+        "description": "Grants you and nearby allied heroes 20 extra Hybrid Defense. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "active": null,
+      "id": 4111
+    },
+    {
+      "description": "Roam Blessing — Extra heal / shield for lowest-HP ally.",
+      "lore": "",
+      "passive": {
+        "name": "Favor",
+        "description": "Every 15 seconds, your next healing or shield skill recovers 400 extra HP to the lowest-HP allied hero within 5 units (including yourself). Skills that only take effect on yourself cannot trigger this effect. When near allied heroes, you gain 30% EXP and Gold from minions and creeps. Can only be unlocked after accumulating 1000 Gold from Thriving."
+      },
+      "active": null,
+      "id": 4112
+    },
+    {
+      "description": "Magic Penetration boots for mages. Default mage boots vs tanky teams.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 5006
+    },
+    {
+      "description": "Mana Regen boots for mana-hungry mages and supports.",
+      "lore": "",
+      "passive": {
+        "name": "Mysticism",
+        "description": "Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2 seconds after taking damage from the hero.)"
+      },
+      "active": null,
+      "id": 5007
+    },
+    {
+      "description": "Base boots. Builds into all Tier 2 boots: Swift, Warrior, Tough, Magic Shoes, Rapid, Arcane and Demon Shoes.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 5101
+    },
+    {
+      "description": "Adaptive Attack component. Builds into Sky Piercer, Winter Crown, Fleeting Time and Queen's Wings.",
+      "lore": "",
+      "passive": null,
+      "active": null,
+      "id": 6101
+    },
+    {
+      "description": "Late-game Attack potion. Consumable, does not take a permanent slot effect beyond 120s.",
+      "lore": "",
+      "passive": {
+        "name": "Increase Power",
+        "description": "Automatically used after purchasing, giving 30 Physical Attack and 15% Lifesteal for 120s. Can only have one potion effect at a time."
+      },
+      "active": null,
+      "id": 9101
+    },
+    {
+      "description": "Late-game Magic potion. Consumable.",
+      "lore": "",
+      "passive": {
+        "name": "Increase Power",
+        "description": "Automatically used after purchasing, increases Magic Power by 30 and Cooldown Reduction by 10% for 120s. Can only have one potion effect at a time."
+      },
+      "active": null,
+      "id": 9102
+    },
+    {
+      "description": "Late-game Defense potion. Consumable.",
+      "lore": "",
+      "passive": {
+        "name": "Increase Power",
+        "description": "Upon purchase, grants 500 Max HP and 5% Damage Reduction for 120 seconds. Can only have one potion effect at a time."
+      },
+      "active": null,
+      "id": 9103
+    }
+  ]
+}

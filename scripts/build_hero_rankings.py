@@ -3,8 +3,10 @@
 
 The Rone API returns fractional rates but no composite score or tier. This
 producer validates the complete source slice against the bundled hero roster,
-applies the documented achedon12/mlbb calculation, and atomically writes a
-standalone versioned JSON asset. It never modifies heroes.json.
+applies the documented achedon12/mlbb calculation, and atomically merges the
+result into assets/heroes/ranking.json under its `rankings` key, preserving
+the tier snapshot siblings (version/updated/tierSnapshot/heroes). It never
+modifies the catalogue (assets/catalog/heroes.json).
 
 Network fetching is explicit (--fetch); a captured response can be supplied
 with --input-json for repeatable offline builds. The live API cannot be used as
@@ -31,8 +33,8 @@ from urllib.parse import urlencode, urlparse, urlunparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_ROSTER = ROOT / "app/src/main/assets/heroes.json"
-DEFAULT_OUTPUT = ROOT / "app/src/main/assets/hero_rankings.json"
+DEFAULT_ROSTER = ROOT / "app/src/main/assets/catalog/heroes.json"
+DEFAULT_OUTPUT = ROOT / "app/src/main/assets/heroes/ranking.json"
 API_PATH = "/api/heroes/rank"
 API_BASES = (
     "https://arena.fastapicloud.dev",
@@ -497,11 +499,10 @@ def validate_asset(asset: Mapping[str, Any], expected_ids: Sequence[int]) -> Non
             raise RankingBuildError(f"asset calculated fields do not match formula for hero {expected.hero_id}")
 
 
-def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Sequence[int]) -> None:
+def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
     """Serialize deterministically and atomically; a failed build preserves old data."""
-    validate_asset(asset, expected_ids)
     path.parent.mkdir(parents=True, exist_ok=True)
-    encoded = (json.dumps(asset, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    encoded = (json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
     temporary_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False) as handle:
@@ -515,6 +516,52 @@ def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Seque
     finally:
         if temporary_path is not None and temporary_path.exists():
             temporary_path.unlink()
+
+
+def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Sequence[int]) -> None:
+    """Validate a rankings document and replace the target file atomically."""
+    validate_asset(asset, expected_ids)
+    _atomic_write_json(path, asset)
+
+
+# Sibling keys that must already exist in heroes/ranking.json before a merge:
+# the tier snapshot (version/updated/tierSnapshot/heroes) is produced by the
+# data pipeline, not by this script, and must survive every regeneration.
+RANKING_SIBLING_KEYS = ("version", "updated", "tierSnapshot", "heroes")
+
+
+def merge_ranking_document(existing: Mapping[str, Any], rankings: Mapping[str, Any]) -> dict[str, Any]:
+    """Place a fresh Rone doc under `rankings`, preserving the tier snapshot.
+
+    Top-level `updated` drives the app's per-file staleness check for this
+    file, so it is bumped to the generation date; otherwise an older in-app
+    override would keep shadowing the regenerated snapshot.
+    """
+    if not isinstance(existing, Mapping):
+        raise RankingBuildError("existing heroes/ranking.json must be a JSON object")
+    missing = [key for key in RANKING_SIBLING_KEYS if key not in existing]
+    if missing:
+        raise RankingBuildError(
+            f"existing heroes/ranking.json is missing {', '.join(missing)}; refusing to overwrite the tier snapshot"
+        )
+    if not isinstance(existing.get("heroes"), list) or not existing["heroes"]:
+        raise RankingBuildError("existing heroes/ranking.json tier snapshot heroes must be a non-empty array")
+    merged = dict(existing)
+    merged["rankings"] = dict(rankings)
+    generated_at = rankings.get("generatedAt")
+    if isinstance(generated_at, str) and len(generated_at) >= 10:
+        merged["updated"] = generated_at[:10]
+    return merged
+
+
+def write_merged_ranking_atomic(path: Path, rankings: Mapping[str, Any], expected_ids: Sequence[int]) -> None:
+    """Validate the rankings doc, merge it into the existing file, write atomically."""
+    validate_asset(rankings, expected_ids)
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RankingBuildError(f"cannot read existing tier snapshot {path}: {exc}") from exc
+    _atomic_write_json(path, merge_ranking_document(existing, rankings))
 
 
 def _load_input(path: Path) -> tuple[Mapping[str, Any], ...]:
@@ -535,7 +582,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     source_group.add_argument("--fetch", action="store_true", help="fetch the selected all-ranks / 7-day Rone API slice")
     parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
     parser.add_argument("--roster", type=Path, default=DEFAULT_ROSTER, help="heroes.json roster (default: bundled app roster)")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="output JSON path (default: app assets/hero_rankings.json)")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="output JSON path (default: app assets/heroes/ranking.json)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:
@@ -544,11 +591,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         roster_ids = load_roster(args.roster)
         rankings = calculate_rankings(rates, roster_ids)
         asset = make_asset(rankings, rates, generated_at=datetime.now(timezone.utc), source_base=args.api_base)
-        write_asset_atomic(asset, args.output, roster_ids)
+        write_merged_ranking_atomic(args.output, asset, roster_ids)
     except RankingBuildError as exc:
         LOGGER.error("ranking build aborted: %s", exc)
         return 1
-    LOGGER.info("wrote %d ranked heroes to %s (version %s)", len(rankings), args.output, asset["version"])
+    LOGGER.info("wrote %d ranked heroes to %s.rankings (version %s)", len(rankings), args.output, asset["version"])
     return 0
 
 

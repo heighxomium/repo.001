@@ -75,7 +75,7 @@ fun HeroImage(
     AssetPortrait(
         model = assetModel(
             hero.image.ifBlank { hero.portrait },
-            "heroes/${hero.slug.ifBlank { hero.id.toString() }}.webp"
+            "heroes/portraits/${hero.slug.ifBlank { hero.id.toString() }}.webp"
         ),
         initial = hero.name.firstOrNull()?.uppercase() ?: "?",
         tint = roleColor(hero.role),
@@ -94,7 +94,7 @@ fun ItemImage(
     contentDescription: String = item.name
 ) {
     AssetPortrait(
-        model = assetModel(item.image, "items/${item.id}.webp"),
+        model = assetModel(item.image, "items/portraits/${item.id}.webp"),
         initial = item.name.firstOrNull()?.uppercase() ?: "?",
         tint = MaterialTheme.colorScheme.primary,
         modifier = modifier,

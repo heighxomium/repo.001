@@ -1,0 +1,48 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "marksman",
+  "label": "Marksman - Objective / Push",
+  "playstyle": "Marksman jungler. Fast objective damage, push towers.",
+  "heroes": [
+    {
+      "name": "Popol and Kupa",
+      "archetype": "",
+      "note": "Revamped in 2.2.23 - Popol can now ride Kupa, mount = chase/escape. Learning curve."
+    },
+    {
+      "name": "Yi Sun-shin",
+      "archetype": "",
+      "note": "Nerfed in 2.2.16, still objective + vision"
+    },
+    {
+      "name": "Roger",
+      "archetype": "",
+      "note": "Fighter/Marksman flex, early pressure"
+    }
+  ],
+  "battle_spells": [
+    "Retribution (Ice - stick + kite)"
+  ],
+  "emblem": "Marksman / Assassin Emblem — Swift / Fatal + Weakness Finder / Quantum Charge.",
+  "core_items": [
+    "Corrosion Scythe",
+    "Demon Hunter Sword",
+    "Golden Staff",
+    "Wind of Nature"
+  ],
+  "strengths": [
+    "Fast Turtle/Lord shred"
+  ],
+  "weaknesses": [
+    "Squishy + needs peel"
+  ],
+  "win_condition": "Win by objective damage + push",
+  "lose_condition": "Lose if dove with no peel",
+  "objective_templates": {
+    "turtle_contest": "Shred Turtle from safe range, secure.",
+    "turtle_trade": "Give Turtle, push opposite tower.",
+    "lord_contest": "Shred Lord from safe range, do not face-check.",
+    "lord_trade": "Give Lord, defend + farm."
+  }
+}

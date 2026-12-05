@@ -18,6 +18,7 @@ The feature backlog below is a proposal, not a record of implemented features. T
 
 The repo already has hero, item, tier, build, matchup, patch and role-guide data; screens for reference; dataset updates through `DatasetStore`; and a role-aware Android overlay with guide steps, objective timing and manual enemy-spell tracking. `Hero` includes relationship IDs, matchup provenance and `hasLiveStats`; `Item` includes price and build-path information. These proposals extend those features rather than rebuilding them. Data availability varies by hero and relationship; missing data must stay missing, not become an invented recommendation.
 
+- **One floating bubble for all overlay widgets:** the existing role guide and every future overlay widget share a single entry point and lifecycle; new features must not create separate floating bubbles.
 - **Offline first:** all core proposed workflows should work with bundled or already-downloaded data. Manual input is the default, not a promise of game detection.
 - **Transparent advice:** show source, patch, update date and scope when available. Existing matchup lists are statistical associations with a limited window and mixed methods, not guaranteed counters, matchup win rates or evidence for a whole team.
 - **Player control:** no automatic game actions, client modifications, hidden-state access, account credential collection or scraping as a prerequisite. The overlay must remain dismissible and avoid blocking game controls.
@@ -28,6 +29,7 @@ The repo already has hero, item, tier, build, matchup, patch and role-guide data
 
 | Order | Feature | Outcome | Estimated effort* | Depends on |
 |---|---|---|---|---|
+| P0 | Unified overlay bubble | One entry point for existing and future widgets | M–L | Existing overlay service and widget lifecycle |
 | P0 | Shared selection and data freshness | Reliable context across app and overlay | M | Existing catalogue and overlay |
 | P1 | Manual draft companion | Combine picks, matchups and lane guidance | M–L | P0 |
 | P1 | In-game hero cheat sheet | Bring chosen hero's useful reference into overlay | M | P0, overlay UX review |
@@ -37,6 +39,19 @@ The repo already has hero, item, tier, build, matchup, patch and role-guide data
 | Research | Live integration and highlights | Explore richer automated insights only if authorized | L / unknown | External access, privacy and policy validation |
 
 *Effort is relative, not a schedule: S = focused change, M = several app components, L = multiple components plus substantial validation.
+
+### P0 — One floating bubble for every overlay widget
+
+**Core concept:** one shared floating bubble is the entry point for all current and future overlay widgets. The existing role guide, objective timing and enemy spell tracker remain accessible through it; future tools, including the hero cheat sheet and build view, join the same overlay rather than adding independent bubbles.
+
+- [ ] Extend the existing `WidgetOverlayService` and floating guide surface into a shared overlay host. Define a consistent way to register or expose widget views so future widgets can be added without creating their own bubble or service lifecycle.
+- [ ] Provide a compact, accessible way to open and switch between available widgets from the bubble or expanded overlay. Keep the exact navigation and whether multiple panels can be visible as design decisions to validate on small screens; neither option should introduce another floating bubble.
+- [ ] Preserve the existing bubble drag-to-dismiss interaction, portrait bubble-first behavior, landscape expansion, per-orientation position, foreground notification and explicit Stop action. Starting another widget while the host is running must reuse the same bubble, not create a duplicate.
+- [ ] Keep widget state separate from its visibility: collapsing the bubble or switching views must not reset the guide clock, objective timing or enemy spell cooldowns. Define explicit reset behavior when the user stops the overlay or starts a new session; do not promise that timers survive a process death without a tested recovery design.
+- [ ] Keep controls readable and touchable without blocking unrelated game controls; support permission denial/revocation, orientation changes, overlay teardown and service recreation. Hide or disable unavailable widgets with an understandable explanation.
+- [ ] Test repeated launches and widget switching, state preservation, dismiss/Stop cleanup, permission loss, orientation changes and duplicate-window prevention. Smoke-test touch behavior and screen coverage on representative devices.
+
+**Acceptance:** a player can access the existing guide and any enabled future widget through one floating bubble, switch and collapse without resetting active timer state, and dismiss the entire overlay through its existing controls. No additional widget-specific bubble appears.
 
 ### P0 — Shared match context and freshness
 
@@ -66,7 +81,7 @@ The repo already has hero, item, tier, build, matchup, patch and role-guide data
 
 **Problem:** Mobalytics surfaces builds and reminders in-game; on a phone, every overlay element competes with touch targets and visibility.
 
-- [ ] Add an optional compact sheet for the context hero: hero name, ordered core items, spell/emblem if available, and short skill names. Link deeper explanations to the main app rather than putting long text over gameplay.
+- [ ] Add an optional compact sheet within the unified overlay host for the context hero: hero name, ordered core items, spell/emblem if available, and short skill names. Access it from the shared bubble, never a separate bubble. Link deeper explanations to the main app rather than putting long text over gameplay.
 - [ ] If a manual enemy is selected, optionally show an existing relationship label with source/date; do not generate specific matchup tactics where none exist. Fall back to "No matchup data" when appropriate.
 - [ ] Preserve existing guide clock, objective timer, spell tracker, bubble collapse and stop controls. Make the sheet explicitly opened and closed by the player, use bounded scrolling/size, and avoid intercepting touches outside its visible area. Keep portrait behavior consistent with the existing bubble-first design.
 - [ ] Handle missing hero/build/skill data and overlay permission revocation; do not assume a user can interact with both the game and the overlay simultaneously. Include accessibility labels and readable contrast.

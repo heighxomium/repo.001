@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Debug
+import com.mlbb.plus.BuildConfig
 import java.io.File
 import java.security.MessageDigest
 
@@ -14,6 +15,18 @@ import java.security.MessageDigest
  * [IntegrityReport] stays testable on the JVM.
  */
 object IntegritySignals {
+
+    /**
+     * True when this process runs inside a package whose name is not the app's own.
+     *
+     * Catches the cheapest form of the copy attack: `apktool`-style edits rename the
+     * package (to install side by side) without touching any Java code. An R8-renamed
+     * build keeps its manifest package, so a normal release always reads `true` here —
+     * only a repackaged clone fails.
+     */
+    fun packageNameMatches(context: Context): Boolean = runCatching {
+        context.packageName == BuildConfig.APPLICATION_ID
+    }.getOrDefault(true)
 
     /**
      * SHA-256 of the current signer's certificate, upper-case hex, or blank when the

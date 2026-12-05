@@ -77,7 +77,8 @@ substitution, which needs a fingerprint to compare against:
   drift from the signing key.
 - A release whose installed certificate differs from the pin resolves to
   `SignerKind.SIGNING_KEY_MISMATCH` and the Settings card reads **Modified copy** —
-  before any root or debugger finding is considered.
+  before any root or debugger finding is considered — and the app refuses to launch
+  (the gate in §5).
 - A build with no pin (`"UNPINNED"`) makes no claim: an unpinned build cannot tell a
   re-signed copy from itself, which is why `verify-apk --require-signer-pin` fails a
   signed release that forgot to set it (CI passes the flag whenever the signing
@@ -90,8 +91,10 @@ substitution, which needs a fingerprint to compare against:
 > *Play Console → Setup → App integrity → App signing certificate*, and set it as the
 > `EXPECTED_CERT_SHA256` secret instead of letting CI derive it from the upload key.
 
-The pin is a *diagnostic for the device owner*, not a gate: it cannot stop a modified
-copy from running, because the modified copy contains the check. See §8.
+On a pinned build the pin is also the gate in §5: a copy whose certificate does not
+match **crashes at launch** instead of running. The check ships inside the copy, so an
+attacker who patches it out is back to the diagnostic — nothing client-side can be
+stronger than that, and §8 says so plainly.
 
 ## 2. AndResGuard — optional build step
 
@@ -354,21 +357,38 @@ without a server or a native library:
 | Debug build | `ApplicationInfo.FLAG_DEBUGGABLE` | `IntegritySignals.isDebuggable` |
 | Java debugger | `Debug.isDebuggerConnected()` | `IntegritySignals.javaDebuggerAttached` |
 | Native tracer | `TracerPid` in `/proc/self/status` | `IntegritySignals.tracerAttached` |
-| Tampered/foreign signer | compare against the committed test-key fingerprint | `IntegrityPolicy` / `SignerKind` |
+| Package identity | `context.packageName` vs the application id this code was built with | `IntegritySignals.packageNameMatches` |
+| Tampered/foreign signer | committed test-key fingerprint + optional pinned signer (§1) | `IntegrityPolicy` / `SignerKind` |
 
-Verdicts, in order of precedence: `Debug build` → `Test-signed build` →
-`Signature unreadable` → `Device unverified` → `Verified`. Only the last one claims a
-clean install, and only for a release signed with a non-test key on a device with no
-root/debugger indicators.
+Verdicts, in order of precedence: `Repackaged copy` → `Modified copy` → `Debug build`
+→ `Test-signed build` → `Signature unreadable` → `Device unverified` → `Verified`.
+The two build findings come first — an honest build, debug or not, always runs under
+the application id it was compiled with and the key it was signed with — so neither can
+be excused as "debug build" or "device only". Only `Verified` claims a clean install,
+and only for a release signed with the pinned (or unpinned non-test) key on a device
+with no root/debugger indicators.
 
 The verdict is cached as an enum name in its own `SharedPreferences` file and shown in
-Settings; it is never transmitted, never blocks a feature, and evidence strings (paths,
-package names) stay in memory. All probes run on `Dispatchers.IO` after the first
-frame, because RootBeer does file and package-manager I/O.
+Settings; it is never transmitted, and evidence strings (paths, package names) stay in
+memory. All card probes run on `Dispatchers.IO` after the first frame, because RootBeer
+does file and package-manager I/O.
 
-Limits, stated plainly: an attacker who can patch the DEX can patch these checks out.
-That is why the verdict is informational and why the real gate for a distributed build
-is Play Integrity (§6), not this card.
+**The launch gate (`IntegrityGuard`).** Two findings stop the app from running at all:
+a renamed package, and — on a pinned build (§1) — a re-signed copy. `MainActivity` and
+`WidgetOverlayService` call `IntegrityGuard.blockingReason()` before their first frame
+and crash with the reason when it returns one; the rebranded copy never shows a UI. The
+gate runs only the signer and package probes (one PackageManager call, no file I/O), it
+fails open when a probe errors — a false "modified copy" on an honest device would lock
+the owner out of their own app — and device findings (root, debugger, debuggable) never
+reach it: those punish the wrong users.
+
+Limits, stated plainly: the gate is code inside the APK, so an attacker who patches
+`classes.dex` can patch the gate out — after which the copy runs and the Settings card
+is back to being a diagnostic. What the gate buys is that the path you actually asked
+about (decompile, change name and icon, recompile, re-sign, distribute) never touches
+Java code and dies at launch; the second line, for the attacker who does dig into the
+DEX, is Play Integrity (§6) — the only check that cannot be patched out, because the
+decision is made off-device. It stays deferred until there is a server to make it.
 
 ## 6. Play Integrity API — deferred
 
@@ -455,9 +475,11 @@ check, no purchase flow, no server.
    somebody else's build. That is the line Android enforces, and it costs an
    attacker nothing to bypass by uninstalling first — but every bypass loses
    their data, and that is a real deterrent for a casual modder.
-   The pinned signer certificate (above) extends this to detection: a re-signed
-   copy that *is* installed side-by-side reads **Modified copy** in Settings.
-   It cannot stop that copy from running, because the check ships inside it.
+   The pinned signer certificate (above) extends this: a re-signed copy that
+   *is* installed side-by-side reads **Modified copy** in Settings — and on a
+   pinned build it **crashes at launch** instead of running (the §5 gate). The
+   gate ships inside the copy, so a determined attacker patches it out; the
+   name-and-icon rebrand never touches Java code and dies at the gate.
 2. **The fact that everything is client-side.** An attacker who edits
    `classes.dex` keeps their edits: there is no server to disagree with them.
    §6's Play Integrity verdict is the only check they cannot patch out, because
@@ -469,12 +491,13 @@ check, no purchase flow, no server.
    that actually happens in practice.
 
 **What it does not do.** A determined person can decompile a release APK with
-`jadx`, read the strings, patch a branch with `apktool`, and re-sign it.
-RootBeer and the RASP checks (§4, §5) are reported in **Settings → Security &
-integrity** and change nothing else — by design, because killing the app on a
-rooted phone punishes the wrong users. A packer (Obfuscapk, XOP) raises the time
-cost of that patch; it does not change whether it is possible, and XOP's own
-docs say so.
+`jadx`, read the strings, patch a branch with `apktool`, re-sign it — and patch
+out the §5 launch gate while they are there, putting the copy back to merely
+showing **Modified copy**. RootBeer and the device findings (§4, §5) are
+reported in **Settings → Security & integrity** and block nothing — by design,
+because killing the app on a rooted phone punishes the wrong users. A packer
+(Obfuscapk, XOP) raises the time cost of that patch; it does not change whether
+it is possible, and XOP's own docs say so.
 
 **So should you add XOP?** For this app, no. It buys a few hours of an
 attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and

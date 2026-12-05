@@ -39,9 +39,9 @@ device. Nothing secret is embedded — it is a public certificate fingerprint.
 To make a re-signed copy visible, also set `EXPECTED_CERT_SHA256` to the SHA-256 of
 the certificate the app will be **installed** with (your upload key when you sign
 yourself; the Play app-signing certificate once Play App Signing is on). A release
-whose installed certificate does not match reads **Modified copy** in Settings. CI
-derives it from the signing keystore automatically; see
-[`hardening.md` §1](hardening.md#pinning-the-expected-signer).
+whose installed certificate does not match reads **Modified copy** in Settings and
+crashes at launch instead of running. CI derives it from the signing keystore
+automatically; see [`hardening.md` §1](hardening.md#pinning-the-expected-signer).
 
 ### Verify a release APK (hardening gate)
 

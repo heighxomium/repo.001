@@ -56,27 +56,37 @@ enum class SignerKind {
 }
 
 /**
- * What the app may do with what it knows. The app is an offline guide with no server
- * and no licence check, so nothing here blocks use: a tampered or rooted device is
- * reported, not punished.
+ * What the app may do with what it knows.
+ *
+ * A rooted or debugger-visible *device* is reported, not punished — the app itself is
+ * still the app that was published. A tampered *build* (renamed package, or a re-signed
+ * copy of a build that pinned its signer) is refused: [IntegrityGuard] stops those
+ * verdicts at launch. [verdict] orders the tamper findings first so neither can be
+ * excused as "debug build" or "device only".
  */
 data class IntegrityPolicy(
     val signer: SignerKind,
     val rootIndicated: Boolean,
     val debuggable: Boolean,
     val debuggerAttached: Boolean,
-    val nativeDebuggerTracer: Boolean
+    val nativeDebuggerTracer: Boolean,
+    /** False when the process's package name is not the one this code was built into. */
+    val packagedAsBuilt: Boolean = true
 ) {
     /** Rooted or debugger-visible devices are reported as unverified. */
     val deviceUntrusted: Boolean
         get() = rootIndicated || debuggable || debuggerAttached || nativeDebuggerTracer
 
     fun verdict(): IntegrityVerdict = when {
+        // Build findings first, and a renamed package above all: an honest build — debug,
+        // test-signed, whatever — always runs under the application id it was built with,
+        // so a mismatch can only be tampering and must not be excused as "debug build"
+        // or "device only". Same for a re-signed copy of a pinned release.
+        !packagedAsBuilt -> IntegrityVerdict.REPACKAGED_BUILD
+        signer == SignerKind.SIGNING_KEY_MISMATCH -> IntegrityVerdict.RESIGNED_BUILD
         signer == SignerKind.NON_RELEASE -> IntegrityVerdict.DEBUG_BUILD
         signer == SignerKind.TEST_KEY -> IntegrityVerdict.TEST_SIGNED
         signer == SignerKind.UNKNOWN -> IntegrityVerdict.UNKNOWN_SIGNER
-        // Order matters: a re-signed APK must never be excused as "device only".
-        signer == SignerKind.SIGNING_KEY_MISMATCH -> IntegrityVerdict.RESIGNED_BUILD
         deviceUntrusted -> IntegrityVerdict.DEVICE_UNVERIFIED
         else -> IntegrityVerdict.VERIFIED
     }
@@ -106,6 +116,10 @@ enum class IntegrityVerdict(val label: String, val detail: String) {
     RESIGNED_BUILD(
         "Modified copy",
         "Signed with a different key than this release was built for: not the APK that was published."
+    ),
+    REPACKAGED_BUILD(
+        "Repackaged copy",
+        "The app's package name was changed and rebuilt: not the app that was published."
     ),
     PENDING("Checking…", "Running the root and debugger checks.")
     ;
@@ -145,6 +159,9 @@ data class IntegrityReport(
                         Finding(IntegritySignal.SIGNER, "signing certificate does not match the pinned expected signer")
                     )
                     SignerKind.UPLOAD_KEY, SignerKind.NON_RELEASE -> Unit
+                }
+                if (!policy.packagedAsBuilt) {
+                    add(Finding(IntegritySignal.SIGNER, "package name does not match the built application id"))
                 }
                 if (policy.rootIndicated) {
                     if (rootEvidence.isEmpty()) {

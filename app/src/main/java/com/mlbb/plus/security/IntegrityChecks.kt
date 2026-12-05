@@ -15,7 +15,9 @@ import androidx.core.content.edit
  *
  * The stored value is only a cache of our own evaluation, not a security boundary:
  * a tampered copy of the APK can rewrite it. That is fine — the verdict is shown to
- * the device owner, never sent anywhere and never used to grant anything.
+ * the device owner, never sent anywhere, and used for exactly one decision: the two
+ * build findings stop a copy from launching ([IntegrityGuard]). Nothing is ever
+ * *granted* on it.
  */
 class IntegrityChecks(
     context: Context,
@@ -24,6 +26,7 @@ class IntegrityChecks(
     private val readDebugger: () -> Boolean = IntegritySignals::javaDebuggerAttached,
     private val readTracer: () -> Boolean = IntegritySignals::tracerAttached,
     private val readDebuggable: (Context) -> Boolean = IntegritySignals::isDebuggable,
+    private val readPackageIdentity: (Context) -> Boolean = IntegritySignals::packageNameMatches,
     /** Test seam: `BuildConfig.INTERNAL_TEST_CERT_SHA256` in the app. */
     private val testKeySha256: () -> String = { com.mlbb.plus.BuildConfig.INTERNAL_TEST_CERT_SHA256 },
     /** Test seam: `IntegrityConfig.pinnedSignerSha256`, blank when nothing was pinned. */
@@ -45,11 +48,14 @@ class IntegrityChecks(
             rootIndicated = false,
             debuggable = readDebuggable(appContext),
             debuggerAttached = readDebugger(),
-            nativeDebuggerTracer = readTracer()
+            nativeDebuggerTracer = readTracer(),
+            packagedAsBuilt = readPackageIdentity(appContext)
         )
-        // RootBeer is the slowest probe (disk + PackageManager); skip it for debug builds and
-        // when a debugger already decided the verdict.
-        val rootEvidence = if (signer == SignerKind.NON_RELEASE || policy.deviceUntrusted) {
+        // RootBeer is the slowest probe (disk + PackageManager); skip it for debug builds,
+        // for copies that are already refused, and when a debugger decided the verdict.
+        val rootEvidence = if (
+            signer == SignerKind.NON_RELEASE || policy.deviceUntrusted || !policy.packagedAsBuilt
+        ) {
             emptyList()
         } else {
             detectRootEvidence()

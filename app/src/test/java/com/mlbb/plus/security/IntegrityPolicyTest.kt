@@ -11,6 +11,8 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -56,6 +58,26 @@ class IntegrityPolicyTest {
         assertFalse(policy.verdict().isFullyVerified)
         // A re-signed copy on a rooted phone is still a re-signed copy, not "device unverified".
         assertEquals(IntegrityVerdict.RESIGNED_BUILD, policy.copy(rootIndicated = true).verdict())
+    }
+
+    @Test
+    fun `a renamed package outranks every other verdict`() {
+        // Not even a debug build may run under a foreign package name: an honest build
+        // always runs under the application id it was compiled with.
+        val debug = IntegrityPolicy(SignerKind.NON_RELEASE, true, true, true, true, packagedAsBuilt = false)
+        assertEquals(IntegrityVerdict.REPACKAGED_BUILD, debug.verdict())
+        val resigned = IntegrityPolicy(SignerKind.SIGNING_KEY_MISMATCH, false, false, false, false, packagedAsBuilt = false)
+        assertEquals(IntegrityVerdict.REPACKAGED_BUILD, resigned.verdict())
+    }
+
+    @Test
+    fun `the report blames the packaging, with evidence`() {
+        val report = IntegrityReport.from(
+            IntegrityPolicy(SignerKind.UPLOAD_KEY, false, false, false, false, packagedAsBuilt = false),
+            emptyList()
+        )
+        assertEquals(IntegrityVerdict.REPACKAGED_BUILD, report.verdict)
+        assertTrue(report.findings.any { it.evidence.contains("package name") })
     }
 
     @Test
@@ -152,7 +174,8 @@ class IntegrityChecksTest {
         debugger: Boolean = false,
         tracer: Boolean = false,
         debuggable: Boolean = false,
-        pinned: String = ""
+        pinned: String = "",
+        packaged: Boolean = true
     ) = IntegrityChecks(
         context = context,
         detectRootEvidence = { root },
@@ -160,6 +183,7 @@ class IntegrityChecksTest {
         readDebugger = { debugger },
         readTracer = { tracer },
         readDebuggable = { debuggable },
+        readPackageIdentity = { packaged },
         testKeySha256 = { testKey },
         pinnedSignerSha256 = { pinned }
     )
@@ -210,11 +234,30 @@ class IntegrityChecksTest {
             readDebugger = { true },
             readTracer = { false },
             readDebuggable = { false },
+            readPackageIdentity = { true },
             testKeySha256 = { testKey },
             pinnedSignerSha256 = { "" }
         )
         checks.run()
         assertFalse("RootBeer must not run when a debugger already decided the verdict", called)
+    }
+
+    @Test
+    fun `a renamed package is refused and skips root detection`() {
+        var rootRan = false
+        val report = IntegrityChecks(
+            context = context,
+            detectRootEvidence = { rootRan = true; emptyList() },
+            readSigner = { testKey },
+            readDebugger = { true },
+            readTracer = { false },
+            readDebuggable = { false },
+            readPackageIdentity = { false },
+            testKeySha256 = { testKey },
+            pinnedSignerSha256 = { "" }
+        ).run()
+        assertEquals(IntegrityVerdict.REPACKAGED_BUILD, report.verdict)
+        assertFalse("RootBeer must not run for a copy that is already refused", rootRan)
     }
 
     @Test
@@ -233,5 +276,66 @@ class IntegrityChecksTest {
         val first = viewModel.uiState.value.integrityReport
         viewModel.refreshIntegrity(context)
         assertSame("an unforced second call must not re-scan", first, viewModel.uiState.value.integrityReport)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class IntegrityGuardTest {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private fun report(
+        signer: SignerKind,
+        packagedAsBuilt: Boolean = true
+    ) = IntegrityReport.from(
+        IntegrityPolicy(signer, false, false, false, false, packagedAsBuilt),
+        emptyList()
+    )
+
+    @Test
+    fun `the guard refuses renamed and re-signed copies`() {
+        assertNotNull(
+            IntegrityGuard.reason(report(SignerKind.SIGNING_KEY_MISMATCH)),
+            "a re-signed copy must not run"
+        )
+        assertNotNull(
+            IntegrityGuard.reason(report(SignerKind.UPLOAD_KEY, packagedAsBuilt = false)),
+            "a renamed package must not run"
+        )
+    }
+
+    @Test
+    fun `the guard never refuses a device finding`() {
+        val deviceFindings = listOf(
+            IntegrityPolicy(SignerKind.UPLOAD_KEY, true, false, false, false),
+            IntegrityPolicy(SignerKind.UPLOAD_KEY, false, true, true, true),
+            IntegrityPolicy(SignerKind.TEST_KEY, true, false, false, false),
+            IntegrityPolicy(SignerKind.NON_RELEASE, true, true, true, true),
+            IntegrityPolicy(SignerKind.UNKNOWN, false, false, false, false)
+        )
+        for (policy in deviceFindings) {
+            assertNull(
+                IntegrityGuard.reason(IntegrityReport.from(policy, emptyList())),
+                "root/debugger/debug-build findings must stay informational: $policy"
+            )
+        }
+    }
+
+    @Test
+    fun `blockingReason lets the real debug build run`() {
+        // Robolectric builds a debug variant of the real package, i.e. the exact shape of
+        // an honest install: nothing to pin, nothing renamed.
+        assertNull(IntegrityGuard.blockingReason(context))
+    }
+
+    @Test
+    fun `blockingReason stops a renamed clone before the first frame`() {
+        val clone = object : android.content.ContextWrapper(context) {
+            override fun getPackageName(): String = "com.evil.clone"
+        }
+        val reason = IntegrityGuard.blockingReason(clone)
+        assertNotNull("a renamed clone must be stopped at launch", reason)
+        assertTrue(reason!!.contains("renamed"))
     }
 }

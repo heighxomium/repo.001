@@ -93,6 +93,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Launch gate: a renamed or re-signed copy must not run at all (see
+        // IntegrityGuard). The exception is the point — the app crashes before the
+        // first frame instead of showing someone else's rebrand of MLBB Plus.
+        com.mlbb.plus.security.IntegrityGuard.blockingReason(this)?.let { reason ->
+            throw IllegalStateException(reason)
+        }
         GameData.load(this)
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)

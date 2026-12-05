@@ -60,9 +60,10 @@ internal fun SecuritySection(
             running -> ext.info
             verdict.isFullyVerified -> ext.success
             verdict == IntegrityVerdict.DEVICE_UNVERIFIED -> ext.warning
-            // A re-signed copy is the one verdict that is a finding about the build itself,
-            // not about the phone, so it gets the strongest tint.
-            verdict == IntegrityVerdict.RESIGNED_BUILD -> MaterialTheme.colorScheme.error
+            // Re-signed and repackaged copies are findings about the build itself, not
+            // about the phone, so they get the strongest tint.
+            verdict == IntegrityVerdict.RESIGNED_BUILD ||
+                verdict == IntegrityVerdict.REPACKAGED_BUILD -> MaterialTheme.colorScheme.error
             verdict == IntegrityVerdict.PENDING -> ext.info
             // Test-signed, debug and unreadable-signature builds: informational, not an error.
             else -> ext.info
@@ -159,7 +160,8 @@ internal fun SecuritySection(
         Text(
             text = "Runs on this device only: RootBeer root indicators, debugger and " +
                 "debug-build detection, and the installed signing certificate. " +
-                "Nothing is uploaded, and the result never blocks the app.",
+                "Nothing is uploaded. A renamed or re-signed copy of the app is stopped " +
+                "at launch; every other result is informational.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -26,7 +26,7 @@ import com.mlbb.plus.security.IntegrityVerdict
 import com.mlbb.plus.security.SignerKind
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.components.AppIcon
+import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.icons.AppIcons

@@ -36,7 +36,7 @@ object IntegrityConfig {
      * install as modified.
      */
     val pinnedSignerSha256: String =
-        BuildConfig.EXPECTED_CERT_SHA256.takeUnless { it.isBlank() || it == UNPINNED }
+        BuildConfig.EXPECTED_CERT_SHA256.takeUnless { it.isBlank() || it == UNPINNED } ?: ""
 
     private const val UNPINNED = "UNPINNED"
 

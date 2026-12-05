@@ -410,8 +410,11 @@ smali editor cannot reach:
   in the shipped APK.
 - **Same failure policy as the Kotlin side:** fail open on anything ambiguous (no
   signing block, unreadable file, parse error, unpinned build), fail closed only when a
-  check ran cleanly and disagreed. No logging — a release build does not narrate its
-  own checks to logcat.
+  check ran cleanly and disagreed. The committed test certificate is the report-only
+  tier here too (`SignerKind.resolve` never refuses it, so the sentinel does not
+  either) — a test-signed build of a pinned release runs and reads **Test-signed
+  build** in Settings, exactly as the card says. No logging — a release build does not
+  narrate its own checks to logcat.
 
 Debug builds do not arm the sentinel: a developer must be able to run their own debug
 build on any emulator, and a repackaged debug build is already indistinguishable from a

@@ -14,7 +14,10 @@
  *      Block (v2/v3) of /proc/self/maps' base.apk — no PackageManager, no Java.
  *      Compared against the pin baked in at build time (SENTINEL_PIN_HEX, XOR-
  *      obfuscated with SENTINEL_SALT so the bytes differ on every release and a
- *      binary patch does not transfer between builds).
+ *      binary patch does not transfer between builds). The committed test
+ *      certificate (SENTINEL_TEST_KEY_HEX) is exempt, mirroring
+ *      SignerKind.resolve: test-signed builds are reported by the card as
+ *      informational, never refused — the gate and the card must agree.
  *   2. The process's package name from /proc/self/cmdline vs the application id
  *      this build was compiled for (SENTINEL_APP_PACKAGE) — a renamed package is
  *      tampering even before signatures are considered.
@@ -348,24 +351,37 @@ constexpr ObfPin obfuscate_pin(const char *pin, unsigned salt) {
 }
 
 constexpr ObfPin kObfPin = obfuscate_pin(SENTINEL_PIN_HEX, SENTINEL_SALT);
+constexpr ObfPin kObfTestKey = obfuscate_pin(SENTINEL_TEST_KEY_HEX, SENTINEL_SALT);
 
-void pin_hex(char out[65]) {
+void deobfuscate(const ObfPin &in, char out[65]) {
     for (int i = 0; i < 64; i++) {
-        out[i] = (char)(kObfPin.b[i] ^ pin_keystream(SENTINEL_SALT, i));
+        out[i] = (char)(in.b[i] ^ pin_keystream(SENTINEL_SALT, i));
     }
     out[64] = 0;
 }
 
-bool pin_matches(const char hex[65]) {
-    char pin[65];
-    pin_hex(pin);
+bool hex_equals(const char a[65], const char b[65]) {
     for (int i = 0; i < 64; i++) {
-        char a = hex[i], b = pin[i];
-        if (a >= 'A' && a <= 'F') a = (char)(a - 'A' + 'a');
-        if (b >= 'A' && b <= 'F') b = (char)(b - 'A' + 'a');
-        if (a != b) return false;
+        char x = a[i], y = b[i];
+        if (x >= 'A' && x <= 'F') x = (char)(x - 'A' + 'a');
+        if (y >= 'A' && y <= 'F') y = (char)(y - 'A' + 'a');
+        if (x != y) return false;
     }
     return true;
+}
+
+bool pin_matches(const char hex[65]) {
+    char pin[65];
+    deobfuscate(kObfPin, pin);
+    return hex_equals(hex, pin);
+}
+
+/* The committed test key is the report-only tier, never a refusal: same policy
+   order as SignerKind.resolve (test key checked before the pin). */
+bool test_key_matches(const char hex[65]) {
+    char test_key[65];
+    deobfuscate(kObfTestKey, test_key);
+    return hex_equals(hex, test_key);
 }
 #endif /* SENTINEL_HAS_PIN */
 
@@ -498,7 +514,10 @@ bool build_is_authentic() {
 
 #if SENTINEL_HAS_PIN
     char hex[65];
-    if (signer_cert_sha256_of_running_apk(hex) && !pin_matches(hex)) return false;
+    if (signer_cert_sha256_of_running_apk(hex) &&
+        !test_key_matches(hex) && !pin_matches(hex)) {
+        return false;
+    }
 #endif
     return true;
 }
@@ -558,12 +577,19 @@ int main(int argc, char **argv) {
             printf("PIN unparsed\n");
         } else {
 #if SENTINEL_HAS_PIN
-            /* The real comparison, including the XOR-deobfuscated pin. */
-            pin_ok = pin_matches(hex);
+            /* The real comparison, including the XOR-deobfuscated constants. */
+            if (test_key_matches(hex)) {
+                printf("PIN test-key\n");
+            } else if (pin_matches(hex)) {
+                printf("PIN match\n");
+            } else {
+                pin_ok = false;
+                printf("PIN mismatch\n");
+            }
 #else
             pin_ok = false;
+            printf("PIN mismatch\n");
 #endif
-            printf("PIN %s\n", pin_ok ? "match" : "mismatch");
         }
     } else {
         printf("PIN unpinned\n");

@@ -57,6 +57,14 @@ android {
     }
   }
 
+  // Release hardening: the runtime integrity lane needs to know which public test key the
+  // committed keystore carries, so a test-signed release cannot report itself as verified.
+  // The constant is derived at configuration time from app/keystore/mlbb-test-release.jks
+  // (no secret: the password is public). See docs/main/hardening.md.
+  // This reads a tracked file at configuration time. The keystore changes only when the
+  // test key itself is rotated, which also changes every output that embeds the constant.
+  val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
+
   // Pin the certificate this release is expected to be installed under, so a re-signed copy
   // can be told apart from the real build. The fingerprint is public (it ships inside every
   // APK as a constant), and EXPECTED_CERT_SHA256 lets CI pass the right one without editing
@@ -77,6 +85,9 @@ android {
   ).toString()
   fun sentinelArgs(appPackage: String): List<String> = listOf(
     "-DSENTINEL_PIN_HEX=${if (sentinelPin == "UNPINNED") "" else sentinelPin}",
+    // The committed test certificate is the report-only tier at every layer:
+    // SignerKind.resolve never refuses it, so the sentinel must not either.
+    "-DSENTINEL_TEST_KEY_HEX=$testKeySha256",
     "-DSENTINEL_HAS_PIN=${if (sentinelPin == "UNPINNED") 0 else 1}",
     "-DSENTINEL_SALT=$sentinelSalt",
     "-DSENTINEL_APP_PACKAGE=$appPackage"
@@ -124,13 +135,6 @@ android {
     buildConfig = true
   }
 
-  // Release hardening: the runtime integrity lane needs to know which public test key the
-  // committed keystore carries, so a test-signed release cannot report itself as verified.
-  // The constant is derived at configuration time from app/keystore/mlbb-test-release.jks
-  // (no secret: the password is public). See docs/main/hardening.md.
-  // This reads a tracked file at configuration time. The keystore changes only when the
-  // test key itself is rotated, which also changes every output that embeds the constant.
-  val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
   defaultConfig {
     buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
     buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$sentinelPin\"")

@@ -30,10 +30,15 @@ CXX = shutil.which("g++") or shutil.which("clang++")
 # A synthetic certificate; the parser must hash it to hashlib's independent value.
 CERT = bytes(range(256)) * 2
 CERT_SHA256 = hashlib.sha256(CERT).hexdigest()
+# The committed test key's role in the policy: reported, never refused
+# (SignerKind.resolve checks it before the pin; the sentinel mirrors that).
+TEST_CERT = b"\x30\x82" * 32
+TEST_CERT_SHA256 = hashlib.sha256(TEST_CERT).hexdigest()
 PIN_DEFINES = [
     "-DSENTINEL_HAS_PIN=1",
     "-DSENTINEL_SALT=12345u",
     f'-DSENTINEL_PIN_HEX="{CERT_SHA256}"',
+    f'-DSENTINEL_TEST_KEY_HEX="{TEST_CERT_SHA256}"',
     '-DSENTINEL_APP_PACKAGE="com.mlbb.plus"',
 ]
 
@@ -108,6 +113,7 @@ class SentinelBehaviorTest(unittest.TestCase):
         )
         make_apk(cls.work / "good.apk", CERT)
         make_apk(cls.work / "tampered.apk", bytes(b ^ 0x5A for b in CERT))
+        make_apk(cls.work / "testkey.apk", TEST_CERT)
         make_apk(cls.work / "nosig.apk", CERT, with_block=False)
 
     @classmethod
@@ -137,6 +143,14 @@ class SentinelBehaviorTest(unittest.TestCase):
         result = self.run_case("good.apk", "com.evil.clone")
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("PKG mismatch", result.stdout)
+
+    def test_test_key_signed_build_runs_as_report_only_tier(self) -> None:
+        # Parity with SignerKind.resolve: a test-signed build of a pinned release is
+        # informational ("Test-signed build"), never a refusal — the card and the gate
+        # must not disagree, or a dev sideload would crash after pinning a real key.
+        result = self.run_case("testkey.apk", "com.mlbb.plus")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("PIN test-key", result.stdout)
 
     def test_missing_signature_block_fails_open(self) -> None:
         result = self.run_case("nosig.apk", "com.mlbb.plus")

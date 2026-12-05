@@ -108,6 +108,29 @@ class DatasetStoreTest {
     }
 
     @Test
+    fun staleSidecarFallsBackToTheWholeGroup() {
+        val mutated = bundledDatasetBytes().toMutableMap()
+        val build = org.json.JSONObject(mutated.getValue("heroes/build.json").toString(Charsets.UTF_8))
+        build.put("updated", "2020-01-01")
+        mutated["heroes/build.json"] = build.toString().toByteArray()
+        DatasetStore.installGeneration(app, mutated)
+
+        // One stale sidecar makes the whole heroes group read bundled bytes — never a mix
+        // of an installed catalogue with a bundled sidecar (or the reverse).
+        val heroesStatus = DatasetStore.versionStatuses(app).single { it.fileName == "heroes.json" }
+        assertFalse(heroesStatus.isDownloadedOverride)
+        assertEquals("2026-11-23", heroesStatus.updated)
+        assertTrue(
+            app.assets.open("catalog/heroes.json").use { it.readBytes() }
+                .contentEquals(DatasetStore.open(app, "catalog/heroes.json").use { it.readBytes() })
+        )
+
+        // Groups whose files are all still current keep serving their installed override.
+        val itemsStatus = DatasetStore.versionStatuses(app).single { it.fileName == "items.json" }
+        assertTrue(itemsStatus.isDownloadedOverride)
+    }
+
+    @Test
     fun olderRemoteDatasetIsRejectedBeforeInstall() {
         val older = bundledDatasetBytes().toMutableMap()
         val roam = org.json.JSONObject(older.getValue("guides/roam/meta.json").toString(Charsets.UTF_8))

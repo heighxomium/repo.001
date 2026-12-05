@@ -11,6 +11,7 @@ Checks (offline, no network):
   - Matchup arrays: no self-links, no duplicates, all IDs resolve
   - Guide hero picks resolve to the hero catalogue by name; Roam picks and candidate pool match lane labels
   - heroes/ranking.json tier snapshot and rankings block resolve against the hero catalogue
+  - DatasetStore.kt's download manifest matches the files on disk (guide types included)
   - Patch-change IDs cross-checked against the hero/item rosters by name
     (a wrong ID makes the Patch screen link to the wrong entity)
   - heroes/items/patch versions agree on the patch number
@@ -41,7 +42,8 @@ failures = []
 warnings = []
 
 # Logical dataset name -> path relative to assets/ (datasets are split into
-# per-concern files; keep in sync with DatasetStore.files in the app).
+# per-concern files; the manifest check below verifies DatasetStore.files
+# against the files actually on disk).
 ASSET_PATHS = {
     "heroes.json": "catalog/heroes.json",
     "items.json": "catalog/items.json",
@@ -50,21 +52,10 @@ ASSET_PATHS = {
 
 # Concern sidecars re-joined onto the catalogue records by id before the
 # cross-field checks run (mirrors JsonLoader.mergedRecords in the app).
-HERO_SIDECARS = [
-    "heroes/ranking.json",
-    "heroes/lore.json",
-    "heroes/skills.json",
-    "heroes/synergies.json",
-    "heroes/stats.json",
-    "heroes/build.json",
-]
-ITEM_SIDECARS = [
-    "items/price.json",
-    "items/buildpath.json",
-    "items/stats.json",
-    "items/description.json",
-    "items/matchup.json",
-]
+# Globbed from disk so a new sidecar is always covered; DatasetStore.kt's
+# manifest must list the same files (enforced by the manifest check below).
+HERO_SIDECARS = [f"heroes/{p.name}" for p in sorted((ASSETS / "heroes").glob("*.json"))]
+ITEM_SIDECARS = [f"items/{p.name}" for p in sorted((ASSETS / "items").glob("*.json"))]
 
 
 def asset_rel(name):
@@ -352,8 +343,16 @@ def load_guide_doc(role):
 
 
 total_types = total_steps = 0
-for role in ("roam", "jungle", "mid", "gold", "exp"):
+guide_roles = (
+    sorted(p.name for p in (ASSETS / "guides").iterdir() if p.is_dir())
+    if (ASSETS / "guides").is_dir() else []
+)
+check(guide_roles, "guides/ has no role directories")
+meta_types_by_role = {}
+for role in guide_roles:
     name, doc = load_guide_doc(role)
+    raw_types = doc.get("types")
+    meta_types_by_role[role] = list(raw_types) if isinstance(raw_types, list) else []
     meta = doc.get("meta", {})
     if not isinstance(meta, dict):
         check(False, f"{name}: 'meta' must be an object")
@@ -490,6 +489,51 @@ for role in ("roam", "jungle", "mid", "gold", "exp"):
     if meta.get("latest") and gpatch and gpatch != live:
         warnings.append(f"{name}: meta.latest=true but patch={gpatch} != live patch {live}")
 print(f"guides total: {total_types} types, {total_steps} steps")
+
+# Download-manifest sync: DatasetStore.files is both the updater's download list and
+# (via validateDataset's 1 + 2*types size rule) coupled to each meta.json "types" index.
+# A data-only change that adds a file without a matching manifest edit therefore bricks
+# every in-app update on-device while CI stays green — so CI compares the manifest,
+# expanded from DatasetStore.kt source, against the files actually on disk here.
+kt_manifest = ROOT / "app" / "src" / "main" / "java" / "com" / "mlbb" / "plus" / "ui" / "model" / "DatasetStore.kt"
+if not kt_manifest.is_file():
+    check(False, f"Kotlin manifest not found: {kt_manifest}")
+else:
+    kt_source = kt_manifest.read_text(encoding="utf-8")
+    kt_guide_types = {
+        m.group(1): re.findall(r'"([^"]+)"', m.group(2))
+        for m in re.finditer(r'guidePaths\("(\w+)",\s*listOf\((.*?)\)\)', kt_source, re.S)
+    }
+    kt_paths = set()
+    for literal in re.findall(r'"([^"]+)"', kt_source):
+        if "$" in literal or "/" not in literal or not literal.endswith(".json"):
+            continue
+        if re.fullmatch(r"[A-Za-z0-9_./-]+", literal):
+            kt_paths.add(literal)
+    for role, type_ids in kt_guide_types.items():
+        kt_paths.add(f"guides/{role}/meta.json")
+        for type_id in type_ids:
+            kt_paths.add(f"guides/{role}/{type_id}/profile.json")
+            kt_paths.add(f"guides/{role}/{type_id}/steps.json")
+    disk_paths = {p.relative_to(ASSETS).as_posix() for p in ASSETS.rglob("*.json")}
+    only_disk = sorted(disk_paths - kt_paths)
+    only_kotlin = sorted(kt_paths - disk_paths)
+    check(
+        not only_disk and not only_kotlin,
+        "DatasetStore.kt manifest does not match the files on disk "
+        f"(on disk but not in Kotlin: {only_disk}; in Kotlin but not on disk: {only_kotlin})",
+    )
+    if not only_disk and not only_kotlin:
+        print(f"kotlin manifest: {len(kt_paths)} paths match disk")
+    for role in guide_roles:
+        meta_types = meta_types_by_role.get(role, [])
+        if not meta_types:
+            continue  # already reported by load_guide_doc
+        disk_types = sorted(p.name for p in (ASSETS / "guides" / role).iterdir() if p.is_dir())
+        check(
+            disk_types == sorted(str(t) for t in meta_types),
+            f"{role}_guide.json: meta types {sorted(str(t) for t in meta_types)} != guide directories {disk_types}",
+        )
 
 # Cross-file referential integrity for patch changes.
 # The Patch screen links each change row by ID, so a wrong ID opens the wrong hero/item.

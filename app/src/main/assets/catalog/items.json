@@ -54,8 +54,7 @@
     "priceNote": "Explanation when there is no standalone shop price",
     "goodAgainst": "Item IDs this equipment counters",
     "badAgainst": "Item IDs that counter this equipment",
-    "goodWith": "Hero IDs with synergy for this equipment",
-    "notes": "Plain-language catalogue notes and verified asset/provenance clarifications."
+    "goodWith": "Hero IDs with synergy for this equipment"
   },
   "items": [
     {

@@ -295,7 +295,13 @@ object JsonLoader {
             for (i in 0 until records.length()) {
                 val record = records.getJSONObject(i)
                 val target = merged[record.optInt("id", -1)]
-                    ?: error("$path references an unknown $container id.")
+                if (target == null) {
+                    // Install-time validation enforces id parity, so a straggler here means a
+                    // mixed read (stale override beside a newer bundle). Skip it — one missing
+                    // overlay must not blank the whole list the way `error(...)` would.
+                    android.util.Log.w("GameData", "$path: skipping unknown $container id ${record.optInt("id")}")
+                    continue
+                }
                 val keys = record.keys()
                 while (keys.hasNext()) {
                     val key = keys.next()
@@ -306,15 +312,8 @@ object JsonLoader {
         return JSONArray().also { out -> merged.values.forEach { out.put(it) } }
     }
 
-    private val heroSidecars = listOf(
-        "heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
-        "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
-    )
-
-    private val itemSidecars = listOf(
-        "items/price.json", "items/buildpath.json", "items/stats.json",
-        "items/description.json", "items/matchup.json"
-    )
+    private val heroSidecars: List<String> = DatasetStore.heroSidecarPaths
+    private val itemSidecars: List<String> = DatasetStore.itemSidecarPaths
 
     fun loadHeroes(context: Context): List<Hero> {
         return try {

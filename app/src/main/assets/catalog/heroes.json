@@ -104,7 +104,6 @@
     "patchVersion": "Patch version this entry reflects",
     "patchNotes": "Patch 2.2.23 change for this hero, if any",
     "patchTrend": "Estimated win-rate trend from Patch 2.2.23 (+ = buffed, - = nerfed)",
-    "matchupData": "Dataset-level source, date, scope, and method notes",
     "matchupDataSource": "Source name for sourced matchup data; blank when unavailable",
     "matchupDataUpdated": "Date of the matchup snapshot (YYYY-MM-DD)",
     "matchupDataWindow": "Sampling window used for matchup and ally data",
@@ -112,7 +111,6 @@
     "goodAgainst": "Hero IDs this hero counters",
     "badAgainst": "Hero IDs that counter this hero",
     "goodWith": "Hero IDs with positive synergy",
-    "loreFirstParagraph": "First paragraph of hero lore from Mobile Legends Wiki (Fandom)",
     "tierUpdated": "Date of tier snapshot (YYYY-MM-DD)",
     "tierSource": "Tier-list source and methodology"
   },

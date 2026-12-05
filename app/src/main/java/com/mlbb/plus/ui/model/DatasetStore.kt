@@ -40,20 +40,29 @@ object DatasetStore {
         listOf("guides/$role/meta.json") +
             types.flatMap { type -> listOf("guides/$role/$type/profile.json", "guides/$role/$type/steps.json") }
 
+    /**
+     * Concern sidecars overlaid onto the catalogue records when reading (JsonLoader.mergedRecords)
+     * and re-checked when installing (validateCrossReferences). The manifest, the install
+     * validator, and the loader all reference these two lists: a new sidecar is added once.
+     */
+    internal val heroSidecarPaths = listOf(
+        "heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
+        "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
+    )
+
+    internal val itemSidecarPaths = listOf(
+        "items/price.json", "items/buildpath.json", "items/stats.json",
+        "items/description.json", "items/matchup.json"
+    )
+
     val files = listOf(
         DatasetFile(
-            "heroes.json", "Heroes", listOf(
-                "catalog/heroes.json",
-                "heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
-                "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
-            )
+            "heroes.json", "Heroes",
+            listOf("catalog/heroes.json") + heroSidecarPaths
         ),
         DatasetFile(
-            "items.json", "Items", listOf(
-                "catalog/items.json",
-                "items/price.json", "items/buildpath.json", "items/stats.json",
-                "items/description.json", "items/matchup.json"
-            )
+            "items.json", "Items",
+            listOf("catalog/items.json") + itemSidecarPaths
         ),
         DatasetFile("patch_notes.json", "Patch notes", listOf("patches/latest.json")),
         DatasetFile(
@@ -133,6 +142,7 @@ object DatasetStore {
         val generation = "set-${UUID.randomUUID()}"
         val staging = File(root, "staging-${UUID.randomUUID()}")
         check(staging.mkdirs()) { "Could not create dataset staging directory." }
+        val pointerTemp = File(root, "$ACTIVE_GENERATION.tmp")
 
         try {
             val parsedDatasets = LinkedHashMap<String, JSONObject>()
@@ -153,7 +163,6 @@ object DatasetStore {
 
             val stagedGeneration = File(root, generation)
             check(staging.renameTo(stagedGeneration)) { "Could not stage the downloaded datasets." }
-            val pointerTemp = File(root, "$ACTIVE_GENERATION.tmp")
             pointerTemp.writeText(generation)
             val activePointer = File(root, ACTIVE_GENERATION).toPath()
             try {
@@ -170,6 +179,7 @@ object DatasetStore {
         } catch (error: Exception) {
             staging.deleteRecursively()
             File(root, generation).deleteRecursively()
+            pointerTemp.delete()
             throw error
         }
     }
@@ -274,12 +284,12 @@ object DatasetStore {
         // Overlay sidecar fields onto the catalog records so cross-field checks see the merged view.
         val heroesById = LinkedHashMap<Int, JSONObject>().apply { catalogHeroes.forEach { put(it.optInt("id"), it) } }
         val itemsById = LinkedHashMap<Int, JSONObject>().apply { catalogItems.forEach { put(it.optInt("id"), it) } }
-        listOf("heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
-            "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
-        ).forEach { path -> overlaySidecar(requireNotNull(datasets[path]), "heroes", heroIds, heroesById, path) }
-        listOf("items/price.json", "items/buildpath.json", "items/stats.json",
-            "items/description.json", "items/matchup.json"
-        ).forEach { path -> overlaySidecar(requireNotNull(datasets[path]), "items", itemIds, itemsById, path) }
+        heroSidecarPaths.forEach { path ->
+            overlaySidecar(requireNotNull(datasets[path]), "heroes", heroIds, heroesById, path)
+        }
+        itemSidecarPaths.forEach { path ->
+            overlaySidecar(requireNotNull(datasets[path]), "items", itemIds, itemsById, path)
+        }
 
         heroesById.values.forEach { hero ->
             listOf("coreItems", "coreBuild").forEach { key ->
@@ -417,27 +427,45 @@ object DatasetStore {
     }
 
     /** A retained download must not shadow newer data shipped in a subsequent APK. */
+    /**
+     * Installed overrides are usable only as a whole group: a generation installs its files
+     * atomically, so it must fall back atomically. If any file in the group is missing,
+     * undated, or older than its bundled twin, every path in the group reads the bundled copy —
+     * a stale sidecar must never mix with a newer catalogue (a mixed read can blank the
+     * hero/item list). Per-path flags are cached under [sourceCacheLock] and cleared whenever
+     * the active generation changes.
+     */
     private fun usableOverrideFile(context: Context, path: String): File? {
         if (path !in allPaths.toSet()) return null
         val root = File(context.filesDir, DIRECTORY)
         val generation = activeGeneration(root) ?: return null
-        val override = File(File(root, generation), path).takeIf { it.isFile } ?: return null
+        val groupPaths = files.firstOrNull { path in it.paths }?.paths ?: return null
+        val generationDir = File(root, generation)
         val usable = synchronized(sourceCacheLock) {
             if (sourceCacheGeneration != generation) {
                 sourceCacheGeneration = generation
                 usableOverrides.clear()
             }
-            usableOverrides.getOrPut(path) {
-                val bundledDate = runCatching {
-                    context.assets.open(path).bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
-                }.getOrDefault("").toLocalDateOrNull()
-                val overrideDate = runCatching {
-                    override.bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
-                }.getOrDefault("").toLocalDateOrNull()
-                bundledDate == null || overrideDate == null || !overrideDate.isBefore(bundledDate)
+            groupPaths.all { candidate ->
+                usableOverrides.getOrPut(candidate) {
+                    pathUsableAgainstBundled(context, generationDir, candidate)
+                }
             }
         }
-        return override.takeIf { usable }
+        if (!usable) return null
+        return File(generationDir, path).takeIf { it.isFile }
+    }
+
+    private fun pathUsableAgainstBundled(context: Context, generationDir: File, path: String): Boolean {
+        val overrideFile = File(generationDir, path)
+        if (!overrideFile.isFile) return false
+        val bundledDate = runCatching {
+            context.assets.open(path).bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
+        }.getOrDefault("").toLocalDateOrNull()
+        val overrideDate = runCatching {
+            overrideFile.bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
+        }.getOrDefault("").toLocalDateOrNull()
+        return bundledDate != null && overrideDate != null && !overrideDate.isBefore(bundledDate)
     }
 
     private fun activeGeneration(root: File): String? {

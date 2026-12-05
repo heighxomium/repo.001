@@ -492,7 +492,7 @@ object DatasetStore {
     }
 
     internal fun rawUrlPrefix(): String =
-        "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/"
+        "https://cdn.jsdelivr.net/gh/$OWNER/$REPOSITORY@"
 
     internal fun rawUrl(commitSha: String, path: String): String {
         require(commitSha.matches(Regex("[a-fA-F0-9]{40}"))) { "Invalid dataset commit SHA." }

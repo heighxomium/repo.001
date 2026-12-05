@@ -92,10 +92,11 @@ current hero/item/patch/guide data snapshot (and its known issues) is tabled in
 ## Public CDN dataset mirror
 
 Because `heighxomium/repo.001` is private, in-app dataset updates (**Settings → Game
-datasets → Update all datasets**) read the 71 JSON files from the public mirror
-`heighxomium/repo.cdn` under `repo.001/datasets/` (branch `main`). `app/src/main/assets/`
-remains the canonical source of truth and offline-first APK baseline; `.webp` portraits
-and lane emblems are not mirrored.
+datasets → Update all datasets**) resolve the latest commit SHA of `heighxomium/repo.cdn`
+(`main`) via the GitHub API and download the 71 JSON files via jsDelivr
+(`https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`).
+`app/src/main/assets/` remains the canonical source of truth and offline-first APK
+baseline; `.webp` portraits and lane emblems are not mirrored.
 
 One-time repository setup:
 

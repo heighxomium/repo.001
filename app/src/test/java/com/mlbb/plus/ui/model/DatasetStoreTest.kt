@@ -29,14 +29,14 @@ class DatasetStoreTest {
             DatasetStore.commitShaUrl()
         )
         assertEquals(
-            "https://raw.githubusercontent.com/heighxomium/repo.cdn/",
+            "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@",
             DatasetStore.rawUrlPrefix()
         )
         assertEquals(DatasetStore.files.size, DatasetStore.files.map { it.fileName }.distinct().size)
         assertEquals(DatasetStore.allPaths.size, DatasetStore.allPaths.distinct().size)
         assertTrue(DatasetStore.allPaths.all { path ->
             DatasetStore.rawUrl(sha, path) ==
-                "https://raw.githubusercontent.com/heighxomium/repo.cdn/$sha/repo.001/datasets/$path"
+                "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@$sha/repo.001/datasets/$path"
         })
         assertEquals(sha, DatasetStore.parseCommitSha("{\"sha\":\"$sha\"}"))
         runCatching { DatasetStore.parseCommitSha("{\"sha\":\"main\"}") }

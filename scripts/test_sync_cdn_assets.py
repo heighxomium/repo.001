@@ -253,6 +253,7 @@ class CrossLayerContractTests(unittest.TestCase):
         self.assertEqual(kt_const("REPOSITORY"), DEFAULT_REPO_NAME)
         self.assertEqual(kt_const("REF"), DEFAULT_REPO_REF)
         self.assertEqual(kt_const("ASSET_PREFIX"), DEFAULT_PREFIX)
+        self.assertIn('"https://cdn.jsdelivr.net/gh/$OWNER/$REPOSITORY@"', kt_source)
 
         self.assertFalse((ROOT / ".github" / "workflows" / "sync-cdn.yml").exists())
         release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")

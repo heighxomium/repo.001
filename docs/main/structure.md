@@ -87,7 +87,7 @@ When the overlay service is created, `WidgetOverlayService.onCreate()` calls `Ga
 
 - `ui/model/Models.kt` defines hero/item/patch data models, JSON loading, and the `GameData` singleton and indexes.
 - `ui/model/DatasetStore.kt` resolves installed override files over APK assets, reports per-file versions, validates downloaded generations, and switches generations with an active pointer.
-- `ui/model/DatasetUpdater.kt` resolves `heighxomium/repo.cdn`'s `main` branch to one immutable Git commit via the GitHub API, then fetches every JSON file in the manifest (71 files across eight dataset groups) over HTTPS from `raw.githubusercontent.com/heighxomium/repo.cdn/<sha>/repo.001/datasets/<path>`. The `.webp` portraits and emblems stay bundled in the APK and are not mirrored.
+- `ui/model/DatasetUpdater.kt` resolves `heighxomium/repo.cdn`'s `main` branch to one immutable Git commit via the GitHub API, then fetches every JSON file in the manifest (71 files across eight dataset groups) over HTTPS via jsDelivr from `cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`. The `.webp` portraits and emblems stay bundled in the APK and are not mirrored.
 - `scripts/sync_cdn_assets.py` (invoked by the `sync_cdn` job in `.github/workflows/release.yml`, after `ci` and before `build-release`) mirrors the validated JSON datasets from this private repository's `main` branch into `heighxomium/repo.cdn` under `repo.001/datasets/`.
 - `ui/model/Guides.kt` loads role guides for the main-app UI and resolves referenced heroes.
 - `ui/widgets/GuideModel.kt` and `OverlayWidgets.kt` contain overlay-side guide parsing/display behavior.

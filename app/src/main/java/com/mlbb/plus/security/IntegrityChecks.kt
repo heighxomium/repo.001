@@ -30,7 +30,9 @@ class IntegrityChecks(
     /** Test seam: `BuildConfig.INTERNAL_TEST_CERT_SHA256` in the app. */
     private val testKeySha256: () -> String = { com.mlbb.plus.BuildConfig.INTERNAL_TEST_CERT_SHA256 },
     /** Test seam: `IntegrityConfig.pinnedSignerSha256`, blank when nothing was pinned. */
-    private val pinnedSignerSha256: () -> String = { IntegrityConfig.pinnedSignerSha256 }
+    private val pinnedSignerSha256: () -> String = { IntegrityConfig.pinnedSignerSha256 },
+    /** Test seam: `IntegrityConfig.buildKind`; release in production, false for debug builds. */
+    private val isRelease: () -> Boolean = { IntegrityConfig.buildKind == IntegrityConfig.BuildKind.RELEASE }
 ) {
 
     private val appContext = context.applicationContext
@@ -38,7 +40,7 @@ class IntegrityChecks(
     /** Blocking; call from Dispatchers.IO. Never throws: every probe fails soft to "no indicator". */
     fun run(): IntegrityReport {
         val signer = SignerKind.resolve(
-            isRelease = IntegrityConfig.buildKind == IntegrityConfig.BuildKind.RELEASE,
+            isRelease = isRelease(),
             certificateSha256 = readSigner(appContext),
             testKeySha256 = testKeySha256(),
             pinnedSignerSha256 = pinnedSignerSha256()

@@ -185,7 +185,8 @@ class IntegrityChecksTest {
         readDebuggable = { debuggable },
         readPackageIdentity = { packaged },
         testKeySha256 = { testKey },
-        pinnedSignerSha256 = { pinned }
+        pinnedSignerSha256 = { pinned },
+        isRelease = { true }
     )
 
     @Test
@@ -236,7 +237,8 @@ class IntegrityChecksTest {
             readDebuggable = { false },
             readPackageIdentity = { true },
             testKeySha256 = { testKey },
-            pinnedSignerSha256 = { "" }
+            pinnedSignerSha256 = { "" },
+            isRelease = { true }
         )
         checks.run()
         assertFalse("RootBeer must not run when a debugger already decided the verdict", called)
@@ -254,12 +256,14 @@ class IntegrityChecksTest {
             readDebuggable = { false },
             readPackageIdentity = { false },
             testKeySha256 = { testKey },
-            pinnedSignerSha256 = { "" }
+            pinnedSignerSha256 = { "" },
+            isRelease = { true }
         ).run()
         assertEquals(IntegrityVerdict.REPACKAGED_BUILD, report.verdict)
         assertFalse("RootBeer must not run for a copy that is already refused", rootRan)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `viewModel publishes the report and clears the running flag`() {
         // Unconfined test dispatcher: the probes run inline, so the assertions cannot
@@ -271,6 +275,7 @@ class IntegrityChecksTest {
         assertTrue("the report must reach the screen", state.integrityReport != null)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `viewModel keeps an existing report unless forced`() {
         val viewModel = AppViewModel(ioDispatcher = UnconfinedTestDispatcher())
@@ -299,12 +304,12 @@ class IntegrityGuardTest {
     @Test
     fun `the guard refuses renamed and re-signed copies`() {
         assertNotNull(
-            IntegrityGuard.reason(report(SignerKind.SIGNING_KEY_MISMATCH)),
-            "a re-signed copy must not run"
+            "a re-signed copy must not run",
+            IntegrityGuard.reason(report(SignerKind.SIGNING_KEY_MISMATCH))
         )
         assertNotNull(
-            IntegrityGuard.reason(report(SignerKind.UPLOAD_KEY, packagedAsBuilt = false)),
-            "a renamed package must not run"
+            "a renamed package must not run",
+            IntegrityGuard.reason(report(SignerKind.UPLOAD_KEY, packagedAsBuilt = false))
         )
     }
 
@@ -319,8 +324,8 @@ class IntegrityGuardTest {
         )
         for (policy in deviceFindings) {
             assertNull(
-                IntegrityGuard.reason(IntegrityReport.from(policy, emptyList())),
-                "root/debugger/debug-build findings must stay informational: $policy"
+                "root/debugger/debug-build findings must stay informational: $policy",
+                IntegrityGuard.reason(IntegrityReport.from(policy, emptyList()))
             )
         }
     }

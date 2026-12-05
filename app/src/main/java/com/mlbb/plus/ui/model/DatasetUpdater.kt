@@ -166,7 +166,9 @@ object DatasetUpdater {
             DatasetStore.rawUrl(commit, path) to DatasetStore.rawUrlPrefix(),
             DatasetStore.githubRawUrl(commit, path) to DatasetStore.githubRawUrlPrefix()
         )
-        var lastError: IOException? = null
+        // Both mirrors' reasons are kept, because a CDN failure and a fallback failure
+        // usually need different fixes.
+        val failures = LinkedHashSet<String>()
         var attempt = 1
         while (true) {
             for ((address, prefix) in mirrors) {
@@ -175,7 +177,7 @@ object DatasetUpdater {
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: IOException) {
-                    lastError = error
+                    failures += error.message.orEmpty().ifBlank { "Download failed." }
                 }
             }
             if (attempt >= DOWNLOAD_ATTEMPTS) break
@@ -188,7 +190,7 @@ object DatasetUpdater {
             delay(RETRY_DELAY_MS * attempt)
             attempt++
         }
-        throw lastError ?: IOException("Could not download $path.")
+        throw IOException(failures.joinToString(" · ").ifBlank { "Could not download $path." })
     }
 
     private fun download(address: String, allowedPrefix: String): ByteArray {

@@ -308,13 +308,23 @@ jobs:
       # in-app Security card will label it "Test-signed build".
       - name: Install cmdline-tools (apkanalyzer for the hardening gate)
         run: |
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 2 -name sdkmanager | head -n 1)
+          # The image's sdkmanager sits at cmdline-tools/<version>/bin, one level deeper
+          # than a shallow search sees; honor a PATH copy first. apkanalyzer, which the
+          # hardening gate needs, ships inside the cmdline-tools package.
+          SDKMANAGER=$(command -v sdkmanager || true)
           if [ -z "$SDKMANAGER" ]; then
-            echo "::error::sdkmanager not found under ANDROID_HOME/cmdline-tools."
+            SDKMANAGER=$(find "$ANDROID_HOME" -maxdepth 5 -type f -name sdkmanager -path '*/bin/*' 2>/dev/null | head -n 1)
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under ANDROID_HOME ($ANDROID_HOME)."
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "cmdline-tools;latest"
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" ]; then
+            echo "::error::apkanalyzer missing after the cmdline-tools install; the hardening gate needs it."
+            exit 1
+          fi
 
       - name: Verify release APK hardening
         run: |

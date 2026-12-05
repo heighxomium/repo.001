@@ -1,41 +1,56 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.model.DatasetLogLine
 import com.mlbb.plus.ui.model.DatasetStore
 import com.mlbb.plus.ui.model.DatasetUpdater
 import com.mlbb.plus.ui.model.DatasetVersionStatus
 import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** Upper bound on retained log lines, so a long session cannot grow the list without limit. */
+private const val MAX_LOG_LINES = 120
 
 @Composable
 internal fun DatasetUpdateCard() {
@@ -48,13 +63,16 @@ internal fun DatasetUpdateCard() {
     var updating by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var updateSucceeded by remember { mutableStateOf(false) }
+    // Lives above the expandable content so collapsing the card does not lose the log of a
+    // run that is still in flight.
+    val logLines = remember { mutableStateListOf<DatasetLogLine>() }
 
     LaunchedEffect(expanded) {
         if (expanded && statuses.isEmpty()) {
             loadingStatus = true
             try {
                 statuses = withContext(Dispatchers.IO) { DatasetStore.versionStatuses(context) }
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 statuses = emptyList()
@@ -128,14 +146,24 @@ internal fun DatasetUpdateCard() {
                             scope.launch {
                                 updating = true
                                 updateSucceeded = false
+                                logLines.clear()
                                 message = "Downloading and validating all datasets…"
                                 try {
-                                    statuses = DatasetUpdater.updateAll(context)
+                                    statuses = DatasetUpdater.updateAll(context) { line ->
+                                        appendLog(logLines, line)
+                                    }
                                     updateSucceeded = true
                                     message = "All datasets updated. Stop the floating guide, then force-stop and reopen MLBB Plus to apply them."
-                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (error: Exception) {
+                                    appendLog(
+                                        logLines,
+                                        DatasetLogLine(
+                                            text = error.message.orEmpty().ifBlank { "Update failed." },
+                                            level = DatasetLogLine.Level.ERROR
+                                        )
+                                    )
                                     message = "Update failed; your installed datasets were kept. ${error.message.orEmpty()}"
                                 } finally {
                                     updating = false
@@ -161,10 +189,83 @@ internal fun DatasetUpdateCard() {
                         }
                     )
                 }
+
+                if (logLines.isNotEmpty()) {
+                    Text(
+                        text = "Download log",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    DatasetDownloadLog(lines = logLines)
+                }
+
                 Text(
                     text = "Fetches the public MLBB Plus JSON files over HTTPS on request. All files are installed together, and any download or validation failure keeps the prior set. New files load when the app process restarts; stop and restart a running floating guide after relaunch to use its refreshed guide data.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/** Append one log line on the main thread, dropping the oldest line past [MAX_LOG_LINES]. */
+private suspend fun appendLog(lines: MutableList<DatasetLogLine>, line: DatasetLogLine) {
+    withContext(Dispatchers.Main) {
+        if (lines.size >= MAX_LOG_LINES) lines.removeAt(0)
+        lines.add(line)
+    }
+}
+
+/**
+ * Compact terminal-style log under the update button. It scrolls on its own (the settings
+ * page scrolls around it) and follows the newest line, so a running download stays visible
+ * without the player having to scroll.
+ */
+@Composable
+private fun DatasetDownloadLog(
+    lines: List<DatasetLogLine>,
+    modifier: Modifier = Modifier
+) {
+    val ext = AppTheme.colors
+    val scroll = rememberScrollState()
+    LaunchedEffect(lines.size) {
+        if (lines.isEmpty()) return@LaunchedEffect
+        // Wait one frame so this line has been laid out and scroll.maxValue is current.
+        withFrameNanos { }
+        scroll.scrollTo(scroll.maxValue)
+    }
+    val lineStyle = MaterialTheme.typography.bodySmall.copy(
+        fontFamily = FontFamily.Monospace,
+        fontSize = 11.sp
+    )
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("settings_dataset_update_log"),
+        shape = AppShapes.Card,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .heightIn(max = 132.dp)
+                .verticalScroll(scroll)
+                .padding(AppDimens.Space10),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+        ) {
+            lines.forEach { line ->
+                Text(
+                    text = line.text,
+                    style = lineStyle,
+                    color = when (line.level) {
+                        DatasetLogLine.Level.FILE -> MaterialTheme.colorScheme.onSurface
+                        DatasetLogLine.Level.SUCCESS -> ext.success
+                        DatasetLogLine.Level.ERROR -> MaterialTheme.colorScheme.error
+                        DatasetLogLine.Level.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

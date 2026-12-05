@@ -93,8 +93,12 @@ current hero/item/patch/guide data snapshot (and its known issues) is tabled in
 
 Because `heighxomium/repo.001` is private, in-app dataset updates (**Settings → Game
 datasets → Update all datasets**) resolve the latest commit SHA of `heighxomium/repo.cdn`
-(`main`) via the GitHub API and download the 71 JSON files via jsDelivr
-(`https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`).
+(`main`) via the GitHub API's branch-ref endpoint
+(`https://api.github.com/repos/heighxomium/repo.cdn/git/ref/heads/main`) and download the 71
+JSON files via jsDelivr
+(`https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`), with
+`raw.githubusercontent.com/heighxomium/repo.cdn/<sha>/repo.001/datasets/<path>` as a fallback
+mirror. Each run prints its steps to the mini download log under the update button.
 `app/src/main/assets/` remains the canonical source of truth and offline-first APK
 baseline; `.webp` portraits and lane emblems are not mirrored.
 

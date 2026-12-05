@@ -24,24 +24,42 @@ class DatasetStoreTest {
     @Test
     fun allDatasetEndpointsUseOneImmutableCommit() {
         val sha = "a".repeat(40)
+        // The revision comes from the branch ref, not the commit: the commits response
+        // carries a patch per changed file (775 KB for the last 71-file sync) and is
+        // rejected by the updater's bounded response reader.
         assertEquals(
-            "https://api.github.com/repos/heighxomium/repo.cdn/commits/main",
-            DatasetStore.commitShaUrl()
+            "https://api.github.com/repos/heighxomium/repo.cdn/git/ref/heads/main",
+            DatasetStore.commitRefUrl()
         )
         assertEquals(
             "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@",
             DatasetStore.rawUrlPrefix()
         )
+        assertEquals(
+            "https://raw.githubusercontent.com/heighxomium/repo.cdn/",
+            DatasetStore.githubRawUrlPrefix()
+        )
         assertEquals(DatasetStore.files.size, DatasetStore.files.map { it.fileName }.distinct().size)
         assertEquals(DatasetStore.allPaths.size, DatasetStore.allPaths.distinct().size)
         assertTrue(DatasetStore.allPaths.all { path ->
             DatasetStore.rawUrl(sha, path) ==
-                "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@$sha/repo.001/datasets/$path"
+                "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@$sha/repo.001/datasets/$path" &&
+                DatasetStore.githubRawUrl(sha, path) ==
+                "https://raw.githubusercontent.com/heighxomium/repo.cdn/$sha/repo.001/datasets/$path"
         })
-        assertEquals(sha, DatasetStore.parseCommitSha("{\"sha\":\"$sha\"}"))
-        runCatching { DatasetStore.parseCommitSha("{\"sha\":\"main\"}") }
+        assertEquals(sha, DatasetStore.parseCommitSha(gitRefBody(sha)))
+        runCatching { DatasetStore.parseCommitSha("{\"sha\":\"$sha\"}") }
+            .onSuccess { error("A commit response is not the revision source any more.") }
+        runCatching { DatasetStore.parseCommitSha(gitRefBody("main")) }
             .onSuccess { error("Moving refs must not be accepted as a pinned commit.") }
+        runCatching { DatasetStore.parseCommitSha("") }
+            .onSuccess { error("An empty revision response must be rejected.") }
     }
+
+    /** Trimmed branch-ref payload, with unknown keys the parser must ignore. */
+    private fun gitRefBody(sha: String): String =
+        "{\"ref\":\"refs/heads/main\",\"node_id\":\"x\",\"object\":{\"sha\":\"$sha\"," +
+            "\"type\":\"commit\",\"url\":\"https://api.github.com/repos/x\"}}"
 
     @Test
     fun versionStatusIncludesAllBundledDatasets() {

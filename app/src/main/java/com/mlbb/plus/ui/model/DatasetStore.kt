@@ -1,6 +1,9 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -25,6 +28,22 @@ data class DatasetVersionStatus(
     val isDownloadedOverride: Boolean
 )
 
+/**
+ * Response of GitHub's `GET /repos/{owner}/{repo}/git/ref/heads/{branch}`.
+ *
+ * Only the pinned commit id is read. This endpoint answers with a few hundred bytes,
+ * whereas `GET /repos/{owner}/{repo}/commits/{branch}` attaches a patch for every changed
+ * file and grows with the dataset (775 KB for a 71-file sync), which the updater's bounded
+ * response reader rejects.
+ */
+@Serializable
+internal data class GitRefResponse(
+    @SerialName("object") val target: GitRefTarget
+)
+
+@Serializable
+internal data class GitRefTarget(val sha: String)
+
 object DatasetStore {
     private const val OWNER = "heighxomium"
     private const val REPOSITORY = "repo.cdn"
@@ -33,6 +52,9 @@ object DatasetStore {
     private const val DIRECTORY = "mlbb-datasets"
     private const val ACTIVE_GENERATION = "active-generation"
     private const val MAX_FILE_BYTES = 8 * 1024 * 1024
+    private val COMMIT_SHA_PATTERN = Regex("[a-fA-F0-9]{40}")
+    /** Unknown keys are ignored so a new field in GitHub's payload cannot break the update. */
+    private val apiJson = Json { ignoreUnknownKeys = true }
     private val sourceCacheLock = Any()
     @Volatile private var sourceCacheGeneration: String? = null
     private val usableOverrides = mutableMapOf<String, Boolean>()
@@ -90,6 +112,9 @@ object DatasetStore {
 
     /** Every physical asset path owned by the manifest, in group order. */
     val allPaths: List<String> = files.flatMap { it.paths }
+
+    /** Membership test for the manifest; keeps per-file lookups off a freshly built set. */
+    private val allPathsSet: Set<String> = allPaths.toSet()
 
     /** Read an installed dataset override, falling back to the immutable APK asset. [path] is an assets/-relative file path. */
     fun open(context: Context, path: String): InputStream {
@@ -437,7 +462,7 @@ object DatasetStore {
      * the active generation changes.
      */
     private fun usableOverrideFile(context: Context, path: String): File? {
-        if (path !in allPaths.toSet()) return null
+        if (path !in allPathsSet) return null
         val root = File(context.filesDir, DIRECTORY)
         val generation = activeGeneration(root) ?: return null
         val groupPaths = files.firstOrNull { path in it.paths }?.paths ?: return null
@@ -482,22 +507,42 @@ object DatasetStore {
         root.listFiles()?.filter { it.name.startsWith("staging-") }?.forEach { it.deleteRecursively() }
     }
 
-    internal fun commitShaUrl(): String =
-        "https://api.github.com/repos/$OWNER/$REPOSITORY/commits/$REF"
+    /**
+     * The branch ref, not the commit: this response is ~400 bytes and does not include the
+     * per-file patches that make the commits endpoint grow past the updater's size guard.
+     */
+    internal fun commitRefUrl(): String =
+        "https://api.github.com/repos/$OWNER/$REPOSITORY/git/ref/heads/$REF"
 
     internal fun parseCommitSha(responseBody: String): String {
-        val sha = JSONObject(responseBody).optString("sha")
-        require(sha.matches(Regex("[a-fA-F0-9]{40}"))) { "GitHub did not return a valid commit SHA." }
+        val sha = runCatching {
+            apiJson.decodeFromString(GitRefResponse.serializer(), responseBody).target.sha
+        }.getOrNull().orEmpty()
+        require(sha.matches(COMMIT_SHA_PATTERN)) { "GitHub did not return a valid commit SHA." }
         return sha
     }
 
     internal fun rawUrlPrefix(): String =
         "https://cdn.jsdelivr.net/gh/$OWNER/$REPOSITORY@"
 
+    /** Primary mirror: jsDelivr serves the public `repo.cdn` files from a pinned commit. */
     internal fun rawUrl(commitSha: String, path: String): String {
-        require(commitSha.matches(Regex("[a-fA-F0-9]{40}"))) { "Invalid dataset commit SHA." }
-        require(path in allPaths.toSet()) { "Unknown dataset file." }
+        requirePinnedPath(commitSha, path)
         return "${rawUrlPrefix()}$commitSha/$ASSET_PREFIX/$path"
+    }
+
+    internal fun githubRawUrlPrefix(): String =
+        "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/"
+
+    /** Fallback mirror: GitHub serves the same pinned commit when jsDelivr is unreachable. */
+    internal fun githubRawUrl(commitSha: String, path: String): String {
+        requirePinnedPath(commitSha, path)
+        return "${githubRawUrlPrefix()}$commitSha/$ASSET_PREFIX/$path"
+    }
+
+    private fun requirePinnedPath(commitSha: String, path: String) {
+        require(commitSha.matches(COMMIT_SHA_PATTERN)) { "Invalid dataset commit SHA." }
+        require(path in allPathsSet) { "Unknown dataset file." }
     }
 
     internal fun maxFileBytes(): Int = MAX_FILE_BYTES

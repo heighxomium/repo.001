@@ -35,6 +35,8 @@ XopProtector) are compared in [§3](#maintained-alternatives-checked-2026-12-05)
 [combining LSParanoid with XOP](#combining-lsparanoid--xopprotector-practical-answer)
 is answered below it.
 
+If you are wondering whether any packer is needed at all, [§8 answers that directly](#8-is-this-hard-enough-without-a-packer).
+
 The app surfaces the runtime part of this table in **Settings → Security & integrity**
 (see [`structure.md`](structure.md#5-ui-navigation-and-state)), so a tester can tell a
 test-signed build from a real upload-key build without a shell.
@@ -403,7 +405,57 @@ setup is:
 5. Re-run `verify-apk`: renaming rules and the 16 KB page-size alignment both apply to
    the new `.so`.
 
-## 8. Release checklist
+## 8. Is this hard enough without a packer?
+
+Short answer: it stops the casual case, and it was never going to stop the
+determined one. That is the honest framing, not a sales pitch.
+
+**What a released APK gives away.** R8 renames internal classes and strips
+unused code, but `strings` on `classes.dex` still finds every user-facing
+literal, every preference key, every asset path, and the dataset URLs the app
+downloads from. The bundled JSON under `app/src/main/assets` is *supposed* to be
+read, and AndResGuard (opt-in, §2) renames resource *file names* without making
+their contents private. Nothing in this build is designed to keep its data
+secret, and nothing in it is worth stealing: no API key, no token, no licence
+check, no purchase flow, no server.
+
+**What actually protects the release** — in order of how much it's worth:
+
+1. **The signing key.** `applicationId = "com.mlbb.plus"` cannot be installed
+   over your copy by anything else, and your copy cannot be installed over
+   somebody else's build. That is the line Android enforces, and it costs an
+   attacker nothing to bypass by uninstalling first — but every bypass loses
+   their data, and that is a real deterrent for a casual modder.
+2. **The fact that everything is client-side.** An attacker who edits
+   `classes.dex` keeps their edits: there is no server to disagree with them.
+   §6's Play Integrity verdict is the only check they cannot patch out, because
+   the decision is made off-device — and it is deferred until there is a
+   server to make it. Until then, no in-app check changes this.
+3. **R8 + the verify gate.** Not a wall. It is a speed bump that removes
+   context: `a`, `b`, `c` classes with no names are slow to read. It also fails
+   releases loudly when somebody turns minification off, which is the failure
+   that actually happens in practice.
+
+**What it does not do.** A determined person can decompile a release APK with
+`jadx`, read the strings, patch a branch with `apktool`, and re-sign it.
+RootBeer and the RASP checks (§4, §5) are reported in **Settings → Security &
+integrity** and change nothing else — by design, because killing the app on a
+rooted phone punishes the wrong users. A packer (Obfuscapk, XOP) raises the time
+cost of that patch; it does not change whether it is possible, and XOP's own
+docs say so.
+
+**So should you add XOP?** For this app, no. It buys a few hours of an
+attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and
+defaults to killing rooted devices — which contradicts the report-don't-punish
+design. What it cannot do is make an offline dataset private; only not shipping
+the data can do that (move it behind a server, with auth).
+
+**Costs nothing to add now:** keep the verify gate (§1) and settings card in
+every release, publish the SHA-256 of each APK next to the download so users can
+check what they got, and turn on Play Integrity (§6) the day there is a backend
+that can call it.
+
+## 9. Release checklist
 
 1. `python3 scripts/hardening_lanes.py list` — confirm no lane silently changed status.
 2. `./gradlew :app:assembleRelease` (with upload-key secrets, or knowingly test-signed).
@@ -413,3 +465,6 @@ setup is:
 5. Install the artifact and open **Settings → Security & integrity**: a release built
    with the upload key must read `Verified` (or `Device unverified` on a rooted test
    phone); a test-signed build must read `Test-signed build`.
+6. Publish the artifact's SHA-256 next to the download (`sha256sum <apk>`). Users can
+   then check that the file they installed is the file you built — the only tamper
+   signal that needs no server, and the one payoff §8 relies on.

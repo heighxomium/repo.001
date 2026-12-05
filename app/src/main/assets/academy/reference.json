@@ -1,0 +1,336 @@
+{
+  "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+  "gameVersion": "2.1.18",
+  "generatedAt": "2026-12-05T22:26:51Z",
+  "provider": "Rone Arena API",
+  "roles": [
+    {
+      "attributes": [
+        "+12 HP Regen",
+        "+12 Mana Regen",
+        "+275 Extra Max HP",
+        "+22 Adaptive Attack"
+      ],
+      "id": 20001,
+      "name": "All"
+    },
+    {
+      "attributes": [
+        "+500 Extra Max HP",
+        "+10 Extra Physical Defense",
+        "+10 Extra Magic Defense",
+        "+4 HP Regen"
+      ],
+      "id": 20003,
+      "name": "Tank"
+    },
+    {
+      "attributes": [
+        "+14 Adaptive Penetration",
+        "+10 Adaptive Attack",
+        "+3% Movement Speed"
+      ],
+      "id": 20005,
+      "name": "Assassin"
+    },
+    {
+      "attributes": [
+        "+30 Magic Power",
+        "+5% Cooldown Reduction",
+        "+8 Magic Penetration"
+      ],
+      "id": 20006,
+      "name": "Mage"
+    },
+    {
+      "attributes": [
+        "+10% Spell Vamp",
+        "+22 Adaptive Attack",
+        "+6 Extra Physical Defense",
+        "+6 Extra Magic Defense"
+      ],
+      "id": 20007,
+      "name": "Fighter"
+    },
+    {
+      "attributes": [
+        "+12% Healing Effect",
+        "+10% Cooldown Reduction",
+        "+6% Movement Speed"
+      ],
+      "id": 20008,
+      "name": "Support"
+    },
+    {
+      "attributes": [
+        "+15% Extra Attack Speed",
+        "+16 Adaptive Attack",
+        "+5% Lifesteal"
+      ],
+      "id": 20012,
+      "name": "Marksman"
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceEndpoint": "https://arena.rone.dev/api/academy/{spells,emblems,roles,meta/version}",
+  "spells": [
+    {
+      "description": "Deal 520 (+80*Hero Level) True Damage to the target Creep or Minion.\nPassive: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\nBlessing: Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+      "id": 20020,
+      "name": "Retribution",
+      "shortDescription": "Jungle Special"
+    },
+    {
+      "description": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also ignore 8 (+1*Hero Level) of the target's Physical Defense and restore 60(+0.15 Total Physical Attack) (+0.15 Total Magic Power) HP on hit.",
+      "id": 20030,
+      "name": "Inspire",
+      "shortDescription": "Enhance Basic Attacks"
+    },
+    {
+      "description": "Gain 50% extra Movement Speed and Slow Immunity for 6s.",
+      "id": 20040,
+      "name": "Sprint",
+      "shortDescription": "Long-lasting Speed Up"
+    },
+    {
+      "description": "Summon a Healing Spring that surrounds the hero and lasts 4s, restoring 2.5% Max HP every 0.4s to affected allied heroes (including self), and increasing Shield and HP Regen effects received by 25% (this effect cannot stack).",
+      "id": 20050,
+      "name": "Revitalize",
+      "shortDescription": "Large AOE Heal"
+    },
+    {
+      "description": "Gain a 750 (+90*Hero Level) shield for 5s.",
+      "id": 20060,
+      "name": "Aegis",
+      "shortDescription": "Protect Squishy Heroes"
+    },
+    {
+      "description": "Deal 100 (+15*Hero Level) Magic Damage to nearby enemies, petrify them for 0.8s, and slow them by 50% for 0.8s afterward.",
+      "id": 20070,
+      "name": "Petrify",
+      "shortDescription": "AOE Control"
+    },
+    {
+      "description": "Remove all debuffs (excluding Suppression) and gain Control Immunity and 15% Movement Speed for 1.2s.",
+      "id": 20080,
+      "name": "Purify",
+      "shortDescription": "Cleanse Debuffs"
+    },
+    {
+      "description": "Blink a fixed distance in the target direction and gain 5 (+1*Hero Level) extra Physical & Magic Defense afterward for 1s.",
+      "id": 20100,
+      "name": "Flicker",
+      "shortDescription": "Mobility"
+    },
+    {
+      "description": "Fire a Flaming Shot in the target direction, knocking back nearby enemies and dealing 200 (+0.5 Total Magic Power)-680 (+1.7 Total Magic Power) Magic Damage (scales with flying distance) to the first enemy hero or creep hit.",
+      "id": 20140,
+      "name": "Flameshot",
+      "shortDescription": "Attack & Defend"
+    },
+    {
+      "description": "Deal 100 (+10*Hero Level) plus 13% of the target's lost HP as True Damage to the target enemy hero.\nThis damage ignores shields. If the target is slain by this skill, the cooldown will be reduced by 40%.",
+      "id": 20150,
+      "name": "Execute",
+      "shortDescription": "Low HP Execution"
+    },
+    {
+      "description": "After channeling for 3s, teleport to the target allied Turret, Base, Minion, or trap and gain 60% extra Movement Speed (decays over 3s) afterward.\nIf the channeling is canceled or interrupted, 30s of the spell cooldown will be refunded.",
+      "id": 20160,
+      "name": "Arrival",
+      "shortDescription": "Long-range Support"
+    },
+    {
+      "description": "For 3s, gain 35% Damage Reduction and deal 35% Magic Damage back to the attacker each time you receive damage.",
+      "id": 20190,
+      "name": "Vengeance",
+      "shortDescription": "Reflect Damage"
+    }
+  ],
+  "talents": [
+    {
+      "description": "Physical Attack and Magic Power gained from equipment, emblem, talents, and skills are increased by 5%.",
+      "giftId": 1221,
+      "id": 61010,
+      "name": "Weapons Master",
+      "tier": 2
+    },
+    {
+      "description": "Gain 6% Spell Vamp. Each hero kill or assist grants an additional 0.5% Spell Vamp, up to 8 stacks.",
+      "giftId": 721,
+      "id": 61030,
+      "name": "Festival of Blood",
+      "tier": 2
+    },
+    {
+      "description": "Equipment can be purchased at 95% of their base price.",
+      "giftId": 621,
+      "id": 61100,
+      "name": "Bargain Hunter",
+      "tier": 2
+    },
+    {
+      "description": "Cooldowns of Battle Spells and equipment's active skills are reduced by 15%.",
+      "giftId": 821,
+      "id": 61110,
+      "name": "Pull Yourself Together",
+      "tier": 2
+    },
+    {
+      "description": "Damage against Lord and Turtle is increased by 15%. This bonus is halved against regular Creeps and doesn't affect the damage of Retribution.",
+      "giftId": 122,
+      "id": 61120,
+      "name": "Seasoned Hunter",
+      "tier": 2
+    },
+    {
+      "description": "Movement Speed in the Jungle and River is increased by 10%. This bonus is halved when in combat with enemy heroes, Lord or Turtle.",
+      "giftId": 121,
+      "id": 61130,
+      "name": "Wilderness Blessing",
+      "tier": 2
+    },
+    {
+      "description": "When HP is below 50%, Physical & Magic Defense are increased by 15.",
+      "giftId": 321,
+      "id": 61210,
+      "name": "Tenacity",
+      "tier": 2
+    },
+    {
+      "description": "Basic Attacks slow enemies by 50% and reduce their Attack Speed by 30%.\n\nDuration: 1s.\nCooldown: 10s (each Basic Attack reduces it by 1s, down to 3s).",
+      "giftId": 1231,
+      "id": 62000,
+      "name": "Weakness Finder",
+      "tier": 3
+    },
+    {
+      "description": "If there is only one enemy hero nearby, damage dealt to them is increased by 7%.",
+      "giftId": 521,
+      "id": 62030,
+      "name": "Master Assassin",
+      "tier": 2
+    },
+    {
+      "description": "Dealing damage greater than 7% of an enemy hero's Max HP 3 times within 5s will scorch the target for an additional 162-750 Adaptive Damage (scales with level).\n\nCooldown: 15s.",
+      "giftId": 631,
+      "id": 62040,
+      "name": "Lethal Ignition",
+      "tier": 3
+    },
+    {
+      "description": "After the next Basic Attack, deal 100(+0.07 Total HP) Magic Damage to nearby enemies.\n\nCooldown: 15s.",
+      "giftId": 331,
+      "id": 62080,
+      "name": "Concussive Blast",
+      "tier": 3
+    },
+    {
+      "description": "After killing an enemy hero, instantly recover 15% of Lost HP and gain 20% Movement Speed.\n\nDuration: 3s.",
+      "giftId": 531,
+      "id": 62090,
+      "name": "Killing Spree",
+      "tier": 3
+    },
+    {
+      "description": "The next Ultimate cast decreases other active skills' remaining cooldowns by 1.5 times within 4s.\n\nThis only applies to the hero themselves.\nCooldown: 20s.",
+      "giftId": 134,
+      "id": 62130,
+      "name": "Temporal Reign",
+      "tier": 3
+    },
+    {
+      "description": "Dealing damage with Basic Attacks increases Movement Speed by 30% for 1.5s and restores 75-180 HP (scales with level).\n\nCooldown: 8s.",
+      "giftId": 132,
+      "id": 62300,
+      "name": "Quantum Charge",
+      "tier": 3
+    },
+    {
+      "description": "Dealing skill damage to an enemy hero recovers 5% of Max HP.\n\nCooldown: 6s.",
+      "giftId": 731,
+      "id": 62310,
+      "name": "Brave Smite",
+      "tier": 3
+    },
+    {
+      "description": "Dealing damage to an enemy hero increases allied heroes' damage to them by 6% for 3s.\n\nCooldown: 4s.",
+      "giftId": 831,
+      "id": 62320,
+      "name": "Focusing Mark",
+      "tier": 3
+    },
+    {
+      "description": "Dealing damage with skills deals 4% of target's Max HP as extra Adaptive Damage and restores 2% Mana on hit.\n\nIf the hero does not use Mana, recovers 1% HP instead. The extra Adaptive Damage dealt to non-hero units is up to 120.\n\nCooldown: 5s",
+      "giftId": 131,
+      "id": 62330,
+      "name": "Impure Rage",
+      "tier": 3
+    },
+    {
+      "description": "After every 3 separate Basic Attacks or skills hit an enemy hero, all damage dealt increases by 8% for 6s.\n\nA single Basic Attack or skill that deals damage multiple times only counts as 1.\nCooldown: 6s.",
+      "giftId": 133,
+      "id": 62370,
+      "name": "War Cry",
+      "tier": 3
+    },
+    {
+      "description": "Gain 16 Adaptive Attack.",
+      "giftId": 111,
+      "id": 63010,
+      "name": "Thrill",
+      "tier": 1
+    },
+    {
+      "description": "Gain 10% extra Attack Speed.",
+      "giftId": 112,
+      "id": 63020,
+      "name": "Swift",
+      "tier": 1
+    },
+    {
+      "description": "Gain 5% extra Crit Chance and 10% extra Crit Damage.",
+      "giftId": 1211,
+      "id": 63040,
+      "name": "Fatal",
+      "tier": 1
+    },
+    {
+      "description": "Gain 4% extra Movement Speed.",
+      "giftId": 811,
+      "id": 63060,
+      "name": "Agility",
+      "tier": 1
+    },
+    {
+      "description": "Gain 5% extra Cooldown Reduction.",
+      "giftId": 611,
+      "id": 63080,
+      "name": "Inspire",
+      "tier": 1
+    },
+    {
+      "description": "Gain 6 extra Physical & Magic Defense.",
+      "giftId": 711,
+      "id": 63100,
+      "name": "Firmness",
+      "tier": 1
+    },
+    {
+      "description": "Gain 5 Adaptive Penetration.\n\nGain Physical Penetration if extra Physical Attack is higher than extra Magic Power; otherwise, gain Magic Penetration.",
+      "giftId": 511,
+      "id": 63120,
+      "name": "Rupture",
+      "tier": 1
+    },
+    {
+      "description": "Gain 225 extra Max HP.",
+      "giftId": 311,
+      "id": 63130,
+      "name": "Vitality",
+      "tier": 1
+    }
+  ],
+  "updated": "2026-12-05",
+  "version": "academy-2026-12-05"
+}

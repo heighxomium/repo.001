@@ -1,0 +1,227 @@
+{
+  "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+  "equipment": [
+    {
+      "buildsFromId": 0,
+      "id": 3531,
+      "name": "Magic Boots - Conceal",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3533,
+      "name": "Magic Boots - Favor",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3534,
+      "name": "Magic Boots - Dire Hit",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3541,
+      "name": "Arcane Boots - Conceal",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3542,
+      "name": "Arcane Boots - Encourage",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3543,
+      "name": "Arcane Boots - Favor",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3544,
+      "name": "Arcane Boots - Dire Hit",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3551,
+      "name": "Swift Boots - Conceal",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3552,
+      "name": "Swift Boots - Encourage",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3553,
+      "name": "Swift Boots - Favor",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3554,
+      "name": "Swift Boots - Dire Hit",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3561,
+      "name": "Rapid Boots- Conceal",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3562,
+      "name": "Rapid Boots - Encourage",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3563,
+      "name": "Rapid Boots - Favor",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3564,
+      "name": "Rapid Boots - Dire Hit",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3571,
+      "name": "Demon Boots - Conceal",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3572,
+      "name": "Demon Boots - Encourage",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3573,
+      "name": "Demon Boots - Favor",
+      "passives": [
+        "Passive - Favor:",
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\nDuring the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10 Mana Regen"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3574,
+      "name": "Demon Boots - Dire Hit",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 10000,
+      "name": "Shimmering Lantern",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 10001,
+      "name": "Lantern of Hope",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 10002,
+      "name": "Bud of Hope",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 10003,
+      "name": "Flower of Hope",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    }
+  ],
+  "generatedAt": "2026-12-05T22:10:07Z",
+  "provider": "Rone Arena API",
+  "schemaVersion": 1,
+  "sourceEndpoint": "https://arena.rone.dev/api/academy/equipment",
+  "updated": "2026-12-05",
+  "version": "academy-2026-12-05"
+}

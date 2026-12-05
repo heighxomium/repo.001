@@ -1,18 +1,19 @@
-name: Update Rone Hero Dataset
+name: Dataset Python Tests
 
-# Pushes and PRs run deterministic Python tests only. A manual dispatch from
-# main is the only event that contacts Rone; it commits a validated data update
-# directly to main after the test and asset-validation jobs pass.
+# Pushes and PRs run deterministic Python tests and asset validation only — no
+# network calls. The manual Rone dataset update moved to release.yml (its
+# "update assets" dispatch checkbox), which runs these same gates inline before
+# committing a validated update to main.
+
 on:
   push:
   pull_request:
-  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: update-dataset-${{ github.ref }}-${{ github.event_name }}
+  group: dataset-tests-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -34,45 +35,3 @@ jobs:
 
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
-
-  update-dataset:
-    if: github.event_name == 'workflow_dispatch'
-    needs: python-tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Require dispatch from main
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::Run the manual dataset update from main; successful updates are committed directly to main."
-          exit 1
-
-      - name: Check out the exact main commit that passed tests
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Fetch Rone all-ranks / 7-day data and build the asset
-        run: python3 scripts/build_hero_rankings.py --fetch
-
-      - name: Validate bundled assets
-        run: python3 scripts/validate_assets.py
-
-      - name: Commit validated dataset directly to main
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- app/src/main/assets/heroes/ranking.json
-          if git diff --cached --quiet; then
-            echo "The generated dataset is unchanged; nothing to commit."
-            exit 0
-          fi
-          git commit -m "Update Rone hero ranking dataset"
-          git push origin HEAD:refs/heads/main

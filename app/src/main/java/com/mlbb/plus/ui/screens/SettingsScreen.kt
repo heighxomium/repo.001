@@ -50,6 +50,7 @@ import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.BackgroundStartSettings
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
+import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
@@ -63,7 +64,10 @@ fun SettingsScreen(
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {},
-    onBackgroundStartReturned: () -> Unit = {}
+    onBackgroundStartReturned: () -> Unit = {},
+    integrityReport: IntegrityReport? = null,
+    integrityRunning: Boolean = false,
+    onRunIntegrityChecks: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -80,6 +84,9 @@ fun SettingsScreen(
             onOverlayGrantedChange = onOverlayGrantedChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
             onBackgroundStartReturned = onBackgroundStartReturned,
+            integrityReport = integrityReport,
+            integrityRunning = integrityRunning,
+            onRunIntegrityChecks = onRunIntegrityChecks,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -93,6 +100,9 @@ private fun SettingsContent(
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
+    integrityReport: IntegrityReport?,
+    integrityRunning: Boolean,
+    onRunIntegrityChecks: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -284,6 +294,11 @@ private fun SettingsContent(
                 )
             }
 
+            SecuritySection(
+                report = integrityReport,
+                running = integrityRunning,
+                onRunAgain = onRunIntegrityChecks
+            )
 
             SectionLabel("DATASETS")
             DatasetUpdateCard()

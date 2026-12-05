@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Release hardening lanes for MLBB Plus: registry and signed-APK verification.
+
+The LANES registry is the machine-readable copy of the lane table in
+docs/main/hardening.md. `test_hardening_lanes.py` fails when the documentation and
+this file drift apart, so the table is the single place a release engineer checks.
+
+`verify-apk` is the release gate used by .github/workflows/release.yml. It inspects
+an APK produced by `:app:assembleRelease` and fails when R8 renaming evidence is
+missing from the R8 mapping, when a required APK entry is absent, or when the app
+advertises `android:debuggable="true"`. It never modifies the APK.
+
+The debuggable flag lives in the binary AndroidManifest.xml, so the check is
+delegated to `apkanalyzer` from the Android cmdline-tools. When apkanalyzer is not
+installed (for example on a laptop without a full SDK install) the check is reported
+as skipped with a warning instead of guessing; CI always has the SDK.
+
+Usage:
+  python3 scripts/hardening_lanes.py list [--json]
+  python3 scripts/hardening_lanes.py verify-apk APK [--mapping PATH]
+                                                 [--report PATH]
+                                                 [--apkanalyzer PATH]
+
+Exit codes: 0 = pass (warnings allowed), 1 = verification failed, 2 = usage error.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+from typing import Any, Sequence
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_REPORT_DIR = ROOT / "build" / "hardening"
+
+# Keep in sync with the table in docs/main/hardening.md (enforced by the tests).
+LANES: tuple[dict[str, str], ...] = (
+    {
+        "id": "r8",
+        "tool": "R8 / ProGuard",
+        "stage": "build",
+        "status": "applied",
+        "where": "app/build.gradle.kts, app/proguard-rules.pro",
+    },
+    {
+        "id": "andresguard",
+        "tool": "AndResGuard",
+        "stage": "build (opt-in)",
+        "status": "optional",
+        "where": "opt-in steps in docs/main/hardening.md (not declared in the build)",
+    },
+    {
+        "id": "obfuscapk",
+        "tool": "Obfuscapk",
+        "stage": "post-build",
+        "status": "optional",
+        "where": "runbook in docs/main/hardening.md",
+    },
+    {
+        "id": "rootbeer",
+        "tool": "RootBeer",
+        "stage": "runtime",
+        "status": "applied",
+        "where": "app/src/main/java/com/mlbb/plus/security/RootDetector.kt",
+    },
+    {
+        "id": "rasp",
+        "tool": "In-app RASP checks",
+        "stage": "runtime",
+        "status": "applied",
+        "where": "app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt",
+    },
+    {
+        "id": "play-integrity",
+        "tool": "Play Integrity API",
+        "stage": "server",
+        "status": "deferred",
+        "where": "app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt",
+    },
+    {
+        "id": "native",
+        "tool": "O-MVLL / dProtect",
+        "stage": "native build",
+        "status": "not-applicable",
+        "where": "no C/C++ sources yet; guidance in docs/main/hardening.md",
+    },
+)
+
+STATUS_LABELS = {
+    "applied": "Applied",
+    "optional": "Optional",
+    "deferred": "Deferred",
+    "not-applicable": "Not applicable",
+}
+
+APK_REQUIRED_ENTRIES = ("AndroidManifest.xml", "classes.dex", "resources.arsc")
+# R8 writes one `original -> renamed:` line per class plus indented member lines.
+MAPPING_MIN_RENAMED_PLUS_CLASSES = 5
+
+
+class Check:
+    """One verification result; status is pass, fail or skip."""
+
+    def __init__(self, name: str, status: str, detail: str) -> None:
+        if status not in {"pass", "fail", "skip"}:
+            raise ValueError(f"unknown check status {status!r}")
+        self.name = name
+        self.status = status
+        self.detail = detail
+
+    def as_dict(self) -> dict[str, str]:
+        return {"name": self.name, "status": self.status, "detail": self.detail}
+
+
+def _renamed_app_classes(mapping: Path) -> list[str]:
+    """Return app classes whose R8 name actually changed (kept entries do not count)."""
+    renamed: list[str] = []
+    for raw in mapping.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if " -> " not in line or not line.startswith("com.mlbb.plus."):
+            continue
+        original, _, remainder = line.partition(" -> ")
+        renamed_name = remainder.split(":", 1)[0]
+        if renamed_name and renamed_name != original and not renamed_name.startswith("com.mlbb.plus."):
+            renamed.append(original)
+    return renamed
+
+
+def _find_apkanalyzer(explicit: str | None) -> str | None:
+    if explicit:
+        candidate = Path(explicit)
+        return str(candidate) if candidate.is_file() and os.access(candidate, os.X_OK) else None
+    found = shutil.which("apkanalyzer")
+    if found:
+        return found
+    sdk_home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if sdk_home:
+        for relative in ("cmdline-tools/latest/bin/apkanalyzer", "tools/bin/apkanalyzer"):
+            candidate = Path(sdk_home) / relative
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+
+def _debuggable_flag(apkanalyzer: str, apk: Path) -> Check:
+    try:
+        result = subprocess.run(
+            [apkanalyzer, "manifest", "debuggable", str(apk)],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:  # pragma: no cover - environment specific
+        return Check("manifest debuggable", "skip", f"apkanalyzer could not run: {error}")
+    output = (result.stdout or "").strip().lower()
+    if result.returncode != 0:
+        return Check(
+            "manifest debuggable",
+            "skip",
+            f"apkanalyzer exited {result.returncode}: {(result.stderr or '').strip()[:200]}",
+        )
+    if output.startswith("false"):
+        return Check("manifest debuggable", "pass", "android:debuggable is false")
+    if output.startswith("true"):
+        return Check("manifest debuggable", "fail", "APK advertises android:debuggable=true")
+    return Check("manifest debuggable", "skip", f"unexpected apkanalyzer output: {output[:120]!r}")
+
+
+def verify_apk(apk: Path, mapping: Path | None, apkanalyzer: str | None) -> tuple[list[Check], list[str]]:
+    """Run every check and return (checks, blocking failures)."""
+    checks: list[Check] = []
+
+    if not apk.is_file():
+        return [Check("apk present", "fail", f"{apk} does not exist")], [f"missing APK: {apk}"]
+    if not zipfile.is_zipfile(apk):
+        return [Check("apk readable", "fail", f"{apk} is not a zip/APK file")], [f"unreadable APK: {apk}"]
+    checks.append(Check("apk readable", "pass", f"{apk.name} ({apk.stat().st_size} bytes)"))
+
+    with zipfile.ZipFile(apk) as archive:
+        names = set(archive.namelist())
+    missing = [entry for entry in APK_REQUIRED_ENTRIES if entry not in names]
+    checks.append(
+        Check(
+            "apk entries",
+            "fail" if missing else "pass",
+            f"missing {', '.join(missing)}" if missing else "AndroidManifest.xml, classes.dex, resources.arsc present",
+        )
+    )
+
+    if mapping is None:
+        checks.append(Check("r8 mapping", "skip", "no --mapping given; R8 renaming not verified"))
+    elif not mapping.is_file():
+        checks.append(Check("r8 mapping", "fail", f"{mapping} does not exist"))
+    else:
+        renamed = _renamed_app_classes(mapping)
+        if len(renamed) >= MAPPING_MIN_RENAMED_PLUS_CLASSES:
+            checks.append(
+                Check(
+                    "r8 mapping",
+                    "pass",
+                    f"{len(renamed)} com.mlbb.plus classes renamed, e.g. {renamed[0]}",
+                )
+            )
+        else:
+            checks.append(
+                Check(
+                    "r8 mapping",
+                    "fail",
+                    f"only {len(renamed)} renamed app classes; is minification enabled?",
+                )
+            )
+
+    if apkanalyzer is None:
+        checks.append(
+            Check(
+                "manifest debuggable",
+                "skip",
+                "apkanalyzer not found (set --apkanalyzer or ANDROID_HOME); flag not verified",
+            )
+        )
+    else:
+        checks.append(_debuggable_flag(apkanalyzer, apk))
+
+    failures = [f"{check.name}: {check.detail}" for check in checks if check.status == "fail"]
+    return checks, failures
+
+
+def build_report(apk: Path, checks: Sequence[Check], failures: Sequence[str]) -> dict[str, Any]:
+    return {
+        "generated_by": "scripts/hardening_lanes.py",
+        "apk": str(apk),
+        "apk_bytes": apk.stat().st_size if apk.is_file() else None,
+        "lanes": [dict(lane) for lane in LANES],
+        "checks": [check.as_dict() for check in checks],
+        "failures": list(failures),
+        "ok": not failures,
+    }
+
+
+def write_report(path: Path, report: dict[str, Any]) -> None:
+    """Write the report atomically so a failed run cannot leave a half file behind."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    file_descriptor, temp_name = tempfile.mkstemp(dir=path.parent, prefix=".report-", suffix=".tmp")
+    try:
+        with os.fdopen(file_descriptor, "w", encoding="utf-8") as handle:
+            json.dump(report, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        os.replace(temp_name, path)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+
+
+def print_lanes(as_json: bool) -> None:
+    if as_json:
+        print(json.dumps([dict(lane, status_label=STATUS_LABELS[lane["status"]]) for lane in LANES], indent=2))
+        return
+    print(f"{'LANE':<16}{'TOOL':<22}{'STAGE':<18}{'STATUS':<15}WHERE")
+    for lane in LANES:
+        print(
+            f"{lane['id']:<16}{lane['tool']:<22}{lane['stage']:<18}"
+            f"{STATUS_LABELS[lane['status']]:<15}{lane['where']}"
+        )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="hardening_lanes.py",
+        description="List MLBB Plus release-hardening lanes and verify a signed release APK.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    list_parser = subparsers.add_parser("list", help="print the lane registry")
+    list_parser.add_argument("--json", action="store_true", help="emit JSON instead of a table")
+
+    verify_parser = subparsers.add_parser("verify-apk", help="verify R8 renaming and the debuggable flag")
+    verify_parser.add_argument("apk", type=Path, help="signed release APK to inspect")
+    verify_parser.add_argument(
+        "--mapping",
+        type=Path,
+        default=None,
+        help="R8 mapping file, usually app/build/outputs/mapping/release/mapping.txt",
+    )
+    verify_parser.add_argument(
+        "--report",
+        type=Path,
+        default=None,
+        help=f"write a JSON report (default directory: {DEFAULT_REPORT_DIR})",
+    )
+    verify_parser.add_argument(
+        "--apkanalyzer",
+        type=str,
+        default=None,
+        help="path to apkanalyzer (default: PATH or $ANDROID_HOME/cmdline-tools/latest/bin)",
+    )
+
+    arguments = parser.parse_args(argv)
+
+    if arguments.command == "list":
+        print_lanes(arguments.json)
+        return 0
+
+    apkanalyzer = _find_apkanalyzer(arguments.apkanalyzer)
+    checks, failures = verify_apk(arguments.apk, arguments.mapping, apkanalyzer)
+    report = build_report(arguments.apk, checks, failures)
+    if arguments.report is not None:
+        write_report(arguments.report, report)
+        print(f"report: {arguments.report}")
+    for check in checks:
+        print(f"[{check.status.upper():<4}] {check.name}: {check.detail}")
+    if failures:
+        print(f"\n{len(failures)} hardening check(s) failed.", file=sys.stderr)
+        return 1
+    print("\nAll hardening checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

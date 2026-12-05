@@ -30,6 +30,27 @@ only. To sign with a real upload key, set `KEYSTORE_PATH`, `STORE_PASSWORD` and
 minification and resource shrinking, and it packages native code for
 `arm64-v8a` only. Debug builds keep all four ABIs.
 
+`app/build.gradle.kts` embeds the SHA-256 of the committed test certificate in
+`BuildConfig.INTERNAL_TEST_CERT_SHA256` at configuration time. The runtime
+integrity card (Settings → Security & integrity) uses it to label a test-signed
+release as such; a release signed with the upload key reads `Verified` on a clean
+device. Nothing secret is embedded — it is a public certificate fingerprint.
+
+### Verify a release APK (hardening gate)
+
+```bash
+python3 scripts/hardening_lanes.py list        # every hardening lane and its status
+python3 scripts/hardening_lanes.py verify-apk \
+  app/build/outputs/apk/release/app-release.apk \
+  --mapping app/build/outputs/mapping/release/mapping.txt \
+  --report build/hardening/report.json
+```
+
+Fails when R8 renamed no app classes, when a required APK entry is missing, or when
+`apkanalyzer` reports `android:debuggable=true`. CI runs it on every release build.
+The full lane table, and the opt-in AndResGuard/Obfuscapk runbooks, are in
+[`hardening.md`](hardening.md).
+
 Unit tests (JVM only, no device or emulator needed):
 
 ```bash

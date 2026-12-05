@@ -165,6 +165,13 @@ private fun MLBBPlusApp(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // Integrity checks are cheap after the first run (the verdict is cached), but the
+    // probes touch disk and the PackageManager, so they run once on IO after the first
+    // frame instead of inside MainActivity.onCreate.
+    LaunchedEffect(Unit) {
+        viewModel.refreshIntegrity(ctx)
+    }
+
     LaunchedEffect(
         uiState.autoStartLastRole,
         uiState.overlayGranted,
@@ -440,6 +447,9 @@ private fun MLBBPlusApp(
                         composable<AppRoute.SettingsRoute> {
                             SettingsScreen(
                                 overlayGranted = uiState.overlayGranted,
+                                integrityReport = uiState.integrityReport,
+                                integrityRunning = uiState.integrityRunning,
+                                onRunIntegrityChecks = { viewModel.refreshIntegrity(ctx, force = true) },
                                 onOverlayGrantedChange = { wanted ->
                                     if (wanted) {
                                         ctx.startActivity(

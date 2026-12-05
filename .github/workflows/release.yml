@@ -130,8 +130,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Test asset validator
-        run: python3 scripts/test_validate_assets.py
+      - name: Test asset validator and hardening tooling
+        run: |
+          python3 scripts/test_validate_assets.py
+          python3 scripts/test_hardening_lanes.py
 
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
@@ -249,6 +251,39 @@ jobs:
       - name: Build release APK & AAB
         run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
 
+      # Release hardening gate (docs/main/hardening.md): proves R8 actually renamed app
+      # code, the APK has its required entries, and android:debuggable is false. A
+      # test-key release still passes (the gate checks the build, not the key), but the
+      # in-app Security card will label it "Test-signed build".
+      - name: Install cmdline-tools (apkanalyzer for the hardening gate)
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 2 -name sdkmanager | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under ANDROID_HOME/cmdline-tools."
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "cmdline-tools;latest"
+
+      - name: Verify release APK hardening
+        run: |
+          # Hardening lanes, then the release gate. Resolve the artifacts instead of
+          # hardcoding names: APK suffixes and the mapping directory may change with a
+          # future AGP or a new build variant.
+          python3 scripts/hardening_lanes.py list
+          APK_PATH=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::No release APK found to verify."
+            exit 1
+          fi
+          MAPPING_PATH=$(find app/build/outputs/mapping -name mapping.txt | head -n 1)
+          # --mapping is fixed rather than word-split on purpose: GitHub's default shell
+          # does not word-split unquoted expansions, which would glue the flag and path.
+          python3 scripts/hardening_lanes.py verify-apk "$APK_PATH" \
+            --mapping "${MAPPING_PATH:-app/build/outputs/mapping/release/mapping.txt}" \
+            --apkanalyzer "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" \
+            --report build/hardening/report.json
+
       - name: Upload release APK & AAB artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -256,4 +291,5 @@ jobs:
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
+            build/hardening/report.json
           if-no-files-found: warn

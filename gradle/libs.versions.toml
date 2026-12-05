@@ -15,6 +15,7 @@ core = "1.7.0"
 kotlinxCoroutinesTest = "1.11.0"
 robolectric = "4.18.1"
 tablerIconsKmp = "1.0.0"
+rootbeer = "0.1.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -38,6 +39,8 @@ compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 tabler-icons-kmp = { module = "dev.seyfarth:tabler-icons-kmp", version.ref = "tablerIconsKmp" }
+# Root detection for the runtime hardening lane (docs/main/hardening.md).
+rootbeer = { module = "com.scottyab:rootbeer-lib", version.ref = "rootbeer" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

@@ -103,6 +103,7 @@ The app uses typed routes in `navigation/AppRoute.kt`. Heroes and items have lis
 - Compose / Material 3; Navigation Compose; AndroidX Lifecycle and Activity; Kotlin serialization JSON library is included; asset models currently parse with `org.json`.
 - Coil Compose handles image loading and fallbacks; Tabler Icons KMP supplies the icon vectors.
 - Release builds enable R8 and resource shrinking and filter native ABIs to `arm64-v8a`; debug builds keep the normal debug configuration.
+- Runtime hardening: RootBeer root indication plus in-app RASP signals (signing certificate, `FLAG_DEBUGGABLE`, JDWP, TracerPid) live in `app/src/main/java/com/mlbb/plus/security/` and surface in Settings. Play Integrity is deferred. See [hardening.md](hardening.md).
 - Release builds use the committed test signing key unless upload-key environment variables are provided. The test-signed artifact is for testing/sideloading, not publication.
 
 See [setup.md](setup.md) for build commands and [overview.md](overview.md) for product/data details.
@@ -119,6 +120,7 @@ See [setup.md](setup.md) for build commands and [overview.md](overview.md) for p
 | Overlay lifecycle or permissions | Manifest, `MainActivity`, `WidgetBootReceiver`, `WidgetOverlayService`, `JetOverlay`, Android API behavior |
 | Display mode or preferences | `FloatingGuideSettings.kt`, `SettingsScreen`, overlay presentation, associated tests |
 | Dependencies/build settings | Version catalog, module/root Gradle files, wrapper, setup documentation, CI workflow |
+| Security / hardening lanes | `security/` package, `proguard-rules.pro` JNI rules, `BuildConfig.INTERNAL_TEST_CERT_SHA256`, `scripts/hardening_lanes.py`, `hardening.md`, release workflow gate |
 
 ## 8. Known implementation boundaries
 

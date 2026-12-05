@@ -77,6 +77,17 @@ android {
     buildConfig = true
   }
 
+  // Release hardening: the runtime integrity lane needs to know which public test key the
+  // committed keystore carries, so a test-signed release cannot report itself as verified.
+  // The constant is derived at configuration time from app/keystore/mlbb-test-release.jks
+  // (no secret: the password is public). See docs/main/hardening.md.
+  // This reads a tracked file at configuration time. The keystore changes only when the
+  // test key itself is rotated, which also changes every output that embeds the constant.
+  val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
+  defaultConfig {
+    buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
+  }
+
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -127,6 +138,11 @@ dependencies {
 
   implementation(libs.coil.compose)
 
+  // Runtime hardening lane (docs/main/hardening.md): root indication for the Settings
+  // security card. Apache-2.0; ships arm64-v8a plus the other three ABIs, like the app's
+  // other dependencies (the release APK keeps arm64-v8a only).
+  implementation(libs.rootbeer)
+
   testImplementation(libs.junit)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
@@ -136,4 +152,25 @@ dependencies {
   testImplementation(platform(libs.compose.bom))
   testImplementation(libs.compose.ui.test.junit4)
   debugImplementation(libs.compose.ui.test.manifest)
+}
+
+/**
+ * SHA-256 (upper-case hex) of a keystore's signing certificate, or "" when the file is
+ * missing or unreadable. Used only to embed a fingerprint of the committed TEST key in
+ * BuildConfig, so the runtime integrity card can tell a test-signed release apart from
+ * one signed with the real upload key. It reads a public certificate, not a secret.
+ */
+// java.io.File is spelled out because Gradle Kotlin DSL auto-imports org.gradle.api.* only.
+fun testKeyFingerprint(keystore: java.io.File, password: String): String {
+  if (!keystore.isFile) return ""
+  return runCatching {
+    val store = java.security.KeyStore.getInstance(keystore, password.toCharArray())
+    val alias = store.aliases().toList().firstOrNull { store.isKeyEntry(it) }
+    val certificate = alias?.let(store::getCertificate)
+    certificate?.let {
+      java.security.MessageDigest.getInstance("SHA-256")
+        .digest(it.encoded)
+        .joinToString("") { byte -> "%02X".format(byte) }
+    }.orEmpty()
+  }.getOrDefault("")
 }

@@ -1,0 +1,306 @@
+# Release hardening
+
+How MLBB Plus is protected against repackaging, and which protections are applied,
+optional, deferred, or not applicable yet. This page is the source of truth: the
+`LANES` registry in [`scripts/hardening_lanes.py`](../../scripts/hardening_lanes.py)
+mirrors the table below, and `scripts/test_hardening_lanes.py` fails the build when
+the two drift apart.
+
+```bash
+python3 scripts/hardening_lanes.py list          # table
+python3 scripts/hardening_lanes.py list --json   # machine-readable
+```
+
+## Lane status
+
+Status vocabulary:
+
+- **Applied** — enabled by the committed build and shipped in every release.
+- **Optional** — implemented but off by default; you run it when the release needs it.
+- **Deferred** — deliberately not implemented yet; the reason and prerequisites are recorded here.
+- **Not applicable** — impossible or pointless for this codebase in its current shape.
+
+| Lane | Tool | Stage | Status | Reference |
+|---|---|---|---|---|
+| `r8` | `R8 / ProGuard` | `build` | `Applied` | `app/build.gradle.kts` (`release` block), `app/proguard-rules.pro` |
+| `andresguard` | `AndResGuard` | `build (opt-in)` | `Optional` | Opt-in steps below (nothing declared in the build) |
+| `obfuscapk` | `Obfuscapk` | `post-build` | `Optional` | Runbook below |
+| `rootbeer` | `RootBeer` | `runtime` | `Applied` | `app/src/main/java/com/mlbb/plus/security/RootDetector.kt` |
+| `rasp` | `In-app RASP checks` | `runtime` | `Applied` | `app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt` |
+| `play-integrity` | `Play Integrity API` | `server` | `Deferred` | `app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt`, prerequisites below |
+| `native` | `O-MVLL / dProtect` | `native build` | `Not applicable` | No C/C++ sources; guidance below |
+
+The app surfaces the runtime part of this table in **Settings → Security & integrity**
+(see [`structure.md`](structure.md#5-ui-navigation-and-state)), so a tester can tell a
+test-signed build from a real upload-key build without a shell.
+
+## 1. R8 / ProGuard — applied
+
+Release builds already run R8 with the Android optimized defaults, resource
+shrinking, and `android:debuggable="false"`. What the hardening work added:
+
+- JNI keep rules for RootBeer. `RootBeerNative` resolves its native methods by the
+  `Java_com_scottyab_rootbeer_RootBeerNative_*` symbol names, so both the class and
+  the native methods must survive renaming; the rules are at the bottom of
+  `app/proguard-rules.pro`.
+- A `BuildConfig` constant, `INTERNAL_TEST_CERT_SHA256`, generated at configuration
+  time from the committed **test** key. It is a public certificate fingerprint, not a
+  secret; it lets the runtime card prove that a test-signed release is test-signed.
+- `scripts/hardening_lanes.py verify-apk`, a release gate that fails when the R8
+  mapping contains no renamed `com.mlbb.plus` classes (minification silently off),
+  when a required APK entry is missing, or when `apkanalyzer` reports
+  `android:debuggable=true`. CI runs it on every release build (see
+  `release.yml`), and the JSON report is uploaded with the APK.
+
+R8's own limits are documented by Google: it raises the cost of reading the code, but
+it cannot protect a secret, because the decryption logic must ship with the data. No
+API key, signing secret, or game-data token belongs in this app; if one ever does, it
+belongs behind a server, not behind obfuscation.
+
+## 2. AndResGuard — optional build step
+
+AndResGuard renames `res/` entries (`res/layout/a.xml`, `res/drawable/b.webp`, ...) and
+rewrites `resources.arsc`, so resource names no longer describe the UI. It is genuinely
+optional: MLBB Plus ships about **12 resource files** (launcher, theme, a dozen
+strings) and all of its real content lives in `assets/` as JSON and WebP, which
+AndResGuard does not rename. The benefit here is small, the risk is a broken launcher
+or theme reference, so it is not enabled by default.
+
+Nothing AndResGuard-related is declared in the build today — not even a catalog
+version — so the default build never resolves the plugin or downloads its native
+tools. The documented candidate is `io.github.dawnuu:andresguard-plugin:1.2.0`
+(the maintained, APK+AAB, configuration-cache-compatible fork; its README last
+documented AGP 8.13). AGP 9 changed internals, so treat that as *verify before
+adopting*, not as a proven combination. Add the catalog entries only when enabling:
+
+```toml
+# gradle/libs.versions.toml
+[versions]
+andresguard = "1.2.0"
+[libraries]
+# (none; the plugin is resolved by id)
+[plugins]
+andresguard = { id = "io.github.dawnuu.andresguard", version.ref = "andresguard" }
+```
+
+Before enabling it, read these constraints:
+
+- It intercepts only **release** variants and requires a complete signing config
+  (the committed test key counts).
+- It repackages the APK/AAB, so `verify-apk` must run **after** it, on
+  `app/build/outputs/andresguard/apk/release/*.apk`, not on `app/build/outputs/apk/release/`.
+- `resources-mapping.txt` must be archived for every build: without it a crash report's
+  resource names are unreadable.
+- `android.enableResourceOptimizations=false` is **not** needed by the 1.2.x plugin
+  (older 1.2.x forks required it); do not add it unless the pinned version's README
+  says so.
+
+To enable it, in `app/build.gradle.kts`:
+
+```kotlin
+plugins {
+  alias(libs.plugins.android.application)
+  // ...
+  alias(libs.plugins.andresguard)
+}
+
+andResGuard {
+  format = "apk"           // "aab" or "all" when the bundle needs it too
+  enableObfuscate = true
+  mergeDuplicatedRes = true
+  // Launcher resources are referenced from the runtime by name.
+  whiteList = setOf(
+    "*.R.mipmap.ic_launcher*",
+    "*.R.drawable.ic_launcher*",
+    "*.R.style.Theme.MLBBPlus*"
+  )
+}
+```
+
+and add the matching catalog entries to the root `build.gradle.kts`
+(`alias(libs.plugins.andresguard) apply false`). Then:
+
+```bash
+./gradlew :app:assembleRelease
+python3 scripts/hardening_lanes.py verify-apk \
+  app/build/outputs/andresguard/apk/release/*.apk \
+  --mapping app/build/outputs/mapping/release/mapping.txt \
+  --report build/hardening/report.json
+```
+
+Verify on a device: launcher icon and label, theme colors, the foreground-service
+notification, and both light/dark themes. The app has no `getIdentifier()` calls, no
+ConstraintLayout, and no XML layouts, which removes the usual AndResGuard breakage
+sites — but the launcher icon still goes through the system package manager.
+
+## 3. Obfuscapk — optional post-build step
+
+Obfuscapk is a black-box obfuscator: it disassembles the built APK with apktool, adds
+transforms (debug-info removal, string encryption, control-flow flattening, class and
+method renames), and reassembles it. Because it operates on the final artifact it must
+run **after** R8 and **before** any signing you intend to distribute — and it replaces
+the signature unless you point it at the upload keystore.
+
+Which fork: the original `ClaudiuGeorgiu/Obfuscapk` is archived (July 2024). The
+maintained fork is **`Mobile-IoT-Security-Lab/Obfuscapk`** (active, supports APK and
+AAB, ships a Dockerfile with apktool 3.x and smali 3.x). This repo's requirements:
+Python ≥ 3.10, `pycryptodome`, `tqdm`, `vt-py`; external tools `apktool`,
+`apksigner`, `zipalign` (plus `aapt2` and `jarsigner` for AABs).
+
+Runbook:
+
+```bash
+# 1. Build the release APK that will be published.
+./gradlew :app:assembleRelease
+
+# 2. Obfuscate a copy; keep the original for the mapping and the diff.
+git clone --depth 1 https://github.com/Mobile-IoT-Security-Lab/Obfuscapk.git /tmp/Obfuscapk
+python3 -m venv /tmp/Obfuscapk/venv && source /tmp/Obfuscapk/venv/bin/activate
+pip install -r /tmp/Obfuscapk/src/requirements.txt
+cd /tmp/Obfuscapk/src
+
+# 3. Transform + repackage. Rebuild/NewAlignment/NewSignature must stay last.
+python3 -m obfuscapk.cli \
+  -o DebugRemoval -o ConstStringEncryption -o Rebuild -o NewAlignment -o NewSignature \
+  -d /tmp/mlbb-plus-obfuscated.apk \
+  /path/to/mlbb-plus-release.apk  # copy from app/build/outputs/apk/release/
+
+# 4. Sign with the real upload key, not Obfuscapk's bundled test keystore.
+apksigner sign --ks "$KEYSTORE_PATH" --ks-key-alias upload \
+  --out mlbb-plus-signed.apk /tmp/mlbb-plus-obfuscated.apk
+
+# 5. Gate the result like any other release artifact.
+python3 scripts/hardening_lanes.py verify-apk mlbb-plus-signed.apk \
+  --mapping app/build/outputs/mapping/release/mapping.txt
+```
+
+Rules for this repo when using it:
+
+- **Never hand out the obfuscated copy as the crash-reporting build.** Method and
+  class renames invalidate stack traces unless the Obfuscapk working directory is
+  archived alongside the APK.
+- `-i/--ignore-libs` keeps third-party libraries (AndroidX, Compose, Coil, RootBeer)
+  untouched; without it, `Reflection`/`AdvancedReflection` transforms can break Compose
+  and Kotlin serialization. Start with `DebugRemoval` + `ConstStringEncryption` only,
+  and add transforms one at a time with a device test between each.
+- Obfuscapk changes the APK signature even when it does not touch `resources.arsc`;
+  signing must come last. Play App Signing is unaffected because it re-signs uploads.
+- The app's runtime integrity card will correctly report a tampered/re-signed copy as
+  `Signature unreadable` or a custom signer — that is the intended behaviour, not a bug.
+
+## 4. RootBeer — applied
+
+`com.scottyab:rootbeer-lib:0.1.2` (Apache-2.0, 16 KB-page-safe as of 0.1.2) runs ten
+root indicators: root management apps (SuperSU, Magisk, ...), dangerous apps (Xposed,
+Lucky Patcher, ...), root cloaking apps, su on disk, the Magisk binary, `which su`,
+test-keys firmware, dangerous build props, read-write `/system`, and the native su
+check. `RootDetector` asks each check separately so Settings can say *which* indicator
+fired instead of a bare boolean. Logging is off so the release build does not narrate
+its own checks to logcat.
+
+Treat the result as an indication. RootBeer's own README says the same: root beats any
+userspace check, and cloaking tools defeat several. Nothing in MLBB Plus is blocked by
+a root verdict — a fan guide has no licence or secret to defend, and blocking rooted
+players (who mostly root for unrelated reasons) would break the offline promise.
+
+## 5. In-app RASP (anti-tamper / anti-debug) — applied
+
+`IntegritySignals` + `IntegrityPolicy` + `IntegrityChecks` cover what can be checked
+without a server or a native library:
+
+| Signal | How | Where |
+|---|---|---|
+| Signing certificate | `PackageManager.getPackageInfo(..., GET_SIGNING_CERTIFICATES)` → SHA-256 | `IntegritySignals.signerCertificateSha256` |
+| Debug build | `ApplicationInfo.FLAG_DEBUGGABLE` | `IntegritySignals.isDebuggable` |
+| Java debugger | `Debug.isDebuggerConnected()` | `IntegritySignals.javaDebuggerAttached` |
+| Native tracer | `TracerPid` in `/proc/self/status` | `IntegritySignals.tracerAttached` |
+| Tampered/foreign signer | compare against the committed test-key fingerprint | `IntegrityPolicy` / `SignerKind` |
+
+Verdicts, in order of precedence: `Debug build` → `Test-signed build` →
+`Signature unreadable` → `Device unverified` → `Verified`. Only the last one claims a
+clean install, and only for a release signed with a non-test key on a device with no
+root/debugger indicators.
+
+The verdict is cached as an enum name in its own `SharedPreferences` file and shown in
+Settings; it is never transmitted, never blocks a feature, and evidence strings (paths,
+package names) stay in memory. All probes run on `Dispatchers.IO` after the first
+frame, because RootBeer does file and package-manager I/O.
+
+Limits, stated plainly: an attacker who can patch the DEX can patch these checks out.
+That is why the verdict is informational and why the real gate for a distributed build
+is Play Integrity (§6), not this card.
+
+## 6. Play Integrity API — deferred
+
+Not implemented, on purpose. MLBB Plus is not on Play and has no backend. The API's
+standard request flow requires:
+
+1. The application ID enrolled in Play Console for Play Integrity and at least one
+   upload to a track (internal testing is enough) so Google can issue tokens.
+2. A backend endpoint that calls `decodeIntegrityToken` with a service account and
+   returns the verdict to the app (or decides server-side).
+
+A client-only "check" would have to accept a verdict the app just received from
+Google and trust its own reading of it — which a patched DEX can fake trivially. That
+is worse than no check, because it looks like one. So the lane stays `Deferred`, and
+`PlayIntegrity.kt` ships as documentation of the prerequisites with no Play Integrity
+dependency in the build.
+
+When the app is on Play:
+
+1. Add `implementation("com.google.android.play:integrity:1.4.0")` (check for the
+   current version) and a Cloud project with the Play Integrity API enabled.
+2. Request a classic verdict with a server-generated nonce; verify the nonce
+   server-side, never client-side.
+3. Map the verdict to a three-state display (`genuine`, `unverified device`,
+   `not distributed by Play`) rather than a boolean, for the same reason RootBeer's
+   answers are not trusted as ground truth.
+4. Only then change this lane's status in `LANES` and in the table above; the test
+   suite fails until the doc, the registry and `PlayIntegrity.STATUS` agree.
+
+## 7. O-MVLL / dProtect — not applicable yet
+
+Both tools harden **native code**:
+
+- **O-MVLL** is an LLVM pass plugin for the Android NDK toolchain (AArch64/AArch32)
+  that obfuscates strings, constants, arithmetic, and control flow in C/C++ built as
+  `.so` files. It runs as `-fpass-plugin=…/omvll_ndk_rXX.so` in the CMake external
+  native build.
+- **dProtect** is a ProGuard fork whose passes (string encryption, constants, control
+  flow, mixed boolean-arithmetic) target **Java/Kotlin** rules. For this app, R8
+  already covers shrinking and renaming; adding dProtect means replacing R8 for the
+  release build, which is a much larger change than the extra obfuscation is worth
+  here.
+
+MLBB Plus has **no `externalNativeBuild`, no NDK sources, and no `.so` of its own**
+(`find . -name '*.cpp' -o -name 'CMakeLists.txt'` is empty outside the dependency
+cache). The only native code in the APK comes from RootBeer (`libtoolChecker.so`, JNI
+symbols fixed by its Java class names — see the R8 keep rules). Running O-MVLL over a
+third-party prebuilt `.so` is not supported; it is a compiler plugin, not a
+post-processor.
+
+If the app ever adds C/C++ (for example an on-device model or a native parser), the
+setup is:
+
+1. Pin the NDK in `app/build.gradle.kts` (`ndkVersion = "…"`) and add
+   `externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }`.
+2. Download the O-MVLL plugin matching that **exact** NDK version from
+   `nightly.obfuscator.re/latest/omvll` (the plugin is built against one NDK's LLVM).
+3. Add `cppFlags += "-fpass-plugin=/path/to/omvll_ndk_rXX.so"` for release only, and
+   ship an `o-config.py` that selects the passes (string encoding + control-flow
+   flattening is a sane start).
+4. Keep the plugin out of the repository (it is tens of MB); CI downloads it by
+   version and verifies a checksum.
+5. Re-run `verify-apk`: renaming rules and the 16 KB page-size alignment both apply to
+   the new `.so`.
+
+## 8. Release checklist
+
+1. `python3 scripts/hardening_lanes.py list` — confirm no lane silently changed status.
+2. `./gradlew :app:assembleRelease` (with upload-key secrets, or knowingly test-signed).
+3. `python3 scripts/hardening_lanes.py verify-apk <apk> --mapping app/build/outputs/mapping/release/mapping.txt`.
+4. If AndResGuard/Obfuscapk were used: archive `resources-mapping.txt` and the mapping
+   file next to the APK, and re-run step 3 on the final signed artifact.
+5. Install the artifact and open **Settings → Security & integrity**: a release built
+   with the upload key must read `Verified` (or `Device unverified` on a rooted test
+   phone); a test-signed build must read `Test-signed build`.

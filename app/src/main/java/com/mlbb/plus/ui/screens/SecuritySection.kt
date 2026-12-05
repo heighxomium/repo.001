@@ -1,11 +1,13 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -13,11 +15,19 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.security.IntegrityReport
@@ -26,9 +36,9 @@ import com.mlbb.plus.security.IntegrityVerdict
 import com.mlbb.plus.security.SignerKind
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
-import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.SectionLabel
+import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -37,10 +47,11 @@ import com.mlbb.plus.ui.theme.AppTheme
 /**
  * Settings → "SECURITY & INTEGRITY".
  *
- * One card reports what the runtime hardening lanes found on *this* install (RASP
- * debugger/debuggable signals, RootBeer indicators, signing key), and one line names
- * the remaining lanes from docs/main/hardening.md with their current status — Play
- * Integrity is deferred, and native .so protection has nothing to protect yet.
+ * One collapsible card reports what the runtime hardening lanes found on *this* install
+ * (RASP debugger/debuggable signals, RootBeer indicators, signing key) and, when expanded,
+ * the remaining lanes from docs/main/hardening.md with their current status — Play Integrity
+ * is deferred, and native .so protection has nothing to protect yet. Collapsed by default, so
+ * a clean install sees one line instead of a wall of findings.
  *
  * Nothing here blocks the app: MLBB Plus is an offline fan guide, so the card informs
  * the device owner and never phones home. The verdict text is plain language because
@@ -53,6 +64,7 @@ internal fun SecuritySection(
     onRunAgain: () -> Unit
 ) {
     val ext = AppTheme.colors
+    var expanded by rememberSaveable { mutableStateOf(false) }
     SectionLabel("SECURITY & INTEGRITY")
     AppCard(modifier = Modifier.testTag("settings_security_card")) {
         val verdict = report?.verdict ?: IntegrityVerdict.PENDING
@@ -69,6 +81,13 @@ internal fun SecuritySection(
             else -> ext.info
         }
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .clip(AppShapes.Card)
+                .semantics { role = Role.Button }
+                .clickable { expanded = !expanded }
+                .testTag("settings_security_toggle"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
@@ -109,12 +128,40 @@ internal fun SecuritySection(
                     color = ext.info
                 )
             }
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = if (expanded) "Collapse security details" else "Expand security details",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+            )
         }
 
+        if (expanded) {
+            SecurityDetails(
+                report = report,
+                running = running,
+                onRunAgain = onRunAgain
+            )
+        }
+    }
+}
+
+/**
+ * Expanded body of the security card: findings, signer, hardening lanes and the manual
+ * re-run action. Separated from the header so the collapsed card stays a single row.
+ */
+@Composable
+private fun SecurityDetails(
+    report: IntegrityReport?,
+    running: Boolean,
+    onRunAgain: () -> Unit
+) {
+    val ext = AppTheme.colors
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
         // Findings are the "why": each row is one observation from a named lane.
         val findings = report?.findings.orEmpty()
         if (findings.isNotEmpty()) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             findings.forEach { finding ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -147,6 +194,44 @@ internal fun SecuritySection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            text = "HARDENING LANES",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        // Lanes that are not part of the runtime card yet, stated plainly rather than hidden.
+        Column(
+            modifier = Modifier.testTag("settings_hardening_lanes"),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            HardeningLaneRow(
+                title = "Play Integrity API",
+                status = "DEFERRED",
+                tint = ext.warning,
+                detail = "Needs a Play-distributed install and a backend verdict check. " +
+                    "Not applicable until MLBB Plus is on Play, so no client-only stand-in ships."
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HardeningLaneRow(
+                title = "Native .so obfuscation (O-MVLL / dProtect)",
+                status = "NOT APPLICABLE",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                detail = "The one native source (the integrity sentinel) is a small parser " +
+                    "whose value is where it runs, not how unreadable it is. Worth revisiting " +
+                    "if real logic moves into C/C++."
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HardeningLaneRow(
+                title = "Resource & asset names",
+                status = "EXTERNAL",
+                tint = ext.info,
+                detail = "R8 renames code and strips resources in release builds. AndResGuard " +
+                    "and Obfuscapk run as opt-in post-build steps; see docs/main/hardening.md."
+            )
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         AppButton(
             onClick = onRunAgain,
             enabled = !running,
@@ -164,37 +249,6 @@ internal fun SecuritySection(
                 "at launch; every other result is informational.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-
-    // Lanes that are not part of the runtime card yet, stated plainly rather than hidden.
-    AppCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.testTag("settings_hardening_lanes_card")
-    ) {
-        HardeningLaneRow(
-            title = "Play Integrity API",
-            status = "DEFERRED",
-            tint = ext.warning,
-            detail = "Needs a Play-distributed install and a backend verdict check. " +
-                "Not applicable until MLBB Plus is on Play, so no client-only stand-in ships."
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        HardeningLaneRow(
-            title = "Native .so obfuscation (O-MVLL / dProtect)",
-            status = "NOT APPLICABLE",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            detail = "The one native source (the integrity sentinel) is a small parser " +
-                "whose value is where it runs, not how unreadable it is. Worth revisiting " +
-                "if real logic moves into C/C++."
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        HardeningLaneRow(
-            title = "Resource & asset names",
-            status = "EXTERNAL",
-            tint = ext.info,
-            detail = "R8 renames code and strips resources in release builds. AndResGuard " +
-                "and Obfuscapk run as opt-in post-build steps; see docs/main/hardening.md."
         )
     }
 }

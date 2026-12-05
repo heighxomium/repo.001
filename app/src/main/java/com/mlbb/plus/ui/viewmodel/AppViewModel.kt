@@ -66,6 +66,9 @@ class AppViewModel : ViewModel() {
     }
 
     fun loadPreferences(context: Context) {
+        // Redundant launch gate (deliberate): one of several enforcement points, so no
+        // single patched `if` brings a modified copy back to life.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(context)
         if (_uiState.value.preferencesLoaded) return
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedRole = prefs.getString(KEY_LAST_ROLE, "Roam") ?: "Roam"

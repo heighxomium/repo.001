@@ -39,6 +39,7 @@
     <!-- Backup is disabled, and the extraction rules exclude everything, so a restore
          never carries stale settings onto a new device. -->
     <application
+        android:name=".MLBBPlusApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

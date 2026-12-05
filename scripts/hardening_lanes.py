@@ -74,7 +74,7 @@ LANES: tuple[dict[str, str], ...] = (
         "tool": "In-app RASP checks",
         "stage": "runtime",
         "status": "applied",
-        "where": "app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt",
+        "where": "app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt, app/src/main/cpp/sentinel.cpp",
     },
     {
         "id": "play-integrity",
@@ -99,7 +99,15 @@ STATUS_LABELS = {
     "not-applicable": "Not applicable",
 }
 
-APK_REQUIRED_ENTRIES = ("AndroidManifest.xml", "classes.dex", "resources.arsc")
+# The native sentinel is part of the launch gate (docs/main/hardening.md §5): a release
+# without it is either broken or deliberately stripped of its checks, and both must fail
+# the gate rather than ship.
+APK_REQUIRED_ENTRIES = (
+    "AndroidManifest.xml",
+    "classes.dex",
+    "resources.arsc",
+    "lib/arm64-v8a/libsentinel.so",
+)
 # `EXPECTED_CERT_SHA256` is baked into BuildConfig from this build environment variable. Its
 # default ("UNPINNED") means the installed app cannot tell a re-signed copy from the real
 # release, so a signed release must pin it. The pinned value is the certificate the app is

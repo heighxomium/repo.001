@@ -40,6 +40,18 @@ object IntegrityGuard {
     }
 
     /**
+     * Enforcement entry point: throws [IllegalStateException] with [reason]'s text when
+     * the build is a renamed or re-signed copy, returns silently otherwise.
+     *
+     * Called from several places on purpose (Application, both activities/services,
+     * and a few feature paths). An attacker who patches one call site still meets the
+     * next one, and finding every copy of a check is the expensive part of modding.
+     */
+    fun assertUntampered(context: Context) {
+        blockingReason(context)?.let { throw IllegalStateException(it) }
+    }
+
+    /**
      * The launch-time decision, or null when the app may run.
      *
      * Runs only the probes that can produce a refusal — the installed signing certificate

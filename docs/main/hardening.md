@@ -26,9 +26,9 @@ Status vocabulary:
 | `andresguard` | `AndResGuard` | `build (opt-in)` | `Optional` | Opt-in steps below (nothing declared in the build) |
 | `obfuscapk` | `Obfuscapk` | `post-build` | `Optional` | Runbook below |
 | `rootbeer` | `RootBeer` | `runtime` | `Applied` | `app/src/main/java/com/mlbb/plus/security/RootDetector.kt` |
-| `rasp` | `In-app RASP checks` | `runtime` | `Applied` | `app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt` |
+| `rasp` | `In-app RASP checks` | `runtime` | `Applied` | `app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt`, `app/src/main/cpp/sentinel.cpp` |
 | `play-integrity` | `Play Integrity API` | `server` | `Deferred` | `app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt`, prerequisites below |
-| `native` | `O-MVLL / dProtect` | `native build` | `Not applicable` | No C/C++ sources; guidance below |
+| `native` | `O-MVLL / dProtect` | `native build` | `Not applicable` | `app/src/main/cpp/sentinel.cpp`, too small to obfuscate; guidance below |
 
 Alternatives to Obfuscapk that are actually maintained (LSParanoid, DexCfgObfuscator,
 XopProtector) are compared in [§3](#maintained-alternatives-checked-2026-12-05), and
@@ -375,20 +375,64 @@ does file and package-manager I/O.
 
 **The launch gate (`IntegrityGuard`).** Two findings stop the app from running at all:
 a renamed package, and — on a pinned build (§1) — a re-signed copy. `MainActivity` and
-`WidgetOverlayService` call `IntegrityGuard.blockingReason()` before their first frame
+`WidgetOverlayService` call `IntegrityGuard.assertUntampered()` before their first frame
 and crash with the reason when it returns one; the rebranded copy never shows a UI. The
-gate runs only the signer and package probes (one PackageManager call, no file I/O), it
-fails open when a probe errors — a false "modified copy" on an honest device would lock
-the owner out of their own app — and device findings (root, debugger, debuggable) never
-reach it: those punish the wrong users.
+same call is repeated at several further points (`Application.onCreate`, every service
+start, the widget launch path, preference loading) on purpose: patching one call site
+does not disable the gate, and *finding* every copy is the expensive part of modding.
+The gate runs only the signer and package probes (one PackageManager call, no file
+I/O), it fails open when a probe errors — a false "modified copy" on an honest device
+would lock the owner out of their own app — and device findings (root, debugger,
+debuggable) never reach it: those punish the wrong users.
 
-Limits, stated plainly: the gate is code inside the APK, so an attacker who patches
-`classes.dex` can patch the gate out — after which the copy runs and the Settings card
-is back to being a diagnostic. What the gate buys is that the path you actually asked
-about (decompile, change name and icon, recompile, re-sign, distribute) never touches
-Java code and dies at launch; the second line, for the attacker who does dig into the
-DEX, is Play Integrity (§6) — the only check that cannot be patched out, because the
-decision is made off-device. It stays deferred until there is a server to make it.
+### The native sentinel (`libsentinel.so`)
+
+The Kotlin gate is one layer; `app/src/main/cpp/sentinel.cpp` is the layer under it,
+built as `libsentinel.so` (NDK 27 / CMake 3.22.1, pinned in `app/build.gradle.kts` and
+in CI). It mirrors apps that survive modding scenes — the enforcement runs where a
+smali editor cannot reach:
+
+- **It runs at library load.** `System.loadLibrary("sentinel")` executes `JNI_OnLoad`
+  before any Kotlin code continues, and `abort()`s on a confident mismatch — no `if`
+  in Java to flip.
+- **It verifies the signer itself.** The APK Signing Block (v2/v3) of the running
+  `base.apk` is parsed in C — EOCD, signing block, first certificate — and hashed
+  against the pinned fingerprint. No `PackageManager`, nothing to hook from Java.
+- **It checks the process name.** `/proc/self/cmdline` must be the application id the
+  build was compiled for (or a `:process` of it), so a renamed package dies even in a
+  build without a pin.
+- **The pin is obfuscated with a per-release salt.** The expected fingerprint is XOR-
+  masked in the binary with a keystream seeded from `versionName`/`versionCode`, so the
+  bytes a patcher would overwrite differ on every release — a binary patch for vN does
+  not apply to vN+1. (This is the cheap "rot" that keeps the mod market stale.)
+- **Deleting the library is not a bypass.** `Sentinel.arm()` refuses to run a build
+  that cannot load its own sentinel, and the release gate (§1) requires the `.so` entry
+  in the shipped APK.
+- **Same failure policy as the Kotlin side:** fail open on anything ambiguous (no
+  signing block, unreadable file, parse error, unpinned build), fail closed only when a
+  check ran cleanly and disagreed. No logging — a release build does not narrate its
+  own checks to logcat.
+
+Debug builds do not arm the sentinel: a developer must be able to run their own debug
+build on any emulator, and a repackaged debug build is already indistinguishable from a
+development install. Release builds arm it unconditionally.
+
+The C++ compiles for the host (`-DSENTINEL_HOST_TEST`), and the parser is tested
+against synthetic APKs with a real signing-block layout: correct cert hash (cross-
+checked against an independent implementation), renamed package refused, tampered cert
+refused, missing signature block tolerated, wrong compiled-in pin refused.
+
+Limits, stated plainly: the sentinel is still code inside the APK. An attacker who
+patches `classes.dex` only now faces a second decision inside `libsentinel.so`, and the
+binary is where patching gets expensive — but "expensive" is not "impossible": the
+public patch bundles against apps with this exact design flip one or two instructions
+per version, which is precisely the economics worth engineering for. What the two
+layers buy is that the path you actually asked about (decompile, change name and icon,
+recompile, re-sign, distribute) never touches code at all and dies at launch, and the
+next level up (someone who does dig into the DEX) must also do ARM work, per release.
+The line beyond that is Play Integrity (§6) — the only check that cannot be patched
+out, because the decision is made off-device. It stays deferred until there is a
+server to make it.
 
 ## 6. Play Integrity API — deferred
 
@@ -432,12 +476,17 @@ Both tools harden **native code**:
   release build, which is a much larger change than the extra obfuscation is worth
   here.
 
-MLBB Plus has **no `externalNativeBuild`, no NDK sources, and no `.so` of its own**
-(`find . -name '*.cpp' -o -name 'CMakeLists.txt'` is empty outside the dependency
-cache). The only native code in the APK comes from RootBeer (`libtoolChecker.so`, JNI
-symbols fixed by its Java class names — see the R8 keep rules). Running O-MVLL over a
+MLBB Plus has exactly **one native source of its own**: `app/src/main/cpp/sentinel.cpp`
+(the integrity sentinel, §5), plus RootBeer's prebuilt `libtoolChecker.so` (JNI symbols
+fixed by its Java class names — see the R8 keep rules). Running O-MVLL over a
 third-party prebuilt `.so` is not supported; it is a compiler plugin, not a
 post-processor.
+
+The sentinel is deliberately **not** a candidate for O-MVLL yet: it is a ~300-line
+parser whose security value comes from *where it runs and what it compares*, not from
+being unreadable — and an obfuscated build of it would make the per-release "rot" (§5)
+harder to audit. If real proprietary logic ever moves into C/C++, obfuscate that, not
+this.
 
 If the app ever adds C/C++ (for example an on-device model or a native parser), the
 setup is:
@@ -478,8 +527,9 @@ check, no purchase flow, no server.
    The pinned signer certificate (above) extends this: a re-signed copy that
    *is* installed side-by-side reads **Modified copy** in Settings — and on a
    pinned build it **crashes at launch** instead of running (the §5 gate). The
-   gate ships inside the copy, so a determined attacker patches it out; the
-   name-and-icon rebrand never touches Java code and dies at the gate.
+   gate is two layers — Kotlin and the native sentinel — so a determined
+   attacker patches both (binary work included); the name-and-icon rebrand
+   never touches code at all and dies at the gate.
 2. **The fact that everything is client-side.** An attacker who edits
    `classes.dex` keeps their edits: there is no server to disagree with them.
    §6's Play Integrity verdict is the only check they cannot patch out, because
@@ -491,13 +541,15 @@ check, no purchase flow, no server.
    that actually happens in practice.
 
 **What it does not do.** A determined person can decompile a release APK with
-`jadx`, read the strings, patch a branch with `apktool`, re-sign it — and patch
-out the §5 launch gate while they are there, putting the copy back to merely
-showing **Modified copy**. RootBeer and the device findings (§4, §5) are
+`jadx`, read the strings, patch a branch with `apktool`, re-sign it — and then
+do the real work: patch the Kotlin gate *and* flip the check inside
+`libsentinel.so` (§5), which is ARM-level reversing redone for every release
+the salt changes. That is the honest ceiling of on-device protection: cost per
+version, not impossibility. RootBeer and the device findings (§4, §5) are
 reported in **Settings → Security & integrity** and block nothing — by design,
 because killing the app on a rooted phone punishes the wrong users. A packer
-(Obfuscapk, XOP) raises the time cost of that patch; it does not change whether
-it is possible, and XOP's own docs say so.
+(Obfuscapk, XOP) raises the time cost of that patch further; it does not change
+whether it is possible, and XOP's own docs say so.
 
 **So should you add XOP?** For this app, no. It buys a few hours of an
 attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and
@@ -526,3 +578,10 @@ that can call it.
 7. Check that the card reads **Verified** on a clean phone and
    `python3 scripts/hardening_lanes.py verify-apk … --require-signer-pin`
    exits 0: both are the pinned-certificate path working end to end.
+8. Launch the release on a real device — cold start, then start the overlay. The
+   native sentinel runs at library load (§5); a build that crashes at startup on an
+   honest phone is a broken build, and only this step catches it.
+9. Rot: the sentinel's salt changes with every version, so patches against the old
+   build do not apply to the new one (§5). On a release that needs to invalidate
+   patches extra-hard, also move the redundant `assertUntampered` call sites (§5) —
+   deliberate churn, a few minutes of work per release.

@@ -8,6 +8,18 @@ android {
   namespace = "com.mlbb.plus"
   compileSdk = 37
 
+  // Native integrity sentinel (libsentinel.so, docs/main/hardening.md §5). Pinned so CI
+  // and local builds produce the same binary; Android Studio fetches both components
+  // automatically on first sync.
+  ndkVersion = "27.2.12479018"
+
+  externalNativeBuild {
+    cmake {
+      path = file("src/main/cpp/CMakeLists.txt")
+      version = "3.22.1"
+    }
+  }
+
   defaultConfig {
     applicationId = "com.mlbb.plus"
     minSdk = 29
@@ -45,12 +57,42 @@ android {
     }
   }
 
+  // Pin the certificate this release is expected to be installed under, so a re-signed copy
+  // can be told apart from the real build. The fingerprint is public (it ships inside every
+  // APK as a constant), and EXPECTED_CERT_SHA256 lets CI pass the right one without editing
+  // this file. Note the value is the *installed* certificate: your own key when you sign
+  // standalone, the Play app-signing certificate when Play App Signing is used. Unset means
+  // "UNPINNED" and the Security card makes no claim about the signer -- see
+  // docs/main/hardening.md §1.
+  //
+  // The same pin reaches the native sentinel (app/src/main/cpp/sentinel.cpp; §5). The
+  // salt changes with every release so the pin's obfuscated bytes differ per build and a
+  // binary patch written against one version does not carry over to the next. Each build
+  // type passes the COMPLETE define list (no reliance on AGP argument merging), and the
+  // only difference is the application id the process must run under.
+  val sentinelPin = System.getenv("EXPECTED_CERT_SHA256")?.trim()?.takeIf { it.isNotBlank() } ?: "UNPINNED"
+  val sentinelSalt = (
+    (defaultConfig.versionName ?: "0").hashCode().toUInt() * 2654435761u +
+      (defaultConfig.versionCode ?: 0).toUInt()
+  ).toString()
+  fun sentinelArgs(appPackage: String): List<String> = listOf(
+    "-DSENTINEL_PIN_HEX=${if (sentinelPin == "UNPINNED") "" else sentinelPin}",
+    "-DSENTINEL_HAS_PIN=${if (sentinelPin == "UNPINNED") 0 else 1}",
+    "-DSENTINEL_SALT=$sentinelSalt",
+    "-DSENTINEL_APP_PACKAGE=$appPackage"
+  )
+
   buildTypes {
     release {
       isCrunchPngs = false
       isMinifyEnabled = true
       isShrinkResources = true
       isDebuggable = false
+      externalNativeBuild {
+        cmake {
+          arguments += sentinelArgs("com.mlbb.plus")
+        }
+      }
       // Native code for 64-bit ARM only (about 90 MB smaller than four ABIs). Debug builds keep
       // every ABI so x86 emulators still run them. Add armeabi-v7a here if 32-bit phones matter.
       ndk {
@@ -64,6 +106,11 @@ android {
       isShrinkResources = false
       applicationIdSuffix = ".debug"
       versionNameSuffix = "-debug"
+      externalNativeBuild {
+        cmake {
+          arguments += sentinelArgs("com.mlbb.plus.debug")
+        }
+      }
     }
   }
 
@@ -84,17 +131,9 @@ android {
   // This reads a tracked file at configuration time. The keystore changes only when the
   // test key itself is rotated, which also changes every output that embeds the constant.
   val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
-  // Pin the certificate this release is expected to be installed under, so a re-signed copy
-  // can be told apart from the real build. The fingerprint is public (it ships inside every
-  // APK as a constant), and EXPECTED_CERT_SHA256 lets CI pass the right one without editing
-  // this file. Note the value is the *installed* certificate: your own key when you sign
-  // standalone, the Play app-signing certificate when Play App Signing is used. Unset means
-  // "UNPINNED" and the Security card makes no claim about the signer -- see
-  // docs/main/hardening.md §1.
-  val expectedCertSha256 = System.getenv("EXPECTED_CERT_SHA256")?.trim()?.takeIf { it.isNotBlank() } ?: "UNPINNED"
   defaultConfig {
     buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
-    buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$expectedCertSha256\"")
+    buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$sentinelPin\"")
   }
 
   packaging {

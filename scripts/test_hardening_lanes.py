@@ -47,7 +47,10 @@ com.mlbb.plus.security.RootDetector -> com.mlbb.plus.security.RootDetector:
 """
 
 
-def make_apk(path: Path, entries=("AndroidManifest.xml", "classes.dex", "resources.arsc")) -> Path:
+def make_apk(
+    path: Path,
+    entries=("AndroidManifest.xml", "classes.dex", "resources.arsc", "lib/arm64-v8a/libsentinel.so"),
+) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
         for entry in entries:
             archive.writestr(entry, b"stub")
@@ -187,6 +190,17 @@ class VerifyApkTests(unittest.TestCase):
         checks, failures = hardening.verify_apk(apk, None, None)
         self.assertEqual(checks[1].status, "fail")
         self.assertIn("classes.dex", failures[0])
+
+    def test_missing_native_sentinel_is_a_failure(self):
+        # Deleting libsentinel.so is the cheapest possible patch of the launch gate,
+        # so the shipped artifact must fail the gate without it.
+        apk = make_apk(
+            self.root / "app.apk",
+            entries=("AndroidManifest.xml", "classes.dex", "resources.arsc"),
+        )
+        checks, failures = hardening.verify_apk(apk, None, None)
+        self.assertEqual(checks[1].status, "fail")
+        self.assertIn("libsentinel.so", failures[0])
 
     def test_renamed_classes_pass_and_kept_classes_do_not_count(self):
         apk = make_apk(self.root / "app.apk")

@@ -111,6 +111,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchWidget(role: String, roleType: String): Boolean {
+        // Redundant launch gate (deliberate): re-checked on the user-triggered path too.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         if (!Settings.canDrawOverlays(this)) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

@@ -62,6 +62,9 @@ class WidgetOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Redundant launch gate (deliberate): onCreate already checked, but every entry
+        // point repeats the decision, so patching one call site is never enough.
+        com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         if (intent?.action == ACTION_STOP) {
             stopSelf()
             return START_NOT_STICKY

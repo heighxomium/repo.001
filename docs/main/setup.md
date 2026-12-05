@@ -23,6 +23,10 @@ repositories, so it needs network access once.
 ./gradlew :app:assembleRelease
 ```
 
+The first build downloads the pinned NDK (27.2.12479018) and CMake (3.22.1) for the
+native integrity sentinel (`app/src/main/cpp/`, [`hardening.md` §5](hardening.md));
+Android Studio fetches both on first sync. CI pins the same versions.
+
 Release builds are signed with the committed **test** key
 (`app/keystore/mlbb-test-release.jks`, public password), so they are for testing
 only. To sign with a real upload key, set `KEYSTORE_PATH`, `STORE_PASSWORD` and

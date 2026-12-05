@@ -330,6 +330,24 @@ class IntegrityGuardTest {
     }
 
     @Test
+    fun `assertUntampered throws on a renamed clone and never on the real build`() {
+        // The real (debug) build passes every enforcement point untouched.
+        IntegrityGuard.assertUntampered(context)
+
+        val clone = object : android.content.ContextWrapper(context) {
+            override fun getPackageName(): String = "com.evil.clone"
+        }
+        var thrown = false
+        try {
+            IntegrityGuard.assertUntampered(clone)
+        } catch (failure: IllegalStateException) {
+            thrown = true
+            assertTrue(failure.message!!.contains("renamed"))
+        }
+        assertTrue("a renamed clone must be refused at every enforcement point", thrown)
+    }
+
+    @Test
     fun `blockingReason stops a renamed clone before the first frame`() {
         val clone = object : android.content.ContextWrapper(context) {
             override fun getPackageName(): String = "com.evil.clone"

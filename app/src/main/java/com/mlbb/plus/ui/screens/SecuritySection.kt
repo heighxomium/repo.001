@@ -184,8 +184,9 @@ internal fun SecuritySection(
             title = "Native .so obfuscation (O-MVLL / dProtect)",
             status = "NOT APPLICABLE",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            detail = "The project has no C/C++ sources, so there is no .so a native " +
-                "obfuscator could harden. RootBeer is currently the only native code."
+            detail = "The one native source (the integrity sentinel) is a small parser " +
+                "whose value is where it runs, not how unreadable it is. Worth revisiting " +
+                "if real logic moves into C/C++."
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         HardeningLaneRow(

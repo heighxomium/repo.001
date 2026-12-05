@@ -9,7 +9,8 @@ import org.junit.Test
 
 /**
  * Covers the Academy surface: the optional per-hero keys on [Hero] (heroes/academy.json), the
- * reference/equipment lookups (academy/*.json) and the build-item resolution rule that joins the
+ * reference/equipment lookups (academy/reference.json, academy/equipment.json) and the build-item
+ * resolution rule that joins the
  * API's equipment ids to the catalogue. Everything here must stay absent-safe so a generation
  * built before scripts/build_academy_assets.py ran still loads.
  */

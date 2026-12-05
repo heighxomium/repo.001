@@ -302,13 +302,13 @@ fun ItemDetailScreen(
                                         verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                                     ) {
                                         AppStatusBadge(text = type, color = MaterialTheme.colorScheme.secondary)
-                                        GameData.academy.catalogue[academyEntry?.buildsFromId ?: 0]?.name?.let { base ->
+                                        GameData.academy.catalogue[academyEntry.buildsFromId]?.name?.let { base ->
                                             AppStatusBadge(text = "Upgrade of $base", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                 }
                                 if (showAcademyStats) {
-                                    academyEntry?.stats?.forEach { line ->
+                                    academyEntry.stats.forEach { line ->
                                         Text(
                                             text = "• $line",
                                             style = MaterialTheme.typography.bodyMedium,
@@ -321,7 +321,7 @@ fun ItemDetailScreen(
                                         modifier = Modifier.padding(top = AppDimens.Space8),
                                         verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                                     ) {
-                                        academyEntry?.passives?.forEach { passive ->
+                                        academyEntry.passives.forEach { passive ->
                                             Text(
                                                 text = passive,
                                                 style = MaterialTheme.typography.bodySmall,

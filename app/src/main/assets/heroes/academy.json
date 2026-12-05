@@ -1,0 +1,518 @@
+{
+  "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+  "heroes": [
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    },
+    {
+      "id": 3
+    },
+    {
+      "id": 4
+    },
+    {
+      "id": 5
+    },
+    {
+      "id": 6
+    },
+    {
+      "id": 7
+    },
+    {
+      "id": 8
+    },
+    {
+      "id": 9
+    },
+    {
+      "id": 10
+    },
+    {
+      "id": 11
+    },
+    {
+      "id": 12
+    },
+    {
+      "id": 13
+    },
+    {
+      "id": 14
+    },
+    {
+      "id": 15
+    },
+    {
+      "id": 16
+    },
+    {
+      "id": 17
+    },
+    {
+      "id": 18
+    },
+    {
+      "id": 19
+    },
+    {
+      "id": 20
+    },
+    {
+      "id": 21
+    },
+    {
+      "id": 22
+    },
+    {
+      "id": 23
+    },
+    {
+      "id": 24
+    },
+    {
+      "id": 25
+    },
+    {
+      "id": 26
+    },
+    {
+      "id": 27
+    },
+    {
+      "id": 28
+    },
+    {
+      "id": 29
+    },
+    {
+      "id": 30
+    },
+    {
+      "id": 31
+    },
+    {
+      "id": 32
+    },
+    {
+      "id": 33
+    },
+    {
+      "id": 34
+    },
+    {
+      "id": 35
+    },
+    {
+      "id": 36
+    },
+    {
+      "id": 37
+    },
+    {
+      "id": 38
+    },
+    {
+      "id": 39
+    },
+    {
+      "id": 40
+    },
+    {
+      "id": 41
+    },
+    {
+      "id": 42
+    },
+    {
+      "id": 43
+    },
+    {
+      "id": 44
+    },
+    {
+      "id": 45
+    },
+    {
+      "id": 46
+    },
+    {
+      "id": 47
+    },
+    {
+      "id": 48
+    },
+    {
+      "id": 49
+    },
+    {
+      "id": 50
+    },
+    {
+      "id": 51
+    },
+    {
+      "id": 52
+    },
+    {
+      "id": 53
+    },
+    {
+      "id": 54
+    },
+    {
+      "id": 55
+    },
+    {
+      "id": 56
+    },
+    {
+      "id": 57
+    },
+    {
+      "id": 58
+    },
+    {
+      "id": 59
+    },
+    {
+      "id": 60
+    },
+    {
+      "id": 61
+    },
+    {
+      "id": 62
+    },
+    {
+      "id": 63
+    },
+    {
+      "id": 64
+    },
+    {
+      "id": 65
+    },
+    {
+      "id": 66
+    },
+    {
+      "id": 67
+    },
+    {
+      "id": 68
+    },
+    {
+      "id": 69
+    },
+    {
+      "id": 70
+    },
+    {
+      "id": 71
+    },
+    {
+      "id": 72
+    },
+    {
+      "id": 73
+    },
+    {
+      "id": 74
+    },
+    {
+      "id": 75
+    },
+    {
+      "id": 76
+    },
+    {
+      "id": 77
+    },
+    {
+      "id": 78
+    },
+    {
+      "id": 79
+    },
+    {
+      "id": 80
+    },
+    {
+      "id": 81
+    },
+    {
+      "id": 82
+    },
+    {
+      "id": 83
+    },
+    {
+      "id": 84
+    },
+    {
+      "id": 85
+    },
+    {
+      "id": 86
+    },
+    {
+      "id": 87
+    },
+    {
+      "id": 88
+    },
+    {
+      "id": 89
+    },
+    {
+      "id": 90
+    },
+    {
+      "id": 91
+    },
+    {
+      "id": 92
+    },
+    {
+      "id": 93
+    },
+    {
+      "id": 94
+    },
+    {
+      "id": 95
+    },
+    {
+      "id": 96
+    },
+    {
+      "id": 97
+    },
+    {
+      "id": 98
+    },
+    {
+      "id": 99
+    },
+    {
+      "id": 100
+    },
+    {
+      "id": 101
+    },
+    {
+      "id": 102
+    },
+    {
+      "id": 103
+    },
+    {
+      "id": 104
+    },
+    {
+      "id": 105
+    },
+    {
+      "id": 106
+    },
+    {
+      "id": 107
+    },
+    {
+      "id": 108
+    },
+    {
+      "id": 109
+    },
+    {
+      "id": 110
+    },
+    {
+      "id": 111
+    },
+    {
+      "id": 112
+    },
+    {
+      "id": 113
+    },
+    {
+      "id": 114
+    },
+    {
+      "id": 115
+    },
+    {
+      "id": 116
+    },
+    {
+      "id": 117
+    },
+    {
+      "id": 118
+    },
+    {
+      "id": 119
+    },
+    {
+      "id": 120
+    },
+    {
+      "id": 121
+    },
+    {
+      "academyLanes": [
+        "Jungle"
+      ],
+      "builds": [
+        {
+          "emblemAttributes": [
+            "+14 Adaptive Penetration",
+            "+10 Adaptive Attack",
+            "+3% Movement Speed"
+          ],
+          "emblemId": 20005,
+          "emblemName": "Assassin",
+          "itemIds": [
+            3009,
+            3007,
+            3001
+          ],
+          "lane": "Jungle",
+          "pickRate": 0.1818538279458767,
+          "spellId": 20020,
+          "spellName": "Retribution",
+          "talentIds": [
+            111,
+            122,
+            631
+          ],
+          "winRate": 0.5234156941589599
+        },
+        {
+          "emblemAttributes": [
+            "+14 Adaptive Penetration",
+            "+10 Adaptive Attack",
+            "+3% Movement Speed"
+          ],
+          "emblemId": 20005,
+          "emblemName": "Assassin",
+          "itemIds": [
+            3009,
+            3007,
+            3001
+          ],
+          "lane": "Jungle",
+          "pickRate": 0.1247430374430425,
+          "spellId": 20020,
+          "spellName": "Retribution",
+          "talentIds": [
+            111,
+            122,
+            131
+          ],
+          "winRate": 0.5207027740686431
+        },
+        {
+          "emblemAttributes": [
+            "+14 Adaptive Penetration",
+            "+10 Adaptive Attack",
+            "+3% Movement Speed"
+          ],
+          "emblemId": 20005,
+          "emblemName": "Assassin",
+          "itemIds": [
+            3007,
+            3009,
+            3001
+          ],
+          "lane": "Jungle",
+          "pickRate": 0.0665796158990973,
+          "spellId": 20020,
+          "spellName": "Retribution",
+          "talentIds": [
+            111,
+            122,
+            631
+          ],
+          "winRate": 0.5338812278447742
+        }
+      ],
+      "durationLane": "Jungle",
+      "durationTotalWinRate": 0.4996693336839549,
+      "durationWinRate": [
+        {
+          "minutesFrom": 10,
+          "minutesTo": 12,
+          "winRate": 0.5546212866343331
+        },
+        {
+          "minutesFrom": 12,
+          "minutesTo": 14,
+          "winRate": 0.5143732649917764
+        },
+        {
+          "minutesFrom": 14,
+          "minutesTo": 16,
+          "winRate": 0.4888178985281557
+        },
+        {
+          "minutesFrom": 16,
+          "minutesTo": 18,
+          "winRate": 0.4800152455871393
+        },
+        {
+          "minutesFrom": 18,
+          "minutesTo": 20,
+          "winRate": 0.474604976615269
+        },
+        {
+          "minutesFrom": 20,
+          "minutesTo": null,
+          "winRate": 0.4877568686763072
+        }
+      ],
+      "id": 122
+    },
+    {
+      "id": 123
+    },
+    {
+      "id": 124
+    },
+    {
+      "id": 125
+    },
+    {
+      "id": 126
+    },
+    {
+      "id": 127
+    },
+    {
+      "id": 128
+    },
+    {
+      "id": 129
+    },
+    {
+      "id": 130
+    },
+    {
+      "id": 131
+    },
+    {
+      "id": 132
+    },
+    {
+      "id": 133
+    }
+  ],
+  "provider": "Rone Arena API",
+  "updated": "2026-12-05",
+  "version": "2.2.23-academy-2026-12-05"
+}

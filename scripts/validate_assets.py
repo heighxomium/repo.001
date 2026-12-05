@@ -11,6 +11,11 @@ Checks (offline, no network):
   - Matchup arrays: no self-links, no duplicates, all IDs resolve
   - Guide hero picks resolve to the hero catalogue by name; Roam picks and candidate pool match lane labels
   - heroes/ranking.json tier snapshot and rankings block resolve against the hero catalogue
+  - Rone enrichment keys when present: measured winRateDelta maps, combos, skillOrder,
+    skill ids/tags, and daily trend series whose patchTrend matches the series
+  - Academy datasets when present (academy/reference.json, academy/equipment.json,
+    heroes/academy.json): envelope stamps, reference-table ids and names, equipment rows,
+    sidecar key set and roster parity, build references and fractions, duration buckets
   - DatasetStore.kt's download manifest matches the files on disk (guide types included)
   - Patch-change IDs cross-checked against the hero/item rosters by name
     (a wrong ID makes the Patch screen link to the wrong entity)
@@ -287,6 +292,78 @@ for h in heroes:
         for x in arr:
             check(x in hero_id_set, f"{h.get('name')}: unresolved ID {x} in {f}")
 print("matchup arrays: no self-links/dups/unresolved (checked)")
+
+# Rone enrichment keys. These are produced by scripts/build_hero_enrichment.py
+# and are optional: a generation built before that producer ran must still
+# validate, so every check below is conditional on the key being present.
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+enriched_counts = {"winRateDelta": 0, "combos": 0, "skillOrder": 0, "trendDays": 0}
+for h in heroes:
+    name = h.get("name")
+    hid = h.get("id")
+
+    if "winRateDelta" in h:
+        deltas = h["winRateDelta"]
+        if not isinstance(deltas, dict):
+            check(False, f"{name}: winRateDelta must be an object keyed by hero ID")
+        else:
+            enriched_counts["winRateDelta"] += 1
+            for key, value in deltas.items():
+                if not (isinstance(key, str) and key.isdigit() and int(key) > 0):
+                    check(False, f"{name}: winRateDelta key {key!r} must be a positive hero ID")
+                    continue
+                check(int(key) != hid, f"{name}: self-link in winRateDelta")
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or abs(value) > 1.0:
+                    check(False, f"{name}: winRateDelta[{key}] is {value!r}; expected a fraction between -1 and 1")
+            # Every measured list entry needs a delta, or the UI cannot explain it.
+            for field in ("counters", "counteredBy", "synergies"):
+                for other_id in h.get(field) or []:
+                    if str(other_id) not in deltas:
+                        check(False, f"{name}: {field} lists {other_id} but winRateDelta has no entry for it")
+
+    if "combos" in h:
+        combos = h["combos"]
+        if not isinstance(combos, list):
+            check(False, f"{name}: combos must be an array")
+        else:
+            enriched_counts["combos"] += 1
+            for position, combo in enumerate(combos, start=1):
+                if not isinstance(combo, dict):
+                    check(False, f"{name}: combos[{position}] must be an object")
+                    continue
+                check(isinstance(combo.get("title"), str) and combo["title"].strip(),
+                      f"{name}: combos[{position}] needs a non-empty title")
+                check(isinstance(combo.get("description"), str),
+                      f"{name}: combos[{position}] needs a description string")
+                skill_ids = combo.get("skillIds")
+                if not isinstance(skill_ids, list):
+                    check(False, f"{name}: combos[{position}].skillIds must be an array")
+                else:
+                    for skill_id in skill_ids:
+                        check(type(skill_id) is int and skill_id > 0,
+                              f"{name}: combos[{position}].skillIds contains {skill_id!r}; expected a positive integer")
+
+    if "skillOrder" in h:
+        order = h["skillOrder"]
+        enriched_counts["skillOrder"] += 1
+        if not isinstance(order, list) or not all(type(level) is int and level > 0 for level in order):
+            check(False, f"{name}: skillOrder must be an array of positive integers")
+
+    for position, skill in enumerate(h.get("skills") or [], start=1):
+        if not isinstance(skill, dict):
+            continue
+        if "skillId" in skill:
+            check(type(skill["skillId"]) is int and skill["skillId"] > 0,
+                  f"{name}: skills[{position}].skillId must be a positive integer")
+        if "tags" in skill:
+            check(isinstance(skill["tags"], list) and all(isinstance(tag, str) for tag in skill["tags"]),
+                  f"{name}: skills[{position}].tags must be an array of strings")
+        if "cdCost" in skill:
+            check(isinstance(skill["cdCost"], str), f"{name}: skills[{position}].cdCost must be a string")
+
+print("rone enrichment: "
+      + ", ".join(f"{count} heroes with {key}" for key, count in enriched_counts.items())
+      + " (optional keys, checked when present)")
 
 # Guides: types, steps, picks resolve
 hero_names = {
@@ -589,10 +666,229 @@ else:
     snapshot_ids = {h.get("id") for h in snapshot if isinstance(h, dict)}
     unknown = sorted(x for x in snapshot_ids if x not in hero_id_set)
     check(not unknown, f"heroes/ranking.json tier snapshot references unknown hero IDs {unknown[:5]}")
+    # Daily trend points written by scripts/build_hero_enrichment.py --stage trends.
+    # `patchTrend` shipped as a 0.0 placeholder before that producer existed, so
+    # the field is only cross-checked for rows that carry a trend series.
+    trend_rows = 0
+    for row in snapshot:
+        if not isinstance(row, dict) or "trendDays" not in row:
+            continue
+        trend_rows += 1
+        row_id = row.get("id")
+        days = row["trendDays"]
+        if not isinstance(days, list) or not days:
+            check(False, f"heroes/ranking.json: trendDays for hero {row_id} must be a non-empty array")
+            continue
+        dates = []
+        usable = True
+        for position, point in enumerate(days, start=1):
+            if not isinstance(point, dict):
+                check(False, f"heroes/ranking.json: hero {row_id} trendDays[{position}] must be an object")
+                usable = False
+                continue
+            date = point.get("date")
+            if not (isinstance(date, str) and ISO_DATE_RE.match(date)):
+                check(False, f"heroes/ranking.json: hero {row_id} trendDays[{position}].date must be YYYY-MM-DD")
+                usable = False
+            else:
+                dates.append(date)
+            for field in ("winRate", "pickRate", "banRate"):
+                value = point.get(field)
+                ok = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and 0.0 <= value <= 1.0
+                check(ok, f"heroes/ranking.json: hero {row_id} trendDays[{position}].{field} must be a 0-1 fraction")
+                if not ok:
+                    usable = False
+        check(dates == sorted(dates) and len(set(dates)) == len(dates),
+              f"heroes/ranking.json: hero {row_id} trendDays dates must be unique and ascending")
+        trend = row.get("patchTrend")
+        trend_ok = not isinstance(trend, bool) and isinstance(trend, (int, float)) and math.isfinite(trend) and -1.0 <= trend <= 1.0
+        check(trend_ok, f"heroes/ranking.json: hero {row_id} patchTrend must be a fraction between -1 and 1")
+        if usable and trend_ok and len(days) >= 2:
+            expected = days[-1]["winRate"] - days[0]["winRate"]
+            check(abs(trend - expected) <= 1e-6,
+                  f"heroes/ranking.json: hero {row_id} patchTrend {trend} does not match its trend series ({expected:.6f})")
 check(str(ranking_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: heroes/ranking.json '{ranking_doc.get('version')}' vs patch_notes.json '{pv}'")
 print(f"hero rankings: {len(rone_heroes) if isinstance(rone, dict) and isinstance(rone.get('heroes'), list) else 0} ranked, "
-      f"{len(snapshot) if isinstance(snapshot, list) else 0} tier-snapshot entries checked")
+      f"{len(snapshot) if isinstance(snapshot, list) else 0} tier-snapshot entries checked, {trend_rows} with trend series")
+
+# Academy datasets (scripts/build_academy_assets.py). Two collection files plus one hero
+# sidecar; the sidecar's records were already overlaid onto `heroes` above (HERO_SIDECARS globs
+# heroes/*.json), so its per-hero keys are checked on the merged records here. Nothing is
+# required to be present per hero: a hero the endpoints publish nothing for keeps a bare record.
+academy_reference = load("academy/reference.json")
+academy_equipment_doc = load("academy/equipment.json")
+
+
+def is_fraction(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and 0.0 <= value <= 1.0
+
+
+def check_academy_envelope(doc, rel):
+    check(isinstance(doc.get("version"), str) and doc["version"].startswith("academy-"),
+          f"{rel}: version must be stamped 'academy-<date>'")
+    check(isinstance(doc.get("updated"), str) and ISO_DATE_RE.match(doc.get("updated", "")), f"{rel}: updated must be YYYY-MM-DD")
+    check("Rone Arena API" in str(doc.get("attribution", "")), f"{rel}: attribution must credit the Rone Arena API")
+
+
+check_academy_envelope(academy_reference, "academy/reference.json")
+check_academy_envelope(academy_equipment_doc, "academy/equipment.json")
+check(isinstance(academy_reference.get("gameVersion"), str) and academy_reference["gameVersion"].strip() != "",
+      "academy/reference.json: gameVersion is required")
+
+ACADEMY_REFERENCE_TABLES = {"spells": "id", "talents": "id", "roles": "id"}
+academy_ids = {}
+for table, id_key in ACADEMY_REFERENCE_TABLES.items():
+    rows = load_records(academy_reference, table, "academy/reference.json")
+    check(rows != [], f"academy/reference.json: '{table}' must not be empty")
+    seen = set()
+    for index, row in enumerate(rows, start=1):
+        name = row.get("name")
+        check(isinstance(name, str) and name.strip() != "", f"academy/reference.json: {table}[{index}].name must be a non-empty string")
+        if id_key:
+            value = row.get(id_key)
+            ok = is_positive_json_int(value)
+            check(ok, f"academy/reference.json: {table}[{index}].{id_key} must be a positive integer")
+            if ok:
+                check(value not in seen, f"academy/reference.json: duplicate {table} id {value}")
+                seen.add(value)
+        if table in ("spells", "talents"):
+            check(isinstance(row.get("description"), str), f"academy/reference.json: {table}[{index}].description must be a string")
+        if table == "roles":
+            attrs = row.get("attributes")
+            check(isinstance(attrs, list) and all(isinstance(a, str) for a in attrs),
+                  f"academy/reference.json: roles[{index}].attributes must be an array of strings")
+    academy_ids[table] = seen
+# The rank ladder (/academy/ranks) was removed from the app on request. A file that still
+# carries it is from an older producer run: harmless to the app (never read), but stale.
+if "ranks" in academy_reference:
+    warnings.append("academy/reference.json still carries a 'ranks' table; the app no longer reads it - "
+                    "regenerate with build_academy_assets.py --stage reference")
+
+equipment_rows = load_records(academy_equipment_doc, "equipment", "academy/equipment.json")
+check(equipment_rows != [], "academy/equipment.json: 'equipment' must not be empty")
+academy_equipment_ids = set()
+for index, row in enumerate(equipment_rows, start=1):
+    equip_id = row.get("id")
+    ok = is_positive_json_int(equip_id)
+    check(ok, f"academy/equipment.json: equipment[{index}].id must be a positive integer")
+    if ok:
+        check(equip_id not in academy_equipment_ids, f"academy/equipment.json: duplicate equipment id {equip_id}")
+        academy_equipment_ids.add(equip_id)
+    check(isinstance(row.get("name"), str) and row["name"].strip() != "", f"academy/equipment.json: equipment[{index}].name is required")
+    for key in ("stats", "passives"):
+        check(isinstance(row.get(key), list) and all(isinstance(v, str) for v in row[key]),
+              f"academy/equipment.json: equipment[{index}].{key} must be an array of strings")
+    builds_from = row.get("buildsFromId")
+    check(isinstance(builds_from, int) and not isinstance(builds_from, bool) and builds_from >= 0,
+          f"academy/equipment.json: equipment[{index}].buildsFromId must be an integer >= 0")
+    if isinstance(builds_from, int) and builds_from > 0:
+        check(builds_from in academy_equipment_ids or any(r.get("id") == builds_from for r in equipment_rows),
+              f"academy/equipment.json: equipment[{index}].buildsFromId {builds_from} is not in the table")
+
+# Name join health: the catalogue's item names against the Academy table (the app resolves build
+# items by this join), and the heroes' recommended spell/talent names against the reference tables.
+item_name_keys = {str(i.get("name", "")).casefold() for i in items}
+academy_name_keys = {str(r.get("name", "")).casefold() for r in equipment_rows}
+matched_items = len(item_name_keys & academy_name_keys)
+print(f"academy equipment: {len(equipment_rows)} entries, {matched_items}/{len(item_name_keys)} catalogue item names matched")
+
+spell_names = {str(r.get("name", "")).casefold() for r in academy_reference.get("spells", []) if isinstance(r, dict)}
+talent_names = {str(r.get("name", "")).casefold() for r in academy_reference.get("talents", []) if isinstance(r, dict)}
+unresolved_spell_names = set()
+unresolved_talent_names = set()
+for h in heroes:
+    for spell in h.get("recommendedSpells", []) if isinstance(h.get("recommendedSpells"), list) else []:
+        if isinstance(spell, str) and spell.casefold() not in spell_names:
+            unresolved_spell_names.add(spell)
+    emblem = h.get("recommendedEmblem")
+    talents = emblem.get("talents") if isinstance(emblem, dict) else None
+    for talent in talents if isinstance(talents, list) else []:
+        if isinstance(talent, str) and talent.casefold() not in talent_names:
+            unresolved_talent_names.add(talent)
+if unresolved_spell_names:
+    warnings.append(f"{len(unresolved_spell_names)} recommended spell names have no Academy spell: {sorted(unresolved_spell_names)[:6]}")
+if unresolved_talent_names:
+    warnings.append(f"{len(unresolved_talent_names)} recommended talent names have no Academy talent: {sorted(unresolved_talent_names)[:6]}")
+print(f"academy reference: {len(academy_ids['spells'])} spells, {len(academy_ids['talents'])} talents, "
+      f"{len(academy_ids['roles'])} roles, game version {academy_reference.get('gameVersion')}")
+
+# heroes/academy.json per-hero keys. Keys are a closed set: a sidecar key overlays the catalogue
+# record in the app, so a stray `lanes` here would silently shadow heroes.json's own lanes.
+ACADEMY_SIDECAR_KEYS = {"id", "academyLanes", "builds", "durationWinRate", "durationTotalWinRate", "durationLane"}
+academy_sidecar = load_records(load("heroes/academy.json"), "heroes", "heroes/academy.json")
+check({r.get("id") for r in academy_sidecar} == hero_id_set,
+      "heroes/academy.json: hero IDs do not match the catalogue roster (install validation requires parity)")
+unknown_build_items = set()
+heroes_with_builds = heroes_with_duration = 0
+for index, record in enumerate(academy_sidecar, start=1):
+    hero_id = record.get("id")
+    stray = sorted(set(record) - ACADEMY_SIDECAR_KEYS)
+    check(not stray, f"heroes/academy.json: heroes[{index}] (hero {hero_id}) has keys outside the academy contract {stray}")
+    lanes = record.get("academyLanes")
+    check(lanes is None or (isinstance(lanes, list) and all(isinstance(x, str) and x.strip() for x in lanes)),
+          f"heroes/academy.json: hero {hero_id} academyLanes must be an array of lane labels")
+    builds = record.get("builds")
+    if builds is not None:
+        check(isinstance(builds, list), f"heroes/academy.json: hero {hero_id} builds must be an array")
+        if builds:
+            heroes_with_builds += 1
+        for position, build in enumerate(builds, start=1):
+            label = f"heroes/academy.json: hero {hero_id} builds[{position}]"
+            check(isinstance(build, dict), f"{label} must be an object")
+            if not isinstance(build, dict):
+                continue
+            check(isinstance(build.get("lane"), str) and build["lane"].strip() != "", f"{label}.lane is required")
+            item_ids = build.get("itemIds")
+            check(isinstance(item_ids, list) and all(is_positive_json_int(x) for x in item_ids),
+                  f"{label}.itemIds must be an array of positive integers")
+            check(isinstance(item_ids, list) and len(item_ids) > 0, f"{label}.itemIds must not be empty")
+            for rate_key in ("pickRate", "winRate"):
+                check(is_fraction(build.get(rate_key)), f"{label}.{rate_key} must be a 0-1 fraction")
+            check(all(is_positive_json_int(x) for x in build.get("talentIds", []) if not isinstance(build.get("talentIds"), str)),
+                  f"{label}.talentIds must be an array of positive integers")
+            for value in item_ids if isinstance(item_ids, list) else []:
+                if value not in academy_equipment_ids and value not in item_id_set:
+                    unknown_build_items.add(value)
+            spell_id = build.get("spellId")
+            if is_positive_json_int(spell_id):
+                check(spell_id in academy_ids["spells"], f"{label}.spellId {spell_id} is not an Academy spell")
+            emblem_id = build.get("emblemId")
+            if is_positive_json_int(emblem_id):
+                check(emblem_id in academy_ids["roles"], f"{label}.emblemId {emblem_id} is not an Academy role/emblem")
+    points = record.get("durationWinRate")
+    if points is not None:
+        heroes_with_duration += 1
+        check(isinstance(points, list) and len(points) > 0, f"heroes/academy.json: hero {hero_id} durationWinRate must be a non-empty array")
+        previous_from = None
+        for position, point in enumerate(points if isinstance(points, list) else [], start=1):
+            label = f"heroes/academy.json: hero {hero_id} durationWinRate[{position}]"
+            check(isinstance(point, dict), f"{label} must be an object")
+            if not isinstance(point, dict):
+                continue
+            minutes_from = point.get("minutesFrom")
+            check(isinstance(minutes_from, int) and not isinstance(minutes_from, bool) and minutes_from >= 0,
+                  f"{label}.minutesFrom must be an integer >= 0")
+            minutes_to = point.get("minutesTo")
+            is_last = position == len(points)
+            check(minutes_to is None or (isinstance(minutes_to, int) and not isinstance(minutes_to, bool) and isinstance(minutes_from, int) and minutes_to > minutes_from),
+                  f"{label}.minutesTo must be an integer above minutesFrom")
+            check(minutes_to is not None or is_last, f"{label}: only the last bucket may be open-ended")
+            check(is_fraction(point.get("winRate")), f"{label}.winRate must be a 0-1 fraction")
+            if isinstance(minutes_from, int) and previous_from is not None:
+                check(minutes_from > previous_from, f"{label}.minutesFrom {minutes_from} is not above the previous bucket ({previous_from})")
+            if isinstance(minutes_from, int):
+                previous_from = minutes_from
+        total = record.get("durationTotalWinRate")
+        check(total is None or is_fraction(total), f"heroes/academy.json: hero {hero_id} durationTotalWinRate must be a 0-1 fraction")
+        check(isinstance(record.get("durationLane"), str) and record["durationLane"].strip() != "",
+              f"heroes/academy.json: hero {hero_id} durationLane is required alongside durationWinRate")
+if unknown_build_items:
+    warnings.append(
+        f"heroes/academy.json: {len(unknown_build_items)} build item ids resolve to neither the Academy equipment "
+        f"table nor the catalogue (shown as a bare name once the table is complete): {sorted(unknown_build_items)[:8]}"
+    )
+print(f"academy heroes: {heroes_with_builds} with measured builds, {heroes_with_duration} with duration series")
 
 # Lane emblems. Both shapes of the widget render these: the card's tracker row (22 dp cells) and
 # mini's lane pentagon (a 28 dp emblem inside a 44 dp circle), through the same LaneIcon. The mapping

@@ -40,7 +40,27 @@ object RoleTypes {
 data class HeroSkill(
     val name: String = "",
     val type: String = "",
-    val description: String = ""
+    val description: String = "",
+    // Rone enrichment (heroes/skills.json). Optional keys: a generation built
+    // before scripts/build_hero_enrichment.py ran leaves these at their defaults.
+    val skillId: Int = 0,
+    val cdCost: String = "",
+    val tags: List<String> = emptyList()
+)
+
+/** A recorded skill sequence for one hero, e.g. "LANING COMBOS". */
+data class HeroCombo(
+    val title: String = "",
+    val description: String = "",
+    val skillIds: List<Int> = emptyList()
+)
+
+/** One day of the published win/pick/ban series (heroes/ranking.json `trendDays`). */
+data class HeroTrendDay(
+    val date: String = "",
+    val winRate: Float = 0f,
+    val pickRate: Float = 0f,
+    val banRate: Float = 0f
 )
 
 data class EmblemInfo(
@@ -109,16 +129,65 @@ data class Hero(
     val stats: HeroStats = HeroStats(),
     val tags: List<String> = emptyList(),
     val patchVersion: String = FALLBACK_PATCH_VERSION,
-    val status: String = "live"
+    val status: String = "live",
+    // Rone enrichment: every field below is optional and defaults to "absent", so a
+    // generation built before scripts/build_hero_enrichment.py ran still parses.
+    val combos: List<HeroCombo> = emptyList(),
+    val skillOrder: List<Int> = emptyList(),
+    /** Measured win-rate delta per listed hero ID, as a signed fraction (+0.039 = +3.9 pp). */
+    val winRateDelta: Map<Int, Float> = emptyMap(),
+    val trendDays: List<HeroTrendDay> = emptyList(),
+    // From the generated Rone rankings block in heroes/ranking.json (`rankings.heroes[]`),
+    // which is refreshed by scripts/build_hero_rankings.py and overlays the tier snapshot.
+    val compositeRank: Int = 0,
+    val winRateRank: Int = 0,
+    val metaScore: Float = 0f,
+    val adjustedScore: Float = 0f,
+    val lowSample: Boolean = false,
+    /** True when the loaded dataset carries measured rates for this hero. */
+    val hasTrackedData: Boolean = false,
+    // Academy enrichment (heroes/academy.json, scripts/build_academy_assets.py). Every field is
+    // optional and defaults to absent, so a generation built before that producer ran still parses.
+    /** Lanes published by the Academy lane endpoint, as display labels ("Jungle"). */
+    val academyLanes: List<String> = emptyList(),
+    /** Measured recommended builds, most-picked first, each tagged with its lane. */
+    val academyBuilds: List<HeroAcademyBuild> = emptyList(),
+    /** Win rate by match length, in ascending minute buckets; empty when not published. */
+    val durationWinRate: List<HeroDurationBucket> = emptyList(),
+    /** The hero's overall win rate over the duration series' window, or null when unpublished. */
+    val durationTotalWinRate: Float? = null,
+    /** Lane the duration series was measured on. */
+    val durationLane: String = ""
 ) {
     val isLive: Boolean get() = status != "advanced-server-only"
     fun hasLane(target: String): Boolean =
-        (lanes.ifEmpty { listOf(lane) }).any { it.equals(target, ignoreCase = true) }
-    // heroes.json fills win/pick/ban with 0.50 / 0.03 / 0.03 / 0.0 for heroes that have no
-    // tracked data yet. Showing those as real stats is misleading, so the screens use this.
-    val hasLiveStats: Boolean get() =
-        kotlin.math.abs(winRate - 0.50f) > 0.0005f || kotlin.math.abs(pickRate - 0.03f) > 0.0005f ||
-            kotlin.math.abs(banRate - 0.03f) > 0.0005f || kotlin.math.abs(patchTrend) > 0.0005f
+        (lanes.ifEmpty { listOf(lane) } + academyLanes).any { it.equals(target, ignoreCase = true) }
+    // A tracked row from the Rone rankings block is authoritative: the hero has real
+    // measured rates. Only when that block is absent (an older downloaded generation) do
+    // we fall back to sniffing the catalogue's "no data" placeholder values.
+    val hasLiveStats: Boolean get() = hasTrackedData || !matchesPlaceholderRates
+    private val matchesPlaceholderRates: Boolean get() =
+        kotlin.math.abs(winRate - 0.50f) <= 0.0005f &&
+            kotlin.math.abs(pickRate - 0.03f) <= 0.0005f &&
+            kotlin.math.abs(banRate - 0.03f) <= 0.0005f &&
+            kotlin.math.abs(patchTrend) <= 0.0005f
+    /** Signed measured win-rate delta against [otherHeroId], or null when none was published. */
+    fun winRateDeltaFor(otherHeroId: Int): Float? = winRateDelta[otherHeroId]
+    /**
+     * The level-up priority published as `skillOrder` (from the detail endpoint's `recommendlevel`,
+     * e.g. [3, 1, 2]), as slot labels in priority order with repeats collapsed: "Ultimate › Skill 1 › Skill 2".
+     * Empty on generations built before the enrichment ran. The slot numbers follow the producer's
+     * map (1 = Skill 1, 2 = Skill 2, 3 = Ultimate); anything else is dropped rather than guessed.
+     */
+    val skillPriorityLabels: List<String>
+        get() = skillOrder.mapNotNull { level ->
+            when (level) {
+                1 -> "Skill 1"
+                2 -> "Skill 2"
+                3 -> "Ultimate"
+                else -> null
+            }
+        }.distinct()
     // True when the hero has the rich profile (skills / build / counters), not just a name + lane.
     val hasFullProfile: Boolean get() = skills.isNotEmpty() && (coreItems.isNotEmpty() || skills.size >= 3)
     val displayRole: String get() = if (secondaryRole != null) "$role / $secondaryRole" else role
@@ -129,6 +198,159 @@ data class BuildItem(
     val name: String = "",
     val priority: Int = 1
 )
+
+// ---------- ACADEMY (reference + equipment tables) ----------
+
+/** Battle spell from academy/reference.json; joined to hero recommendations by name. */
+data class AcademySpell(
+    val id: Int = 0,
+    val name: String = "",
+    val shortDescription: String = "",
+    val description: String = ""
+)
+
+/** Emblem talent from academy/reference.json; joined to hero recommendations by name. */
+data class AcademyTalent(
+    val id: Int = 0,
+    val name: String = "",
+    val description: String = "",
+    val tier: Int = 0
+)
+
+/** One emblem/role (Tank, Assassin, ...) with the attributes its emblem grants. */
+data class AcademyRole(
+    val id: Int = 0,
+    val name: String = "",
+    val attributes: List<String> = emptyList()
+)
+
+/** Equipment entry from academy/equipment.json; stats/passives are empty on name-only rows. */
+data class AcademyEquipment(
+    val id: Int = 0,
+    val name: String = "",
+    val type: String = "",
+    val typeName: String = "",
+    val stats: List<String> = emptyList(),
+    val passives: List<String> = emptyList(),
+    val buildsFromId: Int = 0
+) {
+    val hasDetails: Boolean get() = stats.isNotEmpty() || passives.isNotEmpty()
+}
+
+class AcademyReference(
+    val version: String = "",
+    val updated: String = "",
+    val gameVersion: String = "",
+    val attribution: String = "",
+    val spells: List<AcademySpell> = emptyList(),
+    val talents: List<AcademyTalent> = emptyList(),
+    val roles: List<AcademyRole> = emptyList()
+) {
+    private val spellsByName = spells.associateBy { normalizeAcademyName(it.name) }
+    private val talentsByName = talents.associateBy { normalizeAcademyName(it.name) }
+    private val rolesByName = roles.associateBy { normalizeAcademyName(it.name) }
+    private val rolesById = roles.associateBy { it.id }
+
+    val isLoaded: Boolean get() = spells.isNotEmpty() || talents.isNotEmpty() || roles.isNotEmpty()
+    /** Case-insensitive name lookup, e.g. hero.recommendedSpells entries against the spell table. */
+    fun spell(named: String): AcademySpell? = spellsByName[normalizeAcademyName(named)]
+    fun talent(named: String): AcademyTalent? = talentsByName[normalizeAcademyName(named)]
+    fun role(named: String): AcademyRole? = rolesByName[normalizeAcademyName(named)]
+    fun role(emblemId: Int): AcademyRole? = rolesById[emblemId]
+}
+
+class AcademyCatalogue(
+    val version: String = "",
+    val updated: String = "",
+    val attribution: String = "",
+    val equipment: List<AcademyEquipment> = emptyList()
+) {
+    private val byId = equipment.associateBy { it.id }
+    private val byName = equipment.associateBy { normalizeAcademyName(it.name) }
+
+    val isLoaded: Boolean get() = equipment.isNotEmpty()
+    /** Academy equipment id -> entry (ids are the API's own numbering, not the catalogue's). */
+    operator fun get(academyId: Int): AcademyEquipment? = byId[academyId]
+    fun named(name: String): AcademyEquipment? = byName[normalizeAcademyName(name)]
+}
+
+/** Names are matched case- and punctuation-insensitively: "Rapid Boots- Conceal" vs "Rapid Boots - Conceal". */
+internal fun normalizeAcademyName(value: String): String =
+    value.trim().lowercase().filter(Char::isLetterOrDigit)
+
+// ---------- ACADEMY (per hero) ----------
+
+/**
+ * A measured recommended build for one lane. [itemIds] are Academy equipment ids, resolved to
+ * catalogue items through [AcademyData.catalogItemFor]. [talentIds] are opaque: no Academy
+ * endpoint names that id space, so they are carried for a future mapping and never shown.
+ */
+data class HeroAcademyBuild(
+    val lane: String = "",
+    val itemIds: List<Int> = emptyList(),
+    val emblemId: Int = 0,
+    val emblemName: String = "",
+    val emblemAttributes: List<String> = emptyList(),
+    val talentIds: List<Int> = emptyList(),
+    val spellId: Int = 0,
+    val spellName: String = "",
+    val pickRate: Float = 0f,
+    val winRate: Float = 0f
+) {
+    val hasRates: Boolean get() = pickRate > 0f || winRate > 0f
+}
+
+/** Win rate inside one match-length window; [minutesTo] is null for the open-ended last bucket. */
+data class HeroDurationBucket(
+    val minutesFrom: Int = 0,
+    val minutesTo: Int? = null,
+    val winRate: Float = 0f
+) {
+    val label: String get() = if (minutesTo == null) "${minutesFrom}m+" else "${minutesFrom}-${minutesTo}m"
+}
+
+/** A measured build of [hero] that contains a given catalogue item. */
+data class HeroBuildUse(val hero: Hero, val build: HeroAcademyBuild)
+
+/**
+ * Everything the Academy datasets publish, assembled once in [GameData.load].
+ *
+ * Build item ids are Academy equipment ids. They resolve to a catalogue item by the equipment
+ * table's name, or — only when the table has no entry for that id — by id, because regular shop
+ * items share the game's own numbering. Unresolved ids still render as a named chip.
+ */
+class AcademyData(
+    val reference: AcademyReference = AcademyReference(),
+    val catalogue: AcademyCatalogue = AcademyCatalogue(),
+    items: List<Item> = emptyList(),
+    private val buildUsage: Map<Int, List<HeroBuildUse>> = emptyMap()
+) {
+    private val itemsById = items.associateBy { it.id }
+    private val itemsByName = items.associateBy { normalizeAcademyName(it.name) }
+
+    /** The catalogue item an Academy equipment id refers to, or null when it is not a catalogue item. */
+    fun catalogItemFor(academyItemId: Int): Item? {
+        val published = catalogue[academyItemId]
+        return if (published != null) itemsByName[normalizeAcademyName(published.name)] else itemsById[academyItemId]
+    }
+
+    /** Display name for an Academy equipment id: the table's name, else the catalogue item's, else null. */
+    fun itemNameFor(academyItemId: Int): String? =
+        catalogue[academyItemId]?.name?.takeIf { it.isNotBlank() } ?: catalogItemFor(academyItemId)?.name
+
+    /** Measured builds (across heroes) containing a catalogue item, most-picked first. */
+    fun buildsUsing(catalogItemId: Int): List<HeroBuildUse> = buildUsage[catalogItemId].orEmpty()
+
+    /** Mean win rate of the measured builds containing a catalogue item, or null when none do. */
+    fun buildWinRate(catalogItemId: Int): Float? {
+        val rated = buildsUsing(catalogItemId).filter { it.build.winRate > 0f }
+        return if (rated.isEmpty()) null else rated.map { it.build.winRate }.average().toFloat()
+    }
+
+    /** The same tables with the build-usage index attached; called once during [GameData.load]. */
+    fun withBuildUsage(usage: Map<Int, List<HeroBuildUse>>): AcademyData =
+        AcademyData(reference, catalogue, itemsById.values.toList(), usage)
+}
 
 // ---------- ITEM ----------
 
@@ -257,6 +479,12 @@ private fun JSONArray?.toStringList(): List<String> {
     }
 }
 
+/** Object entries of an array; non-object entries are dropped rather than thrown. */
+private fun JSONArray?.toObjects(): List<JSONObject> {
+    val array = this ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i -> array.optJSONObject(i) }
+}
+
 private fun JSONArray?.toIntList(): List<Int> {
     val array = this ?: return emptyList()
     return (0 until array.length()).mapNotNull { i ->
@@ -266,6 +494,96 @@ private fun JSONArray?.toIntList(): List<Int> {
                 is String -> v.trim().toIntOrNull()
                 else -> null
             }
+        }.getOrNull()
+    }
+}
+
+// Same null-safe contract as the helpers above: a missing or malformed entry is
+// dropped, never thrown, so one bad record cannot take the whole catalogue down.
+private fun JSONArray?.toCombos(): List<HeroCombo> {
+    val array = this ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i ->
+        runCatching {
+            val combo = array.getJSONObject(i)
+            val title = combo.optStr("title")
+            if (title.isBlank()) null
+            else HeroCombo(
+                title = title,
+                description = combo.optStr("description"),
+                skillIds = combo.optJSONArray("skillIds").toIntList()
+            )
+        }.getOrNull()
+    }
+}
+
+private fun JSONArray?.toTrendDays(): List<HeroTrendDay> {
+    val array = this ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i ->
+        runCatching {
+            val day = array.getJSONObject(i)
+            val date = day.optStr("date")
+            if (date.isBlank()) null
+            else HeroTrendDay(
+                date = date,
+                winRate = day.optDouble("winRate", 0.0).toFloat(),
+                pickRate = day.optDouble("pickRate", 0.0).toFloat(),
+                banRate = day.optDouble("banRate", 0.0).toFloat()
+            )
+        }.getOrNull()
+    }
+}
+
+// JSON object keys are strings; the winRateDelta map is keyed by hero ID.
+private fun JSONObject?.toFloatMap(): Map<Int, Float> {
+    val obj = this ?: return emptyMap()
+    val out = LinkedHashMap<Int, Float>(obj.length())
+    for (key in obj.keys()) {
+        val heroId = key.toIntOrNull() ?: continue
+        val value = obj.optDouble(key, Double.NaN)
+        if (value.isNaN()) continue
+        out[heroId] = value.toFloat()
+    }
+    return out
+}
+
+// Academy per-hero keys. Same contract as the helpers above: a missing or malformed
+// entry is dropped, never thrown.
+private fun JSONArray?.toAcademyBuilds(): List<HeroAcademyBuild> {
+    val array = this ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i ->
+        runCatching {
+            val build = array.getJSONObject(i)
+            val lane = build.optStr("lane")
+            if (lane.isBlank()) null
+            else HeroAcademyBuild(
+                lane = lane,
+                itemIds = build.optJSONArray("itemIds").toIntList(),
+                emblemId = build.optInt("emblemId", 0),
+                emblemName = build.optStr("emblemName"),
+                emblemAttributes = build.optJSONArray("emblemAttributes").toStringList(),
+                talentIds = build.optJSONArray("talentIds").toIntList(),
+                spellId = build.optInt("spellId", 0),
+                spellName = build.optStr("spellName"),
+                pickRate = build.optDouble("pickRate", 0.0).toFloat(),
+                winRate = build.optDouble("winRate", 0.0).toFloat()
+            )
+        }.getOrNull()
+    }
+}
+
+private fun JSONArray?.toDurationBuckets(): List<HeroDurationBucket> {
+    val array = this ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i ->
+        runCatching {
+            val point = array.getJSONObject(i)
+            val minutesFrom = point.optInt("minutesFrom", -1)
+            if (minutesFrom < 0) null
+            else HeroDurationBucket(
+                minutesFrom = minutesFrom,
+                // The open-ended last bucket omits minutesTo entirely.
+                minutesTo = if (point.has("minutesTo") && !point.isNull("minutesTo")) point.optInt("minutesTo") else null,
+                winRate = point.optDouble("winRate", 0.0).toFloat()
+            )
         }.getOrNull()
     }
 }
@@ -312,6 +630,58 @@ object JsonLoader {
         return JSONArray().also { out -> merged.values.forEach { out.put(it) } }
     }
 
+    /** The generated Rone rankings block, keyed by hero ID, plus its provenance. */
+    private data class RoneRankings(
+        val rows: Map<Int, JSONObject> = emptyMap(),
+        val generatedAt: String = ""
+    )
+
+    /**
+     * Read `heroes/ranking.json` -> `rankings.heroes[]`. Returns an empty block when the file
+     * has no rankings (a generation produced before scripts/build_hero_rankings.py ran) or when
+     * it cannot be parsed: the tier snapshot parsed by [loadHeroes] then stays authoritative,
+     * which is the documented fallback rather than a crash.
+     */
+    private fun loadRoneRankings(context: Context): RoneRankings {
+        val root = runCatching {
+            JSONObject(DatasetStore.open(context, "heroes/ranking.json").bufferedReader().use { it.readText() })
+        }.getOrNull() ?: return RoneRankings()
+        val rankings = root.optJSONObject("rankings") ?: return RoneRankings()
+        val rows = rankings.optJSONArray("heroes") ?: return RoneRankings()
+        val byId = HashMap<Int, JSONObject>(rows.length())
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            val heroId = row.optInt("heroId", 0)
+            if (heroId > 0) byId[heroId] = row
+        }
+        return RoneRankings(rows = byId, generatedAt = rankings.optString("generatedAt"))
+    }
+
+    /**
+     * Overlay one measured rankings row onto a hero parsed from the tier snapshot.
+     * Rates stay 0..1 fractions and the tier vocabulary is the same S+/S/A/B/C, so screens
+     * need no changes; `isMeta` keeps the snapshot's documented rule (true exactly when S+).
+     */
+    private fun applyRoneRanking(hero: Hero, row: JSONObject, rankings: RoneRankings): Hero {
+        val tier = row.optString("tier").trim().uppercase()
+        if (tier.isBlank()) return hero
+        return hero.copy(
+            tier = tier,
+            winRate = row.optDouble("winRate", hero.winRate.toDouble()).toFloat(),
+            pickRate = row.optDouble("pickRate", hero.pickRate.toDouble()).toFloat(),
+            banRate = row.optDouble("banRate", hero.banRate.toDouble()).toFloat(),
+            metaScore = row.optDouble("score", 0.0).toFloat(),
+            adjustedScore = row.optDouble("adjustedScore", 0.0).toFloat(),
+            compositeRank = row.optInt("compositeRank", 0),
+            winRateRank = row.optInt("winRateRank", 0),
+            lowSample = row.optBoolean("lowSample", false),
+            isMeta = tier == "S+",
+            tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
+            tierSource = "Rone Arena API, all ranks / trailing 7 days (win rate + 0.25 x ban rate)",
+            hasTrackedData = true
+        )
+    }
+
     private val heroSidecars: List<String> = DatasetStore.heroSidecarPaths
     private val itemSidecars: List<String> = DatasetStore.itemSidecarPaths
 
@@ -349,7 +719,12 @@ object JsonLoader {
                     val skills = (0 until skillsArr.length()).mapNotNull { j ->
                         runCatching {
                             val s = skillsArr.getJSONObject(j)
-                            HeroSkill(name = s.optStr("name"), type = s.optStr("type"), description = s.optStr("description"))
+                            HeroSkill(
+                                name = s.optStr("name"), type = s.optStr("type"), description = s.optStr("description"),
+                                skillId = s.optInt("skillId", 0),
+                                cdCost = s.optStr("cdCost"),
+                                tags = if (s.has("tags")) s.optJSONArray("tags").toStringList() else emptyList()
+                            )
                         }.getOrNull()
                     }
                     val emblemObj = o.optJSONObject("recommendedEmblem") ?: JSONObject()
@@ -402,12 +777,33 @@ object JsonLoader {
                                 attackSpeed = statsObj.optDouble("attackSpeed", 0.82), movementSpeed = statsObj.optInt("movementSpeed", 260)
                             ),
                             tags = if (o.has("tags")) o.optJSONArray("tags").toStringList() else emptyList(),
-                            patchVersion = o.optStrNonBlank("patchVersion", FALLBACK_PATCH_VERSION), status = o.optStrNonBlank("status", "live")
+                            patchVersion = o.optStrNonBlank("patchVersion", FALLBACK_PATCH_VERSION),
+                            status = o.optStrNonBlank("status", "live"),
+                            combos = o.optJSONArray("combos").toCombos(),
+                            skillOrder = o.optJSONArray("skillOrder").toIntList(),
+                            winRateDelta = o.optJSONObject("winRateDelta").toFloatMap(),
+                            trendDays = o.optJSONArray("trendDays").toTrendDays(),
+                            // heroes/academy.json keys; `academyLanes` is prefixed because the catalogue
+                            // record already has `lanes` and sidecar keys overlay catalogue keys.
+                            academyLanes = o.optJSONArray("academyLanes").toStringList().filter { it.isNotBlank() },
+                            academyBuilds = o.optJSONArray("builds").toAcademyBuilds(),
+                            durationWinRate = o.optJSONArray("durationWinRate").toDurationBuckets(),
+                            durationTotalWinRate = if (o.has("durationTotalWinRate") && !o.isNull("durationTotalWinRate")) {
+                                o.optDouble("durationTotalWinRate", Double.NaN).toFloat().takeIf { !it.isNaN() }
+                            } else null,
+                            durationLane = o.optStr("durationLane")
                         )
                     )
                 }
             }
-            out
+            // heroes/ranking.json also carries the generated Rone `rankings` block (produced by
+            // scripts/build_hero_rankings.py). Overlay it by id: it is fresher than the bundled
+            // tier snapshot and adds the composite score/rank the snapshot does not have. When it
+            // is absent — a generation downloaded before that producer ran — the snapshot stands.
+            val rankings = loadRoneRankings(context)
+            if (rankings.rows.isEmpty()) out else out.map { hero ->
+                rankings.rows[hero.id]?.let { row -> applyRoneRanking(hero, row, rankings) } ?: hero
+            }
         } catch (e: Exception) {
             // Never crash on bad bundled JSON, but do not fail silently either:
             // Settings reports "MISSING" with no reason otherwise. The broad catch
@@ -512,6 +908,74 @@ object JsonLoader {
         )
     }
 
+    /**
+     * academy/reference.json -> spells, emblem talents and roles. Returns an empty
+     * [AcademyReference] when the file is missing or malformed, so every consumer degrades to the
+     * catalogue's own data instead of crashing (the file is bundled, so this is a corrupt-file path).
+     */
+    fun loadAcademyReference(context: Context): AcademyReference {
+        return readAcademyJson(context, "academy/reference.json") { root ->
+            AcademyReference(
+                version = root.optStr("version"),
+                updated = root.optStr("updated"),
+                gameVersion = root.optStr("gameVersion"),
+                attribution = root.optStr("attribution"),
+                spells = root.optJSONArray("spells").toObjects().mapNotNull { s ->
+                    AcademySpell(
+                        id = s.optInt("id", 0),
+                        name = s.optStr("name"),
+                        shortDescription = s.optStr("shortDescription"),
+                        description = s.optStr("description")
+                    ).takeIf { it.id > 0 && it.name.isNotBlank() }
+                },
+                talents = root.optJSONArray("talents").toObjects().mapNotNull { t ->
+                    AcademyTalent(
+                        id = t.optInt("id", 0),
+                        name = t.optStr("name"),
+                        description = t.optStr("description"),
+                        tier = t.optInt("tier", 0)
+                    ).takeIf { it.id > 0 && it.name.isNotBlank() }
+                },
+                roles = root.optJSONArray("roles").toObjects().mapNotNull { r ->
+                    AcademyRole(
+                        id = r.optInt("id", 0),
+                        name = r.optStr("name"),
+                        attributes = r.optJSONArray("attributes").toStringList()
+                    ).takeIf { it.id > 0 && it.name.isNotBlank() }
+                }
+            )
+        } ?: AcademyReference()
+    }
+
+    /** academy/equipment.json -> the published equipment table (ids are the API's numbering). */
+    fun loadAcademyEquipment(context: Context): AcademyCatalogue {
+        return readAcademyJson(context, "academy/equipment.json") { root ->
+            AcademyCatalogue(
+                version = root.optStr("version"),
+                updated = root.optStr("updated"),
+                attribution = root.optStr("attribution"),
+                equipment = root.optJSONArray("equipment").toObjects().mapNotNull { e ->
+                    AcademyEquipment(
+                        id = e.optInt("id", 0),
+                        name = e.optStr("name"),
+                        type = e.optStr("type"),
+                        typeName = e.optStr("typeName"),
+                        stats = e.optJSONArray("stats").toStringList(),
+                        passives = e.optJSONArray("passives").toStringList(),
+                        buildsFromId = e.optInt("buildsFromId", 0)
+                    ).takeIf { it.id > 0 }
+                }
+            )
+        } ?: AcademyCatalogue()
+    }
+
+    /** Parse one Academy file, logging and returning null on any failure (never crash on bundled JSON). */
+    private fun <T> readAcademyJson(context: Context, path: String, parse: (JSONObject) -> T): T? {
+        return runCatching {
+            parse(JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() }))
+        }.onFailure { android.util.Log.e("GameData", "$path parse failed", it) }.getOrNull()
+    }
+
     fun loadPatchNotes(context: Context): PatchNotesFile {
         return try {
             val text = DatasetStore.open(context, "patches/latest.json").bufferedReader().use { it.readText() }
@@ -592,6 +1056,9 @@ object GameData {
         private set
     @Volatile var guides: Map<String, GuideFile> = emptyMap()
         private set
+    /** Academy reference + equipment tables and the build-usage index; empty when the files are unusable. */
+    @Volatile var academy: AcademyData = AcademyData()
+        private set
     @Volatile var heroesLatest: Boolean = false
         private set
     @Volatile var itemsLatest: Boolean = false
@@ -636,10 +1103,6 @@ object GameData {
 
     val liveHeroes: List<Hero> get() = heroes.filter { it.isLive }
     val advancedHeroes: List<Hero> get() = heroes.filter { !it.isLive }
-
-    val topMetaHeroes: List<Hero> get() =
-        liveHeroes.filter { it.isMeta }.sortedByDescending { it.winRate }.take(8)
-            .ifEmpty { liveHeroes.sortedByDescending { it.winRate }.take(8) }
 
     val roamHeroes: List<Hero> get() = liveHeroes.filter { it.hasLane("Roam") }
 
@@ -687,6 +1150,22 @@ object GameData {
         val byItem = HashMap<Int, MutableList<Hero>>()
         for (hero in heroes) for (b in hero.coreItems) byItem.getOrPut(b.itemId) { mutableListOf() }.add(hero)
         heroesByCoreItem = byItem
+
+        // Academy tables plus one index over every measured build, keyed by the catalogue item it
+        // contains, so the item screens can answer "who builds this?" without rescanning heroes.
+        val tables = AcademyData(JsonLoader.loadAcademyReference(appContext), JsonLoader.loadAcademyEquipment(appContext), items)
+        academy = tables.withBuildUsage(indexBuildUsage(heroes, tables))
         isLoaded = heroes.isNotEmpty() || items.isNotEmpty()
+    }
+
+    /** Key every measured build by the catalogue item it contains; an item may sit in several builds. */
+    private fun indexBuildUsage(heroes: List<Hero>, tables: AcademyData): Map<Int, List<HeroBuildUse>> {
+        val usage = HashMap<Int, MutableList<HeroBuildUse>>()
+        for (hero in heroes) for (build in hero.academyBuilds) {
+            build.itemIds.mapNotNull { tables.catalogItemFor(it)?.id }.distinct().forEach { catalogId ->
+                usage.getOrPut(catalogId) { mutableListOf() }.add(HeroBuildUse(hero, build))
+            }
+        }
+        return usage.mapValues { (_, uses) -> uses.sortedByDescending { it.build.pickRate } }
     }
 }

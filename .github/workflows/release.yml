@@ -2,11 +2,14 @@ name: Dataset Update, CI, CDN Sync and Android Release Build
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes four checkboxes, all on by default: update assets
-# (fetch Rone data, validate it, commit it to main), CI, sync CDN (mirror
-# validated JSON datasets from main to public heighxomium/repo.cdn), and the
-# release build. Selected stages run in order —
-#   update assets → CI → sync CDN → release
+# Manual dispatch exposes six checkboxes, all on by default: update assets
+# (fetch Rone data, validate it, commit it to main), enrich heroes (the slower
+# per-hero Rone pass: skills, combos, measured matchups, trends), build the
+# Academy datasets (spells, talents, roles, equipment, per-hero builds and
+# win-rate-by-match-length), CI, sync CDN (mirror validated JSON datasets from
+# main to public heighxomium/repo.cdn), and the release build. Selected stages
+# run in order —
+#   update assets (+ optional enrichment + optional Academy build) → CI → sync CDN → release
 # — and a later stage runs only if every earlier selected stage succeeded (or
 # was unchecked and therefore skipped).
 
@@ -17,6 +20,16 @@ on:
     inputs:
       update_assets:
         description: Fetch Rone dataset, validate it, and commit it to main
+        type: boolean
+        required: true
+        default: true
+      enrich_heroes:
+        description: Also run the per-hero Rone pass (skills, combos, matchups, trends)
+        type: boolean
+        required: true
+        default: true
+      update_academy:
+        description: Also build the Academy datasets (spells, talents, roles, equipment, per-hero builds)
         type: boolean
         required: true
         default: true
@@ -98,6 +111,40 @@ jobs:
       - name: Fetch Rone all-ranks / 7-day data and build the asset
         run: python3 scripts/build_hero_rankings.py --fetch
 
+      - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
+        if: inputs.enrich_heroes
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for stage in detail matchups trends; do
+            echo "::group::build_hero_enrichment --stage $stage"
+            if python3 scripts/build_hero_enrichment.py --stage "$stage" --fetch; then
+              echo "stage $stage: ok"
+            else
+              echo "::warning::stage $stage failed; its file was left untouched"
+            fi
+            echo "::endgroup::"
+          done
+          python3 scripts/build_hero_enrichment.py --stage audit --fetch || \
+            echo "::warning::roster/lane audit failed; it writes no files"
+
+      - name: Build Academy datasets (reference tables, equipment, per-hero builds)
+        if: inputs.update_academy
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for stage in reference equipment heroes; do
+            echo "::group::build_academy_assets --stage $stage"
+            if python3 scripts/build_academy_assets.py --stage "$stage" --fetch; then
+              echo "stage $stage: ok"
+            else
+              echo "::warning::academy stage $stage failed; its file was left untouched"
+            fi
+            echo "::endgroup::"
+          done
+          python3 scripts/build_academy_assets.py --stage audit --fetch || \
+            echo "::warning::academy roster audit failed; it writes no files"
+
       - name: Validate bundled assets (after build)
         run: python3 scripts/validate_assets.py
 
@@ -106,12 +153,17 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- app/src/main/assets/heroes/ranking.json
+          git add -- app/src/main/assets/heroes/ranking.json \
+                    app/src/main/assets/heroes/skills.json \
+                    app/src/main/assets/heroes/synergies.json \
+                    app/src/main/assets/heroes/academy.json \
+                    app/src/main/assets/academy/reference.json \
+                    app/src/main/assets/academy/equipment.json
           if git diff --cached --quiet; then
             echo "The generated dataset is unchanged; nothing to commit."
             exit 0
           fi
-          git commit -m "Update Rone hero ranking dataset"
+          git commit -m "Update Rone hero datasets"
           git push origin HEAD:refs/heads/main
 
   ci:

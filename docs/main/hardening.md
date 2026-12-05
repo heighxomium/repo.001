@@ -31,7 +31,9 @@ Status vocabulary:
 | `native` | `O-MVLL / dProtect` | `native build` | `Not applicable` | No C/C++ sources; guidance below |
 
 Alternatives to Obfuscapk that are actually maintained (LSParanoid, DexCfgObfuscator,
-XopProtector) are compared in [§3](#maintained-alternatives-checked-2026-12-05).
+XopProtector) are compared in [§3](#maintained-alternatives-checked-2026-12-05), and
+[combining LSParanoid with XOP](#combining-lsparanoid--xopprotector-practical-answer)
+is answered below it.
 
 The app surfaces the runtime part of this table in **Settings → Security & integrity**
 (see [`structure.md`](structure.md#5-ui-navigation-and-state)), so a tester can tell a
@@ -236,6 +238,64 @@ reassembles, which is exactly what Obfuscapk/XopProtector/Frida-era tooling alre
 handles, so none of them stops a determined repack. They raise cost, nothing more.
 When one is adopted, add it to `LANES` in `scripts/hardening_lanes.py` and to the
 table — the test suite fails until the docs and the registry agree.
+
+### Combining LSParanoid + XopProtector (practical answer)
+
+They do not fight each other mechanically. LSParanoid rewrites classes and registers
+`synthetic` helper members **before** R8; XOP repackages the APK **after** R8 and signs
+it. The rules are:
+
+1. LSParanoid first (build-time plugin), XOP last (post-build packer), and XOP owns the
+   signing step because it has to sign the repackaged APK.
+2. `verify-apk` must run on XOP's **final signed output**, not on the Gradle output —
+   XOP replaces `classes.dex` with its shell, so the Gradle APK and the shipped APK are
+   different packages.
+3. Prove the base case before stacking anything: run XOP alone on an R8 build and check
+   it boots. If it fails, adding LSParanoid only makes the failure harder to attribute.
+
+The blockers are practical, not theoretical:
+
+| Concern | Detail |
+|---|---|
+| **XOP has no `.aab` path** (verified in source, Dec 2026) | Its output cannot be uploaded to Play as an app bundle. You would bundle separately and lose XOP on Play installs. |
+| **Default RASP action is `Block` (kill)** | `rasp_action` defaults to `2` (`runtime_state.h`); Xposed/Magisk/Frida hits crash the process. This app deliberately *reports* rooted devices instead of killing them (see §4/§5). Using XOP means either `--rasp-action 0` (alert only) or accepting that rooted players get a crash. |
+| **XOP's DEX stage is the outer layer** | Its shell becomes `classes.dex`; your app classes are repacked into `classes2.dex…` and decrypted at runtime. LSParanoid's string indirection is inside that blob, so its `retrace` path has to work through XOP's shell. |
+| **Stack traces now need both mappings** | R8 `mapping.txt` **and** the packer's artifact for LSParanoid/XOP. Losing either makes crash reports unreadable. |
+| **Two unverified AGP interactions** | LSParanoid is an AGP 8.x plugin (this build is 9.1.1); XOP's shell is built against NDK r27 with 16 KB-aligned `.so`s. Neither is tested on this exact combination, and both are single-step risks you cannot isolate from each other if you adopt them together. |
+| **XOP is Windows-first and source-built** | Releases ship a Windows installer; the packer is a JVM jar but wants a shell built with the Android NDK. CI would need a build step, not just a download. |
+
+**Recommendation:** not both, and probably neither yet. XOP's own docs say "hardening
+raises the cost, it does not make an app uncrackable", and for an offline fan guide the
+counterfactual is weak: there is no entitlement or secret to steal, and Play Integrity
+(§6) is the only check an attacker cannot patch out — and it is deferred because there
+is no Play listing and no server. If this changes, XOP **alone** is the sensible stack
+(it covers DEX encryption, VMP and RASP in one layer); LSParanoid adds string decoding
+underneath a shell that already encrypts the DEX, which is mostly redundant work.
+
+If you do want both anyway, the integration order is:
+
+```bash
+# 1. Normal hardened Gradle build (R8 on, LSParanoid applied to a narrow package).
+./gradlew :app:assembleRelease
+
+# 2. Confirm LSParanoid survived R8 (its own step, before XOP hides the DEXes).
+python3 scripts/hardening_lanes.py verify-apk \
+  app/build/outputs/apk/release/app-release.apk \
+  --mapping app/build/outputs/mapping/release/mapping.txt
+
+# 3. XOP pass on the Gradle APK: alert-only RASP, no asset encryption,
+#    no -so protection override (there are no app .so files to protect).
+java -jar protector-packer.jar app-release.apk -o app-xop.apk \
+  --shell-dir <shell-files> --rasp-action 0 --encrypt-assets=false
+
+# 4. Gate the shipped artifact. This is the only APK that matters.
+python3 scripts/hardening_lanes.py verify-apk app-xop.apk \
+  --mapping app/build/outputs/mapping/release/mapping.txt
+```
+
+Then test on a device: cold start, the overlay service, the Settings data screens, and
+`Settings → Security & integrity` (the signing certificate your RASP card reads is now
+XOP's key, so sign with the upload key in step 3 or the card will say *Test-signed*).
 
 ## 4. RootBeer — applied
 

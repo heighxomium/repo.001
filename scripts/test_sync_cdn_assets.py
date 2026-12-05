@@ -30,7 +30,7 @@ from scripts.sync_cdn_assets import (  # noqa: E402
 )
 
 DATASET_STORE_KT = ROOT / "app" / "src" / "main" / "java" / "com" / "mlbb" / "plus" / "ui" / "model" / "DatasetStore.kt"
-SYNC_WORKFLOW = ROOT / ".github" / "workflows" / "sync-cdn.yml"
+RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
 def _write_text(path: Path, text: str) -> None:
@@ -254,15 +254,24 @@ class CrossLayerContractTests(unittest.TestCase):
         self.assertEqual(kt_const("REF"), DEFAULT_REPO_REF)
         self.assertEqual(kt_const("ASSET_PREFIX"), DEFAULT_PREFIX)
 
-        workflow_text = SYNC_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn(f"repository: {DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}", workflow_text)
-        self.assertIn(f"ref: {DEFAULT_REPO_REF}", workflow_text)
-        self.assertIn(f"--prefix {DEFAULT_PREFIX}", workflow_text)
-        self.assertIn(f"git add -A -- {DEFAULT_PREFIX}", workflow_text)
-
-        release_workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        self.assertIn("uses: ./.github/workflows/sync-cdn.yml", release_workflow)
+        self.assertFalse((ROOT / ".github" / "workflows" / "sync-cdn.yml").exists())
+        release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn(f"repository: {DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}", release_workflow)
+        self.assertIn(f"ref: {DEFAULT_REPO_REF}", release_workflow)
+        self.assertIn(f"--prefix {DEFAULT_PREFIX}", release_workflow)
+        self.assertIn(f"git add -A -- {DEFAULT_PREFIX}", release_workflow)
         self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", release_workflow)
+
+        # Verify stage order in release.yml: update_assets -> ci -> sync_cdn -> build-release.
+        positions = [
+            release_workflow.index("\n  update_assets:\n"),
+            release_workflow.index("\n  ci:\n"),
+            release_workflow.index("\n  sync_cdn:\n"),
+            release_workflow.index("\n  build-release:\n"),
+        ]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("needs: [python-tests, update_assets, ci]", release_workflow)
+        self.assertIn("needs: [update_assets, ci, sync_cdn]", release_workflow)
 
     def test_real_bundled_assets_mirror_only_json_files(self) -> None:
         with tempfile.TemporaryDirectory(prefix="sync-cdn-real-") as tmp:

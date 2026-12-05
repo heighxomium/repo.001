@@ -105,15 +105,16 @@ One-time repository setup:
 2. Add it to `heighxomium/repo.001` under **Settings → Secrets and variables → Actions**
    as **`CDN_SYNC_TOKEN`**. The Android app itself uses no token.
 
-`.github/workflows/sync-cdn.yml` validates assets with `scripts/validate_assets.py` and
-mirrors only `*.json` files into `repo.001/datasets/` via `scripts/sync_cdn_assets.py`
-(leaving root files and sibling folders in `repo.cdn` untouched). It runs on:
+The `sync_cdn` job in `.github/workflows/release.yml` validates assets with
+`scripts/validate_assets.py` and mirrors only `*.json` files into `repo.001/datasets/`
+via `scripts/sync_cdn_assets.py` (leaving root files and sibling folders in `repo.cdn`
+untouched). It runs in two ways:
 
-- pushes to `main` touching `app/src/main/assets/**/*.json`, `scripts/sync_cdn_assets.py`,
-  or `.github/workflows/sync-cdn.yml`;
-- manual `workflow_dispatch` on `main` (for initial seeding or recovery);
-- `release.yml` manual runs when `sync_cdn` is checked (needed after `update_assets`
-  commits with `GITHUB_TOKEN`, which does not trigger `on: push`).
+- manual `workflow_dispatch` on `main` in strict stage order:
+  `update_assets` → `ci` → `sync_cdn` → `build-release` (uncheck any stage to skip it;
+  later selected stages run only after earlier selected stages succeed);
+- pushes to `main` (after `python-tests` passes) whenever `app/src/main/assets/**/*.json`
+  or `scripts/sync_cdn_assets.py` changes.
 
 To preview a sync locally against a checked-out copy of `repo.cdn`:
 

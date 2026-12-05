@@ -162,8 +162,24 @@ jobs:
         run: chmod +x gradlew
 
       # Debug builds need no keystore: AGP signs them with its default debug key.
+      # On failure the tail of the log is echoed as workflow annotations so the error
+      # is visible on the check run itself, not only in the (sometimes unreachable)
+      # raw job log.
       - name: Unit tests, lint and debug build
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          status=$?
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          echo "::error::Gradle failed with exit code $status; last lines of the log:"
+          tail -n 25 "$RUNNER_TEMP/gradle.log" | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}
+            escaped=${escaped//$'\r'/'%0D'}
+            echo "::error::${escaped}"
+          done
+          exit $status
 
       - name: Upload test, lint & debug artifacts
         if: always()

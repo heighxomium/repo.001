@@ -1,0 +1,226 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Last-hit every minion. Gold lane gives extra gold - do not miss cannon. Freeze near tower if pressured. As Burst, poke, burst one target, reset.",
+      "checklist": [
+        "Last-hit, freeze safe",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Gold bush + river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't miss cannon minion.",
+      "callout": "Last-hit, freeze safe",
+      "compact": "Setup - Last-hit, freeze safe",
+      "instruction": "Last-hit every minion. Gold lane gives extra gold - do not miss cannon. Freeze near tower if pressured. As Burst, poke, burst one target, reset.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early",
+      "description": "Farm, avoid showing for gank 1:15-1:30 when enemy jungler finishes clear. As Burst, poke, burst one target, reset.",
+      "checklist": [
+        "Farm, hide from gank",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Gold river bush",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't push with no vision.",
+      "callout": "Farm, hide from gank",
+      "compact": "Early - Farm, hide from gank",
+      "instruction": "Farm, avoid showing for gank 1:15-1:30 when enemy jungler finishes clear. As Burst, poke, burst one target, reset.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Clear wave, only rotate to Turtle if wave is cleared and Turtle is winnable. Else stay and take tower gold. As Burst, poke, burst one target, reset.",
+      "checklist": [
+        "Clear, then decide",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Gold lane + Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't rotate with wave pushing to you.",
+      "callout": "Clear, then decide",
+      "compact": "Turtle Setup - Clear, then decide",
+      "instruction": "Clear wave, only rotate to Turtle if wave is cleared and Turtle is winnable. Else stay and take tower gold. As Burst, poke, burst one target, reset.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "First Turtle - join only if you cleared wave and team needs damage. Else push Gold tower. As Burst, poke, burst one target, reset.",
+      "checklist": [
+        "Push or join - decide",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Gold tower / Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't join Turtle and lose tower for nothing.",
+      "callout": "Push or join - decide",
+      "compact": "First Turtle - Push or join - decide",
+      "instruction": "First Turtle - join only if you cleared wave and team needs damage. Else push Gold tower. As Burst, poke, burst one target, reset.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Farm to first core item. Rotate to mid to clear if team fights Turtle, then back to Gold.",
+      "checklist": [
+        "Farm to first item",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Gold + mid",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't fight with no items.",
+      "callout": "Farm to first item",
+      "compact": "Post-Turtle - Farm to first item",
+      "instruction": "Farm to first core item. Rotate to mid to clear if team fights Turtle, then back to Gold.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Second Turtle",
+      "description": "After 5:00 turret shield drops - push or defend. Join 2nd Turtle if 2 items ready.",
+      "checklist": [
+        "Push after 5:00",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit + Gold",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't stay in Gold lane all game.",
+      "callout": "Push after 5:00",
+      "compact": "Second Turtle - Push after 5:00",
+      "instruction": "After 5:00 turret shield drops - push or defend. Join 2nd Turtle if 2 items ready.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Third Turtle",
+      "description": "Farm map-wide: take waves + safe jungle camps. Join fights from behind frontline.",
+      "checklist": [
+        "Farm map, join behind",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Mid + Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't walk alone to side wave.",
+      "callout": "Farm map, join behind",
+      "compact": "Mid Game / Third Turtle - Farm map, join behind",
+      "instruction": "Farm map-wide: take waves + safe jungle camps. Join fights from behind frontline.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "First Lord",
+      "description": "First Lord - group from behind frontline, stay with tank/roam. Do not face-check.",
+      "checklist": [
+        "Group behind frontline",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't face-check Lord pit.",
+      "callout": "Group behind frontline",
+      "compact": "First Lord - Group behind frontline",
+      "instruction": "First Lord - group from behind frontline, stay with tank/roam. Do not face-check.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Push with Lord, take towers, do not chase.",
+      "checklist": [
+        "Push with Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord lane",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't chase kills.",
+      "callout": "Push with Lord",
+      "compact": "Lord Push - Push with Lord",
+      "instruction": "Push with Lord, take towers, do not chase.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Late - you are main damage. Position behind frontline, save Flicker.",
+      "checklist": [
+        "Stay behind frontline",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't walk in front of tank.",
+      "callout": "Stay behind frontline",
+      "compact": "Mid-Late - Stay behind frontline",
+      "instruction": "Late - you are main damage. Position behind frontline, save Flicker.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Evolved Lord - stay grouped, save Flicker + defensive item. One death can end game.",
+      "checklist": [
+        "Save Flicker, stay grouped",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't fight without Flicker.",
+      "callout": "Save Flicker, stay grouped",
+      "compact": "Late / Evolved Lord - Save Flicker, stay grouped",
+      "instruction": "Evolved Lord - stay grouped, save Flicker + defensive item. One death can end game.",
+      "objective_contest": "Contest: join only if wave cleared, play behind frontline, save Flicker.",
+      "objective_trade": "Trade: give objective, push Gold tower + farm, do not walk dark river alone."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "id": "support",
+  "label": "Support - Utility / Guard",
+  "blessing": "Encourage / Favor",
+  "blessing_id": "encourage",
+  "playstyle": "Curated playstyle: utility and protection. Use the selected hero’s actual shield, cleanse, mobility, or control tools; not every pick has every tool.",
+  "heroes": [
+    {
+      "name": "Angela",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Diggie",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Lolita",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Mathilda",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Chip",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Johnson",
+      "archetype": "",
+      "note": ""
+    }
+  ],
+  "battle_spells": [
+    "Options (choose for the hero and matchup): Flicker (reposition for Ultimate)",
+    "Options (choose for the hero and matchup): Revitalize (sustain)",
+    "Options (choose for the hero and matchup): Purify (if you will be focused)"
+  ],
+  "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Support Emblem — Focusing Mark or Pull Yourself Together (reduces Ultimate cooldown). Move Speed + Heal Effect.",
+  "strengths": [
+    "Best at stopping enemy start fight",
+    "Wins fights by resetting bad fights"
+  ],
+  "weaknesses": [
+    "No hard start fight alone",
+    "Utility wasted if used on poke"
+  ],
+  "win_condition": "Use utility when multiple allies benefit — cleanse the start fight, shield the carry, portal for numbers.",
+  "lose_condition": "Spending Ultimate/cleanse on one low-value target or on harmless poke.",
+  "objective_templates": {
+    "turtle_contest": "Use shields, cleanse, or speed when they can change the fight. Keep vision and defensive utility while protecting allies and the secure.",
+    "turtle_trade": "If outnumbered, regroup and trade safely. Help the team clear or take pressure elsewhere; do not die for an already-lost contest.",
+    "lord_contest": "Stay with teammates, use defensive utility when the fight begins, and protect the carry from a dive. Start only with a safe team setup.",
+    "lord_trade": "Give Lord if the setup is poor. Stay grouped, protect carries, clear waves, and trade elsewhere when safe."
+  },
+  "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+  "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
+}

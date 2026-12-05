@@ -15,14 +15,14 @@ object DatasetUpdater {
         val coroutineContext = currentCoroutineContext()
         coroutineContext.ensureActive()
         val sourceCommit = fetchCurrentCommitSha()
-        DatasetStore.files.forEach { dataset ->
+        DatasetStore.allPaths.forEach { path ->
             coroutineContext.ensureActive()
-            downloaded[dataset.fileName] = try {
-                download(DatasetStore.rawUrl(sourceCommit, dataset.fileName))
+            downloaded[path] = try {
+                download(DatasetStore.rawUrl(sourceCommit, path))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                throw IllegalStateException("Could not download ${dataset.fileName}: ${error.message}", error)
+                throw IllegalStateException("Could not download $path: ${error.message}", error)
             }
         }
         coroutineContext.ensureActive()

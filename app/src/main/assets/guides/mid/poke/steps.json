@@ -1,0 +1,226 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Clear first wave fast with skills. Leash jungler with 1 skill if safe. As Poke, stay far, poke, do not walk into bush.",
+      "checklist": [
+        "Clear fast, leash safe",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Mid bush + river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't leave half a wave.",
+      "callout": "Clear fast, leash safe",
+      "compact": "Setup - Clear fast, leash safe",
+      "instruction": "Clear first wave fast with skills. Leash jungler with 1 skill if safe. As Poke, stay far, poke, do not walk into bush.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early",
+      "description": "Clear 2nd-3rd wave, rotate only after wave is cleared. First rotation 0:55-1:25 if lane is pushed. As Poke, stay far, poke, do not walk into bush.",
+      "checklist": [
+        "Clear, then rotate",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Side lane you rotate to",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't roam with no wave cleared.",
+      "callout": "Clear, then rotate",
+      "compact": "Early - Clear, then rotate",
+      "instruction": "Clear 2nd-3rd wave, rotate only after wave is cleared. First rotation 0:55-1:25 if lane is pushed. As Poke, stay far, poke, do not walk into bush.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Slow-push mid wave 15-20s before Turtle so it crashes into enemy turret, then move first to Turtle. As Poke, stay far, poke, do not walk into bush.",
+      "checklist": [
+        "Push mid, move first",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit + mid river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't arrive at Turtle late.",
+      "callout": "Push mid, move first",
+      "compact": "Turtle Setup - Push mid, move first",
+      "instruction": "Slow-push mid wave 15-20s before Turtle so it crashes into enemy turret, then move first to Turtle. As Poke, stay far, poke, do not walk into bush.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "Help Turtle from mid - damage + zone, do not face-check alone. As Poke, stay far, poke, do not walk into bush.",
+      "checklist": [
+        "Help Turtle, stay safe",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't face-check river alone.",
+      "callout": "Help Turtle, stay safe",
+      "compact": "First Turtle - Help Turtle, stay safe",
+      "instruction": "Help Turtle from mid - damage + zone, do not face-check alone. As Poke, stay far, poke, do not walk into bush.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Back to mid, clear, then rotate to side lane that is pushed. Do not roam with half a wave left.",
+      "checklist": [
+        "Clear, rotate to pushed lane",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Mid + side river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't roam too much - mid first.",
+      "callout": "Clear, rotate to pushed lane",
+      "compact": "Post-Turtle - Clear, rotate to pushed lane",
+      "instruction": "Back to mid, clear, then rotate to side lane that is pushed. Do not roam with half a wave left.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Second Turtle",
+      "description": "Set up 2nd Turtle - clear mid first, then move. Save Ultimate for Turtle fight.",
+      "checklist": [
+        "2nd Turtle, save Ult",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't waste Ultimate on poke.",
+      "callout": "2nd Turtle, save Ult",
+      "compact": "Second Turtle - 2nd Turtle, save Ult",
+      "instruction": "Set up 2nd Turtle - clear mid first, then move. Save Ultimate for Turtle fight.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Third Turtle",
+      "description": "Control river + mid priority. Mid priority = jungler gets river access. Rotate to help jungler/roam.",
+      "checklist": [
+        "Keep mid priority",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "River + Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't lose mid priority.",
+      "callout": "Keep mid priority",
+      "compact": "Mid Game / Third Turtle - Keep mid priority",
+      "instruction": "Control river + mid priority. Mid priority = jungler gets river access. Rotate to help jungler/roam.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "First Lord",
+      "description": "First Lord - clear mid, group, vision. Save Ultimate for Lord fight, not poke.",
+      "checklist": [
+        "Group for Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't poke with Ultimate before Lord.",
+      "callout": "Group for Lord",
+      "compact": "First Lord - Group for Lord",
+      "instruction": "First Lord - clear mid, group, vision. Save Ultimate for Lord fight, not poke.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Push with Lord, clear mid fast, join from behind frontline.",
+      "checklist": [
+        "Push with Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Mid + Lord lane",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't walk alone to side lane.",
+      "callout": "Push with Lord",
+      "compact": "Lord Push - Push with Lord",
+      "instruction": "Push with Lord, clear mid fast, join from behind frontline.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Play around Lord + picks. Do not die for a wave.",
+      "checklist": [
+        "Don't die for wave",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't chase into fog.",
+      "callout": "Don't die for wave",
+      "compact": "Mid-Late - Don't die for wave",
+      "instruction": "Play around Lord + picks. Do not die for a wave.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Late / Evolved Lord - stay with team, save Ultimate + Flicker.",
+      "checklist": [
+        "Save Ult + Flicker",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't fight without Ultimate.",
+      "callout": "Save Ult + Flicker",
+      "compact": "Late / Evolved Lord - Save Ult + Flicker",
+      "instruction": "Late / Evolved Lord - stay with team, save Ultimate + Flicker.",
+      "objective_contest": "Contest: clear mid, move first, zone with skills, save Ultimate for fight.",
+      "objective_trade": "Trade: give objective, clear mid + take opposite tower, do not walk dark river alone."
+    }
+  ]
+}

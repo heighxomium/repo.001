@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "control_mage_exp",
+  "label": "Control / Magic - Lock",
+  "playstyle": "Control mage EXP. Lock one target, magic burst.",
+  "heroes": [
+    {
+      "name": "Silvanna",
+      "archetype": "",
+      "note": "Locks one target in ult, rarely banned"
+    },
+    {
+      "name": "Guinevere",
+      "archetype": "",
+      "note": "Burst + knock-up"
+    },
+    {
+      "name": "Esmeralda",
+      "archetype": "",
+      "note": "Shield + sustain"
+    },
+    {
+      "name": "Phoveus",
+      "archetype": "",
+      "note": "Anti-dash + burst"
+    },
+    {
+      "name": "Minsitthar",
+      "archetype": "",
+      "note": "Ult stops dashes"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (engage)",
+    "Petrify (lock)"
+  ],
+  "emblem": "Mage / Fighter Emblem — Rupture + Impure Rage.",
+  "core_items": [
+    "Clock of Destiny",
+    "Genius Wand",
+    "Holy Crystal",
+    "Divine Glaive"
+  ],
+  "strengths": [
+    "Locks carry for team"
+  ],
+  "weaknesses": [
+    "Squishy if caught"
+  ],
+  "win_condition": "Win by lock + burst",
+  "lose_condition": "Lose if lock wasted on tank",
+  "objective_templates": {
+    "turtle_contest": "Lock jungler/carry at Turtle.",
+    "turtle_trade": "Give Turtle, lock + pick.",
+    "lord_contest": "Lock carry at Lord.",
+    "lord_trade": "Give Lord, lock + defend."
+  }
+}

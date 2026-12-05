@@ -19,6 +19,7 @@ from scripts.build_hero_rankings import (
     calculate_rankings,
     fetch_rone_pages,
     make_asset,
+    merge_ranking_document,
     parse_rone_pages,
     validate_asset,
     write_asset_atomic,
@@ -235,6 +236,40 @@ class ReferenceCalculationTests(unittest.TestCase):
             with self.assertRaises(RankingBuildError):
                 write_asset_atomic({"heroes": []}, destination, (1,))
             self.assertEqual(destination.read_text(encoding="utf-8"), "last-good")
+
+    def test_merge_preserves_tier_snapshot_and_replaces_rankings(self) -> None:
+        rates = (HeroRates(1, 0.5, 0.1, 0.1),)
+        ranked = calculate_rankings(rates, (1,))
+        fresh = make_asset(ranked, rates, generated_at=datetime(2026, 12, 5, tzinfo=timezone.utc), source_base="https://arena.fastapicloud.dev")
+        existing = {
+            "version": "2.2.23-tier-2026-11-23",
+            "updated": "2026-11-23",
+            "tierSnapshot": {"patch": "2.2.23"},
+            "heroes": [{"id": 1, "tier": "T1"}],
+            "rankings": {"version": "rone-all-7d-stale"},
+        }
+        merged = merge_ranking_document(existing, fresh)
+        self.assertEqual(merged["version"], "2.2.23-tier-2026-11-23")
+        self.assertEqual(merged["tierSnapshot"], {"patch": "2.2.23"})
+        self.assertEqual(merged["heroes"], [{"id": 1, "tier": "T1"}])
+        self.assertEqual(merged["rankings"]["version"], fresh["version"])
+        # Top-level updated follows the generation date so the app's staleness
+        # check treats the regenerated snapshot as the newer source.
+        self.assertEqual(merged["updated"], "2026-12-05")
+        # The original mapping must not be mutated.
+        self.assertEqual(existing["rankings"], {"version": "rone-all-7d-stale"})
+
+    def test_merge_refuses_to_overwrite_a_broken_tier_snapshot(self) -> None:
+        rates = (HeroRates(1, 0.5, 0.1, 0.1),)
+        ranked = calculate_rankings(rates, (1,))
+        fresh = make_asset(ranked, rates, generated_at=datetime(2026, 12, 5, tzinfo=timezone.utc), source_base="https://arena.fastapicloud.dev")
+        with self.assertRaisesRegex(RankingBuildError, "missing"):
+            merge_ranking_document({"version": "x"}, fresh)
+        with self.assertRaisesRegex(RankingBuildError, "non-empty"):
+            merge_ranking_document(
+                {"version": "x", "updated": "2026-11-23", "tierSnapshot": {}, "heroes": []},
+                fresh,
+            )
 
 
 if __name__ == "__main__":

@@ -85,7 +85,7 @@ internal fun DatasetUpdateCard() {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "View versions or update all nine datasets",
+                        text = "View versions or update all game datasets",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -132,7 +132,7 @@ internal fun DatasetUpdateCard() {
                                 try {
                                     statuses = DatasetUpdater.updateAll(context)
                                     updateSucceeded = true
-                                    message = "All nine datasets updated. Stop the floating guide, then force-stop and reopen MLBB Plus to apply them."
+                                    message = "All datasets updated. Stop the floating guide, then force-stop and reopen MLBB Plus to apply them."
                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                     throw cancelled
                                 } catch (error: Exception) {
@@ -162,7 +162,7 @@ internal fun DatasetUpdateCard() {
                     )
                 }
                 Text(
-                    text = "Fetches the public MLBB Plus JSON files over HTTPS on request. The nine files are installed together, and any download or validation failure keeps the prior set. New files load when the app process restarts; stop and restart a running floating guide after relaunch to use its refreshed guide data.",
+                    text = "Fetches the public MLBB Plus JSON files over HTTPS on request. All files are installed together, and any download or validation failure keeps the prior set. New files load when the app process restarts; stop and restart a running floating guide after relaunch to use its refreshed guide data.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

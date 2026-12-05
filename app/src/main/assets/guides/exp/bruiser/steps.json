@@ -1,0 +1,226 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Last-hit only, freeze near tower. Do not waste skills on wave. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "checklist": [
+        "Freeze, last-hit only",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "EXP bush + river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't push early and get ganked.",
+      "callout": "Freeze, last-hit only",
+      "compact": "Setup - Freeze, last-hit only",
+      "instruction": "Last-hit only, freeze near tower. Do not waste skills on wave. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early",
+      "description": "Clear 1st-2nd wave, take EXP crab around 1:20-1:30 if safe to hit Lv4 before Turtle. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "checklist": [
+        "Crab 1:20, hit Lv4",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "EXP crab + river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't miss EXP crab timing.",
+      "callout": "Crab 1:20, hit Lv4",
+      "compact": "Early - Crab 1:20, hit Lv4",
+      "instruction": "Clear 1st-2nd wave, take EXP crab around 1:20-1:30 if safe to hit Lv4 before Turtle. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Slow-push wave before Turtle so it crashes, then rotate 20-30s early to Turtle. Must be Lv4. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "checklist": [
+        "Push, rotate early",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit + EXP river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't arrive at Turtle without Lv4.",
+      "callout": "Push, rotate early",
+      "compact": "Turtle Setup - Push, rotate early",
+      "instruction": "Slow-push wave before Turtle so it crashes, then rotate 20-30s early to Turtle. Must be Lv4. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "Turtle fight on EXP side - you are closest. Use Ultimate, protect jungler Retribution. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "checklist": [
+        "Turtle on your side",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't fight Turtle without Ultimate.",
+      "callout": "Turtle on your side",
+      "compact": "First Turtle - Turtle on your side",
+      "instruction": "Turtle fight on EXP side - you are closest. Use Ultimate, protect jungler Retribution. As Bruiser, win lane, split, join Turtle with Ultimate.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Back to lane, reset wave, buy item. Do not stay grouped with no farm.",
+      "checklist": [
+        "Reset, back to lane",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "EXP lane",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't stay grouped with no farm.",
+      "callout": "Reset, back to lane",
+      "compact": "Post-Turtle - Reset, back to lane",
+      "instruction": "Back to lane, reset wave, buy item. Do not stay grouped with no farm.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Second Turtle",
+      "description": "Push wave, set up 2nd Turtle. Use Teleport Portal if it saves time.",
+      "checklist": [
+        "2nd Turtle, use portal",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't rotate with wave pushing to you.",
+      "callout": "2nd Turtle, use portal",
+      "compact": "Second Turtle - 2nd Turtle, use portal",
+      "instruction": "Push wave, set up 2nd Turtle. Use Teleport Portal if it saves time.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Third Turtle",
+      "description": "Split or group? If Turtle is opposite side, split-push to force enemy EXP to stay. Else group.",
+      "checklist": [
+        "Split or group - decide",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "EXP + Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't force losing Turtle - split instead.",
+      "callout": "Split or group - decide",
+      "compact": "Mid Game / Third Turtle - Split or group - decide",
+      "instruction": "Split or group? If Turtle is opposite side, split-push to force enemy EXP to stay. Else group.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "First Lord",
+      "description": "First Lord - clear EXP wave first, then group. Arrive with Ultimate ready.",
+      "checklist": [
+        "Clear wave, group Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't start Lord with no Ultimate.",
+      "callout": "Clear wave, group Lord",
+      "compact": "First Lord - Clear wave, group Lord",
+      "instruction": "First Lord - clear EXP wave first, then group. Arrive with Ultimate ready.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Push with Lord, split if enemy groups for Lord.",
+      "checklist": [
+        "Push with Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord lane + EXP",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't split alone with Lord up.",
+      "callout": "Push with Lord",
+      "compact": "Lord Push - Push with Lord",
+      "instruction": "Push with Lord, split if enemy groups for Lord.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Play around Lord, keep wave pushed, join from flank or frontline.",
+      "checklist": [
+        "Keep wave pushed",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't die for a tower.",
+      "callout": "Keep wave pushed",
+      "compact": "Mid-Late - Keep wave pushed",
+      "instruction": "Play around Lord, keep wave pushed, join from flank or frontline.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Late / Evolved Lord - group, do not split alone. Save Ultimate + Sprint/Flicker.",
+      "checklist": [
+        "Group for Evolved Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't split alone late.",
+      "callout": "Group for Evolved Lord",
+      "compact": "Late / Evolved Lord - Group for Evolved Lord",
+      "instruction": "Late / Evolved Lord - group, do not split alone. Save Ultimate + Sprint/Flicker.",
+      "objective_contest": "Contest: push wave, arrive early, use Ultimate to start or peel for jungler.",
+      "objective_trade": "Trade: give objective, split-push opposite tower, force enemy EXP to stay."
+    }
+  ]
+}

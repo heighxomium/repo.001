@@ -10,8 +10,12 @@ import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 import java.util.UUID
 
-/** Bundled dataset that can be updated as one complete set from the canonical public branch. */
-data class DatasetFile(val fileName: String, val title: String = fileName)
+/**
+ * One logical dataset group in the update manifest. [fileName] is the stable group key
+ * (status rows, validation labels, error messages); [paths] lists every bundled asset file
+ * the group owns. paths[0] is the primary file used for version/status display.
+ */
+data class DatasetFile(val fileName: String, val title: String = fileName, val paths: List<String>)
 
 data class DatasetVersionStatus(
     val fileName: String,
@@ -32,27 +36,61 @@ object DatasetStore {
     @Volatile private var sourceCacheGeneration: String? = null
     private val usableOverrides = mutableMapOf<String, Boolean>()
 
+    private fun guidePaths(role: String, types: List<String>): List<String> =
+        listOf("guides/$role/meta.json") +
+            types.flatMap { type -> listOf("guides/$role/$type/profile.json", "guides/$role/$type/steps.json") }
+
     val files = listOf(
-        DatasetFile("heroes.json", "Heroes"),
-        DatasetFile("items.json", "Items"),
-        DatasetFile("patch_notes.json", "Patch notes"),
-        DatasetFile("hero_rankings.json", "Hero rankings"),
-        DatasetFile("roam_guide.json", "Roam guide"),
-        DatasetFile("jungle_guide.json", "Jungle guide"),
-        DatasetFile("mid_guide.json", "Mid guide"),
-        DatasetFile("gold_guide.json", "Gold guide"),
-        DatasetFile("exp_guide.json", "EXP guide")
+        DatasetFile(
+            "heroes.json", "Heroes", listOf(
+                "catalog/heroes.json",
+                "heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
+                "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
+            )
+        ),
+        DatasetFile(
+            "items.json", "Items", listOf(
+                "catalog/items.json",
+                "items/price.json", "items/buildpath.json", "items/stats.json",
+                "items/description.json", "items/matchup.json"
+            )
+        ),
+        DatasetFile("patch_notes.json", "Patch notes", listOf("patches/latest.json")),
+        DatasetFile(
+            "roam_guide.json", "Roam guide",
+            guidePaths("roam", listOf("crowd_control", "initiator", "charge", "control", "support", "heal"))
+        ),
+        DatasetFile(
+            "jungle_guide.json", "Jungle guide",
+            guidePaths("jungle", listOf("assassin", "fighter", "tank", "marksman", "mage_burst"))
+        ),
+        DatasetFile(
+            "mid_guide.json", "Mid guide",
+            guidePaths("mid", listOf("control", "burst", "poke", "assassin_mid", "sustain_push"))
+        ),
+        DatasetFile(
+            "gold_guide.json", "Gold guide",
+            guidePaths("gold", listOf("crit", "dps", "burst_gold", "utility_gold", "early_fighter_gold"))
+        ),
+        DatasetFile(
+            "exp_guide.json", "EXP guide",
+            guidePaths("exp", listOf("bruiser", "tank_exp", "duelist", "teamfight", "control_mage_exp"))
+        )
     )
 
-    /** Read an installed dataset override, falling back to the immutable APK asset. */
-    fun open(context: Context, fileName: String): InputStream {
-        val override = usableOverrideFile(context, fileName)
-        return if (override != null) override.inputStream() else context.assets.open(fileName)
+    /** Every physical asset path owned by the manifest, in group order. */
+    val allPaths: List<String> = files.flatMap { it.paths }
+
+    /** Read an installed dataset override, falling back to the immutable APK asset. [path] is an assets/-relative file path. */
+    fun open(context: Context, path: String): InputStream {
+        val override = usableOverrideFile(context, path)
+        return if (override != null) override.inputStream() else context.assets.open(path)
     }
 
-    fun versionStatuses(context: Context): List<DatasetVersionStatus> = files.map { file ->
-        val override = usableOverrideFile(context, file.fileName)
-        val root = open(context, file.fileName).bufferedReader().use { reader -> JSONObject(reader.readText()) }
+    fun versionStatuses(context: Context): List<DatasetVersionStatus> = files.map { group ->
+        val primary = group.paths.first()
+        val override = usableOverrideFile(context, primary)
+        val root = open(context, primary).bufferedReader().use { reader -> JSONObject(reader.readText()) }
         val meta = root.optJSONObject("meta")
         val version = root.optString("version").takeIf { it.isNotBlank() }
             ?: meta?.optString("version")?.takeIf { it.isNotBlank() }
@@ -60,8 +98,8 @@ object DatasetStore {
             ?: meta?.optString("patch").orEmpty().ifBlank { "Unknown version" }
         val updated = datasetUpdated(root)
         DatasetVersionStatus(
-            fileName = file.fileName,
-            title = file.title,
+            fileName = group.fileName,
+            title = group.title,
             version = version,
             updated = updated,
             isDownloadedOverride = override?.isFile == true
@@ -70,16 +108,16 @@ object DatasetStore {
 
     /** Refuse a mixed-set update if any dated source file would roll back installed data. */
     fun requireNotOlderThanInstalled(context: Context, downloaded: Map<String, ByteArray>) {
-        files.forEach { descriptor ->
-            val currentDate = open(context, descriptor.fileName).bufferedReader().use { reader ->
+        allPaths.forEach { path ->
+            val currentDate = open(context, path).bufferedReader().use { reader ->
                 datasetUpdated(JSONObject(reader.readText()))
             }
-            val incomingBytes = requireNotNull(downloaded[descriptor.fileName])
+            val incomingBytes = requireNotNull(downloaded[path]) { "Missing downloaded dataset $path." }
             val incomingDate = datasetUpdated(JSONObject(incomingBytes.toString(Charsets.UTF_8)))
             val current = currentDate.toLocalDateOrNull()
             val incoming = incomingDate.toLocalDateOrNull()
             require(current == null || incoming == null || !incoming.isBefore(current)) {
-                "${descriptor.fileName} is older than the installed version ($incomingDate vs $currentDate). No files were changed."
+                "$path is older than the installed version ($incomingDate vs $currentDate). No files were changed."
             }
         }
     }
@@ -89,7 +127,7 @@ object DatasetStore {
      * downloaded and parsed successfully, so a partial network failure leaves the prior set intact.
      */
     fun installGeneration(context: Context, downloaded: Map<String, ByteArray>) {
-        require(downloaded.keys == files.map { it.fileName }.toSet()) { "Dataset response was incomplete." }
+        require(downloaded.keys == allPaths.toSet()) { "Dataset response was incomplete." }
         val root = File(context.filesDir, DIRECTORY).apply { mkdirs() }
         val previous = activeGeneration(root)
         val generation = "set-${UUID.randomUUID()}"
@@ -98,13 +136,18 @@ object DatasetStore {
 
         try {
             val parsedDatasets = LinkedHashMap<String, JSONObject>()
-            files.forEach { descriptor ->
-                val bytes = requireNotNull(downloaded[descriptor.fileName])
-                require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "Invalid size for ${descriptor.fileName}." }
+            allPaths.forEach { path ->
+                val bytes = requireNotNull(downloaded[path])
+                require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "Invalid size for $path." }
                 val json = JSONObject(bytes.toString(Charsets.UTF_8))
-                validateDataset(descriptor.fileName, json)
-                parsedDatasets[descriptor.fileName] = json
-                File(staging, descriptor.fileName).writeBytes(bytes)
+                parsedDatasets[path] = json
+                val destination = File(staging, path)
+                destination.parentFile?.mkdirs()
+                destination.writeBytes(bytes)
+            }
+            files.forEach { group ->
+                val roots = group.paths.associateWith { path -> requireNotNull(parsedDatasets[path]) }
+                validateDataset(group, roots)
             }
             validateCrossReferences(parsedDatasets)
 
@@ -132,7 +175,9 @@ object DatasetStore {
     }
 
     private fun normalizeEntityName(value: String): String =
-        value.trim().lowercase().replace(Regex("([a-z])['’]s\\b"), "\\$1").filter(Char::isLetterOrDigit)
+        value.trim().lowercase()
+            .replace(Regex("([a-z])['’]s\\b")) { match -> match.groupValues[1] }
+            .filter(Char::isLetterOrDigit)
 
     private fun datasetUpdated(root: JSONObject): String =
         root.optString("updated").ifBlank {
@@ -146,99 +191,187 @@ object DatasetStore {
     private fun String.toLocalDateOrNull(): LocalDate? =
         runCatching { LocalDate.parse(take(10)) }.getOrNull()
 
-    private fun validateDataset(fileName: String, root: JSONObject) {
-        val version = root.optString("version").ifBlank {
-            root.optJSONObject("meta")?.optString("version").orEmpty()
+    /** Per-file structural validation: version metadata + update date on every file, plus group rules. */
+    private fun validateDataset(group: DatasetFile, roots: Map<String, JSONObject>) {
+        roots.forEach { (path, root) ->
+            val version = root.optString("version").ifBlank {
+                root.optJSONObject("meta")?.optString("version").orEmpty()
+            }
+            require(version.isNotBlank() || root.optString("patch").isNotBlank()) {
+                "$path has no version metadata."
+            }
+            require(datasetUpdated(root).toLocalDateOrNull() != null) { "$path has no valid update date." }
         }
-        require(version.isNotBlank() || root.optString("patch").isNotBlank()) {
-            "$fileName has no version metadata."
-        }
-        require(datasetUpdated(root).toLocalDateOrNull() != null) { "$fileName has no valid update date." }
-        when (fileName) {
-            "heroes.json" -> requireObjects(root, "heroes", minimum = 100)
-            "hero_rankings.json" -> requireObjects(root, "heroes", minimum = 100)
-            "items.json" -> requireObjects(root, "items", minimum = 50)
-            "patch_notes.json" -> require(root.has("version")) { "patch_notes.json has no version." }
+        when (group.fileName) {
+            "heroes.json" -> {
+                val catalog = requireObjects(requireNotNull(roots["catalog/heroes.json"]), "heroes", minimum = 100)
+                val catalogIds = uniqueIds(catalog, "id", "catalog/heroes.json")
+                group.paths.drop(1).forEach { path ->
+                    val records = requireObjects(requireNotNull(roots[path]), "heroes", minimum = 1)
+                    require(idSet(records, path) == catalogIds) {
+                        "$path hero IDs do not match catalog/heroes.json."
+                    }
+                }
+                val ranking = requireNotNull(roots["heroes/ranking.json"])
+                val rone = ranking.optJSONObject("rankings") ?: error("heroes/ranking.json is missing 'rankings'.")
+                requireObjects(rone, "heroes", minimum = 100)
+            }
+
+            "items.json" -> {
+                val catalog = requireObjects(requireNotNull(roots["catalog/items.json"]), "items", minimum = 50)
+                val catalogIds = uniqueIds(catalog, "id", "catalog/items.json")
+                group.paths.drop(1).forEach { path ->
+                    val records = requireObjects(requireNotNull(roots[path]), "items", minimum = 1)
+                    require(idSet(records, path) == catalogIds) {
+                        "$path item IDs do not match catalog/items.json."
+                    }
+                }
+            }
+
+            "patch_notes.json" -> {
+                require(requireNotNull(roots["patches/latest.json"]).has("version")) {
+                    "patches/latest.json has no version."
+                }
+            }
+
             else -> {
-                require(root.optJSONObject("meta") != null) { "$fileName has no guide metadata." }
-                requireObjects(root, "roles", minimum = 3)
+                // Guide group: <role>_guide.json -> guides/<role>/{meta.json, <type>/{profile,steps}.json}
+                val role = group.fileName.removeSuffix("_guide.json")
+                val metaRoot = requireNotNull(roots["guides/$role/meta.json"])
+                require(metaRoot.optJSONObject("meta") != null) { "guides/$role/meta.json has no guide metadata." }
+                val types = metaRoot.optJSONArray("types")
+                    ?: error("guides/$role/meta.json is missing the 'types' index.")
+                require(types.length() >= 3) { "guides/$role declares only ${types.length()} guide types." }
+                require(group.paths.size == 1 + 2 * types.length()) {
+                    "guides/$role type index and bundled type files disagree."
+                }
+                for (index in 0 until types.length()) {
+                    val typeId = types.optString(index)
+                    require(typeId.isNotBlank()) { "guides/$role types[$index] has no id." }
+                    val profile = requireNotNull(roots["guides/$role/$typeId/profile.json"])
+                    require(profile.optString("id") == typeId) {
+                        "guides/$role/$typeId/profile.json has id '${profile.optString("id")}'."
+                    }
+                    requireObjects(profile, "heroes", minimum = 1)
+                    val stepsRoot = requireNotNull(roots["guides/$role/$typeId/steps.json"])
+                    requireObjects(stepsRoot, "steps", minimum = 3)
+                }
             }
         }
     }
 
     private fun validateCrossReferences(datasets: Map<String, JSONObject>) {
-        val heroesRoot = requireNotNull(datasets["heroes.json"])
-        val itemsRoot = requireNotNull(datasets["items.json"])
-        val patchesRoot = requireNotNull(datasets["patch_notes.json"])
-        val heroes = requireObjects(heroesRoot, "heroes", minimum = 100)
-        val items = requireObjects(itemsRoot, "items", minimum = 50)
-        val heroIds = uniqueIds(heroes, "id", "heroes.json")
-        val itemIds = uniqueIds(items, "id", "items.json")
-        val heroNames = heroes.map { normalizeEntityName(it.optString("name")) }.toSet()
-        val itemNames = items.map { normalizeEntityName(it.optString("name")) }.toSet()
+        val heroesRoot = requireNotNull(datasets["catalog/heroes.json"])
+        val itemsRoot = requireNotNull(datasets["catalog/items.json"])
+        val patchesRoot = requireNotNull(datasets["patches/latest.json"])
+        val catalogHeroes = requireObjects(heroesRoot, "heroes", minimum = 100)
+        val catalogItems = requireObjects(itemsRoot, "items", minimum = 50)
+        val heroIds = uniqueIds(catalogHeroes, "id", "catalog/heroes.json")
+        val itemIds = uniqueIds(catalogItems, "id", "catalog/items.json")
+        val heroNames = catalogHeroes.map { normalizeEntityName(it.optString("name")) }.toSet()
+        val itemNames = catalogItems.map { normalizeEntityName(it.optString("name")) }.toSet()
 
-        heroes.forEach { hero ->
+        // Overlay sidecar fields onto the catalog records so cross-field checks see the merged view.
+        val heroesById = LinkedHashMap<Int, JSONObject>().apply { catalogHeroes.forEach { put(it.optInt("id"), it) } }
+        val itemsById = LinkedHashMap<Int, JSONObject>().apply { catalogItems.forEach { put(it.optInt("id"), it) } }
+        listOf("heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
+            "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
+        ).forEach { path -> overlaySidecar(requireNotNull(datasets[path]), "heroes", heroIds, heroesById, path) }
+        listOf("items/price.json", "items/buildpath.json", "items/stats.json",
+            "items/description.json", "items/matchup.json"
+        ).forEach { path -> overlaySidecar(requireNotNull(datasets[path]), "items", itemIds, itemsById, path) }
+
+        heroesById.values.forEach { hero ->
             listOf("coreItems", "coreBuild").forEach { key ->
                 requireIdReferences(hero, key, itemIds, "Hero ${hero.optString("name")} -> item")
             }
             listOf("counters", "counteredBy", "synergies", "bestPartners", "goodAgainst", "badAgainst", "goodWith")
                 .forEach { key -> requireIdReferences(hero, key, heroIds, "Hero ${hero.optString("name")} -> hero") }
         }
-        items.forEach { item ->
+        itemsById.values.forEach { item ->
             listOf("buildPathIds", "buildsInto").forEach { key ->
                 requireIdReferences(item, key, itemIds, "Item ${item.optString("name")} -> item")
             }
         }
 
-        val rankings = requireObjects(requireNotNull(datasets["hero_rankings.json"]), "heroes", minimum = 100)
-        val rankingIds = uniqueIds(rankings, "heroId", "hero_rankings.json")
-        require(heroIds.containsAll(rankingIds)) { "hero_rankings.json references an unknown hero id." }
+        // Rone ranking snapshot nested under heroes/ranking.json.rankings.
+        val rankingRoot = requireNotNull(datasets["heroes/ranking.json"])
+        val rone = rankingRoot.optJSONObject("rankings") ?: error("heroes/ranking.json is missing 'rankings'.")
+        val roneHeroes = requireObjects(rone, "heroes", minimum = 100)
+        val rankingIds = uniqueIds(roneHeroes, "heroId", "heroes/ranking.json rankings")
+        require(heroIds.containsAll(rankingIds)) { "heroes/ranking.json rankings reference an unknown hero id." }
+        val snapshotIds = idSet(requireObjects(rankingRoot, "heroes", minimum = 100), "heroes/ranking.json snapshot")
+        require(heroIds.containsAll(snapshotIds)) { "heroes/ranking.json tier snapshot references an unknown hero id." }
 
-        listOf("heroes", "items", "patch_notes").forEach { name ->
-            val root = requireNotNull(datasets["$name.json"])
-            val patch = root.optString("version").substringBefore('-')
-            require(patch.isNotBlank()) { "$name.json has no comparable patch version." }
-        }
         val heroesPatch = heroesRoot.optString("version").substringBefore('-')
         val itemsPatch = itemsRoot.optString("version").substringBefore('-')
         val notesPatch = patchesRoot.optString("version").substringBefore('-')
+        require(heroesPatch.isNotBlank() && itemsPatch.isNotBlank() && notesPatch.isNotBlank()) {
+            "catalog/heroes.json, catalog/items.json, or patches/latest.json has no comparable patch version."
+        }
         require(heroesPatch == itemsPatch && itemsPatch == notesPatch) {
-            "heroes.json, items.json, and patch_notes.json target different patches."
+            "catalog/heroes.json, catalog/items.json, and patches/latest.json target different patches."
         }
 
         val patchHeroes = patchesRoot.optJSONArray("heroChanges") ?: JSONArray()
-        requireIdReferences(patchHeroes, "heroId", heroIds, "patch_notes.json -> hero")
+        requireIdReferences(patchHeroes, "heroId", heroIds, "patches/latest.json -> hero")
         val patchItems = patchesRoot.optJSONArray("itemChanges") ?: JSONArray()
-        requireIdReferences(patchItems, "itemId", itemIds, "patch_notes.json -> item")
+        requireIdReferences(patchItems, "itemId", itemIds, "patches/latest.json -> item")
         val manifestChanges = heroesRoot.optJSONArray("patchChanges") ?: JSONArray()
-        requireIdReferences(manifestChanges, "id", heroIds, "heroes.json patchChanges -> hero")
+        requireIdReferences(manifestChanges, "id", heroIds, "catalog/heroes.json patchChanges -> hero")
 
         listOf("roam_guide.json", "jungle_guide.json", "mid_guide.json", "gold_guide.json", "exp_guide.json")
             .forEach { fileName ->
-                val guide = requireNotNull(datasets[fileName])
-                val roles = requireObjects(guide, "roles", minimum = 3)
-                roles.forEach { role ->
-                    require(role.optString("id").isNotBlank()) { "$fileName contains a role with no id." }
-                    require(role.optJSONArray("steps")?.length()?.let { it >= 3 } == true) {
-                        "$fileName role ${role.optString("id")} has too few guide steps."
+                val role = fileName.removeSuffix("_guide.json")
+                val metaRoot = requireNotNull(datasets["guides/$role/meta.json"])
+                val types = metaRoot.optJSONArray("types")
+                    ?: error("guides/$role/meta.json is missing the 'types' index.")
+                for (index in 0 until types.length()) {
+                    val typeId = types.optString(index)
+                    val profile = requireNotNull(datasets["guides/$role/$typeId/profile.json"])
+                    require(profile.optString("id").isNotBlank()) { "$fileName contains a type with no id." }
+                    val stepsRoot = requireNotNull(datasets["guides/$role/$typeId/steps.json"])
+                    require(stepsRoot.optJSONArray("steps")?.length()?.let { it >= 3 } == true) {
+                        "$fileName type $typeId has too few guide steps."
                     }
-                    val picks = role.optJSONArray("heroes") ?: JSONArray()
-                    require(picks.length() > 0) { "$fileName role ${role.optString("id")} has no hero picks." }
-                    for (index in 0 until picks.length()) {
-                        val name = normalizeEntityName(picks.optJSONObject(index)?.optString("name").orEmpty())
+                    val picks = profile.optJSONArray("heroes") ?: JSONArray()
+                    require(picks.length() > 0) { "$fileName type $typeId has no hero picks." }
+                    for (pickIndex in 0 until picks.length()) {
+                        val name = normalizeEntityName(picks.optJSONObject(pickIndex)?.optString("name").orEmpty())
                         require(name.isNotBlank() && name in heroNames) {
                             "$fileName references an unknown hero '$name'."
                         }
                     }
-                    val coreItems = role.optJSONArray("core_items") ?: JSONArray()
-                    for (index in 0 until coreItems.length()) {
-                        val name = normalizeEntityName(coreItems.optString(index))
+                    val coreItems = profile.optJSONArray("core_items") ?: JSONArray()
+                    for (itemIndex in 0 until coreItems.length()) {
+                        val name = normalizeEntityName(coreItems.optString(itemIndex))
                         require(name.isNotBlank() && name in itemNames) {
                             "$fileName references an unknown item '$name'."
                         }
                     }
                 }
             }
+    }
+
+    /** Merge a sidecar's record array into the id-keyed catalog view; IDs must already be known. */
+    private fun overlaySidecar(
+        root: JSONObject,
+        container: String,
+        validIds: Set<Int>,
+        target: MutableMap<Int, JSONObject>,
+        path: String
+    ) {
+        val records = requireObjects(root, container, minimum = 1)
+        records.forEach { record ->
+            val id = record.optInt("id", -1)
+            require(id in validIds) { "$path references unknown $container id $id." }
+            val merged = requireNotNull(target[id])
+            val keys = record.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (key != "id") merged.put(key, record.get(key))
+            }
+        }
     }
 
     private fun requireObjects(root: JSONObject, key: String, minimum: Int): List<JSONObject> {
@@ -260,6 +393,13 @@ object DatasetStore {
         return ids.toSet()
     }
 
+    private fun idSet(entries: List<JSONObject>, label: String): Set<Int> {
+        val ids = entries.map { entry -> entry.optInt("id", -1) }
+        require(ids.all { it > 0 }) { "$label has a missing or invalid id." }
+        require(ids.distinct().size == ids.size) { "$label contains duplicate id values." }
+        return ids.toSet()
+    }
+
     private fun requireIdReferences(owner: JSONObject, key: String, validIds: Set<Int>, label: String) {
         if (!owner.has(key)) return
         val values = owner.optJSONArray(key) ?: error("$label has malformed '$key'.")
@@ -277,19 +417,19 @@ object DatasetStore {
     }
 
     /** A retained download must not shadow newer data shipped in a subsequent APK. */
-    private fun usableOverrideFile(context: Context, fileName: String): File? {
-        if (files.none { it.fileName == fileName }) return null
+    private fun usableOverrideFile(context: Context, path: String): File? {
+        if (path !in allPaths.toSet()) return null
         val root = File(context.filesDir, DIRECTORY)
         val generation = activeGeneration(root) ?: return null
-        val override = File(File(root, generation), fileName).takeIf { it.isFile } ?: return null
+        val override = File(File(root, generation), path).takeIf { it.isFile } ?: return null
         val usable = synchronized(sourceCacheLock) {
             if (sourceCacheGeneration != generation) {
                 sourceCacheGeneration = generation
                 usableOverrides.clear()
             }
-            usableOverrides.getOrPut(fileName) {
+            usableOverrides.getOrPut(path) {
                 val bundledDate = runCatching {
-                    context.assets.open(fileName).bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
+                    context.assets.open(path).bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
                 }.getOrDefault("").toLocalDateOrNull()
                 val overrideDate = runCatching {
                     override.bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
@@ -300,18 +440,11 @@ object DatasetStore {
         return override.takeIf { usable }
     }
 
-    private fun overrideFile(context: Context, fileName: String): File? {
-        if (files.none { it.fileName == fileName }) return null
-        val root = File(context.filesDir, DIRECTORY)
-        val generation = activeGeneration(root) ?: return null
-        return File(File(root, generation), fileName)
-    }
-
     private fun activeGeneration(root: File): String? {
         val pointer = File(root, ACTIVE_GENERATION)
         if (!pointer.isFile) return null
         val name = runCatching { pointer.readText().trim() }.getOrNull() ?: return null
-        return name.takeIf { it.matches(Regex("set-[a-f0-9-]{36}")) && File(root, it).isDirectory }
+        return name.takeIf { name.matches(Regex("set-[a-f0-9-]{36}")) && File(root, name).isDirectory }
     }
 
     private fun cleanupGenerations(root: File, keep: Set<String>) {
@@ -329,10 +462,10 @@ object DatasetStore {
         return sha
     }
 
-    internal fun rawUrl(commitSha: String, fileName: String): String {
+    internal fun rawUrl(commitSha: String, path: String): String {
         require(commitSha.matches(Regex("[a-fA-F0-9]{40}"))) { "Invalid dataset commit SHA." }
-        require(files.any { it.fileName == fileName }) { "Unknown dataset file." }
-        return "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/$commitSha/app/src/main/assets/$fileName"
+        require(path in allPaths.toSet()) { "Unknown dataset file." }
+        return "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/$commitSha/app/src/main/assets/$path"
     }
 
     internal fun maxFileBytes(): Int = MAX_FILE_BYTES

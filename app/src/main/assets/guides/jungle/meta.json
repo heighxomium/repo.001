@@ -1,0 +1,227 @@
+{
+  "meta": {
+    "game": "Mobile Legends: Bang Bang",
+    "title": "Jungle Timeframe Table — Enhanced",
+    "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+    "patch": "2.2.23",
+    "latest": true,
+    "season": "Season 42 — Starward Decade",
+    "updated": "2026-11-20",
+    "based_on": "Same timeframe structure as Roam guide (0:00-18:00, 11 steps) + online verification for Season 42 Patch 2.2.23 live 11 Nov 2026. Patch 2.2.23 supersedes 2.2.16a: Popol and Kupa revamp, Gloo/Masha/Atlas nerfed, Xavier/Lunox/Freya/Aldous/Kaja/Melissa buffed, Sprint 100s->75s, Chastise Pauldron weaker, Antique Cuirass stronger, Concussive Blast 50% less damage to minions.",
+    "how_to_use": "Each role has steps aligned to real objective spawns. Use startSeconds/endSeconds for your in-game timer UI. Check checklist for what to do, decision for fight vs run, dont for most common throw. In solo queue, prioritize checklist over forcing a fight.",
+    "objective_timers": {
+      "turtle": {
+        "first_spawn_seconds": 120,
+        "respawn_seconds": 120,
+        "max_per_game": 3,
+        "no_new_turtle_if_last_slain_after_seconds": 360,
+        "auto_convert_to_lord_at_seconds": 480,
+        "auto_convert_delay_if_no_damage_seconds": 5,
+        "auto_convert_latest_seconds": 540,
+        "reward": "Gold + large EXP for team. Last-hit: instant heal + self-repairing shield + adaptive damage.",
+        "note": "First Turtle always spawns next to EXP lane. Season 42 Healing Turtle: killing it summons a Turtle that pushes strongest lane + heals instead of shield."
+      },
+      "lord": {
+        "first_spawn_rule": "Exactly 120s after last Turtle slain. Example: Turtle slain 7:45 -> Lord 9:45. If Turtle not slain by 8:00 and no damage for 5s, Lord replaces Turtle after 5s, delayed up to 9:00.",
+        "first_spawn_fallback_seconds": 480,
+        "respawn_seconds_before_18min": 180,
+        "respawn_seconds_after_18min": 120,
+        "evolves_at_seconds": 1080,
+        "reward": "Lord pushes weakest lane, buffs waves, charges turret for 30% Max HP True damage (8-18min).",
+        "note": "Lord is NOT fixed at 8:00 if you tap slain. Widget counts 2 min after last Turtle if you tap."
+      },
+      "lithowanderer": {
+        "first_spawn_seconds": 45,
+        "respawn_seconds": 120,
+        "note": "River crab. Small team reward + short river benefit."
+      },
+      "outer_turret_shield": {
+        "ends_seconds": 300,
+        "note": "Outer turret shields drop at 5:00."
+      }
+    },
+    "global_rules": [
+      "Arrive 20-30s BEFORE Turtle/Lord spawns.",
+      "Never start Lord with enemy jungler + Retribution alive nearby.",
+      "Trade your life only for objective or carry's life.",
+      "After won fight, convert to tower/objective immediately.",
+      "If you lose lanes, give up Turtle and take opposite side.",
+      "Do not show on map before a gank - walk through jungle, not lane."
+    ],
+    "compact_mode": {
+      "goal": "Widget must stay 2 rows tall in landscape. Collapsed shows callout only. Expanded shows full description, checklist, vision, decision, dont.",
+      "collapsed_height_target_dp": 48,
+      "heroes_note": "Heroes are pre-game only. Hide heroes in live view, show only when timer is 0 and expanded.",
+      "width_rule": "Portrait 98% width, landscape 62% width so it does not cover the fight."
+    },
+    "beginner_friendly": "Merged objective + description into one instruction per step. Tuned for Grandmaster to Epic.",
+    "adaptive_height": "Collapsed has no maxLines limit, height wraps to fit full description. No truncation.",
+    "sources": [
+      "timesaver.gg Patch Notes 2.2.23 (11 Nov 2026)",
+      "timesaver.gg Best Jungle / EXP Lane heroes Season 42 Patch 2.2.23",
+      "mlbbhub / mlbb.io ranked trackers via timesaver.gg summaries",
+      "mlbbdex Weekly Meta Report 19 Nov 2026 Patch 2.2.23"
+    ],
+    "jungle_mechanics": {
+      "buy_first": "Buy jungle boots + Retribution at 0:00. Choose type by hero job: Ice = stick/chase, Flame = duel burst, Bloody = sustain tank.",
+      "buffs": "Purple Buff = mana + cooldown. Orange Buff = true damage + slow. Take buff on Turtle side last so it is fresh for Turtle.",
+      "level_4": "Hit Lv4 around 1:35-1:45. No Lv4 = do not force Turtle fight.",
+      "retribution_damage": "Retribution scales with level. Do not waste it on small camp right before Turtle/Lord. Track enemy Retribution CD 35s.",
+      "gold_change": "Patch 2.2.16 cut jungle camp base gold -13%. Comeback bounty kicks in sooner (gap 2000 -> 1500).",
+      "dont_tax": "Do not take laner waves when laner needs them. Your farm is camps + objectives + picks.",
+      "vision_rule": "MLBB has no wards. You are the ward for Turtle/Lord pit.",
+      "solo_queue_note": "Solo queue: pick rarely-banned jungler if you want to actually play it. Ling / Fredrinn / Barats are low-ban value picks."
+    },
+    "jungle_types_verified": {
+      "note": "Jungle archetypes use verified in-game Specialty tags + Jungle lane filter Nov 2026 Patch 2.2.23.",
+      "mapping": {
+        "assassin": "Assassin / Burst - Kill one target fast.",
+        "fighter": "Fighter / Bruiser - Sustain brawl.",
+        "tank": "Tank / Control - Frontline + CC.",
+        "marksman": "Marksman / Push - Objective damage + tower.",
+        "mage": "Mage / Burst - Poke + burst."
+      }
+    },
+    "hero_pool_rule": {
+      "rule": "Fighter / Assassin / Tank / Marksman / Mage only AND in current Jungle heroes list (Lane contains Jungle, Nov 2026, Patch 2.2.23)."
+    }
+  },
+  "retribution_types": [
+    {
+      "id": "ice",
+      "name": "Ice Retribution",
+      "type": "Active",
+      "effect": "Steals target movement speed, gives you speed boost ~4s. Best to chase or escape.",
+      "cooldown": "Retribution CD 35s",
+      "best_for": [
+        "assassin",
+        "marksman"
+      ]
+    },
+    {
+      "id": "flame",
+      "name": "Flame Retribution",
+      "type": "Active",
+      "effect": "Steals Physical Attack + Magic Power. Best for duel burst.",
+      "cooldown": "Retribution CD 35s",
+      "best_for": [
+        "fighter",
+        "mage"
+      ]
+    },
+    {
+      "id": "bloody",
+      "name": "Bloody Retribution",
+      "type": "Active",
+      "effect": "Drains HP over time, heals you based on Max HP. Best for tank / long brawl.",
+      "cooldown": "Retribution CD 35s",
+      "best_for": [
+        "tank",
+        "fighter"
+      ]
+    }
+  ],
+  "changelog": {
+    "from_roam_to_lane": [
+      "Kept 11-step timeframe 0:00-18:00 and Turtle/Lord timers from Roam guide",
+      "Updated patch 2.2.16a -> 2.2.23 (11 Nov 2026) and Sprint CD 100->75",
+      "Replaced Roam blessings with lane mechanics + lane archetypes",
+      "Hero pools updated for November 2026 rotation"
+    ]
+  },
+  "objectives": {
+    "turtle": {
+      "first_spawn": 120,
+      "respawn_after_slain": 120,
+      "max_count": 3,
+      "no_new_after_last_slain": 360,
+      "auto_convert_at": 480
+    },
+    "lord": {
+      "delay_after_last_turtle": 120,
+      "respawn_before_18min": 180,
+      "respawn_after_18min": 120,
+      "evolves_at": 1080
+    }
+  },
+  "battle_spells": {
+    "source": "Liquipedia Battle Spells ledger, Season 42 Patch 2.2.23 - 12 spells. Sprint updated 100s -> 75s in 2.2.23.",
+    "note": "Defaults: JG = Retribution, EXP/MID/GOLD/ROAM = Flicker. Tap = enemy used spell, bar fills over CD.",
+    "spells": [
+      {
+        "name": "Flicker",
+        "cooldown_seconds": 120,
+        "note": "Blink, longest CD"
+      },
+      {
+        "name": "Retribution",
+        "cooldown_seconds": 35,
+        "note": "Jungle, secures Turtle/Lord"
+      },
+      {
+        "name": "Purify",
+        "cooldown_seconds": 90,
+        "note": "Cleanse"
+      },
+      {
+        "name": "Sprint",
+        "cooldown_seconds": 75,
+        "note": "+50% MS, slow immune. CD cut 100->75 in 2.2.23"
+      },
+      {
+        "name": "Execute",
+        "cooldown_seconds": 90,
+        "note": "Finisher true damage"
+      },
+      {
+        "name": "Petrify",
+        "cooldown_seconds": 75,
+        "note": "AoE stun 0.8s"
+      },
+      {
+        "name": "Inspire",
+        "cooldown_seconds": 75,
+        "note": "Attack speed burst"
+      },
+      {
+        "name": "Aegis",
+        "cooldown_seconds": 75,
+        "note": "Shield"
+      },
+      {
+        "name": "Vengeance",
+        "cooldown_seconds": 75,
+        "note": "Reflect + damage reduction"
+      },
+      {
+        "name": "Flameshot",
+        "cooldown_seconds": 50,
+        "note": "Shortest non-Retri CD, knockback"
+      },
+      {
+        "name": "Arrival",
+        "cooldown_seconds": 75,
+        "note": "Teleport to turret/minion"
+      },
+      {
+        "name": "Revitalize",
+        "cooldown_seconds": 75,
+        "note": "AoE heal zone"
+      }
+    ],
+    "defaults": {
+      "EXP": "Flicker",
+      "JG": "Retribution",
+      "MID": "Flicker",
+      "GOLD": "Flicker",
+      "ROAM": "Flicker"
+    }
+  },
+  "types": [
+    "assassin",
+    "fighter",
+    "tank",
+    "marksman",
+    "mage_burst"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "tank",
+  "label": "Tank - Frontline / Control",
+  "playstyle": "Tank jungler. Frontline, CC, protect carry.",
+  "heroes": [
+    {
+      "name": "Fredrinn",
+      "archetype": "",
+      "note": "Fighter/Tank flex"
+    },
+    {
+      "name": "Barats",
+      "archetype": "",
+      "note": "Tank-fighter, CC + grow"
+    },
+    {
+      "name": "Balmond",
+      "archetype": "",
+      "note": "Simple, spin + execute"
+    },
+    {
+      "name": "Akai",
+      "archetype": "",
+      "note": "Wall + pin, strong Lord control"
+    },
+    {
+      "name": "Hylos",
+      "archetype": "",
+      "note": "HP + zone, slows"
+    }
+  ],
+  "battle_spells": [
+    "Retribution (Bloody - HP sustain)"
+  ],
+  "emblem": "Tank Emblem — Concussive Blast + Tenacity. Note: Concussive Blast 50% less damage to minions in 2.2.23.",
+  "core_items": [
+    "Cursed Helmet",
+    "Antique Cuirass",
+    "Dominance Ice",
+    "Immortality"
+  ],
+  "strengths": [
+    "Best Lord/Turtle zone + vision"
+  ],
+  "weaknesses": [
+    "Low damage - needs carry to follow"
+  ],
+  "win_condition": "Win by frontline + objective control",
+  "lose_condition": "Lose if team does not follow engage",
+  "objective_templates": {
+    "turtle_contest": "Zone Turtle pit, CC enemy jungler, secure.",
+    "turtle_trade": "Give Turtle, take opposite buff + tower.",
+    "lord_contest": "Zone Lord pit, do not start with enemy jungler alive.",
+    "lord_trade": "Give Lord, defend base together."
+  }
+}

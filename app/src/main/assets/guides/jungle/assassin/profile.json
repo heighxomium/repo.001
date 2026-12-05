@@ -1,0 +1,64 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "assassin",
+  "label": "Assassin - Burst / Pickoff",
+  "playstyle": "Burst assassin. Kill backline, secure Turtle/Lord.",
+  "heroes": [
+    {
+      "name": "Ling",
+      "archetype": "",
+      "note": "Wall mobility, rarely banned, strong solo-queue value"
+    },
+    {
+      "name": "Saber",
+      "archetype": "",
+      "note": "Ultimate locks one target, strong vs carries"
+    },
+    {
+      "name": "Hirara",
+      "archetype": "",
+      "note": "High ban rate even after nerf"
+    },
+    {
+      "name": "Hayabusa",
+      "archetype": "",
+      "note": "High skill, split + pickoff"
+    },
+    {
+      "name": "Lancelot",
+      "archetype": "",
+      "note": "High skill, main-only pick"
+    },
+    {
+      "name": "Aamon",
+      "archetype": "",
+      "note": "Burst mage-assassin"
+    }
+  ],
+  "battle_spells": [
+    "Retribution (Ice default - stick)",
+    "Retribution (Flame - duel)"
+  ],
+  "emblem": "Assassin Emblem — Rupture / Fatal + Killing Spree / Lethal Ignition.",
+  "core_items": [
+    "War Axe",
+    "Blade of Despair",
+    "Malefic Roar",
+    "Immortality"
+  ],
+  "strengths": [
+    "Best pickoff + Retribution secure"
+  ],
+  "weaknesses": [
+    "Squishy - dies if caught"
+  ],
+  "win_condition": "Win by picks + objectives",
+  "lose_condition": "Lose if behind - no frontline",
+  "objective_templates": {
+    "turtle_contest": "Arrive early, hide, burst enemy jungler/carry, secure with Retribution.",
+    "turtle_trade": "Give Turtle, take opposite buff + gank pushed lane.",
+    "lord_contest": "Hide, burst + secure Lord.",
+    "lord_trade": "Give Lord, split + take tower."
+  }
+}

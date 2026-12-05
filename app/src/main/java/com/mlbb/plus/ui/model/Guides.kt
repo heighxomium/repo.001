@@ -114,7 +114,34 @@ private fun titleCase(key: String): String =
 
 object GuideLoader {
 
+    /** Display name of the guide asset; the data itself lives under guides/<role>/. */
     fun assetNameFor(role: String): String = "${role.lowercase()}_guide.json"
+
+    /**
+     * Rebuild the legacy single-file guide shape from guides/<role>/:
+     * meta.json carries meta/battle_spells/blessings/… plus the ordered "types" index; each type
+     * directory contributes profile.json (identity, picks, conditions) and steps.json (timeline).
+     */
+    internal fun loadGuideRoot(context: Context, role: String): JSONObject {
+        val key = role.lowercase()
+        val root = JSONObject(DatasetStore.open(context, "guides/$key/meta.json").bufferedReader().use { it.readText() })
+        val types = root.optJSONArray("types") ?: error("guides/$key/meta.json is missing the 'types' index.")
+        val roles = JSONArray()
+        for (index in 0 until types.length()) {
+            val typeId = types.optString(index)
+            if (typeId.isBlank()) continue
+            val profile = JSONObject(
+                DatasetStore.open(context, "guides/$key/$typeId/profile.json").bufferedReader().use { it.readText() }
+            )
+            val stepsRoot = JSONObject(
+                DatasetStore.open(context, "guides/$key/$typeId/steps.json").bufferedReader().use { it.readText() }
+            )
+            profile.put("steps", stepsRoot.optJSONArray("steps") ?: JSONArray())
+            roles.put(profile)
+        }
+        root.put("roles", roles)
+        return root
+    }
 
     fun loadAll(context: Context, heroes: List<Hero>): Map<String, GuideFile> {
         val byName = heroes.associateBy { it.name.trim().lowercase() }
@@ -137,7 +164,7 @@ object GuideLoader {
 
     private fun load(context: Context, role: String, heroesByName: Map<String, Hero>): GuideFile? = runCatching {
         val assetName = assetNameFor(role)
-        val root = JSONObject(DatasetStore.open(context, assetName).bufferedReader().use { it.readText() })
+        val root = loadGuideRoot(context, role)
         val meta = root.optJSONObject("meta") ?: JSONObject()
         val key = role.lowercase()
 

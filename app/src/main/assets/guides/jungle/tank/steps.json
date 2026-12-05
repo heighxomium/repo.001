@@ -1,0 +1,226 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "steps": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 40,
+      "timeLabel": "0:00-0:40",
+      "phase": "Setup",
+      "description": "Buy jungle boots + Retribution. Start on buff side that leads to Turtle. As Tank, zone pit, CC enemy jungler, protect Retribution. Do not show on map early.",
+      "checklist": [
+        "Guard buff, hit Lv4",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Bush at first buff + river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't invade alone at Lv1.",
+      "callout": "Guard buff, hit Lv4",
+      "compact": "Setup - Guard buff, hit Lv4",
+      "instruction": "Buy jungle boots + Retribution. Start on buff side that leads to Turtle. As Tank, zone pit, CC enemy jungler, protect Retribution. Do not show on map early.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 40,
+      "endSeconds": 80,
+      "timeLabel": "0:40-1:20",
+      "phase": "Early",
+      "description": "Clear camps fast, take Lithowanderer if safe. Hit Lv4 around 1:35-1:45. As Tank, zone pit, CC enemy jungler, protect Retribution.",
+      "checklist": [
+        "Clear fast, Lv4 soon",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "River + Lithowanderer",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't miss Lv4 before Turtle.",
+      "callout": "Clear fast, Lv4 soon",
+      "compact": "Early - Clear fast, Lv4 soon",
+      "instruction": "Clear camps fast, take Lithowanderer if safe. Hit Lv4 around 1:35-1:45. As Tank, zone pit, CC enemy jungler, protect Retribution.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 80,
+      "endSeconds": 120,
+      "timeLabel": "1:20-2:00",
+      "phase": "Turtle Setup",
+      "description": "Clear toward Turtle side, get vision 20-30s early. Save Retribution. As Tank, zone pit, CC enemy jungler, protect Retribution.",
+      "checklist": [
+        "Go Turtle early",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit + EXP river",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't arrive at Turtle at spawn time - be early.",
+      "callout": "Go Turtle early",
+      "compact": "Turtle Setup - Go Turtle early",
+      "instruction": "Clear toward Turtle side, get vision 20-30s early. Save Retribution. As Tank, zone pit, CC enemy jungler, protect Retribution.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 120,
+      "endSeconds": 150,
+      "timeLabel": "2:00-2:30",
+      "phase": "First Turtle",
+      "description": "Secure Turtle with Retribution. Fight only if team is in position. As Tank, zone pit, CC enemy jungler, protect Retribution.",
+      "checklist": [
+        "Secure Turtle, save Retri",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't use Retribution on a small camp before Turtle.",
+      "callout": "Secure Turtle, save Retri",
+      "compact": "First Turtle - Secure Turtle, save Retri",
+      "instruction": "Secure Turtle with Retribution. Fight only if team is in position. As Tank, zone pit, CC enemy jungler, protect Retribution.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 150,
+      "endSeconds": 240,
+      "timeLabel": "2:30-4:00",
+      "phase": "Post-Turtle",
+      "description": "Reset, buy first item, gank lane that is pushed. Do not force fight with no Ultimate.",
+      "checklist": [
+        "Reset, gank pushed lane",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lane you will gank",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't chase into dark bush after Turtle.",
+      "callout": "Reset, gank pushed lane",
+      "compact": "Post-Turtle - Reset, gank pushed lane",
+      "instruction": "Reset, buy first item, gank lane that is pushed. Do not force fight with no Ultimate.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 240,
+      "endSeconds": 300,
+      "timeLabel": "4:00-5:00",
+      "phase": "Second Turtle",
+      "description": "Push wave after gank, set up 2nd Turtle early. Keep Retribution ready.",
+      "checklist": [
+        "2nd Turtle, push after",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Turtle pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't start 2nd Turtle with no team.",
+      "callout": "2nd Turtle, push after",
+      "compact": "Second Turtle - 2nd Turtle, push after",
+      "instruction": "Push wave after gank, set up 2nd Turtle early. Keep Retribution ready.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 300,
+      "endSeconds": 480,
+      "timeLabel": "5:00-8:00",
+      "phase": "Mid Game / Third Turtle",
+      "description": "Farm + gank 60/40. Take towers after won fights. Trade Turtle if fight is lost.",
+      "checklist": [
+        "Farm + gank, trade if behind",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "River + Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't show on map for no reason.",
+      "callout": "Farm + gank, trade if behind",
+      "compact": "Mid Game / Third Turtle - Farm + gank, trade if behind",
+      "instruction": "Farm + gank 60/40. Take towers after won fights. Trade Turtle if fight is lost.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 480,
+      "endSeconds": 600,
+      "timeLabel": "8:00-10:00",
+      "phase": "First Lord",
+      "description": "First Lord. Do not start Lord with enemy jungler + Retribution alive nearby. Get vision first.",
+      "checklist": [
+        "Vision at Lord first",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't start Lord with enemy jungler alive.",
+      "callout": "Vision at Lord first",
+      "compact": "First Lord - Vision at Lord first",
+      "instruction": "First Lord. Do not start Lord with enemy jungler + Retribution alive nearby. Get vision first.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 600,
+      "endSeconds": 720,
+      "timeLabel": "10:00-12:00",
+      "phase": "Lord Push",
+      "description": "Push with Lord in weakest lane. Group, do not split alone.",
+      "checklist": [
+        "Push with Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Weakest lane + Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't split push alone with Lord up.",
+      "callout": "Push with Lord",
+      "compact": "Lord Push - Push with Lord",
+      "instruction": "Push with Lord in weakest lane. Group, do not split alone.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 720,
+      "endSeconds": 900,
+      "timeLabel": "12:00-15:00",
+      "phase": "Mid-Late",
+      "description": "Play around Lord + picks. Save Retribution for Lord, not for a small camp.",
+      "checklist": [
+        "Save Retri for Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't use Retribution to steal a camp before Lord.",
+      "callout": "Save Retri for Lord",
+      "compact": "Mid-Late - Save Retri for Lord",
+      "instruction": "Play around Lord + picks. Save Retribution for Lord, not for a small camp.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    },
+    {
+      "startSeconds": 900,
+      "endSeconds": 1080,
+      "timeLabel": "15:00-18:00",
+      "phase": "Late / Evolved Lord",
+      "description": "Late / Evolved Lord decides game. Group, wait for pick, then Lord or end.",
+      "checklist": [
+        "Group for Evolved Lord",
+        "Check minimap before moving",
+        "Ping objective timer"
+      ],
+      "vision": "Evolved Lord pit",
+      "decision": "Fight if numbers + Ultimate/Retribution ready, else trade opposite side.",
+      "dont": "Don't fight without Retribution / Ultimate.",
+      "callout": "Group for Evolved Lord",
+      "compact": "Late / Evolved Lord - Group for Evolved Lord",
+      "instruction": "Late / Evolved Lord decides game. Group, wait for pick, then Lord or end.",
+      "objective_contest": "Contest: arrive early, zone front, save Retribution for last-hit.",
+      "objective_trade": "Trade: give objective, take opposite buff/tower/pick. Do not die 1v4."
+    }
+  ]
+}

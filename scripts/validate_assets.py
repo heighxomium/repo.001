@@ -2,16 +2,18 @@
 """Validate bundled MLBB Plus JSON assets and portrait paths.
 
 Checks (offline, no network):
-  - JSON syntax for heroes/items/patch_notes + five guide files
+  - JSON syntax for the split catalogue/sidecar/patch/guide files (sidecars are
+    re-joined onto the catalogue records by id before the cross-field checks)
   - Unique hero/item IDs; declared totals match actual counts
-  - Hero coreBuild/coreItems item IDs are valid, resolve in items.json, and match when both are present
-  - Item buildPathIds/buildsInto references resolve in items.json
+  - Hero coreBuild/coreItems item IDs are valid, resolve in the item catalogue, and match when both are present
+  - Item buildPathIds/buildsInto references resolve in the item catalogue
   - Every local image path resolves to a bundled file
   - Matchup arrays: no self-links, no duplicates, all IDs resolve
-  - Guide hero picks resolve to heroes.json by name; Roam picks and candidate pool match lane labels
+  - Guide hero picks resolve to the hero catalogue by name; Roam picks and candidate pool match lane labels
+  - heroes/ranking.json tier snapshot and rankings block resolve against the hero catalogue
   - Patch-change IDs cross-checked against the hero/item rosters by name
     (a wrong ID makes the Patch screen link to the wrong entity)
-  - heroes/items/patch_notes versions agree on the patch number
+  - heroes/items/patch versions agree on the patch number
   - the five lane emblems both widget shapes render are present, readable and large enough
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
@@ -38,6 +40,38 @@ ASSETS = parser.parse_args().assets_dir.expanduser().resolve()
 failures = []
 warnings = []
 
+# Logical dataset name -> path relative to assets/ (datasets are split into
+# per-concern files; keep in sync with DatasetStore.files in the app).
+ASSET_PATHS = {
+    "heroes.json": "catalog/heroes.json",
+    "items.json": "catalog/items.json",
+    "patch_notes.json": "patches/latest.json",
+}
+
+# Concern sidecars re-joined onto the catalogue records by id before the
+# cross-field checks run (mirrors JsonLoader.mergedRecords in the app).
+HERO_SIDECARS = [
+    "heroes/ranking.json",
+    "heroes/lore.json",
+    "heroes/skills.json",
+    "heroes/synergies.json",
+    "heroes/stats.json",
+    "heroes/build.json",
+]
+ITEM_SIDECARS = [
+    "items/price.json",
+    "items/buildpath.json",
+    "items/stats.json",
+    "items/description.json",
+    "items/matchup.json",
+]
+
+
+def asset_rel(name):
+    if name in ASSET_PATHS:
+        return ASSET_PATHS[name]
+    return name
+
 
 def check(cond, msg):
     if not cond:
@@ -46,7 +80,7 @@ def check(cond, msg):
 
 
 def load(name):
-    p = ASSETS / name
+    p = ASSETS / asset_rel(name)
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
     except Exception as e:
@@ -81,6 +115,25 @@ items_doc = load("items.json")
 patch_doc = load("patch_notes.json")
 heroes = load_records(heroes_doc, "heroes", "heroes.json")
 items = load_records(items_doc, "items", "items.json")
+
+
+def overlay_sidecars(records, sidecar_paths, container):
+    """Merge each concern sidecar's records into the catalogue records by id.
+
+    Checks below (build lists, matchup arrays, portraits, blessings) expect the
+    legacy flat record shape; the app's JsonLoader performs the same re-join.
+    """
+    by_id = {r.get("id"): r for r in records if is_positive_json_int(r.get("id"))}
+    for rel in sidecar_paths:
+        side_records = load_records(load(rel), container, rel)
+        for record in side_records:
+            target = by_id.get(record.get("id"))
+            if target is None:
+                check(False, f"{rel}: {container} id {record.get('id')} missing from the catalogue")
+                continue
+            for key, value in record.items():
+                if key != "id":
+                    target[key] = value
 
 # Counts vs declared totals
 check(len(heroes) == heroes_doc.get("totalHeroes", len(heroes)),
@@ -145,6 +198,11 @@ def collect_record_ids(records, kind):
 
 hero_id_set = collect_record_ids(heroes, "heroes.json")
 item_id_set = collect_record_ids(items, "items.json")
+
+# Re-join concern sidecars now that catalogue ids are validated; every later
+# check (build lists, images, matchups, blessings) reads the merged records.
+overlay_sidecars(heroes, HERO_SIDECARS, "heroes")
+overlay_sidecars(items, ITEM_SIDECARS, "items")
 
 # The loader accepts numeric IDs, numeric strings, and legacy {itemId: ...}
 # objects in coreBuild; coreItems accepts numbers and numeric strings. When both
@@ -261,10 +319,41 @@ roam_lane_names = {
 }
 roam_lane_name_keys = {name.casefold() for name in roam_lane_names}
 item_name_to_id = {i.get("name", "").casefold(): i.get("id") for i in items}
+
+
+def load_guide_doc(role):
+    """Rebuild the legacy single-file guide doc from guides/<role>/ layout.
+
+    meta.json holds meta/blessings/battle_spells/… plus the ordered "types"
+    index; each type directory contributes profile.json + steps.json merged
+    into one roles[] entry (the shape every check below expects).
+    """
+    name = f"{role}_guide.json"
+    meta_doc = load(f"guides/{role}/meta.json")
+    types = meta_doc.get("types", [])
+    if not isinstance(types, list) or not types:
+        check(False, f"{name}: meta.json is missing the 'types' index")
+        types = []
+    roles = []
+    for type_id in types:
+        if not isinstance(type_id, str) or not type_id:
+            check(False, f"{name}: invalid type id {type_id!r}")
+            continue
+        profile = load(f"guides/{role}/{type_id}/profile.json")
+        steps_doc = load(f"guides/{role}/{type_id}/steps.json")
+        if not isinstance(profile, dict):
+            continue
+        merged = dict(profile)
+        merged["steps"] = steps_doc.get("steps", []) if isinstance(steps_doc, dict) else []
+        roles.append(merged)
+    doc = dict(meta_doc)
+    doc["roles"] = roles
+    return name, doc
+
+
 total_types = total_steps = 0
 for role in ("roam", "jungle", "mid", "gold", "exp"):
-    name = f"{role}_guide.json"
-    doc = load(name)
+    name, doc = load_guide_doc(role)
     meta = doc.get("meta", {})
     if not isinstance(meta, dict):
         check(False, f"{name}: 'meta' must be an object")
@@ -432,6 +521,34 @@ check(hv.split("-")[0] == pv.split("-")[0],
       f"version mismatch: heroes.json '{hv}' vs patch_notes.json '{pv}'")
 check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
+
+# heroes/ranking.json = tier snapshot + generated Rone `rankings` block (merge
+# target of scripts/build_hero_rankings.py). Both hero arrays must resolve.
+ranking_doc = load("heroes/ranking.json")
+rone = ranking_doc.get("rankings")
+if not isinstance(rone, dict):
+    check(False, "heroes/ranking.json: missing 'rankings' object")
+else:
+    rone_heroes = rone.get("heroes")
+    if not isinstance(rone_heroes, list) or not rone_heroes:
+        check(False, "heroes/ranking.json rankings: 'heroes' must be a non-empty array")
+    else:
+        rone_ids = {h.get("heroId") for h in rone_heroes if isinstance(h, dict)}
+        unknown = sorted(x for x in rone_ids if x not in hero_id_set)
+        check(not unknown, f"heroes/ranking.json rankings reference unknown hero IDs {unknown[:5]}")
+    check(isinstance(rone.get("version"), str) and rone["version"].startswith("rone-all-7d-"),
+          "heroes/ranking.json rankings: version is missing or malformed")
+snapshot = ranking_doc.get("heroes")
+if not isinstance(snapshot, list) or not snapshot:
+    check(False, "heroes/ranking.json: tier snapshot 'heroes' must be a non-empty array")
+else:
+    snapshot_ids = {h.get("id") for h in snapshot if isinstance(h, dict)}
+    unknown = sorted(x for x in snapshot_ids if x not in hero_id_set)
+    check(not unknown, f"heroes/ranking.json tier snapshot references unknown hero IDs {unknown[:5]}")
+check(str(ranking_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
+      f"version mismatch: heroes/ranking.json '{ranking_doc.get('version')}' vs patch_notes.json '{pv}'")
+print(f"hero rankings: {len(rone_heroes) if isinstance(rone, dict) and isinstance(rone.get('heroes'), list) else 0} ranked, "
+      f"{len(snapshot) if isinstance(snapshot, list) else 0} tier-snapshot entries checked")
 
 # Lane emblems. Both shapes of the widget render these: the card's tracker row (22 dp cells) and
 # mini's lane pentagon (a 28 dp emblem inside a 44 dp circle), through the same LaneIcon. The mapping

@@ -1,0 +1,4795 @@
+{
+  "version": "2.2.23-tier-2026-11-23",
+  "updated": "2026-11-23",
+  "heroes": [
+    {
+      "skills": [
+        {
+          "name": "Moon Blessing",
+          "type": "Passive",
+          "description": "Basic Attacks grant 3% extra Attack Speed, stacking up to 7 times. At full stacks, Miya fires 2 extra split arrows that trigger Attack Effects."
+        },
+        {
+          "name": "Moon Arrow",
+          "type": "Skill 1",
+          "description": "Fires an enhanced arrow dealing Physical Damage and slowing the target. At full Moon Blessing stacks, fires multiple arrows."
+        },
+        {
+          "name": "Arrow of Eclipse",
+          "type": "Skill 2",
+          "description": "Fires a rain of arrows in a target area, dealing damage and slowing enemies."
+        },
+        {
+          "name": "Moonlight Shadow",
+          "type": "Ultimate",
+          "description": "Turns invisible, removes debuffs, gains Movement Speed and full Moon Blessing stacks. Basic Attacks during this state deal bonus damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 1
+    },
+    {
+      "skills": [
+        {
+          "name": "Bloodthirst",
+          "type": "Passive",
+          "description": "Recovers 5% Max HP after killing a Minion or Creep, and 20% Max HP after killing a hero."
+        },
+        {
+          "name": "Soul Lock",
+          "type": "Skill 1",
+          "description": "Dashes to a target, dealing Physical Damage and slowing them."
+        },
+        {
+          "name": "Cyclone Sweep",
+          "type": "Skill 2",
+          "description": "Spins his axe for 3 seconds, dealing Physical Damage to nearby enemies and reducing their Healing received."
+        },
+        {
+          "name": "Lethal Counter",
+          "type": "Ultimate",
+          "description": "Slams his axe, dealing massive True Damage to enemies in front. Damage increases against low-HP targets and executes them."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution",
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 2
+    },
+    {
+      "skills": [
+        {
+          "name": "Enemy's Bane",
+          "type": "Passive",
+          "description": "Reduces enemy Physical Defense by 7 (stacks up to 5) when dealing damage. Reduces damage taken from the target."
+        },
+        {
+          "name": "Orbiting Swords",
+          "type": "Skill 1",
+          "description": "Summons 5 orbiting swords that deal damage to nearby enemies and reduce their Physical Defense."
+        },
+        {
+          "name": "Charge",
+          "type": "Skill 2",
+          "description": "Dashes forward, dealing damage and reducing cooldowns. Next Basic Attack is enhanced."
+        },
+        {
+          "name": "Triple Sweep",
+          "type": "Ultimate",
+          "description": "Charges to the farthest enemy in range, knocking them airborne and dealing 3 hits of Physical Damage. Guaranteed lockdown on one target."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 3
+    },
+    {
+      "skills": [
+        {
+          "name": "Blood Ancestry",
+          "type": "Passive",
+          "description": "Collects Blood Orbs from dead enemies. Each orb permanently increases Max HP and Magic Power."
+        },
+        {
+          "name": "Flowing Blood",
+          "type": "Skill 1",
+          "description": "Fires a blood orb that deals Magic Damage. Recasting teleports Alice to the orb."
+        },
+        {
+          "name": "Blood Ode",
+          "type": "Skill 2",
+          "description": "Creates a blood circle that immobilizes enemies and deals Magic Damage."
+        },
+        {
+          "name": "Blood Flood",
+          "type": "Ultimate",
+          "description": "Channels blood that drains HP from nearby enemies and deals Magic Damage over time while gaining Movement Speed."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Impure Rage"
+        ]
+      },
+      "id": 4
+    },
+    {
+      "skills": [
+        {
+          "name": "Molina's Gift",
+          "type": "Passive",
+          "description": "When taking lethal damage, transforms into Molina, becomes invulnerable, gains Movement Speed and recovers HP. 120s cooldown."
+        },
+        {
+          "name": "Magic Boomerang",
+          "type": "Skill 1",
+          "description": "Throws a boomerang that deals Magic Damage on the way out and back, slowing enemies."
+        },
+        {
+          "name": "Molina Smooch",
+          "type": "Skill 2",
+          "description": "Summons Molina to a target area. Enemies hit are transformed into Molina, slowed and unable to attack for 1.5s."
+        },
+        {
+          "name": "Molina Blitz",
+          "type": "Ultimate",
+          "description": "Calls Molina to crash down in an area 3 times, dealing Magic Damage and slowing enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 5
+    },
+    {
+      "skills": [
+        {
+          "name": "Fearless",
+          "type": "Passive",
+          "description": "Gains a shield after not taking damage for a short time. Gains extra Physical Defense when hit."
+        },
+        {
+          "name": "Attack Wave",
+          "type": "Skill 1",
+          "description": "Slams the ground, dealing Physical Damage and slowing enemies in a line."
+        },
+        {
+          "name": "Sacred Hammer",
+          "type": "Skill 2",
+          "description": "Charges forward, knocking enemies airborne and dealing damage. Recast to slam them again."
+        },
+        {
+          "name": "Implosion",
+          "type": "Ultimate",
+          "description": "Pulls nearby enemies to himself and knocks them airborne, dealing Physical Damage. One of the strongest AoE CC ultimates in the game."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 6
+    },
+    {
+      "skills": [
+        {
+          "name": "Pursuit",
+          "type": "Passive",
+          "description": "Dealing damage to a lone enemy marks them. Alucard deals extra damage to marked targets and gains Movement Speed when chasing them."
+        },
+        {
+          "name": "Groundsplitter",
+          "type": "Skill 1",
+          "description": "Leaps to a target, dealing Physical Damage and slowing them."
+        },
+        {
+          "name": "Whirling Smash",
+          "type": "Skill 2",
+          "description": "Slashes in a circle, dealing Physical Damage to nearby enemies."
+        },
+        {
+          "name": "Fission Wave",
+          "type": "Ultimate",
+          "description": "Gains Lifesteal and Physical Attack, then unleashes a wave dealing Physical Damage to enemies in front."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 7
+    },
+    {
+      "skills": [
+        {
+          "name": "Combo Hit",
+          "type": "Passive",
+          "description": "Basic Attacks and skills mark enemies. The 3rd hit deals True Damage and reduces cooldowns."
+        },
+        {
+          "name": "Dance of Death",
+          "type": "Skill 1",
+          "description": "Spins, dealing Magic Damage and gaining Movement Speed and a shield."
+        },
+        {
+          "name": "Dance of Blades",
+          "type": "Skill 2",
+          "description": "Slashes in an area, dealing Magic Damage."
+        },
+        {
+          "name": "Shadow Rush",
+          "type": "Ultimate",
+          "description": "Dashes to a target, dealing Magic Damage. Resets cooldown on kill and grants immunity. Execute threshold with True Damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 8
+    },
+    {
+      "skills": [
+        {
+          "name": "Tai Chi",
+          "type": "Passive",
+          "description": "Gains a shield after using a skill. Gains extra Physical Defense when hit."
+        },
+        {
+          "name": "Thousand Pounder",
+          "type": "Skill 1",
+          "description": "Leaps to a target area, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Blender",
+          "type": "Skill 2",
+          "description": "Spins, dealing Physical Damage to nearby enemies and marking them."
+        },
+        {
+          "name": "Heavy Spin",
+          "type": "Ultimate",
+          "description": "Spins rapidly, becoming CC-immune, knocking back enemies and pinning them to walls. Can push a target into his team."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 9
+    },
+    {
+      "skills": [
+        {
+          "name": "Wasteland Force",
+          "type": "Passive",
+          "description": "Gains Movement Speed and HP Regen when out of combat."
+        },
+        {
+          "name": "Iron Hook",
+          "type": "Skill 1",
+          "description": "Throws a hook that pulls the first enemy hit to Franco, dealing Physical Damage."
+        },
+        {
+          "name": "Brutal Massacre",
+          "type": "Skill 2",
+          "description": "Slams the ground, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Bloody Hunt",
+          "type": "Ultimate",
+          "description": "Suppresses a single target for 1.8s, dealing Physical Damage. Cannot be cleansed by most CC immunity."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 10
+    },
+    {
+      "skills": [
+        {
+          "name": "Shark Bite",
+          "type": "Passive",
+          "description": "Basic Attacks stack Shark Bite. At full stacks, next Basic Attack deals bonus Physical Damage and heals Bane."
+        },
+        {
+          "name": "Crab Claw Cannon",
+          "type": "Skill 1",
+          "description": "Fires a cannon blast, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Ale",
+          "type": "Skill 2",
+          "description": "Drinks ale, recovering HP and gaining Movement Speed, then deals Physical Damage to nearby enemies."
+        },
+        {
+          "name": "Deadly Catch",
+          "type": "Ultimate",
+          "description": "Summons a shark wave that deals Physical Damage to enemies in a line and knocks them airborne."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 11
+    },
+    {
+      "skills": [
+        {
+          "name": "Mecha Legs",
+          "type": "Passive",
+          "description": "Critical strikes increase Bruno's Movement Speed and reduce his skill cooldowns."
+        },
+        {
+          "name": "Volley Shot",
+          "type": "Skill 1",
+          "description": "Kicks a ball that deals Physical Damage and bounces between enemies, dealing Crit Damage."
+        },
+        {
+          "name": "Flying Tackle",
+          "type": "Skill 2",
+          "description": "Slides forward, dealing Physical Damage and knocking enemies airborne. Can be used to dodge skills."
+        },
+        {
+          "name": "Worldie",
+          "type": "Ultimate",
+          "description": "Kicks a ball that bounces between enemies, dealing Physical Damage and slowing them. Each bounce increases damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 12
+    },
+    {
+      "skills": [
+        {
+          "name": "Double Shot",
+          "type": "Passive",
+          "description": "After casting a skill, next Basic Attack fires two shots, dealing extra Physical Damage."
+        },
+        {
+          "name": "Quick Draw",
+          "type": "Skill 1",
+          "description": "Fires a line of bullets, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Heaven's Sword",
+          "type": "Skill 2",
+          "description": "Throws a net that deals Physical Damage and immobilizes the first enemy hit."
+        },
+        {
+          "name": "Grenade Bombardment",
+          "type": "Ultimate",
+          "description": "Fires grenades in a line, dealing Physical Damage to enemies hit. Can be cast multiple times."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 13
+    },
+    {
+      "skills": [
+        {
+          "name": "Deity Penalization",
+          "type": "Passive",
+          "description": "Basic Attacks and skills mark enemies. Allies deal extra damage to marked targets."
+        },
+        {
+          "name": "Light of Retribution",
+          "type": "Skill 1",
+          "description": "Fires a light orb that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Holy Healing",
+          "type": "Skill 2",
+          "description": "Heals nearby allies and grants them Movement Speed."
+        },
+        {
+          "name": "Holy Baptism",
+          "type": "Ultimate",
+          "description": "Unleashes holy light in a line, dealing Magic Damage and stunning enemies hit."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 14
+    },
+    {
+      "skills": [
+        {
+          "name": "Superconductor",
+          "type": "Passive",
+          "description": "Skills apply Superconductor. Next skill on a Superconducted target deals extra Magic Damage."
+        },
+        {
+          "name": "Forked Lightning",
+          "type": "Skill 1",
+          "description": "Fires lightning in a fan, dealing Magic Damage."
+        },
+        {
+          "name": "Electric Arrow",
+          "type": "Skill 2",
+          "description": "Fires a lightning arrow that deals Magic Damage and stuns the target."
+        },
+        {
+          "name": "Thunder's Wrath",
+          "type": "Ultimate",
+          "description": "Calls down a thunderstorm, dealing massive Magic Damage to a target and nearby enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 15
+    },
+    {
+      "skills": [
+        {
+          "name": "Dragon Flurry",
+          "type": "Passive",
+          "description": "Every 3rd Basic Attack deals extra Physical Damage and reduces cooldowns."
+        },
+        {
+          "name": "Spear Flip",
+          "type": "Skill 1",
+          "description": "Flips an enemy behind him, dealing Physical Damage and slowing them."
+        },
+        {
+          "name": "Spear Strike",
+          "type": "Skill 2",
+          "description": "Dashes to a target, dealing Physical Damage and reducing their Movement Speed."
+        },
+        {
+          "name": "Supreme Warrior",
+          "type": "Ultimate",
+          "description": "Gains massive Movement Speed, Attack Speed and CC immunity for a short time. Removes debuffs."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 16
+    },
+    {
+      "skills": [
+        {
+          "name": "Air Superiority",
+          "type": "Passive",
+          "description": "Gains extra damage when flying and when hitting enemies while airborne."
+        },
+        {
+          "name": "Tornado Strike",
+          "type": "Skill 1",
+          "description": "Spins, dealing Physical Damage to nearby enemies."
+        },
+        {
+          "name": "Steel Cable",
+          "type": "Skill 2",
+          "description": "Throws a cable that pulls Fanny to terrain. Can throw two cables to fly. Energy-based."
+        },
+        {
+          "name": "Cut Throat",
+          "type": "Ultimate",
+          "description": "Dashes to a target, dealing massive Physical Damage. Damage increases with the target's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 17
+    },
+    {
+      "skills": [
+        {
+          "name": "Malefic Gun",
+          "type": "Passive",
+          "description": "Gains extra range and Physical Attack as she levels. Basic Attacks deal more damage from farther away."
+        },
+        {
+          "name": "Malefic Bomb",
+          "type": "Skill 1",
+          "description": "Fires a bomb that deals Physical Damage to enemies in a line."
+        },
+        {
+          "name": "Void Projectile",
+          "type": "Skill 2",
+          "description": "Fires a projectile that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Destruction Rush",
+          "type": "Ultimate",
+          "description": "Fires a massive energy blast that deals Physical Damage to enemies in a line. Range increases with level."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 18
+    },
+    {
+      "skills": [
+        {
+          "name": "Rage Mode",
+          "type": "Passive",
+          "description": "Gains Rage when dealing or taking damage. At full Rage, enters Enraged state, gaining bonus effects on all skills."
+        },
+        {
+          "name": "Despair Stomp",
+          "type": "Skill 1",
+          "description": "Jumps to a target area, dealing Physical Damage and slowing enemies. Enraged: Knocks enemies airborne."
+        },
+        {
+          "name": "Motivation Roar",
+          "type": "Skill 2",
+          "description": "Roars, healing himself and nearby allies. Enraged: Heals more and removes debuffs."
+        },
+        {
+          "name": "Minoan Fury",
+          "type": "Ultimate",
+          "description": "Slams the ground 3 times, dealing Physical Damage and knocking enemies airborne. Enraged: Larger AoE and longer knock-up."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 19
+    },
+    {
+      "skills": [
+        {
+          "name": "Noumenon Energy Core",
+          "type": "Passive",
+          "description": "Gains Energy when nearby allies are hit. At full Energy, next Basic Attack deals bonus damage and slows."
+        },
+        {
+          "name": "Charge",
+          "type": "Skill 1",
+          "description": "Dashes to a target, dealing Physical Damage and stunning them."
+        },
+        {
+          "name": "Guardian's Bulwark",
+          "type": "Skill 2",
+          "description": "Raises a shield that blocks all projectiles and Basic Attacks from the front. Can be held to absorb more."
+        },
+        {
+          "name": "Noumenon Blast",
+          "type": "Ultimate",
+          "description": "Charges up, then unleashes a blast that deals Physical Damage and stuns enemies. Longer charge = larger AoE and longer stun."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 20
+    },
+    {
+      "skills": [
+        {
+          "name": "Ninjutsu: Trace of Shadow",
+          "type": "Passive",
+          "description": "Marks enemies with Shadow Marks. Hayabusa deals extra damage to marked targets."
+        },
+        {
+          "name": "Ninjutsu: Phantom Shuriken",
+          "type": "Skill 1",
+          "description": "Throws shurikens that deal Physical Damage and slow enemies. Returns to Hayabusa."
+        },
+        {
+          "name": "Ninjutsu: Quad Shadow",
+          "type": "Skill 2",
+          "description": "Dashes and leaves a shadow. Can teleport back to the shadow. Recast to teleport to other shadows."
+        },
+        {
+          "name": "Ougi: Shadow Kill",
+          "type": "Ultimate",
+          "description": "Becomes untargetable and slashes a target multiple times, dealing Physical Damage. Damage increases with Shadow Marks."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 21
+    },
+    {
+      "skills": [
+        {
+          "name": "Power of Einherjar",
+          "type": "Passive",
+          "description": "Gains Sacred Orbs when dealing damage. Consuming a Sacred Orb causes the next Basic Attack to recover 20 (+3*Hero Level) (+20% Total Physical Attack) HP. [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Spirit Combo",
+          "type": "Skill 1",
+          "description": "Dashes and slashes, dealing Physical Damage. Consumes Sacred Orbs for bonus damage."
+        },
+        {
+          "name": "Godspeed Strike",
+          "type": "Skill 2",
+          "description": "Leaps to a target area, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Valkyrie Descent",
+          "type": "Ultimate",
+          "description": "Transforms, gaining a shield, bonus Physical Attack and enhanced Basic Attacks. Cooldown 60-44s (was 44-28s). Enhanced Basic Attacks deal 100-200 (+70% Total Physical Attack) damage. Gains 30 Movement Speed while active. HP Regen on Basic Attacks during Ultimate REMOVED. [ADJUSTED in 2.2.23]"
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 22
+    },
+    {
+      "skills": [
+        {
+          "name": "Mystic Favor",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Mystic Favor. At full stacks, next skill deals True Damage."
+        },
+        {
+          "name": "Mystic Projectile",
+          "type": "Skill 1",
+          "description": "Fires a projectile that deals Magic Damage and stuns the first enemy hit."
+        },
+        {
+          "name": "Mystic Injunction",
+          "type": "Skill 2",
+          "description": "Creates a zone that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Mystic Gush",
+          "type": "Ultimate",
+          "description": "Channels a beam of Magic Damage for 3 seconds, dealing massive damage to enemies in a line."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 23
+    },
+    {
+      "skills": [
+        {
+          "name": "Assassin Instinct",
+          "type": "Passive",
+          "description": "Enters stealth when in bushes or after not taking damage. Next Basic Attack from stealth deals bonus damage and silences the target."
+        },
+        {
+          "name": "Claw Dash",
+          "type": "Skill 1",
+          "description": "Dashes forward, dealing Physical Damage. Can be recast to dash again."
+        },
+        {
+          "name": "Smoke Bomb",
+          "type": "Skill 2",
+          "description": "Throws a smoke bomb that deals Physical Damage, slows enemies and makes Natalia untargetable to Basic Attacks while inside."
+        },
+        {
+          "name": "The Hunt",
+          "type": "Ultimate",
+          "description": "Gains Movement Speed and Attack Speed. Next Basic Attack deals bonus damage and silences."
+        }
+      ],
+      "recommendedSpells": [
+        "Execute"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 24
+    },
+    {
+      "skills": [
+        {
+          "name": "Yin Yang Gathering",
+          "type": "Passive",
+          "description": "Gains a shield and reduces damage when she retrieves her umbrella. Skills gain bonus effects when umbrella is away."
+        },
+        {
+          "name": "Seimei Umbrella Open",
+          "type": "Skill 1",
+          "description": "Throws her umbrella, dealing Magic Damage and slowing enemies. Recast to recall it."
+        },
+        {
+          "name": "Rasho Umbrella Flee",
+          "type": "Skill 2",
+          "description": "Dashes with her umbrella, dealing Magic Damage and knocking enemies back. Without umbrella, dashes to it."
+        },
+        {
+          "name": "Yin Yang Overturn",
+          "type": "Ultimate",
+          "description": "Unleashes her umbrella, dealing Magic Damage and pulling enemies. With umbrella, deals AoE damage and slows."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 25
+    },
+    {
+      "skills": [
+        {
+          "name": "Only Fast",
+          "type": "Passive",
+          "description": "Gains Movement Speed after moving a certain distance. Next Basic Attack is enhanced."
+        },
+        {
+          "name": "Jeet Kune Do",
+          "type": "Skill 1",
+          "description": "Dashes and punches 3 times, dealing Physical Damage and knocking enemies airborne on the 3rd hit."
+        },
+        {
+          "name": "Shunpo",
+          "type": "Skill 2",
+          "description": "Dashes, gaining a shield and becoming immune to CC. Next Basic Attack is enhanced."
+        },
+        {
+          "name": "The Way of Dragon",
+          "type": "Ultimate",
+          "description": "Kicks a target, dealing Physical Damage and knocking them back. Can kick them into a wall or into his team."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 26
+    },
+    {
+      "skills": [
+        {
+          "name": "Simian God",
+          "type": "Passive",
+          "description": "Summons a clone when Sun's HP drops or when he uses skills. Clones deal Physical Damage and copy Sun's attacks."
+        },
+        {
+          "name": "Golden Cudgel",
+          "type": "Skill 1",
+          "description": "Slams his cudgel, dealing Physical Damage and summoning a clone."
+        },
+        {
+          "name": "Instantaneous Move",
+          "type": "Skill 2",
+          "description": "Dashes to a target, dealing Physical Damage and summoning a clone."
+        },
+        {
+          "name": "Golden Combo",
+          "type": "Ultimate",
+          "description": "Spins, dealing Physical Damage to nearby enemies and summoning clones."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 27
+    },
+    {
+      "skills": [
+        {
+          "name": "Beta, Advance!",
+          "type": "Passive",
+          "description": "Beta marks enemies. Alpha's skills on marked targets deal extra damage and heal Alpha."
+        },
+        {
+          "name": "Rotary Impact",
+          "type": "Skill 1",
+          "description": "Dashes and slashes, dealing Physical Damage and slowing enemies. Beta follows up."
+        },
+        {
+          "name": "Force Swing",
+          "type": "Skill 2",
+          "description": "Slashes in a fan, dealing Physical Damage and healing Alpha."
+        },
+        {
+          "name": "Spear of Alpha",
+          "type": "Ultimate",
+          "description": "Dives to a target area, dealing Physical Damage and knocking enemies airborne. Beta slams down for bonus damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 28
+    },
+    {
+      "skills": [
+        {
+          "name": "Let's Go!",
+          "type": "Passive",
+          "description": "Gains Lifesteal and Movement Speed when using skills. Basic Attacks are replaced by scythe sweeps."
+        },
+        {
+          "name": "Be Good!",
+          "type": "Skill 1",
+          "description": "Sweeps her scythe, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Don't Run, Wolf King!",
+          "type": "Skill 2",
+          "description": "Dashes and slashes, dealing Physical Damage and stunning enemies."
+        },
+        {
+          "name": "I'm Offended!",
+          "type": "Ultimate",
+          "description": "Hooks enemies in a line, pulling them to Ruby and dealing Physical Damage. Can pull an entire team."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 29
+    },
+    {
+      "skills": [
+        {
+          "name": "Heavenly Vow",
+          "type": "Passive",
+          "description": "Gains bonus damage when switching weapons. Bow form deals more damage from afar, glaive form deals more damage up close."
+        },
+        {
+          "name": "One-wave Sweep",
+          "type": "Skill 1",
+          "description": "Slashes with his glaive, dealing Physical Damage and slowing enemies. Bow form: Fires an arrow."
+        },
+        {
+          "name": "Blood Flood",
+          "type": "Skill 2",
+          "description": "Fires a wave that deals Physical Damage. Glaive form: Dashes and slashes."
+        },
+        {
+          "name": "Mountain Shocker",
+          "type": "Ultimate",
+          "description": "Fires a volley of arrows across the entire map, dealing Physical Damage to all enemies hit and revealing them."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 30
+    },
+    {
+      "skills": [
+        {
+          "name": "Spear of Quiescence",
+          "type": "Passive",
+          "description": "Basic Attacks pierce through enemies, dealing Physical Damage to all enemies hit. Gains Attack Speed when hitting enemies."
+        },
+        {
+          "name": "Abyss Walker",
+          "type": "Skill 1",
+          "description": "Blinks a short distance, gaining Attack Speed and bonus damage on Basic Attacks."
+        },
+        {
+          "name": "Spear of Death",
+          "type": "Skill 2",
+          "description": "Throws a spear that deals Physical Damage and knocks enemies back. If they hit a wall, they are stunned."
+        },
+        {
+          "name": "Spear of Destruction",
+          "type": "Ultimate",
+          "description": "Throws a spear across the map, dealing Physical Damage to all enemies hit."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 31
+    },
+    {
+      "skills": [
+        {
+          "name": "Electro-airbag",
+          "type": "Passive",
+          "description": "Gains a shield when HP drops below 30%. Shield scales with Max HP."
+        },
+        {
+          "name": "Deadly Pincers",
+          "type": "Skill 1",
+          "description": "Slams the ground, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Electromag Rays",
+          "type": "Skill 2",
+          "description": "Fires rays that deal Magic Damage and slow enemies."
+        },
+        {
+          "name": "Rapid Touchdown",
+          "type": "Ultimate",
+          "description": "Transforms into a car, gaining Movement Speed. Can carry an ally. Crashing into enemies deals Physical Damage and stuns them."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 32
+    },
+    {
+      "skills": [
+        {
+          "name": "Starlit Hourglass",
+          "type": "Passive",
+          "description": "Reduces cooldowns when dealing damage with skills."
+        },
+        {
+          "name": "Stardust Shock",
+          "type": "Skill 1",
+          "description": "Fires a shockwave that deals Magic Damage to enemies in a line."
+        },
+        {
+          "name": "Planets Attack",
+          "type": "Skill 2",
+          "description": "Summons orbs that orbit Cyclops, dealing Magic Damage to nearby enemies and gaining Movement Speed."
+        },
+        {
+          "name": "Star Power Lockdown",
+          "type": "Ultimate",
+          "description": "Fires a sphere that tracks a target, dealing Magic Damage and immobilizing them."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 33
+    },
+    {
+      "skills": [
+        {
+          "name": "Scripture of the Moon Elf",
+          "type": "Passive",
+          "description": "Basic Attacks and skills charge Moonlight. At full charge, next Basic Attack heals Estes and nearby allies."
+        },
+        {
+          "name": "Moonlight Immersion",
+          "type": "Skill 1",
+          "description": "Heals a target ally and links to them, healing them over time."
+        },
+        {
+          "name": "Domain of Moon Goddess",
+          "type": "Skill 2",
+          "description": "Creates a zone that slows enemies and heals allies inside."
+        },
+        {
+          "name": "Blessing of Moon Goddess",
+          "type": "Ultimate",
+          "description": "Heals all nearby allies for a large amount and grants them Movement Speed. One of the strongest healing ultimates."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 34
+    },
+    {
+      "skills": [
+        {
+          "name": "Blessing of Wilderness",
+          "type": "Passive",
+          "description": "Regenerates HP when in bushes. Gains a shield when entering bushes."
+        },
+        {
+          "name": "Combat Ritual",
+          "type": "Skill 1",
+          "description": "Charges forward, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Art of Hunting",
+          "type": "Skill 2",
+          "description": "Slashes 3 times, dealing Physical Damage. Each slash marks the target."
+        },
+        {
+          "name": "Power of the Wilderness",
+          "type": "Ultimate",
+          "description": "Slams the ground, dealing Physical Damage to enemies in an area. Damage increases with marks."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 35
+    },
+    {
+      "skills": [
+        {
+          "name": "Pride of Ice",
+          "type": "Passive",
+          "description": "Gains Frost Energy when dealing damage. At full energy, next skill freezes enemies."
+        },
+        {
+          "name": "Frost Shock",
+          "type": "Skill 1",
+          "description": "Fires a frost blast that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Bitter Frost",
+          "type": "Skill 2",
+          "description": "Freezes enemies in a target area, dealing Magic Damage and immobilizing them."
+        },
+        {
+          "name": "Coldness Destroy",
+          "type": "Ultimate",
+          "description": "Summons a glacier that deals massive Magic Damage to enemies in an area and slows them."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 36
+    },
+    {
+      "skills": [
+        {
+          "name": "Homeland Defender",
+          "type": "Passive",
+          "description": "Gains Bravery when dealing damage. At full Bravery, next skill is enhanced."
+        },
+        {
+          "name": "Justice Blades",
+          "type": "Skill 1",
+          "description": "Throws blades that deal Physical Damage and slow enemies. Heavy form: Dashes and slashes."
+        },
+        {
+          "name": "Jungle Warrior",
+          "type": "Skill 2",
+          "description": "Dashes to a target, dealing Physical Damage. Heavy form: Spins and slashes."
+        },
+        {
+          "name": "Raging Slash",
+          "type": "Ultimate",
+          "description": "Slashes in an area, dealing Physical Damage. Enters Heavy Sword form, gaining bonus damage and CC immunity."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 37
+    },
+    {
+      "skills": [
+        {
+          "name": "Nether Snare",
+          "type": "Passive",
+          "description": "Skills apply Nether Snare. Enemies with full stacks take extra Magic Damage."
+        },
+        {
+          "name": "Deathly Grasp",
+          "type": "Skill 1",
+          "description": "Fires a claw that deals Magic Damage and terrifies enemies."
+        },
+        {
+          "name": "Cursed Oath",
+          "type": "Skill 2",
+          "description": "Creates a zone that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Eternal Guard",
+          "type": "Ultimate",
+          "description": "Summons a giant Eternal Guard that fights for Vexana, dealing Magic Damage and knocking enemies airborne."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 38
+    },
+    {
+      "skills": [
+        {
+          "name": "Full Moon Curse",
+          "type": "Passive",
+          "description": "Human form: Basic Attacks slow enemies. Wolf form: Basic Attacks deal extra damage to low-HP enemies."
+        },
+        {
+          "name": "Full Bore / Lycan Pounce",
+          "type": "Skill 1",
+          "description": "Human: Fires a shot that deals Physical Damage. Wolf: Pounces to a target, dealing Physical Damage."
+        },
+        {
+          "name": "Hunter's Steps / Bloodthirsty Howl",
+          "type": "Skill 2",
+          "description": "Human: Gains Movement Speed and Attack Speed. Wolf: Howls, gaining Attack Speed and Movement Speed."
+        },
+        {
+          "name": "Wolf Transformation",
+          "type": "Ultimate",
+          "description": "Transforms between human and wolf forms, gaining bonus effects. Wolf form gains CC immunity on transform."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 39
+    },
+    {
+      "skills": [
+        {
+          "name": "Lightwheel Mark",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Lightwheel Mark. At full stacks, marks explode for True Damage based on target's Max HP."
+        },
+        {
+          "name": "Spinning Lightwheel",
+          "type": "Skill 1",
+          "description": "Throws a lightwheel that deals Physical Damage and slows enemies. Base Physical Attack bonus 90%->20%, Sustained 20%->10% in 2.2.23. Visual and collision improved."
+        },
+        {
+          "name": "Phantom Step",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage. Now detects nearby enemy heroes throughout the dash. If no heroes, detects creeps/minions at dash end. [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Speedy Lightwheel",
+          "type": "Ultimate",
+          "description": "Gains Attack Speed and Movement Speed, and fires Lightwheels rapidly. Base Damage per Lightwheel 40->50, Move Speed 20%->30% in 2.2.23. [BUFFED]"
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 40
+    },
+    {
+      "skills": [
+        {
+          "name": "Steel Bones",
+          "type": "Passive",
+          "description": "Gains Physical Defense from lost HP. Basic Attacks heal Gatotkaca."
+        },
+        {
+          "name": "Blast Iron Fist",
+          "type": "Skill 1",
+          "description": "Slams the ground, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Unbreakable",
+          "type": "Skill 2",
+          "description": "Taunts nearby enemies, dealing Physical Damage and gaining a shield."
+        },
+        {
+          "name": "Avatar of the Guardian",
+          "type": "Ultimate",
+          "description": "Leaps to a target area, dealing Physical Damage and knocking enemies airborne. Can engage from long range."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 41
+    },
+    {
+      "skills": [
+        {
+          "name": "Magic Master",
+          "type": "Passive",
+          "description": "Basic Attacks deal extra Magic Damage. Skills reduce enemy Magic Defense."
+        },
+        {
+          "name": "Poker Trick",
+          "type": "Skill 1",
+          "description": "Throws 3 cards that deal Magic Damage. Each card reduces enemy Magic Defense."
+        },
+        {
+          "name": "Space Escape",
+          "type": "Skill 2",
+          "description": "Blinks to a target area, leaving a hat. Recast to blink back to the hat."
+        },
+        {
+          "name": "Deadly Magic",
+          "type": "Ultimate",
+          "description": "Fires a magic ring that deals Magic Damage over time. After a delay, explodes for bonus damage based on damage dealt during the ring."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 42
+    },
+    {
+      "skills": [
+        {
+          "name": "Jungle Heart",
+          "type": "Passive",
+          "description": "Gains bonus damage when moving. Basic Attacks while moving deal extra Physical Damage."
+        },
+        {
+          "name": "Strafe",
+          "type": "Skill 1",
+          "description": "Fires arrows while moving, dealing Physical Damage to enemies in a line."
+        },
+        {
+          "name": "Force of the Queen",
+          "type": "Skill 2",
+          "description": "Commands Leo to charge, dealing Physical Damage and knocking enemies back."
+        },
+        {
+          "name": "Heavy Crossbow",
+          "type": "Ultimate",
+          "description": "Gains Attack Speed and Movement Speed, and fires multiple arrows that deal Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 43
+    },
+    {
+      "skills": [
+        {
+          "name": "Earthen Fortress",
+          "type": "Passive",
+          "description": "Gains bonus Physical Defense and HP Regen when near walls. Gains a shield when using skills near walls."
+        },
+        {
+          "name": "Power of Nature",
+          "type": "Skill 1",
+          "description": "Charges up, gaining Movement Speed and a shield. Release to slam the ground, dealing Physical Damage."
+        },
+        {
+          "name": "Guardian's Barrier",
+          "type": "Skill 2",
+          "description": "Creates a wall that blocks enemy movement. Can trap enemies."
+        },
+        {
+          "name": "Wild Charge",
+          "type": "Ultimate",
+          "description": "Charges forward, dealing Physical Damage and knocking enemies airborne. Can be steered."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 44
+    },
+    {
+      "skills": [
+        {
+          "name": "Warmonger",
+          "type": "Passive",
+          "description": "Gains bonus damage when HP is low. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Demonic Grip",
+          "type": "Skill 1",
+          "description": "Throws a demonic hand that pulls the first enemy hit to Argus, dealing Physical Damage."
+        },
+        {
+          "name": "Meteoric Sword",
+          "type": "Skill 2",
+          "description": "Slashes, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Eternal Evil",
+          "type": "Ultimate",
+          "description": "Becomes immune to death for 5 seconds, gaining Movement Speed and Attack Speed. Cannot die during this time."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 45
+    },
+    {
+      "skills": [
+        {
+          "name": "Lakeshore Ambience",
+          "type": "Passive",
+          "description": "Basic Attacks and skills leave a sound wave that deals Magic Damage."
+        },
+        {
+          "name": "Avian Authority",
+          "type": "Skill 1",
+          "description": "Fires a sound wave that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Blue Nova",
+          "type": "Skill 2",
+          "description": "Fires a ball that deals Magic Damage and immobilizes enemies."
+        },
+        {
+          "name": "Swan Song",
+          "type": "Ultimate",
+          "description": "Channels, dealing Magic Damage to nearby enemies and slowing them. Gains a shield while channeling."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 46
+    },
+    {
+      "skills": [
+        {
+          "name": "Soul Cutter",
+          "type": "Passive",
+          "description": "Dashing through enemies marks them. Next Basic Attack on a marked target deals extra damage."
+        },
+        {
+          "name": "Puncture",
+          "type": "Skill 1",
+          "description": "Dashes to a target, dealing Physical Damage. Resets if it hits a marked target."
+        },
+        {
+          "name": "Thorned Rose",
+          "type": "Skill 2",
+          "description": "Dashes and slashes in an area, dealing Physical Damage and becoming untargetable."
+        },
+        {
+          "name": "Phantom Execution",
+          "type": "Ultimate",
+          "description": "Dashes forward, dealing massive Physical Damage to enemies in a line and becoming untargetable."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 47
+    },
+    {
+      "skills": [
+        {
+          "name": "Young Again",
+          "type": "Passive",
+          "description": "Upon death, becomes an egg that can move and deal damage. Revives after a short time."
+        },
+        {
+          "name": "Time Bomb",
+          "type": "Skill 1",
+          "description": "Throws a bomb that deals Magic Damage after a delay. Can be thrown multiple times."
+        },
+        {
+          "name": "Reverse Time",
+          "type": "Skill 2",
+          "description": "Pulls enemies in an area to the center, dealing Magic Damage and slowing them."
+        },
+        {
+          "name": "Time Journey",
+          "type": "Ultimate",
+          "description": "Grants nearby allies CC immunity and a shield, and removes debuffs. Hard-counters all CC ultimates."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 48
+    },
+    {
+      "skills": [
+        {
+          "name": "Thickened Blood",
+          "type": "Passive",
+          "description": "Gains Max HP from Mana. Gains HP Regen when HP is low."
+        },
+        {
+          "name": "Law and Order",
+          "type": "Skill 1",
+          "description": "Fires an energy ball that deals Magic Damage and stuns the first enemy hit."
+        },
+        {
+          "name": "Ring of Punishment",
+          "type": "Skill 2",
+          "description": "Creates a ring that deals Magic Damage to nearby enemies and slows them. Drains Mana while active."
+        },
+        {
+          "name": "Glorious Pathway",
+          "type": "Ultimate",
+          "description": "Creates a path that heals Hylos and allies on it and slows enemies. Gains Movement Speed on the path."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 49
+    },
+    {
+      "skills": [
+        {
+          "name": "Nightmaric Spawn",
+          "type": "Passive",
+          "description": "Zhask is accompanied by Nightmaric Spawn. Spawn deals Magic Damage and can be commanded."
+        },
+        {
+          "name": "Death Ray",
+          "type": "Skill 1",
+          "description": "Fires a ray that deals Magic Damage to enemies in a line."
+        },
+        {
+          "name": "Mind Eater",
+          "type": "Skill 2",
+          "description": "Summons a mind eater that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Dominator's Descent",
+          "type": "Ultimate",
+          "description": "Enhances Nightmaric Spawn, making it larger and more powerful. Spawn deals massive Magic Damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 50
+    },
+    {
+      "skills": [
+        {
+          "name": "Race Advantage",
+          "type": "Passive",
+          "description": "Gains bonus damage when enemies are silenced. Basic Attacks silence targets."
+        },
+        {
+          "name": "Shadow Raid",
+          "type": "Skill 1",
+          "description": "Dashes to a target, dealing Physical Damage and silencing them."
+        },
+        {
+          "name": "Deadly Stinger",
+          "type": "Skill 2",
+          "description": "Fires stingers that deal Physical Damage. Each stinger applies silence."
+        },
+        {
+          "name": "Dark Night Falls",
+          "type": "Ultimate",
+          "description": "Blinds the entire map for all enemies, reducing their vision. Gains Movement Speed and Attack Speed."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 51
+    },
+    {
+      "skills": [
+        {
+          "name": "Spiritual Unity",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when near allies. Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Wings by Wings",
+          "type": "Skill 1",
+          "description": "Transforms into a bird, gaining Movement Speed and flying over terrain. Can be recast to revert."
+        },
+        {
+          "name": "Energy Impact",
+          "type": "Skill 2",
+          "description": "Fires an energy blast that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Feathered Air Strike",
+          "type": "Ultimate",
+          "description": "Bombards an area multiple times, dealing massive Magic Damage to enemies hit."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 52
+    },
+    {
+      "skills": [
+        {
+          "name": "Lethal Shot",
+          "type": "Passive",
+          "description": "Gains bonus Crit Chance and Physical Attack when not taking damage. Next Basic Attack after moving deals bonus damage and has increased range."
+        },
+        {
+          "name": "Master of Camouflage",
+          "type": "Skill 1",
+          "description": "Turns invisible, gaining Movement Speed. Next Basic Attack deals bonus damage."
+        },
+        {
+          "name": "Tactical Grenade",
+          "type": "Skill 2",
+          "description": "Throws a grenade that deals Physical Damage and knocks enemies back."
+        },
+        {
+          "name": "Ultimate Snipe",
+          "type": "Ultimate",
+          "description": "Snipes a target 4 times, dealing Physical Damage. Can be cancelled. Damage increases with target's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 53
+    },
+    {
+      "skills": [
+        {
+          "name": "Mecha Suppression",
+          "type": "Passive",
+          "description": "Basic Attacks apply Mecha Suppression. At full stacks, next Basic Attack deals bonus damage."
+        },
+        {
+          "name": "Smart Missiles",
+          "type": "Skill 1",
+          "description": "Fires missiles that deal Physical Damage to enemies in a line."
+        },
+        {
+          "name": "Ejector",
+          "type": "Skill 2",
+          "description": "Throws a target (ally or enemy) to a location. Thrown enemies take Physical Damage and are stunned."
+        },
+        {
+          "name": "Unstoppable Force",
+          "type": "Ultimate",
+          "description": "Charges forward, dealing Physical Damage and knocking enemies airborne. Gains CC immunity."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 54
+    },
+    {
+      "skills": [
+        {
+          "name": "Smart Heart",
+          "type": "Passive",
+          "description": "Gains Movement Speed when near allies. Basic Attacks and skills apply Smart Heart, healing allies."
+        },
+        {
+          "name": "Love Waves",
+          "type": "Skill 1",
+          "description": "Fires love waves that deal Magic Damage to enemies and heal allies hit."
+        },
+        {
+          "name": "Puppet-on-a-String",
+          "type": "Skill 2",
+          "description": "Throws a string that deals Magic Damage and slows the first enemy hit. If they stay, they are rooted."
+        },
+        {
+          "name": "Heartguard",
+          "type": "Ultimate",
+          "description": "Attaches to an ally anywhere on the map, granting them a shield and healing them. Can cast Love Waves while attached."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 55
+    },
+    {
+      "skills": [
+        {
+          "name": "Dagger Specialist",
+          "type": "Passive",
+          "description": "Each skill stack increases Gusion's Basic Attack damage. At full stacks, next Basic Attack deals bonus damage."
+        },
+        {
+          "name": "Sword Spike",
+          "type": "Skill 1",
+          "description": "Throws a dagger that deals Magic Damage and marks the target. Recast to dash to the target."
+        },
+        {
+          "name": "Shadowblade Slaughter",
+          "type": "Skill 2",
+          "description": "Throws 5 daggers in a fan, dealing Magic Damage. Recast to recall them, dealing damage again."
+        },
+        {
+          "name": "Incandescence",
+          "type": "Ultimate",
+          "description": "Resets cooldowns of Skill 1 and Skill 2, gains Movement Speed and throws 5 extra daggers."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 56
+    },
+    {
+      "skills": [
+        {
+          "name": "Ashing",
+          "type": "Passive",
+          "description": "Skills apply Ashing. At full stacks, enemies explode, dealing Magic Damage and slowing them."
+        },
+        {
+          "name": "Burst Fireball",
+          "type": "Skill 1",
+          "description": "Throws a fireball that deals Magic Damage and slows enemies. Can be charged for more damage."
+        },
+        {
+          "name": "Searing Torrent",
+          "type": "Skill 2",
+          "description": "Unleashes a torrent of flames that deals Magic Damage and knocks enemies back."
+        },
+        {
+          "name": "Vengeance Flame",
+          "type": "Ultimate",
+          "description": "Gains CC immunity, bonus Magic Power and Movement Speed. Enhances Burst Fireball and Searing Torrent."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 57
+    },
+    {
+      "skills": [
+        {
+          "name": "Ashura's Wrath",
+          "type": "Passive",
+          "description": "Gains Attack Speed when using skills. At full stacks, next Basic Attack deals bonus damage."
+        },
+        {
+          "name": "Ashura Aura",
+          "type": "Skill 1",
+          "description": "Slashes in an area, dealing Physical Damage and pulling enemies."
+        },
+        {
+          "name": "Mortal Coil",
+          "type": "Skill 2",
+          "description": "Spins, dealing Physical Damage to nearby enemies and gaining CC immunity."
+        },
+        {
+          "name": "Decimation",
+          "type": "Ultimate",
+          "description": "Dashes to a target, dealing Physical Damage. Executes if target HP is low. Resets on kill."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 58
+    },
+    {
+      "skills": [
+        {
+          "name": "Radiance",
+          "type": "Passive",
+          "description": "Taking damage grants Radiance stacks. Each stack regenerates HP. At full stacks, gains bonus shield."
+        },
+        {
+          "name": "Ionic Edge",
+          "type": "Skill 1",
+          "description": "Slashes in a line, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Transcendent Ward",
+          "type": "Skill 2",
+          "description": "Gains a shield and Movement Speed. Removes debuffs."
+        },
+        {
+          "name": "Consecration",
+          "type": "Ultimate",
+          "description": "Gains bonus Radiance and heals over time. Deals Physical Damage to nearby enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 59
+    },
+    {
+      "skills": [
+        {
+          "name": "Ninjutsu: Equinox",
+          "type": "Passive",
+          "description": "Gains a shield when HP is full. Gains bonus Physical Attack when shield is active."
+        },
+        {
+          "name": "Ninjutsu: Petal Barrage",
+          "type": "Skill 1",
+          "description": "Basic Attacks bounce to nearby enemies, dealing Physical Damage. Drains Mana while active."
+        },
+        {
+          "name": "Ninjutsu: Soul Scroll",
+          "type": "Skill 2",
+          "description": "Throws a scroll that deals Physical Damage and slows enemies. Recovers Mana on hit."
+        },
+        {
+          "name": "Forbidden Jutsu: Higanbana",
+          "type": "Ultimate",
+          "description": "Throws a flower that deals Physical Damage and immobilizes the first enemy hit. Bounces to nearby enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 60
+    },
+    {
+      "skills": [
+        {
+          "name": "Trouble Maker",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when dealing damage. Skills apply Trouble Maker stacks."
+        },
+        {
+          "name": "Starmoon Shockwave",
+          "type": "Skill 1",
+          "description": "Fires a shockwave that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Crescent Moon",
+          "type": "Skill 2",
+          "description": "Summons a crescent moon that enhances Chang'e's skills and grants her a shield."
+        },
+        {
+          "name": "Meteor Shower",
+          "type": "Ultimate",
+          "description": "Rains meteors in a target area, dealing massive Magic Damage to enemies hit."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 61
+    },
+    {
+      "skills": [
+        {
+          "name": "Wrath of Sanction",
+          "type": "Passive",
+          "description": "Basic Attacks deal extra Magic Damage. Every 6 seconds, next Basic Attack deals bonus damage and slows."
+        },
+        {
+          "name": "Ring of Order",
+          "type": "Skill 1",
+          "description": "Throws a ring that deals Magic Damage and slows enemies. Ring returns to Kaja. Damage increased in 2.2.23."
+        },
+        {
+          "name": "Lightning Bomb",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage and leaving a bomb. Next Basic Attacks after dash deal 60-90 (+40% Total Physical Attack) extra Magic Damage (was 30-45 +30%). [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Divine Judgment",
+          "type": "Ultimate",
+          "description": "Suppresses a target, dealing Magic Damage and dragging them. Cannot be cleansed. One of the strongest single-target CC ultimates."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 62
+    },
+    {
+      "skills": [
+        {
+          "name": "Symbiosis",
+          "type": "Passive",
+          "description": "Elven form: Skills apply Symbiosis. Abyssal form: Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Abyssal Arrow / Abyssal Trap",
+          "type": "Skill 1",
+          "description": "Elven: Fires an arrow that deals Magic Damage and stuns. Longer range = longer stun. Abyssal: Places a trap that reveals enemies."
+        },
+        {
+          "name": "Primal Darkness / Soul Eater",
+          "type": "Skill 2",
+          "description": "Elven: Dashes, dealing Magic Damage. Abyssal: Deals Magic Damage and heals Selena."
+        },
+        {
+          "name": "Blessing of the Moon God / Garotte",
+          "type": "Ultimate",
+          "description": "Switches between Elven and Abyssal forms, gaining bonus effects."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 63
+    },
+    {
+      "skills": [
+        {
+          "name": "Contract: Transform",
+          "type": "Passive",
+          "description": "Gains bonus Physical Defense from Contract stacks. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Contract: Soul Steal",
+          "type": "Skill 1",
+          "description": "Next Basic Attack deals massive Physical Damage. Damage increases with Soul Steal stacks. Physical Attack Bonus 90%->110% in early game. [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Contract: Explosion",
+          "type": "Skill 2",
+          "description": "Gains a shield and deals Physical Damage to nearby enemies. Shield explodes for bonus damage."
+        },
+        {
+          "name": "Contract: Chase Fate",
+          "type": "Ultimate",
+          "description": "Reveals all enemies, then flies to a target, dealing Physical Damage and knocking them airborne."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 64
+    },
+    {
+      "skills": [
+        {
+          "name": "Battle Side by Side",
+          "type": "Passive",
+          "description": "Dexter fights alongside Claude, dealing Physical Damage. Dexter copies Claude's Basic Attacks."
+        },
+        {
+          "name": "Art of Thievery",
+          "type": "Skill 1",
+          "description": "Steals Movement Speed and Attack Speed from enemies in an area, dealing Physical Damage."
+        },
+        {
+          "name": "Battle Mirror Image",
+          "type": "Skill 2",
+          "description": "Dashes, leaving a mirror image. Recast to teleport back to the image."
+        },
+        {
+          "name": "Blazing Duet",
+          "type": "Ultimate",
+          "description": "Spins, firing rapidly at nearby enemies, dealing Physical Damage. Gains a shield while spinning."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 65
+    },
+    {
+      "skills": [
+        {
+          "name": "Windtalk",
+          "type": "Passive",
+          "description": "Gains bonus Movement Speed when dealing damage. Skills gain bonus effects at max level."
+        },
+        {
+          "name": "Wind Blade",
+          "type": "Skill 1",
+          "description": "Fires a wind blade that deals Magic Damage and slows enemies. Enhanced: Deals more damage and knocks back."
+        },
+        {
+          "name": "Windblow",
+          "type": "Skill 2",
+          "description": "Creates a windstorm that deals Magic Damage and knocks enemies airborne."
+        },
+        {
+          "name": "Windstorm",
+          "type": "Ultimate",
+          "description": "Summons a massive windstorm that deals Magic Damage to enemies in an area. Enhanced: Deals more damage and pulls enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 66
+    },
+    {
+      "skills": [
+        {
+          "name": "The Oath Keeper",
+          "type": "Passive",
+          "description": "Gains bonus damage when HP is low. Basic Attacks deal extra damage to low-HP enemies."
+        },
+        {
+          "name": "Momentum",
+          "type": "Skill 1",
+          "description": "Charges forward, dealing Physical Damage and slowing enemies. Mounted: Dashes and slashes."
+        },
+        {
+          "name": "Decimation Assault",
+          "type": "Skill 2",
+          "description": "Slashes in an area, dealing Physical Damage. Mounted: Deals more damage and knocks enemies airborne."
+        },
+        {
+          "name": "Phantom Steed",
+          "type": "Ultimate",
+          "description": "Summons Barbiel, gaining Movement Speed and enhanced skills. Mounted Leomord is faster and stronger."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 67
+    },
+    {
+      "skills": [
+        {
+          "name": "Dreamland Twist",
+          "type": "Passive",
+          "description": "Gains bonus effects based on Light/Dark balance. Skills have different effects in Light vs Dark form."
+        },
+        {
+          "name": "Starlight Pulse",
+          "type": "Skill 1",
+          "description": "Fires a starlight pulse that deals Magic Damage. Range increased in 2.2.23. Light form: Heals, Dark form: Deals more damage."
+        },
+        {
+          "name": "Chaos Assault",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage. Now detects minions/creeps after dash. [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Order / Chaos",
+          "type": "Ultimate",
+          "description": "Light form: Gains CC immunity and heals (was only debuff immunity). Dark form: Deals massive AoE Magic Damage. [BUFFED in 2.2.23]"
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 68
+    },
+    {
+      "skills": [
+        {
+          "name": "Ame no Habakiri",
+          "type": "Passive",
+          "description": "Gains bonus damage when enemies are marked. Basic Attacks deal extra damage to marked targets."
+        },
+        {
+          "name": "Ninjutsu: Demon Feast",
+          "type": "Skill 1",
+          "description": "Summons a demon that deals Physical Damage and steals enemy buffs. Heals Hanzo."
+        },
+        {
+          "name": "Ninjutsu: Soul Reap",
+          "type": "Skill 2",
+          "description": "Fires a soul reap that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Kinjutsu: Pinnacle Ninja",
+          "type": "Ultimate",
+          "description": "Transforms into demon form, gaining Movement Speed and enhanced Basic Attacks. Demon can assassinate enemies while Hanzo's body stays safe."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 69
+    },
+    {
+      "skills": [
+        {
+          "name": "Deadly Thorns",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Deadly Thorns. Enemies who attack Belerick take reflected damage and are slowed."
+        },
+        {
+          "name": "Ancient Seed",
+          "type": "Skill 1",
+          "description": "Throws a seed that deals Magic Damage and slows enemies. Seed grows into a vine that roots enemies."
+        },
+        {
+          "name": "Flower of Life",
+          "type": "Skill 2",
+          "description": "Heals Belerick and nearby allies. Gains a shield."
+        },
+        {
+          "name": "Wrath of Dryad",
+          "type": "Ultimate",
+          "description": "Roots enemies in an area, dealing Magic Damage. Belerick gains bonus Physical Defense."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 70
+    },
+    {
+      "skills": [
+        {
+          "name": "Chemist's Instinct",
+          "type": "Passive",
+          "description": "Basic Attacks deal Magic Damage. Gains bonus Magic Power from Physical Attack items."
+        },
+        {
+          "name": "Energy Transformation",
+          "type": "Skill 1",
+          "description": "Sprays chemicals that deal Magic Damage to enemies in a line. Can be aimed while moving."
+        },
+        {
+          "name": "Chemical Refinement",
+          "type": "Skill 2",
+          "description": "Throws a chemical that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Maximum Charge",
+          "type": "Ultimate",
+          "description": "Charges a massive blast that deals Magic Damage to enemies in a line."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 71
+    },
+    {
+      "skills": [
+        {
+          "name": "Grand Lord Lava",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Scorch. Enemies with Scorch take extra damage."
+        },
+        {
+          "name": "Molten Scythes",
+          "type": "Skill 1",
+          "description": "Throws scythes that deal Physical Damage and slow enemies. Recast to recall them."
+        },
+        {
+          "name": "Chasm Trample",
+          "type": "Skill 2",
+          "description": "Jumps to a target area, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Cauterant Inferno",
+          "type": "Ultimate",
+          "description": "Gains bonus Physical Attack, Lifesteal and Movement Speed. Deals Physical Damage to nearby enemies and heals Thamuz."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 72
+    },
+    {
+      "skills": [
+        {
+          "name": "Key Insight",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when dealing damage. Skills reduce cooldowns."
+        },
+        {
+          "name": "Synchro Fission",
+          "type": "Skill 1",
+          "description": "Fires a fission blast that deals Magic Damage to enemies in an area."
+        },
+        {
+          "name": "Chrono Dash",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage and gaining a shield. Reduces cooldown of Synchro Fission."
+        },
+        {
+          "name": "Zaman Force",
+          "type": "Ultimate",
+          "description": "Creates a zone that reduces cooldowns of Harith's skills. Harith can dash repeatedly inside the zone."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 73
+    },
+    {
+      "skills": [
+        {
+          "name": "Courageous Shield",
+          "type": "Passive",
+          "description": "Gains a shield when using skills. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Spear of Glory",
+          "type": "Skill 1",
+          "description": "Throws a spear that deals Physical Damage and pulls enemies."
+        },
+        {
+          "name": "Shield Assault",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "King's Calling",
+          "type": "Ultimate",
+          "description": "Creates a zone that prevents enemies from dashing and deals Physical Damage. Hard-counters dash heroes like Fanny, Lancelot, Hayabusa."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 74
+    },
+    {
+      "skills": [
+        {
+          "name": "Thalassophobia",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when near enemies. Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Ocean Ode",
+          "type": "Skill 1",
+          "description": "Turns into a wave, gaining Movement Speed and CC immunity. Can crash into enemies, dealing Magic Damage."
+        },
+        {
+          "name": "Breath of the Ocean",
+          "type": "Skill 2",
+          "description": "Summons a wave that deals Magic Damage and knocks enemies airborne."
+        },
+        {
+          "name": "Rough Waves",
+          "type": "Ultimate",
+          "description": "Unleashes waves that deal massive Magic Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 75
+    },
+    {
+      "skills": [
+        {
+          "name": "Vicious Retrieval",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when enemies die nearby. Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Shadow Stampede",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Magic Damage and gaining a shield."
+        },
+        {
+          "name": "Ghost Bursters",
+          "type": "Skill 2",
+          "description": "Fires ghosts that deal Magic Damage to enemies in an area."
+        },
+        {
+          "name": "Cult Altar",
+          "type": "Ultimate",
+          "description": "Creates an altar that revives allies who die inside it. Allies revive with HP and gain Movement Speed."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 76
+    },
+    {
+      "skills": [
+        {
+          "name": "Chivalry Fist",
+          "type": "Passive",
+          "description": "Basic Attacks stack Chivalry Fist. At full stacks, next Basic Attack deals bonus damage and knocks enemies back."
+        },
+        {
+          "name": "Fist Wind",
+          "type": "Skill 1",
+          "description": "Fires a fist wind that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Fist Break",
+          "type": "Skill 2",
+          "description": "Dashes, creating a wall that blocks enemy movement. Enemies hit are stunned."
+        },
+        {
+          "name": "Fist Crack",
+          "type": "Ultimate",
+          "description": "Unleashes a flurry of punches that deal Physical Damage to enemies in front. Damage increases if enemies are against a wall."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 77
+    },
+    {
+      "skills": [
+        {
+          "name": "Spell Curse",
+          "type": "Passive",
+          "description": "Gains bonus Physical Defense when using skills. Basic Attacks heal Khufra."
+        },
+        {
+          "name": "Tyrant's Revenge",
+          "type": "Skill 1",
+          "description": "Dashes to a target area, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Bouncing Ball",
+          "type": "Skill 2",
+          "description": "Turns into a ball, gaining Movement Speed and bouncing. Enemies who dash into the ball are knocked up and take damage. Hard-counters all dashes."
+        },
+        {
+          "name": "Tyrant's Rage",
+          "type": "Ultimate",
+          "description": "Slams the ground, dealing Physical Damage and knocking enemies airborne. If enemies hit a wall, they take bonus damage and are stunned."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 78
+    },
+    {
+      "skills": [
+        {
+          "name": "Caprice",
+          "type": "Passive",
+          "description": "Granger has 6 bullets. The last bullet deals Crit Damage. Gains bonus Physical Attack from items."
+        },
+        {
+          "name": "Rhapsody",
+          "type": "Skill 1",
+          "description": "Fires 6 bullets in a line, dealing Physical Damage. Last bullet crits."
+        },
+        {
+          "name": "Rondo",
+          "type": "Skill 2",
+          "description": "Dashes, gaining Movement Speed. Next Basic Attack is enhanced."
+        },
+        {
+          "name": "Death Sonata",
+          "type": "Ultimate",
+          "description": "Fires 3 super bullets that deal massive Physical Damage to enemies hit. Each bullet slows enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 79
+    },
+    {
+      "skills": [
+        {
+          "name": "Super Magic",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Super Magic. At full stacks, next skill deals bonus Magic Damage."
+        },
+        {
+          "name": "Energy Wave",
+          "type": "Skill 1",
+          "description": "Fires an energy wave that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Spatial Migration",
+          "type": "Skill 2",
+          "description": "Dashes to a target area, dealing Magic Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Violet Requiem",
+          "type": "Ultimate",
+          "description": "Unleashes a burst of Magic Damage to nearby enemies, dealing massive damage if they are airborne."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 80
+    },
+    {
+      "skills": [
+        {
+          "name": "Starmoon Shield",
+          "type": "Passive",
+          "description": "Steals enemy shields and converts them into her own shield. Basic Attacks deal Magic Damage."
+        },
+        {
+          "name": "Frostmoon Shield",
+          "type": "Skill 1",
+          "description": "Gains a shield and deals Magic Damage to nearby enemies. Shield scales with Max HP."
+        },
+        {
+          "name": "Starmoon Casket",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage and gaining a shield. Can be recast to dash again."
+        },
+        {
+          "name": "Falling Starmoon",
+          "type": "Ultimate",
+          "description": "Leaps to a target area, dealing Magic Damage and slowing enemies. Gains a massive shield."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Impure Rage"
+        ]
+      },
+      "id": 81
+    },
+    {
+      "skills": [
+        {
+          "name": "Body of Smith",
+          "type": "Passive",
+          "description": "Gains bonus Physical Defense and HP from items. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Revenge Strike",
+          "type": "Skill 1",
+          "description": "Slams his hammer, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Execution Strike",
+          "type": "Skill 2",
+          "description": "Slashes in a line, dealing Physical Damage. Can be cast 3 times, each time dealing more damage."
+        },
+        {
+          "name": "Penalty Zone",
+          "type": "Ultimate",
+          "description": "Leaps to a target area, dealing massive Physical Damage and slowing enemies. Enemies in the center take more damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 82
+    },
+    {
+      "skills": [
+        {
+          "name": "Firaga Armor",
+          "type": "Passive",
+          "description": "X.Borg wears Firaga Armor that grants him a shield. When armor breaks, X.Borg gains Movement Speed."
+        },
+        {
+          "name": "Fire Missiles",
+          "type": "Skill 1",
+          "description": "Fires missiles that deal Physical Damage and burn enemies."
+        },
+        {
+          "name": "Fire Stake",
+          "type": "Skill 2",
+          "description": "Stabs the ground, dealing Physical Damage and pulling enemies."
+        },
+        {
+          "name": "Last Insanity",
+          "type": "Ultimate",
+          "description": "Self-destructs, dealing massive Physical Damage to nearby enemies. X.Borg survives with low HP and gains bonus damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 83
+    },
+    {
+      "skills": [
+        {
+          "name": "Cloud Walker",
+          "type": "Passive",
+          "description": "Gains bonus Lightness when on walls. Can run on walls, gaining Movement Speed and Lightness."
+        },
+        {
+          "name": "Finch Poise",
+          "type": "Skill 1",
+          "description": "Leaps to a wall, gaining Lightness. Can jump between walls."
+        },
+        {
+          "name": "Defiant Sword",
+          "type": "Skill 2",
+          "description": "Dashes to a target, dealing Physical Damage. Damage increases with Lightness."
+        },
+        {
+          "name": "Tempest of Blades",
+          "type": "Ultimate",
+          "description": "Leaps into the air, becoming untargetable, then slams down, dealing massive Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 84
+    },
+    {
+      "skills": [
+        {
+          "name": "Wrath of the Abyss",
+          "type": "Passive",
+          "description": "Basic Attacks reduce enemy Physical Defense. At full stacks, next skill deals bonus damage."
+        },
+        {
+          "name": "Spectre Step",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Abysm Strike",
+          "type": "Skill 2",
+          "description": "Slashes in a line, dealing Physical Damage and reducing enemy Physical Defense."
+        },
+        {
+          "name": "The Destruction",
+          "type": "Ultimate",
+          "description": "Dashes to a target, dealing massive Physical Damage. Damage increases with target's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 85
+    },
+    {
+      "skills": [
+        {
+          "name": "Angry Gloom",
+          "type": "Passive",
+          "description": "Shadow Energy deals extra Magic Damage when it hits the same target multiple times."
+        },
+        {
+          "name": "Magic Shockwave",
+          "type": "Skill 1",
+          "description": "Throws a Shadow Energy ball that deals Magic Damage and slows enemies. Ball explodes on hit."
+        },
+        {
+          "name": "Shadow Energy",
+          "type": "Skill 2",
+          "description": "Throws 5 Shadow Energy balls that deal Magic Damage. Balls can be detonated by Magic Shockwave."
+        },
+        {
+          "name": "Black Shoe",
+          "type": "Ultimate",
+          "description": "Returns to a previous location, restoring HP and Mana. Can escape any dive."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 86
+    },
+    {
+      "skills": [
+        {
+          "name": "Baxia Mark",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Baxia Mark, reducing enemy Healing and Shield effects."
+        },
+        {
+          "name": "Baxia-Shield Unity",
+          "type": "Skill 1",
+          "description": "Turns into a shield, gaining Movement Speed and rolling. Crashing into enemies deals Physical Damage and knocks them airborne."
+        },
+        {
+          "name": "Shield of Spirit",
+          "type": "Skill 2",
+          "description": "Throws a shield that deals Physical Damage and slows enemies. Shield returns to Baxia."
+        },
+        {
+          "name": "Tortoise's Puissance",
+          "type": "Ultimate",
+          "description": "Gains bonus Movement Speed and Physical Defense. Deals Physical Damage to nearby enemies and reduces their healing."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 87
+    },
+    {
+      "skills": [
+        {
+          "name": "Ancient Strength",
+          "type": "Passive",
+          "description": "Has 3 HP bars. Gains bonus Physical Attack and Movement Speed as HP bars are lost. Basic Attack bonus damage reduced 30%->15% in 2.2.23. [NERFED]"
+        },
+        {
+          "name": "Howl Shock",
+          "type": "Skill 1",
+          "description": "Roars, dealing Physical Damage and slowing enemies. Gains Movement Speed."
+        },
+        {
+          "name": "Wild Power",
+          "type": "Skill 2",
+          "description": "Unleashes wild power, dealing Physical Damage and gaining bonus Attack Speed. HP Threshold effect no longer stacks in 2.2.23. [NERFED]"
+        },
+        {
+          "name": "Thunderclap",
+          "type": "Ultimate",
+          "description": "Slams the ground, dealing Physical Damage and knocking enemies airborne. Damage increases with missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 88
+    },
+    {
+      "skills": [
+        {
+          "name": "Tiger Pace",
+          "type": "Passive",
+          "description": "Reveals Weaknesses on enemies. Hitting all Weaknesses unlocks Crossbow of Tang."
+        },
+        {
+          "name": "Swallow's Path",
+          "type": "Skill 1",
+          "description": "Throws a swallow that deals Physical Damage and reveals enemies."
+        },
+        {
+          "name": "Needles in Flowers",
+          "type": "Skill 2",
+          "description": "Removes debuffs, gains Movement Speed and dashes. Can be used to dodge CC."
+        },
+        {
+          "name": "Crossbow of Tang",
+          "type": "Ultimate",
+          "description": "Unleashes a barrage of arrows that deal Physical Damage to enemies. Can only be used after hitting all Weaknesses."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 89
+    },
+    {
+      "skills": [
+        {
+          "name": "Knightess' Resolve",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Knightess' Resolve. At full stacks, next skill deals bonus Magic Damage."
+        },
+        {
+          "name": "Cometic Lance",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Magic Damage and stunning enemies."
+        },
+        {
+          "name": "Spiral Strangling",
+          "type": "Skill 2",
+          "description": "Spins, dealing Magic Damage and pulling enemies."
+        },
+        {
+          "name": "Imperial Justice",
+          "type": "Ultimate",
+          "description": "Creates a circle that traps enemies inside. Silvanna gains bonus Magic Power and Lifesteal inside the circle."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 90
+    },
+    {
+      "skills": [
+        {
+          "name": "Overflowing",
+          "type": "Passive",
+          "description": "Gains Max Mana and Magic Power when dealing damage with skills. Stacks indefinitely."
+        },
+        {
+          "name": "Bat Impact",
+          "type": "Skill 1",
+          "description": "Fires a bat that deals Magic Damage. Gains Overflowing stacks on hit."
+        },
+        {
+          "name": "Sanguine Claws",
+          "type": "Skill 2",
+          "description": "Summons claws that deal Magic Damage and immobilize enemies."
+        },
+        {
+          "name": "Bats Feast",
+          "type": "Ultimate",
+          "description": "Summons a swarm of bats that deal Magic Damage to enemies in an area and heal Cecilion."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 91
+    },
+    {
+      "skills": [
+        {
+          "name": "Vampire Pact",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when near allies. Basic Attacks steal HP."
+        },
+        {
+          "name": "Crimson Flower",
+          "type": "Skill 1",
+          "description": "Throws a flower that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Bloodbath",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage and gaining a shield."
+        },
+        {
+          "name": "Curse of Blood",
+          "type": "Ultimate",
+          "description": "Binds enemies together, dealing Magic Damage. Linked enemies share damage and CC. One of the strongest AoE control ultimates."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 92
+    },
+    {
+      "skills": [
+        {
+          "name": "Frigid Breath",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Frigid Breath. Enemies with full stacks are frozen."
+        },
+        {
+          "name": "Annihilate",
+          "type": "Skill 1",
+          "description": "Slams the ground, dealing Magic Damage and slowing enemies. Base Damage 115-300 -> 90-260, Cooldown 4.5s -> 5.0s in 2.2.23. [NERFED]"
+        },
+        {
+          "name": "Perfect Match",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage and knocking enemies airborne. Can carry an ally."
+        },
+        {
+          "name": "Fatal Links",
+          "type": "Ultimate",
+          "description": "Grabs nearby enemies, pulling them together and dealing Magic Damage. One of the strongest AoE CC ultimates."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 93
+    },
+    {
+      "skills": [
+        {
+          "name": "Biting Cold",
+          "type": "Passive",
+          "description": "Kupa's Wolf Soul converts to Frost. Basic Attacks and skills apply Frost. At full Frost, enemies are frozen. [REVAMPED in 2.2.23]"
+        },
+        {
+          "name": "Icefield Sprint / Alpha Assault",
+          "type": "Skill 1",
+          "description": "Popol: Dashes, gaining Movement Speed. Kupa: Dashes to a target, dealing Physical Damage. [REVAMPED]"
+        },
+        {
+          "name": "Kupa, Help Me! / Kupa, Surprise Attack!",
+          "type": "Skill 2",
+          "description": "Calls Kupa to attack a target, dealing Physical Damage and stunning them. [REVAMPED]"
+        },
+        {
+          "name": "We Are Icefield Predators",
+          "type": "Ultimate",
+          "description": "Popol rides Kupa, gaining bonus Physical Attack, Movement Speed and CC immunity. Kupa's attacks deal bonus damage. [REVAMPED — Mount Form]"
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 94
+    },
+    {
+      "skills": [
+        {
+          "name": "Cursing Touch",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Cursing Touch. Enemies with full stacks take extra damage and Yu Zhong heals."
+        },
+        {
+          "name": "Dragon Tail",
+          "type": "Skill 1",
+          "description": "Sweeps his tail, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Soul Grip",
+          "type": "Skill 2",
+          "description": "Grabs enemies, dealing Physical Damage and pulling them."
+        },
+        {
+          "name": "Black Dragon Form",
+          "type": "Ultimate",
+          "description": "Transforms into a Black Dragon, gaining Movement Speed, CC immunity and enhanced skills. Can fly over terrain."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 95
+    },
+    {
+      "skills": [
+        {
+          "name": "Duality",
+          "type": "Passive",
+          "description": "Skills apply Yin or Yang marks. Enemies with both marks take extra Magic Damage and are pulled together."
+        },
+        {
+          "name": "Dispersion",
+          "type": "Skill 1",
+          "description": "Fires a Yin-Yang blast that deals Magic Damage. Applies Yin or Yang mark."
+        },
+        {
+          "name": "Rotation",
+          "type": "Skill 2",
+          "description": "Creates a Yin-Yang circle that deals Magic Damage and pulls enemies."
+        },
+        {
+          "name": "Diversion",
+          "type": "Ultimate",
+          "description": "Creates a teleport circle that moves Luo Yi and nearby allies to a target location. Can teleport an entire team across the map."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 96
+    },
+    {
+      "skills": [
+        {
+          "name": "Elapsed Daytime",
+          "type": "Passive",
+          "description": "Gains bonus damage when dashing. Basic Attacks after dashing deal extra Physical Damage."
+        },
+        {
+          "name": "Shadow Slash",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage. Can be held to charge for more damage."
+        },
+        {
+          "name": "An Eye for An Eye",
+          "type": "Skill 2",
+          "description": "Dashes, becoming immune to CC and dealing Physical Damage. Counters enemy CC."
+        },
+        {
+          "name": "Alecto: Final Blow",
+          "type": "Ultimate",
+          "description": "Dashes forward, dealing massive Physical Damage to enemies in a line. Gains CC immunity."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 97
+    },
+    {
+      "skills": [
+        {
+          "name": "Sand Walk",
+          "type": "Passive",
+          "description": "Gains Movement Speed when moving. Next Basic Attack after moving deals bonus damage and slows."
+        },
+        {
+          "name": "Desert Tornado",
+          "type": "Skill 1",
+          "description": "Spins, dealing Physical Damage to nearby enemies. Can be held to charge for more damage."
+        },
+        {
+          "name": "Quicksand Guard",
+          "type": "Skill 2",
+          "description": "Creates a sand guard that heals Khaleed and reduces damage taken."
+        },
+        {
+          "name": "Raging Sandstorm",
+          "type": "Ultimate",
+          "description": "Dashes to a target area, dealing Physical Damage and knocking enemies airborne."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 98
+    },
+    {
+      "skills": [
+        {
+          "name": "Big Guy",
+          "type": "Passive",
+          "description": "Detona grows when Barats deals damage. Larger Detona deals more damage and has more HP."
+        },
+        {
+          "name": "So-Called Teamwork",
+          "type": "Skill 1",
+          "description": "Detona spits acid that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Missile Expert",
+          "type": "Skill 2",
+          "description": "Fires missiles that deal Physical Damage to enemies in a line."
+        },
+        {
+          "name": "Detona's Welcome",
+          "type": "Ultimate",
+          "description": "Detona eats a target, dealing Physical Damage. Can spit them out or swallow them."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 99
+    },
+    {
+      "skills": [
+        {
+          "name": "Abyss Corrosion",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Abyss Mark. Enemies with full marks take extra Physical Damage."
+        },
+        {
+          "name": "Abyss Impact",
+          "type": "Skill 1",
+          "description": "Fires a shockwave that deals Physical Damage and slows enemies. Damage increases with Abyss Marks."
+        },
+        {
+          "name": "Corrosive Strike",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage and slowing enemies. Gains Movement Speed."
+        },
+        {
+          "name": "Torn-Apart Memory",
+          "type": "Ultimate",
+          "description": "Fires a massive blast that deals Physical Damage to enemies in a line. Damage increases with Abyss Marks and target's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 100
+    },
+    {
+      "skills": [
+        {
+          "name": "Galactic Power",
+          "type": "Passive",
+          "description": "Gains Galactic Power when dealing damage. At full power, next skill deals bonus Magic Damage."
+        },
+        {
+          "name": "Void Blast",
+          "type": "Skill 1",
+          "description": "Fires a void blast that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Void Crystal",
+          "type": "Skill 2",
+          "description": "Creates a crystal that deals Magic Damage and slows enemies in an area."
+        },
+        {
+          "name": "Real World Manipulation",
+          "type": "Ultimate",
+          "description": "Creates a starfield that deals massive Magic Damage to enemies inside. Can tap to deal damage in different areas."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 101
+    },
+    {
+      "skills": [
+        {
+          "name": "Ancestral Guidance",
+          "type": "Passive",
+          "description": "Gains Movement Speed when near allies. Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Soul Bloom",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Magic Damage to enemies. Can be recast to dash again."
+        },
+        {
+          "name": "Guiding Wind",
+          "type": "Skill 2",
+          "description": "Dashes to an ally, granting them a shield and Movement Speed. Can be recast to dash again."
+        },
+        {
+          "name": "Circling Eagle",
+          "type": "Ultimate",
+          "description": "Flies to a target, dealing Magic Damage. Can carry an ally with her. Ally can choose to dash with Mathilda."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 102
+    },
+    {
+      "skills": [
+        {
+          "name": "Champ Stance",
+          "type": "Passive",
+          "description": "Gains Champ Stance stacks when dealing damage. At full stacks, next skill is enhanced."
+        },
+        {
+          "name": "Heavy Left Punch",
+          "type": "Skill 1",
+          "description": "Punches, dealing Physical Damage and gaining a shield. Enhanced: Deals more damage and knocks back."
+        },
+        {
+          "name": "Jab",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage. Enhanced: Dashes farther and deals more damage."
+        },
+        {
+          "name": "Knockout Strike",
+          "type": "Ultimate",
+          "description": "Uppercut that deals massive Physical Damage and knocks enemies airborne. Enhanced: Deals more damage and knocks back farther."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 103
+    },
+    {
+      "skills": [
+        {
+          "name": "Stick, Stick",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Goo. Enemies with full Goo are slowed and take extra damage."
+        },
+        {
+          "name": "Slam, Slam",
+          "type": "Skill 1",
+          "description": "Slams, dealing Magic Damage and slowing enemies."
+        },
+        {
+          "name": "Pass, Pass",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage. Damage Growth 9->12 per level, Total Magic Power Bonus 45%->35% in 2.2.23. [ADJUSTED]"
+        },
+        {
+          "name": "Grab, Grab",
+          "type": "Ultimate",
+          "description": "Splits into Goos and attaches to a target, dealing Magic Damage. Damage 400-650 -> 350-500 base, 80%->70% Total Magic Power in 2.2.23. [NERFED]"
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 104
+    },
+    {
+      "skills": [
+        {
+          "name": "Mechanical Genius",
+          "type": "Passive",
+          "description": "Can switch between 4 weapons. Each weapon has different Basic Attack range and damage."
+        },
+        {
+          "name": "Renner / Bennett / Wesker / Nibiru",
+          "type": "Skill 1",
+          "description": "Switches weapons. Renner: Sniper, Bennett: AoE, Wesker: Shotgun, Nibiru: SMG."
+        },
+        {
+          "name": "Tactical Reposition",
+          "type": "Skill 2",
+          "description": "Dashes, gaining Movement Speed. Can be used to reposition."
+        },
+        {
+          "name": "Need Backup / Renner's Apathy / Bennett's Rage / Wesker's Elation / Nibiru's Passion",
+          "type": "Ultimate",
+          "description": "Unleashes a powerful attack with the current weapon. Each weapon has a different ultimate."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 105
+    },
+    {
+      "skills": [
+        {
+          "name": "Demonic Force",
+          "type": "Passive",
+          "description": "Gains Demonic Force when enemies dash nearby. At full stacks, next skill deals bonus damage."
+        },
+        {
+          "name": "Astaros Eye",
+          "type": "Skill 1",
+          "description": "Fires an eye that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Malefic Terror",
+          "type": "Skill 2",
+          "description": "Dashes to a target, dealing Physical Damage. If target dashed recently, deals bonus damage."
+        },
+        {
+          "name": "Demonic Intuition",
+          "type": "Ultimate",
+          "description": "Leaps to a target area, dealing Physical Damage and knocking enemies airborne. Can be cast when enemies dash."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 106
+    },
+    {
+      "skills": [
+        {
+          "name": "Theory of Everything",
+          "type": "Passive",
+          "description": "Basic Attacks deal Magic Damage. Gains bonus Magic Power from Physical Attack items."
+        },
+        {
+          "name": "Superposition",
+          "type": "Skill 1",
+          "description": "Fires a blast that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Interference",
+          "type": "Skill 2",
+          "description": "Creates a spacetime rift that deals Magic Damage and pulls enemies."
+        },
+        {
+          "name": "Entropy",
+          "type": "Ultimate",
+          "description": "Summons a spacetime clone that copies Natan's Basic Attacks and skills. Clone deals Magic Damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 107
+    },
+    {
+      "skills": [
+        {
+          "name": "Fighting Spirit",
+          "type": "Passive",
+          "description": "Gains bonus Physical Attack when dealing damage. Stacks up to 5 times."
+        },
+        {
+          "name": "Aulus, Charge!",
+          "type": "Skill 1",
+          "description": "Charges forward, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "The Power of Axe",
+          "type": "Skill 2",
+          "description": "Slashes in an area, dealing Physical Damage."
+        },
+        {
+          "name": "Undying Fury",
+          "type": "Ultimate",
+          "description": "Gains bonus Physical Attack and Movement Speed. Enhanced Basic Attacks deal bonus damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 108
+    },
+    {
+      "skills": [
+        {
+          "name": "Invisible Armor",
+          "type": "Passive",
+          "description": "Gains bonus damage when invisible. Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Slayer Blades",
+          "type": "Skill 1",
+          "description": "Throws blades that deal Magic Damage. Can be recast to recall them."
+        },
+        {
+          "name": "Demonic Force",
+          "type": "Skill 2",
+          "description": "Turns invisible, gaining Movement Speed. Next Basic Attack deals bonus damage."
+        },
+        {
+          "name": "Endless Blades",
+          "type": "Ultimate",
+          "description": "Unleashes a barrage of blades that deal massive Magic Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 109
+    },
+    {
+      "skills": [
+        {
+          "name": "Primal Force",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when dealing damage to enemies. Basic Attacks deal extra Magic Damage."
+        },
+        {
+          "name": "Terrify",
+          "type": "Skill 1",
+          "description": "Fires a blast that deals Magic Damage and terrifies enemies."
+        },
+        {
+          "name": "Shadow Strike",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage and gaining a shield."
+        },
+        {
+          "name": "I Am You",
+          "type": "Ultimate",
+          "description": "Steals an enemy hero's ultimate, gaining their ultimate and bonus effects. Can steal any ultimate in the game."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 110
+    },
+    {
+      "skills": [
+        {
+          "name": "Overload",
+          "type": "Passive",
+          "description": "Gains bonus Physical Attack when HP is low. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Earth Shatter",
+          "type": "Skill 1",
+          "description": "Slams the ground, dealing Physical Damage and knocking enemies airborne. Marksman form: Fires a blast."
+        },
+        {
+          "name": "Onward",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage. Marksman form: Dashes and fires."
+        },
+        {
+          "name": "Primal Wrath",
+          "type": "Ultimate",
+          "description": "Transforms between Phylax and Edith forms. Phylax: Tank form, Edith: Marksman form with enhanced Basic Attacks."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 111
+    },
+    {
+      "skills": [
+        {
+          "name": "Dew",
+          "type": "Passive",
+          "description": "Gains Dew when dealing damage. At full Dew, next skill heals allies."
+        },
+        {
+          "name": "Sow",
+          "type": "Skill 1",
+          "description": "Throws a seed that deals Magic Damage and slows enemies. Seed grows into a flower that heals allies."
+        },
+        {
+          "name": "Energy Seed",
+          "type": "Skill 2",
+          "description": "Throws a seed that deals Magic Damage and heals allies."
+        },
+        {
+          "name": "Bloom",
+          "type": "Ultimate",
+          "description": "Heals all allies globally, granting them a shield and Movement Speed. One of the strongest global healing ultimates."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 112
+    },
+    {
+      "skills": [
+        {
+          "name": "Leave It To Me",
+          "type": "Passive",
+          "description": "Gains bonus damage when HP is low. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Charged Punch",
+          "type": "Skill 1",
+          "description": "Charges, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Instant Blast",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage and knocking enemies back."
+        },
+        {
+          "name": "My Turn",
+          "type": "Ultimate",
+          "description": "Traps a target in a domain, dealing Physical Damage. Inside the domain, Yin deals bonus damage and Lieh deals massive damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 113
+    },
+    {
+      "skills": [
+        {
+          "name": "Doll Buster",
+          "type": "Passive",
+          "description": "Basic Attacks deal extra damage to dolls. Dolls copy Melissa's Basic Attacks."
+        },
+        {
+          "name": "Falling!",
+          "type": "Skill 1",
+          "description": "Throws a doll that deals Physical Damage. Now removes a Movement Speed effect (from boots) when triggered (was 30% slow). [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Eyes on You!",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage. Now detects minions/creeps after the dash. [BUFFED in 2.2.23]"
+        },
+        {
+          "name": "Go! Muddles!",
+          "type": "Ultimate",
+          "description": "Summons Muddles that deal Physical Damage and slow enemies. Dolls link to enemies, dealing bonus damage."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 114
+    },
+    {
+      "skills": [
+        {
+          "name": "Transcendence",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when dealing damage. Skills gain bonus effects at max level."
+        },
+        {
+          "name": "Infinite Extension",
+          "type": "Skill 1",
+          "description": "Fires a beam that deals Magic Damage. Physical Attack Bonus 60%->75% in 2.2.23. [BUFFED]"
+        },
+        {
+          "name": "Mystic Field",
+          "type": "Skill 2",
+          "description": "Creates a field that deals Magic Damage and slows enemies. Physical Attack Bonus 30%->50% in 2.2.23. [BUFFED]"
+        },
+        {
+          "name": "Dawning Light",
+          "type": "Ultimate",
+          "description": "Fires a massive beam across the map, dealing massive Magic Damage to all enemies hit."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 115
+    },
+    {
+      "skills": [
+        {
+          "name": "Smith's Legacy",
+          "type": "Passive",
+          "description": "Skills gain bonus effects when chained. Enhanced skills deal more damage and have bonus effects."
+        },
+        {
+          "name": "Scythe",
+          "type": "Skill 1",
+          "description": "Throws a scythe that deals Magic Damage. Enhanced: Deals more damage and pulls enemies."
+        },
+        {
+          "name": "Sword",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Magic Damage. Enhanced: Dashes farther and deals more damage."
+        },
+        {
+          "name": "Chain",
+          "type": "Skill 3",
+          "description": "Throws a chain that deals Magic Damage and immobilizes enemies. Enhanced: Deals more damage and stuns longer."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 116
+    },
+    {
+      "skills": [
+        {
+          "name": "Crystalline Armor",
+          "type": "Passive",
+          "description": "Gains bonus Physical Defense when using skills. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Piercing Appraisal",
+          "type": "Skill 1",
+          "description": "Slashes, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Brave Assault",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Appraiser's Wrath",
+          "type": "Ultimate",
+          "description": "Slams, dealing massive Physical Damage. Damage increases with Fredrinn's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 117
+    },
+    {
+      "skills": [
+        {
+          "name": "Humph, Joy's Angry!",
+          "type": "Passive",
+          "description": "Gains bonus damage when using skills in rhythm. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Meow, Rhythm Joy!",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage. Can be recast to dash again."
+        },
+        {
+          "name": "Look, Leonin Crystal!",
+          "type": "Skill 2",
+          "description": "Throws a crystal that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Ha, Electrifying Beats!",
+          "type": "Ultimate",
+          "description": "Unleashes a barrage of beats that deal massive Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 118
+    },
+    {
+      "skills": [
+        {
+          "name": "Star Shatter",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Star Shatter. Enemies with full stacks take extra Magic Damage."
+        },
+        {
+          "name": "Astral Meteor",
+          "type": "Skill 1",
+          "description": "Fires a meteor that deals Magic Damage and slows enemies. Can be charged for more damage."
+        },
+        {
+          "name": "Astral Recall",
+          "type": "Skill 2",
+          "description": "Teleports to a target area, dealing Magic Damage."
+        },
+        {
+          "name": "Astral Sphere",
+          "type": "Ultimate",
+          "description": "Fires a massive sphere that deals massive Magic Damage to all enemies hit and reveals them."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 119
+    },
+    {
+      "skills": [
+        {
+          "name": "Demon Gaze",
+          "type": "Passive",
+          "description": "Basic Attacks and skills apply Demon Gaze. Enemies with full stacks are marked."
+        },
+        {
+          "name": "Dauntless Strike",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage. If target is marked, deals bonus damage and resets cooldown."
+        },
+        {
+          "name": "Vengeance",
+          "type": "Skill 2",
+          "description": "Slashes, dealing Physical Damage and marking enemies."
+        },
+        {
+          "name": "Final Slash",
+          "type": "Ultimate",
+          "description": "Slashes in an area, dealing massive Physical Damage. Damage increases with target's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 120
+    },
+    {
+      "skills": [
+        {
+          "name": "Arc Light",
+          "type": "Passive",
+          "description": "Basic Attacks pierce through enemies, dealing Physical Damage to all enemies hit."
+        },
+        {
+          "name": "Siphon",
+          "type": "Skill 1",
+          "description": "Fires a blast that deals Physical Damage and slows enemies. Heals Ixia."
+        },
+        {
+          "name": "Arc Light",
+          "type": "Skill 2",
+          "description": "Fires a beam that deals Physical Damage to enemies in a line."
+        },
+        {
+          "name": "Full Barrage",
+          "type": "Ultimate",
+          "description": "Unleashes a barrage of Arc Light that deals massive Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 121
+    },
+    {
+      "skills": [
+        {
+          "name": "Dimensional Rift",
+          "type": "Passive",
+          "description": "Skills create rifts. Enemies in rifts take extra Physical Damage."
+        },
+        {
+          "name": "Expansion",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage and creating a rift."
+        },
+        {
+          "name": "Gauge",
+          "type": "Skill 2",
+          "description": "Slashes, dealing Physical Damage and creating a rift."
+        },
+        {
+          "name": "Fracture",
+          "type": "Ultimate",
+          "description": "Creates a massive rift that deals massive Physical Damage and pulls enemies together."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 122
+    },
+    {
+      "skills": [
+        {
+          "name": "Performer's Delight",
+          "type": "Passive",
+          "description": "Gains bonus Movement Speed when dealing damage. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Yo-Yo Blitz",
+          "type": "Skill 1",
+          "description": "Throws a yo-yo that deals Physical Damage and bounces between enemies."
+        },
+        {
+          "name": "Buoyant Bounce",
+          "type": "Skill 2",
+          "description": "Bounces to a target, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Curtain Call",
+          "type": "Ultimate",
+          "description": "Unleashes a barrage of yo-yos that deal massive Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 123
+    },
+    {
+      "skills": [
+        {
+          "name": "Snack Time!",
+          "type": "Passive",
+          "description": "Gains bonus HP when eating snacks. Basic Attacks heal Chip."
+        },
+        {
+          "name": "Crash Course",
+          "type": "Skill 1",
+          "description": "Charges, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Overtime",
+          "type": "Skill 2",
+          "description": "Dashes, dealing Physical Damage and gaining a shield."
+        },
+        {
+          "name": "Shortcut",
+          "type": "Ultimate",
+          "description": "Creates a portal that teleports Chip and nearby allies to a target location. Can teleport an entire team across the map."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Tank",
+        "talents": [
+          "Firmness",
+          "Tenacity",
+          "Concussive Blast"
+        ]
+      },
+      "id": 124
+    },
+    {
+      "skills": [
+        {
+          "name": "Crimson Beacon",
+          "type": "Passive",
+          "description": "Skills apply Crimson Beacon. Enemies with full stacks are lifted and take extra Magic Damage."
+        },
+        {
+          "name": "Fluttering Grace",
+          "type": "Skill 1",
+          "description": "Fires a grace that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Lantern Flurry",
+          "type": "Skill 2",
+          "description": "Summons lanterns that deal Magic Damage and lift enemies."
+        },
+        {
+          "name": "Crimson Beacon",
+          "type": "Ultimate",
+          "description": "Unleashes a massive beacon that deals massive Magic Damage to enemies in an area and lifts them."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 125
+    },
+    {
+      "skills": [
+        {
+          "name": "Transient Immortal",
+          "type": "Passive",
+          "description": "Gains bonus damage when switching masks. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Blade Surge",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage. Immortal form: Dashes farther, Mortal form: Deals more damage."
+        },
+        {
+          "name": "Soul Sever",
+          "type": "Skill 2",
+          "description": "Slashes, dealing Physical Damage. Immortal form: Gains a shield, Mortal form: Deals more damage."
+        },
+        {
+          "name": "Mortal Coil",
+          "type": "Ultimate",
+          "description": "Unleashes a massive slash that deals massive Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 126
+    },
+    {
+      "skills": [
+        {
+          "name": "Light and Shadow",
+          "type": "Passive",
+          "description": "Switches between Light and Shadow forms. Light form: Bonus damage, Shadow form: Bonus sustain."
+        },
+        {
+          "name": "Flash Slash",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage. Damage 100-300 -> 120-320 in 2.2.23. [BUFFED]"
+        },
+        {
+          "name": "Shadow Slash",
+          "type": "Skill 2",
+          "description": "Slashes, dealing Physical Damage. Damage 150-350 -> 180-380 in 2.2.23. [BUFFED]"
+        },
+        {
+          "name": "Blade of Light and Shadow",
+          "type": "Ultimate",
+          "description": "Transforms, gaining bonus Physical Attack and enhanced skills."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 127
+    },
+    {
+      "skills": [
+        {
+          "name": "Tide Serpent",
+          "type": "Passive",
+          "description": "Gains bonus HP when dealing damage. Basic Attacks heal allies."
+        },
+        {
+          "name": "Surge Strike",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Tidal Fury",
+          "type": "Skill 2",
+          "description": "Summons a tidal wave that deals Physical Damage and knocks enemies airborne."
+        },
+        {
+          "name": "Tide Serpent's Wrath",
+          "type": "Ultimate",
+          "description": "Heals nearby allies and grants them Movement Speed. Deals Physical Damage to enemies."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 128
+    },
+    {
+      "skills": [
+        {
+          "name": "Celestial Empress",
+          "type": "Passive",
+          "description": "Gains bonus Magic Power when dealing damage. Skills gain bonus effects at max level."
+        },
+        {
+          "name": "Celestial Wrath",
+          "type": "Skill 1",
+          "description": "Fires a celestial blast that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Empress' Decree",
+          "type": "Skill 2",
+          "description": "Summons a phoenix that deals Magic Damage and knocks enemies airborne."
+        },
+        {
+          "name": "Phoenix Descent",
+          "type": "Ultimate",
+          "description": "Summons a massive phoenix that deals massive Magic Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Mage",
+        "talents": [
+          "Inspiration",
+          "Bargain Hunter",
+          "Lethal Ignition"
+        ]
+      },
+      "id": 129
+    },
+    {
+      "skills": [
+        {
+          "name": "Dark Sovereign",
+          "type": "Passive",
+          "description": "Gains bonus Physical Attack when in shadows. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Shadow Burst",
+          "type": "Skill 1",
+          "description": "Fires a shadow burst that deals Physical Damage and slows enemies."
+        },
+        {
+          "name": "Dark Reign",
+          "type": "Skill 2",
+          "description": "Summons shadows that deal Physical Damage and reveal enemies."
+        },
+        {
+          "name": "Sovereign's Wrath",
+          "type": "Ultimate",
+          "description": "Unleashes a massive shadow blast that deals massive Physical Damage to enemies in an area."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Marksman",
+        "talents": [
+          "Weapon Master",
+          "Swift",
+          "Quantum Charge"
+        ]
+      },
+      "id": 130
+    },
+    {
+      "skills": [
+        {
+          "name": "Dawnbringer",
+          "type": "Passive",
+          "description": "Gains bonus Physical Attack when HP is low. Basic Attacks deal extra damage."
+        },
+        {
+          "name": "Dawn Strike",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage and slowing enemies."
+        },
+        {
+          "name": "Dawn Break",
+          "type": "Skill 2",
+          "description": "Slashes, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Dawn's Judgment",
+          "type": "Ultimate",
+          "description": "Dashes to a target, dealing massive Physical Damage. Damage increases with target's missing HP."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Fighter",
+        "talents": [
+          "Firmness",
+          "Festival of Blood",
+          "Brave Smite"
+        ]
+      },
+      "id": 131
+    },
+    {
+      "skills": [
+        {
+          "name": "Guardian of Dawn",
+          "type": "Passive",
+          "description": "Gains bonus HP when near allies. Basic Attacks heal allies."
+        },
+        {
+          "name": "Guardian's Light",
+          "type": "Skill 1",
+          "description": "Fires a light that deals Magic Damage and heals allies."
+        },
+        {
+          "name": "Dawn's Blessing",
+          "type": "Skill 2",
+          "description": "Grants a shield to an ally and heals them."
+        },
+        {
+          "name": "Dawn's Guardian",
+          "type": "Ultimate",
+          "description": "Grants a massive shield to all nearby allies and heals them. One of the strongest team shields."
+        }
+      ],
+      "recommendedSpells": [
+        "Flicker"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Support",
+        "talents": [
+          "Agility",
+          "Wilderness Blessing",
+          "Pull Yourself Together"
+        ]
+      },
+      "id": 132
+    },
+    {
+      "skills": [
+        {
+          "name": "Phantom Bloom",
+          "type": "Passive",
+          "description": "Gains bonus damage when invisible. Basic Attacks deal extra Physical Damage."
+        },
+        {
+          "name": "Phantom Dash",
+          "type": "Skill 1",
+          "description": "Dashes, dealing Physical Damage and turning invisible."
+        },
+        {
+          "name": "Bloom Burst",
+          "type": "Skill 2",
+          "description": "Throws a bloom that deals Physical Damage and slows enemies. Bloom explodes for bonus damage."
+        },
+        {
+          "name": "Phantom's Requiem",
+          "type": "Ultimate",
+          "description": "Unleashes a barrage of phantom blades that deal massive Physical Damage to enemies in an area. Gains CC immunity."
+        }
+      ],
+      "recommendedSpells": [
+        "Retribution"
+      ],
+      "recommendedEmblem": {
+        "emblem": "Assassin",
+        "talents": [
+          "Rupture",
+          "Seasoned Hunter",
+          "Killing Spree"
+        ]
+      },
+      "id": 133
+    }
+  ]
+}

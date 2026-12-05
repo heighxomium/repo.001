@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "teamfight",
+  "label": "Teamfight - AoE / Control",
+  "playstyle": "Teamfight fighter. AoE CC, frontline in 5v5.",
+  "heroes": [
+    {
+      "name": "Terizla",
+      "archetype": "",
+      "note": "AoE slow + pull"
+    },
+    {
+      "name": "Yu Zhong",
+      "archetype": "",
+      "note": "Dive + AoE"
+    },
+    {
+      "name": "X.Borg",
+      "archetype": "",
+      "note": "Burn + zone"
+    },
+    {
+      "name": "Cici",
+      "archetype": "",
+      "note": "Poke + sustain"
+    },
+    {
+      "name": "Lapu-Lapu",
+      "archetype": "",
+      "note": "AoE burst"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (engage)",
+    "Vengeance (soak)"
+  ],
+  "emblem": "Fighter Emblem — Festival of Blood + Brave Smite.",
+  "core_items": [
+    "War Axe",
+    "Brute Force Breastplate",
+    "Queen's Wings",
+    "Immortality"
+  ],
+  "strengths": [
+    "Best 5v5 AoE"
+  ],
+  "weaknesses": [
+    "Weak 1v1 vs duelist"
+  ],
+  "win_condition": "Win by 5v5 AoE",
+  "lose_condition": "Lose if split vs duelist",
+  "objective_templates": {
+    "turtle_contest": "Group Turtle, AoE fight.",
+    "turtle_trade": "Give Turtle, group + push.",
+    "lord_contest": "Group Lord, AoE.",
+    "lord_trade": "Give Lord, group defend."
+  }
+}

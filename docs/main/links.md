@@ -120,7 +120,7 @@ Exact dependency versions are recorded in `gradle/libs.versions.toml`; see [setu
 
 ### Snapshot identity
 
-- Asset: `app/src/main/assets/heroes.json`
+- Asset: `app/src/main/assets/catalog/heroes.json`
 - Snapshot date: **2026-11-21**
 - Game patch: **2.2.23**
 - Scope: **all ranks / past 1 day**

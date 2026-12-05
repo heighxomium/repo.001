@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "poke",
+  "label": "Poke - Long Range",
+  "playstyle": "Poke mage. Damage from far, force recall before objective.",
+  "heroes": [
+    {
+      "name": "Novaria",
+      "archetype": "",
+      "note": "Long-range poke + vision"
+    },
+    {
+      "name": "Pharsa",
+      "archetype": "",
+      "note": "Flying poke + AoE"
+    },
+    {
+      "name": "Chang'e",
+      "archetype": "",
+      "note": "Poke + push"
+    },
+    {
+      "name": "Cecilion",
+      "archetype": "",
+      "note": "Scaling poke"
+    },
+    {
+      "name": "Xavier",
+      "archetype": "",
+      "note": "Buffed poke + AoE field"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (default)",
+    "Flameshot (long finish)"
+  ],
+  "emblem": "Mage Emblem — Inspire + Bargain Hunter + Impure Rage / Lethal Ignition.",
+  "core_items": [
+    "Enchanted Talisman",
+    "Glowing Wand",
+    "Ice Queen Wand",
+    "Divine Glaive"
+  ],
+  "strengths": [
+    "Safe damage from range"
+  ],
+  "weaknesses": [
+    "Weak in close fight"
+  ],
+  "win_condition": "Win by poke + siege",
+  "lose_condition": "Lose if dove / no vision",
+  "objective_templates": {
+    "turtle_contest": "Poke Turtle pit from far, force recall.",
+    "turtle_trade": "Give Turtle, poke + push.",
+    "lord_contest": "Poke Lord pit, do not face-check.",
+    "lord_trade": "Give Lord, poke + defend."
+  }
+}

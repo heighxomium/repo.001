@@ -1,0 +1,59 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "sustain_push",
+  "label": "Sustain / Push - Wave + Teamfight",
+  "playstyle": "Sustain mage. Push wave, sustain in fight.",
+  "heroes": [
+    {
+      "name": "Zhask",
+      "archetype": "",
+      "note": "Push + zone"
+    },
+    {
+      "name": "Alice",
+      "archetype": "",
+      "note": "Sustain + AoE"
+    },
+    {
+      "name": "Esmeralda",
+      "archetype": "",
+      "note": "Shield + sustain"
+    },
+    {
+      "name": "Luo Yi",
+      "archetype": "",
+      "note": "Teleport + AoE"
+    },
+    {
+      "name": "Faramis",
+      "archetype": "",
+      "note": "Sustain + revive"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (default)",
+    "Purify (vs CC)"
+  ],
+  "emblem": "Mage Emblem — Inspire + Festival of Blood + Impure Rage.",
+  "core_items": [
+    "Clock of Destiny",
+    "Enchanted Talisman",
+    "Glowing Wand",
+    "Holy Crystal"
+  ],
+  "strengths": [
+    "Push + sustain in fight"
+  ],
+  "weaknesses": [
+    "Low burst - needs team damage"
+  ],
+  "win_condition": "Win by push + sustain fight",
+  "lose_condition": "Lose if bursted before sustain",
+  "objective_templates": {
+    "turtle_contest": "Push mid, move to Turtle, sustain frontline.",
+    "turtle_trade": "Give Turtle, push mid + tower.",
+    "lord_contest": "Sustain Lord fight, save Ultimate.",
+    "lord_trade": "Give Lord, sustain defend."
+  }
+}

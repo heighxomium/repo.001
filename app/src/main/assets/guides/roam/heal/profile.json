@@ -1,0 +1,65 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "id": "heal",
+  "label": "Heal - Regen",
+  "blessing": "Favor",
+  "blessing_id": "favor",
+  "playstyle": "Curated playstyle: allied healing and sustain. Stay safely positioned and prioritize threatened allies; self-sustain alone is not an ally-healing kit.",
+  "heroes": [
+    {
+      "name": "Estes",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Floryn",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Rafaela",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Angela",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Kalea",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Minotaur",
+      "archetype": "",
+      "note": ""
+    }
+  ],
+  "battle_spells": [
+    "Options (choose for the hero and matchup): Revitalize (sustain in long fights)",
+    "Options (choose for the hero and matchup): Aegis (burst protection)",
+    "Options (choose for the hero and matchup): Flicker (escape / reposition)"
+  ],
+  "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Support Emblem — Focusing Mark. Prioritize Heal Effect + Movement Speed + Hybrid Defense.",
+  "strengths": [
+    "Wins poke wars and long fights",
+    "Best at keeping marksman alive vs dive"
+  ],
+  "weaknesses": [
+    "No start fight — needs tank/fighter to start",
+    "Dies if caught alone"
+  ],
+  "win_condition": "Survive first burst, heal team through it, then win the extended fight.",
+  "lose_condition": "Face-checking, or using Ultimate/heal before enemy engages.",
+  "objective_templates": {
+    "turtle_contest": "Arrive early using the in-game timer, stay behind a durable ally, and heal when the fight begins. Avoid grouping where one area skill can hit everyone.",
+    "turtle_trade": "If the contest is unsafe, stay with a carry, heal when needed, and avoid crossing dark river alone.",
+    "lord_contest": "Stay behind the frontline, heal allies before or during the fight when safe, and save major utility for a high-value moment. Do not force Lord without team follow-up.",
+    "lord_trade": "If Lord is unsafe, stay with the carry, defend and heal through the push, and disengage if the team cannot contest safely."
+  },
+  "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+  "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
+}

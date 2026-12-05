@@ -69,7 +69,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- app/src/main/assets/hero_rankings.json
+          git add -- app/src/main/assets/heroes/ranking.json
           if git diff --cached --quiet; then
             echo "The generated dataset is unchanged; nothing to commit."
             exit 0

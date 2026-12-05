@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "bruiser",
+  "label": "Bruiser - Sustain / Split",
+  "playstyle": "Bruiser. Sustain, split-push, win 1v1, join Turtle.",
+  "heroes": [
+    {
+      "name": "Masha",
+      "archetype": "",
+      "note": "Still top EXP even after 2.2.23 nerf - high ban, faster clear, less sustain"
+    },
+    {
+      "name": "Argus",
+      "archetype": "",
+      "note": "Best solo-queue value - high win, very low ban"
+    },
+    {
+      "name": "Sun",
+      "archetype": "",
+      "note": "Split + clones, high ban"
+    },
+    {
+      "name": "Lukas",
+      "archetype": "",
+      "note": "Tank-leaning builds win in 2.2.23"
+    },
+    {
+      "name": "Aulus",
+      "archetype": "",
+      "note": "Jungle/EXP flex, high ban"
+    }
+  ],
+  "battle_spells": [
+    "Sprint (CD 75s in 2.2.23)",
+    "Flicker (escape / engage)",
+    "Petrify (combo)"
+  ],
+  "emblem": "Fighter Emblem — Festival of Blood + Brave Smite. Or Tank Emblem for Masha.",
+  "core_items": [
+    "War Axe",
+    "Corrosion Scythe",
+    "Thunder Belt",
+    "Queen's Wings"
+  ],
+  "strengths": [
+    "Best split + sustain"
+  ],
+  "weaknesses": [
+    "Kited by poke"
+  ],
+  "win_condition": "Win by split + Turtle",
+  "lose_condition": "Lose if kited + no team",
+  "objective_templates": {
+    "turtle_contest": "Push, arrive Lv4, sustain frontline.",
+    "turtle_trade": "Give Turtle, split-push tower.",
+    "lord_contest": "Split or group - decide by wave.",
+    "lord_trade": "Give Lord, split + defend."
+  }
+}

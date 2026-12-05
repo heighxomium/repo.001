@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "duelist",
+  "label": "Duelist - 1v1 Assassin",
+  "playstyle": "Duelist. Win 1v1, kill carry, split.",
+  "heroes": [
+    {
+      "name": "Benedetta",
+      "archetype": "",
+      "note": "Dash + dodge, rarely banned"
+    },
+    {
+      "name": "Paquito",
+      "archetype": "",
+      "note": "Combo duelist"
+    },
+    {
+      "name": "Chou",
+      "archetype": "",
+      "note": "Kick + pick - main-only"
+    },
+    {
+      "name": "Aldous",
+      "archetype": "",
+      "note": "Buffed in 2.2.23 - Skill 2 flat 8s + up to 55% damage reduction"
+    },
+    {
+      "name": "Freya",
+      "archetype": "",
+      "note": "Buffed sustain in 2.2.23 - heals on Orb, longer ult CD"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (default)",
+    "Sprint (75s - chase)",
+    "Petrify (combo)"
+  ],
+  "emblem": "Assassin / Fighter Emblem — Rupture + Fatal + Killing Spree.",
+  "core_items": [
+    "War Axe",
+    "Blade of Despair",
+    "Malefic Roar",
+    "Immortality"
+  ],
+  "strengths": [
+    "Best 1v1 + pickoff"
+  ],
+  "weaknesses": [
+    "Squishy in teamfight"
+  ],
+  "win_condition": "Win by pick + split",
+  "lose_condition": "Lose if forced 5v5 with no pick",
+  "objective_templates": {
+    "turtle_contest": "Pick carry before Turtle, then Turtle.",
+    "turtle_trade": "Give Turtle, split + pick.",
+    "lord_contest": "Pick carry, then Lord.",
+    "lord_trade": "Give Lord, split."
+  }
+}

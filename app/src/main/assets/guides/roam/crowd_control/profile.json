@@ -1,0 +1,66 @@
+{
+  "version": "3.2 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-12-04",
+  "id": "crowd_control",
+  "label": "Crowd Control - Setter",
+  "blessing": "Conceal / Encourage",
+  "blessing_id": "conceal",
+  "blessing_alt": "encourage",
+  "playstyle": "Curated playstyle: area crowd control and frontline setup. Tank examples; engage only when teammates can follow, and peel when an ally is threatened.",
+  "heroes": [
+    {
+      "name": "Atlas",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Tigreal",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Khufra",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Minotaur",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Gatotkaca",
+      "archetype": "",
+      "note": ""
+    },
+    {
+      "name": "Belerick",
+      "archetype": "",
+      "note": ""
+    }
+  ],
+  "battle_spells": [
+    "Options (choose for the hero and matchup): Flicker (default for fight starters)",
+    "Options (choose for the hero and matchup): Vengeance (vs burst / when you will be focused)",
+    "Options (choose for the hero and matchup): Petrify (second area skill stun if team lacks stun/slow)"
+  ],
+  "emblem": "Possible setup (adapt to hero, enemy draft, and team plan): Tank Emblem — Concussive Blast or Focusing Mark. Prioritize HP + Hybrid Defense + Tenacity. Patch 2.2.23: it deals 50% less damage to minions, so do not rely on it for wave clear.",
+  "strengths": [
+    "Wins Turtle/Lord fights with one good start fight",
+    "Can lead safe vision checks when teammates can follow"
+  ],
+  "weaknesses": [
+    "Useless if you start fight without damage follow-up",
+    "Long cooldowns — if you miss Ultimate, run away"
+  ],
+  "win_condition": "Land a multi-man stun/slow when your damage dealers are in range, then convert to Turtle/Lord/tower.",
+  "lose_condition": "Starting a fight alone, or using Conceal to walk into dark bush with no team behind you.",
+  "objective_templates": {
+    "turtle_contest": "Set up early using the in-game timer. Zone likely approaches and use available crowd control only if your team can follow; protect the jungler's secure.",
+    "turtle_trade": "If your team is outnumbered or poorly positioned, trade safely on the opposite side. Do not start a losing fight alone.",
+    "lord_contest": "Get safe vision with teammates, zone enemy approaches, and protect your jungler's secure. Start only with favorable positioning and a plan for Retribution.",
+    "lord_trade": "If the setup is unsafe, defend together, clear waves, and trade on the opposite side instead of forcing Lord."
+  },
+  "battle_spells_note": "General options only, not verified hero-specific recommendations. Check the selected hero's current in-game spell setup and adapt to draft, matchup, and player preference.",
+  "emblem_note": "General build ideas only, not verified best-in-slot advice. Check the selected hero's current emblem/talent options and adapt to patch, draft, and matchup."
+}

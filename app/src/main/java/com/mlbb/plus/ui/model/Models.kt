@@ -277,10 +277,48 @@ private fun JSONObject.optStrNonBlank(key: String, def: String): String =
 
 object JsonLoader {
 
+    /**
+     * Overlay concern sidecars (ranking/lore/skills/…) onto the catalog records by id so the
+     * parse loop below keeps reading one flat hero object per entry.
+     */
+    private fun mergedRecords(context: Context, catalogPath: String, sidecarPaths: List<String>, container: String): JSONArray {
+        val catalog = JSONObject(DatasetStore.open(context, catalogPath).bufferedReader().use { it.readText() })
+        val merged = LinkedHashMap<Int, JSONObject>()
+        val arr = catalog.getJSONArray(container)
+        for (i in 0 until arr.length()) {
+            val record = arr.getJSONObject(i)
+            merged[record.optInt("id", -1)] = record
+        }
+        for (path in sidecarPaths) {
+            val sidecar = JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() })
+            val records = sidecar.optJSONArray(container) ?: JSONArray()
+            for (i in 0 until records.length()) {
+                val record = records.getJSONObject(i)
+                val target = merged[record.optInt("id", -1)]
+                    ?: error("$path references an unknown $container id.")
+                val keys = record.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    if (key != "id") target.put(key, record.get(key))
+                }
+            }
+        }
+        return JSONArray().also { out -> merged.values.forEach { out.put(it) } }
+    }
+
+    private val heroSidecars = listOf(
+        "heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
+        "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
+    )
+
+    private val itemSidecars = listOf(
+        "items/price.json", "items/buildpath.json", "items/stats.json",
+        "items/description.json", "items/matchup.json"
+    )
+
     fun loadHeroes(context: Context): List<Hero> {
         return try {
-            val text = DatasetStore.open(context, "heroes.json").bufferedReader().use { it.readText() }
-            val arr = JSONObject(text).getJSONArray("heroes")
+            val arr = mergedRecords(context, "catalog/heroes.json", heroSidecars, "heroes")
             val out = mutableListOf<Hero>()
             for (i in 0 until arr.length()) {
                 // Per-item catch: one bad hero does not drop the other 132.
@@ -384,8 +422,7 @@ object JsonLoader {
 
     fun loadItems(context: Context): List<Item> {
         return try {
-            val text = DatasetStore.open(context, "items.json").bufferedReader().use { it.readText() }
-            val arr = JSONObject(text).getJSONArray("items")
+            val arr = mergedRecords(context, "catalog/items.json", itemSidecars, "items")
             val out = mutableListOf<Item>()
             for (i in 0 until arr.length()) {
                 runCatching {
@@ -478,7 +515,7 @@ object JsonLoader {
 
     fun loadPatchNotes(context: Context): PatchNotesFile {
         return try {
-            val text = DatasetStore.open(context, "patch_notes.json").bufferedReader().use { it.readText() }
+            val text = DatasetStore.open(context, "patches/latest.json").bufferedReader().use { it.readText() }
             val root = JSONObject(text)
             // Flat layout (the shipped patch_notes.json): the root IS the Original Server block.
             // Falling back to the root keeps every hero change, item change, highlight and note.
@@ -494,10 +531,10 @@ object JsonLoader {
                 nov01OriginalEvent = if (nov01Orig.has("details")) nov01Orig.optJSONArray("details").toStringList() else emptyList(),
                 nov01Advanced = nov01Adv, nov01LivePatch = nov01Orig.optStr("livePatchOnNov01")
             )
-            // The new heroes.json is the authoritative patch manifest for hero changes.
+            // The catalogue manifest is the authoritative patch manifest for hero changes.
             // Merge its compact {hero,id,type,detail} entries into the richer legacy patch model.
             val heroRoot = runCatching {
-                JSONObject(DatasetStore.open(context, "heroes.json").bufferedReader().use { it.readText() })
+                JSONObject(DatasetStore.open(context, "catalog/heroes.json").bufferedReader().use { it.readText() })
             }.getOrNull() ?: return fileNotes
             val manifestChanges = heroRoot.optJSONArray("patchChanges") ?: JSONArray()
             val manifestHeroes = (0 until manifestChanges.length()).mapNotNull { index ->
@@ -624,10 +661,10 @@ object GameData {
         items = it
         patchNotes = p
         heroesLatest = runCatching {
-            JSONObject(DatasetStore.open(appContext, "heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
+            JSONObject(DatasetStore.open(appContext, "catalog/heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
         }.getOrDefault(false)
         itemsLatest = runCatching {
-            JSONObject(DatasetStore.open(appContext, "items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
+            JSONObject(DatasetStore.open(appContext, "catalog/items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
         }.getOrDefault(false)
         cachedHeroesById = heroes.associateBy { hero -> hero.id }
         cachedItemsById = items.associateBy { item -> item.id }

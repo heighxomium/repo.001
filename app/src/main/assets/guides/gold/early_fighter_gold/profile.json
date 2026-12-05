@@ -1,0 +1,60 @@
+{
+  "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+  "updated": "2026-11-20",
+  "id": "early_fighter_gold",
+  "label": "Early Pressure - Fighter Gold",
+  "playstyle": "Early fighter Gold. Win lane early, pressure tower, snowball.",
+  "heroes": [
+    {
+      "name": "Popol and Kupa",
+      "archetype": "",
+      "note": "Revamped - ride Kupa for chase/escape, Gold flex"
+    },
+    {
+      "name": "Roger",
+      "archetype": "",
+      "note": "Early pressure + transform"
+    },
+    {
+      "name": "Edith",
+      "archetype": "",
+      "note": "Tank/Marksman hybrid, early + late"
+    },
+    {
+      "name": "Freya",
+      "archetype": "",
+      "note": "Sustain + burst, longer ult CD in 2.2.23"
+    },
+    {
+      "name": "Karrie",
+      "archetype": "",
+      "note": "Early + late flex"
+    }
+  ],
+  "battle_spells": [
+    "Flicker (engage)",
+    "Sprint (75s - chase)",
+    "Vengeance (soak)"
+  ],
+  "emblem": "Fighter / Marksman Emblem — Fatal + Bargain Hunter + Quantum Charge.",
+  "core_items": [
+    "War Axe",
+    "Corrosion Scythe",
+    "Thunder Belt",
+    "Immortality"
+  ],
+  "strengths": [
+    "Wins lane early"
+  ],
+  "weaknesses": [
+    "Falls off vs hypercarry late"
+  ],
+  "win_condition": "Win by early tower + snowball",
+  "lose_condition": "Lose if lane lost and enemy hypercarry scales",
+  "objective_templates": {
+    "turtle_contest": "Win lane, rotate to Turtle with lead.",
+    "turtle_trade": "Give Turtle, push tower.",
+    "lord_contest": "Group with lead, fight.",
+    "lord_trade": "Give Lord, split + defend."
+  }
+}

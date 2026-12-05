@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -290,18 +290,29 @@ class VerifyApkTests(unittest.TestCase):
         self.assertEqual(pin.status, "pass")
         self.assertEqual(failures, [])
 
+    @staticmethod
+    def run_cli(*args: str) -> int:
+        """Run the CLI with its human-facing output captured.
+
+        The [PASS]/[FAIL] lines the CLI prints are its interface, but in a test run
+        they land in CI logs where a deliberate [FAIL] fixture looks like a broken
+        build — so the streams are swallowed here.
+        """
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            return hardening.main(list(args))
+
     def test_cli_require_signer_pin_exit_code(self):
         apk = make_apk(self.root / "app.apk")
         with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": "UNPINNED"}):
-            self.assertEqual(hardening.main(["verify-apk", str(apk), "--require-signer-pin"]), 1)
+            self.assertEqual(self.run_cli("verify-apk", str(apk), "--require-signer-pin"), 1)
         with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": "cd" * 32}):
-            self.assertEqual(hardening.main(["verify-apk", str(apk), "--require-signer-pin"]), 0)
+            self.assertEqual(self.run_cli("verify-apk", str(apk), "--require-signer-pin"), 0)
 
     def test_cli_verify_apk_exit_codes(self):
         apk = make_apk(self.root / "app.apk")
-        self.assertEqual(hardening.main(["verify-apk", str(apk)]), 0)
+        self.assertEqual(self.run_cli("verify-apk", str(apk)), 0)
         broken = make_apk(self.root / "broken.apk", entries=("AndroidManifest.xml",))
-        self.assertEqual(hardening.main(["verify-apk", str(broken)]), 1)
+        self.assertEqual(self.run_cli("verify-apk", str(broken)), 1)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ import com.mlbb.plus.security.IntegrityChecks
 import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.RoleTypes
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,12 @@ data class AppUiState(
     val integrityRunning: Boolean = false
 )
 
-class AppViewModel : ViewModel() {
+class AppViewModel(
+    // Injectable so unit tests can run the probes deterministically on the calling
+    // thread; production uses Dispatchers.IO. All-default parameters keep the
+    // parameterless constructor that the ViewModel factory instantiates.
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
@@ -62,7 +68,7 @@ class AppViewModel : ViewModel() {
             // Cancellation must propagate untouched: swallowing it would turn a cleared
             // ViewModel's cancellation into a normal completion.
             try {
-                val report = withContext(Dispatchers.IO) { checks.run() }
+                val report = withContext(ioDispatcher) { checks.run() }
                 _uiState.update { it.copy(integrityReport = report) }
             } catch (cancellation: kotlinx.coroutines.CancellationException) {
                 throw cancellation

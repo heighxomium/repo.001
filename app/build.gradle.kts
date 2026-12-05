@@ -212,17 +212,24 @@ dependencies {
  * BuildConfig, so the runtime integrity card can tell a test-signed release apart from
  * one signed with the real upload key. It reads a public certificate, not a secret.
  */
-// java.io.File is spelled out because Gradle Kotlin DSL auto-imports org.gradle.api.* only.
+// java.io.File / java.security.* are spelled out because Gradle Kotlin DSL auto-imports
+// org.gradle.api.* only. Every Java-interop call is explicit (getEncoded(), typed lambda
+// parameters) because the Kotlin DSL script compiler is stricter about synthetic
+// property access and lambda inference than regular .kt sources.
 fun testKeyFingerprint(keystore: java.io.File, password: String): String {
   if (!keystore.isFile) return ""
   return runCatching {
     val store = java.security.KeyStore.getInstance(keystore, password.toCharArray())
-    val alias = store.aliases().toList().firstOrNull { store.isKeyEntry(it) }
-    val certificate = alias?.let(store::getCertificate)
-    certificate?.let {
+    val alias: String? = store.aliases().toList().firstOrNull { candidate -> store.isKeyEntry(candidate) }
+    val certificate: java.security.cert.Certificate? =
+      if (alias == null) null else store.getCertificate(alias)
+    val encoded: ByteArray? = certificate?.getEncoded()
+    if (encoded == null) {
+      ""
+    } else {
       java.security.MessageDigest.getInstance("SHA-256")
-        .digest(it.encoded)
-        .joinToString("") { byte -> "%02X".format(byte) }
-    }.orEmpty()
+        .digest(encoded)
+        .joinToString("") { byte: Byte -> "%02X".format(byte) }
+    }
   }.getOrDefault("")
 }

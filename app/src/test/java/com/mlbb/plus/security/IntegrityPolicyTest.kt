@@ -262,7 +262,9 @@ class IntegrityChecksTest {
 
     @Test
     fun `viewModel publishes the report and clears the running flag`() {
-        val viewModel = AppViewModel()
+        // Unconfined test dispatcher: the probes run inline, so the assertions cannot
+        // race Dispatchers.IO the way a real thread pool would.
+        val viewModel = AppViewModel(ioDispatcher = UnconfinedTestDispatcher())
         viewModel.refreshIntegrity(context)
         val state = viewModel.uiState.value
         assertFalse("the spinner must stop when the run finishes", state.integrityRunning)
@@ -271,9 +273,10 @@ class IntegrityChecksTest {
 
     @Test
     fun `viewModel keeps an existing report unless forced`() {
-        val viewModel = AppViewModel()
+        val viewModel = AppViewModel(ioDispatcher = UnconfinedTestDispatcher())
         viewModel.refreshIntegrity(context)
         val first = viewModel.uiState.value.integrityReport
+        assertTrue("the first run must publish a report", first != null)
         viewModel.refreshIntegrity(context)
         assertSame("an unforced second call must not re-scan", first, viewModel.uiState.value.integrityReport)
     }

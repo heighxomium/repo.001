@@ -8,6 +8,11 @@ result into assets/heroes/ranking.json under its `rankings` key, preserving
 the tier snapshot siblings (version/updated/tierSnapshot/heroes). It never
 modifies the catalogue (assets/catalog/heroes.json).
 
+Transport rules (documented hosts, bounded bodies, retries, 503 failover,
+throttling) live in rone_client.py; the sidecar contract (envelope, atomic
+deterministic writes) lives in rone_assets.py. Both are shared with the other
+Rone producers so the rules cannot drift between them.
+
 Network fetching is explicit (--fetch); a captured response can be supplied
 with --input-json for repeatable offline builds. The live API cannot be used as
 a substitute for an authorized snapshot, and provider terms must be satisfied
@@ -20,40 +25,92 @@ import hashlib
 import json
 import logging
 import math
-import os
-import tempfile
 import time
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlparse, urlunparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+try:  # package import (scripts.build_hero_rankings) used by the unit tests
+    from .rone_client import (  # AllowlistedRedirectHandler/_validated_base are re-exported for the tests
+        API_BASES,
+        AllowlistedRedirectHandler,  # noqa: F401
+        RoneError,
+        Transport,
+        fetch_pages,
+        http_get,
+        validated_base as _validated_base,  # noqa: F401
+    )
+    from .rone_assets import (
+        atomic_write_json as _atomic_write_json,
+        fraction as _fraction,
+        iso_utc,
+        positive_int as _positive_int,
+    )
+except ImportError:  # direct script execution: python3 scripts/build_hero_rankings.py
+    from rone_client import (
+        API_BASES,
+        AllowlistedRedirectHandler,  # noqa: F401
+        RoneError,
+        Transport,
+        fetch_pages,
+        http_get,
+        validated_base as _validated_base,  # noqa: F401
+    )
+    from rone_assets import (
+        atomic_write_json as _atomic_write_json,
+        fraction as _fraction,
+        iso_utc,
+        positive_int as _positive_int,
+    )
 
 ROOT = Path(__file__).resolve().parent.parent
+# Public surface of this producer. AllowlistedRedirectHandler and _validated_base are
+# re-exported on purpose: they moved to rone_client, but callers and the unit tests
+# import them from here.
+__all__ = [
+    "API_BASES",
+    "API_PATH",
+    "RANK_QUERY",
+    "AllowlistedRedirectHandler",
+    "HeroRates",
+    "RankedHero",
+    "RankingBuildError",
+    "TIER_ORDER",
+    "TIER_THRESHOLDS",
+    "_validated_base",
+    "calculate_rankings",
+    "fetch_rone_pages",
+    "load_roster",
+    "main",
+    "make_asset",
+    "merge_ranking_document",
+    "parse_rone_pages",
+    "validate_asset",
+    "write_asset_atomic",
+    "write_merged_ranking_atomic",
+]
 DEFAULT_ROSTER = ROOT / "app/src/main/assets/catalog/heroes.json"
 DEFAULT_OUTPUT = ROOT / "app/src/main/assets/heroes/ranking.json"
 API_PATH = "/api/heroes/rank"
-API_BASES = (
-    "https://arena.fastapicloud.dev",
-    "https://arena.rone.dev",
-)
-USER_AGENT = "MLBBPlus-DataBuilder/1.0 (hero-ranking snapshot; contact via repository)"
-MAX_RESPONSE_BYTES = 4 * 1024 * 1024
-HTTP_TIMEOUT_SECONDS = 15
-MAX_ATTEMPTS = 3
-MAX_RETRY_AFTER_SECONDS = 20
+# The slice this producer is allowed to publish: all ranks, trailing 7 days.
+# A different scope needs its own calculator review, not just a different query.
+RANK_QUERY: dict[str, Any] = {
+    "days": 7,
+    "rank": "all",
+    "sort_field": "win_rate",
+    "sort_order": "desc",
+    "size": 1000,
+    "lang": "en",
+}
 CALCULATOR_VERSION = "1"
 FORMULA_ID = "achedon12-mlbb-tier-list-v1"
 
+# Historical public name for this module's error type; the shared client raises
+# the same class, so a failure anywhere in the chain is caught by one `except`.
+RankingBuildError = RoneError
+
 LOGGER = logging.getLogger("build_hero_rankings")
-Transport = Callable[[str, float], bytes]
-
-
-class RankingBuildError(ValueError):
-    """Invalid or incomplete source data; the existing output remains untouched."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,21 +138,6 @@ class RankedHero:
 
 TIER_ORDER = ("S+", "S", "A", "B", "C")
 TIER_THRESHOLDS = (("S+", 56.0), ("S", 53.0), ("A", 50.5), ("B", 48.0))
-
-
-def _positive_int(value: Any, field: str) -> int:
-    if type(value) is not int or value <= 0:
-        raise RankingBuildError(f"{field} must be a positive integer")
-    return value
-
-
-def _fraction(value: Any, field: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise RankingBuildError(f"{field} must be a numeric 0–1 fraction")
-    result = float(value)
-    if not math.isfinite(result) or not 0.0 <= result <= 1.0:
-        raise RankingBuildError(f"{field} must be finite and between 0 and 1")
-    return result
 
 
 def parse_rone_pages(pages: Sequence[Mapping[str, Any]]) -> tuple[HeroRates, ...]:
@@ -257,129 +299,14 @@ def calculate_rankings(rates: Sequence[HeroRates], expected_ids: Sequence[int]) 
     )
 
 
-def _decode_page(body: bytes, page: int) -> Mapping[str, Any]:
-    try:
-        payload = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RankingBuildError(f"page {page}: invalid UTF-8 JSON: {exc}") from exc
-    if not isinstance(payload, dict):
-        raise RankingBuildError(f"page {page}: JSON root must be an object")
-    return payload
-
-
-def _validated_base(value: str) -> str:
-    try:
-        parsed = urlparse(value)
-        hostname = parsed.hostname
-        port = parsed.port
-    except ValueError as exc:
-        raise RankingBuildError("API base URL is malformed") from exc
-    allowed_hosts = {urlparse(base).hostname for base in API_BASES}
-    if parsed.scheme != "https" or hostname not in allowed_hosts or parsed.username or parsed.password:
-        raise RankingBuildError("API base must be one of the documented HTTPS Rone hosts")
-    if port not in (None, 443):
-        raise RankingBuildError("API base must use the standard HTTPS port")
-    return f"https://{parsed.netloc}"
-
-
-class AllowlistedRedirectHandler(HTTPRedirectHandler):
-    """Reject redirects to hosts outside the explicitly documented Rone domains."""
-
-    def redirect_request(self, request: Request, file: Any, code: int, message: str, headers: Any, new_url: str) -> Request | None:
-        parsed = urlparse(new_url)
-        _validated_base(f"{parsed.scheme}://{parsed.netloc}")
-        return super().redirect_request(request, file, code, message, headers, new_url)
-
-
-def _http_get(url: str, timeout: float) -> bytes:
-    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    opener = build_opener(AllowlistedRedirectHandler())
-    with opener.open(request, timeout=timeout) as response:
-        body = response.read(MAX_RESPONSE_BYTES + 1)
-    if len(body) > MAX_RESPONSE_BYTES:
-        raise RankingBuildError("API response exceeded the 4 MiB safety limit")
-    return body
-
-
 def fetch_rone_pages(
     base_url: str = API_BASES[0],
     *,
-    transport: Transport = _http_get,
+    transport: Transport = http_get,
     sleeper: Callable[[float], None] = time.sleep,
 ) -> tuple[Mapping[str, Any], ...]:
-    """Fetch pages sequentially, with bounded retries and host-checked failover."""
-    base = _validated_base(base_url)
-    page_size = 1000
-    page = 1
-    total: int | None = None
-    pages: list[Mapping[str, Any]] = []
-    received = 0
-    while total is None or received < total:
-        query = urlencode({"days": 7, "rank": "all", "sort_field": "win_rate", "sort_order": "desc", "size": page_size, "index": page, "lang": "en"})
-        parsed = urlparse(base)
-        url = urlunparse((parsed.scheme, parsed.netloc, API_PATH, "", query, ""))
-        body: bytes | None = None
-        for attempt in range(MAX_ATTEMPTS):
-            try:
-                body = transport(url, HTTP_TIMEOUT_SECONDS)
-                break
-            except HTTPError as exc:
-                retry_after = exc.headers.get("Retry-After", "1") if exc.headers else "1"
-                if exc.code not in (429, 503) or attempt + 1 >= MAX_ATTEMPTS:
-                    exc.close()
-                    raise RankingBuildError(f"Rone API returned HTTP {exc.code}") from exc
-                try:
-                    delay = max(0.0, float(retry_after))
-                except ValueError:
-                    try:
-                        retry_time = parsedate_to_datetime(retry_after)
-                        delay = max(0.0, retry_time.timestamp() - time.time())
-                    except (TypeError, ValueError, OverflowError):
-                        delay = 1.0
-                delay = min(MAX_RETRY_AFTER_SECONDS, delay)
-                if exc.code == 503:
-                    try:
-                        error_body = exc.read(MAX_RESPONSE_BYTES)
-                        error_payload = json.loads(error_body.decode("utf-8"))
-                        endpoint = error_payload.get("alternative_endpoint") if isinstance(error_payload, dict) else None
-                        if isinstance(endpoint, str):
-                            base = _validated_base(endpoint)
-                            parsed = urlparse(base)
-                            url = urlunparse((parsed.scheme, parsed.netloc, API_PATH, "", query, ""))
-                    except (UnicodeDecodeError, json.JSONDecodeError, RankingBuildError):
-                        pass
-                exc.close()
-                LOGGER.warning("Rone API HTTP %d; retrying in %.1fs (attempt %d/%d)", exc.code, delay, attempt + 1, MAX_ATTEMPTS)
-                sleeper(delay)
-            except (URLError, TimeoutError) as exc:
-                if attempt + 1 >= MAX_ATTEMPTS:
-                    raise RankingBuildError(f"Rone API request failed: {exc}") from exc
-                delay = min(float(2 ** attempt), MAX_RETRY_AFTER_SECONDS)
-                LOGGER.warning("Rone API request failed; retrying in %.1fs (attempt %d/%d)", delay, attempt + 1, MAX_ATTEMPTS)
-                sleeper(delay)
-        if body is None:
-            raise RankingBuildError("Rone API returned no response body")
-        payload = _decode_page(body, page)
-        data = payload.get("data")
-        if not isinstance(data, dict) or type(data.get("total")) is not int:
-            raise RankingBuildError(f"page {page}: missing valid data.total")
-        if total is None:
-            total = data["total"]
-        elif total != data["total"]:
-            raise RankingBuildError("source total changed while paginating")
-        records = data.get("records")
-        if not isinstance(records, list):
-            raise RankingBuildError(f"page {page}: data.records must be an array")
-        pages.append(payload)
-        received += len(records)
-        if received < total and not records:
-            raise RankingBuildError("pagination stopped before data.total was satisfied")
-        page += 1
-        if page > 1000:
-            raise RankingBuildError("refusing to fetch more than 1000 pages")
-    if received != total:
-        raise RankingBuildError(f"pagination returned {received} rows, expected {total}")
-    return tuple(pages)
+    """Fetch the all-ranks / 7-day rank slice, with bounded retries and failover."""
+    return fetch_pages(API_PATH, RANK_QUERY, base_url=base_url, transport=transport, sleeper=sleeper)
 
 
 def _rate_rows_document(rates: Sequence[HeroRates]) -> list[dict[str, Any]]:
@@ -398,14 +325,13 @@ def make_asset(
 ) -> dict[str, Any]:
     if generated_at.tzinfo is None or generated_at.utcoffset() is None:
         raise RankingBuildError("generated_at must include a timezone")
-    fetched = generated_at.astimezone(timezone.utc).replace(microsecond=0)
-    generated_text = fetched.isoformat().replace("+00:00", "Z")
+    generated_text = iso_utc(generated_at)
     fingerprint = hashlib.sha256(
         json.dumps(_rate_rows_document(rates), sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()[:16]
     return {
         "schemaVersion": 1,
-        "version": f"rone-all-7d-{fetched:%Y%m%d}-{fingerprint}",
+        "version": f"rone-all-7d-{generated_at:%Y%m%d}-{fingerprint}",
         "generatedAt": generated_text,
         "provider": "Rone Arena API",
         "sourceEndpoint": f"{source_base.rstrip('/')}{API_PATH}",
@@ -497,25 +423,6 @@ def validate_asset(asset: Mapping[str, Any], expected_ids: Sequence[int]) -> Non
         }
         if any(actual.get(field) != value for field, value in expected_fields.items()):
             raise RankingBuildError(f"asset calculated fields do not match formula for hero {expected.hero_id}")
-
-
-def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
-    """Serialize deterministically and atomically; a failed build preserves old data."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    encoded = (json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
-    temporary_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False) as handle:
-            temporary_path = Path(handle.name)
-            handle.write(encoded)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary_path, path)
-    except OSError as exc:
-        raise RankingBuildError(f"could not atomically write {path}: {exc}") from exc
-    finally:
-        if temporary_path is not None and temporary_path.exists():
-            temporary_path.unlink()
 
 
 def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Sequence[int]) -> None:

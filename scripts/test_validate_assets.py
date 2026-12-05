@@ -13,7 +13,9 @@ ASSET_SOURCE = ROOT / "app" / "src" / "main" / "assets"
 VALIDATOR = ROOT / "scripts" / "validate_assets.py"
 
 
-class ValidateAssetsBuildReferenceTests(unittest.TestCase):
+class _ValidatorHarness(unittest.TestCase):
+    """Copies the bundled assets to a temp dir and runs the validator against them."""
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory(prefix="validate-assets-")
         self.addCleanup(self.temp_dir.cleanup)
@@ -36,6 +38,13 @@ class ValidateAssetsBuildReferenceTests(unittest.TestCase):
             text=True,
         )
 
+    def assert_passes(self, result):
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("All checks passed", result.stdout)
+        return result
+
+
+class ValidateAssetsBuildReferenceTests(_ValidatorHarness):
     def test_current_assets_pass(self):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -160,6 +169,230 @@ class ValidateAssetsBuildReferenceTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("references unknown item ID 999999", result.stdout)
         self.assertNotIn("Traceback", result.stdout + result.stderr)
+
+
+class ValidateAssetsRoneEnrichmentTests(_ValidatorHarness):
+    """The optional Rone enrichment keys must be checked when present and
+    ignored when absent, so a pre-enrichment generation still validates."""
+
+    HERO = 1  # Miya: present in the catalogue, so every reference resolves.
+
+    def enrich_synergies(self, mutate=None):
+        def edit(data):
+            record = next(h for h in data["heroes"] if h["id"] == self.HERO)
+            record.update({
+                "counters": [3, 43],
+                "counteredBy": [70],
+                "synergies": [104, 39],
+                "goodAgainst": [3, 43],
+                "badAgainst": [70],
+                "goodWith": [104, 39],
+                "bestPartners": [104, 39],
+                "winRateDelta": {"3": 0.041764, "43": 0.025478, "70": -0.04112, "104": 0.039315, "39": 0.023131},
+                "matchupDataSource": "Rone Arena API measured win-rate deltas",
+            })
+            if mutate:
+                mutate(record)
+
+        self.edit_json("heroes/synergies.json", edit)
+
+    def enrich_skills(self, mutate=None):
+        def edit(data):
+            record = next(h for h in data["heroes"] if h["id"] == self.HERO)
+            record["skillOrder"] = [1, 2, 3]
+            for position, skill in enumerate(record["skills"], start=1):
+                skill["skillId"] = position
+                skill["cdCost"] = "CD: 2.5"
+                skill["tags"] = ["Burst"]
+            record["combos"] = [{"title": "LANING COMBOS", "description": "Trade with skill 1.", "skillIds": [2, 1]}]
+            if mutate:
+                mutate(record)
+
+        self.edit_json("heroes/skills.json", edit)
+
+    def enrich_trends(self, mutate=None):
+        def edit(data):
+            record = next(h for h in data["heroes"] if h["id"] == self.HERO)
+            record["trendDays"] = [
+                {"date": "2026-12-03", "winRate": 0.4951, "pickRate": 0.021, "banRate": 0.039},
+                {"date": "2026-12-04", "winRate": 0.4955, "pickRate": 0.0212, "banRate": 0.0401},
+            ]
+            record["patchTrend"] = round(0.4955 - 0.4951, 6)
+            if mutate:
+                mutate(record)
+
+        self.edit_json("heroes/ranking.json", edit)
+
+    def test_unenriched_assets_report_zero_enrichment_and_pass(self):
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("0 heroes with winRateDelta", result.stdout)
+        self.assertIn("0 with trend series", result.stdout)
+
+    def test_a_valid_enriched_generation_passes(self):
+        self.enrich_synergies()
+        self.enrich_skills()
+        self.enrich_trends()
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("1 heroes with winRateDelta", result.stdout)
+        self.assertIn("1 heroes with combos", result.stdout)
+        self.assertIn("1 heroes with skillOrder", result.stdout)
+        self.assertIn("1 with trend series", result.stdout)
+
+    def test_a_listed_matchup_without_a_delta_fails(self):
+        self.enrich_synergies(lambda record: record["winRateDelta"].pop("43"))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("counters lists 43 but winRateDelta has no entry for it", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_an_out_of_range_delta_fails(self):
+        self.enrich_synergies(lambda record: record["winRateDelta"].update({"3": 1.5}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("winRateDelta[3] is 1.5; expected a fraction between -1 and 1", result.stdout)
+
+    def test_a_self_referential_delta_fails(self):
+        self.enrich_synergies(lambda record: record["winRateDelta"].update({"1": 0.01}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("self-link in winRateDelta", result.stdout)
+
+    def test_a_combo_without_a_title_fails(self):
+        self.enrich_skills(lambda record: record["combos"][0].update({"title": "  "}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("combos[1] needs a non-empty title", result.stdout)
+
+    def test_a_malformed_skill_order_fails(self):
+        self.enrich_skills(lambda record: record.update({"skillOrder": [1, "2", 3]}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("skillOrder must be an array of positive integers", result.stdout)
+
+    def test_a_descending_trend_series_fails(self):
+        self.enrich_trends(lambda record: record["trendDays"].reverse())
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("trendDays dates must be unique and ascending", result.stdout)
+
+    def test_a_patch_trend_that_contradicts_its_series_fails(self):
+        self.enrich_trends(lambda record: record.update({"patchTrend": 0.5}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("patchTrend 0.5 does not match its trend series (0.000400)", result.stdout)
+
+
+class ValidateAssetsAcademyTests(_ValidatorHarness):
+    """Academy datasets are optional in a generation but fully checked once present:
+    envelope stamps, reference-table integrity, rank-band monotonicity, build references,
+    duration-bucket monotonicity, and the closed sidecar key set."""
+
+    HERO = 122  # The only hero the captured seed has measured builds for.
+
+    def edit_academy_hero(self, mutate):
+        def edit(data):
+            record = next(h for h in data["heroes"] if h["id"] == self.HERO)
+            mutate(record)
+
+        self.edit_json("heroes/academy.json", edit)
+
+    def test_current_assets_pass(self):
+        self.assert_passes(self.run_validator())
+
+    def test_a_missing_sidecar_listed_in_the_kotlin_manifest_fails(self):
+        # DatasetStore.kt declares heroes/academy.json, so a generation without it would
+        # fail install validation in the app; the release gate must fail first.
+        (self.assets_dir / "heroes" / "academy.json").unlink()
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("in Kotlin but not on disk: ['heroes/academy.json']", result.stdout)
+        self.assertNotIn("Traceback", result.stdout + result.stderr)
+
+    def test_a_wrong_envelope_stamp_fails(self):
+        def edit(data):
+            data["version"] = "2.2.23-tier-2026-11-23"
+
+        self.edit_json("academy/reference.json", edit)
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("version must be stamped 'academy-<date>'", result.stdout)
+
+    def test_a_stale_ranks_table_only_warns(self):
+        # The rank ladder was removed from the app; a reference file that still carries it is
+        # from an older producer run. The app never reads it, so this is a warning, not a failure.
+        def edit(data):
+            data["ranks"] = [{"division": 1, "name": "Warrior", "level": 1, "levelLabel": "III", "rankIdStart": 1, "rankIdEnd": 4}]
+
+        self.edit_json("academy/reference.json", edit)
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("academy/reference.json still carries a 'ranks' table", result.stdout)
+
+    def test_a_build_with_an_unknown_spell_and_emblem_fails(self):
+        def mutate(record):
+            record["builds"] = [
+                {"lane": "Jungle", "itemIds": [3009], "emblemId": 99999, "talentIds": [], "spellId": 99999,
+                 "pickRate": 0.1, "winRate": 0.5}
+            ]
+
+        self.edit_academy_hero(mutate)
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("is not an Academy spell", result.stdout)
+        self.assertIn("is not an Academy role/emblem", result.stdout)
+
+    def test_an_out_of_range_build_win_rate_fails(self):
+        def mutate(record):
+            record["builds"][0]["winRate"] = 1.5
+
+        self.edit_academy_hero(mutate)
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("winRate must be a 0-1 fraction", result.stdout)
+
+    def test_a_duration_bucket_out_of_order_fails(self):
+        def mutate(record):
+            record["durationWinRate"][1]["minutesFrom"] = record["durationWinRate"][0]["minutesFrom"]
+
+        self.edit_academy_hero(mutate)
+        self.assertIn("is not above the previous bucket", self.run_validator().stdout)
+
+    def test_only_the_last_duration_bucket_may_be_open_ended(self):
+        def mutate(record):
+            record["durationWinRate"][0]["minutesTo"] = None
+
+        self.edit_academy_hero(mutate)
+        self.assertIn("only the last bucket may be open-ended", self.run_validator().stdout)
+
+    def test_a_stray_sidecar_key_fails(self):
+        def mutate(record):
+            record["lanes"] = ["Jungle"]
+
+        self.edit_academy_hero(mutate)
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("has keys outside the academy contract ['lanes']", result.stdout)
+
+    def test_a_build_item_unknown_to_both_tables_warns_but_passes(self):
+        def mutate(record):
+            record["builds"] = [
+                {"lane": "Jungle", "itemIds": [999999], "emblemId": 20005, "talentIds": [61010], "spellId": 20020,
+                 "pickRate": 0.1, "winRate": 0.5}
+            ]
+
+        self.edit_academy_hero(mutate)
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("resolve to neither the Academy equipment table nor the catalogue", result.stdout)
+
+    def test_a_build_item_the_catalogue_knows_passes_silently(self):
+        def mutate(record):
+            record["builds"] = [
+                {"lane": "Jungle", "itemIds": [3009, 3001], "emblemId": 20005, "talentIds": [61010], "spellId": 20020,
+                 "pickRate": 0.1, "winRate": 0.5}
+            ]
+
+        self.edit_academy_hero(mutate)
+        result = self.assert_passes(self.run_validator())
+        self.assertNotIn("resolve to neither", result.stdout)
 
 
 if __name__ == "__main__":

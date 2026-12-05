@@ -168,10 +168,12 @@ jobs:
       - name: Unit tests, lint and debug build
         run: |
           set -o pipefail
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
-          status=$?
-          if [ "$status" -eq 0 ]; then
+          # `if` is errexit-exempt (this script runs under bash -e), so a failing
+          # Gradle lands in the else branch instead of aborting the whole step.
+          if ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
             exit 0
+          else
+            status=$?
           fi
           echo "::error::Gradle failed with exit code $status; last lines of the log:"
           tail -n 25 "$RUNNER_TEMP/gradle.log" | while IFS= read -r line; do
@@ -179,7 +181,7 @@ jobs:
             escaped=${escaped//$'\r'/'%0D'}
             echo "::error::${escaped}"
           done
-          exit $status
+          exit "$status"
 
       - name: Upload test, lint & debug artifacts
         if: always()

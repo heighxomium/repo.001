@@ -521,13 +521,12 @@ fun ItemDetailScreen(
     }
 }
 
-@Composable
 /** One measured build's hero: portrait, name and that build's win rate (not a pairing delta). */
 @Composable
 private fun HeroBuildTile(use: HeroBuildUse, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .width(84.dp)
+            .width(68.dp)
             .heightIn(min = AppDimens.TouchTargetMin)
             .clip(AppShapes.Card)
             .semantics { role = Role.Button }
@@ -557,7 +556,7 @@ private fun HeroBuildTile(use: HeroBuildUse, onClick: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Text(
-            text = "${percentText(use.build.winRate)} WR",
+            text = "WR ${percentText(use.build.winRate)}",
             style = MaterialTheme.typography.labelSmall,
             color = if (use.build.winRate >= 0.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             maxLines = 1
@@ -565,6 +564,7 @@ private fun HeroBuildTile(use: HeroBuildUse, onClick: () -> Unit) {
     }
 }
 
+@Composable
 private fun LinkedItemTile(item: Item, onClick: () -> Unit) {
     Column(
         modifier = Modifier

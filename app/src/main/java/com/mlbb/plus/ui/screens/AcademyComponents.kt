@@ -412,3 +412,99 @@ internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.padding(top = AppDimens.Space8)
     )
 }
+
+/**
+ * One-line form of [AcademyBuildCard] for the builds after a lane's most-picked one: rank, the items
+ * as icons and the win rate. Tapping the row expands the full card in place on the Builds tab.
+ */
+@Composable
+internal fun CompactBuildRow(build: HeroAcademyBuild, rank: Int, onExpand: () -> Unit) {
+    val slots = build.itemIds.map { id ->
+        BuildItemSlot(id, GameData.academy.catalogItemFor(id), GameData.academy.itemNameFor(id) ?: "#$id")
+    }
+    AppCard(
+        modifier = Modifier
+            .clip(AppShapes.CardLarge)
+            .semantics { role = Role.Button }
+            .clickable(onClick = onExpand)
+            .testTag("academy_build_${rank}_collapsed"),
+        contentPadding = PaddingValues(AppDimens.Space12)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            Text(
+                text = "#$rank",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                slots.forEach { slot ->
+                    val item = slot.item
+                    if (item != null) {
+                        BuildItemIcon(item = item)
+                    } else {
+                        // Not a catalogue item (a roam/jungle variant): still named, never a bare id.
+                        Surface(
+                            shape = AppShapes.Chip,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Text(
+                                text = slot.fallbackName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .width(64.dp)
+                                    .heightIn(min = 36.dp)
+                                    .padding(horizontal = AppDimens.Space6, vertical = AppDimens.Space4)
+                            )
+                        }
+                    }
+                }
+            }
+            if (build.hasRates) {
+                Text(
+                    text = percentText(build.winRate),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (build.winRate >= 0.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    maxLines = 1
+                )
+            }
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = "Expand build #$rank",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = AppDimens.IconSizeSmall
+            )
+        }
+    }
+}
+
+/** The 36 dp, non-interactive icon form of [BuildItemTile] for inline rows. */
+@Composable
+private fun BuildItemIcon(item: Item) {
+    Surface(
+        modifier = Modifier.size(36.dp),
+        shape = AppShapes.Chip,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        AssetImage(
+            item = item,
+            modifier = Modifier.size(36.dp),
+            contentScale = ContentScale.Crop,
+            contentDescription = null
+        )
+    }
+}

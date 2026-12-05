@@ -7,6 +7,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -21,11 +23,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,11 +53,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppSearchBar
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
@@ -130,6 +137,7 @@ fun HeroesScreen(
     var sort by rememberSaveable { mutableStateOf(HeroSort.RECOMMENDED) }
     var layout by rememberSaveable { mutableStateOf(HeroLayout.GRID) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var filtersSheetVisible by rememberSaveable { mutableStateOf(false) }
 
     val allHeroes = remember { GameData.liveHeroes }
 
@@ -173,8 +181,8 @@ fun HeroesScreen(
             // The rankings block's own ordering; untracked heroes keep catalogue order after the tracked ones.
             HeroSort.META_RANK -> base.sortedBy { if (it.compositeRank > 0) it.compositeRank else Int.MAX_VALUE }
             HeroSort.WIN_RATE -> base.sortedByDescending { it.winRate }
-            HeroSort.PICK_RATE -> base.sortedWith(compareByDescending { it.hasLiveStats }.thenByDescending { it.pickRate })
-            HeroSort.BAN_RATE -> base.sortedWith(compareByDescending { it.hasLiveStats }.thenByDescending { it.banRate })
+            HeroSort.PICK_RATE -> base.sortedWith(compareByDescending<Hero> { it.hasLiveStats }.thenByDescending { it.pickRate })
+            HeroSort.BAN_RATE -> base.sortedWith(compareByDescending<Hero> { it.hasLiveStats }.thenByDescending { it.banRate })
             HeroSort.NAME -> base.sortedBy { it.name }
             HeroSort.RECOMMENDED -> base.sortedWith(
                 compareBy({ tierRank(it.tier) }, { -it.winRate })
@@ -184,6 +192,8 @@ fun HeroesScreen(
 
     val hasFilters = query.isNotBlank() || selectedRole != "All" || selectedLane != "All" ||
         selectedTier != "All" || sort != HeroSort.RECOMMENDED
+    // Tier and lane live behind the Filters sheet; the chip shows how many of them are active.
+    val secondaryFilterCount = listOf(selectedTier, selectedLane).count { it != "All" }
 
     fun clearFilters() {
         query = ""
@@ -222,7 +232,8 @@ fun HeroesScreen(
                 modifier = Modifier.testTag("heroes_search_input")
             )
 
-            // Role FilterChips
+            // One scrolling row: the Filters chip (tier + lane, in a bottom sheet) leads the role chips,
+            // so the filters take one row instead of three.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -230,6 +241,35 @@ fun HeroesScreen(
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                AssistChip(
+                    onClick = { filtersSheetVisible = true },
+                    label = {
+                        Text(
+                            text = if (secondaryFilterCount > 0) "Filters • $secondaryFilterCount" else "Filters",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    leadingIcon = {
+                        AppIcon(
+                            icon = AppIcons.Sliders,
+                            contentDescription = null,
+                            tint = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = AppDimens.IconSizeSmall
+                        )
+                    },
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .testTag("heroes_filters_chip"),
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surface,
+                        labelColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface
+                    ),
+                    border = if (secondaryFilterCount > 0) null
+                    else AssistChipDefaults.assistChipBorder(enabled = true)
+                )
                 roles.forEach { role ->
                     val selected = selectedRole == role
                     FilterChip(
@@ -247,77 +287,19 @@ fun HeroesScreen(
                 }
             }
 
-            // Tier FilterChips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                tiers.forEach { tier ->
-                    val selected = selectedTier == tier
-                    FilterChip(
-                        selected = selected,
-                        onClick = { selectedTier = tier },
-                        label = {
-                            Text(
-                                text = if (tier == "All") "All Tiers • ${allHeroes.size}" else "$tier • ${tierCounts[tier] ?: 0}",
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        },
-                        modifier = Modifier
-                            .heightIn(min = AppDimens.TouchTargetMin)
-                            .testTag("hero_tier_chip_${tier.lowercase()}"),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                }
-            }
-
-            // Lane FilterChips (catalogue lanes + Academy lane endpoint)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                lanes.forEach { lane ->
-                    val selected = selectedLane == lane
-                    FilterChip(
-                        selected = selected,
-                        onClick = { selectedLane = lane },
-                        label = {
-                            Text(
-                                text = if (lane == "All") "All Lanes" else lane,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        },
-                        modifier = Modifier
-                            .heightIn(min = AppDimens.TouchTargetMin)
-                            .testTag("hero_lane_chip_${lane.lowercase().replace(' ', '_')}"),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                }
-            }
-
             // Count + Sort + Clear row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "${filtered.size} of ${allHeroes.size} heroes",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -404,6 +386,24 @@ fun HeroesScreen(
                         }
                     }
                 }
+            }
+
+            if (filtersSheetVisible) {
+                HeroFiltersSheet(
+                    tiers = tiers,
+                    tierCounts = tierCounts,
+                    selectedTier = selectedTier,
+                    onTierSelected = { selectedTier = it },
+                    lanes = lanes,
+                    selectedLane = selectedLane,
+                    onLaneSelected = { selectedLane = it },
+                    resultCount = filtered.size,
+                    onClear = {
+                        selectedTier = "All"
+                        selectedLane = "All"
+                    },
+                    onDismiss = { filtersSheetVisible = false }
+                )
             }
 
             if (filtered.isEmpty()) {
@@ -648,4 +648,118 @@ private fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
 @Composable
 fun HeroesScreenContent(onHeroClick: (Hero) -> Unit = {}) {
     HeroesScreen(onHeroClick = onHeroClick)
+}
+
+/**
+ * Tier and lane filters in one Material 3 bottom sheet, so the list keeps a single chip row. The chips
+ * keep their `hero_tier_chip_*` / `hero_lane_chip_*` tags; Clear resets both sections at once.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HeroFiltersSheet(
+    tiers: List<String>,
+    tierCounts: Map<String, Int>,
+    selectedTier: String,
+    onTierSelected: (String) -> Unit,
+    lanes: List<String>,
+    selectedLane: String,
+    onLaneSelected: (String) -> Unit,
+    resultCount: Int,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppDimens.Space16)
+                .padding(bottom = AppDimens.Space24),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Filter heroes",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                AppTextButton(
+                    onClick = onClear,
+                    modifier = Modifier.testTag("heroes_filters_clear")
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_clear),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            FilterChipGroup(
+                title = "TIER",
+                options = tiers,
+                selected = selectedTier,
+                onSelect = onTierSelected,
+                textFor = { tier ->
+                    if (tier == "All") "All Tiers • ${tierCounts.values.sum()}" else "$tier • ${tierCounts[tier] ?: 0}"
+                },
+                tagFor = { tier -> "hero_tier_chip_${tier.lowercase()}" }
+            )
+            FilterChipGroup(
+                title = "LANE",
+                options = lanes,
+                selected = selectedLane,
+                onSelect = onLaneSelected,
+                textFor = { lane -> if (lane == "All") "All Lanes" else lane },
+                tagFor = { lane -> "hero_lane_chip_${lane.lowercase().replace(' ', '_')}" }
+            )
+
+            AppButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("heroes_filters_show")
+            ) {
+                Text(text = "Show $resultCount hero${if (resultCount == 1) "" else "s"}")
+            }
+        }
+    }
+}
+
+/** A labelled group of single-select chips that wraps instead of scrolling, for the filter sheet. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> FilterChipGroup(
+    title: String,
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    textFor: (T) -> String,
+    tagFor: (T) -> String
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+        SectionLabel(text = title)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+        ) {
+            options.forEach { option ->
+                FilterChip(
+                    selected = selected == option,
+                    onClick = { onSelect(option) },
+                    label = { Text(text = textFor(option), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .testTag(tagFor(option)),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
+        }
+    }
 }

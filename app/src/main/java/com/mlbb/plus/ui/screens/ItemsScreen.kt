@@ -61,13 +61,17 @@ import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
-private enum class ItemSort(val label: String) {
-    RECOMMENDED("Recommended"),
-    PRICE_LOW("Price: low to high"),
-    PRICE_HIGH("Price: high to low"),
+/**
+ * `label` is the full name shown in the sort menu; `shortLabel` is what the sort button itself shows,
+ * so the count / Clear / Layout / Sort row never wraps on a narrow phone.
+ */
+private enum class ItemSort(val label: String, val shortLabel: String) {
+    RECOMMENDED("Recommended", "Recommended"),
+    PRICE_LOW("Price: low to high", "Price ↑"),
+    PRICE_HIGH("Price: high to low", "Price ↓"),
     /** Measured Academy builds containing the item; items no measured build uses sort last. */
-    MOST_BUILT("Most built"),
-    BUILD_WIN_RATE("Build win rate")
+    MOST_BUILT("Most built", "Most built"),
+    BUILD_WIN_RATE("Build win rate", "Build WR")
 }
 
 /** Grid shows icons only; List shows stats and measured build usage inline. */
@@ -259,7 +263,10 @@ fun ItemsScreen(
                 Text(
                     text = "${filtered.size} of ${activeItems.size} items",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Row(
@@ -307,7 +314,7 @@ fun ItemsScreen(
                                 size = AppDimens.IconSizeSmall
                             )
                             Text(
-                                text = " ${sort.label}",
+                                text = " ${sort.shortLabel}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

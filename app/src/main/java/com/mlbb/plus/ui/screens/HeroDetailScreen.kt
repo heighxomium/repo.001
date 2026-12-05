@@ -347,18 +347,30 @@ fun HeroDetailScreen(
                     if (hero.academyBuilds.isNotEmpty()) {
                         // Measured builds per lane (Academy builds endpoint), most-picked first.
                         val byLane = remember(hero.id, hero.academyBuilds) { hero.academyBuilds.groupBy { it.lane } }
+                        // Only each lane's most-picked build is expanded; the rest stay one-line rows
+                        // until tapped, so a three-lane hero does not stack a dozen full cards.
+                        val expandedBuilds = remember(hero.id) { mutableStateOf(setOf<String>()) }
                         byLane.forEach { (lane, builds) ->
                             SectionHeader(
                                 title = "POPULAR BUILDS • $lane".uppercase(),
-                                subtitle = "${builds.size} measured build${if (builds.size == 1) "" else "s"}"
+                                subtitle = "${builds.size} measured build${if (builds.size == 1) "" else "s"} • most picked first"
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                                 builds.forEachIndexed { index, build ->
-                                    AcademyBuildCard(
-                                        build = build,
-                                        rank = index + 1,
-                                        onItemClick = onItemClick
-                                    )
+                                    val buildKey = "$lane:${build.itemIds.joinToString("-")}"
+                                    if (index == 0 || buildKey in expandedBuilds.value) {
+                                        AcademyBuildCard(
+                                            build = build,
+                                            rank = index + 1,
+                                            onItemClick = onItemClick
+                                        )
+                                    } else {
+                                        CompactBuildRow(
+                                            build = build,
+                                            rank = index + 1,
+                                            onExpand = { expandedBuilds.value = expandedBuilds.value + buildKey }
+                                        )
+                                    }
                                 }
                             }
                         }

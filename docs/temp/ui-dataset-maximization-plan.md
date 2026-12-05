@@ -150,6 +150,26 @@ Kotlin static sweep (5 screens + components + Models.kt)  -> braces/parens 0/0, 
 
 ### 7.4 Known gaps
 
-1. Kotlin uncompiled (as above). The riskiest constructs are the two sealed `ListEntry` hierarchies and the `key` lambdas that switch on them; both are written against stable Kotlin/Compose APIs and mirror the existing `items(count, key = …)` idiom.
+1. Kotlin uncompiled (as above). The riskiest constructs are the two sealed `ListEntry` hierarchies and the `key` lambdas that switch on them (stable Kotlin/Compose APIs, mirroring the existing `items(count, key = …)` idiom) and, from §7.5, the `ModalBottomSheet` + generic `FilterChipGroup` in the Heroes filter sheet and the per-hero `expandedBuilds` set on the Builds tab.
 2. With the current seed the Stats tab's trend card, the ranks/scores and the Item Usage tab populate only for hero 122 and the three items it builds; everything else shows the absent-safe form until the first `update_assets` + `update_academy` dispatch.
 3. The trend chart's 40–60 % window is the same fixed scale as the duration chart; a hero whose daily win rate leaves that range is clamped at the edge rather than rescaled.
+
+### 7.5 Post-review density pass (2026-12-05)
+
+Review question: do the Heroes and Items screens look crowded (too many buttons, tabs or cards), and are the sizes right? Measured from the layout code (nothing renders here):
+
+- Heroes list stacked **five** control rows above the first hero — search, role chips, tier chips, lane chips, count/Clear/Layout/Sort — about 290 dp, roughly 40 % of a phone screen. HEAD had four; the lane row was added in the Academy pass.
+- Hero Detail → Builds expanded **every** measured build per lane (the API publishes up to three), so a three-lane hero stacked about 13 full cards in one scroll.
+- Items list: the sort button showed the full menu label ("Price: low to high") in the count/Clear/Layout/Sort row, which wraps on a 360 dp phone. `HeroBuildTile` was 84 dp wide while every other linked tile is 68 dp.
+
+Changes (all in the uncompiled Kotlin surface; CI is the gate):
+
+| File | Change |
+|---|---|
+| `screens/HeroesScreen.kt` | the tier and lane rows move into a Material 3 bottom sheet (`HeroFiltersSheet`) opened from an **Filters** `AssistChip` that leads the single remaining chip row; the chip shows the active secondary-filter count ("Filters • 2") and is tinted when active. The sheet has TIER and LANE `FilterChipGroup`s (wrapping `FlowRow`s — band sizes kept on the tier chips), a Clear that resets both sections and a "Show N heroes" button that dismisses. Count text now `weight(1f)` + ellipsis so the row never wraps. |
+| `screens/HeroDetailScreen.kt` | Builds: only each lane's most-picked build renders as a full `AcademyBuildCard`; the rest render as `CompactBuildRow` and expand in place on tap (`expandedBuilds`, keyed on lane + items, remembered per hero). Section subtitle adds "most picked first". |
+| `screens/AcademyComponents.kt` | `CompactBuildRow` (rank, items as 36 dp icons in a weight(1f) scrolling row, win rate, chevron) and the non-interactive `BuildItemIcon`. |
+| `screens/ItemsScreen.kt` | `ItemSort(label, shortLabel)`: the button shows the short label ("Price ↑", "Price ↓", "Build WR"), the menu keeps the full one; count text `weight(1f)` + ellipsis. |
+| `screens/ItemDetailScreen.kt` | `HeroBuildTile` 84 → 68 dp (matches `LinkedHeroTile`/`LinkedItemTile`), label "WR 52.3%". |
+
+Result: Heroes list is three rows (search, Filters + role chips, count/Clear/Layout/Sort, ≈ 190 dp); the Builds tab's worst case drops from ≈ 13 full cards to ≈ 7 (one full + two compact rows per lane). Sizes: every chip/button keeps the 48 dp `TouchTargetMin`, compact item icons are 36 dp (below the 44 dp inline tiles, above nothing interactive), everything else unchanged. All existing test tags are kept; `hero_tier_chip_*` / `hero_lane_chip_*` now exist only while the sheet is open. New tags: `heroes_filters_chip`, `heroes_filters_clear`, `heroes_filters_show`, `academy_build_<rank>_collapsed`. Verified with the same static sweep (balance 0/0, `!!` 0, no duplicate imports, every new symbol resolves, the sheet call sits in the `Column`, not a `LazyListScope`); Python untouched (196 OK).

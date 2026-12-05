@@ -1162,7 +1162,7 @@ object GameData {
     private fun indexBuildUsage(heroes: List<Hero>, tables: AcademyData): Map<Int, List<HeroBuildUse>> {
         val usage = HashMap<Int, MutableList<HeroBuildUse>>()
         for (hero in heroes) for (build in hero.academyBuilds) {
-            build.itemIds.mapNotNull(tables::catalogItemFor).distinct().forEach { catalogId ->
+            build.itemIds.mapNotNull { tables.catalogItemFor(it)?.id }.distinct().forEach { catalogId ->
                 usage.getOrPut(catalogId) { mutableListOf() }.add(HeroBuildUse(hero, build))
             }
         }

@@ -504,7 +504,7 @@ private fun BuildItemIcon(item: Item) {
             item = item,
             modifier = Modifier.size(36.dp),
             contentScale = ContentScale.Crop,
-            contentDescription = null
+            contentDescription = item.name
         )
     }
 }

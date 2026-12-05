@@ -28,6 +28,7 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -654,7 +655,7 @@ fun HeroesScreenContent(onHeroClick: (Hero) -> Unit = {}) {
  * Tier and lane filters in one Material 3 bottom sheet, so the list keeps a single chip row. The chips
  * keep their `hero_tier_chip_*` / `hero_lane_chip_*` tags; Clear resets both sections at once.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun HeroFiltersSheet(
     tiers: List<String>,

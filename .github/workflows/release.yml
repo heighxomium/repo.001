@@ -175,12 +175,14 @@ jobs:
           else
             status=$?
           fi
-          echo "::error::Gradle failed with exit code $status; last lines of the log:"
-          tail -n 25 "$RUNNER_TEMP/gradle.log" | while IFS= read -r line; do
+          echo "::error::Gradle failed with exit code $status. Key log lines:"
+          # Prefer the Kotlin/Java compiler error lines; fall back to the log tail.
+          { grep -E '^(e: |> Task .* FAILED|FAILURE:|\* What went wrong:|\* Try:)' "$RUNNER_TEMP/gradle.log" || tail -n 30 "$RUNNER_TEMP/gradle.log"; } | tail -n 20 > "$RUNNER_TEMP/gradle-errors.txt" || true
+          while IFS= read -r line; do
             escaped=${line//'%'/'%25'}
             escaped=${escaped//$'\r'/'%0D'}
             echo "::error::${escaped}"
-          done
+          done < "$RUNNER_TEMP/gradle-errors.txt"
           exit "$status"
 
       - name: Upload test, lint & debug artifacts

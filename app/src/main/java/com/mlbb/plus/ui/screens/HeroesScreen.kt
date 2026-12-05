@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -48,8 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTextButton
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.TierBadge
@@ -62,8 +63,41 @@ import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class HeroSort(val label: String) {
     RECOMMENDED("Recommended"),
+    META_RANK("Meta rank"),
     WIN_RATE("Win rate"),
+    PICK_RATE("Pick rate"),
+    BAN_RATE("Ban rate"),
     NAME("Name")
+}
+
+/** Grid shows portraits only; List shows the measured rates and lanes inline. */
+private enum class HeroLayout(val label: String) {
+    GRID("Grid"),
+    LIST("List")
+}
+
+/** MLBB's five lanes in their canonical order; anything else sorts after them, alphabetically. */
+private val LANE_ORDER = listOf("EXP Lane", "Mid Lane", "Roam", "Jungle", "Gold Lane")
+
+private fun laneOrder(lane: String): Int = LANE_ORDER.indexOf(lane).let { if (it < 0) LANE_ORDER.size else it }
+
+/** One row of the grouped list layout: a tier band header, or a hero under it. */
+private sealed interface HeroListEntry {
+    data class Section(val tier: String, val count: Int) : HeroListEntry
+    data class Row(val hero: Hero) : HeroListEntry
+}
+
+/**
+ * Groups a tier-ordered list into bands so a 133-row list reads as S+ / S / A / B instead of one
+ * run. `groupBy` keeps first-encounter order, so the bands follow the sort's tier order.
+ */
+private fun groupedHeroEntries(heroes: List<Hero>): List<HeroListEntry> {
+    val entries = mutableListOf<HeroListEntry>()
+    heroes.groupBy { normalizedHeroTier(it.tier) }.forEach { (tier, group) ->
+        entries += HeroListEntry.Section(tier, group.size)
+        group.forEach { hero -> entries += HeroListEntry.Row(hero) }
+    }
+    return entries
 }
 
 internal fun normalizedHeroTier(tier: String): String {
@@ -91,8 +125,10 @@ fun HeroesScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedRole by rememberSaveable { mutableStateOf("All") }
+    var selectedLane by rememberSaveable { mutableStateOf("All") }
     var selectedTier by rememberSaveable { mutableStateOf("All") }
     var sort by rememberSaveable { mutableStateOf(HeroSort.RECOMMENDED) }
+    var layout by rememberSaveable { mutableStateOf(HeroLayout.GRID) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
     val allHeroes = remember { GameData.liveHeroes }
@@ -105,9 +141,20 @@ fun HeroesScreen(
             .sorted()
         listOf("All") + heroRoles
     }
+    // Catalogue lanes plus any the Academy lane endpoint publishes for a hero.
+    val lanes = remember(allHeroes) {
+        val heroLanes = allHeroes.flatMap { it.lanes + it.academyLanes }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sortedWith(compareBy({ laneOrder(it) }, { it }))
+        listOf("All") + heroLanes
+    }
     val tiers = remember { listOf("All", "S+", "S", "A", "B", "C") }
+    // Band sizes from the tier snapshot; shown on the tier chips so the filter doubles as a distribution.
+    val tierCounts = remember(allHeroes) { allHeroes.groupingBy { normalizedHeroTier(it.tier) }.eachCount() }
 
-    val filtered = remember(query, selectedRole, selectedTier, sort, allHeroes) {
+    val filtered = remember(query, selectedRole, selectedLane, selectedTier, sort, allHeroes) {
         val q = query.trim().lowercase()
         val base = allHeroes.filter { hero ->
             val matchesQuery = q.isBlank() ||
@@ -117,12 +164,17 @@ fun HeroesScreen(
             val matchesRole = selectedRole == "All" ||
                 hero.role.equals(selectedRole, ignoreCase = true) ||
                 hero.secondaryRole?.equals(selectedRole, ignoreCase = true) == true
+            val matchesLane = selectedLane == "All" || hero.hasLane(selectedLane)
             val matchesTier = selectedTier == "All" ||
                 normalizedHeroTier(hero.tier) == selectedTier
-            matchesQuery && matchesRole && matchesTier
+            matchesQuery && matchesRole && matchesLane && matchesTier
         }
         when (sort) {
+            // The rankings block's own ordering; untracked heroes keep catalogue order after the tracked ones.
+            HeroSort.META_RANK -> base.sortedBy { if (it.compositeRank > 0) it.compositeRank else Int.MAX_VALUE }
             HeroSort.WIN_RATE -> base.sortedByDescending { it.winRate }
+            HeroSort.PICK_RATE -> base.sortedWith(compareByDescending { it.hasLiveStats }.thenByDescending { it.pickRate })
+            HeroSort.BAN_RATE -> base.sortedWith(compareByDescending { it.hasLiveStats }.thenByDescending { it.banRate })
             HeroSort.NAME -> base.sortedBy { it.name }
             HeroSort.RECOMMENDED -> base.sortedWith(
                 compareBy({ tierRank(it.tier) }, { -it.winRate })
@@ -130,12 +182,13 @@ fun HeroesScreen(
         }
     }
 
-    val hasFilters = query.isNotBlank() || selectedRole != "All" ||
+    val hasFilters = query.isNotBlank() || selectedRole != "All" || selectedLane != "All" ||
         selectedTier != "All" || sort != HeroSort.RECOMMENDED
 
     fun clearFilters() {
         query = ""
         selectedRole = "All"
+        selectedLane = "All"
         selectedTier = "All"
         sort = HeroSort.RECOMMENDED
     }
@@ -209,7 +262,7 @@ fun HeroesScreen(
                         onClick = { selectedTier = tier },
                         label = {
                             Text(
-                                text = if (tier == "All") "All Tiers" else "Tier $tier",
+                                text = if (tier == "All") "All Tiers • ${allHeroes.size}" else "$tier • ${tierCounts[tier] ?: 0}",
                                 style = MaterialTheme.typography.labelMedium
                             )
                         },
@@ -224,17 +277,49 @@ fun HeroesScreen(
                 }
             }
 
+            // Lane FilterChips (catalogue lanes + Academy lane endpoint)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                lanes.forEach { lane ->
+                    val selected = selectedLane == lane
+                    FilterChip(
+                        selected = selected,
+                        onClick = { selectedLane = lane },
+                        label = {
+                            Text(
+                                text = if (lane == "All") "All Lanes" else lane,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        },
+                        modifier = Modifier
+                            .heightIn(min = AppDimens.TouchTargetMin)
+                            .testTag("hero_lane_chip_${lane.lowercase().replace(' ', '_')}"),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                }
+            }
+
             // Count + Sort + Clear row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "${filtered.size} of ${allHeroes.size} heroes",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${filtered.size} of ${allHeroes.size} heroes",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -250,6 +335,23 @@ fun HeroesScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
+                    }
+
+                    AppTextButton(
+                        onClick = { layout = if (layout == HeroLayout.GRID) HeroLayout.LIST else HeroLayout.GRID },
+                        modifier = Modifier.testTag("heroes_layout_toggle")
+                    ) {
+                        AppIcon(
+                            icon = if (layout == HeroLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
+                            contentDescription = "Switch to ${if (layout == HeroLayout.GRID) HeroLayout.LIST.label else HeroLayout.GRID.label} view",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = AppDimens.IconSizeSmall
+                        )
+                        Text(
+                            text = " ${layout.label}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
 
                     Box {
@@ -319,6 +421,42 @@ fun HeroesScreen(
                         onAction = if (hasFilters) ::clearFilters else null
                     )
                 }
+            } else if (layout == HeroLayout.LIST) {
+                // LazyListScope.items(count) is a member, so it needs no import that would clash
+                // with the grid `items` extension above.
+                // Tier bands turn the flat run into sections (S+ / S / A / B). Built here, outside
+                // the LazyListScope lambda, which is not a composable scope.
+                val grouped = (sort == HeroSort.RECOMMENDED || sort == HeroSort.META_RANK)
+                val entries = remember(filtered, grouped) { if (grouped) groupedHeroEntries(filtered) else emptyList() }
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = AppDimens.Space4),
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
+                    if (grouped) {
+                        items(
+                            entries.size,
+                            key = { index ->
+                                when (val entry = entries[index]) {
+                                    is HeroListEntry.Section -> "tier:${entry.tier}"
+                                    is HeroListEntry.Row -> "hero:${entry.hero.id}"
+                                }
+                            }
+                        ) { index ->
+                            when (val entry = entries[index]) {
+                                is HeroListEntry.Section -> HeroSectionHeader(section = entry)
+                                is HeroListEntry.Row -> HeroListRow(hero = entry.hero, onClick = { onHeroClick(entry.hero) })
+                            }
+                        }
+                    } else {
+                        items(filtered.size, key = { filtered[it].id }) { index ->
+                            val hero = filtered[index]
+                            HeroListRow(hero = hero, onClick = { onHeroClick(hero) })
+                        }
+                    }
+                }
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 72.dp),
@@ -333,6 +471,103 @@ fun HeroesScreen(
                         HeroGridTile(hero = hero, onClick = { onHeroClick(hero) })
                     }
                 }
+            }
+        }
+    }
+}
+
+/** A tier band header inside the grouped list: the tier badge on the left, the band size on the right. */
+@Composable
+private fun HeroSectionHeader(section: HeroListEntry.Section) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = AppDimens.Space8, bottom = AppDimens.Space2)
+            .testTag("heroes_section_${section.tier.lowercase()}"),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TierBadge(tier = section.tier)
+        Text(
+            text = "${section.count} hero${if (section.count == 1) "" else "s"}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Change in win rate across the published daily trend, in percentage points, or null. */
+private fun trendPoints(hero: Hero): Float? {
+    val days = hero.trendDays
+    return if (days.size >= 2) (days.last().winRate - days.first().winRate) * 100f else null
+}
+
+@Composable
+private fun HeroListRow(hero: Hero, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.Card)
+            .semantics { role = Role.Button }
+            .clickable(onClick = onClick)
+            .padding(AppDimens.Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+    ) {
+        Surface(
+            modifier = Modifier.size(56.dp),
+            shape = AppShapes.Card,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            AssetImage(
+                hero = hero,
+                modifier = Modifier.size(56.dp),
+                contentScale = ContentScale.Crop,
+                contentDescription = hero.name
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                Text(
+                    text = hero.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                TierBadge(tier = hero.tier)
+                // Position in the measured roster, when the rankings block publishes one.
+                if (hero.hasTrackedData && hero.compositeRank > 0) {
+                    Text(
+                        text = "#${hero.compositeRank}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+            Text(
+                text = (listOfNotNull(hero.displayRole.takeIf { it.isNotBlank() }) +
+                    (hero.academyLanes.ifEmpty { hero.lanes.ifEmpty { listOf(hero.lane) } }))
+                    .joinToString(" • "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (hero.hasLiveStats) {
+                MeterRow(label = "WR", fraction = hero.winRate, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = "PICK ${percentText(hero.pickRate)}  •  BAN ${percentText(hero.banRate)}" +
+                        if (hero.lowSample) "  •  LOW SAMPLE" else "",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -383,6 +618,30 @@ private fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = AppDimens.Space4)
         )
+        // Measured win rate (and the trend across the published days) under the portrait: the
+        // one number the grid could not show before. Hidden for untracked heroes, as elsewhere.
+        if (hero.hasLiveStats) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+            ) {
+                val trend = trendPoints(hero)
+                Text(
+                    text = percentText(hero.winRate),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+                if (trend != null && kotlin.math.abs(trend) >= 0.05f) {
+                    AppIcon(
+                        icon = if (trend >= 0f) AppIcons.ArrowTrendUp else AppIcons.ArrowTrendDown,
+                        contentDescription = null,
+                        tint = if (trend >= 0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        size = 12.dp
+                    )
+                }
+            }
+        }
     }
 }
 

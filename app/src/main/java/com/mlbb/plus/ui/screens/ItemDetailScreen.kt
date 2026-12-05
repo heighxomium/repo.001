@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.screenBackground
@@ -51,6 +54,7 @@ import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.components.tierSemanticColor
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.HeroBuildUse
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -60,10 +64,11 @@ import com.mlbb.plus.ui.icons.AppIcons
 private enum class ItemDetailTab(val label: String) {
     OVERVIEW("Overview"),
     BUILD_PATH("Build Path"),
+    USAGE("Usage"),
     HERO_LINKS("Hero Links")
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ItemDetailScreen(
     item: Item,
@@ -92,6 +97,15 @@ fun ItemDetailScreen(
     val synergyHeroes = remember(item.id) { item.goodWithHeroes.mapNotNull { GameData.heroesById[it] } }
     val matchupHeroes = remember(item.id) { item.goodAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
     val badMatchupHeroes = remember(item.id) { item.badAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
+    // Academy equipment row for this item (joined by name; ids differ between the two tables) and
+    // the measured hero builds that contain it. Both are absent on older generations.
+    val academyEntry = remember(item.id, item.name) { GameData.academy.catalogue.named(item.name) }
+    val buildUses = remember(item.id) { GameData.academy.buildsUsing(item.id) }
+    val buildWinRate = remember(item.id) { GameData.academy.buildWinRate(item.id) }
+    // Lanes the measured builds were recorded on, banded below so per-lane samples stay visible.
+    val buildsByLane = remember(item.id) {
+        buildUses.groupBy { it.build.lane.trim().takeIf { it.isNotEmpty() } ?: "Any lane" }
+    }
 
     Column(
         modifier = Modifier
@@ -202,7 +216,8 @@ fun ItemDetailScreen(
                         item.stats.isNotEmpty() ||
                         !item.passiveDescription.isNullOrBlank() ||
                         !item.activeDescription.isNullOrBlank() ||
-                        relatedItems.isNotEmpty()
+                        relatedItems.isNotEmpty() ||
+                        (academyEntry?.hasDetails == true && (item.statsDetailed.isEmpty() || item.passiveDescription.isNullOrBlank()))
 
                     if (!hasOverviewContent) {
                         EmptyState(
@@ -264,6 +279,57 @@ fun ItemDetailScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
+                            }
+                        }
+
+                        // Academy equipment text fills the gaps the catalogue sidecars leave: stats when
+                        // none are published, the full passive blocks when the catalogue has none.
+                        val showAcademyStats = academyEntry != null && academyEntry.stats.isNotEmpty() &&
+                            item.statsDetailed.isEmpty() && item.stats.isEmpty()
+                        val showAcademyPassives = academyEntry != null && academyEntry.passives.isNotEmpty() &&
+                            item.passiveDescription.isNullOrBlank()
+                        val academyType = academyEntry?.typeName?.takeIf { it.isNotBlank() }
+                        if (showAcademyStats || showAcademyPassives || academyType != null) {
+                            AppCard {
+                                SectionHeader(
+                                    title = "EQUIPMENT DATA",
+                                    subtitle = GameData.academy.catalogue.attribution.takeIf { it.isNotBlank() }
+                                )
+                                academyType?.let { type ->
+                                    FlowRow(
+                                        modifier = Modifier.padding(bottom = AppDimens.Space8),
+                                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                                    ) {
+                                        AppStatusBadge(text = type, color = MaterialTheme.colorScheme.secondary)
+                                        GameData.academy.catalogue[academyEntry?.buildsFromId ?: 0]?.name?.let { base ->
+                                            AppStatusBadge(text = "Upgrade of $base", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                                if (showAcademyStats) {
+                                    academyEntry?.stats?.forEach { line ->
+                                        Text(
+                                            text = "• $line",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                                if (showAcademyPassives) {
+                                    Column(
+                                        modifier = Modifier.padding(top = AppDimens.Space8),
+                                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                    ) {
+                                        academyEntry?.passives?.forEach { passive ->
+                                            Text(
+                                                text = passive,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
 
@@ -329,6 +395,45 @@ fun ItemDetailScreen(
                                 }
                             }
                         }
+                    }
+                }
+
+                ItemDetailTab.USAGE -> {
+                    if (buildUses.isEmpty()) {
+                        EmptyState(
+                            icon = AppIcons.Hammer,
+                            titleRes = R.string.state_empty_title,
+                            messageRes = R.string.state_empty_message
+                        )
+                    } else {
+                        // What the measured builds say about this item as a whole, before the per-lane bands.
+                        AppCard(modifier = Modifier.testTag("item_usage_summary")) {
+                            SectionHeader(title = "MEASURED USAGE", subtitle = "Hero builds that contain this item")
+                            LabelValueRow(label = "Builds", value = "${buildUses.size}")
+                            buildWinRate?.let { LabelValueRow(label = "Average win rate", value = percentText(it)) }
+                            LabelValueRow(label = "Lanes", value = buildsByLane.keys.joinToString(", "))
+                        }
+                        // Heroes that build it, banded by lane; each tile carries its build's win rate.
+                        buildsByLane.forEach { (lane, uses) ->
+                            val laneRates = uses.map { it.build.winRate }.filter { it > 0f }
+                            val laneAverage = laneRates.takeIf { it.isNotEmpty() }?.let { rates -> rates.average() }
+                            AppCard {
+                                SectionHeader(
+                                    title = "BUILT BY • ${lane.uppercase()}",
+                                    subtitle = listOfNotNull(
+                                        "${uses.size} build${if (uses.size == 1) "" else "s"}",
+                                        laneAverage?.let { "${percentText(it.toFloat())} average win rate" }
+                                    ).joinToString(" • ")
+                                )
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                    items(uses.size, key = { "${lane}:${uses[it].hero.id}" }) { index ->
+                                        val use = uses[index]
+                                        HeroBuildTile(use = use, onClick = { onHeroClick(use.hero) })
+                                    }
+                                }
+                            }
+                        }
+                        ProvenanceLine(text = GameData.academy.reference.attribution)
                     }
                 }
 
@@ -417,6 +522,49 @@ fun ItemDetailScreen(
 }
 
 @Composable
+/** One measured build's hero: portrait, name and that build's win rate (not a pairing delta). */
+@Composable
+private fun HeroBuildTile(use: HeroBuildUse, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .width(84.dp)
+            .heightIn(min = AppDimens.TouchTargetMin)
+            .clip(AppShapes.Card)
+            .semantics { role = Role.Button }
+            .clickable(onClick = onClick)
+            .padding(AppDimens.Space2),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+    ) {
+        Surface(
+            modifier = Modifier.size(56.dp),
+            shape = AppShapes.Card,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            AssetImage(
+                hero = use.hero,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                contentDescription = use.hero.name
+            )
+        }
+        Text(
+            text = use.hero.name,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = "${percentText(use.build.winRate)} WR",
+            style = MaterialTheme.typography.labelSmall,
+            color = if (use.build.winRate >= 0.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            maxLines = 1
+        )
+    }
+}
+
 private fun LinkedItemTile(item: Item, onClick: () -> Unit) {
     Column(
         modifier = Modifier

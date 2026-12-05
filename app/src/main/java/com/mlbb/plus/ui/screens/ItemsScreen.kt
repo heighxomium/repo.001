@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
+import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
@@ -62,7 +64,38 @@ import com.mlbb.plus.ui.icons.AppIcons
 private enum class ItemSort(val label: String) {
     RECOMMENDED("Recommended"),
     PRICE_LOW("Price: low to high"),
-    PRICE_HIGH("Price: high to low")
+    PRICE_HIGH("Price: high to low"),
+    /** Measured Academy builds containing the item; items no measured build uses sort last. */
+    MOST_BUILT("Most built"),
+    BUILD_WIN_RATE("Build win rate")
+}
+
+/** Grid shows icons only; List shows stats and measured build usage inline. */
+private enum class ItemLayout(val label: String) {
+    GRID("Grid"),
+    LIST("List")
+}
+
+/** One row of the grouped list layout: a category header, or an item under it. */
+private sealed interface ItemListEntry {
+    data class Section(val category: String, val count: Int) : ItemListEntry
+    data class Row(val item: Item) : ItemListEntry
+}
+
+/** Items without a published category sit in one trailing "Other" band rather than a blank header. */
+private fun itemSectionKey(item: Item): String = item.category.trim().ifBlank { "Other" }
+
+/**
+ * Groups a category-ordered list into bands so 99 items read as Attack / Magic / Defense …
+ * instead of one run. `groupBy` keeps first-encounter order, so bands follow the sort's order.
+ */
+private fun groupedItemEntries(items: List<Item>): List<ItemListEntry> {
+    val entries = mutableListOf<ItemListEntry>()
+    items.groupBy { itemSectionKey(it) }.forEach { (category, group) ->
+        entries += ItemListEntry.Section(category, group.size)
+        group.forEach { item -> entries += ItemListEntry.Row(item) }
+    }
+    return entries
 }
 
 private fun itemTierRank(tier: String): Int {
@@ -81,16 +114,23 @@ fun ItemsScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedCat by rememberSaveable { mutableStateOf("All") }
+    // Toggle: only items that at least one measured hero build contains (Academy builds endpoint).
+    var builtOnly by rememberSaveable { mutableStateOf(false) }
     var sort by rememberSaveable { mutableStateOf(ItemSort.RECOMMENDED) }
+    var layout by rememberSaveable { mutableStateOf(ItemLayout.GRID) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
     val activeItems = remember { GameData.items.filter { it.status == "active" } }
+    val academy = GameData.academy
     val categories = remember(activeItems) {
         val cats = activeItems.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
         listOf("All") + cats
     }
+    // Category sizes for the chips, and how many items any measured build contains.
+    val categoryCounts = remember(activeItems) { activeItems.groupingBy { it.category }.eachCount() }
+    val builtCount = remember(activeItems, academy) { activeItems.count { academy.buildsUsing(it.id).isNotEmpty() } }
 
-    val filtered = remember(query, selectedCat, sort, activeItems) {
+    val filtered = remember(query, selectedCat, builtOnly, sort, activeItems, academy) {
         val q = query.trim().lowercase()
         val base = activeItems.filter { item ->
             val matchesQuery = q.isBlank() ||
@@ -98,21 +138,29 @@ fun ItemsScreen(
                 item.category.lowercase().contains(q)
             val matchesCat = selectedCat == "All" ||
                 item.category.equals(selectedCat, ignoreCase = true)
-            matchesQuery && matchesCat
+            val matchesBuilt = !builtOnly || academy.buildsUsing(item.id).isNotEmpty()
+            matchesQuery && matchesCat && matchesBuilt
         }
         when (sort) {
             ItemSort.PRICE_LOW -> base.sortedWith(compareBy({ it.priceType == "granted" }, { it.price }))
             ItemSort.PRICE_HIGH -> base.sortedWith(compareBy({ it.priceType == "granted" }, { -it.price }))
+            // Category first so the list layout can band the items; then tier, then price.
             ItemSort.RECOMMENDED -> base.sortedWith(
-                compareBy({ itemTierRank(it.tier) }, { it.priceType == "granted" }, { it.price })
+                compareBy({ itemSectionKey(it) }, { itemTierRank(it.tier) }, { it.priceType == "granted" }, { it.price })
             )
+            ItemSort.MOST_BUILT -> base.sortedWith(
+                compareByDescending<Item> { academy.buildsUsing(it.id).size }.thenBy { itemTierRank(it.tier) }
+            )
+            // Null (never built) is smaller than any rate, so descending order leaves those last.
+            ItemSort.BUILD_WIN_RATE -> base.sortedWith(compareByDescending<Item> { academy.buildWinRate(it.id) })
         }
     }
 
-    val hasFilters = query.isNotBlank() || selectedCat != "All" || sort != ItemSort.RECOMMENDED
+    val hasFilters = query.isNotBlank() || selectedCat != "All" || builtOnly || sort != ItemSort.RECOMMENDED
     fun clearFilters() {
         query = ""
         selectedCat = "All"
+        builtOnly = false
         sort = ItemSort.RECOMMENDED
     }
 
@@ -152,12 +200,46 @@ fun ItemsScreen(
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Measured-build toggle, then the categories with their sizes (counts double as a distribution).
+                FilterChip(
+                    selected = builtOnly,
+                    onClick = { builtOnly = !builtOnly },
+                    label = {
+                        Text(
+                            text = "In builds • $builtCount",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .testTag("items_in_builds_chip"),
+                    leadingIcon = {
+                        if (builtOnly) {
+                            AppIcon(
+                                icon = AppIcons.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary
+                    )
+                )
                 categories.forEach { cat ->
                     val selected = selectedCat == cat
+                    val count = if (cat == "All") activeItems.size else categoryCounts[cat] ?: 0
                     FilterChip(
                         selected = selected,
                         onClick = { selectedCat = cat },
-                        label = { Text(cat, style = MaterialTheme.typography.labelMedium) },
+                        label = {
+                            Text(
+                                text = "$cat • $count",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        },
                         modifier = Modifier
                             .heightIn(min = AppDimens.TouchTargetMin)
                             .testTag("item_category_chip_${cat.lowercase()}"),
@@ -194,6 +276,23 @@ fun ItemsScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
+                    }
+
+                    AppTextButton(
+                        onClick = { layout = if (layout == ItemLayout.GRID) ItemLayout.LIST else ItemLayout.GRID },
+                        modifier = Modifier.testTag("items_layout_toggle")
+                    ) {
+                        AppIcon(
+                            icon = if (layout == ItemLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
+                            contentDescription = "Switch to ${if (layout == ItemLayout.GRID) ItemLayout.LIST.label else ItemLayout.GRID.label} view",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = AppDimens.IconSizeSmall
+                        )
+                        Text(
+                            text = " ${layout.label}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
 
                     Box {
@@ -263,6 +362,41 @@ fun ItemsScreen(
                         onAction = if (hasFilters) ::clearFilters else null
                     )
                 }
+            } else if (layout == ItemLayout.LIST) {
+                // Category bands (Attack / Magic / …) when the sort groups by category. Built here,
+                // outside the LazyListScope lambda, which is not a composable scope.
+                val grouped = sort == ItemSort.RECOMMENDED
+                val entries = remember(filtered, grouped) { if (grouped) groupedItemEntries(filtered) else emptyList() }
+                // LazyListScope.items(count) is a member, so no second `items` import is needed.
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = AppDimens.Space4),
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
+                    if (grouped) {
+                        items(
+                            entries.size,
+                            key = { index ->
+                                when (val entry = entries[index]) {
+                                    is ItemListEntry.Section -> "category:${entry.category}"
+                                    is ItemListEntry.Row -> "item:${entry.item.id}"
+                                }
+                            }
+                        ) { index ->
+                            when (val entry = entries[index]) {
+                                is ItemListEntry.Section -> ItemSectionHeader(section = entry)
+                                is ItemListEntry.Row -> ItemListRow(item = entry.item, onClick = { onItemClick(entry.item) })
+                            }
+                        }
+                    } else {
+                        items(filtered.size, key = { filtered[it].id }) { index ->
+                            val item = filtered[index]
+                            ItemListRow(item = item, onClick = { onItemClick(item) })
+                        }
+                    }
+                }
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 72.dp),
@@ -277,6 +411,106 @@ fun ItemsScreen(
                         ItemGridTile(item = item, onClick = { onItemClick(item) })
                     }
                 }
+            }
+        }
+    }
+}
+
+/** "Built in 12 builds • 52.1% WR" for items that measured hero builds contain, else null. */
+/** A category band header inside the grouped list: the category on the left, the band size on the right. */
+@Composable
+private fun ItemSectionHeader(section: ItemListEntry.Section) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = AppDimens.Space8, bottom = AppDimens.Space2)
+            .testTag("items_section_${section.category.lowercase()}"),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = section.category.uppercase(),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = "${section.count} item${if (section.count == 1) "" else "s"}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private fun buildUsageLine(item: Item): String? {
+    val uses = GameData.academy.buildsUsing(item.id)
+    if (uses.isEmpty()) return null
+    val rate = GameData.academy.buildWinRate(item.id)
+    return "Built in ${uses.size} build${if (uses.size == 1) "" else "s"}" +
+        (rate?.let { " • ${percentText(it)} WR" } ?: "")
+}
+
+@Composable
+private fun ItemListRow(item: Item, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.Card)
+            .semantics { role = Role.Button }
+            .clickable(onClick = onClick)
+            .padding(AppDimens.Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+    ) {
+        Surface(
+            modifier = Modifier.size(48.dp),
+            shape = AppShapes.Card,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            AssetImage(
+                item = item,
+                modifier = Modifier.size(48.dp),
+                contentScale = ContentScale.Crop,
+                contentDescription = item.name
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                TierBadge(tier = item.tier)
+            }
+            val usage = buildUsageLine(item)
+            val details = listOfNotNull(
+                (if (item.priceType == "granted") "Granted" else "${item.price} Gold"),
+                item.category.takeIf { it.isNotBlank() },
+                usage
+            )
+            Text(
+                text = details.joinToString("  •  "),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (usage != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            val statLine = item.statsDetailed.takeIf { it.isNotEmpty() }?.joinToString { "${it.stat} ${it.value}".trim() }
+                ?: item.stats.takeIf { it.isNotEmpty() }?.joinToString()
+            if (!statLine.isNullOrBlank()) {
+                Text(
+                    text = statLine,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -327,6 +561,17 @@ private fun ItemGridTile(item: Item, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
+        // How many measured hero builds contain this item; absent when none do.
+        val uses = GameData.academy.buildsUsing(item.id).size
+        if (uses > 0) {
+            Text(
+                text = "$uses build${if (uses == 1) "" else "s"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.tertiary,
+                maxLines = 1,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

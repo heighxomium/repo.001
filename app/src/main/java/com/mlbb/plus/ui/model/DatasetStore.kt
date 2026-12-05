@@ -33,7 +33,7 @@ data class DatasetVersionStatus(
  *
  * Only the pinned commit id is read. This endpoint answers with a few hundred bytes,
  * whereas `GET /repos/{owner}/{repo}/commits/{branch}` attaches a patch for every changed
- * file and grows with the dataset (775 KB for a 71-file sync), which the updater's bounded
+ * file and grows with the dataset (775 KB when the manifest listed 71 files), which the updater's bounded
  * response reader rejects.
  */
 @Serializable
@@ -70,8 +70,12 @@ object DatasetStore {
      */
     internal val heroSidecarPaths = listOf(
         "heroes/ranking.json", "heroes/lore.json", "heroes/skills.json",
-        "heroes/synergies.json", "heroes/stats.json", "heroes/build.json"
+        "heroes/synergies.json", "heroes/stats.json", "heroes/build.json",
+        "heroes/academy.json"
     )
+
+    /** Academy reference tables (spells, talents, roles, rank tiers) and the equipment catalogue. */
+    internal val academyPaths = listOf("academy/reference.json", "academy/equipment.json")
 
     internal val itemSidecarPaths = listOf(
         "items/price.json", "items/buildpath.json", "items/stats.json",
@@ -87,6 +91,7 @@ object DatasetStore {
             "items.json", "Items",
             listOf("catalog/items.json") + itemSidecarPaths
         ),
+        DatasetFile("academy.json", "Academy", academyPaths),
         DatasetFile("patch_notes.json", "Patch notes", listOf("patches/latest.json")),
         DatasetFile(
             "roam_guide.json", "Roam guide",
@@ -262,6 +267,19 @@ object DatasetStore {
                         "$path item IDs do not match catalog/items.json."
                     }
                 }
+            }
+
+            "academy.json" -> {
+                // Reference tables must be present and id-unique; a generation that lost one of
+                // them would leave the Heroes/Items screens silently missing Academy data.
+                val reference = requireNotNull(roots["academy/reference.json"])
+                require(reference.optString("gameVersion").isNotBlank()) { "academy/reference.json has no gameVersion." }
+                listOf("spells", "talents", "roles").forEach { key ->
+                    val rows = requireObjects(reference, key, minimum = 1)
+                    uniqueIds(rows, "id", "academy/reference.json $key")
+                }
+                val equipment = requireObjects(requireNotNull(roots["academy/equipment.json"]), "equipment", minimum = 1)
+                uniqueIds(equipment, "id", "academy/equipment.json")
             }
 
             "patch_notes.json" -> {

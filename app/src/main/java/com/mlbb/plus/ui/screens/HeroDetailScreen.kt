@@ -65,6 +65,8 @@ import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class HeroDetailTab(val label: String) {
     OVERVIEW("Overview"),
+    STATS("Stats"),
+    BUILDS("Builds"),
     COUNTERS("Counters"),
     SYNERGIES("Synergies")
 }
@@ -85,6 +87,8 @@ fun HeroDetailScreen(
     val coreBuild = remember(hero.id, hero.coreItems) {
         hero.coreItems.filter { it.itemId != 0 }
     }
+    // Composite and win-rate ranks are positions within the tracked roster, so labels need its size.
+    val trackedCount = remember { GameData.liveHeroes.count { it.hasTrackedData } }
 
     Column(
         modifier = Modifier
@@ -154,7 +158,9 @@ fun HeroDetailScreen(
                             )
                         }
                         Text(
-                            text = "${hero.displayRole} • ${hero.lane} • ${"%.1f".format(hero.winRate * 100)}% WR",
+                            // Every lane the hero is published for (Academy lane endpoint when present).
+                            text = "${hero.displayRole} • ${hero.academyLanes.ifEmpty { listOf(hero.lane) }.distinct().joinToString("/")}" +
+                                " • ${"%.1f".format(hero.winRate * 100)}% WR",
                             style = MaterialTheme.typography.labelLarge,
                             color = tierSemanticColor(hero.tier)
                         )
@@ -184,6 +190,13 @@ fun HeroDetailScreen(
                             text = "BAN ${"%.1f".format(hero.banRate * 100)}%",
                             color = MaterialTheme.colorScheme.tertiary
                         )
+                        // Rank within the measured roster and the producer's low-sample flag.
+                        if (hero.hasTrackedData && hero.compositeRank > 0) {
+                            AppStatusBadge(text = "META #${hero.compositeRank}", color = MaterialTheme.colorScheme.primary)
+                        }
+                        if (hero.lowSample) {
+                            AppStatusBadge(text = "LOW SAMPLE", color = MaterialTheme.colorScheme.tertiary)
+                        }
                     }
                 }
             }
@@ -213,6 +226,8 @@ fun HeroDetailScreen(
 
             when (selectedTab) {
                 HeroDetailTab.OVERVIEW -> {
+                    SkillsCard(hero = hero)
+
                     val loreText = hero.loreFirstParagraph.ifBlank { hero.lore }
                     if (loreText.isNotBlank()) {
                         AppCard {
@@ -244,16 +259,238 @@ fun HeroDetailScreen(
                         }
                     }
 
+                    if (hero.combos.isNotEmpty()) {
+                        AppCard {
+                            SectionHeader(title = "COMBOS")
+                            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                hero.combos.forEach { combo ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                                        Text(
+                                            text = combo.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = combo.description,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = "Source: Rone Arena API (arena.rone.dev)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                }
+
+                HeroDetailTab.STATS -> {
+                    if (!hero.hasLiveStats && hero.trendDays.isEmpty()) {
+                        EmptyState(
+                            icon = AppIcons.HeartPulse,
+                            titleRes = R.string.state_empty_title,
+                            messageRes = R.string.state_empty_message
+                        )
+                    } else {
+                        AppCard(modifier = Modifier.testTag("hero_meta_standing")) {
+                            SectionHeader(
+                                title = "META STANDING",
+                                subtitle = listOfNotNull(
+                                    hero.tierSource.takeIf { it.isNotBlank() },
+                                    hero.tierUpdated.takeIf { it.isNotBlank() }
+                                ).joinToString(" • ").takeIf { it.isNotBlank() }
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)) {
+                                MeterRow(label = "WIN", fraction = hero.winRate, color = MaterialTheme.colorScheme.primary)
+                                MeterRow(label = "PICK", fraction = hero.pickRate, color = MaterialTheme.colorScheme.secondary)
+                                MeterRow(label = "BAN", fraction = hero.banRate, color = MaterialTheme.colorScheme.tertiary)
+                            }
+                            // Positions and scores from the generated rankings block; absent on untracked heroes.
+                            if (hero.hasTrackedData) {
+                                Column(
+                                    modifier = Modifier.padding(top = AppDimens.Space12),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                                ) {
+                                    if (hero.compositeRank > 0) LabelValueRow(label = "Composite rank", value = "#${hero.compositeRank} of $trackedCount")
+                                    if (hero.winRateRank > 0) LabelValueRow(label = "Win-rate rank", value = "#${hero.winRateRank} of $trackedCount")
+                                    if (hero.metaScore > 0f) LabelValueRow(label = "Meta score", value = "%.1f".format(hero.metaScore))
+                                    if (hero.adjustedScore > 0f) LabelValueRow(label = "Pick-adjusted score", value = "%.1f".format(hero.adjustedScore))
+                                    if (hero.lowSample) {
+                                        AppStatusBadge(text = "LOW SAMPLE", color = MaterialTheme.colorScheme.tertiary)
+                                    }
+                                }
+                            }
+                            // Untracked heroes already carry their tier provenance in the subtitle.
+                            if (hero.hasTrackedData) {
+                                ProvenanceLine(text = "Measured rates: Rone Arena API (arena.rone.dev) • all ranks • trailing 7 days")
+                            }
+                        }
+
+                        if (hero.trendDays.isNotEmpty()) {
+                            AppCard {
+                                SectionHeader(title = "7-DAY TREND", subtitle = "Win, pick and ban rate per day")
+                                TrendChart(days = hero.trendDays)
+                                ProvenanceLine(text = "Statistics provided by Rone Arena API (arena.rone.dev)")
+                            }
+                        }
+                    }
+                }
+
+                HeroDetailTab.BUILDS -> {
+                    val academy = GameData.academy
+                    val reference = academy.reference
+
+                    if (hero.academyBuilds.isNotEmpty()) {
+                        // Measured builds per lane (Academy builds endpoint), most-picked first.
+                        val byLane = remember(hero.id, hero.academyBuilds) { hero.academyBuilds.groupBy { it.lane } }
+                        byLane.forEach { (lane, builds) ->
+                            SectionHeader(
+                                title = "POPULAR BUILDS • $lane".uppercase(),
+                                subtitle = "${builds.size} measured build${if (builds.size == 1) "" else "s"}"
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                                builds.forEachIndexed { index, build ->
+                                    AcademyBuildCard(
+                                        build = build,
+                                        rank = index + 1,
+                                        onItemClick = onItemClick
+                                    )
+                                }
+                            }
+                        }
+                        if (reference.attribution.isNotBlank()) {
+                            Text(
+                                text = reference.attribution,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    if (hero.durationWinRate.isNotEmpty()) {
+                        AppCard {
+                            SectionHeader(
+                                title = "WIN RATE BY MATCH LENGTH",
+                                subtitle = listOfNotNull(
+                                    hero.durationLane.takeIf { it.isNotBlank() },
+                                    hero.durationTotalWinRate?.let { "overall ${percentText(it)}" }
+                                ).joinToString(" • ").takeIf { it.isNotBlank() }
+                            )
+                            DurationWinRateChart(points = hero.durationWinRate, overallWinRate = hero.durationTotalWinRate)
+                        }
+                    }
+
                     if (hero.recommendedSpells.isNotEmpty()) {
                         AppCard {
+                            // Each recommendation is joined to the Academy spell table by name for its
+                            // published description; the name badge alone is shown when the table lacks it.
+                            val spells = hero.recommendedSpells.map { it to reference.spell(it) }
                             SectionHeader(title = "RECOMMENDED SPELLS")
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-                            ) {
-                                hero.recommendedSpells.forEach { spell ->
-                                    AppStatusBadge(text = spell, color = MaterialTheme.colorScheme.secondary)
+                            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
+                                spells.forEach { (name, spell) ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                        ) {
+                                            AppStatusBadge(text = name, color = MaterialTheme.colorScheme.secondary)
+                                            spell?.shortDescription?.takeIf { it.isNotBlank() }?.let { short ->
+                                                Text(
+                                                    text = short,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        spell?.description?.takeIf { it.isNotBlank() }?.let { description ->
+                                            Text(
+                                                text = description,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
                                 }
+                            }
+                        }
+                    }
+
+                    // Recommended emblem and talents (heroes/skills.json names) joined to the Academy
+                    // talent table for their descriptions, plus the emblem's attributes by role.
+                    val emblem = hero.recommendedEmblem
+                    val emblemRole = reference.role(hero.role) ?: reference.role(emblem.emblem)
+                    val talents = emblem.talents.mapNotNull { name -> reference.talent(name) }
+                    if (emblem.emblem.isNotBlank() || emblemRole != null || talents.isNotEmpty()) {
+                        AppCard {
+                            SectionHeader(
+                                title = "EMBLEM & TALENTS",
+                                subtitle = listOfNotNull(
+                                    emblem.emblem.takeIf { it.isNotBlank() },
+                                    emblemRole?.name?.takeIf { it != emblem.emblem }
+                                ).distinct().joinToString(" • ").takeIf { it.isNotBlank() }
+                            )
+                            emblemRole?.attributes?.takeIf { it.isNotEmpty() }?.let { attributes ->
+                                FlowRow(
+                                    modifier = Modifier.padding(top = AppDimens.Space8),
+                                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                                ) {
+                                    attributes.forEach { attribute ->
+                                        AppStatusBadge(text = attribute, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                            if (talents.isNotEmpty()) {
+                                Column(
+                                    modifier = Modifier.padding(top = AppDimens.Space12),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)
+                                ) {
+                                    talents.forEach { talent ->
+                                        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                            ) {
+                                                Text(
+                                                    text = talent.name,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                // Talent tier from the emblems endpoint; hidden when unpublished (0).
+                                                if (talent.tier > 0) {
+                                                    AppStatusBadge(text = "TIER ${talent.tier}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                            }
+                                            Text(
+                                                text = talent.description,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            } else if (emblem.talents.isNotEmpty()) {
+                                FlowRow(
+                                    modifier = Modifier.padding(top = AppDimens.Space8),
+                                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                                ) {
+                                    emblem.talents.forEach { talent ->
+                                        AppStatusBadge(text = talent, color = MaterialTheme.colorScheme.secondary)
+                                    }
+                                }
+                            }
+                            if (reference.attribution.isNotBlank()) {
+                                Text(
+                                    text = reference.attribution,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = AppDimens.Space8)
+                                )
                             }
                         }
                     }
@@ -310,6 +547,15 @@ fun HeroDetailScreen(
                             }
                         }
                     }
+
+                    // The Academy tables' own version and date travel with everything built from them.
+                    val academyMeta = listOfNotNull(
+                        reference.gameVersion.takeIf { it.isNotBlank() }?.let { "Academy game version $it" },
+                        reference.updated.takeIf { it.isNotBlank() }?.let { "updated $it" }
+                    ).joinToString(" • ")
+                    if (academyMeta.isNotBlank() || reference.attribution.isNotBlank()) {
+                        ProvenanceLine(text = listOfNotNull(academyMeta.takeIf { it.isNotBlank() }, reference.attribution.takeIf { it.isNotBlank() }).joinToString(" • "))
+                    }
                 }
 
                 HeroDetailTab.COUNTERS -> {
@@ -319,7 +565,8 @@ fun HeroDetailScreen(
                                 text = listOfNotNull(
                                     hero.matchupDataSource.takeIf { it.isNotBlank() },
                                     hero.matchupDataRank.takeIf { it.isNotBlank() },
-                                    hero.matchupDataWindow.takeIf { it.isNotBlank() }
+                                    hero.matchupDataWindow.takeIf { it.isNotBlank() },
+                                    hero.matchupDataUpdated.takeIf { it.isNotBlank() }?.let { "updated $it" }
                                 ).joinToString(" • "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -338,7 +585,11 @@ fun HeroDetailScreen(
                         } else {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                 items(counters, key = { it.id }) { target ->
-                                    LinkedHeroTile(hero = target, onClick = { onHeroClick(target) })
+                                    LinkedHeroTile(
+                                        hero = target,
+                                        onClick = { onHeroClick(target) },
+                                        delta = hero.winRateDeltaFor(target.id)
+                                    )
                                 }
                             }
                         }
@@ -355,7 +606,11 @@ fun HeroDetailScreen(
                         } else {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                 items(badMatchups, key = { it.id }) { target ->
-                                    LinkedHeroTile(hero = target, onClick = { onHeroClick(target) })
+                                    LinkedHeroTile(
+                                        hero = target,
+                                        onClick = { onHeroClick(target) },
+                                        delta = hero.winRateDeltaFor(target.id)
+                                    )
                                 }
                             }
                         }
@@ -376,7 +631,11 @@ fun HeroDetailScreen(
                             SectionHeader(title = "BEST PARTNERS")
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                 items(partners, key = { it.id }) { partner ->
-                                    LinkedHeroTile(hero = partner, onClick = { onHeroClick(partner) })
+                                    LinkedHeroTile(
+                                        hero = partner,
+                                        onClick = { onHeroClick(partner) },
+                                        delta = hero.winRateDeltaFor(partner.id)
+                                    )
                                 }
                             }
                         }
@@ -387,8 +646,69 @@ fun HeroDetailScreen(
     }
 }
 
+/**
+ * The hero's kit: one block per skill with its type, plus the cooldown/cost text, tags and the
+ * level-up priority when the Rone detail pass has enriched the record. Catalogue skill text alone
+ * still renders, so the card is useful on generations built before that producer ran.
+ */
 @Composable
-internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit) {
+private fun SkillsCard(hero: Hero) {
+    if (hero.skills.isEmpty()) return
+    val enriched = hero.skills.any { it.cdCost.isNotBlank() || it.tags.isNotEmpty() } || hero.skillPriorityLabels.isNotEmpty()
+    AppCard(modifier = Modifier.testTag("hero_skills_card")) {
+        SectionHeader(
+            title = "SKILLS",
+            subtitle = hero.skillPriorityLabels.takeIf { it.isNotEmpty() }?.joinToString(" › ")?.let { "Priority $it" }
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+            hero.skills.forEach { skill ->
+                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                    ) {
+                        AppStatusBadge(
+                            text = skill.type,
+                            color = if (skill.type.equals("Ultimate", ignoreCase = true)) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.secondary
+                        )
+                        Text(
+                            text = skill.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    // Upstream separates cooldown and cost with runs of spaces; render them as one chip pair.
+                    val cost = skill.cdCost.replace(Regex("\\s{2,}"), " • ").trim()
+                    if (cost.isNotBlank() || skill.tags.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                        ) {
+                            if (cost.isNotBlank()) {
+                                AppStatusBadge(text = cost, color = MaterialTheme.colorScheme.tertiary)
+                            }
+                            skill.tags.forEach { tag -> AppStatusBadge(text = tag, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
+                    if (skill.description.isNotBlank()) {
+                        Text(
+                            text = skill.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+        if (enriched) {
+            ProvenanceLine(text = "Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)")
+        }
+    }
+}
+
+@Composable
+internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit, delta: Float? = null) {
     Column(
         modifier = Modifier
             .width(68.dp)
@@ -420,5 +740,15 @@ internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
+        // Measured win-rate delta for this pairing, when the loaded dataset publishes one.
+        // Absent on generations built before the Rone enrichment ran, so the tile is unchanged.
+        if (delta != null) {
+            Text(
+                text = "${if (delta >= 0f) "+" else ""}${"%.1f".format(delta * 100)}%",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (delta >= 0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                maxLines = 1
+            )
+        }
     }
 }

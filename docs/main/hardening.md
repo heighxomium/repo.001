@@ -64,6 +64,35 @@ it cannot protect a secret, because the decryption logic must ship with the data
 API key, signing secret, or game-data token belongs in this app; if one ever does, it
 belongs behind a server, not behind obfuscation.
 
+### Pinning the expected signer
+
+R8 does not stop the actual attack on this app: decompile, change, re-sign. The part
+of that attack Android itself prevents is installing over the real app — the package
+name plus the signing certificate must match. Everything else is the app noticing the
+substitution, which needs a fingerprint to compare against:
+
+- `BuildConfig.EXPECTED_CERT_SHA256` carries the SHA-256 of the certificate the app is
+  expected to be **installed** with (a public value; it is inside every APK anyway).
+  CI derives it with `keytool` from the keystore that signs the run, so the pin cannot
+  drift from the signing key.
+- A release whose installed certificate differs from the pin resolves to
+  `SignerKind.SIGNING_KEY_MISMATCH` and the Settings card reads **Modified copy** —
+  before any root or debugger finding is considered.
+- A build with no pin (`"UNPINNED"`) makes no claim: an unpinned build cannot tell a
+  re-signed copy from itself, which is why `verify-apk --require-signer-pin` fails a
+  signed release that forgot to set it (CI passes the flag whenever the signing
+  secrets are present).
+
+> **The pinned value is the installed certificate, not your upload key.** They are the
+> same only while you sign releases yourself. Once **Play App Signing** is on, Google
+> re-signs the bundle with an app-signing certificate: pin your upload key and every
+> legitimate Play install would read **Modified copy**. Take the fingerprint from
+> *Play Console → Setup → App integrity → App signing certificate*, and set it as the
+> `EXPECTED_CERT_SHA256` secret instead of letting CI derive it from the upload key.
+
+The pin is a *diagnostic for the device owner*, not a gate: it cannot stop a modified
+copy from running, because the modified copy contains the check. See §8.
+
 ## 2. AndResGuard — optional build step
 
 AndResGuard renames `res/` entries (`res/layout/a.xml`, `res/drawable/b.webp`, ...) and
@@ -426,6 +455,9 @@ check, no purchase flow, no server.
    somebody else's build. That is the line Android enforces, and it costs an
    attacker nothing to bypass by uninstalling first — but every bypass loses
    their data, and that is a real deterrent for a casual modder.
+   The pinned signer certificate (above) extends this to detection: a re-signed
+   copy that *is* installed side-by-side reads **Modified copy** in Settings.
+   It cannot stop that copy from running, because the check ships inside it.
 2. **The fact that everything is client-side.** An attacker who edits
    `classes.dex` keeps their edits: there is no server to disagree with them.
    §6's Play Integrity verdict is the only check they cannot patch out, because
@@ -468,3 +500,6 @@ that can call it.
 6. Publish the artifact's SHA-256 next to the download (`sha256sum <apk>`). Users can
    then check that the file they installed is the file you built — the only tamper
    signal that needs no server, and the one payoff §8 relies on.
+7. Check that the card reads **Verified** on a clean phone and
+   `python3 scripts/hardening_lanes.py verify-apk … --require-signer-pin`
+   exits 0: both are the pinned-certificate path working end to end.

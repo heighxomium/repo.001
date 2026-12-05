@@ -25,7 +25,9 @@ class IntegrityChecks(
     private val readTracer: () -> Boolean = IntegritySignals::tracerAttached,
     private val readDebuggable: (Context) -> Boolean = IntegritySignals::isDebuggable,
     /** Test seam: `BuildConfig.INTERNAL_TEST_CERT_SHA256` in the app. */
-    private val testKeySha256: () -> String = { com.mlbb.plus.BuildConfig.INTERNAL_TEST_CERT_SHA256 }
+    private val testKeySha256: () -> String = { com.mlbb.plus.BuildConfig.INTERNAL_TEST_CERT_SHA256 },
+    /** Test seam: `IntegrityConfig.pinnedSignerSha256`, blank when nothing was pinned. */
+    private val pinnedSignerSha256: () -> String = { IntegrityConfig.pinnedSignerSha256 }
 ) {
 
     private val appContext = context.applicationContext
@@ -35,7 +37,8 @@ class IntegrityChecks(
         val signer = SignerKind.resolve(
             isRelease = IntegrityConfig.buildKind == IntegrityConfig.BuildKind.RELEASE,
             certificateSha256 = readSigner(appContext),
-            testKeySha256 = testKeySha256()
+            testKeySha256 = testKeySha256(),
+            pinnedSignerSha256 = pinnedSignerSha256()
         )
         val policy = IntegrityPolicy(
             signer = signer,
@@ -44,9 +47,8 @@ class IntegrityChecks(
             debuggerAttached = readDebugger(),
             nativeDebuggerTracer = readTracer()
         )
-        // RootBeer is the slowest probe (disk + PackageManager); skip it when the verdict
-        // is already decided by the build type, and re-use the debugger signal when the
-        // device is already known to be untrusted.
+        // RootBeer is the slowest probe (disk + PackageManager); skip it for debug builds and
+        // when a debugger already decided the verdict.
         val rootEvidence = if (signer == SignerKind.NON_RELEASE || policy.deviceUntrusted) {
             emptyList()
         } else {

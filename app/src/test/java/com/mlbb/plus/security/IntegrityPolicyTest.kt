@@ -40,6 +40,34 @@ class IntegrityPolicyTest {
     }
 
     @Test
+    fun `a pinned upload key turns another certificate into a mismatch`() {
+        val pinned = "CC".repeat(32)
+        assertEquals(SignerKind.UPLOAD_KEY, SignerKind.resolve(true, pinned, testKey, pinned))
+        assertEquals(SignerKind.UPLOAD_KEY, SignerKind.resolve(true, pinned.lowercase(), testKey, pinned))
+        assertEquals(SignerKind.SIGNING_KEY_MISMATCH, SignerKind.resolve(true, uploadKey, testKey, pinned))
+        // No pin, no claim: an unpinned release still reports the (unverified) upload key.
+        assertEquals(SignerKind.UPLOAD_KEY, SignerKind.resolve(true, uploadKey, testKey, ""))
+    }
+
+    @Test
+    fun `a re-signed copy is never reported as verified`() {
+        val policy = IntegrityPolicy(SignerKind.SIGNING_KEY_MISMATCH, false, false, false, false)
+        assertEquals(IntegrityVerdict.RESIGNED_BUILD, policy.verdict())
+        assertFalse(policy.verdict().isFullyVerified)
+        // A re-signed copy on a rooted phone is still a re-signed copy, not "device unverified".
+        assertEquals(IntegrityVerdict.RESIGNED_BUILD, policy.copy(rootIndicated = true).verdict())
+    }
+
+    @Test
+    fun `the report explains a mismatch instead of blaming the device`() {
+        val policy = IntegrityPolicy(SignerKind.SIGNING_KEY_MISMATCH, true, false, false, false)
+        val report = IntegrityReport.from(policy, listOf("su binary on disk"))
+        assertEquals(IntegrityVerdict.RESIGNED_BUILD, report.verdict)
+        assertTrue(report.findings.any { it.signal == IntegritySignal.SIGNER })
+        assertTrue(report.findings.any { it.signal == IntegritySignal.ROOT })
+    }
+
+    @Test
     fun `missing certificate never becomes verified`() {
         assertEquals(SignerKind.UNKNOWN, SignerKind.resolve(true, "", testKey))
         assertEquals(IntegrityVerdict.UNKNOWN_SIGNER, IntegrityPolicy(SignerKind.UNKNOWN, false, false, false, false).verdict())
@@ -123,7 +151,8 @@ class IntegrityChecksTest {
         root: List<String> = emptyList(),
         debugger: Boolean = false,
         tracer: Boolean = false,
-        debuggable: Boolean = false
+        debuggable: Boolean = false,
+        pinned: String = ""
     ) = IntegrityChecks(
         context = context,
         detectRootEvidence = { root },
@@ -131,7 +160,8 @@ class IntegrityChecksTest {
         readDebugger = { debugger },
         readTracer = { tracer },
         readDebuggable = { debuggable },
-        testKeySha256 = { testKey }
+        testKeySha256 = { testKey },
+        pinnedSignerSha256 = { pinned }
     )
 
     @Test
@@ -139,6 +169,22 @@ class IntegrityChecksTest {
         val report = checks().run()
         assertEquals(report.verdict, checks().cachedVerdict())
         assertEquals(report.signer, checks().cachedSigner())
+    }
+
+    @Test
+    fun `a pinned build reports a foreign certificate as a mismatch`() {
+        val pinned = "CD".repeat(32)
+        val report = checks(certificate = "EF".repeat(32), pinned = pinned).run()
+        assertEquals(SignerKind.SIGNING_KEY_MISMATCH, report.signer)
+        assertEquals(IntegrityVerdict.RESIGNED_BUILD, report.verdict)
+        assertEquals(IntegrityVerdict.RESIGNED_BUILD, checks(certificate = "EF".repeat(32), pinned = pinned).cachedVerdict())
+    }
+
+    @Test
+    fun `a pinned build accepts the pinned certificate`() {
+        val pinned = "CD".repeat(32)
+        val report = checks(certificate = pinned, pinned = pinned).run()
+        assertEquals(SignerKind.UPLOAD_KEY, report.signer)
     }
 
     @Test
@@ -164,7 +210,8 @@ class IntegrityChecksTest {
             readDebugger = { true },
             readTracer = { false },
             readDebuggable = { false },
-            testKeySha256 = { testKey }
+            testKeySha256 = { testKey },
+            pinnedSignerSha256 = { "" }
         )
         checks.run()
         assertFalse("RootBeer must not run when a debugger already decided the verdict", called)

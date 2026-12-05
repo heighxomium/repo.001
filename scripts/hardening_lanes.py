@@ -100,6 +100,12 @@ STATUS_LABELS = {
 }
 
 APK_REQUIRED_ENTRIES = ("AndroidManifest.xml", "classes.dex", "resources.arsc")
+# `EXPECTED_CERT_SHA256` is baked into BuildConfig from this build environment variable. Its
+# default ("UNPINNED") means the installed app cannot tell a re-signed copy from the real
+# release, so a signed release must pin it. The pinned value is the certificate the app is
+# *installed* with: the upload key when signing standalone, Google's app-signing certificate
+# under Play App Signing (pinning the upload key there would flag every Play install).
+UNPINNED = "UNPINNED"
 # R8 writes one `original -> renamed:` line per class plus indented member lines.
 MAPPING_MIN_RENAMED_PLUS_CLASSES = 5
 
@@ -173,8 +179,33 @@ def _debuggable_flag(apkanalyzer: str, apk: Path) -> Check:
     return Check("manifest debuggable", "skip", f"unexpected apkanalyzer output: {output[:120]!r}")
 
 
-def verify_apk(apk: Path, mapping: Path | None, apkanalyzer: str | None) -> tuple[list[Check], list[str]]:
-    """Run every check and return (checks, blocking failures)."""
+def _pinned_signer_cert() -> Check:
+    """Report whether this build pinned the expected signer (BuildConfig.EXPECTED_CERT_SHA256)."""
+    value = os.environ.get("EXPECTED_CERT_SHA256", "").strip()
+    if not value or value == UNPINNED:
+        return Check(
+            "signer cert pinned",
+            "fail",
+            "EXPECTED_CERT_SHA256 is not set, so a re-signed copy would report itself as the "
+            "real build; set it to the installed certificate's SHA-256",
+        )
+    if len(value) != 64 or any(character not in "0123456789abcdefABCDEF" for character in value):
+        return Check("signer cert pinned", "fail", f"EXPECTED_CERT_SHA256 is not a SHA-256 hex digest: {value[:16]!r}…")
+    return Check("signer cert pinned", "pass", f"expected signer pinned ({value[:16]}…)")
+
+
+def verify_apk(
+    apk: Path,
+    mapping: Path | None,
+    apkanalyzer: str | None,
+    require_pin: bool = False,
+) -> tuple[list[Check], list[str]]:
+    """Run every check and return (checks, blocking failures).
+
+    [require_pin] makes the `signer cert pinned` check part of the gate. CI sets it for a
+    release built with the signing secrets; local runs leave it off so a test-signed build
+    still verifies.
+    """
     checks: list[Check] = []
 
     if not apk.is_file():
@@ -216,6 +247,9 @@ def verify_apk(apk: Path, mapping: Path | None, apkanalyzer: str | None) -> tupl
                     f"only {len(renamed)} renamed app classes; is minification enabled?",
                 )
             )
+
+    if require_pin:
+        checks.append(_pinned_signer_cert())
 
     if apkanalyzer is None:
         checks.append(
@@ -295,6 +329,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help=f"write a JSON report (default directory: {DEFAULT_REPORT_DIR})",
     )
     verify_parser.add_argument(
+        "--require-signer-pin",
+        action="store_true",
+        help="fail unless EXPECTED_CERT_SHA256 pins the installed certificate (CI sets this for signed releases)",
+    )
+    verify_parser.add_argument(
         "--apkanalyzer",
         type=str,
         default=None,
@@ -308,7 +347,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     apkanalyzer = _find_apkanalyzer(arguments.apkanalyzer)
-    checks, failures = verify_apk(arguments.apk, arguments.mapping, apkanalyzer)
+    checks, failures = verify_apk(
+        arguments.apk,
+        arguments.mapping,
+        apkanalyzer,
+        require_pin=arguments.require_signer_pin,
+    )
     report = build_report(arguments.apk, checks, failures)
     if arguments.report is not None:
         write_report(arguments.report, report)

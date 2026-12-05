@@ -146,6 +146,8 @@ class AppStateAndNavigationTest {
         SignerKind.entries.forEach { signer ->
             assertTrue("no copy for $signer", signerLine(signer).isNotBlank())
         }
+        // A re-signed copy must read as tampering, not as a key label the user has to interpret.
+        assertTrue(signerLine(SignerKind.SIGNING_KEY_MISMATCH).contains("modified copy"))
         IntegritySignal.entries.forEach { signal ->
             assertTrue("no label for $signal", signalLabel(signal).isNotBlank())
         }

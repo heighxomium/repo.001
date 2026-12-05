@@ -36,6 +36,13 @@ integrity card (Settings → Security & integrity) uses it to label a test-signe
 release as such; a release signed with the upload key reads `Verified` on a clean
 device. Nothing secret is embedded — it is a public certificate fingerprint.
 
+To make a re-signed copy visible, also set `EXPECTED_CERT_SHA256` to the SHA-256 of
+the certificate the app will be **installed** with (your upload key when you sign
+yourself; the Play app-signing certificate once Play App Signing is on). A release
+whose installed certificate does not match reads **Modified copy** in Settings. CI
+derives it from the signing keystore automatically; see
+[`hardening.md` §1](hardening.md#pinning-the-expected-signer).
+
 ### Verify a release APK (hardening gate)
 
 ```bash
@@ -47,7 +54,9 @@ python3 scripts/hardening_lanes.py verify-apk \
 ```
 
 Fails when R8 renamed no app classes, when a required APK entry is missing, or when
-`apkanalyzer` reports `android:debuggable=true`. CI runs it on every release build.
+`apkanalyzer` reports `android:debuggable=true`. Add `--require-signer-pin` to also
+require `EXPECTED_CERT_SHA256`; CI passes it for every build made with the signing
+secrets. CI runs the gate on every release build.
 The full lane table, and the opt-in AndResGuard/Obfuscapk runbooks, are in
 [`hardening.md`](hardening.md).
 

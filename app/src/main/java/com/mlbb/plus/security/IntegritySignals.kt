@@ -1,6 +1,7 @@
 package com.mlbb.plus.security
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Debug
 import java.io.File
@@ -33,6 +34,18 @@ object IntegritySignals {
 
     fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02X".format(it) }
+
+    /**
+     * True when the *installed* manifest carries `android:debuggable="true"`.
+     *
+     * This reads the package manager's record, not [BuildConfig.DEBUG]: a rebuilt APK
+     * that flips the flag to attach a debugger shows up here even though its own build
+     * config claims otherwise. The release gate (`scripts/hardening_lanes.py`) checks
+     * the same flag with apkanalyzer before an APK is published.
+     */
+    fun isDebuggable(context: Context): Boolean = runCatching {
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }.getOrDefault(false)
 
     /** True while a Java debugger is attached to this process (JDWP). */
     fun javaDebuggerAttached(): Boolean = runCatching { Debug.isDebuggerConnected() }.getOrDefault(false)

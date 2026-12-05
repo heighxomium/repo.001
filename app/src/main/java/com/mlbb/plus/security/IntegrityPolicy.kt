@@ -11,6 +11,14 @@ enum class SignerKind {
     /** Signed with the developer's private upload key. */
     UPLOAD_KEY,
 
+    /**
+     * Signed with a key other than the one pinned at build time ([IntegrityConfig.pinnedSignerSha256]).
+     *
+     * This is the re-signed copy case: somebody decompiled a release, changed it, and
+     * signed it again. Only reachable when a fingerprint was actually pinned.
+     */
+    SIGNING_KEY_MISMATCH,
+
     /** Signed with the committed, publicly known test key. */
     TEST_KEY,
 
@@ -30,12 +38,19 @@ enum class SignerKind {
          * [IntegrityChecks] only spends time on root detection for builds that could
          * still be verified.
          */
-        fun resolve(isRelease: Boolean, certificateSha256: String, testKeySha256: String): SignerKind = when {
+        fun resolve(
+            isRelease: Boolean,
+            certificateSha256: String,
+            testKeySha256: String,
+            pinnedSignerSha256: String = ""
+        ): SignerKind = when {
             !isRelease -> NON_RELEASE
             certificateSha256.isBlank() -> UNKNOWN
             testKeySha256.isNotBlank() &&
                 certificateSha256.equals(testKeySha256, ignoreCase = true) -> TEST_KEY
-            else -> UPLOAD_KEY
+            pinnedSignerSha256.isBlank() -> UPLOAD_KEY
+            certificateSha256.equals(pinnedSignerSha256, ignoreCase = true) -> UPLOAD_KEY
+            else -> SIGNING_KEY_MISMATCH
         }
     }
 }
@@ -60,6 +75,8 @@ data class IntegrityPolicy(
         signer == SignerKind.NON_RELEASE -> IntegrityVerdict.DEBUG_BUILD
         signer == SignerKind.TEST_KEY -> IntegrityVerdict.TEST_SIGNED
         signer == SignerKind.UNKNOWN -> IntegrityVerdict.UNKNOWN_SIGNER
+        // Order matters: a re-signed APK must never be excused as "device only".
+        signer == SignerKind.SIGNING_KEY_MISMATCH -> IntegrityVerdict.RESIGNED_BUILD
         deviceUntrusted -> IntegrityVerdict.DEVICE_UNVERIFIED
         else -> IntegrityVerdict.VERIFIED
     }
@@ -85,6 +102,10 @@ enum class IntegrityVerdict(val label: String, val detail: String) {
     UNKNOWN_SIGNER(
         "Signature unreadable",
         "Android did not report the signing certificate; no claim is made."
+    ),
+    RESIGNED_BUILD(
+        "Modified copy",
+        "Signed with a different key than this release was built for: not the APK that was published."
     ),
     PENDING("Checking…", "Running the root and debugger checks.")
     ;
@@ -119,6 +140,9 @@ data class IntegrityReport(
                     )
                     SignerKind.UNKNOWN -> add(
                         Finding(IntegritySignal.SIGNER, "platform did not report a signing certificate")
+                    )
+                    SignerKind.SIGNING_KEY_MISMATCH -> add(
+                        Finding(IntegritySignal.SIGNER, "signing certificate does not match the pinned expected signer")
                     )
                     SignerKind.UPLOAD_KEY, SignerKind.NON_RELEASE -> Unit
                 }

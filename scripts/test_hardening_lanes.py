@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ import zipfile
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -242,6 +244,44 @@ class VerifyApkTests(unittest.TestCase):
         self.assertEqual(report["failures"], failures)
         self.assertEqual([lane["id"] for lane in report["lanes"]], [lane["id"] for lane in hardening.LANES])
         self.assertEqual(list(report_path.parent.glob(".report-*")), [], "temp file left behind")
+
+    def test_signer_cert_pin_is_optional_by_default(self):
+        apk = make_apk(self.root / "app.apk")
+        checks, failures = hardening.verify_apk(apk, None, None)
+        self.assertNotIn("signer cert pinned", {check.name for check in checks})
+        self.assertEqual(failures, [])
+
+    def test_required_signer_cert_pin_fails_when_unset(self):
+        apk = make_apk(self.root / "app.apk")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            checks, failures = hardening.verify_apk(apk, None, None, require_pin=True)
+        pin = next(check for check in checks if check.name == "signer cert pinned")
+        self.assertEqual(pin.status, "fail")
+        self.assertTrue(any("signer cert pinned" in failure for failure in failures))
+
+    def test_required_signer_cert_pin_rejects_the_default_and_bad_values(self):
+        apk = make_apk(self.root / "app.apk")
+        for value in ("", "UNPINNED", "not-a-digest", "AB" * 31):
+            with self.subTest(value=value), mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": value}):
+                checks, failures = hardening.verify_apk(apk, None, None, require_pin=True)
+                pin = next(check for check in checks if check.name == "signer cert pinned")
+                self.assertEqual(pin.status, "fail")
+
+    def test_required_signer_cert_pin_accepts_a_sha256(self):
+        apk = make_apk(self.root / "app.apk")
+        digest = "ab" * 32
+        with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": digest}):
+            checks, failures = hardening.verify_apk(apk, None, None, require_pin=True)
+        pin = next(check for check in checks if check.name == "signer cert pinned")
+        self.assertEqual(pin.status, "pass")
+        self.assertEqual(failures, [])
+
+    def test_cli_require_signer_pin_exit_code(self):
+        apk = make_apk(self.root / "app.apk")
+        with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": "UNPINNED"}):
+            self.assertEqual(hardening.main(["verify-apk", str(apk), "--require-signer-pin"]), 1)
+        with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": "cd" * 32}):
+            self.assertEqual(hardening.main(["verify-apk", str(apk), "--require-signer-pin"]), 0)
 
     def test_cli_verify_apk_exit_codes(self):
         apk = make_apk(self.root / "app.apk")

@@ -234,6 +234,7 @@ jobs:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
             echo "::notice::Upload-key secrets are not set; the release is signed with the TEST key (testing only)."
@@ -242,10 +243,34 @@ jobs:
           # Kept under RUNNER_TEMP, outside the checkout, so it never lands in the workspace.
           KEYSTORE_FILE="$RUNNER_TEMP/upload-key.jks"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          # Pin the signer this build expects. Without the pin, a copy re-signed by someone
+          # else is indistinguishable from the published APK and the Security card cannot say
+          # "modified copy" (docs/main/hardening.md §1). Derived from the key that actually
+          # signs this run, so the two can never drift apart. Under Play App Signing the
+          # installed certificate is Google's app-signing cert, not this upload key: set the
+          # EXPECTED_CERT_SHA256 secret to that fingerprint (see docs) instead of relying on
+          # the value derived here.
+          ALIAS="${SECRET_KEY_ALIAS:-$(keytool -list -keystore "$KEYSTORE_FILE" \
+            -storepass "$SECRET_STORE_PASSWORD" 2>/dev/null | awk -F, '/PrivateKeyEntry/{print $1; exit}')}"
+          ALIAS="$(echo "$ALIAS" | sed 's/^ *//; s/ *$//')"
+          if [ -z "$ALIAS" ]; then
+            echo "::error::Could not determine the upload key alias (set the KEY_ALIAS secret)."
+            exit 1
+          fi
+          EXPECTED_CERT_SHA256=$(keytool -list -v -keystore "$KEYSTORE_FILE" -alias "$ALIAS" \
+            -storepass "$SECRET_STORE_PASSWORD" \
+            | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr -d ' ')
+          if [ -z "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Could not read the upload certificate fingerprint from the keystore."
+            exit 1
+          fi
+          echo "Pinned expected signer SHA-256: $EXPECTED_CERT_SHA256"
           {
             echo "KEYSTORE_PATH=$KEYSTORE_FILE"
             echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD"
             echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD"
+            echo "KEY_ALIAS=$ALIAS"
+            echo "EXPECTED_CERT_SHA256=$EXPECTED_CERT_SHA256"
           } >> "$GITHUB_ENV"
 
       - name: Build release APK & AAB
@@ -277,12 +302,19 @@ jobs:
             exit 1
           fi
           MAPPING_PATH=$(find app/build/outputs/mapping -name mapping.txt | head -n 1)
-          # --mapping is fixed rather than word-split on purpose: GitHub's default shell
-          # does not word-split unquoted expansions, which would glue the flag and path.
-          python3 scripts/hardening_lanes.py verify-apk "$APK_PATH" \
+          # A release signed with the upload key must also pin that certificate; otherwise a
+          # re-signed copy would report itself as the real build. A test-key release has
+          # nothing to pin, so the check is only required when the secrets were present.
+          # Args go through "$@" rather than a shell variable: an unquoted expansion could
+          # glue a flag to its value, and this keeps "--mapping <path>" one argument each.
+          set -- verify-apk "$APK_PATH" \
             --mapping "${MAPPING_PATH:-app/build/outputs/mapping/release/mapping.txt}" \
             --apkanalyzer "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" \
             --report build/hardening/report.json
+          if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
+            set -- "$@" --require-signer-pin
+          fi
+          python3 scripts/hardening_lanes.py "$@"
 
       - name: Upload release APK & AAB artifacts
         uses: actions/upload-artifact@v7

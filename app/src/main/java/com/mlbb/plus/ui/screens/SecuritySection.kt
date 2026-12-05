@@ -60,6 +60,9 @@ internal fun SecuritySection(
             running -> ext.info
             verdict.isFullyVerified -> ext.success
             verdict == IntegrityVerdict.DEVICE_UNVERIFIED -> ext.warning
+            // A re-signed copy is the one verdict that is a finding about the build itself,
+            // not about the phone, so it gets the strongest tint.
+            verdict == IntegrityVerdict.RESIGNED_BUILD -> MaterialTheme.colorScheme.error
             verdict == IntegrityVerdict.PENDING -> ext.info
             // Test-signed, debug and unreadable-signature builds: informational, not an error.
             else -> ext.info
@@ -232,6 +235,8 @@ internal fun signalLabel(signal: IntegritySignal): String = when (signal) {
 
 internal fun signerLine(signer: SignerKind?): String = when (signer) {
     SignerKind.UPLOAD_KEY -> "Signed with the upload key."
+    SignerKind.SIGNING_KEY_MISMATCH ->
+        "Signed with a different key than this release was built for — a modified copy."
     SignerKind.TEST_KEY -> "Signed with the committed test key (app/keystore) — testing and sideloading only."
     SignerKind.UNKNOWN -> "Signing certificate could not be read on this device."
     SignerKind.NON_RELEASE -> "Debug build: signed with a local debug key."

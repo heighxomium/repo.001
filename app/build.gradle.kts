@@ -84,8 +84,17 @@ android {
   // This reads a tracked file at configuration time. The keystore changes only when the
   // test key itself is rotated, which also changes every output that embeds the constant.
   val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
+  // Pin the certificate this release is expected to be installed under, so a re-signed copy
+  // can be told apart from the real build. The fingerprint is public (it ships inside every
+  // APK as a constant), and EXPECTED_CERT_SHA256 lets CI pass the right one without editing
+  // this file. Note the value is the *installed* certificate: your own key when you sign
+  // standalone, the Play app-signing certificate when Play App Signing is used. Unset means
+  // "UNPINNED" and the Security card makes no claim about the signer -- see
+  // docs/main/hardening.md §1.
+  val expectedCertSha256 = System.getenv("EXPECTED_CERT_SHA256")?.trim()?.takeIf { it.isNotBlank() } ?: "UNPINNED"
   defaultConfig {
     buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
+    buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$expectedCertSha256\"")
   }
 
   packaging {

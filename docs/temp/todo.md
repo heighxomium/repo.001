@@ -6,7 +6,129 @@
 **Revert commit:** `0f2ecd5`. Its tree is identical to `466dc0c`'s tree, except for one file (see *The exception*).
 **Head before the revert:** `b79b574` (checkpoint 4).
 
-This file preserves the original change canvas and historical change/verification notes. Completed checklist entries were removed; it is an archive, not the current source of product or architecture documentation. Anything meant to stay current with the code belongs in [`../main/`](../main/).
+The feature backlog below is a proposal, not a record of implemented features. The later sections preserve the original change canvas and historical verification notes. For current product and architecture documentation, see [`../main/`](../main/).
+
+## Proposed feature backlog: Mobalytics-inspired MLBB companion
+
+**Created:** 2026-12-05
+**Status:** ideas for planning; unchecked items are not implemented commitments.
+**Product constraint:** MLBB Plus is an independent, offline-first Android companion, not a desktop integration and not affiliated with Moonton. Adapt the ideas to MLBB and mobile; do not copy proprietary branding, text, or assets. Mobalytics describes a before/during/after loop, builds, matchup advice, overlays and post-game insights ([desktop feature overview](https://www.overwolf.com/app/mobalytics), [LoL app](https://mobalytics.gg/lol/glp/app-download)). Its Riot compliance claims do not establish permission for MLBB.
+
+### Baseline and design principles
+
+The repo already has hero, item, tier, build, matchup, patch and role-guide data; screens for reference; dataset updates through `DatasetStore`; and a role-aware Android overlay with guide steps, objective timing and manual enemy-spell tracking. `Hero` includes relationship IDs, matchup provenance and `hasLiveStats`; `Item` includes price and build-path information. These proposals extend those features rather than rebuilding them. Data availability varies by hero and relationship; missing data must stay missing, not become an invented recommendation.
+
+- **Offline first:** all core proposed workflows should work with bundled or already-downloaded data. Manual input is the default, not a promise of game detection.
+- **Transparent advice:** show source, patch, update date and scope when available. Existing matchup lists are statistical associations with a limited window and mixed methods, not guaranteed counters, matchup win rates or evidence for a whole team.
+- **Player control:** no automatic game actions, client modifications, hidden-state access, account credential collection or scraping as a prerequisite. The overlay must remain dismissible and avoid blocking game controls.
+- **Data ownership:** keep personal records separate from replaceable catalogue datasets, locally by default; offer delete and clear-data controls. Any later sync or recording requires explicit opt-in and a separate privacy review.
+- **Safety gate:** before release, verify current Moonton rules, applicable Android and Play policies, overlay behavior on supported devices, and rights to redistribute any new data. No claim of compliance or ban safety is made here.
+
+### Priority and dependencies
+
+| Order | Feature | Outcome | Estimated effort* | Depends on |
+|---|---|---|---|---|
+| P0 | Shared selection and data freshness | Reliable context across app and overlay | M | Existing catalogue and overlay |
+| P1 | Manual draft companion | Combine picks, matchups and lane guidance | M–L | P0 |
+| P1 | In-game hero cheat sheet | Bring chosen hero's useful reference into overlay | M | P0, overlay UX review |
+| P2 | Custom builds and item planning | Save personal item orders and reference them | M | P0; cheat sheet for overlay display |
+| P2 | Practice goals and match journal | Turn role guidance into an offline improvement loop | M–L | P0; goals and journal can ship separately |
+| P3 | Personal trends and patch watchlist | Highlight player-entered trends and relevant changes | M | Journal for trends; saved heroes for watchlist |
+| Research | Live integration and highlights | Explore richer automated insights only if authorized | L / unknown | External access, privacy and policy validation |
+
+*Effort is relative, not a schedule: S = focused change, M = several app components, L = multiple components plus substantial validation.
+
+### P0 — Shared match context and freshness
+
+**Problem:** hero details, lane guides and overlay are useful separately, but a player needs a consistent selection while moving between them.
+
+- [ ] Define a small local match context: selected hero ID, role, guide type and optionally selected build ID. Support an explicit clear/reset; keep existing Home role/type launch working when no hero is selected.
+- [ ] Pass or persist context safely for `AppViewModel` and `WidgetOverlayService`; define behavior on process restart, overlay stop, orientation change and catalogue update. Avoid maintaining independent mutable copies that silently diverge.
+- [ ] Resolve IDs against the current `GameData` snapshot; show an unavailable state for removed or unresolved heroes/items instead of crashing or substituting another entry. Do not overwrite personal selections during dataset updates.
+- [ ] Display relevant dataset patch, date and source where available; label missing metadata as unknown. Warn on a defined, documented mismatch or age threshold, rather than asserting that old data is incorrect. The overlay should use a short status with details in the app.
+- [ ] Test context persistence, reset, service restart and missing IDs; test matching, mismatched and absent metadata. Device-test overlay permission denial and rotation.
+
+**Acceptance:** select a hero and role offline, launch the existing guide, return to the app and see the same selection; an unresolved ID or unknown source is visibly handled without blocking the existing guide.
+
+### P1 — Draft companion (manual)
+
+**Problem:** players currently have to navigate between hero detail and guide screens to understand a draft. Inspired by Mobalytics' pre-game scouting and matchup advice, but limited to information the player supplies.
+
+- [ ] Add a draft screen reachable from Home or Heroes, with a selected role, own hero, up to four allied and five enemy slots, and a clear-draft action. Make slots optional, searchable and editable; reject duplicate hero selections across slots and explain the constraint. Do not infer actual lobby players or roles.
+- [ ] For the selected hero, display known favorable and difficult enemy relationships and known ally synergies by matching IDs in `Hero` data. Separate direct data from derived relationships and identify the provenance and timeframe where available. No listed relationship means **no recorded insight**, not a neutral or favorable matchup.
+- [ ] Offer candidate browsing filtered by role and optionally a user-maintained hero pool. Begin with explainable evidence cards rather than a single "best pick" score: e.g. "listed as favorable against X" and "listed with ally Y". Never add list ranks as if they were comparable win-rate percentages.
+- [ ] Link to Hero Detail, existing role guide and build; allow sending the selected hero/role into shared match context. Handle incomplete drafts and no data gracefully.
+- [ ] Unit-test ID matching, relationship direction, duplicate handling and missing records. UI-test an empty draft, partial draft and reset; validate the layout on small devices.
+
+**Acceptance:** a player can enter a partial draft offline and see only supported, source-labelled relationships, change a pick, and launch a guide without pretending the draft was detected automatically.
+
+### P1 — In-game hero cheat sheet
+
+**Problem:** Mobalytics surfaces builds and reminders in-game; on a phone, every overlay element competes with touch targets and visibility.
+
+- [ ] Add an optional compact sheet for the context hero: hero name, ordered core items, spell/emblem if available, and short skill names. Link deeper explanations to the main app rather than putting long text over gameplay.
+- [ ] If a manual enemy is selected, optionally show an existing relationship label with source/date; do not generate specific matchup tactics where none exist. Fall back to "No matchup data" when appropriate.
+- [ ] Preserve existing guide clock, objective timer, spell tracker, bubble collapse and stop controls. Make the sheet explicitly opened and closed by the player, use bounded scrolling/size, and avoid intercepting touches outside its visible area. Keep portrait behavior consistent with the existing bubble-first design.
+- [ ] Handle missing hero/build/skill data and overlay permission revocation; do not assume a user can interact with both the game and the overlay simultaneously. Include accessibility labels and readable contrast.
+- [ ] Test overlay layout in both orientations, service recreation and no-data cases; manually test game visibility, drag/close, touch pass-through and performance on representative devices.
+
+**Acceptance:** a player can open and dismiss a selected hero's sheet without losing guide/timer state; all data is available offline and missing content is labelled.
+
+### P2 — Custom builds and item planning
+
+- [ ] Allow creating, naming, editing, reordering, duplicating and deleting local builds per hero. Start from the bundled core build or an empty build; explicitly distinguish a personal build from bundled recommendations.
+- [ ] Store stable hero/item IDs and order, not copied catalogue records. Use a versioned local schema with atomic writes and a migration strategy; decide between a small local store and a database based on the journal's needs. Preserve user data separately from dataset updates.
+- [ ] Display current item names, prices and build paths via `Item`; show missing or inactive items as unresolved/legacy and let the player replace them. Do not silently delete build entries after updates.
+- [ ] Show a selected build in the hero sheet. Optional manual item checklist and remaining cost may use current catalogue prices; clearly label estimates and exclude unknown prices or unmodelled discounts. Do not present it as live player gold.
+- [ ] Test ordering, edits, deletion, persistence, schema migration and removed items. Test price calculations with unknown values and catalogue updates.
+
+**Acceptance:** create a build offline, restart, see the same order and open it in the cheat sheet; a removed item remains identifiable and editable. No game-client import is assumed.
+
+### P2 — Practice goals and post-match journal
+
+**Practice goals**
+
+- [ ] Offer a small, curated set of role-based goals derived from existing guide concepts, such as preparing before an objective or reviewing positioning. Show the action and why it matters; allow one or more active goals without cluttering the overlay.
+- [ ] Let the player manually mark progress/completion, skip or reset. Clearly label all progress as self-reported; do not infer that an action occurred from a timer.
+- [ ] Connect goals to the selected role/guide and optionally surface a short reminder at a relevant guide step; make reminders opt-in and dismissible. Validate timing against the current guide patch.
+- [ ] Test role changes, reset, persistence, missing guide steps and reminder boundaries.
+
+**Journal**
+
+- [ ] Add an optional local match entry with date, selected hero/role, result (win/loss/other or unknown), optional goals and free-text reflection. Allow editing, deleting one entry and clearing all entries; require neither an account nor connectivity.
+- [ ] Record whether each value is manually entered. Validate optional numeric fields if later added; avoid requiring sensitive player identifiers. Do not report journal entries as verified match history.
+- [ ] Store entries separately from catalogue updates with a schema version and migration tests; define retention, backup behavior and a user-visible deletion path before release.
+- [ ] Offer a post-match review prompt only after an explicit user action, not an assumed game-end detection. Test save/edit/delete, restart, empty fields and local data clearing.
+
+**Acceptance:** a player can set a goal, manually record a result and reflection, revisit or delete it offline. No automatic game tracking is implied.
+
+### P3 — Trends and patch watchlist
+
+- [ ] Summarize journal entries by chosen date range, hero and role: match count and win/loss counts; show a win rate only with its denominator, exclude unknown results and label it self-reported. Make small samples conspicuous and avoid causal claims or comparisons to other players.
+- [ ] Summarize goal completion only where the player recorded it. Do not claim to measure skill, generate a Mobalytics-style GPI score, or rank players without a validated model and appropriate data.
+- [ ] Allow favoriting heroes locally and show relevant hero/item changes from the existing Patch data, with patch/date and links to details. A missing patch entry means "no listed change," not proof of no change.
+- [ ] Test aggregation with zero entries, unknown results, date boundaries and small samples; test watchlist behavior for removed heroes and partial patch data.
+
+**Acceptance:** a user can understand how each displayed number was calculated and navigate from a saved hero to applicable patch notes; no unverified performance score is presented.
+
+### Research only — features requiring external capabilities
+
+- [ ] **Match history and player scouting:** first establish whether an authorized MLBB data source exists, its permitted uses, coverage, access terms and costs. Only then design account linking, consent, data minimization, revocation, error handling and a manual/offline fallback. Do not request passwords or assume a public API.
+- [ ] **Live game state, gold-to-item and power-spike alerts:** require an authorized real-time source and documented data fields. A manual calculator is feasible now; automatic gold, inventories, enemy cooldowns or game events are not established as available. Avoid hidden-information access or game interaction.
+- [ ] **Automatic highlights:** investigate platform capture consent, actual ability to identify events, storage/battery costs, retention and explicit recording controls, alongside game rules. Android screen capture is not a substitute for verified event data; do not record by default.
+- [ ] **Build import or automatic draft detection:** investigate only if an official or otherwise authorized integration supports it. Never simulate taps, modify game files or bypass protections as a shortcut.
+
+**Go/no-go:** document the data contract, permissions, rights and policy review before implementation; without them, keep the manual/offline alternative and do not claim automation is feasible.
+
+### Suggested delivery checkpoints
+
+1. [ ] Agree on overlay space, privacy and data-source rules; implement and test P0 context/freshness without changing existing launch behavior.
+2. [ ] Ship manual draft MVP and hero cheat sheet with missing-data and device tests; validate usability in actual gameplay without blocking controls.
+3. [ ] Add local custom builds, then separately ship goals and journal; add migration and deletion tests before persisting personal data.
+4. [ ] Add transparent trends and watchlist only after the underlying data is available; conduct research gates independently for automated features.
+5. [ ] For each release, run relevant unit/UI tests, `python3 scripts/validate_assets.py` if datasets change, a project build, and a real-device overlay smoke test. Record what was and was not tested; update `docs/main/` once behavior ships.
+
+---
 
 ## Status at the 2026-12-04 review
 

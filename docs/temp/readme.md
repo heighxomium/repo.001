@@ -6,6 +6,6 @@ Dated reviews, audit/check reports, working notes, and historical change records
 |---|---|
 | `hero-ranking-implementation-canvas.md` | Working record for hero-ranking data integration |
 | `hero-ranking-source-audit.md` | Source/provenance audit for hero-ranking data |
-| `todo.md` | Historical change record for the Android Release Build #148 revert and follow-up checks; completed checklist entries were removed |
+| `todo.md` | Proposed Mobalytics-inspired feature backlog and historical Android Release Build #148 change record |
 
 Anything intended to remain current with the code belongs in [`../main/`](../main/readme.md).

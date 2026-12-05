@@ -1,12 +1,14 @@
 name: Dataset Update, CI and Android Release Build
 
-# Pull requests run CI only. Manual dispatch exposes three checkboxes, all on by
-# default: update assets (fetch Rone data, validate it, commit it to main), CI,
-# and the release build. Selected stages run in order — update assets → CI →
-# release — and a later stage runs only if every earlier selected stage succeeded
-# (or was unchecked and therefore skipped).
+# Pushes and PRs run the deterministic Python test suite (PRs additionally run
+# full CI). Manual dispatch exposes three checkboxes, all on by default: update
+# assets (fetch Rone data, validate it, commit it to main), CI, and the release
+# build. Selected stages run in order — update assets → CI → release — and a
+# later stage runs only if every earlier selected stage succeeded (or was
+# unchecked and therefore skipped).
 
 on:
+  push:
   pull_request:
   workflow_dispatch:
     inputs:
@@ -30,6 +32,28 @@ permissions:
   contents: read
 
 jobs:
+  # Moved from update-dataset.yml: runs on pushes and PRs; skipped on manual
+  # dispatch, where the selected stages run their own tests inline instead.
+  python-tests:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: Validate bundled assets
+        run: python3 scripts/validate_assets.py
+
   update_assets:
     # Manual dataset refresh only; contacts Rone and pushes the validated result
     # to main. Kept self-contained (its own test + validation gates) because the

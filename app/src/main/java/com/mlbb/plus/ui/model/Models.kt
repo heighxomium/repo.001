@@ -909,7 +909,7 @@ object JsonLoader {
     }
 
     /**
-     * academy/reference.json -> spells, emblem talents, roles and rank tiers. Returns an empty
+     * academy/reference.json -> spells, emblem talents and roles. Returns an empty
      * [AcademyReference] when the file is missing or malformed, so every consumer degrades to the
      * catalogue's own data instead of crashing (the file is bundled, so this is a corrupt-file path).
      */

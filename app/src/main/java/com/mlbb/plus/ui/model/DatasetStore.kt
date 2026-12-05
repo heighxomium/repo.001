@@ -74,7 +74,7 @@ object DatasetStore {
         "heroes/academy.json"
     )
 
-    /** Academy reference tables (spells, talents, roles, rank tiers) and the equipment catalogue. */
+    /** Academy reference tables (spells, talents, roles) and the equipment catalogue. */
     internal val academyPaths = listOf("academy/reference.json", "academy/equipment.json")
 
     internal val itemSidecarPaths = listOf(

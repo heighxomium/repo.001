@@ -80,6 +80,8 @@ The app should avoid assuming that every user understands game abbreviations or 
 
 Validated against the bundled assets on 2026-12-05 (`python3 scripts/validate_assets.py`; two warnings, both about Academy names/ids the trimmed seed cannot join yet — see the Academy rows below).
 
+**Data sources.** Three providers feed the bundled datasets: the curated MLBB catalogue (heroes, items, lore, lane guides — references in [links.md](links.md) §3), **MLBBDex** for the editorial tier snapshot (`tier`, `tierSource`, `tierUpdated`), and the **Rone Arena API** for measured statistics — win/pick/ban rates and the rankings block, per-hero matchups with deltas, skill cooldowns/tags/priority and combos, daily trends — plus the Academy tables (battle spells, talents, roles, equipment, per-hero builds, win rate by match length). Rone is consumed only by the build-time producers and never called by the app; its terms (50 requests / 10 s, visible attribution, non-commercial use) and the endpoint map are in [links.md](links.md) §7, and the producer → JSON → Kotlin chain is in [structure.md](structure.md).
+
 | Dataset | Snapshot contents |
 |---|---|
 | `catalog/heroes.json` + `heroes/*.json` sidecars | **133** hero records (`version 2.2.23-tier-2026-11-23`, `updated 2026-11-23`, `patchDate 2026-11-11`) split by concern: catalogue identity + patch manifest, tier snapshot (`ranking.json`), lore, skills, matchup provenance (`synergies.json`), stats, build (`build.json`), and Academy measured data (`academy.json`); **13** hero patch changes, **2** equipment changes. Newest roster entries: Obsidia (130), Sora (131), Marcel (132), Hirara (133). Dori (Advance Server 2.2.30) is deliberately excluded — Original Server 2.2.23 only. |

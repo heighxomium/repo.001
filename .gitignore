@@ -18,3 +18,7 @@ local.properties
 debug.keystore
 __pycache__/
 *.pyc
+
+# Private Android signing keystores (the public test .jks remains tracked).
+*.p12
+*.pfx

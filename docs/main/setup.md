@@ -88,3 +88,35 @@ pinned in `gradle/libs.versions.toml`) — no icon assets are bundled in the APK
 [icons.md](icons.md) for the registry and license. The
 current hero/item/patch/guide data snapshot (and its known issues) is tabled in
 [overview.md](overview.md) §5; no download step is needed before building.
+
+## Public CDN dataset mirror
+
+Because `heighxomium/repo.001` is private, in-app dataset updates (**Settings → Game
+datasets → Update all datasets**) read the 71 JSON files from the public mirror
+`heighxomium/repo.cdn` under `repo.001/datasets/` (branch `main`). `app/src/main/assets/`
+remains the canonical source of truth and offline-first APK baseline; `.webp` portraits
+and lane emblems are not mirrored.
+
+One-time repository setup:
+
+1. Create a **fine-grained GitHub PAT** restricted to **Only select repositories →
+   `heighxomium/repo.cdn`** with permission **Contents: Read and write** (no other
+   permissions required).
+2. Add it to `heighxomium/repo.001` under **Settings → Secrets and variables → Actions**
+   as **`CDN_SYNC_TOKEN`**. The Android app itself uses no token.
+
+`.github/workflows/sync-cdn.yml` validates assets with `scripts/validate_assets.py` and
+mirrors only `*.json` files into `repo.001/datasets/` via `scripts/sync_cdn_assets.py`
+(leaving root files and sibling folders in `repo.cdn` untouched). It runs on:
+
+- pushes to `main` touching `app/src/main/assets/**/*.json`, `scripts/sync_cdn_assets.py`,
+  or `.github/workflows/sync-cdn.yml`;
+- manual `workflow_dispatch` on `main` (for initial seeding or recovery);
+- `release.yml` manual runs when `sync_cdn` is checked (needed after `update_assets`
+  commits with `GITHUB_TOKEN`, which does not trigger `on: push`).
+
+To preview a sync locally against a checked-out copy of `repo.cdn`:
+
+```bash
+python3 scripts/sync_cdn_assets.py --target-repo /path/to/repo.cdn --dry-run --verbose
+```

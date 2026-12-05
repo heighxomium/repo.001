@@ -1,11 +1,11 @@
 name: Dataset Update, CI and Android Release Build
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
-# full CI). Manual dispatch exposes three checkboxes, all on by default: update
-# assets (fetch Rone data, validate it, commit it to main), CI, and the release
-# build. Selected stages run in order — update assets → CI → release — and a
-# later stage runs only if every earlier selected stage succeeded (or was
-# unchecked and therefore skipped).
+# full CI). Manual dispatch exposes four checkboxes, all on by default: update
+# assets (fetch Rone data, validate it, commit it to main), sync CDN (mirror
+# validated JSON datasets from main to public heighxomium/repo.cdn), CI, and the
+# release build. Build stages run in order — update assets → CI → release — and
+# sync CDN runs after update assets without blocking CI or release APK builds.
 
 on:
   push:
@@ -14,6 +14,11 @@ on:
     inputs:
       update_assets:
         description: Fetch Rone dataset, validate it, and commit it to main
+        type: boolean
+        required: true
+        default: true
+      sync_cdn:
+        description: Mirror validated JSON datasets from main to heighxomium/repo.cdn
         type: boolean
         required: true
         default: true
@@ -106,6 +111,22 @@ jobs:
           git commit -m "Update Rone hero ranking dataset"
           git push origin HEAD:refs/heads/main
 
+  sync_cdn:
+    needs: update_assets
+    # Commits pushed by update_assets with GITHUB_TOKEN do not trigger on: push
+    # workflows, so chain the public CDN mirror here. Independent of ci and
+    # build-release because APK builds bundle local assets directly.
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.sync_cdn &&
+      (needs.update_assets.result == 'success' || needs.update_assets.result == 'skipped')
+    uses: ./.github/workflows/sync-cdn.yml
+    with:
+      ref: ${{ inputs.update_assets && 'main' || github.sha }}
+    secrets:
+      CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
+
   ci:
     needs: update_assets
     # PRs always get CI (update_assets is skipped there). On manual runs, honor
@@ -130,9 +151,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Test asset validator and hardening tooling
+      - name: Test asset validator, CDN sync, and hardening tooling
         run: |
           python3 scripts/test_validate_assets.py
+          python3 scripts/test_sync_cdn_assets.py
           python3 scripts/test_hardening_lanes.py
 
       - name: Validate bundled JSON & portrait assets

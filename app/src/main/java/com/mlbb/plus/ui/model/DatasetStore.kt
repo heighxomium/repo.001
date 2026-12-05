@@ -27,8 +27,9 @@ data class DatasetVersionStatus(
 
 object DatasetStore {
     private const val OWNER = "heighxomium"
-    private const val REPOSITORY = "repo.001"
+    private const val REPOSITORY = "repo.cdn"
     private const val REF = "main"
+    private const val ASSET_PREFIX = "repo.001/datasets"
     private const val DIRECTORY = "mlbb-datasets"
     private const val ACTIVE_GENERATION = "active-generation"
     private const val MAX_FILE_BYTES = 8 * 1024 * 1024
@@ -490,10 +491,13 @@ object DatasetStore {
         return sha
     }
 
+    internal fun rawUrlPrefix(): String =
+        "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/"
+
     internal fun rawUrl(commitSha: String, path: String): String {
         require(commitSha.matches(Regex("[a-fA-F0-9]{40}"))) { "Invalid dataset commit SHA." }
         require(path in allPaths.toSet()) { "Unknown dataset file." }
-        return "https://raw.githubusercontent.com/$OWNER/$REPOSITORY/$commitSha/app/src/main/assets/$path"
+        return "${rawUrlPrefix()}$commitSha/$ASSET_PREFIX/$path"
     }
 
     internal fun maxFileBytes(): Int = MAX_FILE_BYTES

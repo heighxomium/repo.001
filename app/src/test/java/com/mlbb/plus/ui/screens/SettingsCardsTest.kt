@@ -92,7 +92,7 @@ class SettingsCardsTest {
         composeRule.onNodeWithTag("settings_floating_guide_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("settings_overlay_permission_button").assertExists()
 
-        restoration.emulateSaveAndRestore()
+        restoration.emulateSavedInstanceStateRestore()
 
         // Restored expanded: the controls are back without another tap.
         composeRule.onNodeWithTag("settings_overlay_permission_button").assertExists()
@@ -100,7 +100,7 @@ class SettingsCardsTest {
         // Close, restore again, and the choice holds.
         composeRule.onNodeWithTag("settings_floating_guide_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("settings_overlay_permission_button").assertDoesNotExist()
-        restoration.emulateSaveAndRestore()
+        restoration.emulateSavedInstanceStateRestore()
         composeRule.onNodeWithTag("settings_overlay_permission_button").assertDoesNotExist()
         composeRule.onNodeWithTag("settings_floating_guide_card").assertExists()
     }

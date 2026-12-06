@@ -92,7 +92,7 @@ class HeroDetailCardsTest {
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
 
-        restoration.emulateSaveAndRestore()
+        restoration.emulateSavedInstanceStateRestore()
 
         // The saved choice comes back: skills and lore still expanded.
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
@@ -101,7 +101,7 @@ class HeroDetailCardsTest {
         // And a restore after closing stays closed.
         composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
-        restoration.emulateSaveAndRestore()
+        restoration.emulateSavedInstanceStateRestore()
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
     }

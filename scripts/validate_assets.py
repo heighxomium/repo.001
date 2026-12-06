@@ -27,6 +27,7 @@ Run: python3 scripts/validate_assets.py [--assets-dir PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -656,19 +657,25 @@ check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
 
 # heroes/ranking.json = tier snapshot + generated Rone `rankings` block (merge
-# target of scripts/build_hero_rankings.py). Both hero arrays must resolve.
+# target of scripts/build_hero_rankings.py). Schema v2 folds the block's rows
+# into the tier snapshot; pre-merge files still carry `rankings.heroes[]`, so
+# both shapes are accepted and checked.
 ranking_doc = load("heroes/ranking.json")
 rone = ranking_doc.get("rankings")
+ranked_count = 0
 if not isinstance(rone, dict):
     check(False, "heroes/ranking.json: missing 'rankings' object")
 else:
     rone_heroes = rone.get("heroes")
-    if not isinstance(rone_heroes, list) or not rone_heroes:
-        check(False, "heroes/ranking.json rankings: 'heroes' must be a non-empty array")
+    if rone_heroes is None:
+        pass  # schema v2: counted from the merged snapshot rows below
+    elif not isinstance(rone_heroes, list) or not rone_heroes:
+        check(False, "heroes/ranking.json rankings: 'heroes' must be a non-empty array when present")
     else:
         rone_ids = {h.get("heroId") for h in rone_heroes if isinstance(h, dict)}
         unknown = sorted(x for x in rone_ids if x not in hero_id_set)
         check(not unknown, f"heroes/ranking.json rankings reference unknown hero IDs {unknown[:5]}")
+        ranked_count = len(rone_heroes)
     check(isinstance(rone.get("version"), str) and rone["version"].startswith("rone-all-7d-"),
           "heroes/ranking.json rankings: version is missing or malformed")
 snapshot = ranking_doc.get("heroes")
@@ -678,6 +685,30 @@ else:
     snapshot_ids = {h.get("id") for h in snapshot if isinstance(h, dict)}
     unknown = sorted(x for x in snapshot_ids if x not in hero_id_set)
     check(not unknown, f"heroes/ranking.json tier snapshot references unknown hero IDs {unknown[:5]}")
+    # Schema v2 merged rank fields (score/adjustedScore/lowSample/compositeRank/
+    # winRateRank) on the snapshot rows; pre-merge files keep them under
+    # rankings.heroes[] instead and leave these rows bare.
+    merged_rows = 0
+    for row in snapshot:
+        if not isinstance(row, dict) or not isinstance(row.get("compositeRank"), int) \
+                or isinstance(row.get("compositeRank"), bool):
+            continue
+        merged_rows += 1
+        hero_row_id = row.get("id")
+        for field in ("score", "adjustedScore"):
+            value = row.get(field)
+            ok = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+            check(ok, f"heroes/ranking.json: hero {hero_row_id} {field} must be a finite number")
+        for field in ("compositeRank", "winRateRank"):
+            value = row.get(field)
+            ok = isinstance(value, int) and not isinstance(value, bool) and value > 0
+            check(ok, f"heroes/ranking.json: hero {hero_row_id} {field} must be a positive integer")
+        check(isinstance(row.get("lowSample"), bool),
+              f"heroes/ranking.json: hero {hero_row_id} lowSample must be a boolean")
+    if isinstance(rone, dict) and rone.get("heroes") is None:
+        check(merged_rows >= 100,
+              f"heroes/ranking.json: schema v2 expects merged rank fields on the snapshot rows (found {merged_rows})")
+        ranked_count = merged_rows
     # Daily trend points written by scripts/build_hero_enrichment.py --stage trends.
     # `patchTrend` shipped as a 0.0 placeholder before that producer existed, so
     # the field is only cross-checked for rows that carry a trend series.
@@ -721,7 +752,7 @@ else:
                   f"heroes/ranking.json: hero {row_id} patchTrend {trend} does not match its trend series ({expected:.6f})")
 check(str(ranking_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: heroes/ranking.json '{ranking_doc.get('version')}' vs patch_notes.json '{pv}'")
-print(f"hero rankings: {len(rone_heroes) if isinstance(rone, dict) and isinstance(rone.get('heroes'), list) else 0} ranked, "
+print(f"hero rankings: {ranked_count} ranked, "
       f"{len(snapshot) if isinstance(snapshot, list) else 0} tier-snapshot entries checked, {trend_rows} with trend series")
 
 # Academy datasets (scripts/build_academy_assets.py). Two collection files plus one hero
@@ -797,6 +828,31 @@ for index, row in enumerate(equipment_rows, start=1):
     if isinstance(builds_from, int) and builds_from > 0:
         check(builds_from in academy_equipment_ids or any(r.get("id") == builds_from for r in equipment_rows),
               f"academy/equipment.json: equipment[{index}].buildsFromId {builds_from} is not in the table")
+    # Schema v2 (canvas.12062026.md Part 3, T1): upgrade-graph lists + catalogue
+    # join. Optional so a pre-v2 generation still validates.
+    for key in ("buildsIntoIds", "buildsFromIds"):
+        values = row.get(key)
+        if values is None:
+            continue
+        ok = isinstance(values, list) and all(is_positive_json_int(v) for v in values)
+        check(ok, f"academy/equipment.json: equipment[{index}].{key} must be an array of positive integers")
+        if ok:
+            check(equip_id not in values if isinstance(equip_id, int) else True,
+                  f"academy/equipment.json: equipment[{index}].{key} contains a self-link")
+            check(len(values) == len(set(values)), f"academy/equipment.json: equipment[{index}].{key} has duplicates")
+            for value in values:
+                check(value in academy_equipment_ids or any(r.get("id") == value for r in equipment_rows),
+                      f"academy/equipment.json: equipment[{index}].{key} references unknown id {value}")
+            if key == "buildsFromIds" and values and isinstance(builds_from, int):
+                check(builds_from == values[0],
+                      f"academy/equipment.json: equipment[{index}].buildsFromId {builds_from} != buildsFromIds[0] {values[0]}")
+    catalog_id = row.get("catalogId")
+    if catalog_id is not None:
+        ok = isinstance(catalog_id, int) and not isinstance(catalog_id, bool) and catalog_id >= 0
+        check(ok, f"academy/equipment.json: equipment[{index}].catalogId must be an integer >= 0 (0 = unresolved)")
+        if ok and catalog_id > 0:
+            check(catalog_id in item_id_set,
+                  f"academy/equipment.json: equipment[{index}].catalogId {catalog_id} is not a catalogue item id")
 
 # Name join health: the catalogue's item names against the Academy table (the app resolves build
 # items by this join), and the heroes' recommended spell/talent names against the reference tables.
@@ -946,6 +1002,97 @@ for key, stem in LANE_EMBLEMS.items():
                 "want the 200px enhancement (recipe in docs/main/icons.md)" % (stem, edge)
             )
 print("lane emblems: %d checked against assets/lanes/" % len(LANE_EMBLEMS))
+
+# Image datasets (canvas docs/temp/dataset-task-split-canvas.md §6; produced by
+# scripts/build_image_assets.py). icons/manifest.json exists only after the image
+# task first runs; until then every derived icon path falls back to the app's
+# tinted tile and there is nothing to verify. Once the manifest exists its
+# integrity is strict (sha256/bytes drift fails), while a referenced icon the
+# fetch never delivered only warns - one dropped download must not block a
+# release, matching the left-untouched semantics of the producers.
+manifest_rel = "icons/manifest.json"
+manifest_file = ASSETS / "icons" / "manifest.json"
+MEDIA_FAMILY_DIRS = {
+    "skills": "icons/skills",
+    "spells": "icons/spells",
+    "talents": "icons/talents",
+    "emblems": "icons/emblems",
+    "items": "items/portraits",
+}
+if manifest_file.is_file():
+    manifest = load(manifest_rel)
+    check(manifest.get("schemaVersion") == 1, f"{manifest_rel}: schemaVersion must be 1")
+    families = manifest.get("families")
+    check(isinstance(families, dict), f"{manifest_rel}: families must be an object")
+    manifest_problems = []
+    manifest_files = 0
+    claimed = set()
+    if isinstance(families, dict):
+        for family, rows in families.items():
+            if family not in MEDIA_FAMILY_DIRS:
+                manifest_problems.append(f"unknown family {family!r}")
+                continue
+            if not isinstance(rows, dict):
+                manifest_problems.append(f"family {family!r} must map paths to entries")
+                continue
+            for rel_path, entry in rows.items():
+                claimed.add(rel_path)
+                manifest_files += 1
+                f = ASSETS / rel_path
+                if not isinstance(entry, dict):
+                    manifest_problems.append(f"{rel_path}: entry must be an object")
+                    continue
+                if not f.is_file():
+                    manifest_problems.append(f"{rel_path}: listed in the manifest but missing on disk")
+                    continue
+                blob = f.read_bytes()
+                digest = hashlib.sha256(blob).hexdigest()
+                if entry.get("sha256") != digest:
+                    manifest_problems.append(f"{rel_path}: sha256 drifted from the manifest")
+                if entry.get("bytes") != len(blob):
+                    manifest_problems.append(f"{rel_path}: byte count drifted from the manifest")
+    check(not manifest_problems,
+          f"{manifest_rel}: {len(manifest_problems)} integrity problems e.g. {manifest_problems[:3]}")
+    # Unclaimed files: hard failure under icons/ (every icon there is produced),
+    # warning under items/portraits (the original curated set may predate the manifest).
+    orphan_problems = []
+    for directory in sorted(set(MEDIA_FAMILY_DIRS.values())):
+        base = ASSETS / directory
+        if not base.is_dir():
+            continue
+        for f in sorted(base.iterdir()):
+            if not f.is_file() or f.name == "manifest.json":
+                continue
+            rel = f"{directory}/{f.name}"
+            if rel not in claimed:
+                orphan_problems.append(rel)
+    hard_orphans = [o for o in orphan_problems if not o.startswith("items/")]
+    check(not hard_orphans, f"{manifest_rel}: unclaimed files under icons/ e.g. {hard_orphans[:3]}")
+    for soft in (o for o in orphan_problems if o.startswith("items/")):
+        warnings.append(f"{soft} is not in icons/manifest.json (curated legacy file?)")
+    # Derived icon references (docs/main/data.md, "Media datasets"): the datasets
+    # carry only ids, and the app maps id -> icons/<family>/<id>.webp.
+    icon_refs = []
+    for h in heroes:
+        for skill in (h.get("skills") or []):
+            if isinstance(skill, dict) and isinstance(skill.get("skillId"), int) and skill["skillId"] > 0:
+                icon_refs.append((f"icons/skills/{skill['skillId']}.webp",
+                                  f"{h.get('name')} skill {skill.get('name')!r}"))
+    for table, directory in (("spells", "icons/spells"), ("talents", "icons/talents"), ("roles", "icons/emblems")):
+        for row_id in sorted(academy_ids.get(table, ())):
+            icon_refs.append((f"{directory}/{row_id}.webp", f"{table} id {row_id}"))
+    for equip_id in sorted(academy_equipment_ids):
+        icon_refs.append((f"items/portraits/{equip_id}.webp", f"equipment id {equip_id}"))
+    missing_icons = [f"{label} -> {rel}" for rel, label in icon_refs if not (ASSETS / rel).is_file()]
+    if missing_icons:
+        warnings.append(
+            f"{len(missing_icons)} of {len(icon_refs)} derived icon paths are unfetched "
+            f"(app falls back to tiles) e.g. {missing_icons[:3]}"
+        )
+    print(f"image datasets: {manifest_files} manifest files verified, "
+          f"{len(icon_refs)} derived icon paths ({len(missing_icons)} unfetched)")
+else:
+    print("image datasets: manifest absent (image generation not built yet)")
 
 for w in warnings:
     print(f"WARN: {w}")

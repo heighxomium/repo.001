@@ -351,10 +351,27 @@ object DatasetStore {
         // Rone ranking snapshot nested under heroes/ranking.json.rankings.
         val rankingRoot = requireNotNull(datasets["heroes/ranking.json"])
         val rone = rankingRoot.optJSONObject("rankings") ?: error("heroes/ranking.json is missing 'rankings'.")
-        val roneHeroes = requireObjects(rone, "heroes", minimum = 100)
-        val rankingIds = uniqueIds(roneHeroes, "heroId", "heroes/ranking.json rankings")
-        require(heroIds.containsAll(rankingIds)) { "heroes/ranking.json rankings reference an unknown hero id." }
-        val snapshotIds = idSet(requireObjects(rankingRoot, "heroes", minimum = 100), "heroes/ranking.json snapshot")
+        // Pre-merge generations (schema v1) carry their own `rankings.heroes[]` rows keyed by
+        // heroId; schema v2 folds them into the snapshot rows, which then carry the merged rank
+        // fields. Validate whichever shape is installed.
+        val roneHeroes = rone.optJSONArray("heroes")
+        val snapshotRows = requireObjects(rankingRoot, "heroes", minimum = 100)
+        if (roneHeroes != null) {
+            require(roneHeroes.length() >= 100) {
+                "heroes/ranking.json rankings: 'heroes' must have at least 100 entries."
+            }
+            val rankingIds = uniqueIds(roneHeroes, "heroId", "heroes/ranking.json rankings")
+            require(heroIds.containsAll(rankingIds)) { "heroes/ranking.json rankings reference an unknown hero id." }
+        } else {
+            var ranked = 0
+            for (i in 0 until snapshotRows.length()) {
+                if ((snapshotRows.optJSONObject(i)?.optInt("compositeRank", 0) ?: 0) > 0) ranked++
+            }
+            require(ranked >= 100) {
+                "heroes/ranking.json: the rankings block has no rows and only $ranked snapshot rows carry merged rank fields."
+            }
+        }
+        val snapshotIds = idSet(snapshotRows, "heroes/ranking.json snapshot")
         require(heroIds.containsAll(snapshotIds)) { "heroes/ranking.json tier snapshot references an unknown hero id." }
 
         val heroesPatch = heroesRoot.optString("version").substringBefore('-')

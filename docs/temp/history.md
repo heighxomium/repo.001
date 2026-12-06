@@ -98,7 +98,50 @@ The repository history is squashed, so these carry no date of their own.
 - **Cause.** `HERO_ENDPOINTS` listed `teammates` as a core Heroes endpoint, so the crawl requested `GET /api/heroes/126/teammates`. That route does not exist — it is an Academy route, `GET /api/academy/heroes/{hero_identifier}/teammates` (upstream `src/app/api/routers/academy.py`, revision `9fa5a03`, API 1.9.7), and the Heroes router publishes only `/heroes`, `/rank`, `/positions`, `/wallpapers`, `/{id}`, `/{id}/stats`, `/skill-combos`, `/wallpapers`, `/trends`, `/relations`, `/counters`, `/compatibility`. The service answered 404, `rone_client` treats anything but 429/503 as terminal, and the crawl is fail-closed, so the whole run stopped at the first hero. Not an auth problem: the public endpoints need no key, and 404 (not 401/403) is the wrong-path signature.
 - **Fix.** `teammates` moved to `ACADEMY_HERO_ENDPOINTS` and is written to `test/api/academy/heroes/<id>/teammates.json`, so the file's path is once again the route it documents. `RoneError` for a terminal HTTP error now carries the path (`Rone API returned HTTP 404 for /api/heroes/126/teammates`) — the old message named only the status, which is why the run log pointed at the workflow rather than the endpoint. `scripts/test_fetch_api_testdata.py` pins both the route split and the file layout, and `test/README.md` explains the path-is-the-route rule.
 - **Logging.** The same change makes the crawl verbose by default, because the failed run named only the step and not the endpoint: one numbered `OK <path><params> -> <file>` line per request, `section <name>: start` markers, a page count for paginated endpoints, a `crawl done: N requests, N files written, N warnings, N s` total, and a `FAILED <path><params>: <reason>` line where a request errors, with `crawl failed: <reason>` repeated as the last line. Unexpected exceptions are logged with their type before the traceback is re-raised. `-v` adds the absolute write path, `-q` keeps warnings and errors only. Covered by `LoggingTests` in `scripts/test_fetch_api_testdata.py`.
-- **Not yet done.** The crawl has not been re-dispatched; `test/` still holds only its README, so the study set appears after the next **API study crawl** run.
+- **Not yet done.** The crawl has not been re-dispatched; `test/` still holds only its README, so the study set appears after the next **API study crawl** run. *(Update 2026-12-06: the crawl was re-dispatched and `test/` now holds the 62-file study set — see the next entry.)*
+
+### 2026-12-06 (later) — the canvas applied: schema v2, item upgrade graph, offline rebuild
+
+- **What.** On the owner's instruction ("using your skill.md do the canvas and apply recommended
+  refactoring for it all"), the refactorings recommended in
+  [`canvas.12062026.md`](canvas.12062026.md) Parts 2–4 landed in one pass (record: the canvas's
+  **Part 5 — Implementation record**). Scope was refactoring only; net-new UI (anti-synergy group,
+  chart toggles, font-markup rendering, remote icons) and the ranking-rows merge stayed deferred.
+- **Schema v2 (one consolidated bump).** Synergies rows shrink to the measured trio plus
+  `winRateDelta` (4 dp); alias list spellings and the 42 KB `legacyMatchup` blocks are gone and
+  Models.kt synthesises the aliases at load. Per-row provenance hoists to document-level
+  `matchupMeta` / `trendMeta` / `snapshotMeta` blocks; `mergedRecords` copies them back onto rows
+  as defaults and resolves `{id}` templates. Rates publish at 4 dp, trend series and `patchTrend`
+  at 5 dp (4 dp zeroed micro-trends when differenced).
+- **Items.** `targetequipid` is a builds-INTO list (verified against the curated trees); equipment
+  rows gain `buildsIntoIds` / `buildsFromIds` / `buildsFromId` (first component) / `catalogId`
+  (normalized-name join + the verified `athenashield → 3015` rename override). The Item Detail
+  "Upgrade of …" badge can render for the first time (87/99 catalogue names join).
+- **Producers.** `build_hero_enrichment.py`: positional skill matching with the suffix map as
+  ordering hint only, lenient `recommendlevel` parsing, per-hero failure boundaries
+  (R1/R7/R8 + `--stage all`); both producers' `CapturedSource` accepts the `test/` route layout,
+  so the bundled assets were regenerated offline from the study set (5 heroes enriched).
+  Measured: `synergies.json` 289 → 92 KB, `ranking.json` 245 → 199 KB, `heroes/academy.json`
+  408 → 386 KB; `skills.json` gained the combos/skillOrder the 2026-12-05 run never wrote.
+  `python3 -m unittest discover -s scripts` (228 tests) and `validate_assets.py` are green.
+- **Also.** `GameData.load` no longer re-parses the catalogs for the `latest` flags; the
+  `bestPartners` loader fallback joins `goodAgainst`/`badAgainst`/`goodWith`. Kotlin was edited
+  but not compiled in this environment (no JVM) — additive fields and fallback chains only.
+
+### 2026-12-06 (even later) — ranking rows merged (14.5 KB), fetch discipline pinned
+
+- **Ranking-rows merge (canvas A2 remainder).** `rankings.heroes[]` duplicated the tier
+  snapshot's rate/tier fields; the block's rows now fold into `heroes[]` by hero id
+  (`score`/`adjustedScore`/`lowSample`/`compositeRank`/`winRateRank` join the row) and the
+  published `rankings` block carries metadata only (`schemaVersion` 2). The loader parses the
+  rank fields off the rows and still overlays `rankings.heroes[]` for pre-merge generations;
+  `DatasetStore` validates either shape; the trends normalizer keeps the merged fields. The
+  bundled `ranking.json` was migrated from its own block (values preserved). Verdicts on
+  S1–S6/A3 are in the canvas's Part 5 addendum.
+
+### 2026-12-06 — image datasets + release.yml four-task redesign (dataset-task-split-canvas.md)
+
+The split canvas lands end to end. **Image datasets (§6):** `scripts/build_image_assets.py` fetches the API's icon art (skill `skillicon`, spell/talent icons, `emblem_icon`, `equipicon`) into `icons/{skills,spells,talents,emblems}/*.webp` + refreshed `items/portraits/`, keyed by the ids the text datasets already carry — no new dataset fields; the Kotlin models derive paths (`mediaIconPath`, `MediaIconConventionTest`) and `AssetIcon` renders them with the tinted-tile fallback. `icons/manifest.json` (sha256/bytes/width/height/source/fetchedAt) + `validate_assets.py` media section (hard gate on manifest drift, warn on unfetched refs). The class/lane/attr icon families are deferred: upstream serves them as hashed-name SVGs (no stable keys, no rasterizer). **Release workflow (§7):** the six dispatch checkboxes collapse to four tasks (`update_datasets` default off — Python tests + text and image datasets in two commits, media first; `ci_and_sync_cdn` default off; `build_release` default on; `upload_release` default off — new `publish-release` job creating the GitHub release at the exact built commit) plus the owner's versioning spec `v.<YYYY.MMDD>.<run number>.<run id>` with derived `versionCode` (`YYMMDD*1000 + min(run,999)`), exported as `APP_VERSION`/`APP_VERSION_CODE`. 235 + 14 new Python tests green. First live icon fetch runs in CI (`update_datasets` → image stage).
 
 ## 2. Worth noting
 

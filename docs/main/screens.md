@@ -73,7 +73,7 @@ Header: icon, name, price, category, tier. Four tabs (`item_tab_<name>`):
 
 | Tab | Content |
 |---|---|
-| **Overview** | **STATS** (`statsDetailed`), passive and active blocks, **EQUIPMENT DATA** card from the Academy table when the catalogue has gaps (type, "Upgrade of …", stat and passive tips), **RELATED ITEMS** |
+| **Overview** | **STATS** (`statsDetailed`), passive and active blocks, **EQUIPMENT DATA** card from the Academy table when the catalogue has gaps (type, "Upgrade of …" — every component name from `buildsFromIds`, falling back to `buildsFromId`; stat and passive tips), **RELATED ITEMS** |
 | **Build Path** | `item_build_path_card`: component **tree** from `items/buildpath.json` — indented rows (`BuildTreeRows`) with the bundled icon, `×N` quantity badges and nested prerequisites; components the catalogue lacks keep their upstream name with no icon/link (TalkBack: "… not in the item catalogue"), a base item reads "Base tier item — no component prerequisites.", a malformed self-reference stops as a leaf; a resolved row opens that item. **BUILDS INTO** stays a separate `LinkedItemTile` row |
 | **Usage** | `item_usage_summary` under **MEASURED USAGE**: build count, average win rate, lanes; **BUILT BY • <LANE>** per lane with per-lane averages and `HeroBuildTile`s (hero portrait, name, win rate); provenance |
 | **Hero Links** | **HERO SYNERGIES**, **EFFECTIVE AGAINST**, **BAD AGAINST HEROES**, **GOOD AGAINST ITEMS**, **BAD AGAINST ITEMS** (catalogue `matchup.json` lists) |

@@ -52,9 +52,9 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `id`, `name`, `title`, `role`, `secondaryRole` (`null`), `lane`, `lanes` (`[]`), `specialty` (`[]`), `difficulty` (5), `releaseYear` (2016) | catalogue | list tile, header, role/lane filters |
 | `portrait`, `image`, `file`, `slug` | catalogue | portrait lookup (`heroes/<file>`), letter fallback |
 | `description`, `tags`, `patchNotes`, `patchVersion`, `isMeta`, `isOP` | catalogue | Patch "Meta heroes by lane", badges |
-| `winRate`, `pickRate`, `banRate` (0), `tier`, `tierLegacy`, `tierPatch`, `tierSource`, `tierSourceUrl`, `tierUpdated` | `ranking.json` `heroes[]` | list rates, tier chips, provenance line |
-| `patchTrend` (0) | `ranking.json` | trend arrow in the grid |
-| `compositeRank`, `winRateRank`, `adjustedScore`, `score`, `lowSample`, `tier` | `ranking.json` → `rankings.heroes[]` (by `heroId`) | META STANDING, "Meta rank" sort, `LOW SAMPLE` badge |
+| `winRate`, `pickRate`, `banRate` (0), `tier`, `tierLegacy`, `tierPatch`, `tierSource`, `tierSourceUrl`, `tierUpdated` | `ranking.json` `heroes[]` (the three source/url/updated keys arrive as `snapshotMeta` row defaults) | list rates, tier chips, provenance line |
+| `patchTrend` (0) | `ranking.json` (5 dp, derived first→last of `trendDays`) | trend arrow in the grid |
+| `compositeRank`, `winRateRank`, `adjustedScore`, `score`, `lowSample` | `ranking.json` `heroes[]` (schema v2 — the rankings block's rows are merged into the snapshot rows; pre-merge generations carry them under `rankings.heroes[]` by `heroId`, which the loader still overlays) | META STANDING, "Meta rank" sort, `LOW SAMPLE` badge |
 | `rankings` (block) | `ranking.json` top level | formula id, tier thresholds (`tiers`), provider, scope, `rateUnits`, `reliability`, attribution |
 | `lore`, `loreSource`, `loreSourceUrl` | `lore.json` | Overview tab |
 | `skills[]` {`name`, `type`, `description`} | `skills.json` | Skills card |
@@ -62,10 +62,12 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `recommendedSpells[]`, `recommendedEmblem` {…} | `skills.json` | Builds tab |
 | `coreBuild[]`, `coreItems[]` | `build.json` | CORE BUILD |
 | `stats` {…} | `stats.json` | parsed only |
-| `counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst` (id lists), `countersReason`, `counteredBySource`, `matchupDataSource`, `matchupDataSourceUrl`, `matchupDataWindow`, `matchupDataUpdated`, `matchupDataRank`, `matchupDataCoverage` | `synergies.json` | Matchups tab with provenance |
+| `counters`, `counteredBy`, `synergies` (id lists), `countersReason`, `winRateDelta` (4 dp) | `synergies.json` rows (schema v2) | Matchups tab; the alias list spellings `goodAgainst`/`badAgainst`/`goodWith`/`bestPartners` are synthesised at load (→ `counters`/`counteredBy`/`synergies`), never stored |
+| `matchupDataSource`, `matchupDataUpdated`, `matchupDataWindow`, `matchupDataRank`, `matchupDataRateUnits`, `counteredBySource`, `matchupDataSourceUrl`, `matchupAttribution` | `synergies.json` `matchupMeta` block (schema v2) | Matchups provenance line — `mergedRecords` copies the block's keys onto rows as defaults (row keys win) and resolves the `{id}` in `matchupDataSourceUrl` |
+| `trendUpdated`, `trendWindow`, `trendAttribution`; `tierSource`, `tierSourceUrl`, `tierUpdated` | `ranking.json` `trendMeta` / `snapshotMeta` blocks (schema v2) | Trend/patch provenance — same row-default mechanism as `matchupMeta` |
 | `builds[]` {`itemIds`, `emblemId`, `emblemName`, `emblemAttributes`, `spellId`, `spellName`, `talentIds`, `lane`, `pickRate`, `winRate`}, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes` | `academy.json` | POPULAR BUILDS, WIN RATE BY MATCH LENGTH, spells, emblem, talents |
 
-`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list. Two tiers exist per hero: the snapshot `tier` (MLBBDex tier list, 2026-11-23) and `rankings.heroes[].tier` (the same MLBBDex rule applied to a Rone `heroes/rank` slice on the block's own date), so they can differ when the two dates differ. Lists, filters and the detail header read the snapshot column (`hero.tier`); the META STANDING card reads the rankings block's ranks and scores (`compositeRank`, `winRateRank`, `metaScore`, `adjustedScore`), not its tier.
+`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list. One tier value lives on each row: at every regeneration the rankings run folds its all-ranks/7-day slice (the same MLBBDex formula) over the snapshot's values (schema v2 merges the block's rows into the snapshot; pre-merge generations reached the same end state through the loader's `rankings.heroes[]` overlay), while `tierLegacy`/`tierPatch` stay snapshot-sourced. Lists, filters and the detail header read `hero.tier`; the META STANDING card reads the rank fields (`compositeRank`, `winRateRank`, `metaScore`, `adjustedScore`).
 
 ## 4. Item record
 
@@ -84,7 +86,7 @@ The catalogue `patchChanges` and `notes` blocks are kept for the data card and p
 ## 5. Academy tables
 
 `academy/reference.json` — `spells[]` {`id`, `name`, `description`, `shortDescription`}, `talents[]` {`id`, `giftId`, `name`, `tier`, `description`}, `roles[]` {`id`, `name`, `attributes`}, plus `provider`, `sourceEndpoint`, `gameVersion`, `schemaVersion`, `attribution`.
-`academy/equipment.json` — `equipment[]` {`id`, `name`, `type`, `typeName`, `buildsFromId`, `stats`, `passives`}; used to fill the EQUIPMENT DATA card when the catalogue row is thin. The bundled copy is the full 184-entry table (version `academy-2026-12-06`); build item ids in `heroes/academy.json` resolve through this table's published name, never by numeric id across the two id spaces.
+`academy/equipment.json` — `equipment[]` {`id`, `name`, `type`, `typeName`, `stats`, `passives`, `buildsIntoIds[]`, `buildsFromIds[]`, `buildsFromId`, `catalogId`}; used to fill the EQUIPMENT DATA card when the catalogue row is thin. `buildsIntoIds` is the published `targetequipid` list (the items this one builds into); `buildsFromIds` is the derived reverse edge (every component it upgrades from) and `buildsFromId` its first entry (0 = leaf) — the "Upgrade of …" badge reads the list, falling back to the scalar on old generations. `catalogId` joins this row to `catalog/items.json` through the normalized name (`normalize_academy_name`, mirrored in Kotlin) plus the reviewed rename overrides in `build_academy_assets.py`; 0 means unresolved (e.g. Lantern of Hope — 87 of 99 catalogue names join). The bundled copy is the full 184-entry table (version `academy-2026-12-06`); build item ids in `heroes/academy.json` resolve through this table's published name, never by numeric id across the two id spaces.
 
 Both are read with `readAcademyJson`, which returns an empty table when the file or block is missing.
 
@@ -130,7 +132,7 @@ The captured seed (the generation the Python tests model) is a snapshot, not a f
 | Lore, base stats, core build, synergies | every hero | every hero |
 | Guides | all five lanes, 26 types | all five lanes, 26 types |
 
-A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS and trend charts for every hero, but no COMBOS card and no skill cooldown chips until a dataset update produced with `enrich_heroes=true` and `update_academy=true` ([`pipeline.md`](pipeline.md)).
+A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS and trend charts for every hero, but no COMBOS card and no skill cooldown chips until a dataset update produced with the `update_datasets` task of `release.yml` ([`pipeline.md`](pipeline.md)).
 
 ## 9. Known limits
 
@@ -144,3 +146,17 @@ A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUI
 ## 10. Changing a file
 
 Additive keys with defaults only; bump `version`/`updated`; keep ids stable; update the producer, `validate_assets.py`, `DatasetStore` validation when the key becomes required, and the tables above. The full checklist is in [`structure.md` §7](structure.md#7-change-impact-guide).
+
+## 11. Media datasets (icons)
+
+Bundled icons are **optional everywhere**: `icons/manifest.json` exists only after the image task (`release.yml` → `update_datasets` → `scripts/build_image_assets.py`) first runs, and an unbuilt generation simply renders the app's tinted-tile fallback. The datasets carry only ids; each model derives its icon path from the id (Kotlin `mediaIconPath`, `MediaIconConventionTest`):
+
+| Family | Id source | Bundled path |
+|---|---|---|
+| Skill icons | `heroes/skills.json` `skills[].skillId` | `icons/skills/{skillId}.webp` |
+| Spell icons | `academy/reference.json` `spells[].id` | `icons/spells/{id}.webp` |
+| Talent icons | `academy/reference.json` `talents[].id` | `icons/talents/{id}.webp` |
+| Emblem-set icons | `academy/reference.json` `roles[].id` | `icons/emblems/{id}.webp` |
+| Equipment icons | `academy/equipment.json` `equipment[].id` | `items/portraits/{id}.webp` (the existing lookup) |
+
+`icons/manifest.json` (schemaVersion 1) records per file `sha256`, `bytes`, `width`, `height`, `source` and `fetchedAt` under `families.{skills,spells,talents,emblems,items}`; identical content is never rewritten (content-hash skip). `validate_assets.py` fails on manifest drift or unclaimed files under `icons/` (items/portraits orphans only warn — the original set is curated), and warns on referenced icons the fetch never delivered. Provenance and policy: the icons are Moonton artwork proxied through the Rone API's image URLs — same non-commercial fan posture as the portraits (the repository LICENSE excludes visual assets); see [`../temp/dataset-task-split-canvas.md`](../temp/dataset-task-split-canvas.md) §6.

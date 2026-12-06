@@ -8,9 +8,18 @@ manifest, the CDN mirror and `DatasetStore` stay unchanged:
 
   stage      endpoints                                        writes
   detail     /api/heroes/{id}, /api/heroes/{id}/skill-combos  heroes/skills.json
-  matchups   /api/heroes/{id}/stats, /counters, /relations    heroes/synergies.json
+  matchups   /api/heroes/{id}/stats, /counters                heroes/synergies.json
   trends     /api/heroes/{id}/trends                          heroes/ranking.json (tier snapshot rows)
   audit      /api/heroes, /api/heroes/positions               nothing (report only)
+  all        detail + matchups + trends from one source        (the three sidecars above)
+
+Schema v2 (canvas.12062026.md Parts 2/4): matchup and trend provenance is
+hoisted to document-level `matchupMeta` / `trendMeta` blocks instead of being
+repeated per hero row; the alias list spellings (`goodAgainst`, `badAgainst`,
+`goodWith`, `bestPartners`) and the one-release `legacyMatchup` block are no
+longer written (the Kotlin loader synthesises the aliases from
+`counters`/`counteredBy`/`synergies`); published rates are rounded to
+`rone_assets.RATE_DECIMALS`.
 
 Measured matchup direction was verified against the shipped snapshot rather
 than assumed: in `/counters` (camp_type "0") a positive `increase_win_rate`
@@ -34,7 +43,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 try:  # package import (scripts.build_hero_enrichment) used by the unit tests
     from .rone_client import (
@@ -53,6 +62,8 @@ try:  # package import (scripts.build_hero_enrichment) used by the unit tests
         overlay_by_id,
         positive_int,
         record_ids,
+        rounded,
+        TREND_RATE_DECIMALS,
         signed_fraction,
     )
     from .build_hero_rankings import load_roster
@@ -73,6 +84,8 @@ except ImportError:  # direct script execution: python3 scripts/build_hero_enric
         overlay_by_id,
         positive_int,
         record_ids,
+        rounded,
+        TREND_RATE_DECIMALS,
         signed_fraction,
     )
     from build_hero_rankings import load_roster
@@ -83,14 +96,19 @@ DEFAULT_ROSTER = ASSETS / "catalog/heroes.json"
 SKILLS_PATH = ASSETS / "heroes/skills.json"
 SYNERGIES_PATH = ASSETS / "heroes/synergies.json"
 RANKING_PATH = ASSETS / "heroes/ranking.json"
-STAGES = ("detail", "matchups", "trends", "audit")
+STAGES = ("detail", "matchups", "trends", "audit", "all")
 MATCHUP_LIST_SIZE = 5
 TREND_WINDOW_DAYS = 7
 ATTRIBUTION = "Statistics provided by Rone Arena API (arena.rone.dev)."
 
 LOGGER = logging.getLogger("build_hero_enrichment")
 
-# Upstream skill ids end in the slot they occupy: 40 passive, 10/20/30 skills.
+# Upstream skill ids usually end in the slot they occupy (40 passive, 10/20/30
+# skills) — but not universally (95's passive is 9550, 126's is 12670, 133's is
+# 13380), so the map is an *ordering hint only*: when every id in a kit maps, the
+# kit is sorted into sidecar order by it; otherwise the published order stands
+# and slots come from the sidecar's own `type` labels. An unmapped suffix is
+# never fatal (R1: it aborted whole runs before).
 SKILL_SLOT_BY_SUFFIX = {40: "Passive", 10: "Skill 1", 20: "Skill 2", 30: "Ultimate"}
 SKILL_SLOT_ORDER = {"Passive": 0, "Skill 1": 1, "Skill 2": 2, "Ultimate": 3}
 
@@ -129,24 +147,36 @@ def _single_record(payload: Mapping[str, Any], endpoint: str) -> Mapping[str, An
 # the keys it wants written onto one sidecar record.
 # --------------------------------------------------------------------------- #
 
-def _skill_level(value: Any) -> int:
-    """Read one recommended skill level; upstream publishes these as digit strings."""
+def _skill_levels(value: Any) -> list[int]:
+    """Read one recommended-skill-order entry; upstream publishes digit strings.
+
+    Real payloads contain more than plain integers (`['2', '3', '1', '0', '2/1']`
+    on hero 126): '0' means "no level here" and '2/1' is an alternation hint.
+    Every positive integer piece is kept in published order (so '2/1' -> [2, 1]);
+    zeros and non-numeric junk are dropped rather than fatal — a whole-stage
+    abort over one order hint was root cause #2 of the 2026-12-05 detail failure.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, str)):
-        raise RoneError(f"recommendlevel entry {value!r} must be an integer")
-    try:
-        level = int(value)
-    except ValueError as exc:
-        raise RoneError(f"recommendlevel entry {value!r} must be an integer") from exc
-    return positive_int(level, "recommendlevel")
+        return []
+    levels: list[int] = []
+    for part in str(value).split("/"):
+        part = part.strip()
+        if not part.lstrip("-").isdigit():
+            continue
+        level = int(part)
+        if level > 0:
+            levels.append(level)
+    return levels
 
 
 def project_skills(payload: Mapping[str, Any], existing_skills: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
     """Project `/api/heroes/{id}` into skill metadata for one hero.
 
-    Upstream skill slots are matched to the sidecar's existing skill entries by
-    position (passive, skill 1, skill 2, ultimate). When the counts or slot
-    order disagree the hero is skipped rather than mis-aligned: a description
-    attached to the wrong skill is worse than no enrichment.
+    Upstream skill entries are matched to the sidecar's existing skill entries
+    by position (passive, skill 1, skill 2, ultimate); the sidecar's `type`
+    labels stay canonical. When the counts disagree the hero is skipped rather
+    than mis-aligned: a description attached to the wrong skill is worse than no
+    enrichment. The suffix slot map is only an ordering hint (see the constant).
     """
     endpoint = "/api/heroes/{id}"
     record = _single_record(payload, endpoint)
@@ -169,21 +199,25 @@ def project_skills(payload: Mapping[str, Any], existing_skills: Sequence[Mapping
         if not isinstance(skill, dict):
             raise RoneError(f"{endpoint}: skilllist[{index}] must be an object")
         skill_id = positive_int(skill.get("skillid"), f"{endpoint}: skilllist[{index}].skillid")
-        slot = SKILL_SLOT_BY_SUFFIX.get(skill_id % 100)
-        if slot is None:
-            raise RoneError(f"{endpoint}: skillid {skill_id} does not map to a known slot")
         tags = skill.get("skilltag")
         parsed.append({
             "skillId": skill_id,
-            "slot": slot,
+            # Ordering hint only; the sidecar's own `type` labels are canonical.
+            "slot": SKILL_SLOT_BY_SUFFIX.get(skill_id % 100, ""),
             "cdCost": skill.get("skillcd&cost") if isinstance(skill.get("skillcd&cost"), str) else "",
             "tags": [tag["tagname"] for tag in tags if isinstance(tag, dict) and isinstance(tag.get("tagname"), str)]
             if isinstance(tags, list) else [],
         })
-    parsed.sort(key=lambda skill: SKILL_SLOT_ORDER[skill["slot"]])
+    if all(skill["slot"] for skill in parsed):
+        # The whole kit follows the suffix convention: sort into sidecar order.
+        parsed.sort(key=lambda skill: SKILL_SLOT_ORDER[skill["slot"]])
+    else:
+        # Kits like 9550/12670/13380 break the convention; published order stands
+        # and the positional match below is guarded by the count check.
+        LOGGER.debug("%s: hero %d kit has unmapped skillid suffixes; matching by position", endpoint, hero_id)
 
     levels = hero_data.get("recommendlevel")
-    skill_order = [_skill_level(level) for level in levels] if isinstance(levels, list) else []
+    skill_order = [level for entry in levels for level in _skill_levels(entry)] if isinstance(levels, list) else []
 
     if len(parsed) != len(existing_skills):
         LOGGER.warning(
@@ -255,8 +289,6 @@ def _pairing_rows(record: Mapping[str, Any], key: str, endpoint: str) -> list[tu
 def project_matchups(
     stats_payload: Mapping[str, Any],
     counters_payload: Mapping[str, Any],
-    *,
-    generated_at: str,
 ) -> dict[str, Any] | None:
     """Project `/stats` (allies) and `/counters` (enemies) into matchup arrays.
 
@@ -288,32 +320,22 @@ def project_matchups(
     beaten.sort(key=lambda row: (-row[1], row[0]))
     loses_to.sort(key=lambda row: (row[1], row[0]))
     allies.sort(key=lambda row: (-row[1], row[0]))
-    deltas = {str(pair_id): round(delta, 6) for pair_id, delta in beaten + loses_to + allies}
+    deltas = {str(pair_id): rounded(delta) for pair_id, delta in beaten + loses_to + allies}
 
+    # Schema v2: the three measured lists carry the relationship; the loader
+    # synthesises the alias spellings (goodAgainst/badAgainst/goodWith/
+    # bestPartners) from them, so they are not written twice. Provenance is
+    # hoisted to the document-level `matchupMeta` block by stage_matchups.
     return {
         "id": hero_id,
         "counters": [pair_id for pair_id, _ in beaten[:MATCHUP_LIST_SIZE]],
         "counteredBy": [pair_id for pair_id, _ in loses_to[:MATCHUP_LIST_SIZE]],
         "synergies": [pair_id for pair_id, _ in allies[:MATCHUP_LIST_SIZE]],
-        # The sidecar publishes two spellings of the same three relationships;
-        # both must stay in step or the merged record contradicts itself.
-        "goodAgainst": [pair_id for pair_id, _ in beaten[:MATCHUP_LIST_SIZE]],
-        "badAgainst": [pair_id for pair_id, _ in loses_to[:MATCHUP_LIST_SIZE]],
-        "goodWith": [pair_id for pair_id, _ in allies[:MATCHUP_LIST_SIZE]],
-        "bestPartners": [pair_id for pair_id, _ in allies[:MATCHUP_LIST_SIZE]],
         "winRateDelta": deltas,
-        "matchupDataSource": "Rone Arena API measured win-rate deltas",
-        "matchupDataUpdated": generated_at[:10],
-        "matchupDataWindow": "Trailing 7 days",
-        "matchupDataRank": "All ranks",
-        "matchupDataRateUnits": "fraction",
-        "counteredBySource": "Rone Arena API /counters",
-        "matchupDataSourceUrl": f"https://arena.rone.dev/api/heroes/{hero_id}/counters",
-        "matchupAttribution": ATTRIBUTION,
     }
 
 
-def project_trends(payload: Mapping[str, Any], *, generated_at: str) -> dict[str, Any] | None:
+def project_trends(payload: Mapping[str, Any]) -> dict[str, Any] | None:
     """Project `/api/heroes/{id}/trends` into daily points plus a real `patchTrend`.
 
     `patchTrend` has shipped as a `0.0` placeholder with no producer; it is the
@@ -336,23 +358,24 @@ def project_trends(payload: Mapping[str, Any], *, generated_at: str) -> dict[str
             raise RoneError(f"{endpoint}: win_rate[{index}].date must be an ISO date")
         points.append({
             "date": date,
-            "winRate": fraction(point.get("win_rate"), f"{endpoint}: win_rate[{index}].win_rate"),
-            "pickRate": fraction(point.get("app_rate"), f"{endpoint}: win_rate[{index}].app_rate"),
-            "banRate": fraction(point.get("ban_rate"), f"{endpoint}: win_rate[{index}].ban_rate"),
+            "winRate": rounded(fraction(point.get("win_rate"), f"{endpoint}: win_rate[{index}].win_rate"), TREND_RATE_DECIMALS),
+            "pickRate": rounded(fraction(point.get("app_rate"), f"{endpoint}: win_rate[{index}].app_rate"), TREND_RATE_DECIMALS),
+            "banRate": rounded(fraction(point.get("ban_rate"), f"{endpoint}: win_rate[{index}].ban_rate"), TREND_RATE_DECIMALS),
         })
     points.sort(key=lambda point: point["date"])
     if len({point["date"] for point in points}) != len(points):
         raise RoneError(f"{endpoint}: duplicate dates for hero {hero_id}")
     if len(points) > TREND_WINDOW_DAYS:
         points = points[-TREND_WINDOW_DAYS:]
-    patch_trend = round(points[-1]["winRate"] - points[0]["winRate"], 6)
+    # Derived from the rounded series so `validate_assets`' consistency check
+    # (patchTrend == last − first of the stored points) holds exactly.
+    patch_trend = rounded(points[-1]["winRate"] - points[0]["winRate"], TREND_RATE_DECIMALS)
+    # Schema v2: trendUpdated/trendWindow/trendAttribution are hoisted to the
+    # document-level `trendMeta` block by stage_trends.
     return {
         "id": hero_id,
         "trendDays": points,
         "patchTrend": patch_trend,
-        "trendUpdated": generated_at[:10],
-        "trendWindow": f"{len(points)}d",
-        "trendAttribution": ATTRIBUTION,
     }
 
 
@@ -455,55 +478,87 @@ class LiveSource:
 class CapturedSource:
     """Reads previously captured responses from a directory, for offline builds.
 
-    Per-hero endpoints are `<endpoint>-<hero id>.json` (for example
-    `stats-122.json`, `skill-combos-122.json`); collection endpoints are
-    `<endpoint>.json`. Captures are captured responses, never hand-edited data.
+    Two layouts are accepted (S4 — `test/` as the fixture source):
+
+    - flat captures: `<endpoint>-<hero id>.json` (`stats-122.json`) and
+      `<endpoint>.json`, as written by earlier offline runs;
+    - the `test/` route layout, where the path *is* the route
+      (`test/api/heroes/126/stats.json` ↔ `/api/heroes/126/stats`): per-hero
+      files live at `<id>/<endpoint>.json` plus the bare detail file `<id>.json`,
+      and the roster collection is `roster.json`.
+
+    Captures are captured responses, never hand-edited data.
     """
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
 
-    def _read(self, name: str) -> Mapping[str, Any]:
-        path = self.directory / name
-        if not path.is_file():
-            raise RoneError(f"no captured response for {name} in {self.directory}")
-        return load_json_document(path, "captured response")
+    def _read(self, *names: str) -> Mapping[str, Any]:
+        for name in names:
+            path = self.directory / name
+            if path.is_file():
+                return load_json_document(path, "captured response")
+        raise RoneError(f"no captured response for {' or '.join(names)} in {self.directory}")
 
     def hero_detail(self, hero_id: int) -> Mapping[str, Any]:
-        return self._read(f"detail-{hero_id}.json")
+        return self._read(f"detail-{hero_id}.json", f"{hero_id}.json", f"heroes/{hero_id}.json")
 
     def hero_skill_combos(self, hero_id: int) -> Mapping[str, Any]:
-        return self._read(f"skill-combos-{hero_id}.json")
+        return self._read(f"skill-combos-{hero_id}.json", f"heroes/{hero_id}/skill-combos.json")
 
     def hero_stats(self, hero_id: int) -> Mapping[str, Any]:
-        return self._read(f"stats-{hero_id}.json")
+        return self._read(f"stats-{hero_id}.json", f"heroes/{hero_id}/stats.json")
 
     def hero_counters(self, hero_id: int) -> Mapping[str, Any]:
-        return self._read(f"counters-{hero_id}.json")
+        return self._read(f"counters-{hero_id}.json", f"heroes/{hero_id}/counters.json")
 
     def hero_trends(self, hero_id: int) -> Mapping[str, Any]:
-        return self._read(f"trends-{hero_id}.json")
+        return self._read(f"trends-{hero_id}.json", f"heroes/{hero_id}/trends.json")
 
     def positions(self) -> Mapping[str, Any]:
-        return self._read("positions.json")
+        return self._read("positions.json", "heroes/positions.json")
 
     def heroes(self) -> Mapping[str, Any]:
-        return self._read("heroes.json")
+        return self._read("heroes.json", "roster.json", "heroes/roster.json")
 
 
 # --------------------------------------------------------------------------- #
 # Stages
 # --------------------------------------------------------------------------- #
 
-def _write_sidecar(path: Path, updates: Mapping[int, Mapping[str, Any]], *, label: str, dry_run: bool) -> int:
-    """Overlay validated updates onto a sidecar and replace it atomically."""
+def _write_sidecar(
+    path: Path,
+    updates: Mapping[int, Mapping[str, Any]],
+    *,
+    label: str,
+    dry_run: bool,
+    extra_doc: Mapping[str, Any] | None = None,
+    normalize: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+) -> int:
+    """Overlay validated updates onto a sidecar and replace it atomically.
+
+    [normalize] rewrites every merged record (schema migrations such as alias
+    removal, hoisting and rate rounding) and [extra_doc] adds document-level
+    blocks; either counts as a change, so a normalization-only run still writes
+    the file once and is then stable.
+    """
     document, records = load_sidecar(path)
     merged, changed = overlay_by_id(records, updates, what=str(path))
+    if normalize is not None:
+        normalized: list[dict[str, Any]] = []
+        for record in merged:
+            next_record = normalize(record)
+            if next_record != record:
+                changed = max(changed, 1)
+            normalized.append(next_record)
+        merged = normalized
     if not changed:
         LOGGER.info("%s: no records changed; %s left untouched", label, path.name)
         return 0
     payload = bump_updated(document, iso_utc(datetime.now(timezone.utc)), changed)
     payload["heroes"] = merged
+    if extra_doc:
+        payload.update(extra_doc)
     if dry_run:
         LOGGER.info("%s: dry run, %d records would change in %s", label, changed, path.name)
         return changed
@@ -519,24 +574,134 @@ def stage_detail(
     skills_path: Path = SKILLS_PATH,
     dry_run: bool = False,
 ) -> int:
-    """skills.json: skill ids, cooldowns, tags, recommended order and combos."""
+    """skills.json: skill ids, cooldowns, tags, recommended order and combos.
+
+    One hero failing to fetch or parse is skipped with a warning (R7); only a
+    run where every hero failed aborts. This replaces the old behaviour where a
+    single malformed payload aborted the stage and left the sidecar untouched
+    (the 2026-12-05 run-#302 detail failure).
+    """
     document, records = load_sidecar(skills_path)
     skills_by_id = {
         record["id"]: record.get("skills") if isinstance(record.get("skills"), list) else []
         for record in records
     }
     updates: dict[int, dict[str, Any]] = {}
+    unpublished = 0
+    failed = 0
     for hero_id in roster_ids:
-        skills_update = project_skills(source.hero_detail(hero_id), skills_by_id.get(hero_id, []))
-        combos_update = project_combos(source.hero_skill_combos(hero_id))
+        try:
+            skills_update = project_skills(source.hero_detail(hero_id), skills_by_id.get(hero_id, []))
+            combos_update = project_combos(source.hero_skill_combos(hero_id))
+        except RoneError as exc:
+            failed += 1
+            LOGGER.warning("detail: hero %d skipped: %s", hero_id, exc)
+            continue
         if skills_update is None and combos_update is None:
+            unpublished += 1
             continue
         merged: dict[str, Any] = {}
         for update in (skills_update, combos_update):
             if update is not None:
                 merged.update(update)
         updates[hero_id] = merged
+    LOGGER.info(
+        "detail: %d hero(es) enriched, %d unpublished/skipped, %d failed",
+        len(updates), unpublished, failed,
+    )
+    if failed and not updates:
+        raise RoneError(f"detail: all {failed} hero fetch(es) failed; nothing to write")
     return _write_sidecar(skills_path, updates, label="detail", dry_run=dry_run)
+
+
+def _matchup_meta(generated_at: str) -> dict[str, Any]:
+    """Document-level provenance for synergies.json (schema v2 hoisting).
+
+    Keys keep the historical per-row names so `mergedRecords` can copy them
+    onto rows as defaults; `matchupDataSourceUrl` is a template — `{id}` is the
+    hero id.
+    """
+    return {
+        "matchupMeta": {
+            "matchupDataSource": "Rone Arena API measured win-rate deltas",
+            "matchupDataUpdated": generated_at[:10],
+            "matchupDataWindow": "Trailing 7 days",
+            "matchupDataRank": "All ranks",
+            "matchupDataRateUnits": "fraction",
+            "counteredBySource": "Rone Arena API /counters",
+            "matchupDataSourceUrl": "https://arena.rone.dev/api/heroes/{id}/counters",
+            "matchupAttribution": ATTRIBUTION,
+        }
+    }
+
+
+# Schema v2 record key sets (closed): anything else on a row is legacy and is
+# dropped on write. The loader synthesises the alias list spellings from the
+# measured trio, and `matchupMeta`/`trendMeta`/`snapshotMeta` carry provenance.
+# The rank-only fields (`score` … `winRateRank`) are folded into these rows by
+# scripts/build_hero_rankings.py's schema-v2 merge and must survive this stage.
+MATCHUP_ROW_KEYS = {"id", "counters", "counteredBy", "synergies", "winRateDelta", "countersReason"}
+TREND_ROW_KEYS = {"id", "tier", "tierLegacy", "tierPatch", "winRate", "pickRate", "banRate", "patchTrend", "trendDays",
+                  "score", "adjustedScore", "lowSample", "compositeRank", "winRateRank"}
+
+
+def _normalize_matchup_record(record: dict[str, Any]) -> dict[str, Any]:
+    """One schema-v2 synergies record: measured lists + rounded deltas only."""
+    row = {key: value for key, value in record.items() if key in MATCHUP_ROW_KEYS}
+    deltas = row.get("winRateDelta")
+    if isinstance(deltas, dict):
+        row["winRateDelta"] = {
+            key: rounded(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else value
+            for key, value in deltas.items()
+        }
+    return row
+
+
+def _normalize_trend_record(record: dict[str, Any]) -> dict[str, Any]:
+    """One schema-v2 snapshot row: rounded rates, consistent patchTrend.
+
+    Trend series points use TREND_RATE_DECIMALS so the derived patchTrend (their
+    first-to-last difference) survives; level rates use RATE_DECIMALS.
+    """
+    row = {key: value for key, value in record.items() if key in TREND_ROW_KEYS}
+    for key in ("winRate", "pickRate", "banRate"):
+        value = row.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            row[key] = rounded(value)
+    days = row.get("trendDays")
+    if isinstance(days, list) and days:
+        points = []
+        for point in days:
+            if not isinstance(point, dict):
+                points.append(point)
+                continue
+            next_point = dict(point)
+            for key in ("winRate", "pickRate", "banRate"):
+                value = next_point.get(key)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    next_point[key] = rounded(value, TREND_RATE_DECIMALS)
+            points.append(next_point)
+        row["trendDays"] = points
+        # Keep the derived value consistent with the rounded series, which is
+        # exactly what validate_assets checks.
+        if len(points) >= 2 and isinstance(row.get("patchTrend"), (int, float)):
+            first, last = points[0], points[-1]
+            if isinstance(first, dict) and isinstance(last, dict) \
+                    and isinstance(first.get("winRate"), (int, float)) and isinstance(last.get("winRate"), (int, float)):
+                row["patchTrend"] = rounded(last["winRate"] - first["winRate"], TREND_RATE_DECIMALS)
+    return row
+
+
+def _hoist_snapshot_meta(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Collect the tier-provenance constants repeated on every snapshot row."""
+    meta: dict[str, Any] = {}
+    for key in ("tierSource", "tierSourceUrl", "tierUpdated"):
+        for record in records:
+            value = record.get(key)
+            if isinstance(value, str) and value:
+                meta[key] = value
+                break
+    return {"snapshotMeta": meta} if meta else {}
 
 
 def stage_matchups(
@@ -546,34 +711,43 @@ def stage_matchups(
     synergies_path: Path = SYNERGIES_PATH,
     dry_run: bool = False,
 ) -> int:
-    """synergies.json: measured matchup arrays, deltas and provenance."""
+    """synergies.json: measured matchup arrays, deltas and hoisted provenance.
+
+    One hero failing to fetch or parse is skipped with a warning (R7); only a
+    run where every hero failed aborts.
+    """
     generated_at = iso_utc(datetime.now(timezone.utc))
-    document, records = load_sidecar(synergies_path)
-    previous = {record["id"]: record for record in records}
     updates: dict[int, dict[str, Any]] = {}
+    unpublished = 0
+    failed = 0
     for hero_id in roster_ids:
-        update = project_matchups(
-            source.hero_stats(hero_id), source.hero_counters(hero_id), generated_at=generated_at
-        )
+        try:
+            update = project_matchups(source.hero_stats(hero_id), source.hero_counters(hero_id))
+        except RoneError as exc:
+            failed += 1
+            LOGGER.warning("matchups: hero %d skipped: %s", hero_id, exc)
+            continue
         if update is None:
+            unpublished += 1
             LOGGER.warning("hero %d: no published matchup tables; keeping the existing lists", hero_id)
             continue
         if update["id"] != hero_id:
             raise RoneError(f"requested hero {hero_id} but received matchups for {update['id']}")
-        record = previous.get(hero_id, {})
-        # The replaced curated lists and their provenance are kept for one
-        # release, so the swap to measured data can be reviewed and rolled back
-        # without regenerating from the retired source.
-        legacy = {
-            key: record[key]
-            for key in ("counters", "counteredBy", "synergies", "matchupDataSource", "matchupDataUpdated",
-                        "matchupDataWindow", "matchupDataRank", "matchupDataCoverage", "counteredBySource")
-            if record.get(key) not in (None, "", [])
-        }
-        if legacy:
-            update["legacyMatchup"] = legacy
         updates[hero_id] = update
-    return _write_sidecar(synergies_path, updates, label="matchups", dry_run=dry_run)
+    LOGGER.info(
+        "matchups: %d hero(es) enriched, %d unpublished, %d failed",
+        len(updates), unpublished, failed,
+    )
+    if failed and not updates:
+        raise RoneError(f"matchups: all {failed} hero fetch(es) failed; nothing to write")
+    return _write_sidecar(
+        synergies_path,
+        updates,
+        label="matchups",
+        dry_run=dry_run,
+        extra_doc=_matchup_meta(generated_at),
+        normalize=_normalize_matchup_record,
+    )
 
 
 def stage_trends(
@@ -583,7 +757,13 @@ def stage_trends(
     ranking_path: Path = RANKING_PATH,
     dry_run: bool = False,
 ) -> int:
-    """ranking.json tier-snapshot rows: daily trend points and a real patchTrend."""
+    """ranking.json tier-snapshot rows: daily trend points and a real patchTrend.
+
+    Schema v2: trend/tier provenance is hoisted to `trendMeta`/`snapshotMeta`
+    document blocks and every snapshot row is normalized (rounded rates,
+    consistent patchTrend). One hero failing to fetch is skipped with a warning
+    (R7); only a run where every hero failed aborts.
+    """
     generated_at = iso_utc(datetime.now(timezone.utc))
     document = load_json_document(ranking_path, "ranking document")
     records = document.get("heroes")
@@ -591,16 +771,43 @@ def stage_trends(
         raise RoneError("heroes/ranking.json tier snapshot heroes must be a non-empty array")
     record_ids(records, "heroes/ranking.json heroes")
     updates: dict[int, dict[str, Any]] = {}
+    unpublished = 0
+    failed = 0
     for hero_id in roster_ids:
-        update = project_trends(source.hero_trends(hero_id), generated_at=generated_at)
-        if update is not None:
-            updates[hero_id] = update
+        try:
+            update = project_trends(source.hero_trends(hero_id))
+        except RoneError as exc:
+            failed += 1
+            LOGGER.warning("trends: hero %d skipped: %s", hero_id, exc)
+            continue
+        if update is None:
+            unpublished += 1
+            continue
+        updates[hero_id] = update
+    LOGGER.info(
+        "trends: %d hero(es) enriched, %d unpublished, %d failed",
+        len(updates), unpublished, failed,
+    )
+    if failed and not updates:
+        raise RoneError(f"trends: all {failed} hero fetch(es) failed; nothing to write")
     merged, changed = overlay_by_id(list(records), updates, what="heroes/ranking.json heroes")
+    normalized: list[dict[str, Any]] = []
+    for record in merged:
+        next_record = _normalize_trend_record(record)
+        if next_record != record:
+            changed = max(changed, 1)
+        normalized.append(next_record)
     if not changed:
         LOGGER.info("trends: no records changed; ranking.json left untouched")
         return 0
     payload = dict(bump_updated(document, iso_utc(datetime.now(timezone.utc)), changed))
-    payload["heroes"] = merged
+    payload["heroes"] = normalized
+    payload.update(_hoist_snapshot_meta(records))
+    payload["trendMeta"] = {
+        "trendUpdated": generated_at[:10],
+        "trendWindow": f"{TREND_WINDOW_DAYS}d",
+        "trendAttribution": ATTRIBUTION,
+    }
     if dry_run:
         LOGGER.info("trends: dry run, %d records would change in ranking.json", changed)
         return changed
@@ -678,12 +885,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.stage == "audit":
             return stage_audit(source, roster)
         heroes_dir = args.assets_dir / "heroes"
-        if args.stage == "detail":
-            stage_detail(source, roster_ids, skills_path=heroes_dir / "skills.json", dry_run=args.dry_run)
-        elif args.stage == "matchups":
-            stage_matchups(source, roster_ids, synergies_path=heroes_dir / "synergies.json", dry_run=args.dry_run)
-        else:
-            stage_trends(source, roster_ids, ranking_path=heroes_dir / "ranking.json", dry_run=args.dry_run)
+        # `all` runs the three write stages from one source instance (S1): one
+        # operator invocation, one throttle/retry state, one summary per stage.
+        stages = ("detail", "matchups", "trends") if args.stage == "all" else (args.stage,)
+        for stage in stages:
+            if stage == "detail":
+                stage_detail(source, roster_ids, skills_path=heroes_dir / "skills.json", dry_run=args.dry_run)
+            elif stage == "matchups":
+                stage_matchups(source, roster_ids, synergies_path=heroes_dir / "synergies.json", dry_run=args.dry_run)
+            else:
+                stage_trends(source, roster_ids, ranking_path=heroes_dir / "ranking.json", dry_run=args.dry_run)
     except RoneError as exc:
         LOGGER.error("%s stage aborted: %s", args.stage, exc)
         return 1

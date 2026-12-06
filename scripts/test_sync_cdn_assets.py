@@ -263,16 +263,16 @@ class CrossLayerContractTests(unittest.TestCase):
         self.assertIn(f"git add -A -- {DEFAULT_PREFIX}", release_workflow)
         self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", release_workflow)
 
-        # Verify stage order in release.yml: update_assets -> ci -> sync_cdn -> build-release.
+        # Verify stage order in release.yml: update-datasets -> ci -> sync_cdn -> build-release.
         positions = [
-            release_workflow.index("\n  update_assets:\n"),
+            release_workflow.index("\n  update-datasets:\n"),
             release_workflow.index("\n  ci:\n"),
             release_workflow.index("\n  sync_cdn:\n"),
             release_workflow.index("\n  build-release:\n"),
         ]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn("needs: [python-tests, update_assets, ci]", release_workflow)
-        self.assertIn("needs: [update_assets, ci, sync_cdn]", release_workflow)
+        self.assertIn("needs: [python-tests, update-datasets, ci]", release_workflow)
+        self.assertIn("needs: [update-datasets, ci, sync_cdn]", release_workflow)
 
     def test_real_bundled_assets_mirror_only_json_files(self) -> None:
         with tempfile.TemporaryDirectory(prefix="sync-cdn-real-") as tmp:

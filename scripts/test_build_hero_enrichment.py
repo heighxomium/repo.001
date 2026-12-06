@@ -21,6 +21,7 @@ if str(Path(__file__).resolve().parent.parent) not in sys.path:
 from scripts.build_hero_enrichment import (  # noqa: E402
     CapturedSource,
     RoneError,
+    _matchup_meta,
     project_combos,
     project_matchups,
     project_positions,
@@ -241,15 +242,20 @@ class SkillsProjectionTests(unittest.TestCase):
 
     def test_an_unpublished_hero_keeps_its_existing_matchup_lists(self) -> None:
         empty = {"code": 0, "data": {"records": [], "total": 0}}
-        self.assertIsNone(project_matchups(empty, pairing("0"), generated_at=STAMP))
-        self.assertIsNone(project_matchups(pairing("1"), empty, generated_at=STAMP))
-        self.assertIsNone(project_trends(empty, generated_at=STAMP))
+        self.assertIsNone(project_matchups(empty, pairing("0")))
+        self.assertIsNone(project_matchups(pairing("1"), empty))
+        self.assertIsNone(project_trends(empty))
 
-    def test_rejects_an_unknown_skill_slot(self) -> None:
+    def test_an_unknown_skill_suffix_falls_back_to_declaration_order(self) -> None:
         payload = detail_payload()
         payload["data"]["records"][0]["data"]["hero"]["data"]["heroskilllist"][0]["skilllist"][0]["skillid"] = 12299
-        with self.assertRaisesRegex(RoneError, "known slot"):
-            project_skills(payload, NOLAN_SKILLS)
+        update = project_skills(payload, NOLAN_SKILLS)
+        self.assertIsNotNone(update)
+        # One unmapped suffix disables the ordering hint for the whole kit (real
+        # kits like 9550/12670/13380 need this); the upstream declaration order
+        # is matched to the sidecar positionally instead.
+        self.assertEqual(update["skills"][0]["skillId"], 12299)
+        self.assertEqual(update["skillOrder"], [3, 1, 2])
 
 
 class CombosProjectionTests(unittest.TestCase):
@@ -266,74 +272,83 @@ class CombosProjectionTests(unittest.TestCase):
 
 class MatchupsProjectionTests(unittest.TestCase):
     def test_measured_direction_matches_the_shipped_snapshot(self) -> None:
-        update = project_matchups(pairing("1"), pairing("0"), generated_at=STAMP)
+        update = project_matchups(pairing("1"), pairing("0"))
         # Enemy table, positive delta: heroes Nolan beats (overlaps the old `counters`).
         self.assertEqual(update["counters"], [34, 112, 83, 11, 121])
         # Enemy table, negative delta: heroes that beat Nolan (overlaps `counteredBy`).
         self.assertEqual(update["counteredBy"], [24, 3, 21, 51, 35])
         # Ally table, positive delta: good partners, strongest first.
         self.assertEqual(update["synergies"], [118, 101, 110, 125, 81])
-        self.assertEqual(update["goodWith"], update["bestPartners"])
+        # The alias list spellings (goodWith/bestPartners/goodAgainst/badAgainst)
+        # are synthesised by Models.kt's loader from this trio — they are no
+        # longer stored.
 
     def test_deltas_are_signed_fractions_keyed_by_hero_id(self) -> None:
-        deltas = project_matchups(pairing("1"), pairing("0"), generated_at=STAMP)["winRateDelta"]
-        self.assertEqual(deltas["34"], 0.041764)
-        self.assertEqual(deltas["24"], -0.04112)
-        self.assertEqual(deltas["118"], 0.039315)
+        deltas = project_matchups(pairing("1"), pairing("0"))["winRateDelta"]
+        # Published at RATE_DECIMALS (0.01 pp precision).
+        self.assertEqual(deltas["34"], round(0.041764, 4))
+        self.assertEqual(deltas["24"], round(-0.04112, 4))
+        self.assertEqual(deltas["118"], round(0.039315, 4))
         self.assertTrue(all(abs(value) <= 1.0 for value in deltas.values()))
 
     def test_refuses_payloads_whose_camp_type_disagrees(self) -> None:
         with self.assertRaisesRegex(RoneError, "ally table"):
-            project_matchups(pairing("0"), pairing("0"), generated_at=STAMP)
+            project_matchups(pairing("0"), pairing("0"))
         with self.assertRaisesRegex(RoneError, "enemy table"):
-            project_matchups(pairing("1"), pairing("1"), generated_at=STAMP)
+            project_matchups(pairing("1"), pairing("1"))
 
     def test_refuses_payloads_for_different_heroes(self) -> None:
         with self.assertRaisesRegex(RoneError, "different heroes"):
-            project_matchups(pairing("1", hero_id=122), pairing("0", hero_id=45), generated_at=STAMP)
+            project_matchups(pairing("1", hero_id=122), pairing("0", hero_id=45))
 
     def test_refuses_a_missing_pairing_table(self) -> None:
         payload = pairing("0")
         payload["data"]["records"][0]["data"].pop("sub_hero_last")
         with self.assertRaisesRegex(RoneError, "sub_hero_last"):
-            project_matchups(pairing("1"), payload, generated_at=STAMP)
+            project_matchups(pairing("1"), payload)
 
-    def test_records_provenance_for_every_measured_list(self) -> None:
-        update = project_matchups(pairing("1"), pairing("0"), generated_at=STAMP)
-        self.assertIn("Rone Arena API", update["matchupDataSource"])
-        self.assertEqual(update["matchupDataRank"], "All ranks")
-        self.assertEqual(update["matchupDataRateUnits"], "fraction")
-        self.assertTrue(update["matchupDataSourceUrl"].endswith("/api/heroes/122/counters"))
-        self.assertIn("arena.rone.dev", update["matchupAttribution"])
+    def test_provenance_lives_in_matchup_meta_not_rows(self) -> None:
+        update = project_matchups(pairing("1"), pairing("0"))
+        self.assertEqual(set(update), {"id", "counters", "counteredBy", "synergies", "winRateDelta"})
+        meta = _matchup_meta("2026-12-05T21:22:08Z")["matchupMeta"]
+        self.assertIn("Rone Arena API", meta["matchupDataSource"])
+        self.assertEqual(meta["matchupDataRank"], "All ranks")
+        self.assertEqual(meta["matchupDataRateUnits"], "fraction")
+        self.assertEqual(meta["matchupDataUpdated"], "2026-12-05")
+        self.assertTrue(meta["matchupDataSourceUrl"].endswith("/api/heroes/{id}/counters"))
+        self.assertIn("arena.rone.dev", meta["matchupAttribution"])
 
 
 class TrendsProjectionTests(unittest.TestCase):
     def test_sorts_ascending_and_derives_a_real_patch_trend(self) -> None:
-        update = project_trends(trends_payload(), generated_at=STAMP)
+        update = project_trends(trends_payload())
         self.assertEqual(update["id"], 122)
         self.assertEqual([point["date"] for point in update["trendDays"]],
                          ["2026-11-28", "2026-12-03", "2026-12-04"])
-        self.assertEqual(update["patchTrend"], round(0.502417 - 0.502366, 6))
-        self.assertEqual(update["trendDays"][-1]["pickRate"], 0.017945)
-        self.assertEqual(update["trendDays"][-1]["banRate"], 0.376807)
+        # Series points publish at TREND_RATE_DECIMALS so the derived difference
+        # (patchTrend) survives; both sides round the same way.
+        self.assertEqual(update["patchTrend"], round(round(0.502417, 5) - round(0.502366, 5), 5))
+        self.assertNotEqual(update["patchTrend"], 0.0)
+        self.assertEqual(update["trendDays"][-1]["pickRate"], round(0.017945, 5))
+        self.assertEqual(update["trendDays"][-1]["banRate"], round(0.376807, 5))
 
     def test_keeps_only_the_trailing_window(self) -> None:
         payload = trends_payload()
         rows = payload["data"]["records"][0]["data"]["win_rate"]
         for day in range(1, 9):
             rows.append({"date": f"2026-11-{day:02d}", "win_rate": 0.5, "app_rate": 0.01, "ban_rate": 0.1})
-        update = project_trends(payload, generated_at=STAMP)
+        update = project_trends(payload)
         self.assertEqual(len(update["trendDays"]), enrichment.TREND_WINDOW_DAYS)
 
     def test_rejects_duplicate_dates_and_percent_rates(self) -> None:
         payload = trends_payload()
         payload["data"]["records"][0]["data"]["win_rate"][1]["date"] = "2026-11-28"
         with self.assertRaisesRegex(RoneError, "duplicate dates"):
-            project_trends(payload, generated_at=STAMP)
+            project_trends(payload)
         payload = trends_payload()
         payload["data"]["records"][0]["data"]["win_rate"][0]["win_rate"] = 50.2
         with self.assertRaisesRegex(RoneError, "between 0 and 1"):
-            project_trends(payload, generated_at=STAMP)
+            project_trends(payload)
 
 
 class AuditProjectionTests(unittest.TestCase):
@@ -379,27 +394,28 @@ class StageTests(unittest.TestCase):
         # sidecar may be the unenriched seed or one a real `update_assets` run enriched.
         self.assertEqual(self._record(document, 1), self._record(before, 1))
 
-    def test_matchups_stage_replaces_lists_and_keeps_the_replaced_snapshot(self) -> None:
+    def test_matchups_stage_replaces_lists_and_normalizes_the_record(self) -> None:
         before = json.loads(self.synergies_path.read_text(encoding="utf-8"))
         stage_matchups(FakeSource(), (122,), synergies_path=self.synergies_path)
         document = json.loads(self.synergies_path.read_text(encoding="utf-8"))
         nolan = self._record(document, 122)
-        previous = self._record(before, 122)
         self.assertEqual(nolan["counters"], [34, 112, 83, 11, 121])
-        self.assertEqual(nolan["goodAgainst"], nolan["counters"])
         self.assertEqual(nolan["counteredBy"], [24, 3, 21, 51, 35])
-        self.assertEqual(nolan["badAgainst"], nolan["counteredBy"])
-        # The snapshot is whatever lists the document carried before this run: the curated
-        # catalogue lists in the captured seed, the previous measured lists once a real
-        # `update_assets` run has replaced them. Both must be preserved verbatim.
-        self.assertEqual(nolan["legacyMatchup"]["counters"], previous["counters"])
-        self.assertEqual(nolan["legacyMatchup"]["counteredBy"], previous["counteredBy"])
-        for key in ("matchupDataSource", "counteredBySource"):
-            if previous.get(key):
-                self.assertEqual(nolan["legacyMatchup"][key], previous[key])
-        self.assertIn("Rone Arena API", nolan["matchupDataSource"])
-        # A hero outside the requested set is left exactly as it was — enriched or not.
-        self.assertEqual(self._record(document, 1), self._record(before, 1))
+        self.assertEqual(nolan["synergies"], [118, 101, 110, 125, 81])
+        # Schema v2: the alias spellings, `legacyMatchup` and per-row provenance
+        # are gone; provenance lives once in the document's `matchupMeta`.
+        for key in ("goodAgainst", "badAgainst", "goodWith", "bestPartners", "legacyMatchup",
+                    "matchupDataSource", "counteredBySource", "matchupDataSourceUrl", "matchupAttribution"):
+            self.assertNotIn(key, nolan)
+        self.assertEqual(set(nolan),
+                         {"id", "counters", "counteredBy", "synergies", "winRateDelta", "countersReason"})
+        meta = document["matchupMeta"]
+        self.assertIn("Rone Arena API", meta["matchupDataSource"])
+        self.assertIn("arena.rone.dev", meta["matchupAttribution"])
+        # A hero outside the requested set keeps its measured lists; its row is
+        # only normalized to the schema.
+        self.assertEqual(self._record(document, 1)["counters"], self._record(before, 1)["counters"])
+        self.assertNotIn("goodAgainst", self._record(document, 1))
 
     def test_trends_stage_writes_into_the_tier_snapshot_and_preserves_rankings(self) -> None:
         stage_trends(FakeSource(), (122,), ranking_path=self.ranking_path)
@@ -409,8 +425,11 @@ class StageTests(unittest.TestCase):
         nolan = self._record(document, 122)
         self.assertEqual(len(nolan["trendDays"]), 3)
         self.assertNotEqual(nolan["patchTrend"], 0.0, "the placeholder must be replaced")
-        self.assertEqual(document["updated"], nolan["trendUpdated"])
-        self.assertRegex(nolan["trendUpdated"], r"^\d{4}-\d{2}-\d{2}$")
+        # Provenance lives in the document's trendMeta/snapshotMeta blocks; the
+        # stage stamps its own run date (date-only, like every `updated`).
+        self.assertEqual(document["updated"], document["trendMeta"]["trendUpdated"])
+        self.assertRegex(document["trendMeta"]["trendUpdated"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertEqual(nolan.get("trendUpdated"), None)
 
     def test_dry_run_changes_nothing_on_disk(self) -> None:
         before = self.skills_path.read_text(encoding="utf-8")
@@ -496,7 +515,9 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(self._record("skills")["combos"]), 2)
         self.assertEqual(self._record("skills")["skillOrder"], [3, 1, 2])
         self.assertEqual(self._record("synergies")["counters"], [34, 112, 83, 11, 121])
-        self.assertIn("legacyMatchup", self._record("synergies"))
+        # Schema v2: per-row legacy blocks are gone; meta blocks carry provenance.
+        self.assertNotIn("legacyMatchup", self._record("synergies"))
+        self.assertIn("matchupMeta", json.loads((self.assets / "heroes" / "synergies.json").read_text(encoding="utf-8")))
         self.assertNotEqual(self._record("ranking")["patchTrend"], 0.0)
 
     def test_audit_reports_roster_findings_and_writes_nothing(self) -> None:

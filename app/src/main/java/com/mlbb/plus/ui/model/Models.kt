@@ -37,6 +37,11 @@ object RoleTypes {
 
 // ---------- HERO ----------
 
+/** Media-dataset icon path (docs/main/data.md "Media datasets"): ids map to
+ *  `icons/<family>/<id>.webp`; an unpublished id (0) maps to null and the UI
+ *  falls back to its tinted tile. Produced by scripts/build_image_assets.py. */
+fun mediaIconPath(family: String, id: Int): String? = if (id > 0) "icons/$family/$id.webp" else null
+
 data class HeroSkill(
     val name: String = "",
     val type: String = "",
@@ -46,7 +51,10 @@ data class HeroSkill(
     val skillId: Int = 0,
     val cdCost: String = "",
     val tags: List<String> = emptyList()
-)
+) {
+    /** Bundled skill icon; null when the skill id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("skills", skillId)
+}
 
 /** A recorded skill sequence for one hero, e.g. "LANING COMBOS". */
 data class HeroCombo(
@@ -207,7 +215,10 @@ data class AcademySpell(
     val name: String = "",
     val shortDescription: String = "",
     val description: String = ""
-)
+) {
+    /** Bundled spell icon; null when the spell id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("spells", id)
+}
 
 /** Emblem talent from academy/reference.json; joined to hero recommendations by name. */
 data class AcademyTalent(
@@ -215,14 +226,20 @@ data class AcademyTalent(
     val name: String = "",
     val description: String = "",
     val tier: Int = 0
-)
+) {
+    /** Bundled talent icon; null when the talent id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("talents", id)
+}
 
 /** One emblem/role (Tank, Assassin, ...) with the attributes its emblem grants. */
 data class AcademyRole(
     val id: Int = 0,
     val name: String = "",
     val attributes: List<String> = emptyList()
-)
+) {
+    /** Bundled emblem-set icon; null when the emblem id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("emblems", id)
+}
 
 /** Equipment entry from academy/equipment.json; stats/passives are empty on name-only rows. */
 data class AcademyEquipment(
@@ -232,7 +249,13 @@ data class AcademyEquipment(
     val typeName: String = "",
     val stats: List<String> = emptyList(),
     val passives: List<String> = emptyList(),
-    val buildsFromId: Int = 0
+    val buildsFromId: Int = 0,
+    /** Every component this item upgrades from (the derived reverse edge of `targetequipid`). */
+    val buildsFromIds: List<Int> = emptyList(),
+    /** Every item this one builds into (the published `targetequipid` list). */
+    val buildsIntoIds: List<Int> = emptyList(),
+    /** The app's catalogue item id this row name-joins to; 0 when unresolved. */
+    val catalogId: Int = 0
 ) {
     val hasDetails: Boolean get() = stats.isNotEmpty() || passives.isNotEmpty()
 }
@@ -612,11 +635,28 @@ private fun JSONObject.optStrNonBlank(key: String, def: String): String =
 object JsonLoader {
 
     /**
+     * The catalogs' `latest` flags, captured while [mergedRecords] parses the catalog the first
+     * time. `GameData.load` used to re-parse each whole catalog JSON just for these booleans
+     * (≈160 KB of heroes.json read twice per load).
+     */
+    @Volatile
+    var heroesCatalogLatest: Boolean = false
+        private set
+
+    @Volatile
+    var itemsCatalogLatest: Boolean = false
+        private set
+
+    /**
      * Overlay concern sidecars (ranking/lore/skills/…) onto the catalog records by id so the
      * parse loop below keeps reading one flat hero object per entry.
      */
     private fun mergedRecords(context: Context, catalogPath: String, sidecarPaths: List<String>, container: String): JSONArray {
         val catalog = JSONObject(DatasetStore.open(context, catalogPath).bufferedReader().use { it.readText() })
+        when (catalogPath) {
+            "catalog/heroes.json" -> heroesCatalogLatest = catalog.optBoolean("latest", false)
+            "catalog/items.json" -> itemsCatalogLatest = catalog.optBoolean("latest", false)
+        }
         val merged = LinkedHashMap<Int, JSONObject>()
         val arr = catalog.getJSONArray(container)
         for (i in 0 until arr.length()) {
@@ -625,6 +665,20 @@ object JsonLoader {
         }
         for (path in sidecarPaths) {
             val sidecar = JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() })
+            // Schema v2 (canvas.12062026.md): row-level provenance moved into document-level
+            // `*Meta` blocks. Copy the blocks' keys onto rows as defaults (a row's own key wins),
+            // so the row-level reads below keep working unchanged; `{id}` templates in values
+            // resolve to the row's hero id (matchupDataSourceUrl is written as a template).
+            val metaDefaults = JSONObject()
+            val metaNames = sidecar.keys().asSequence().filter { it.endsWith("Meta") }.toList()
+            for (metaName in metaNames) {
+                val block = sidecar.optJSONObject(metaName) ?: continue
+                val blockKeys = block.keys()
+                while (blockKeys.hasNext()) {
+                    val key = blockKeys.next()
+                    if (!metaDefaults.has(key)) metaDefaults.put(key, block.get(key))
+                }
+            }
             val records = sidecar.optJSONArray(container) ?: JSONArray()
             for (i in 0 until records.length()) {
                 val record = records.getJSONObject(i)
@@ -641,6 +695,19 @@ object JsonLoader {
                     val key = keys.next()
                     if (key != "id") target.put(key, record.get(key))
                 }
+                if (metaDefaults.length() > 0) {
+                    val rowId = target.optInt("id", -1)
+                    val metaKeys = metaDefaults.keys()
+                    while (metaKeys.hasNext()) {
+                        val key = metaKeys.next()
+                        if (target.has(key)) continue
+                        val value = metaDefaults.get(key)
+                        target.put(
+                            key,
+                            if (value is String && value.contains("{id}")) value.replace("{id}", rowId.toString()) else value
+                        )
+                    }
+                }
             }
         }
         return JSONArray().also { out -> merged.values.forEach { out.put(it) } }
@@ -652,18 +719,25 @@ object JsonLoader {
         val generatedAt: String = ""
     )
 
+    /** Provenance line shown for values that come from the generated Rone rankings block. */
+    private const val RONE_RANKING_TIER_SOURCE =
+        "Rone Arena API, all ranks / trailing 7 days (win rate + 0.25 x ban rate)"
+
     /**
      * Read `heroes/ranking.json` -> `rankings.heroes[]`. Returns an empty block when the file
      * has no rankings (a generation produced before scripts/build_hero_rankings.py ran) or when
      * it cannot be parsed: the tier snapshot parsed by [loadHeroes] then stays authoritative,
-     * which is the documented fallback rather than a crash.
+     * which is the documented fallback rather than a crash. Since schema v2 the producer folds
+     * the block's rows into the snapshot's `heroes[]`, so a block with `generatedAt` but no
+     * `heroes` array is the normal merged shape (rank fields already parsed from the rows).
      */
     private fun loadRoneRankings(context: Context): RoneRankings {
         val root = runCatching {
             JSONObject(DatasetStore.open(context, "heroes/ranking.json").bufferedReader().use { it.readText() })
         }.getOrNull() ?: return RoneRankings()
         val rankings = root.optJSONObject("rankings") ?: return RoneRankings()
-        val rows = rankings.optJSONArray("heroes") ?: return RoneRankings()
+        val rows = rankings.optJSONArray("heroes")
+            ?: return RoneRankings(generatedAt = rankings.optString("generatedAt"))
         val byId = HashMap<Int, JSONObject>(rows.length())
         for (i in 0 until rows.length()) {
             val row = rows.optJSONObject(i) ?: continue
@@ -693,7 +767,7 @@ object JsonLoader {
             lowSample = row.optBoolean("lowSample", false),
             isMeta = tier == "S+",
             tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
-            tierSource = "Rone Arena API, all ranks / trailing 7 days (win rate + 0.25 x ban rate)",
+            tierSource = RONE_RANKING_TIER_SOURCE,
             hasTrackedData = true
         )
     }
@@ -775,7 +849,7 @@ object JsonLoader {
                             synergies = if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             countersReason = o.optStr("countersReason"),
                             // Parsed as IDs. Legacy name strings are dropped, since synergies covers that case.
-                            bestPartners = if (o.has("bestPartners")) o.optJSONArray("bestPartners").toIntList() else emptyList(),
+                            bestPartners = if (o.has("bestPartners")) o.optJSONArray("bestPartners").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             matchupDataSource = o.optStr("matchupDataSource"),
                             matchupDataUpdated = o.optStr("matchupDataUpdated"),
                             matchupDataWindow = o.optStr("matchupDataWindow"),
@@ -786,6 +860,14 @@ object JsonLoader {
                             badAgainst = if (o.has("badAgainst")) o.optJSONArray("badAgainst").toIntList() else if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else emptyList(),
                             goodWith = if (o.has("goodWith")) o.optJSONArray("goodWith").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             tierUpdated = o.optStr("tierUpdated"), tierSource = o.optStr("tierSource"),
+                            // Schema v2 ranking rows: scripts/build_hero_rankings.py folds the
+                            // Rone `rankings` block's rows into the tier snapshot, so the rank
+                            // fields ride on the row itself (0/false = no ranking coverage).
+                            metaScore = o.optDouble("score", 0.0).toFloat(),
+                            adjustedScore = o.optDouble("adjustedScore", 0.0).toFloat(),
+                            compositeRank = o.optInt("compositeRank", 0),
+                            winRateRank = o.optInt("winRateRank", 0),
+                            lowSample = o.optBoolean("lowSample", false),
                             stats = HeroStats(
                                 hp = statsObj.optInt("hp", 2500), hpGrowth = statsObj.optInt("hpGrowth", 150),
                                 attack = statsObj.optInt("attack", 110), attackGrowth = statsObj.optInt("attackGrowth", 9),
@@ -817,8 +899,21 @@ object JsonLoader {
             // tier snapshot and adds the composite score/rank the snapshot does not have. When it
             // is absent — a generation downloaded before that producer ran — the snapshot stands.
             val rankings = loadRoneRankings(context)
-            if (rankings.rows.isEmpty()) out else out.map { hero ->
-                rankings.rows[hero.id]?.let { row -> applyRoneRanking(hero, row, rankings) } ?: hero
+            when {
+                rankings.rows.isNotEmpty() -> out.map { hero ->
+                    rankings.rows[hero.id]?.let { row -> applyRoneRanking(hero, row, rankings) } ?: hero
+                }
+                // Schema v2: the rank fields ride on the rows themselves (parsed above), so only
+                // the block-level provenance and the meta flag remain to apply.
+                rankings.generatedAt.isNotBlank() -> out.map { hero ->
+                    if (hero.compositeRank > 0) hero.copy(
+                        tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
+                        tierSource = RONE_RANKING_TIER_SOURCE,
+                        isMeta = hero.tier.trim().uppercase() == "S+",
+                        hasTrackedData = true
+                    ) else hero
+                }
+                else -> out
             }
         } catch (e: Exception) {
             // Never crash on bad bundled JSON, but do not fail silently either:
@@ -978,7 +1073,10 @@ object JsonLoader {
                         typeName = e.optStr("typeName"),
                         stats = e.optJSONArray("stats").toStringList(),
                         passives = e.optJSONArray("passives").toStringList(),
-                        buildsFromId = e.optInt("buildsFromId", 0)
+                        buildsFromId = e.optInt("buildsFromId", 0),
+                        buildsFromIds = e.optJSONArray("buildsFromIds").toIntList(),
+                        buildsIntoIds = e.optJSONArray("buildsIntoIds").toIntList(),
+                        catalogId = e.optInt("catalogId", 0)
                     ).takeIf { it.id > 0 }
                 }
             )
@@ -1138,12 +1236,8 @@ object GameData {
         }
         items = it
         patchNotes = p
-        heroesLatest = runCatching {
-            JSONObject(DatasetStore.open(appContext, "catalog/heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
-        }.getOrDefault(false)
-        itemsLatest = runCatching {
-            JSONObject(DatasetStore.open(appContext, "catalog/items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
-        }.getOrDefault(false)
+        heroesLatest = JsonLoader.heroesCatalogLatest
+        itemsLatest = JsonLoader.itemsCatalogLatest
         cachedHeroesById = heroes.associateBy { hero -> hero.id }
         cachedItemsById = items.associateBy { item -> item.id }
         guides = GuideLoader.loadAll(appContext, heroes)

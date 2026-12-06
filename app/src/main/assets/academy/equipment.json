@@ -3,6 +3,19 @@
   "equipment": [
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        1006,
+        2001,
+        2002,
+        2004,
+        2005,
+        3009,
+        3010,
+        2009,
+        3002
+      ],
+      "catalogId": 1101,
       "id": 1001,
       "name": "Dagger",
       "passives": [],
@@ -14,6 +27,25 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        1006,
+        1007,
+        2003,
+        2006,
+        2305,
+        3005,
+        3012,
+        3015,
+        3451,
+        3452,
+        3453,
+        3551,
+        3552,
+        3553,
+        3554
+      ],
+      "catalogId": 1102,
       "id": 1002,
       "name": "Knife",
       "passives": [],
@@ -25,6 +57,13 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2003,
+        3003,
+        3014
+      ],
+      "catalogId": 1103,
       "id": 1003,
       "name": "Javelin",
       "passives": [],
@@ -36,6 +75,14 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3002,
+        2006,
+        2011,
+        2005
+      ],
+      "catalogId": 1104,
       "id": 1004,
       "name": "Vampire Mallet",
       "passives": [],
@@ -48,6 +95,15 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2013,
+        3009,
+        3010,
+        3014,
+        3004
+      ],
+      "catalogId": 1105,
       "id": 1005,
       "name": "Iron Hunting Bow",
       "passives": [],
@@ -59,7 +115,19 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1002
+      ],
+      "buildsIntoIds": [
+        2006,
+        2008,
+        2009,
+        2011,
+        3013
+      ],
+      "catalogId": 1107,
       "id": 1006,
       "name": "Regular Spear",
       "passives": [],
@@ -71,7 +139,15 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002
+      ],
+      "buildsIntoIds": [
+        2008,
+        2108
+      ],
+      "catalogId": 1111,
       "id": 1007,
       "name": "Swift Crossbow",
       "passives": [
@@ -86,6 +162,14 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2014,
+        2107,
+        3109,
+        2208
+      ],
+      "catalogId": 6101,
       "id": 1008,
       "name": "Expert Gloves",
       "passives": [],
@@ -97,6 +181,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 9101,
       "id": 1010,
       "name": "Power Potion",
       "passives": [
@@ -108,6 +195,24 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        1105,
+        2101,
+        2104,
+        3105,
+        2110,
+        3104,
+        2304,
+        3441,
+        3442,
+        3443,
+        3541,
+        3542,
+        3543,
+        3544
+      ],
+      "catalogId": 2101,
       "id": 1101,
       "name": "Mystery Codex",
       "passives": [],
@@ -119,6 +224,13 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2105,
+        3110,
+        2112
+      ],
+      "catalogId": 2102,
       "id": 1102,
       "name": "Power Crystal",
       "passives": [],
@@ -130,6 +242,21 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2103,
+        2102,
+        2106,
+        2308,
+        3471,
+        3472,
+        3473,
+        3571,
+        3572,
+        3573,
+        3574
+      ],
+      "catalogId": 2103,
       "id": 1103,
       "name": "Magic Necklace",
       "passives": [],
@@ -141,6 +268,18 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2102,
+        2108,
+        2110,
+        3106,
+        3110,
+        3112,
+        2112,
+        3113
+      ],
+      "catalogId": 2104,
       "id": 1104,
       "name": "Book of Sages",
       "passives": [],
@@ -152,7 +291,15 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101
+      ],
+      "buildsIntoIds": [
+        3103,
+        3104
+      ],
+      "catalogId": 2107,
       "id": 1105,
       "name": "Mystic Container",
       "passives": [],
@@ -165,6 +312,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 9102,
       "id": 1110,
       "name": "Magic Potion",
       "passives": [
@@ -176,6 +326,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 1111,
       "name": "Throw Forbidden",
       "passives": [
@@ -187,6 +340,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 1112,
       "name": "Broken Heart",
       "passives": [
@@ -198,6 +354,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 1113,
       "name": "Allow Throw",
       "passives": [
@@ -209,6 +368,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 1114,
       "name": "Resonating Heart",
       "passives": [
@@ -220,6 +382,23 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2002,
+        2105,
+        2107,
+        2201,
+        2202,
+        2203,
+        3103,
+        3105,
+        3112,
+        3205,
+        3204,
+        3201,
+        3207
+      ],
+      "catalogId": 3101,
       "id": 1201,
       "name": "Vitality Crystal",
       "passives": [],
@@ -231,6 +410,26 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2204,
+        2205,
+        2206,
+        2207,
+        2212,
+        3207,
+        2301,
+        3206,
+        3208,
+        3411,
+        3412,
+        3413,
+        3511,
+        3512,
+        3513,
+        3514
+      ],
+      "catalogId": 3102,
       "id": 1202,
       "name": "Leather Jerkin",
       "passives": [],
@@ -242,6 +441,24 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2203,
+        2204,
+        2212,
+        2302,
+        3201,
+        3206,
+        3210,
+        3421,
+        3422,
+        3423,
+        3521,
+        3522,
+        3523,
+        3524
+      ],
+      "catalogId": 3103,
       "id": 1203,
       "name": "Magic Resist Cloak",
       "passives": [],
@@ -253,6 +470,19 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3210,
+        2306,
+        3461,
+        3462,
+        3463,
+        3561,
+        3562,
+        3563,
+        3564
+      ],
+      "catalogId": 3104,
       "id": 1204,
       "name": "Healing Necklace",
       "passives": [],
@@ -264,6 +494,24 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3204,
+        2013,
+        2107,
+        2208,
+        3208,
+        3109,
+        2303,
+        3431,
+        3432,
+        3433,
+        3531,
+        3532,
+        3533,
+        3534
+      ],
+      "catalogId": 3105,
       "id": 1205,
       "name": "Hero's Ring",
       "passives": [],
@@ -276,6 +524,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 9103,
       "id": 1210,
       "name": "Rock Potion",
       "passives": [
@@ -287,6 +538,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        2301,
+        2302,
+        2303,
+        2304,
+        2305,
+        2306,
+        2308
+      ],
+      "catalogId": 5101,
       "id": 1301,
       "name": "Boots",
       "passives": [],
@@ -298,6 +560,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 1401,
       "name": "Hunter's Knife",
       "passives": [],
@@ -307,6 +572,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3411,
+        3421,
+        3431,
+        3441,
+        3451,
+        3461,
+        3471
+      ],
+      "catalogId": 0,
       "id": 1411,
       "name": "Ice Hunter's Speed Boots",
       "passives": [
@@ -320,6 +596,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3412,
+        3422,
+        3432,
+        3442,
+        3452,
+        3462,
+        3472
+      ],
+      "catalogId": 0,
       "id": 1412,
       "name": "Flame Hunter's Speed Boots",
       "passives": [
@@ -333,6 +620,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3413,
+        3423,
+        3433,
+        3443,
+        3453,
+        3463,
+        3473
+      ],
+      "catalogId": 0,
       "id": 1413,
       "name": "Behemoth Hunter's Speed Boots",
       "passives": [
@@ -346,6 +644,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 1501,
       "name": "Wooden Mask",
       "passives": [],
@@ -355,6 +656,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3511,
+        3521,
+        3531,
+        3541,
+        3551,
+        3561,
+        3571
+      ],
+      "catalogId": 0,
       "id": 1511,
       "name": "Roaming Boots - Conceal",
       "passives": [
@@ -371,6 +683,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3512,
+        3522,
+        3532,
+        3542,
+        3552,
+        3562,
+        3572
+      ],
+      "catalogId": 0,
       "id": 1512,
       "name": "Roaming Boots - Encourage",
       "passives": [
@@ -387,6 +710,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3513,
+        3523,
+        3533,
+        3543,
+        3553,
+        3563,
+        3573
+      ],
+      "catalogId": 0,
       "id": 1513,
       "name": "Roaming Boots - Favor",
       "passives": [
@@ -403,6 +737,17 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [
+        3514,
+        3524,
+        3534,
+        3544,
+        3554,
+        3564,
+        3574
+      ],
+      "catalogId": 0,
       "id": 1514,
       "name": "Roaming Boots - Dire Hit",
       "passives": [
@@ -418,7 +763,18 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001
+      ],
+      "buildsIntoIds": [
+        3001,
+        3003,
+        3014,
+        3008,
+        3013
+      ],
+      "catalogId": 1106,
       "id": 2001,
       "name": "Legion Sword",
       "passives": [],
@@ -429,7 +785,17 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1201
+      ],
+      "buildsIntoIds": [
+        3004,
+        2013,
+        3007
+      ],
+      "catalogId": 1108,
       "id": 2002,
       "name": "Ogre Tomahawk",
       "passives": [],
@@ -441,7 +807,16 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1003
+      ],
+      "buildsIntoIds": [
+        3005,
+        3002
+      ],
+      "catalogId": 1110,
       "id": 2003,
       "name": "Rogue Meteor",
       "passives": [],
@@ -453,7 +828,16 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001
+      ],
+      "buildsIntoIds": [
+        3007,
+        3009,
+        3015
+      ],
+      "catalogId": 1109,
       "id": 2004,
       "name": "Fury hammer",
       "passives": [],
@@ -465,7 +849,15 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1004
+      ],
+      "buildsIntoIds": [
+        3012
+      ],
+      "catalogId": 1112,
       "id": 2005,
       "name": "Magic Blade",
       "passives": [
@@ -479,7 +871,14 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1004,
+        1006
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1002,
       "id": 2006,
       "name": "Demon Hunter Sword",
       "passives": [
@@ -495,6 +894,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2007,
       "name": "Deadly Blade",
       "passives": [],
@@ -503,7 +905,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1006,
+      "buildsFromIds": [
+        1006,
+        1007
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1011,
       "id": 2008,
       "name": "Corrosion Scythe",
       "passives": [
@@ -519,7 +927,13 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1006
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1012,
       "id": 2009,
       "name": "Golden Staff",
       "passives": [
@@ -535,6 +949,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2010,
       "name": "Greedy Crusher (removed)",
       "passives": [],
@@ -543,7 +960,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1004,
+      "buildsFromIds": [
+        1004,
+        1006
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1005,
       "id": 2011,
       "name": "Wind of Nature",
       "passives": [
@@ -559,6 +982,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2012,
       "name": "Evil Hunter (removed)",
       "passives": [],
@@ -567,7 +993,14 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1005,
+      "buildsFromIds": [
+        1005,
+        1205,
+        2002
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1014,
       "id": 2013,
       "name": "War Axe",
       "passives": [
@@ -583,7 +1016,12 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1008,
+      "buildsFromIds": [
+        1008
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1016,
       "id": 2014,
       "name": "Sky Piercer",
       "passives": [
@@ -598,6 +1036,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2015,
       "name": "百战神斧（已废弃）",
       "passives": [],
@@ -606,7 +1047,23 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101
+      ],
+      "buildsIntoIds": [
+        2106,
+        3101,
+        3102,
+        3103,
+        3106,
+        3108,
+        3110,
+        3111,
+        3112,
+        2112
+      ],
+      "catalogId": 2105,
       "id": 2101,
       "name": "Magic Wand",
       "passives": [],
@@ -617,7 +1074,15 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1104
+      ],
+      "buildsIntoIds": [
+        2106
+      ],
+      "catalogId": 2108,
       "id": 2102,
       "name": "Tome of Evil",
       "passives": [],
@@ -630,7 +1095,15 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103
+      ],
+      "buildsIntoIds": [
+        3004,
+        3106
+      ],
+      "catalogId": 2110,
       "id": 2103,
       "name": "Azure Blade",
       "passives": [
@@ -644,7 +1117,16 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101
+      ],
+      "buildsIntoIds": [
+        3105,
+        3111,
+        3104
+      ],
+      "catalogId": 2106,
       "id": 2104,
       "name": "Exotic Veil",
       "passives": [],
@@ -656,7 +1138,16 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1102,
+      "buildsFromIds": [
+        1102,
+        1201
+      ],
+      "buildsIntoIds": [
+        3113,
+        2110
+      ],
+      "catalogId": 2109,
       "id": 2105,
       "name": "Elegant Gem",
       "passives": [
@@ -670,7 +1161,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        2101,
+        2102
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2011,
       "id": 2106,
       "name": "Enchanted Talisman",
       "passives": [
@@ -686,7 +1184,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1008,
+      "buildsFromIds": [
+        1008,
+        1201,
+        1205
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2006,
       "id": 2107,
       "name": "Winter Crown",
       "passives": [
@@ -701,7 +1206,13 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1007,
+      "buildsFromIds": [
+        1007,
+        1104
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2012,
       "id": 2108,
       "name": "Feather of Heaven",
       "passives": [
@@ -718,7 +1229,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1104,
+        2105
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2110,
       "name": "锁魂项链（已删除）",
       "passives": [],
@@ -728,6 +1246,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2111,
       "name": "Shadow Twinblades",
       "passives": [],
@@ -736,7 +1257,14 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1102,
+      "buildsFromIds": [
+        1102,
+        1104,
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2007,
       "id": 2112,
       "name": "Wishing Lantern",
       "passives": [
@@ -752,6 +1280,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2113,
       "name": "寒冬权杖（已废弃）",
       "passives": [],
@@ -760,7 +1291,21 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201
+      ],
+      "buildsIntoIds": [
+        3202,
+        3203,
+        3207,
+        3212,
+        2212,
+        3208,
+        3201,
+        2208
+      ],
+      "catalogId": 3107,
       "id": 2201,
       "name": "Ares Belt",
       "passives": [],
@@ -771,7 +1316,14 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201
+      ],
+      "buildsIntoIds": [
+        3201
+      ],
+      "catalogId": 3108,
       "id": 2202,
       "name": "Molten Essence",
       "passives": [
@@ -784,7 +1336,16 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201,
+        1203
+      ],
+      "buildsIntoIds": [
+        3205,
+        3210
+      ],
+      "catalogId": 3111,
       "id": 2203,
       "name": "Silence Robe",
       "passives": [],
@@ -796,7 +1357,15 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1203
+      ],
+      "buildsIntoIds": [
+        3206
+      ],
+      "catalogId": 3110,
       "id": 2204,
       "name": "Black Ice Shield",
       "passives": [
@@ -810,7 +1379,14 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202
+      ],
+      "buildsIntoIds": [
+        3203
+      ],
+      "catalogId": 3109,
       "id": 2205,
       "name": "Dreadnaught Armor",
       "passives": [
@@ -823,7 +1399,15 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202
+      ],
+      "buildsIntoIds": [
+        2207,
+        3212
+      ],
+      "catalogId": 3106,
       "id": 2206,
       "name": "Steel Legplates",
       "passives": [],
@@ -834,7 +1418,13 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        2206
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3001,
       "id": 2207,
       "name": "Blade Armor",
       "passives": [
@@ -848,7 +1438,14 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1008,
+      "buildsFromIds": [
+        1008,
+        1205,
+        2201
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3010,
       "id": 2208,
       "name": "Queen's Wings",
       "passives": [
@@ -866,6 +1463,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2209,
       "name": "雷霆腰带（已废弃）",
       "passives": [],
@@ -875,6 +1475,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2210,
       "name": "Ares Crown (removed)",
       "passives": [],
@@ -884,6 +1487,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2211,
       "name": "女王之翼（已废弃）",
       "passives": [],
@@ -892,7 +1498,14 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1203,
+        2201
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3011,
       "id": 2212,
       "name": "Thunder Belt",
       "passives": [
@@ -908,7 +1521,13 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 5002,
       "id": 2301,
       "name": "Warrior Boots",
       "passives": [
@@ -922,7 +1541,13 @@
       "typeName": "Movement"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 5003,
       "id": 2302,
       "name": "Tough Boots",
       "passives": [
@@ -936,7 +1561,13 @@
       "typeName": "Movement"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2303,
       "name": "Magic Boots",
       "passives": [],
@@ -949,7 +1580,13 @@
       "typeName": "Movement"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 5006,
       "id": 2304,
       "name": "Arcane Boots",
       "passives": [],
@@ -962,7 +1599,13 @@
       "typeName": "Movement"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 5001,
       "id": 2305,
       "name": "Swift Boots",
       "passives": [],
@@ -974,7 +1617,13 @@
       "typeName": "Movement"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 5005,
       "id": 2306,
       "name": "Rapid Boots",
       "passives": [
@@ -989,7 +1638,13 @@
       "typeName": "Movement"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1301
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2308,
       "name": "Demon Boots",
       "passives": [
@@ -1004,6 +1659,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2401,
       "name": "Curse Sword",
       "passives": [],
@@ -1013,6 +1671,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2402,
       "name": "Pillager Axe",
       "passives": [],
@@ -1022,6 +1683,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2403,
       "name": "Nimble Blade",
       "passives": [],
@@ -1031,6 +1695,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 2501,
       "name": "Iron Mask",
       "passives": [],
@@ -1039,7 +1706,12 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2001,
+      "buildsFromIds": [
+        2001
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1004,
       "id": 3001,
       "name": "Malefic Roar",
       "passives": [
@@ -1053,7 +1725,14 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1004,
+        2003
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1013,
       "id": 3002,
       "name": "Haas' Claws",
       "passives": [
@@ -1069,7 +1748,13 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1003,
+      "buildsFromIds": [
+        1003,
+        2001
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1003,
       "id": 3003,
       "name": "Berserker's Fury",
       "passives": [
@@ -1084,7 +1769,14 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1005,
+      "buildsFromIds": [
+        1005,
+        2002,
+        2103
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1008,
       "id": 3004,
       "name": "Endless Battle",
       "passives": [
@@ -1101,7 +1793,13 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        2003
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1009,
       "id": 3005,
       "name": "Windtalker",
       "passives": [
@@ -1117,6 +1815,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3006,
       "name": "Scarlet Phantom",
       "passives": [],
@@ -1125,7 +1826,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2002,
+      "buildsFromIds": [
+        2002,
+        2004
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1006,
       "id": 3007,
       "name": "Blade of the Heptaseas",
       "passives": [
@@ -1140,7 +1847,12 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2001,
+      "buildsFromIds": [
+        2001
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1001,
       "id": 3008,
       "name": "Blade of Despair",
       "passives": [
@@ -1154,7 +1866,14 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1005,
+        2004
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1007,
       "id": 3009,
       "name": "Hunter Strike",
       "passives": [
@@ -1169,7 +1888,13 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1001,
+      "buildsFromIds": [
+        1001,
+        1005
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3010,
       "name": "Bloodlust Axe",
       "passives": [],
@@ -1179,6 +1904,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3011,
       "name": "Goldshine Hammer (removed)",
       "passives": [],
@@ -1187,7 +1915,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        2005
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1018,
       "id": 3012,
       "name": "Rose Gold Meteor",
       "passives": [
@@ -1203,7 +1937,13 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1006,
+      "buildsFromIds": [
+        1006,
+        2001
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1015,
       "id": 3013,
       "name": "Sea Halberd",
       "passives": [
@@ -1218,7 +1958,14 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1003,
+      "buildsFromIds": [
+        1003,
+        1005,
+        2001
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1017,
       "id": 3014,
       "name": "Great Dragon Spear",
       "passives": [
@@ -1233,7 +1980,13 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        2004
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 1010,
       "id": 3015,
       "name": "Malefic Gun",
       "passives": [
@@ -1248,7 +2001,12 @@
       "typeName": "Attack"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2101,
+      "buildsFromIds": [
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2013,
       "id": 3101,
       "name": "Divine Glaive",
       "passives": [
@@ -1262,7 +2020,12 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2101,
+      "buildsFromIds": [
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2002,
       "id": 3102,
       "name": "Holy Crystal",
       "passives": [
@@ -1275,7 +2038,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1105,
+      "buildsFromIds": [
+        1105,
+        1201,
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2009,
       "id": 3103,
       "name": "Concentrated Energy",
       "passives": [
@@ -1290,7 +2060,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1105,
+        2104
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2008,
       "id": 3104,
       "name": "Ice Queen Wand",
       "passives": [
@@ -1306,7 +2083,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1201,
+        2104
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2004,
       "id": 3105,
       "name": "Glowing Wand",
       "passives": [
@@ -1322,7 +2106,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1104,
+      "buildsFromIds": [
+        1104,
+        2101,
+        2103
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 6001,
       "id": 3106,
       "name": "Starlium Scythe",
       "passives": [
@@ -1339,6 +2130,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3107,
       "name": "命运刻钟（已废弃）",
       "passives": [],
@@ -1347,7 +2141,12 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2101,
+      "buildsFromIds": [
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2005,
       "id": 3108,
       "name": "Blood Wings",
       "passives": [
@@ -1360,7 +2159,13 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1008,
+      "buildsFromIds": [
+        1008,
+        1205
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 4001,
       "id": 3109,
       "name": "Fleeting Time",
       "passives": [
@@ -1375,7 +2180,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1102,
+      "buildsFromIds": [
+        1102,
+        1104,
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2001,
       "id": 3110,
       "name": "Lightning Truncheon",
       "passives": [
@@ -1390,7 +2202,13 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2101,
+      "buildsFromIds": [
+        2101,
+        2104
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2003,
       "id": 3111,
       "name": "Genius Wand",
       "passives": [
@@ -1405,7 +2223,14 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1104,
+      "buildsFromIds": [
+        1104,
+        1201,
+        2101
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 4002,
       "id": 3112,
       "name": "Flask of the Oasis",
       "passives": [
@@ -1421,7 +2246,13 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1104,
+      "buildsFromIds": [
+        1104,
+        2105
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 2010,
       "id": 3113,
       "name": "Clock of Destiny",
       "passives": [
@@ -1438,7 +2269,15 @@
       "typeName": "Magic"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201,
+        1203,
+        2201,
+        2202
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3012,
       "id": 3201,
       "name": "Cursed Helmet",
       "passives": [
@@ -1453,7 +2292,12 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2201,
+      "buildsFromIds": [
+        2201
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3008,
       "id": 3202,
       "name": "Guardian Helmet",
       "passives": [
@@ -1468,7 +2312,13 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2201,
+      "buildsFromIds": [
+        2201,
+        2205
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3003,
       "id": 3203,
       "name": "Antique Cuirass",
       "passives": [
@@ -1483,7 +2333,13 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201,
+        1205
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3013,
       "id": 3204,
       "name": "Oracle",
       "passives": [
@@ -1499,7 +2355,13 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201,
+        2203
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3015,
       "id": 3205,
       "name": "Athena's Shield",
       "passives": [
@@ -1514,7 +2376,14 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1203,
+        2204
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3002,
       "id": 3206,
       "name": "Dominance Ice",
       "passives": [
@@ -1530,7 +2399,14 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1201,
+      "buildsFromIds": [
+        1201,
+        1202,
+        2201
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3006,
       "id": 3207,
       "name": "Immortality",
       "passives": [
@@ -1544,7 +2420,14 @@
       "typeName": "Defense"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1205,
+        2201
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3014,
       "id": 3208,
       "name": "Brute Force Breastplate",
       "passives": [
@@ -1560,6 +2443,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3209,
       "name": "Twilight Armor (Discarded)",
       "passives": [],
@@ -1568,7 +2454,14 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1204,
+        2203
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3005,
       "id": 3210,
       "name": "Radiant Armor",
       "passives": [
@@ -1584,6 +2477,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3211,
       "name": "破碎流年（已废弃）",
       "passives": [],
@@ -1592,7 +2488,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 2201,
+      "buildsFromIds": [
+        2201,
+        2206
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 3009,
       "id": 3212,
       "name": "Chastise Pauldron",
       "passives": [
@@ -1608,6 +2510,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3401,
       "name": "Star Shard",
       "passives": [],
@@ -1617,6 +2522,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3402,
       "name": "Beast Killer",
       "passives": [],
@@ -1626,6 +2534,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3403,
       "name": "Raptor Machete",
       "passives": [],
@@ -1634,7 +2545,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3411,
       "name": "Ice Hunter's Warrior Boots",
       "passives": [
@@ -1649,7 +2566,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3412,
       "name": "Flame Hunter's Warrior Boots",
       "passives": [
@@ -1664,7 +2587,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3413,
       "name": "Behemoth Hunter's Warrior Boots",
       "passives": [
@@ -1679,7 +2608,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3421,
       "name": "Ice Hunter's Tough Boots",
       "passives": [
@@ -1694,7 +2629,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3422,
       "name": "Flame Hunter's Tough Boots",
       "passives": [
@@ -1709,7 +2650,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3423,
       "name": "Behemoth Hunter's Tough Boots",
       "passives": [
@@ -1724,7 +2671,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3431,
       "name": "Ice Hunter's Magic Boots",
       "passives": [
@@ -1739,7 +2692,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3432,
       "name": "Flame Hunter's Magic Boots",
       "passives": [
@@ -1754,7 +2713,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3433,
       "name": "Behemoth Hunter's Magic Boots",
       "passives": [
@@ -1769,7 +2734,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3441,
       "name": "Ice Hunter's Arcane Boots",
       "passives": [
@@ -1784,7 +2755,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3442,
       "name": "Flame Hunter's Arcane Boots",
       "passives": [
@@ -1799,7 +2776,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3443,
       "name": "Behemoth Hunter's Arcane Boots",
       "passives": [
@@ -1814,7 +2797,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3451,
       "name": "Ice Hunter's Swift Boots",
       "passives": [
@@ -1828,7 +2817,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3452,
       "name": "Flame Hunter's Swift Boots",
       "passives": [
@@ -1842,7 +2837,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3453,
       "name": "Behemoth Hunter's Swift Boots",
       "passives": [
@@ -1856,7 +2857,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3461,
       "name": "Ice Hunter's Rapid Boots",
       "passives": [
@@ -1872,7 +2879,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3462,
       "name": "Flame Hunter's Rapid Boots",
       "passives": [
@@ -1888,7 +2901,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3463,
       "name": "Behemoth Hunter's Rapid Boots",
       "passives": [
@@ -1904,7 +2923,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1411
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3471,
       "name": "Ice Hunter's Demon Boots",
       "passives": [
@@ -1919,7 +2944,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1412
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3472,
       "name": "Flame Hunter's Demon Boots",
       "passives": [
@@ -1934,7 +2965,13 @@
       "typeName": "Jungle"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1413
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3473,
       "name": "Behemoth Hunter's Demon Boots",
       "passives": [
@@ -1950,6 +2987,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3501,
       "name": "Shadow Mask",
       "passives": [],
@@ -1959,6 +2999,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3502,
       "name": "Courage Mask",
       "passives": [],
@@ -1968,6 +3011,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3503,
       "name": "Awe Mask",
       "passives": [],
@@ -1976,7 +3022,13 @@
       "typeName": ""
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3511,
       "name": "Warrior Boots - Conceal",
       "passives": [
@@ -1994,7 +3046,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3512,
       "name": "Warrior Boots - Encourage",
       "passives": [
@@ -2012,7 +3070,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3513,
       "name": "Warrior Boots - Favor",
       "passives": [
@@ -2030,7 +3094,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1202,
+      "buildsFromIds": [
+        1202,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3514,
       "name": "Warrior Boots - Dire Hit",
       "passives": [
@@ -2048,7 +3118,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3521,
       "name": "Tough Boots - Conceal",
       "passives": [
@@ -2066,7 +3142,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3522,
       "name": "Tough Boots - Encourage",
       "passives": [
@@ -2084,7 +3166,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3523,
       "name": "Tough Boots - Favor",
       "passives": [
@@ -2102,7 +3190,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1203,
+      "buildsFromIds": [
+        1203,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3524,
       "name": "Tough Boots - Dire Hit",
       "passives": [
@@ -2120,7 +3214,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3531,
       "name": "Magic Boots - Conceal",
       "passives": [
@@ -2138,7 +3238,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3532,
       "name": "Magic Boots - Encourage",
       "passives": [
@@ -2156,7 +3262,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3533,
       "name": "Magic Boots - Favor",
       "passives": [
@@ -2174,7 +3286,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1205,
+      "buildsFromIds": [
+        1205,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3534,
       "name": "Magic Boots - Dire Hit",
       "passives": [
@@ -2192,7 +3310,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3541,
       "name": "Arcane Boots - Conceal",
       "passives": [
@@ -2210,7 +3334,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3542,
       "name": "Arcane Boots - Encourage",
       "passives": [
@@ -2228,7 +3358,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3543,
       "name": "Arcane Boots - Favor",
       "passives": [
@@ -2246,7 +3382,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1101,
+      "buildsFromIds": [
+        1101,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3544,
       "name": "Arcane Boots - Dire Hit",
       "passives": [
@@ -2264,7 +3406,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3551,
       "name": "Swift Boots - Conceal",
       "passives": [
@@ -2281,7 +3429,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3552,
       "name": "Swift Boots - Encourage",
       "passives": [
@@ -2298,7 +3452,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3553,
       "name": "Swift Boots - Favor",
       "passives": [
@@ -2315,7 +3475,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1002,
+      "buildsFromIds": [
+        1002,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3554,
       "name": "Swift Boots - Dire Hit",
       "passives": [
@@ -2332,7 +3498,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3561,
       "name": "Rapid Boots- Conceal",
       "passives": [
@@ -2351,7 +3523,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3562,
       "name": "Rapid Boots - Encourage",
       "passives": [
@@ -2370,7 +3548,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3563,
       "name": "Rapid Boots - Favor",
       "passives": [
@@ -2389,7 +3573,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1204,
+      "buildsFromIds": [
+        1204,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3564,
       "name": "Rapid Boots - Dire Hit",
       "passives": [
@@ -2408,7 +3598,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1511
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3571,
       "name": "Demon Boots - Conceal",
       "passives": [
@@ -2426,7 +3622,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1512
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3572,
       "name": "Demon Boots - Encourage",
       "passives": [
@@ -2444,7 +3646,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1513
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3573,
       "name": "Demon Boots - Favor",
       "passives": [
@@ -2462,7 +3670,13 @@
       "typeName": "Roam"
     },
     {
-      "buildsFromId": 0,
+      "buildsFromId": 1103,
+      "buildsFromIds": [
+        1103,
+        1514
+      ],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 3574,
       "name": "Demon Boots - Dire Hit",
       "passives": [
@@ -2481,6 +3695,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 10000,
       "name": "Shimmering Lantern",
       "passives": [],
@@ -2490,6 +3707,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 10001,
       "name": "Lantern of Hope",
       "passives": [],
@@ -2499,6 +3719,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 10002,
       "name": "Bud of Hope",
       "passives": [],
@@ -2508,6 +3731,9 @@
     },
     {
       "buildsFromId": 0,
+      "buildsFromIds": [],
+      "buildsIntoIds": [],
+      "catalogId": 0,
       "id": 10003,
       "name": "Flower of Hope",
       "passives": [],
@@ -2516,7 +3742,7 @@
       "typeName": ""
     }
   ],
-  "generatedAt": "2026-12-06T07:22:34Z",
+  "generatedAt": "2026-12-06T11:48:31Z",
   "provider": "Rone Arena API",
   "schemaVersion": 1,
   "sourceEndpoint": "https://arena.rone.dev/api/academy/equipment",

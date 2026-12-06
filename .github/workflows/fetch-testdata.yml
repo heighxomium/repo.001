@@ -26,7 +26,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Fetch the API study set into test/
         run: python3 scripts/fetch_api_testdata.py --out test

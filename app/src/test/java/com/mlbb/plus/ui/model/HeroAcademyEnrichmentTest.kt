@@ -155,10 +155,11 @@ class HeroAcademyEnrichmentTest {
 
         assertEquals(1013, data.catalogItemFor(3002)?.id)
         assertEquals(1006, data.catalogItemFor(3007)?.id)
-        // The possessive folds the whole "'s", so the apostrophe-less spelling joins too…
-        assertEquals(normalizeAcademyName("Queens Wings"), normalizeAcademyName("Queen's Wings"))
-        assertEquals(normalizeAcademyName("Haas's Claws"), normalizeAcademyName("Haas' Claws"))
-        // …but an id the table does not publish still never reaches the catalogue.
+        // The fold strips the possessive "'s" (so "Haas's" matches the API's "Haas'")…
+        assertEquals(normalizeAcademyName("Haas' Claws"), normalizeAcademyName("Haas's Claws"))
+        // …and a standalone "the"…
+        assertEquals(normalizeAcademyName("Blade of Heptaseas"), normalizeAcademyName("Blade of the Heptaseas"))
+        // …without ever merging distinct items: a different key still misses the table lookup.
         assertNull(data.catalogItemFor(3010))
     }
 

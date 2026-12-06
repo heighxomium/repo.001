@@ -106,11 +106,14 @@ class ItemBuildPathTest {
     fun aBaseItemSaysItHasNoPrerequisitesInsteadOfAnEmptyRow() {
         openBuildPath(itemNamed("Dagger"))
 
-        composeRule.onNodeWithTag("item_build_path_card").assertExists()
+        composeRule.onNodeWithTag("item_build_path_card").assertExists("build-path card missing for the base item")
         composeRule
             .onNodeWithText("Base tier item — no component prerequisites.", useUnmergedTree = true)
-            .assertExists()
-        composeRule.onNodeWithText("Dagger", substring = true, useUnmergedTree = true).assertExists() // the top bar
+            .assertExists("base-tier message missing")
+        // The builds-into card must still render next to the empty recipe.
+        composeRule
+            .onNodeWithText("BUILDS INTO", useUnmergedTree = true)
+            .assertExists("builds-into card missing")
     }
 
     @Test

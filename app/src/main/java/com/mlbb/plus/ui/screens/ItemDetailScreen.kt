@@ -681,6 +681,10 @@ private fun BuildTreeRows(
                     )
                 }
             }
+            // The component's own prerequisites, one deeper — the row above is its parent.
+            if (node.children.isNotEmpty()) {
+                BuildTreeRows(nodes = node.children, depth = depth + 1, onItemClick = onItemClick)
+            }
         }
     }
 }

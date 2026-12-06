@@ -837,6 +837,9 @@ check(hv.split("-")[0] == pv.split("-")[0],
 check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
 
+# Canonical tier vocabulary; must stay in step with build_hero_rankings.TIER_ORDER.
+RANKING_TIERS = ("S+", "S", "A", "B", "C")
+
 # heroes/ranking.json = tier snapshot + generated Rone `rankings` block (merge
 # target of scripts/build_hero_rankings.py). Schema v2 folds the block's rows
 # into the tier snapshot; pre-merge files still carry `rankings.heroes[]`, so
@@ -866,6 +869,17 @@ else:
     snapshot_ids = {h.get("id") for h in snapshot if isinstance(h, dict)}
     unknown = sorted(x for x in snapshot_ids if x not in hero_id_set)
     check(not unknown, f"heroes/ranking.json tier snapshot references unknown hero IDs {unknown[:5]}")
+    # The tier vocabulary is canonical in build_hero_rankings.TIER_ORDER. A stray value
+    # ("B+", "s", "") would otherwise validate cleanly, ship, and render as a phantom
+    # section in the app (HeroesScreen groups by the raw label).
+    bad_tiers = sorted({
+        repr(row.get("tier"))
+        for row in snapshot
+        if isinstance(row, dict) and row.get("tier") not in RANKING_TIERS
+    })
+    check(not bad_tiers,
+          f"heroes/ranking.json tier snapshot has tiers outside {list(RANKING_TIERS)}: "
+          f"{bad_tiers[:5]}")
     # Schema v2 merged rank fields (score/adjustedScore/lowSample/compositeRank/
     # winRateRank) on the snapshot rows; pre-merge files keep them under
     # rankings.heroes[] instead and leave these rows bare.

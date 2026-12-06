@@ -328,7 +328,24 @@ be guesswork, and there is no JVM or Android SDK in this environment to read the
 **Follow-up needed:** read `app/build/reports/lint-results-debug.xml` from a CI run and then
 flip `abortOnError` — that is the one-line change that turns lint into a real gate.
 
-#### S2-4 · MINOR · `docs/main` described the file layout from before the sweep-1 split
+#### S2-4 · MAJOR · The tier vocabulary was unvalidated on the Python side
+`build_hero_rankings.TIER_ORDER` is the canonical vocabulary `("S+", "S", "A", "B", "C")`
+and `TIER_THRESHOLDS` grades the top four, with **`C` as the implicit fallback** (a score
+below 48.0 is simply `"C"`). `validate_assets.py` checked that ranking rows referenced known
+hero IDs, but never that `tier` was one of those five strings. A producer bug or hand edit
+writing `"B+"` or `"s"` would validate cleanly, ship, and render as a phantom tier section in
+`HeroesScreen` — which groups by the raw label.
+
+**Fix:** `RANKING_TIERS` is now declared in the validator and every snapshot row's tier is
+checked against it. Verified by injecting `"B+"` (rejected, asset restored byte-identical).
+
+**Why it will not rot:** three tests pin the behaviour — a positive case, a `"B+"` rejection,
+a lowercase `"s"` rejection — plus two tests that **mechanically bind the two hand-written
+copies** of the vocabulary (`ast`-parsed, so the validator is never imported and the
+producer is never executed) and assert `TIER_THRESHOLDS` is exactly `TIER_ORDER[:-1]`.
+Confirmed the binding test fails on drift rather than passing vacuously.
+
+#### S2-5 · MINOR · `docs/main` described the file layout from before the sweep-1 split
 `structure.md` said `Models.kt (data classes, GameData, JsonLoader)` and `data.md` attributed
 the reader to `Models.kt`. Both now name `JsonLoader.kt` and `GameData.kt` separately, and
 the two model files sweep 1 added (`ItemBuildTree.kt`, `ItemUsageSummary.kt`) are listed.
@@ -349,6 +366,9 @@ the two model files sweep 1 added (`ItemBuildTree.kt`, `ItemUsageSummary.kt`) ar
 - **`androidx` / Compose / serialization dependencies:** all in use (`kotlinx-serialization`
   drives `DatasetStore`'s revision response and the `@Serializable` nav routes), so nothing
   is dead weight.
+- **Tier `C` is not a bug in the producer:** it is the documented fallback below the 48.0
+  `B` threshold, not an unhandled case. The defect was only that the *consumers* (Kotlin
+  rank, sort, colour) and the *validator* did not model it.
 - **Backup rules, ProGuard, CMake flags:** correct and documented; `ic_launcher_background`
   and the mipmaps are referenced, not empty.
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for validate_assets.py's cross-asset and guide-content checks."""
+import ast
 import json
 import re
 import shutil
@@ -588,3 +589,65 @@ class SkillKitTests(_ValidatorHarness):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ValidateAssetsRankingTierTests(_ValidatorHarness):
+    """The tier vocabulary is canonical in build_hero_rankings.TIER_ORDER."""
+
+    def test_published_vocabulary_passes(self):
+        # Guard against the check being written so tightly that a legit future tier fails.
+        self.assert_passes(self.run_validator())
+
+    def test_tier_outside_vocabulary_is_rejected(self):
+        def edit(data):
+            data["heroes"][0]["tier"] = "B+"
+
+        self.edit_json("heroes/ranking.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("tiers outside", result.stdout)
+        self.assertIn("'B+'", result.stdout)
+
+    def test_lowercase_tier_is_rejected(self):
+        # HeroesScreen upper-cases for display, so "s" renders fine but is still a
+        # producer bug worth catching at build time rather than in the UI.
+        def edit(data):
+            data["heroes"][0]["tier"] = "s"
+
+        self.edit_json("heroes/ranking.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("tiers outside", result.stdout)
+
+
+def _module_constant(path, name):
+    """Read a module-level literal without executing the module (the validator is a script)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == name:
+                    return ast.literal_eval(node.value)
+    raise AssertionError(f"{name} not found at module level in {path.name}")
+
+
+class ValidateAssetsTierVocabularyIsPinnedTests(unittest.TestCase):
+    """validate_assets.RANKING_TIERS and build_hero_rankings.TIER_ORDER must agree.
+
+    Two hand-written copies of a vocabulary drift. This pins them so adding a tier to
+    the producer without teaching the validator fails here instead of in production.
+    """
+
+    def test_validator_vocabulary_matches_producer(self):
+        producer = _module_constant(ROOT / "scripts" / "build_hero_rankings.py", "TIER_ORDER")
+        validator = _module_constant(ROOT / "scripts" / "validate_assets.py", "RANKING_TIERS")
+        self.assertEqual(tuple(producer), tuple(validator))
+
+    def test_threshold_tiers_are_a_subset_of_the_vocabulary(self):
+        # TIER_THRESHOLDS is the graded ladder; the last tier is the fallback, so the
+        # ladder must be exactly the vocabulary minus that fallback, in order.
+        producer_path = ROOT / "scripts" / "build_hero_rankings.py"
+        order = _module_constant(producer_path, "TIER_ORDER")
+        thresholds = _module_constant(producer_path, "TIER_THRESHOLDS")
+        self.assertEqual(tuple(name for name, _ in thresholds), tuple(order[:-1]))
+        self.assertEqual(order[-1], "C")

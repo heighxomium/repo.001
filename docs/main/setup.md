@@ -1,128 +1,98 @@
-# Build & setup
+# Setup, build and verify
 
-How to build MLBB Plus from source: toolchain requirements, signed builds, and
-the pre-build data validator. Product intent and the bundled-data snapshot live
-in [overview.md](overview.md); the file map is in [structure.md](structure.md).
+## 1. Requirements
 
-## Requirements
+| Tool | Version | Why |
+|---|---|---|
+| JDK | 17 | AGP 9.1.1 / Kotlin 2.4.21 toolchain (CI uses Temurin 17) |
+| Android SDK | Platform 37, Build-Tools 37.0.0, platform-tools | `compileSdk 37`, `targetSdk 36` |
+| NDK | 27.2.12479018 | builds `libsentinel.so` (pinned in `app/build.gradle.kts` and in CI) |
+| CMake | 3.22.1 | same |
+| Gradle | 9.3.1 | via the committed wrapper (`./gradlew`) — do not use a system Gradle |
+| Python | 3.12, standard library only | `scripts/` producers, validator, tooling tests (not needed to build the APK) |
+| `apkanalyzer` (cmdline-tools) | latest | optional; `hardening_lanes.py verify-apk` skips the `debuggable` check without it |
 
-| Tool | Version |
+Android Studio (any release that supports AGP 9.1) or the command line both work. `local.properties` must point at the SDK (`sdk.dir=…`); it is git-ignored. `gradle.properties` sets `-Xmx4g`, parallel execution, configuration cache and 4 workers — lower them on a small machine.
+
+Device: Android 10+ (`minSdk 29`). Release APKs ship **arm64-v8a only**; debug APKs include every ABI so x86 emulators work.
+
+## 2. Build
+
+```bash
+./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk  (application id com.mlbb.plus.debug)
+./gradlew :app:assembleRelease        # app/build/outputs/apk/release/*.apk        (minified, shrunk, signed — see §3)
+./gradlew :app:bundleRelease          # app/build/outputs/bundle/release/*.aab
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+| | debug | release |
+|---|---|---|
+| Application id | `com.mlbb.plus.debug` (`-debug` version suffix) | `com.mlbb.plus` |
+| R8 / resource shrinking | off | on (`proguard-android-optimize.txt` + `app/proguard-rules.pro`) |
+| ABIs | all | `arm64-v8a` |
+| Native sentinel | built, **not armed** | built and armed at `Application.onCreate` |
+| Signing | AGP's auto-generated debug key | upload key from env, else the committed test key |
+| Installable next to the other variant | yes (different id) | yes |
+
+The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2, Coil 3.6.3, kotlinx-serialization, RootBeer 0.1.2 and the Tabler icons KMP library; nothing else is needed.
+
+## 3. Signing and the signer pin
+
+`app/build.gradle.kts` reads four optional environment variables:
+
+| Variable | Meaning |
 |---|---|
-| JDK | 17 |
-| Android SDK Platform | 37 |
-| Gradle | 9.3.1 (pinned via the committed wrapper — no local install needed) |
-| Android Gradle Plugin | 9.1.1 (pinned in `gradle/libs.versions.toml`) |
+| `KEYSTORE_PATH` | path to the upload keystore; when unset the build signs with the **committed test key** `app/keystore/mlbb-test-release.jks` (password and alias `mlbb-test`, public on purpose) |
+| `STORE_PASSWORD`, `KEY_PASSWORD` | keystore and key passwords |
+| `KEY_ALIAS` | defaults to `upload` |
+| `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. Derive it with `keytool -list -v -keystore <jks> -alias <alias> \| awk -F': ' '/SHA256:/{print $2}' \| tr -d ':' \| tr -d ' '` |
 
-The first build downloads Gradle and Android dependencies from their configured
-repositories, so it needs network access once.
+Behaviour that follows from these: a build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. CI (`release.yml` → `build-release`) sets all four from secrets when `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD` are present and then runs the hardening gate with `--require-signer-pin`. Details: [`hardening.md`](hardening.md).
 
-## Build
+> **Test-signed means testing only.** The test key's password is in the repository, so anybody can produce an APK that installs over a test-signed build. Never publish it; see [`hardening.md` §6](hardening.md#6-release-checklist).
+>
+> **Only the test key should be tracked.** `app/keystore/` also contains `default.p12` and `secrets.txt` (a base64 keystore plus passwords). Neither is read by the build or by CI. If either holds a real upload key, treat it as published: rotate the key, delete both files, and keep the new key in CI secrets only.
 
-```bash
-./gradlew :app:assembleDebug
-./gradlew :app:assembleRelease
-```
-
-The first build downloads the pinned NDK (27.2.12479018) and CMake (3.22.1) for the
-native integrity sentinel (`app/src/main/cpp/`, [`hardening.md` §5](hardening.md));
-Android Studio fetches both on first sync. CI pins the same versions.
-
-Release builds are signed with the committed **test** key
-(`app/keystore/mlbb-test-release.jks`, public password), so they are for testing
-only. To sign with a real upload key, set `KEYSTORE_PATH`, `STORE_PASSWORD` and
-`KEY_PASSWORD` (and optionally `KEY_ALIAS`). The release build also runs R8
-minification and resource shrinking, and it packages native code for
-`arm64-v8a` only. Debug builds keep all four ABIs.
-
-`app/build.gradle.kts` embeds the SHA-256 of the committed test certificate in
-`BuildConfig.INTERNAL_TEST_CERT_SHA256` at configuration time. The runtime
-integrity card (Settings → Security & integrity) uses it to label a test-signed
-release as such; a release signed with the upload key reads `Verified` on a clean
-device. Nothing secret is embedded — it is a public certificate fingerprint.
-
-To make a re-signed copy visible, also set `EXPECTED_CERT_SHA256` to the SHA-256 of
-the certificate the app will be **installed** with (your upload key when you sign
-yourself; the Play app-signing certificate once Play App Signing is on). A release
-whose installed certificate does not match reads **Modified copy** in Settings and
-crashes at launch instead of running. CI derives it from the signing keystore
-automatically; see [`hardening.md` §1](hardening.md#pinning-the-expected-signer).
-
-### Verify a release APK (hardening gate)
+## 4. Verify
 
 ```bash
-python3 scripts/hardening_lanes.py list        # every hardening lane and its status
-python3 scripts/hardening_lanes.py verify-apk \
-  app/build/outputs/apk/release/app-release.apk \
-  --mapping app/build/outputs/mapping/release/mapping.txt \
-  --report build/hardening/report.json
+python3 -m unittest discover -s scripts -p "test_*.py"   # 196 tests: client, producers, validator, CDN sync, hardening gate, sentinel host build
+python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
+./gradlew :app:testDebugUnitTest                         # 162 JVM tests in 17 files (JUnit 4 + Robolectric)
+./gradlew :app:lintDebug                                 # Android lint
+python3 scripts/hardening_lanes.py list                  # lane table
+python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk> \
+    --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json
 ```
 
-Fails when R8 renamed no app classes, when a required APK entry is missing, or when
-`apkanalyzer` reports `android:debuggable=true`. Add `--require-signer-pin` to also
-require `EXPECTED_CERT_SHA256`; CI passes it for every build made with the signing
-secrets. CI runs the gate on every release build.
-The full lane table, and the opt-in AndResGuard/Obfuscapk runbooks, are in
-[`hardening.md`](hardening.md).
+`release.yml` runs the same commands on every push and PR (`python-tests`, `ci`) and the full chain on manual dispatch ([`pipeline.md` §2](pipeline.md#2-running-a-refresh)).
 
-Unit tests (JVM only, no device or emulator needed):
+On the device: **Settings → HARDENING LANES** must read the expected verdict (§3); **Settings → Game datasets** lists the installed dataset versions; **Settings → Data status & troubleshooting** inspects every bundled dataset and guide version. Then **Home → Launch Widget** and confirm the guide bubble appears.
 
-```bash
-./gradlew :app:testDebugUnitTest
-```
+## 5. Device permissions and OEM settings
 
-## Validate bundled data before building
+| Permission | Why | Where |
+|---|---|---|
+| `SYSTEM_ALERT_WINDOW` ("Display over other apps") | the floating guide is a `WindowManager` overlay | Home → **Enable Widget** or Settings → first card opens the system screen; `MainActivity.launchWidget`, `JetOverlay` and `WidgetBootReceiver` all refuse to show without it |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` | the overlay runs as a `specialUse` foreground service with a notification on its own channel | declared but never requested at runtime, so on Android 13+ the service notification stays hidden until the user enables notifications for the app in system settings; the overlay itself is unaffected |
+| `RECEIVE_BOOT_COMPLETED` | `WidgetBootReceiver` restarts the overlay after reboot when *Auto start from background* is on | Settings → Background start |
+| `INTERNET` | `DatasetUpdater` only (CDN mirror) | — |
 
-```bash
-python3 scripts/validate_assets.py
-```
+Autostart and battery-optimisation screens differ per OEM; **Home** (hint card) and **Settings → Autostart / Background start** deep-link to the right page for MIUI/HyperOS, ColorOS, FuntouchOS, EMUI, One UI, OxygenOS and ZenUI (`BackgroundStartSettings.kt`) and fall back to the app's own details page. `allowBackup="false"` plus `backup_rules.xml` / `data_extraction_rules.xml` exclude everything, so preferences and dataset generations never leave the device through backup or device transfer.
 
-Checks JSON syntax, catalogue totals and IDs, portrait paths, and cross-file
-references. The repository also includes `scripts/build_hero_rankings.py` and
-its unit tests; see the script help and `docs/temp/hero-ranking-source-audit.md`
-for its current input/provenance notes.
+## 6. Dataset updates without a new release
 
-## Bundled assets
+Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--datasetstore)).
 
-Icons come from the **Tabler Icons KMP** dependency (`dev.seyfarth:tabler-icons-kmp`,
-pinned in `gradle/libs.versions.toml`) — no icon assets are bundled in the APK. See
-[icons.md](icons.md) for the registry and license. The
-current hero/item/patch/guide data snapshot (and its known issues) is tabled in
-[overview.md](overview.md) §5; no download step is needed before building.
+## 7. Troubleshooting
 
-## Public CDN dataset mirror
-
-Because `heighxomium/repo.001` is private, in-app dataset updates (**Settings → Game
-datasets → Update all datasets**) resolve the latest commit SHA of `heighxomium/repo.cdn`
-(`main`) via the GitHub API's branch-ref endpoint
-(`https://api.github.com/repos/heighxomium/repo.cdn/git/ref/heads/main`) and download the 71
-JSON files via jsDelivr
-(`https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`), with
-`raw.githubusercontent.com/heighxomium/repo.cdn/<sha>/repo.001/datasets/<path>` as a fallback
-mirror. Each run prints its steps to the mini download log under the update button.
-`app/src/main/assets/` remains the canonical source of truth and offline-first APK
-baseline; `.webp` portraits and lane emblems are not mirrored.
-
-One-time repository setup:
-
-1. Create a **fine-grained GitHub PAT** restricted to **Only select repositories →
-   `heighxomium/repo.cdn`** with permission **Contents: Read and write** (no other
-   permissions required).
-2. Add it to `heighxomium/repo.001` under **Settings → Secrets and variables → Actions**
-   as **`CDN_SYNC_TOKEN`**. The Android app itself uses no token.
-
-The `sync_cdn` job in `.github/workflows/release.yml` validates assets with
-`scripts/validate_assets.py` and mirrors only `*.json` files into `repo.001/datasets/`
-via `scripts/sync_cdn_assets.py` (leaving root files and sibling folders in `repo.cdn`
-untouched). It runs in two ways:
-
-- manual `workflow_dispatch` on `main` in strict stage order:
-  `update_assets` → `ci` → `sync_cdn` → `build-release` (uncheck any stage to skip it;
-  later selected stages run only after earlier selected stages succeed);
-- pushes to `main` (after `python-tests` passes) whenever `app/src/main/assets/**/*.json`
-  or `scripts/sync_cdn_assets.py` changes.
-
-To preview a sync locally against a checked-out copy of `repo.cdn`:
-
-```bash
-python3 scripts/sync_cdn_assets.py --target-repo /path/to/repo.cdn --dry-run --verbose
-```
+| Symptom | Cause / fix |
+|---|---|
+| Build fails with `SDK location not found` | create `local.properties` with `sdk.dir` |
+| `NDK not configured` / CMake errors | install NDK 27.2.12479018 and CMake 3.22.1 from the SDK Manager (exact versions) |
+| Release APK crashes at launch on an honest phone | the sentinel aborted: the APK was re-signed or renamed after build, or `EXPECTED_CERT_SHA256` does not match the installed certificate (Play App Signing re-signs — pin the app-signing certificate) |
+| Settings reads *Modified copy* | same as above; it is the diagnostic for a signer mismatch |
+| Overlay does not appear | "Display over other apps" is off, or the OEM killed the foreground service — enable autostart / disable battery optimisation for the app |
+| `verify-apk` warns that the `debuggable` check was skipped | `apkanalyzer` is not installed; CI installs `cmdline-tools;latest` before the gate |
+| Gradle OOM | raise `-Xmx` in `gradle.properties` or disable parallel workers |
+| A stage of the dataset refresh failed in CI | the stage is a warning and its file is left untouched; re-run the dispatch or run the stage locally with `--fetch` ([`pipeline.md`](pipeline.md)) |

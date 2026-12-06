@@ -190,11 +190,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Test asset validator, CDN sync, and hardening tooling
-        run: |
-          python3 scripts/test_validate_assets.py
-          python3 scripts/test_sync_cdn_assets.py
-          python3 scripts/test_hardening_lanes.py
+      # The whole Python suite, not a subset: this job is the first one to run against a
+      # freshly committed dataset (after `update_assets`), so producer tests that read the
+      # bundled sidecars must run here too (run #302: three validator tests were seed-bound
+      # and only surfaced after the first real enrichment).
+      - name: Test producers, asset validator, CDN sync, and hardening tooling
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py

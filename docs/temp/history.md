@@ -1,0 +1,109 @@
+# History — what happened, in order, and what is still open
+
+This is the chronological record that the current-state pages deliberately leave out. Everything here is dated; where a later entry supersedes an earlier one, the later entry says so. Nothing on this page describes how the app works today — [`../main/`](../readme.md) does.
+
+## 1. Timeline
+
+### 2026-11-20 — role guides written
+
+Jungle, Mid, Gold and EXP guides get their `meta.json` metadata (version, patch, `based_on`, caveats). They have not been re-reviewed since (see §3).
+
+### 2026-11-21 — matchup snapshot, item catalogue growth, UI refactor
+
+- **Matchups.** Full 133-hero relationship snapshot from the MLBB Meta Analyser CSV export (all ranks / past 1 day): `counters` and `synergies` / `bestPartners` from the source's ranked picks, `counteredBy` by reversing favourable-counter edges weighted 5→1 by source rank, and — for the 43 heroes with fewer than three reverse edges — the top three direct MLBBHub counter picks (pages updated 17–20 Nov). Fallback roster: Angela, Arlott, Aulus, Aurora, Badang, Brody, Carmilla, Cecilion, Chou, Claude, Clint, Dyrroth, Guinevere, Gusion, Hayabusa, Hilda, Hirara, Julian, Kadita, Kagura, Lapu-Lapu, Leomord, Lesley, Luo Yi, Martis, Minotaur, Miya, Moskov, Nana, Natan, Nolan, Novaria, Obsidia, Paquito, Pharsa, Selena, Sora, Suyou, Terizla, Vexana, Yi Sun-shin, Yu Zhong, Zetian. Placeholder ids/names (`Hero #133`) were excluded, never guessed. An earlier same-day partial pass (Hayabusa, Saber, Lancelot, Hanabi, Eudora only) was superseded by this snapshot the same day.
+- **Items.** 66 entries added to the Fandom-derived catalogue (Tier 1/2 components and missing Tier 3 items). The Equipment wiki blocked direct access; names were cross-checked against its search-indexed mirror, so the removal list in `items.json.notes` may not be exhaustive.
+- **UI refactor.** Shared `AssetImage` rendering, item status handling, saveable search/filter/sort, overlay role/type validation. A correction recorded on 27 Nov: the explorers used `GridCells.Fixed(5)` at this point, not adaptive grids — `GridCells.Adaptive(72.dp)` is what ships today ([`../main/screens.md`](../main/screens.md#4-heroes)).
+- **App-screen refresh.** Position / Playstyle / Enable Widget / "Display over other apps" terminology; the overlay permission requested through the Android Settings action with an explanation; last position/playstyle remembered; back handling and detail return behaviour; sorting, clear-filter, counts and empty states on the explorers; navigation rail on wide windows; data-file diagnostics grouped under an expandable troubleshooting section; toggle semantics and 48 dp touch targets. The overlay implementation files (`WidgetOverlayService.kt`, `JetOverlay.kt`, `OverlayWidgets.kt`) were not touched by that pass.
+
+### 2026-11-23 — tier snapshot and build tree
+
+- MLBBDex tier list (patch 2.2.23, all ranks / all lanes) recorded as `heroes/ranking.json` → `tierSnapshot` and per-hero `tier` / `tierSource` / `tierUpdated`; distribution S+ 18, S 16, A 32, B 46, C 21; `isMeta` = tier S+.
+- `catalog/heroes.json` version becomes `2.2.23-tier-2026-11-23`. (The split of the flat catalogue into `heroes/*.json` and `items/*.json` sidecars was a separate, undated one-off — `scripts/_migrate_split.py`.)
+- Item build tree `2.2.23` (`buildTreeMetadata`); `buildsInto` is the reverse of `buildPathIds`.
+
+### 2026-11-26 — item catalogue cleanup
+
+Legacy/duplicate entries removed: Courage Mask 4003 → Blessing: Encourage, shop Favor 4004 → Blessing: Favor, Athena's Shield 3004 → Valkyrie's Shield 3015, Twilight Armor 3007 → Chastise Pauldron. The original 41 records kept their ids, stats and build paths so hero core builds still resolve (0 unlinked core items across 133 heroes). `catalog/items.json` updated 2026-11-26.
+
+### 2026-11-27 — docs sync, data defects fixed, Home simplified, CI green
+
+Data defects found by the refresh and fixed:
+
+| Defect | User-visible effect | Fix |
+|---|---|---|
+| `patch_notes.json` listed Masha with `heroId: 87` (hero 87 is Baxia; Masha is 88) | Masha appeared twice on the Patch screen; the row opened Baxia | id corrected to 88; the merge de-duplicates by hero id |
+| `heroes.json.version` carries a data stamp (`2.2.23-tier-2026-11-23`) and `displayVersion` passed it through | Patch header read "Patch 2.2.23-tier-2026-11-23"; all five guides labelled "older than" the live patch | `PatchNotesFile.shortVersion` (bare patch number) used by Patch, overlay, Settings, Home, Heroes, Items |
+| Patch card date came from `heroes.json.updated` (23 Nov) | Implied the patch landed on the refresh date instead of 11 Nov | `loadPatchNotes()` prefers `patchDate`, then `updated`, then the patch file's `date` |
+| Guide staleness was `!latest && patch mismatch` | At the 27 Nov refresh `roam_guide.json` said `latest: true` while pinned to 2.2.16a | Staleness keys off patch compatibility; Roam re-targeted to 2.2.23 |
+
+**Home simplification.** Removed the CURRENT META banner, QUICK START card (its plain-language text moved to Settings → Knowledge Base), PATCH MOVERS, QUICK ACTIONS and TOP META HEROES rows: the bottom bar / rail already reached every section and those rows pushed the guide setup below the fold. `HomeScreen` lost its `onOpenHeroes` / `onOpenItems` / `onOpenPatchNotes` callbacks and `GameData.topMetaHeroes` was deleted as dead code; "current meta" is `Hero.isMeta` from the rankings block.
+
+**Theme correction.** `MLBBPlusTheme.kt` holds two themes — `AppUiTheme` / `AppUiColors` for the app (Material 3 redesign, `darkTheme` / `dynamicColor` parameters, token files `Color.kt` / `Type.kt`) and `MLBBPlusTheme` / `MLBBPlusColors` for the overlay. The overlay theme and behaviour were not changed; `AppUiTheme` defaults to dark because screens read `AppUiColors.*` directly.
+
+**Reliability items closed.** Gradle wrapper 9.3.1 committed; JDK 17 / SDK 37 recorded; `validate_assets.py` wired into CI and before every release build; dataset update, CI and release consolidated in one `release.yml` (`update-dataset.yml` removed); PR #28 green (3m56s) closing OPEN-1 of the 2026-11-27 review (that review file is not in this repository); workflow actions moved to Node 24 (checkout v7, setup-python v7, setup-java v6, setup-android v4, upload-artifact v7); `gradle/actions` deliberately held at v5 because v6 relicenses its caching component as proprietary — upgrading is a licensing decision, not a routine bump.
+
+### 2026-11-29 and 2026-12-01 — lane icon experiments reverted
+
+Mini's lane tiles were redrawn as vector glyphs for the pentagon, and the card's emblems for the same reason; both were reverted in favour of the authentic `assets/lanes/*.webp` emblems ([`../main/icons.md` §5](../main/icons.md#5-lane-emblems-raster-art)).
+
+### 2026-12-03 / 2026-12-04 — Rone source audit, lane reconciliation, guide audit
+
+- Rone Arena API revision `9fa5a03` (committed 2026-12-03) inspected; service terms recorded 2026-12-04 in [`hero-ranking-source-audit.md`](hero-ranking-source-audit.md) (50 req / 10 s, ~300 s cache, 503 failover, free non-commercial with visible attribution, written permission for ads/commercial).
+- Roam guide and the 34-entry lane candidate pool reconciled to the 2.2.23 Original Server snapshot; scope and caveats in `guides/roam/meta.json` → `meta.source_audit`.
+- The five bare `items.json.notes` keys replaced with verified catalogue notes (documentation metadata, not read by the app).
+- Hero lane / multi-lane tags reconciled to the MLBBDex public hero API (upstream Mobile Legends Wiki, CC BY-SA), recorded in `catalog/heroes.json` → `laneSource`.
+- Validator passed with zero warnings on 2026-12-04.
+
+### Undated, before 2026-12-05 — hardening lanes and Tabler icons
+
+The repository history is squashed, so these carry no date of their own.
+
+- Hardening: RASP signals + verdicts, the Kotlin launch gate, the native sentinel (`libsentinel.so`), RootBeer, the lane registry and the `verify-apk` gate; the option research is in [`hardening-options.md`](hardening-options.md) (comparison checked 2026-12-05).
+- Icons switched from the bundled Font Awesome set to Tabler Icons through `tabler-icons-kmp`; registry names kept ([`../main/icons.md`](../main/icons.md)).
+
+### 2026-12-05 — Rone producers, Academy data, docs rebuild
+
+- `scripts/build_hero_rankings.py` (rankings block), `scripts/build_hero_enrichment.py` (skills / combos / matchups / trends) and `scripts/build_academy_assets.py` (reference, equipment, per-hero builds) added with shared `rone_client.py` / `rone_assets.py`; `DatasetStore` generations with install-time validation and `DatasetUpdater` (CDN mirror) replace the "no update layer" boundary of the 21 Nov snapshot. Records: [`hero-ranking-implementation-canvas.md`](hero-ranking-implementation-canvas.md), [`rone-api-maximization-plan.md`](rone-api-maximization-plan.md), [`ui-dataset-maximization-plan.md`](ui-dataset-maximization-plan.md), [`academy-api-maximization-plan.md`](academy-api-maximization-plan.md).
+- **Academy `ranks` and `ranks/{rank_id}` endpoints removed from the app on the owner's request**; the validator refuses a leftover ranks file. They are not to be re-added.
+- Docs rebuilt: current-state pages under [`../main/`](../readme.md), everything dated under `temp/` (this file, the index, the options research).
+- **Upstream README review (later the same day).** Read `achedon12/mlbb` (MLBBDex) and `ridwaanhall/rone-arena-api` READMEs + `HOSTED_API_TERMS.md` at their heads (`02bb24d` and `9fa5a03`) and corrected the docs: MLBBDex *is* `achedon12/mlbb` and its tier list is **recomputed from win/ban rates** (measurements from `arena.rone.dev`), not editorial; there is no separate `mlbb-tier-list` repository — the rule lives in `src/lib/tier-list.ts` (constants verified identical to `build_hero_rankings.py`); the lane emblems come from MLBBDex `public/visuels/lanes`, which its MIT licence **excludes** (Moonton artwork), blobs unchanged at `02bb24d`; Rone's required credit is now *"Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton."* — the app and the generated `attribution` fields still print the older sentence; Rone asks for a contact in the `User-Agent`; MLBBDex's API data is CC BY-SA (share-alike) and limited to 90 requests / min.
+
+### 2026-12-05 (later) — run #302 failed; dataset tests made bundle-state independent
+
+- The first real `update_assets` run enriched every hero (`winRateDelta`, `trendDays`, Academy builds) and committed it to `main` (`891374b`), but three validator tests asserted the bundled seed was unenriched, so `ci` failed and `sync_cdn`/`build-release` were skipped — the refreshed dataset was never synced or released.
+- Fix: the enrichment tests strip the optional keys before asserting, the Academy tests pick a hero from the data and compare unknown build-item counts against the bundle's own baseline, the matchups stage test derives its legacy snapshot from the document it started with, and the `ci` job now runs the whole Python suite against the freshly committed dataset.
+- Also fixed: the Academy feed's `<font>`/`<br>` markup was written verbatim into `academy/equipment.json` and `academy/reference.json` and would have shown as literal tags in the app; the producer now strips it and the shipped tables were re-stripped.
+- Still open from that run: the `detail` stage failed, so `skills.json` has no `combos`/`skillOrder` yet; re-dispatching the release workflow is needed to sync the refreshed dataset to the CDN and build a release.
+
+## 2. Worth noting
+
+- **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.
+- **Tracked files that look like a real signing key.** `app/keystore/default.p12` and `app/keystore/secrets.txt` (base64 keystore + passwords) are in the repository since the base commit and are used by nothing. See [`../main/setup.md` §3](../main/setup.md#3-signing-and-the-signer-pin).
+- **`POST_NOTIFICATIONS` is declared but never requested at runtime**, so on Android 13+ the foreground-service notification is hidden until the user enables notifications for the app.
+- **`heroes/stats.json`** (base stats for 133 heroes) is parsed into `HeroStats` but no screen renders it.
+- **`tierSnapshot`** in `heroes/ranking.json` documents the tier method; the app computes tier band sizes and `isMeta` from the live list instead of reading it.
+
+## 3. Open items (as recorded on the roadmap, 2026-11-27, plus later)
+
+Status was recorded on 27 Nov 2026 unless a later date is given; "done" was re-verified against the code on 2026-12-05.
+
+- [ ] Decide whether the ten `items.json.patchChanges` entries should be surfaced on the Patch screen or stay asset-only (avoid duplicating the hero/equipment manifests); also the dangling `items_portraits.md` pointer inside `patchChanges`.
+- [ ] Collapse the duplicated hero relationship fields (`counters` / `counteredBy` / `synergies` vs `goodAgainst` / `badAgainst` / `goodWith` / `bestPartners`) into one canonical pair.
+- [ ] Consolidate the duplicated guide JSON parsing so screen summaries and overlay execution cannot diverge.
+- [ ] Visible data-freshness / source-details screen and a consistent stale-data warning.
+- [ ] Patch-by-patch review of the Jungle, Mid, Gold and EXP guides (still carrying 2026-11-20 metadata).
+- [x] Versioned data-update pipeline with integrity checks, rollback and offline fallback — done 2026-12-05 (`DatasetStore` generations + `DatasetUpdater`).
+- [x] ABI filtering for release size — done (`arm64-v8a` only).
+- [ ] Accessibility, large text, landscape and tablet/foldable layouts verified on real devices.
+- [ ] Overlay permission, foreground-service start/stop, notification behaviour and OEM restrictions tested across Android versions.
+- [ ] **Attribution gaps (2026-12-05):** (a) the Heroes list rates have no provenance line and the Settings dataset card prints no Rone credit — Rone requires a visible credit wherever its data is shown; (b) the sentence that *is* shown (Hero Detail `ProvenanceLine`) and written into every generated `attribution` field — "Statistics provided by Rone Arena API (arena.rone.dev)." — predates the current terms, which prescribe *"Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton."* (short form "Data: Rone Arena API" with a link is accepted); switching the Kotlin string and the producers' `attribution` constant is a small code + data change; (c) `scripts/rone_client.py` sends `User-Agent: MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact via repository)` — Rone asks for a contact address in it.
+- Medium-term proposals (not started): rank / server / patch scope filters for matchups and meta statistics; explain matchup direction, sample limits and confidence in the UI; per-hero loadout and draft planning; bookmarks / recently viewed; overlay customisation (size, opacity, position); guide languages and glossary.
+- Longer-term proposals (not started): user guide profiles and saved builds; patch-diff history and change notifications; draft assistant with team-composition analysis; local review/training mode; community guide contributions with review, provenance and moderation.
+
+These are proposals, not commitments. Correctness, accessibility and reliability come before more recommendation surfaces.
+
+## 4. Older audits kept for reference
+
+- **Matchup coverage audit (2026-11-21, re-verified 2026-11-27):** 133 heroes; every hero has favourable, toughest and ally entries; toughest 3–5 per hero, favourable and ally 4–5; 43 heroes on the MLBBHub fallback; no self-links, duplicates or unresolved ids; `matchupData*` provenance fields consistent. A coverage/shape check, not proof that each recommendation is strategically correct.
+- **Portrait audit (2026-11-27):** all local portrait paths resolve for 99 items and 133 heroes.
+- **Seed coverage note (2026-12-05):** the bundled seed carries META STANDING for every tracked hero but Academy builds for one hero (122) and no Rone enrichment keys; see [`../main/data.md` §8](../main/data.md#8-seed-vs-bundled-generation-coverage). Do not describe the seed as a full extraction, and do not describe the enrichment data as present before the first `enrich_heroes` run.

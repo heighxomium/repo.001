@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for validate_assets.py's cross-asset and guide-content checks."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -177,6 +178,38 @@ class ValidateAssetsRoneEnrichmentTests(_ValidatorHarness):
 
     HERO = 1  # Miya: present in the catalogue, so every reference resolves.
 
+    def setUp(self):
+        # These tests model a *pre-enrichment* generation. The bundled assets are not
+        # guaranteed to be one: the first real `update_assets` run (release.yml, 2026-12-05)
+        # wrote measured winRateDelta maps and trend series for every hero, which broke
+        # the "0 heroes with ..." assertions. Start from the state under test explicitly
+        # instead of assuming the bundle is still unenriched.
+        super().setUp()
+        self.strip_enrichment()
+
+    def strip_enrichment(self):
+        """Remove every optional Rone enrichment key from the copied assets."""
+
+        def strip_synergies(data):
+            for record in data["heroes"]:
+                record.pop("winRateDelta", None)
+
+        def strip_skills(data):
+            for record in data["heroes"]:
+                record.pop("skillOrder", None)
+                record.pop("combos", None)
+                for skill in record.get("skills", []):
+                    for key in ("skillId", "cdCost", "tags"):
+                        skill.pop(key, None)
+
+        def strip_trends(data):
+            for row in data.get("heroes", []):
+                row.pop("trendDays", None)
+
+        self.edit_json("heroes/synergies.json", strip_synergies)
+        self.edit_json("heroes/skills.json", strip_skills)
+        self.edit_json("heroes/ranking.json", strip_trends)
+
     def enrich_synergies(self, mutate=None):
         def edit(data):
             record = next(h for h in data["heroes"] if h["id"] == self.HERO)
@@ -287,7 +320,17 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
     envelope stamps, reference-table integrity, rank-band monotonicity, build references,
     duration-bucket monotonicity, and the closed sidecar key set."""
 
-    HERO = 122  # The only hero the captured seed has measured builds for.
+    def setUp(self):
+        super().setUp()
+        # The first hero the Academy endpoint measures builds AND a multi-bucket duration
+        # series for. The captured seed had exactly one (122); a refreshed generation has
+        # all 133. Choosing it from the data keeps the tests valid for both.
+        academy = json.loads((self.assets_dir / "heroes" / "academy.json").read_text(encoding="utf-8"))
+        self.HERO = next(
+            record["id"]
+            for record in academy["heroes"]
+            if record.get("builds") and len(record.get("durationWinRate") or []) >= 2
+        )
 
     def edit_academy_hero(self, mutate):
         def edit(data):
@@ -372,27 +415,35 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
         self.assertEqual(result.returncode, 1)
         self.assertIn("has keys outside the academy contract ['lanes']", result.stdout)
 
-    def test_a_build_item_unknown_to_both_tables_warns_but_passes(self):
+    @staticmethod
+    def unknown_build_item_count(stdout):
+        """How many build item ids the validator reported as unknown to both tables.
+
+        The warning lists only the first eight ids, so the count is the comparable part.
+        """
+        match = re.search(r"heroes/academy\.json: (\d+) build item ids resolve to neither", stdout)
+        return int(match.group(1)) if match else 0
+
+    def append_build_items(self, *item_ids):
+        # Append rather than replace: replacing the hero's builds could drop ids that were
+        # already unknown, which would make the before/after counts depend on the bundle.
         def mutate(record):
-            record["builds"] = [
-                {"lane": "Jungle", "itemIds": [999999], "emblemId": 20005, "talentIds": [61010], "spellId": 20020,
-                 "pickRate": 0.1, "winRate": 0.5}
-            ]
+            record["builds"][0]["itemIds"] = list(record["builds"][0]["itemIds"]) + list(item_ids)
 
         self.edit_academy_hero(mutate)
+
+    def test_a_build_item_unknown_to_both_tables_warns_but_passes(self):
+        baseline = self.unknown_build_item_count(self.run_validator().stdout)
+        self.append_build_items(999999)
         result = self.assert_passes(self.run_validator())
         self.assertIn("resolve to neither the Academy equipment table nor the catalogue", result.stdout)
+        self.assertEqual(baseline + 1, self.unknown_build_item_count(result.stdout))
 
     def test_a_build_item_the_catalogue_knows_passes_silently(self):
-        def mutate(record):
-            record["builds"] = [
-                {"lane": "Jungle", "itemIds": [3009, 3001], "emblemId": 20005, "talentIds": [61010], "spellId": 20020,
-                 "pickRate": 0.1, "winRate": 0.5}
-            ]
-
-        self.edit_academy_hero(mutate)
+        baseline = self.unknown_build_item_count(self.run_validator().stdout)
+        self.append_build_items(3009, 3001)
         result = self.assert_passes(self.run_validator())
-        self.assertNotIn("resolve to neither", result.stdout)
+        self.assertEqual(baseline, self.unknown_build_item_count(result.stdout))
 
 
 if __name__ == "__main__":

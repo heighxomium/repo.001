@@ -75,25 +75,25 @@
   "sourceEndpoint": "https://arena.rone.dev/api/academy/{spells,emblems,roles,meta/version}",
   "spells": [
     {
-      "description": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+      "description": "Deal 520 (+80*Hero Level) True Damage to the target Creep or Minion. Passive: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min. Blessing: Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
       "id": 20020,
       "name": "Retribution",
       "shortDescription": "Jungle Special"
     },
     {
-      "description": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+0.15 Total Physical Attack)</font> <font color=\"62f8fe\">(+0.15 Total Magic Power)</font> HP on hit.",
+      "description": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%. The Basic Attacks also ignore 8 (+1*Hero Level) of the target's Physical Defense and restore 60(+0.15 Total Physical Attack) (+0.15 Total Magic Power) HP on hit.",
       "id": 20030,
       "name": "Inspire",
       "shortDescription": "Enhance Basic Attacks"
     },
     {
-      "description": "Gain 50% extra Movement Speed and <font color=\"62f8fe\">Slow Immunity</font> for 6s.",
+      "description": "Gain 50% extra Movement Speed and Slow Immunity for 6s.",
       "id": 20040,
       "name": "Sprint",
       "shortDescription": "Long-lasting Speed Up"
     },
     {
-      "description": "Summon a Healing Spring that surrounds the hero and lasts 4s, restoring 2.5% Max HP every 0.4s to affected allied heroes (including self), and increasing <font color=\"62f8fe\">Shield and HP Regen</font> effects received by 25% (this effect cannot stack).",
+      "description": "Summon a Healing Spring that surrounds the hero and lasts 4s, restoring 2.5% Max HP every 0.4s to affected allied heroes (including self), and increasing Shield and HP Regen effects received by 25% (this effect cannot stack).",
       "id": 20050,
       "name": "Revitalize",
       "shortDescription": "Large AOE Heal"
@@ -105,13 +105,13 @@
       "shortDescription": "Protect Squishy Heroes"
     },
     {
-      "description": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+      "description": "Deal 100 (+15*Hero Level) Magic Damage to nearby enemies, petrify them for 0.8s, and slow them by 50% for 0.8s afterward.",
       "id": 20070,
       "name": "Petrify",
       "shortDescription": "AOE Control"
     },
     {
-      "description": "Remove all debuffs (excluding Suppression) and gain <font color=\"62f8fe\">Control Immunity</font> and 15% Movement Speed for 1.2s.",
+      "description": "Remove all debuffs (excluding Suppression) and gain Control Immunity and 15% Movement Speed for 1.2s.",
       "id": 20080,
       "name": "Purify",
       "shortDescription": "Cleanse Debuffs"
@@ -123,25 +123,25 @@
       "shortDescription": "Mobility"
     },
     {
-      "description": "Fire a Flaming Shot in the target direction, <font color=\"62f8fe\">knocking back</font> nearby enemies and dealing 200<font color=\"62f8fe\"> (+0.5 Total Magic Power)</font>-680<font color=\"62f8fe\"> (+1.7 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> (scales with flying distance) to the first enemy hero or creep hit.",
+      "description": "Fire a Flaming Shot in the target direction, knocking back nearby enemies and dealing 200 (+0.5 Total Magic Power)-680 (+1.7 Total Magic Power) Magic Damage (scales with flying distance) to the first enemy hero or creep hit.",
       "id": 20140,
       "name": "Flameshot",
       "shortDescription": "Attack & Defend"
     },
     {
-      "description": "Deal 100 (+10*Hero Level) plus 13% of the target's lost HP as <font color=\"ffe63c\">True Damage</font> to the target enemy hero.\nThis damage <font color=\"62f8fe\">ignores shields</font>. If the target is slain by this skill, the cooldown will be reduced by 40%.",
+      "description": "Deal 100 (+10*Hero Level) plus 13% of the target's lost HP as True Damage to the target enemy hero. This damage ignores shields. If the target is slain by this skill, the cooldown will be reduced by 40%.",
       "id": 20150,
       "name": "Execute",
       "shortDescription": "Low HP Execution"
     },
     {
-      "description": "After channeling for 3s, teleport to the target allied Turret, Base, Minion, or trap and gain 60% extra Movement Speed (decays over 3s) afterward.\nIf the channeling is canceled or interrupted, 30s of the spell cooldown will be <font color=\"62f8fe\">refunded</font>.",
+      "description": "After channeling for 3s, teleport to the target allied Turret, Base, Minion, or trap and gain 60% extra Movement Speed (decays over 3s) afterward. If the channeling is canceled or interrupted, 30s of the spell cooldown will be refunded.",
       "id": 20160,
       "name": "Arrival",
       "shortDescription": "Long-range Support"
     },
     {
-      "description": "For 3s, gain 35% <font color=\"62f8fe\">Damage Reduction</font> and deal 35% <font color=\"7f62fe\">Magic Damage</font> back to the attacker each time you receive damage.",
+      "description": "For 3s, gain 35% Damage Reduction and deal 35% Magic Damage back to the attacker each time you receive damage.",
       "id": 20190,
       "name": "Vengeance",
       "shortDescription": "Reflect Damage"
@@ -184,7 +184,7 @@
       "tier": 2
     },
     {
-      "description": "Basic Attacks slow enemies by 50% and reduce their Attack Speed by 30%.\n\n<font color=\"8098ab\">Duration: 1s</font>.\n<font color=\"8098ab\">Cooldown: 10s (each Basic Attack reduces it by 1s, down to 3s)</font>.",
+      "description": "Basic Attacks slow enemies by 50% and reduce their Attack Speed by 30%. Duration: 1s. Cooldown: 10s (each Basic Attack reduces it by 1s, down to 3s).",
       "giftId": 1231,
       "id": 62000,
       "name": "Weakness Finder",
@@ -198,49 +198,49 @@
       "tier": 2
     },
     {
-      "description": "Dealing damage greater than 7% of an enemy hero's Max HP 3 times within 5s will scorch the target for an additional 162-750 <font color=\"ffdfa2\">Adaptive Damage</font> (scales with level).\n\n<font color=\"8098ab\">Cooldown: 15s</font>.",
+      "description": "Dealing damage greater than 7% of an enemy hero's Max HP 3 times within 5s will scorch the target for an additional 162-750 Adaptive Damage (scales with level). Cooldown: 15s.",
       "giftId": 631,
       "id": 62040,
       "name": "Lethal Ignition",
       "tier": 3
     },
     {
-      "description": "After the next Basic Attack, deal 100(+0.07 Total HP) Magic Damage to nearby enemies.\n\n<font color=\"8098ab\">Cooldown: 15s</font>.",
+      "description": "After the next Basic Attack, deal 100(+0.07 Total HP) Magic Damage to nearby enemies. Cooldown: 15s.",
       "giftId": 331,
       "id": 62080,
       "name": "Concussive Blast",
       "tier": 3
     },
     {
-      "description": "After killing an enemy hero, instantly recover 15% of Lost HP and gain 20% Movement Speed.\n\n<font color=\"8098ab\">Duration: 3s</font>.",
+      "description": "After killing an enemy hero, instantly recover 15% of Lost HP and gain 20% Movement Speed. Duration: 3s.",
       "giftId": 531,
       "id": 62090,
       "name": "Killing Spree",
       "tier": 3
     },
     {
-      "description": "The next Ultimate cast decreases other active skills' remaining cooldowns by 1.5 times within 4s.\n\n<font color=\"8098ab\">This only applies to the hero themselves</font>.\n<font color=\"8098ab\">Cooldown: 20s</font>.",
+      "description": "The next Ultimate cast decreases other active skills' remaining cooldowns by 1.5 times within 4s. This only applies to the hero themselves. Cooldown: 20s.",
       "giftId": 134,
       "id": 62130,
       "name": "Temporal Reign",
       "tier": 3
     },
     {
-      "description": "Dealing damage with Basic Attacks increases Movement Speed by 30% for 1.5s and restores 75-180 HP (scales with level).\n\n<font color=\"8098ab\">Cooldown: 8s</font>.",
+      "description": "Dealing damage with Basic Attacks increases Movement Speed by 30% for 1.5s and restores 75-180 HP (scales with level). Cooldown: 8s.",
       "giftId": 132,
       "id": 62300,
       "name": "Quantum Charge",
       "tier": 3
     },
     {
-      "description": "Dealing skill damage to an enemy hero recovers 5% of Max HP.\n\n<font color=\"8098ab\">Cooldown: 6s</font>.",
+      "description": "Dealing skill damage to an enemy hero recovers 5% of Max HP. Cooldown: 6s.",
       "giftId": 731,
       "id": 62310,
       "name": "Brave Smite",
       "tier": 3
     },
     {
-      "description": "Dealing damage to an enemy hero increases allied heroes' damage to them by 6% for 3s.\n\n<font color=\"8098ab\">Cooldown: 4s</font>.",
+      "description": "Dealing damage to an enemy hero increases allied heroes' damage to them by 6% for 3s. Cooldown: 4s.",
       "giftId": 831,
       "id": 62320,
       "name": "Focusing Mark",
@@ -275,7 +275,7 @@
       "tier": 1
     },
     {
-      "description": "Gain 5 <font color=\"ffdfa2\">Adaptive Penetration</font>.\n\n<font color=\"8098ab\">Gain Physical Penetration if extra Physical Attack is higher than extra Magic Power; otherwise, gain Magic Penetration.</font>",
+      "description": "Gain 5 Adaptive Penetration. Gain Physical Penetration if extra Physical Attack is higher than extra Magic Power; otherwise, gain Magic Penetration.",
       "giftId": 511,
       "id": 63120,
       "name": "Rupture",

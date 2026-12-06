@@ -134,7 +134,6 @@ def main():
             v = rec.get(k) or ""
             if v.startswith("heroes/") and "/portraits/" not in v:
                 rec[k] = v.replace("heroes/", "heroes/portraits/", 1)
-        f = rec.get("file") or ""  # bare filename, untouched
     for rec in items:
         v = rec.get("image") or ""
         if v.startswith("items/") and "/portraits/" not in v:
@@ -154,7 +153,7 @@ def main():
     ranking_h.update({k: heroes_doc[k] for k in HERO_TOP_RANKING if k in heroes_doc})
     ranking_h["heroes"] = [{k: r[k] for k in HERO_RANKING if k in r} | {"id": r["id"]} for r in heroes]
     # merge Rone snapshot as nested block (its winRate/tier conflict with the tier snapshot)
-    ranking_h["rankings"] = {k: v for k, v in rankings_doc.items()}
+    ranking_h["rankings"] = dict(rankings_doc.items())
     dump(A / "heroes" / "ranking.json", ranking_h)
 
     lore_h = dict(headers)
@@ -229,7 +228,6 @@ def main():
         g = load(A / "guides" / fname)
         roles = g.pop("roles")
         types = [r["id"] for r in roles]
-        meta_doc = dict(g)  # meta, battle_spells, objectives, changelog, blessings/…
         # re-insert remaining top-level keys preserving order, then types index
         meta_out = {"version": g.get("meta", {}).get("version", ""), "updated": g.get("meta", {}).get("updated", "")}
         meta_out.update(g)
@@ -253,7 +251,7 @@ def main():
     print("rankings/ removed (merged into heroes/ranking.json)")
 
     # ---------- 9. verify: no stray flat json, all files parse ----------
-    flat = [p for p in A.glob("*.json")]
+    flat = list(A.glob("*.json"))
     assert not flat, f"flat json remains: {flat}"
     all_json = sorted(A.rglob("*.json"))
     for p in all_json:

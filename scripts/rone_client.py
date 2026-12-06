@@ -16,9 +16,10 @@ from __future__ import annotations
 import json
 import logging
 import time
+from collections.abc import Callable, Mapping
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse, urlunparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -69,7 +70,15 @@ def validated_base(value: str) -> str:
 class AllowlistedRedirectHandler(HTTPRedirectHandler):
     """Reject redirects to hosts outside the explicitly documented Rone domains."""
 
-    def redirect_request(self, request: Request, file: Any, code: int, message: str, headers: Any, new_url: str) -> Request | None:
+    def redirect_request(
+        self,
+        request: Request,
+        file: Any,
+        code: int,
+        message: str,
+        headers: Any,
+        new_url: str,
+    ) -> Request | None:
         parsed = urlparse(new_url)
         validated_base(f"{parsed.scheme}://{parsed.netloc}")
         return super().redirect_request(request, file, code, message, headers, new_url)
@@ -159,13 +168,24 @@ def _get_with_retries(
                 if alternative is not None:
                     base = alternative
             exc.close()
-            LOGGER.warning("Rone API HTTP %d; retrying in %.1fs (attempt %d/%d)", exc.code, delay, attempt + 1, MAX_ATTEMPTS)
+            LOGGER.warning(
+                "Rone API HTTP %d; retrying in %.1fs (attempt %d/%d)",
+                exc.code,
+                delay,
+                attempt + 1,
+                MAX_ATTEMPTS,
+            )
             sleeper(delay)
         except (URLError, TimeoutError) as exc:
             if attempt + 1 >= MAX_ATTEMPTS:
                 raise RoneError(f"Rone API request failed: {exc}") from exc
             delay = min(float(2 ** attempt), MAX_RETRY_AFTER_SECONDS)
-            LOGGER.warning("Rone API request failed; retrying in %.1fs (attempt %d/%d)", delay, attempt + 1, MAX_ATTEMPTS)
+            LOGGER.warning(
+                "Rone API request failed; retrying in %.1fs (attempt %d/%d)",
+                delay,
+                attempt + 1,
+                MAX_ATTEMPTS,
+            )
             sleeper(delay)
     if body is None:
         raise RoneError("Rone API returned no response body")

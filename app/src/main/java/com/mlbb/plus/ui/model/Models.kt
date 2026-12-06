@@ -711,6 +711,7 @@ private fun JSONObject.optStr(key: String, def: String = ""): String {
         else -> def
     }
 }
+
 private fun JSONObject.optStrNonBlank(key: String, def: String): String =
     optStr(key, def).ifBlank { def }
 

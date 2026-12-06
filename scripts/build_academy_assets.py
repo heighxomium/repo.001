@@ -46,12 +46,13 @@ import json
 import logging
 import re
 import sys
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 try:  # package import (scripts.build_academy_assets) used by the unit tests
-    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
+    from .build_hero_rankings import load_roster
     from .rone_assets import (
         atomic_write_json,
         bump_updated,
@@ -63,9 +64,11 @@ try:  # package import (scripts.build_academy_assets) used by the unit tests
         positive_int,
         rounded,
     )
-    from .build_hero_rankings import load_roster
+    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
 except ImportError:  # direct script execution: python3 scripts/build_academy_assets.py
+    from build_hero_rankings import load_roster
     from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
+
     from rone_assets import (
         atomic_write_json,
         bump_updated,
@@ -77,7 +80,6 @@ except ImportError:  # direct script execution: python3 scripts/build_academy_as
         positive_int,
         rounded,
     )
-    from build_hero_rankings import load_roster
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app/src/main/assets"
@@ -400,8 +402,8 @@ def project_equipment(
         ]
         # "2207;3212" / "3206;" → [2207, 3212] / [3206]; junk and zeros dropped.
         targets: list[int] = []
-        for piece in _text(data.get("targetequipid")).split(";"):
-            piece = piece.strip()
+        for raw_piece in _text(data.get("targetequipid")).split(";"):
+            piece = raw_piece.strip()
             if piece.isdigit() and int(piece) > 0 and int(piece) not in targets:
                 targets.append(int(piece))
         entry["buildsIntoIds"] = targets
@@ -442,7 +444,11 @@ def _legacy_component_counts(
     if isinstance(components, list):
         counts: dict[int, int] = {}
         for entry in components:
-            if not isinstance(entry, dict) or type(entry.get("id")) is not int or type(entry.get("quantity")) is not int:
+            if (
+                not isinstance(entry, dict)
+                or type(entry.get("id")) is not int
+                or type(entry.get("quantity")) is not int
+            ):
                 return None
             if entry["id"] <= 0 or entry["quantity"] <= 0 or entry.get("quantityVerified") is not True:
                 return None
@@ -701,9 +707,15 @@ def project_builds(payload: Mapping[str, Any], lane: str) -> list[dict[str, Any]
             "emblemId": positive_int(build.get("runeid"), f"{endpoint}: build[{index}].runeid")
             if type(build.get("runeid")) is int else 0,
             "emblemName": _text(emblem_data.get("emblemname")) if isinstance(emblem_data, dict) else "",
-            "emblemAttributes": _lines(emblem_attr.get("emblemattr") if isinstance(emblem_attr, dict) else None),
-            "talentIds": [positive_int(value, f"{endpoint}: build[{index}].new_rune_skill") for value in build["new_rune_skill"]]
-            if isinstance(build.get("new_rune_skill"), list) else [],
+            "emblemAttributes": _lines(
+                emblem_attr.get("emblemattr") if isinstance(emblem_attr, dict) else None
+            ),
+            "talentIds": [
+                positive_int(value, f"{endpoint}: build[{index}].new_rune_skill")
+                for value in build["new_rune_skill"]
+            ]
+            if isinstance(build.get("new_rune_skill"), list)
+            else [],
             "spellId": positive_int(build.get("skillid"), f"{endpoint}: build[{index}].skillid")
             if type(build.get("skillid")) is int else 0,
             "spellName": _text(spell_inner.get("skillname")) if isinstance(spell_inner, dict) else "",
@@ -1160,7 +1172,20 @@ def stage_heroes(
                 update.update(projected)
                 update["durationLane"] = lanes[0][1]
         updates[hero_id] = update
-    return _write_sidecar(academy_path, document, records, updates, label="heroes", generated_at=generated_at, dry_run=dry_run)
+    return _write_sidecar(
+        academy_path,
+        document,
+        records,
+        updates,
+        label="heroes",
+        generated_at=generated_at,
+        dry_run=dry_run,
+    )
+
+
+def _is_rate(value: object) -> bool:
+    """True for a finite numeric rate; bool is an int subclass and is never a rate."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _normalize_academy_record(record: dict[str, Any]) -> dict[str, Any]:
@@ -1169,33 +1194,22 @@ def _normalize_academy_record(record: dict[str, Any]) -> dict[str, Any]:
     builds = row.get("builds")
     if isinstance(builds, list):
         row["builds"] = [
-            {
-                **build,
-                **{
-                    key: rounded(build[key])
-                    for key in ("pickRate", "winRate")
-                    if isinstance(build.get(key), (int, float)) and not isinstance(build.get(key), bool)
-                },
-            }
-            if isinstance(build, dict) else build
+            {**build, **{key: rounded(build[key]) for key in ("pickRate", "winRate") if _is_rate(build.get(key))}}
+            if isinstance(build, dict)
+            else build
             for build in builds
         ]
     buckets = row.get("durationWinRate")
     if isinstance(buckets, list):
-        row["durationWinRate"] = [
-            {
-                **bucket,
-                **{
-                    "winRate": rounded(bucket["winRate"])
-                    for _ in (0,)
-                    if isinstance(bucket.get("winRate"), (int, float)) and not isinstance(bucket.get("winRate"), bool)
-                },
-            }
-            if isinstance(bucket, dict) else bucket
-            for bucket in buckets
-        ]
+        normalized_buckets = []
+        for bucket in buckets:
+            if isinstance(bucket, dict) and _is_rate(bucket.get("winRate")):
+                normalized_buckets.append({**bucket, "winRate": rounded(bucket["winRate"])})
+            else:
+                normalized_buckets.append(bucket)
+        row["durationWinRate"] = normalized_buckets
     total = row.get("durationTotalWinRate")
-    if isinstance(total, (int, float)) and not isinstance(total, bool):
+    if _is_rate(total):
         row["durationTotalWinRate"] = rounded(total)
     return row
 
@@ -1271,17 +1285,32 @@ def stage_audit(source: Any, roster_path: Path = DEFAULT_ROSTER) -> int:
     if new_titles:
         LOGGER.warning("%d academy hero id(s) are absent from the catalogue: %s", len(new_titles), new_titles)
     if lane_mismatches:
-        LOGGER.warning("%d hero lane assignment(s) disagree with the academy lane endpoint", len(lane_mismatches))
+        LOGGER.warning(
+            "%d hero lane assignment(s) disagree with the academy lane endpoint",
+            len(lane_mismatches),
+        )
     return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--stage", choices=STAGES, required=True, help="which stage to run")
     parser.add_argument("--fetch", action="store_true", help="fetch from the documented Rone hosts")
-    parser.add_argument("--input-dir", type=Path, help="read captured responses from this directory instead of the network")
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        help="read captured responses from this directory instead of the network",
+    )
     parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument("--assets-dir", type=Path, default=ASSETS, help="asset directory to read and write (default: the bundled app assets)")
+    parser.add_argument(
+        "--assets-dir",
+        type=Path,
+        default=ASSETS,
+        help="asset directory to read and write (default: the bundled app assets)",
+    )
     parser.add_argument("--roster", type=Path, help="heroes.json roster (default: <assets-dir>/catalog/heroes.json)")
     parser.add_argument("--dry-run", action="store_true", help="report what would change without writing any file")
     args = parser.parse_args(argv)

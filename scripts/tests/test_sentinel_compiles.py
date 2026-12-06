@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Compile and behavior checks for the native integrity sentinel (sentinel.cpp).
 
 The sentinel has two code paths: the Android path (JNI_OnLoad, /proc, the APK
@@ -21,7 +22,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SENTINEL = ROOT / "app" / "src" / "main" / "cpp" / "sentinel.cpp"
 JNI_STUB = ROOT / "scripts" / "testdata" / "jni-stub"
 
@@ -76,15 +77,14 @@ class SentinelCompileTest(unittest.TestCase):
     """Both code paths must compile with warnings enabled."""
 
     def compile(self, *defines: str, host: bool) -> None:
-        with tempfile.TemporaryDirectory() as work:
-            command = [CXX, "-std=c++17", "-Wall", "-Wextra", "-O2", "-fsyntax-only"]
-            if host:
-                command += ["-DSENTINEL_HOST_TEST"]
-            else:
-                command += ["-I", str(JNI_STUB)]
-            command += list(defines) + [str(SENTINEL)]
-            result = subprocess.run(command, capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
+        command = [CXX, "-std=c++17", "-Wall", "-Wextra", "-O2", "-fsyntax-only"]
+        if host:
+            command.append("-DSENTINEL_HOST_TEST")
+        else:
+            command += ["-I", str(JNI_STUB)]
+        command += [*defines, str(SENTINEL)]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_android_path_compiles_pinned(self) -> None:
         self.compile(*PIN_DEFINES, host=False)

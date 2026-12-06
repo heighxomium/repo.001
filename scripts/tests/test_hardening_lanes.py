@@ -14,11 +14,11 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import hardening_lanes as hardening  # noqa: E402
+from scripts import hardening_lanes as hardening
 
 DOC = ROOT / "docs" / "main" / "hardening.md"
 
@@ -205,7 +205,7 @@ class VerifyApkTests(unittest.TestCase):
     def test_renamed_classes_pass_and_kept_classes_do_not_count(self):
         apk = make_apk(self.root / "app.apk")
         mapping = self.write_mapping(MAPPING_FIXTURE)
-        checks, failures = hardening.verify_apk(apk, mapping, None)
+        checks, _failures = hardening.verify_apk(apk, mapping, None)
         r8 = next(check for check in checks if check.name == "r8 mapping")
         self.assertEqual(r8.status, "pass")
         renamed = hardening._renamed_app_classes(mapping)
@@ -222,7 +222,7 @@ class VerifyApkTests(unittest.TestCase):
 
     def test_missing_mapping_file_fails(self):
         apk = make_apk(self.root / "app.apk")
-        checks, failures = hardening.verify_apk(apk, self.root / "nope.txt", None)
+        checks, _failures = hardening.verify_apk(apk, self.root / "nope.txt", None)
         r8 = next(check for check in checks if check.name == "r8 mapping")
         self.assertEqual(r8.status, "fail")
 
@@ -277,7 +277,7 @@ class VerifyApkTests(unittest.TestCase):
         apk = make_apk(self.root / "app.apk")
         for value in ("", "UNPINNED", "not-a-digest", "AB" * 31):
             with self.subTest(value=value), mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": value}):
-                checks, failures = hardening.verify_apk(apk, None, None, require_pin=True)
+                checks, _failures = hardening.verify_apk(apk, None, None, require_pin=True)
                 pin = next(check for check in checks if check.name == "signer cert pinned")
                 self.assertEqual(pin.status, "fail")
 

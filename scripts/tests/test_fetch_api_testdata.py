@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Offline tests for the API study crawler (scripts/fetch_api_testdata.py).
 
 No test touches the network: the fetcher and the writer are injected, so the
@@ -11,8 +12,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-if str(Path(__file__).resolve().parent.parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if str(Path(__file__).resolve().parents[2]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts import fetch_api_testdata as crawler
 from scripts.rone_client import RoneError
@@ -210,23 +211,24 @@ class LoggingTests(unittest.TestCase):
         self.assertIn("crawl done:", output)
 
     def test_a_failed_request_is_logged_with_its_path_before_raising(self) -> None:
-        with self.assertLogs("fetch_api_testdata", level="ERROR") as captured:
-            with self.assertRaises(RoneError):
-                crawler.crawl(
-                    self.OUT,
-                    (126,),
-                    ("heroes",),
-                    RecordingFetch(fail_paths=("/api/heroes/126/stats",)),
-                    write=RecordingWriter(),
-                )
+        with self.assertLogs("fetch_api_testdata", level="ERROR") as captured, self.assertRaises(RoneError):
+            crawler.crawl(
+                self.OUT,
+                (126,),
+                ("heroes",),
+                RecordingFetch(fail_paths=("/api/heroes/126/stats",)),
+                write=RecordingWriter(),
+            )
         self.assertIn("FAILED /api/heroes/126/stats", "\n".join(captured.output))
 
     def test_paginated_endpoints_log_their_page_count(self) -> None:
         first = envelope([{"data": {"id": 1}}, {"data": {"id": 2}}])
         second = envelope([{"data": {"id": 3}}])
-        with mock.patch.object(crawler, "fetch_pages", return_value=(first, second)):
-            with self.assertLogs("fetch_api_testdata", level="INFO") as captured:
-                merged = crawler.default_fetch("/api/academy/equipment", {})
+        with (
+            mock.patch.object(crawler, "fetch_pages", return_value=(first, second)),
+            self.assertLogs("fetch_api_testdata", level="INFO") as captured,
+        ):
+            merged = crawler.default_fetch("/api/academy/equipment", {})
         self.assertEqual(len(merged["data"]["records"]), 3)
         self.assertIn("2 pages fetched, records merged", "\n".join(captured.output))
 
@@ -242,21 +244,27 @@ class LoggingTests(unittest.TestCase):
 
 class MainTests(unittest.TestCase):
     def test_logging_is_verbose_by_default(self) -> None:
-        with mock.patch.object(crawler.logging, "basicConfig") as basic:
-            with mock.patch.object(crawler, "crawl", return_value=([], 0)):
-                crawler.main([])
+        with (
+            mock.patch.object(crawler.logging, "basicConfig") as basic,
+            mock.patch.object(crawler, "crawl", return_value=([], 0)),
+        ):
+            crawler.main([])
         self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.INFO)
 
     def test_quiet_flag_reduces_logging_to_warnings_and_errors(self) -> None:
-        with mock.patch.object(crawler.logging, "basicConfig") as basic:
-            with mock.patch.object(crawler, "crawl", return_value=([], 0)):
-                crawler.main(["-q"])
+        with (
+            mock.patch.object(crawler.logging, "basicConfig") as basic,
+            mock.patch.object(crawler, "crawl", return_value=([], 0)),
+        ):
+            crawler.main(["-q"])
         self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.WARNING)
 
     def test_verbose_flag_asks_for_debug_detail(self) -> None:
-        with mock.patch.object(crawler.logging, "basicConfig") as basic:
-            with mock.patch.object(crawler, "crawl", return_value=([], 0)):
-                crawler.main(["-v"])
+        with (
+            mock.patch.object(crawler.logging, "basicConfig") as basic,
+            mock.patch.object(crawler, "crawl", return_value=([], 0)),
+        ):
+            crawler.main(["-v"])
         self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.DEBUG)
 
     def test_main_returns_zero_after_a_successful_crawl(self) -> None:

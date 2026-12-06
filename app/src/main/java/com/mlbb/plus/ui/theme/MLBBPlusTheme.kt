@@ -101,57 +101,6 @@ fun MLBBPlusTheme(content: @Composable () -> Unit) {
     )
 }
 
-// Back-compat aliases
-val SurfaceDark = MLBBPlusColors.GithubBg
-val SurfaceCard = MLBBPlusColors.GithubCard
-val SurfaceMid = MLBBPlusColors.GithubCard
-val SurfaceElevated = MLBBPlusColors.GithubBorder
-val TextPrimary = MLBBPlusColors.GithubText
-val TextSecondary = MLBBPlusColors.GithubSecondary
-val TextDisabled = MLBBPlusColors.GithubSecondary
-val MLBBGold = MLBBPlusColors.Gold
-val SuccessGreen = MLBBPlusColors.Green
-val ErrorRed = MLBBPlusColors.Red
-val InfoBlue = MLBBPlusColors.Blue
-val MLBBRed = MLBBPlusColors.Red
-val MLBBTeal = MLBBPlusColors.Teal
-val MLBBBlue = MLBBPlusColors.Blue
-val TierSPlus = Color(0xFFFFE55C)
-val TierAPlus = Color(0xFF79B8FF)
-
-/** Legacy dark-palette aliases kept only for backwards compatibility. */
-object AppUiColors {
-    val GithubBg = Color(0xFF0B0E14)
-    val GithubCard = Color(0xFF151B27)
-    val GithubSurface = Color(0xFF202A39)
-    val GithubBorder = Color(0xFF2B394B)
-    val GithubText = Color(0xFFF2F5FA)
-    val GithubSecondary = Color(0xFFADB8C8)
-    val GithubDisabled = Color(0xFFADB8C8)
-    val Header = Color(0xFF111925)
-    val Gold = Color(0xFFFFD45A)
-    val GoldDark = Color(0xFFC99A25)
-    val GoldBg = Color(0xFFFFD45A).copy(alpha = 0.15f)
-    val Green = Color(0xFF3DDC97)
-    val Red = Color(0xFFE85B70)
-    val Orange = Color(0xFFF5A623)
-    val Blue = Color(0xFF68AFFF)
-    val Teal = Color(0xFF42D6C5)
-    val BlueOld = Blue
-    val TierS = Gold
-    val TierA = Blue
-    val TierB = GithubSecondary
-    val PatchBuff = Green
-    val PatchNerf = Red
-    val PatchRevamp = Gold
-    val PatchAdjust = GithubSecondary
-    val PatchReversion = Orange
-    val Advanced = Orange
-    val AdvancedBg = Orange.copy(alpha = 0.15f)
-    val OP = Gold
-    val Meta = Green
-}
-
 object AppTheme {
     val colors: AppExtendedColors
         @Composable

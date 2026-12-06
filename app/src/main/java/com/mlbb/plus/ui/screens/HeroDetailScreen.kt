@@ -165,7 +165,7 @@ fun HeroDetailScreen(
                         )
                         if (hero.tierUpdated.isNotBlank()) {
                             Text(
-                                text = "Meta snapshot ${hero.tierUpdated}",
+                                text = stringResource(R.string.hero_meta_snapshot, hero.tierUpdated),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -178,23 +178,29 @@ fun HeroDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
                         AppStatusBadge(
-                            text = "WIN ${"%.1f".format(hero.winRate * 100)}%",
+                            text = stringResource(R.string.hero_stat_win, "%.1f".format(hero.winRate * 100)),
                             color = MaterialTheme.colorScheme.primary
                         )
                         AppStatusBadge(
-                            text = "PICK ${"%.1f".format(hero.pickRate * 100)}%",
+                            text = stringResource(R.string.hero_stat_pick, "%.1f".format(hero.pickRate * 100)),
                             color = MaterialTheme.colorScheme.secondary
                         )
                         AppStatusBadge(
-                            text = "BAN ${"%.1f".format(hero.banRate * 100)}%",
+                            text = stringResource(R.string.hero_stat_ban, "%.1f".format(hero.banRate * 100)),
                             color = MaterialTheme.colorScheme.tertiary
                         )
                         // Rank within the measured roster and the producer's low-sample flag.
                         if (hero.hasTrackedData && hero.compositeRank > 0) {
-                            AppStatusBadge(text = "META #${hero.compositeRank}", color = MaterialTheme.colorScheme.primary)
+                            AppStatusBadge(
+                                text = stringResource(R.string.badge_meta_rank, hero.compositeRank),
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
                         if (hero.lowSample) {
-                            AppStatusBadge(text = "LOW SAMPLE", color = MaterialTheme.colorScheme.tertiary)
+                            AppStatusBadge(
+                                text = stringResource(R.string.badge_low_sample),
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
                         }
                     }
                 }
@@ -273,7 +279,7 @@ fun HeroDetailScreen(
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "Source: Mobile Legends Wiki (Fandom)",
+                                        text = stringResource(R.string.source_fandom),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -316,7 +322,7 @@ fun HeroDetailScreen(
                                 }
                             }
                             Text(
-                                text = "Source: Rone Arena API (arena.rone.dev)",
+                                text = stringResource(R.string.source_rone),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -342,9 +348,21 @@ fun HeroDetailScreen(
                                 ).joinToString(" • ").takeIf { it.isNotBlank() }
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)) {
-                                MeterRow(label = "WIN", fraction = hero.winRate, color = MaterialTheme.colorScheme.primary)
-                                MeterRow(label = "PICK", fraction = hero.pickRate, color = MaterialTheme.colorScheme.secondary)
-                                MeterRow(label = "BAN", fraction = hero.banRate, color = MaterialTheme.colorScheme.tertiary)
+                                MeterRow(
+                                    label = stringResource(R.string.rate_label_win),
+                                    fraction = hero.winRate,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                MeterRow(
+                                    label = stringResource(R.string.rate_label_pick),
+                                    fraction = hero.pickRate,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                MeterRow(
+                                    label = stringResource(R.string.rate_label_ban),
+                                    fraction = hero.banRate,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
                             }
                             // Positions and scores from the generated rankings block; absent on untracked heroes.
                             if (hero.hasTrackedData) {
@@ -352,18 +370,33 @@ fun HeroDetailScreen(
                                     modifier = Modifier.padding(top = AppDimens.Space12),
                                     verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                                 ) {
-                                    if (hero.compositeRank > 0) LabelValueRow(label = "Composite rank", value = "#${hero.compositeRank} of $trackedCount")
-                                    if (hero.winRateRank > 0) LabelValueRow(label = "Win-rate rank", value = "#${hero.winRateRank} of $trackedCount")
-                                    if (hero.metaScore > 0f) LabelValueRow(label = "Meta score", value = "%.1f".format(hero.metaScore))
-                                    if (hero.adjustedScore > 0f) LabelValueRow(label = "Pick-adjusted score", value = "%.1f".format(hero.adjustedScore))
+                                    if (hero.compositeRank > 0) LabelValueRow(
+                                        label = stringResource(R.string.label_composite_rank),
+                                        value = stringResource(R.string.value_rank_of, hero.compositeRank, trackedCount)
+                                    )
+                                    if (hero.winRateRank > 0) LabelValueRow(
+                                        label = stringResource(R.string.label_win_rate_rank),
+                                        value = stringResource(R.string.value_rank_of, hero.winRateRank, trackedCount)
+                                    )
+                                    if (hero.metaScore > 0f) LabelValueRow(
+                                        label = stringResource(R.string.label_meta_score),
+                                        value = "%.1f".format(hero.metaScore)
+                                    )
+                                    if (hero.adjustedScore > 0f) LabelValueRow(
+                                        label = stringResource(R.string.label_adjusted_score),
+                                        value = "%.1f".format(hero.adjustedScore)
+                                    )
                                     if (hero.lowSample) {
-                                        AppStatusBadge(text = "LOW SAMPLE", color = MaterialTheme.colorScheme.tertiary)
+                                        AppStatusBadge(
+                                        text = stringResource(R.string.badge_low_sample),
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
                                     }
                                 }
                             }
                             // Untracked heroes already carry their tier provenance in the subtitle.
                             if (hero.hasTrackedData) {
-                                ProvenanceLine(text = "Measured rates: Rone Arena API (arena.rone.dev) • all ranks • trailing 7 days")
+                                ProvenanceLine(text = stringResource(R.string.provenance_measured_rates))
                             }
                         }
 
@@ -371,7 +404,7 @@ fun HeroDetailScreen(
                             AppCard {
                                 SectionHeader(title = "7-DAY TREND", subtitle = "Win, pick and ban rate per day")
                                 TrendChart(days = hero.trendDays)
-                                ProvenanceLine(text = "Statistics provided by Rone Arena API (arena.rone.dev)")
+                                ProvenanceLine(text = stringResource(R.string.provenance_statistics))
                             }
                         }
                     }
@@ -533,7 +566,10 @@ fun HeroDetailScreen(
                                                 )
                                                 // Talent tier from the emblems endpoint; hidden when unpublished (0).
                                                 if (talent.tier > 0) {
-                                                    AppStatusBadge(text = "TIER ${talent.tier}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    AppStatusBadge(
+                                                        text = stringResource(R.string.badge_talent_tier, talent.tier),
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
                                                 }
                                             }
                                             Text(
@@ -841,7 +877,7 @@ private fun SkillsBody(hero: Hero, enriched: Boolean) {
         }
     }
     if (enriched) {
-        ProvenanceLine(text = "Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)")
+        ProvenanceLine(text = stringResource(R.string.provenance_skill_text))
     }
 }
 

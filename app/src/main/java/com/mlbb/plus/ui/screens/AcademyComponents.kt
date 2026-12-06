@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.icons.AppIcon
@@ -102,8 +104,14 @@ internal fun AcademyBuildCard(
                 overflow = TextOverflow.Ellipsis
             )
             if (build.hasRates) {
-                AppStatusBadge(text = "PICK ${percentText(build.pickRate)}", color = MaterialTheme.colorScheme.secondary)
-                AppStatusBadge(text = "WIN ${percentText(build.winRate)}", color = MaterialTheme.colorScheme.primary)
+                AppStatusBadge(
+                    text = stringResource(R.string.badge_pick_rate, percentText(build.pickRate)),
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                AppStatusBadge(
+                    text = stringResource(R.string.badge_win_rate, percentText(build.winRate)),
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
         if (slots.isNotEmpty()) {
@@ -231,7 +239,10 @@ internal fun DurationWinRateChart(
             verticalAlignment = Alignment.Top
         ) {
             if (overallWinRate != null && overallWinRate > 0f) {
-                AppStatusBadge(text = "OVERALL ${percentText(overallWinRate)}", color = overallLineColor)
+                AppStatusBadge(
+                    text = stringResource(R.string.badge_overall_rate, percentText(overallWinRate)),
+                    color = overallLineColor
+                )
             }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space4)) {
@@ -379,7 +390,12 @@ internal fun TrendChart(days: List<HeroTrendDay>, modifier: Modifier = Modifier)
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "WR ${percentText(day.winRate)} • PICK ${percentText(day.pickRate)} • BAN ${percentText(day.banRate)}",
+                        text = stringResource(
+                            R.string.badge_win_pick_ban,
+                            percentText(day.winRate),
+                            percentText(day.pickRate),
+                            percentText(day.banRate)
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )

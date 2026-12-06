@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -49,20 +50,20 @@ import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyEquipment
+import com.mlbb.plus.ui.model.BuildTreeNode
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
-import com.mlbb.plus.ui.model.BuildTreeNode
 import com.mlbb.plus.ui.model.HeroLaneBuildSummary
-import com.mlbb.plus.ui.model.ItemBuildTree
 import com.mlbb.plus.ui.model.Item
+import com.mlbb.plus.ui.model.ItemBuildTree
 import com.mlbb.plus.ui.model.groupBuildUsesByLane
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class ItemDetailTab(val label: String) {
     OVERVIEW("Overview"),
@@ -329,7 +330,10 @@ fun ItemDetailScreen(
                                             .joinToString(", ")
                                             .takeIf { it.isNotBlank() }
                                             ?.let { base ->
-                                                AppStatusBadge(text = "Upgrade of $base", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                AppStatusBadge(
+                                                    text = stringResource(R.string.badge_upgrade_of, base),
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
                                             }
                                     }
                                 }
@@ -395,7 +399,7 @@ fun ItemDetailScreen(
                             )
                             if (componentTree.isEmpty()) {
                                 Text(
-                                    text = "Base tier item — no component prerequisites.",
+                                    text = stringResource(R.string.item_base_tier_note),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -436,10 +440,24 @@ fun ItemDetailScreen(
                                 title = "MEASURED USAGE",
                                 subtitle = "Hero tiles show pick-weighted win rate across that hero's builds with this item"
                             )
-                            LabelValueRow(label = "Builds", value = "${buildUses.size}")
-                            LabelValueRow(label = "Heroes", value = "$heroCount")
-                            buildWinRate?.let { LabelValueRow(label = "Average build win rate", value = percentText(it)) }
-                            LabelValueRow(label = "Lanes", value = buildsByLane.keys.joinToString(", "))
+                            LabelValueRow(
+                                label = stringResource(R.string.label_builds),
+                                value = buildUses.size.toString()
+                            )
+                            LabelValueRow(
+                                label = stringResource(R.string.label_heroes),
+                                value = heroCount.toString()
+                            )
+                            buildWinRate?.let {
+                                LabelValueRow(
+                                    label = stringResource(R.string.label_average_build_win_rate),
+                                    value = percentText(it)
+                                )
+                            }
+                            LabelValueRow(
+                                label = stringResource(R.string.label_lanes),
+                                value = buildsByLane.keys.joinToString(", ")
+                            )
                         }
                         // Heroes that build it, banded by lane; one tile per hero per lane.
                         buildsByLane.forEach { (lane, summaries) ->
@@ -484,7 +502,7 @@ fun ItemDetailScreen(
                             SectionHeader(title = "HERO SYNERGIES")
                             if (synergyHeroes.isEmpty()) {
                                 Text(
-                                    text = "No hero synergy data for this item.",
+                                    text = stringResource(R.string.item_no_synergy),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -501,7 +519,7 @@ fun ItemDetailScreen(
                             SectionHeader(title = "EFFECTIVE AGAINST")
                             if (matchupHeroes.isEmpty()) {
                                 Text(
-                                    text = "No matchup data for this item.",
+                                    text = stringResource(R.string.item_no_matchups),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -603,7 +621,7 @@ private fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
         }
         if (winRate != null) {
             Text(
-                text = "WR ${percentText(winRate)}",
+                text = stringResource(R.string.badge_win_rate_short, percentText(winRate)),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (winRate >= 0.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 maxLines = 1

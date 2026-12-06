@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Offline tests for the shared Rone HTTP client.
 
 No test touches the network: the transport and the sleep function are injected,
@@ -12,10 +13,10 @@ import unittest
 import urllib.error
 from pathlib import Path
 
-if str(Path(__file__).resolve().parent.parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if str(Path(__file__).resolve().parents[2]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.rone_client import (  # noqa: E402
+from scripts.rone_client import (
     API_BASES,
     MAX_RESPONSE_BYTES,
     MIN_REQUEST_INTERVAL_SECONDS,
@@ -49,9 +50,8 @@ class BaseAndUrlTests(unittest.TestCase):
             ("https://user:pass@arena.rone.dev/api", "documented HTTPS Rone hosts"),
             ("https://arena.rone.dev:8443/api", "standard HTTPS port"),
         ):
-            with self.subTest(value=value):
-                with self.assertRaisesRegex(RoneError, message):
-                    validated_base(value)
+            with self.subTest(value=value), self.assertRaisesRegex(RoneError, message):
+                validated_base(value)
 
     def test_build_url_keeps_path_and_query(self) -> None:
         url = build_url(API_BASES[0], "/api/heroes/rank", {"days": 7, "rank": "all", "index": 1})

@@ -50,7 +50,7 @@ python3 scripts/build_academy_assets.py  --stage reference --fetch
 python3 scripts/build_academy_assets.py  --stage equipment --fetch
 python3 scripts/build_academy_assets.py  --stage heroes    --fetch
 python3 scripts/validate_assets.py                               # must pass before committing
-python3 -m unittest discover -s scripts -p "test_*.py"           # tooling tests
+python3 -m unittest discover -s scripts/tests -p "test_*.py"           # tooling tests
 ```
 
 Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push triggers the CDN sync (§4).
@@ -119,5 +119,5 @@ MLBBDex's public API (used once, for the lane reconciliation) is CC BY-SA data f
 
 1. Add the stage to the right script (or a new script that imports `rone_client` / `rone_assets`); write only additive keys unless the file is new.
 2. Register a new file in `DatasetStore.files` (its own group), in the `release.yml` commit list, in `validate_assets.py`, and in the asset tables of [`data.md`](data.md). A new file must never be required for the first release that ships it.
-3. Add fixtures and tests under `scripts/test_*.py`; keep `--input-json` replay working.
+3. Add fixtures and tests under `scripts/tests/test_*.py`; keep `--input-json` replay working.
 4. Document the endpoints consumed and the provider terms in [`links.md`](links.md); re-read Rone's `HOSTED_API_TERMS.md` and the OpenAPI `deprecated` flags when the API version changes.

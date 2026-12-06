@@ -1,15 +1,15 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import java.io.IOException
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.net.URL
-import javax.net.ssl.HttpsURLConnection
 
 /**
  * One line of the Settings download log.

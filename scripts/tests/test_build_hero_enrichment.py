@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Offline tests for the Rone hero enrichment producer.
 
 Fixtures are trimmed copies of real captured responses (hero 122, Nolan), so
@@ -15,10 +16,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-if str(Path(__file__).resolve().parent.parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if str(Path(__file__).resolve().parents[2]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.build_hero_enrichment import (  # noqa: E402
+from scripts import build_hero_enrichment as enrichment
+from scripts.build_hero_enrichment import (
     CapturedSource,
     RoneError,
     _matchup_meta,
@@ -32,9 +34,8 @@ from scripts.build_hero_enrichment import (  # noqa: E402
     stage_matchups,
     stage_trends,
 )
-from scripts import build_hero_enrichment as enrichment  # noqa: E402
 
-ASSETS = Path(__file__).resolve().parent.parent / "app/src/main/assets"
+ASSETS = Path(__file__).resolve().parents[2] / "app/src/main/assets"
 STAMP = "2026-12-05T21:22:08Z"
 NOLAN_SKILLS = [
     {"name": "Dimensional Rift", "type": "Passive", "description": "Curated passive text."},
@@ -64,9 +65,11 @@ def detail_payload(hero_id: int = 122) -> dict[str, object]:
                             {"skillid": 12240, "skillname": "Dimensional Rift", "skilldesc": "Rifts pull enemies.",
                              "skillcd&cost": "", "skilltag": [{"tagid": 33, "tagname": "Damage"}]},
                             {"skillid": 12210, "skillname": "Expansion", "skilldesc": "Rectangular cut.",
-                             "skillcd&cost": "CD: 2.5   Energy Cost: 25", "skilltag": [{"tagid": 32, "tagname": "AOE"}]},
+                             "skillcd&cost": "CD: 2.5   Energy Cost: 25",
+                             "skilltag": [{"tagid": 32, "tagname": "AOE"}]},
                             {"skillid": 12220, "skillname": "Gauge", "skilldesc": "Charge and slash.",
-                             "skillcd&cost": "CD: 2.5   Energy Cost: 25", "skilltag": [{"tagid": 81, "tagname": "Mobility"}]},
+                             "skillcd&cost": "CD: 2.5   Energy Cost: 25",
+                             "skilltag": [{"tagid": 81, "tagname": "Mobility"}]},
                             {"skillid": 12230, "skillname": "Fracture", "skilldesc": "Three slashes.",
                              "skillcd&cost": "CD: 21", "skilltag": [{"tagid": 31, "tagname": "Burst"}]},
                         ]}],
@@ -88,12 +91,34 @@ def combos_payload(hero_id: int = 122) -> dict[str, object]:
     return {
         "code": 0,
         "data": {"records": [
-            {"data": {"hero_id": hero_id, "title": "TEAMFIGHT COMBOS", "desc": "Engage with skill 2, then ultimate.",
-                      "skill_id": [{"data": {"skillid": 12220}}, {"data": {"skillid": 12200}}, {"data": {"skillid": 12210}},
-                                   {"data": {"skillid": 12220}}, {"data": {"skillid": 12230}}]}},
-            {"data": {"hero_id": hero_id, "title": "LANING COMBOS", "desc": "Catch with skill 2, activate the rift.",
-                      "skill_id": [{"data": {"skillid": 12220}}, {"data": {"skillid": 12200}}, {"data": {"skillid": 12210}},
-                                   {"data": {"skillid": 12220}}, {"data": {"skillid": 12210}}]}},
+            {
+                "data": {
+                    "hero_id": hero_id,
+                    "title": "TEAMFIGHT COMBOS",
+                    "desc": "Engage with skill 2, then ultimate.",
+                    "skill_id": [
+                        {"data": {"skillid": 12220}},
+                        {"data": {"skillid": 12200}},
+                        {"data": {"skillid": 12210}},
+                        {"data": {"skillid": 12220}},
+                        {"data": {"skillid": 12230}},
+                    ],
+                }
+            },
+            {
+                "data": {
+                    "hero_id": hero_id,
+                    "title": "LANING COMBOS",
+                    "desc": "Catch with skill 2, activate the rift.",
+                    "skill_id": [
+                        {"data": {"skillid": 12220}},
+                        {"data": {"skillid": 12200}},
+                        {"data": {"skillid": 12210}},
+                        {"data": {"skillid": 12220}},
+                        {"data": {"skillid": 12210}},
+                    ],
+                }
+            },
         ], "total": 2},
     }
 
@@ -517,7 +542,10 @@ class CliTests(unittest.TestCase):
         self.assertEqual(self._record("synergies")["counters"], [34, 112, 83, 11, 121])
         # Schema v2: per-row legacy blocks are gone; meta blocks carry provenance.
         self.assertNotIn("legacyMatchup", self._record("synergies"))
-        self.assertIn("matchupMeta", json.loads((self.assets / "heroes" / "synergies.json").read_text(encoding="utf-8")))
+        self.assertIn(
+            "matchupMeta",
+            json.loads((self.assets / "heroes" / "synergies.json").read_text(encoding="utf-8")),
+        )
         self.assertNotEqual(self._record("ranking")["patchTrend"], 0.0)
 
     def test_audit_reports_roster_findings_and_writes_nothing(self) -> None:
@@ -542,9 +570,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_a_source_must_be_chosen(self) -> None:
-        with self.assertRaises(SystemExit):
-            with contextlib.redirect_stderr(io.StringIO()):
-                enrichment.main(["--stage", "trends", "--assets-dir", str(self.assets)])
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            enrichment.main(["--stage", "trends", "--assets-dir", str(self.assets)])
 
 
 if __name__ == "__main__":

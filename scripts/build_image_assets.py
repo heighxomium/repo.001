@@ -52,23 +52,25 @@ import logging
 import struct
 import sys
 import time
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 try:  # package import (scripts.build_image_assets) used by the unit tests
-    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
-    from .rone_assets import atomic_write_json, load_json_document, positive_int
     from .build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
     from .build_hero_enrichment import project_roster
+    from .rone_assets import atomic_write_json, load_json_document, positive_int
+    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
 except ImportError:  # direct script execution: python3 scripts/build_image_assets.py
-    from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
-    from rone_assets import atomic_write_json, load_json_document, positive_int
     from build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
     from build_hero_enrichment import project_roster
+    from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
+
+    from rone_assets import atomic_write_json, load_json_document, positive_int
 
 LOGGER = logging.getLogger("build_image_assets")
 
@@ -97,7 +99,7 @@ FAMILY_EDGE_PX: dict[str, int] = {
 }
 ALLOWED_IMAGE_HOSTS = frozenset({"wsrv.nl", "images.weserv.nl", "akmweb.youngjoygame.com"})
 PROXY_HOSTS = frozenset({"wsrv.nl", "images.weserv.nl"})
-STAGES: tuple[str, ...] = ("all",) + tuple(FAMILY_DIRS)
+STAGES: tuple[str, ...] = ("all", *FAMILY_DIRS)
 
 
 @dataclass(frozen=True)
@@ -275,7 +277,12 @@ def extract_spells(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
             inner = data.get("__data")
             if not isinstance(inner, dict):
                 raise RoneError(f"/api/academy/spells: records[{index}].data.__data must be an object")
-            target = _target("spells", inner.get("skillid"), inner.get("skillicon"), f"/api/academy/spells: records[{index}]")
+            target = _target(
+                "spells",
+                inner.get("skillid"),
+                inner.get("skillicon"),
+                f"/api/academy/spells: records[{index}]",
+            )
             if target is not None:
                 targets.append(target)
     return targets
@@ -290,7 +297,12 @@ def extract_talents(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
             skill = data.get("emblemskill")
             if not isinstance(skill, dict):
                 raise RoneError(f"/api/academy/emblems: records[{index}].data.emblemskill must be an object")
-            target = _target("talents", skill.get("skillid"), skill.get("skillicon"), f"/api/academy/emblems: records[{index}]")
+            target = _target(
+                "talents",
+                skill.get("skillid"),
+                skill.get("skillicon"),
+                f"/api/academy/emblems: records[{index}]",
+            )
             if target is not None:
                 targets.append(target)
     return targets
@@ -302,7 +314,12 @@ def extract_emblems(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
     for page in pages:
         for index, record in enumerate(_records_of(page, "/api/academy/roles"), start=1):
             data = _data_of(record, f"/api/academy/roles: records[{index}]")
-            target = _target("emblems", data.get("emblem_id"), data.get("emblem_icon"), f"/api/academy/roles: records[{index}]")
+            target = _target(
+                "emblems",
+                data.get("emblem_id"),
+                data.get("emblem_icon"),
+                f"/api/academy/roles: records[{index}]",
+            )
             if target is not None:
                 targets.append(target)
     return targets
@@ -314,7 +331,12 @@ def extract_equipment(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
     for page in pages:
         for index, record in enumerate(_records_of(page, "/api/academy/equipment"), start=1):
             data = _data_of(record, f"/api/academy/equipment: records[{index}]")
-            target = _target("equipment", data.get("equipid"), data.get("equipicon"), f"/api/academy/equipment: records[{index}]")
+            target = _target(
+                "equipment",
+                data.get("equipid"),
+                data.get("equipicon"),
+                f"/api/academy/equipment: records[{index}]",
+            )
             if target is not None:
                 targets.append(target)
     return targets
@@ -354,7 +376,7 @@ _EXTRACTORS: dict[str, Callable[[Iterable[Mapping[str, Any]]], list[IconTarget]]
 
 
 def collect_targets(
-    source: "CapturedSource | LiveSource",
+    source: CapturedSource | LiveSource,
     families: Sequence[str],
     *,
     catalog_item_ids: Mapping[str, int] | None = None,
@@ -507,7 +529,7 @@ def fetch_image(url: str, transport: Callable[[str, float], bytes], sleeper: Cal
     for attempt in range(1, IMAGE_FETCH_ATTEMPTS + 1):
         try:
             return transport(url, IMAGE_FETCH_TIMEOUT_SECONDS)
-        except Exception as exc:  # transport-specific errors vary (urllib, fake)
+        except Exception as exc:  # noqa: BLE001 - every transport raises its own type
             last_error = exc
             if attempt < IMAGE_FETCH_ATTEMPTS:
                 sleeper(float(attempt))
@@ -627,7 +649,10 @@ def verify_manifest(assets_dir: Path, manifest: Mapping[str, Any]) -> list[str]:
             data = file_path.read_bytes()
             digest = sha256_hex(data)
             if entry.get("sha256") != digest:
-                problems.append(f"manifest: {path} sha256 drifted (manifest {str(entry.get('sha256'))[:12]}…, disk {digest[:12]}…)")
+                problems.append(
+                    f"manifest: {path} sha256 drifted "
+                    f"(manifest {str(entry.get('sha256'))[:12]}…, disk {digest[:12]}…)"
+                )
             if entry.get("bytes") != len(data):
                 problems.append(f"manifest: {path} byte count drifted ({entry.get('bytes')} vs {len(data)})")
     return problems

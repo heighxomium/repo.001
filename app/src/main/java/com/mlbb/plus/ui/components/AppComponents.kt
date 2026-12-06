@@ -517,38 +517,6 @@ fun EmptyState(
     }
 }
 
-/** Error state with retry button. */
-@Composable
-fun ErrorState(
-    messageRes: Int,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(AppDimens.Space24),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-    ) {
-        AppIcon(
-            icon = AppIcons.TriangleExclamation,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            size = 28.dp
-        )
-        Text(
-            text = stringResource(messageRes),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Center
-        )
-        AppOutlinedButton(onClick = onRetry) {
-            Text(stringResource(R.string.action_retry))
-        }
-    }
-}
-
 /** Loading state with circular indicator and label. */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {

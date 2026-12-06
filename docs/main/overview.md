@@ -103,7 +103,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 A change is ready when:
 
 - `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` succeeds (CI job `ci`).
-- `python3 -m unittest discover -s scripts -p "test_*.py"` passes and `python3 scripts/validate_assets.py` reports no failures (CI job `python-tests`).
+- `python3 -m unittest discover -s scripts/tests -p "test_*.py"` passes and `python3 scripts/validate_assets.py` reports no failures (CI job `python-tests`).
 - Every referenced hero/item id resolves; matchup arrays have no self-links or duplicates; guide picks and core items either resolve or are documented as unlinked.
 - `catalog/heroes.json`, `catalog/items.json` and `patches/latest.json` agree on the bare patch number; no guide declares `meta.latest = true` on an older patch.
 - Every new dataset key is either rendered, consumed by a validator/lookup, or listed as an intentional exclusion in the plan that introduced it; every surface stays usable when the key is absent.

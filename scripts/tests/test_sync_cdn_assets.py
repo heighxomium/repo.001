@@ -12,17 +12,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.sync_cdn_assets import (  # noqa: E402
-    CdnSyncError,
+from scripts.sync_cdn_assets import (
     DEFAULT_PREFIX,
     DEFAULT_REPO_NAME,
     DEFAULT_REPO_OWNER,
     DEFAULT_REPO_REF,
     DEFAULT_SOURCE,
+    CdnSyncError,
     build_commit_message,
     main,
     sync_json_assets,
@@ -153,9 +153,8 @@ class SyncCdnAssetsTests(unittest.TestCase):
             "C:repo.001/datasets",
         ]
         for candidate in bad_prefixes:
-            with self.subTest(prefix=candidate):
-                with self.assertRaises(CdnSyncError):
-                    validate_prefix(candidate)
+            with self.subTest(prefix=candidate), self.assertRaises(CdnSyncError):
+                validate_prefix(candidate)
 
     def test_rejects_symlink_in_source_and_target(self) -> None:
         self._seed_sample_source()
@@ -217,9 +216,11 @@ class SyncCdnAssetsTests(unittest.TestCase):
     def test_cli_sync_and_print_commit_message(self) -> None:
         self._seed_sample_source()
         stdout = io.StringIO()
-        with self.assertLogs("scripts.sync_cdn_assets", level="INFO") as logs:
-            with contextlib.redirect_stdout(stdout):
-                code = main([
+        with (
+            self.assertLogs("scripts.sync_cdn_assets", level="INFO") as logs,
+            contextlib.redirect_stdout(stdout),
+        ):
+            code = main([
                     "--source", str(self.source),
                     "--target-repo", str(self.cdn),
                     "--print-commit-message",

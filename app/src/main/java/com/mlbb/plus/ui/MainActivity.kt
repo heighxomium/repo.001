@@ -65,6 +65,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.LoadingState
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.navigation.AppRoute
@@ -333,6 +334,17 @@ private fun MLBBPlusApp(
                         popEnterTransition = { EnterTransition.None },
                         popExitTransition = { ExitTransition.None }
                     ) {
+                        // GameData.load runs before setContent, so this branch normally never
+                        // composes. It exists so a generation that failed to load (or a future
+                        // asynchronous load) shows one honest loading state instead of five
+                        // different empty states, and so isDataReady is actually consumed.
+                        if (!uiState.isDataReady) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                LoadingState()
+                            }
+                            return@NavHost
+                        }
+
                         composable<AppRoute.HomeRoute> {
                             HomeScreen(
                                 selectedRole = uiState.selectedRole,

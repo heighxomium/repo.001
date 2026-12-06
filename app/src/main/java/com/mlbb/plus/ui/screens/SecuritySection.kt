@@ -25,11 +25,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
 import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.security.IntegritySignal
 import com.mlbb.plus.security.IntegrityVerdict
@@ -196,7 +198,7 @@ private fun SecurityDetails(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
-            text = "HARDENING LANES",
+            text = stringResource(R.string.security_hardening_lanes),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -243,7 +245,7 @@ private fun SecurityDetails(
             )
         }
         Text(
-            text = "Runs on this device only: RootBeer root indicators, debugger and " +
+            text = stringResource(R.string.security_device_only) +
                 "debug-build detection, and the installed signing certificate. " +
                 "Nothing is uploaded. A renamed or re-signed copy of the app is stopped " +
                 "at launch; every other result is informational.",

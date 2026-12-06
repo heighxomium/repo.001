@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 ASSET_SOURCE = ROOT / "app" / "src" / "main" / "assets"
 VALIDATOR = ROOT / "scripts" / "validate_assets.py"
 
@@ -418,7 +418,9 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
         # The rank ladder was removed from the app; a reference file that still carries it is
         # from an older producer run. The app never reads it, so this is a warning, not a failure.
         def edit(data):
-            data["ranks"] = [{"division": 1, "name": "Warrior", "level": 1, "levelLabel": "III", "rankIdStart": 1, "rankIdEnd": 4}]
+            data["ranks"] = [
+                {"division": 1, "name": "Warrior", "level": 1, "levelLabel": "III", "rankIdStart": 1, "rankIdEnd": 4}
+            ]
 
         self.edit_json("academy/reference.json", edit)
         result = self.assert_passes(self.run_validator())

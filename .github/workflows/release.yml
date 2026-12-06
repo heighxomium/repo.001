@@ -58,8 +58,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install the Python linter
+        run: python3 -m pip install --disable-pip-version-check "ruff==0.17.6"
+
+      - name: Lint the Python tooling
+        run: ruff check scripts
+
       - name: Run Python unit tests
-        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
@@ -98,7 +104,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run Python unit tests
-        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - name: Validate bundled assets (pre-flight)
         run: python3 scripts/validate_assets.py
@@ -221,8 +227,13 @@ jobs:
       # freshly committed dataset (after `update_assets`), so producer tests that read the
       # bundled sidecars must run here too (run #302: three validator tests were seed-bound
       # and only surfaced after the first real enrichment).
+      - name: Lint the Python tooling
+        run: |
+          python3 -m pip install --disable-pip-version-check "ruff==0.17.6"
+          ruff check scripts
+
       - name: Test producers, asset validator, CDN sync, and hardening tooling
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
@@ -383,7 +394,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
         working-directory: source
         run: |
-          python3 scripts/test_sync_cdn_assets.py
+          python3 -m unittest scripts.tests.test_sync_cdn_assets
           python3 scripts/validate_assets.py
 
       - name: Check out public CDN repository

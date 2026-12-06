@@ -41,40 +41,44 @@ import json
 import logging
 import sys
 import time
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 try:  # package import (scripts.build_hero_enrichment) used by the unit tests
+    from .build_hero_rankings import load_roster
+    from .rone_assets import (
+        TREND_RATE_DECIMALS,
+        atomic_write_json,
+        bump_updated,
+        fraction,
+        iso_utc,
+        load_json_document,
+        load_sidecar,
+        overlay_by_id,
+        positive_int,
+        record_ids,
+        rounded,
+        signed_fraction,
+    )
     from .rone_client import (
         API_BASES,
         MIN_REQUEST_INTERVAL_SECONDS,
         RoneError,
         fetch_pages,
     )
-    from .rone_assets import (
-        atomic_write_json,
-        bump_updated,
-        fraction,
-        iso_utc,
-        load_json_document,
-        load_sidecar,
-        overlay_by_id,
-        positive_int,
-        record_ids,
-        rounded,
-        TREND_RATE_DECIMALS,
-        signed_fraction,
-    )
-    from .build_hero_rankings import load_roster
 except ImportError:  # direct script execution: python3 scripts/build_hero_enrichment.py
+    from build_hero_rankings import load_roster
     from rone_client import (
         API_BASES,
         MIN_REQUEST_INTERVAL_SECONDS,
         RoneError,
         fetch_pages,
     )
+
     from rone_assets import (
+        TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
         fraction,
@@ -85,10 +89,8 @@ except ImportError:  # direct script execution: python3 scripts/build_hero_enric
         positive_int,
         record_ids,
         rounded,
-        TREND_RATE_DECIMALS,
         signed_fraction,
     )
-    from build_hero_rankings import load_roster
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app/src/main/assets"
@@ -159,8 +161,8 @@ def _skill_levels(value: Any) -> list[int]:
     if isinstance(value, bool) or not isinstance(value, (int, str)):
         return []
     levels: list[int] = []
-    for part in str(value).split("/"):
-        part = part.strip()
+    for raw_part in str(value).split("/"):
+        part = raw_part.strip()
         if not part.lstrip("-").isdigit():
             continue
         level = int(part)
@@ -358,9 +360,18 @@ def project_trends(payload: Mapping[str, Any]) -> dict[str, Any] | None:
             raise RoneError(f"{endpoint}: win_rate[{index}].date must be an ISO date")
         points.append({
             "date": date,
-            "winRate": rounded(fraction(point.get("win_rate"), f"{endpoint}: win_rate[{index}].win_rate"), TREND_RATE_DECIMALS),
-            "pickRate": rounded(fraction(point.get("app_rate"), f"{endpoint}: win_rate[{index}].app_rate"), TREND_RATE_DECIMALS),
-            "banRate": rounded(fraction(point.get("ban_rate"), f"{endpoint}: win_rate[{index}].ban_rate"), TREND_RATE_DECIMALS),
+            "winRate": rounded(
+                fraction(point.get("win_rate"), f"{endpoint}: win_rate[{index}].win_rate"),
+                TREND_RATE_DECIMALS,
+            ),
+            "pickRate": rounded(
+                fraction(point.get("app_rate"), f"{endpoint}: win_rate[{index}].app_rate"),
+                TREND_RATE_DECIMALS,
+            ),
+            "banRate": rounded(
+                fraction(point.get("ban_rate"), f"{endpoint}: win_rate[{index}].ban_rate"),
+                TREND_RATE_DECIMALS,
+            ),
         })
     points.sort(key=lambda point: point["date"])
     if len({point["date"] for point in points}) != len(points):
@@ -368,7 +379,7 @@ def project_trends(payload: Mapping[str, Any]) -> dict[str, Any] | None:
     if len(points) > TREND_WINDOW_DAYS:
         points = points[-TREND_WINDOW_DAYS:]
     # Derived from the rounded series so `validate_assets`' consistency check
-    # (patchTrend == last − first of the stored points) holds exactly.
+    # (patchTrend == last - first of the stored points) holds exactly.
     patch_trend = rounded(points[-1]["winRate"] - points[0]["winRate"], TREND_RATE_DECIMALS)
     # Schema v2: trendUpdated/trendWindow/trendAttribution are hoisted to the
     # document-level `trendMeta` block by stage_trends.
@@ -581,7 +592,7 @@ def stage_detail(
     single malformed payload aborted the stage and left the sidecar untouched
     (the 2026-12-05 run-#302 detail failure).
     """
-    document, records = load_sidecar(skills_path)
+    _document, records = load_sidecar(skills_path)
     skills_by_id = {
         record["id"]: record.get("skills") if isinstance(record.get("skills"), list) else []
         for record in records
@@ -686,9 +697,10 @@ def _normalize_trend_record(record: dict[str, Any]) -> dict[str, Any]:
         # exactly what validate_assets checks.
         if len(points) >= 2 and isinstance(row.get("patchTrend"), (int, float)):
             first, last = points[0], points[-1]
-            if isinstance(first, dict) and isinstance(last, dict) \
-                    and isinstance(first.get("winRate"), (int, float)) and isinstance(last.get("winRate"), (int, float)):
-                row["patchTrend"] = rounded(last["winRate"] - first["winRate"], TREND_RATE_DECIMALS)
+            first_win = first.get("winRate") if isinstance(first, dict) else None
+            last_win = last.get("winRate") if isinstance(last, dict) else None
+            if isinstance(first_win, (int, float)) and isinstance(last_win, (int, float)):
+                row["patchTrend"] = rounded(last_win - first_win, TREND_RATE_DECIMALS)
     return row
 
 
@@ -869,9 +881,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage", choices=STAGES, required=True, help="which stage to run")
     parser.add_argument("--fetch", action="store_true", help="fetch from the documented Rone hosts")
-    parser.add_argument("--input-dir", type=Path, help="read captured responses from this directory instead of the network")
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        help="read captured responses from this directory instead of the network",
+    )
     parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument("--assets-dir", type=Path, default=ASSETS, help="asset directory to read and write (default: the bundled app assets)")
+    parser.add_argument(
+        "--assets-dir",
+        type=Path,
+        default=ASSETS,
+        help="asset directory to read and write (default: the bundled app assets)",
+    )
     parser.add_argument("--roster", type=Path, help="heroes.json roster (default: <assets-dir>/catalog/heroes.json)")
     parser.add_argument("--dry-run", action="store_true", help="report what would change without writing any file")
     args = parser.parse_args(argv)

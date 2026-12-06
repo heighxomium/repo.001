@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for scripts/build_image_assets.py (image datasets — canvas §6).
 
 Run: python3 -m unittest scripts.test_build_image_assets
@@ -14,7 +15,7 @@ from pathlib import Path
 from scripts import build_image_assets as images
 from scripts.rone_client import RoneError
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 TEST_API = REPO / "test" / "api"
 
 # Real 1x1 PNG (RGBA) and a hand-rolled 1x1 VP8L webp header; SVG is the shape
@@ -245,7 +246,10 @@ class FetchDisciplineTests(unittest.TestCase):
 
     def test_live_source_surface_is_the_six_documented_routes(self) -> None:
         seen: list[str] = []
-        empty = {"code": 0, "data": {"records": [{"data": {"hero_id": 7, "hero": {"data": {"name": "Stub"}}}}], "total": 1}}
+        empty = {
+            "code": 0,
+            "data": {"records": [{"data": {"hero_id": 7, "hero": {"data": {"name": "Stub"}}}}], "total": 1},
+        }
 
         def fake_fetch(path, params=None, **kwargs):
             seen.append(path)
@@ -277,7 +281,10 @@ class FetchDisciplineTests(unittest.TestCase):
         # equipid and carries no icon). Pointing the source at /expanded made the
         # equipment family silently empty, so pin the route itself.
         seen: list[str] = []
-        empty = {"code": 0, "data": {"records": [{"data": {"hero_id": 7, "hero": {"data": {"name": "Stub"}}}}], "total": 1}}
+        empty = {
+            "code": 0,
+            "data": {"records": [{"data": {"hero_id": 7, "hero": {"data": {"name": "Stub"}}}}], "total": 1},
+        }
 
         def fake_fetch(path, params=None, **kwargs):
             seen.append(path)

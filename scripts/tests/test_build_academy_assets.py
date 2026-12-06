@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Unit tests for `build_academy_assets` (Academy reference datasets producer).
 
 Every test is offline: the network source is replaced with stubs, and stage
@@ -14,10 +15,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import build_academy_assets as academy  # noqa: E402
-from rone_client import RoneError  # noqa: E402
+from scripts import build_academy_assets as academy
+from scripts.rone_client import RoneError
 
 # --------------------------------------------------------------------------- #
 # Response stubs shaped like the live endpoints
@@ -62,7 +63,7 @@ def _equipment(equip_id, name, tips="", skills=(), equiptype="1", typename="Dama
         "equiptips": tips, "equiptype": equiptype, "equiptypename": typename, "targetequipid": target,
     }
     for position, skill in enumerate(skills, start=1):
-        data["equipskill%d" % position] = skill
+        data[f"equipskill{position}"] = skill
     return {"data": data}
 
 
@@ -78,7 +79,9 @@ def _build(item_ids, pick, win, rune=20005, talents=(111, 122, 131), spell="Flic
     return {
         "equipid": list(item_ids), "runeid": rune, "skillid": 20100, "new_rune_skill": list(talents),
         "emblem": {"data": {"emblemid": rune, "emblemname": "Assassin",
-                             "emblemattr": {"emblemattr": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n"}}},
+                             "emblemattr": {
+                                 "emblemattr": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n"
+                             }}},
         "battleskill": {"data": {"__data": {"skillname": spell}}},
         "build_pick_rate": pick, "build_win_rate": win,
     }
@@ -191,7 +194,9 @@ class ProjectionTests(unittest.TestCase):
             academy.project_spells(_envelope([]))
 
     def test_talents_read_emblemskill(self):
-        talents = academy.project_talents(_envelope([_talent(61020, "Swift", tier=1), _talent(61010, "Weapons Master")]))
+        talents = academy.project_talents(
+            _envelope([_talent(61020, "Swift", tier=1), _talent(61010, "Weapons Master")])
+        )
         self.assertEqual([talent["id"] for talent in talents], [61010, 61020])
         self.assertEqual(talents[0]["name"], "Weapons Master")
         self.assertEqual(talents[0]["tier"], 2)
@@ -199,7 +204,9 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(talents[1]["tier"], 1)
 
     def test_roles_split_attributes_and_require_title(self):
-        roles = academy.project_roles(_envelope([_role(20002, "Tank", "HP +5\nPhysical DEF +2"), _role(20001, "All", "")]))
+        roles = academy.project_roles(
+            _envelope([_role(20002, "Tank", "HP +5\nPhysical DEF +2"), _role(20001, "All", "")])
+        )
         self.assertEqual([role["id"] for role in roles], [20001, 20002])
         self.assertEqual(roles[1]["attributes"], ["HP +5", "Physical DEF +2"])
         self.assertEqual(roles[0]["attributes"], [])
@@ -353,7 +360,8 @@ class ProjectionTests(unittest.TestCase):
 
     def test_builds_tolerate_missing_optional_fields(self):
         builds = academy.project_builds(_builds_payload(4, [{"equipid": [1]}]), "Mid")
-        self.assertEqual(builds, [{"lane": "Mid", "itemIds": [1], "emblemId": 0, "emblemName": "", "emblemAttributes": [],
+        self.assertEqual(builds, [{
+            "lane": "Mid", "itemIds": [1], "emblemId": 0, "emblemName": "", "emblemAttributes": [],
                                    "talentIds": [], "spellId": 0, "spellName": "", "pickRate": 0.0, "winRate": 0.0}])
 
     def test_builds_reject_malformed_rows(self):
@@ -377,7 +385,9 @@ class ProjectionTests(unittest.TestCase):
         with self.assertRaises(RoneError):
             academy.project_duration_win_rate(_envelope([{"data": {"total_win_rate": 0.5}}]))
         with self.assertRaises(RoneError):
-            academy.project_duration_win_rate(_envelope([{"data": {"time_win_rate": [{"time_min": "10", "win_rate": 0.5}]}}]))
+            academy.project_duration_win_rate(
+                _envelope([{"data": {"time_win_rate": [{"time_min": "10", "win_rate": 0.5}]}}])
+            )
 
     def test_hero_titles_keyed_by_hero_id(self):
         titles = academy.project_hero_titles(_catalog_payload([(133, "Esper Assassin"), (1, "Miya")]))
@@ -649,7 +659,9 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             assets = Path(tmp) / "assets"
             (assets / "catalog").mkdir(parents=True)
-            (assets / "catalog" / "heroes.json").write_text(json.dumps({"heroes": [{"id": 1}, {"id": 2}]}), encoding="utf-8")
+            (assets / "catalog" / "heroes.json").write_text(
+                json.dumps({"heroes": [{"id": 1}, {"id": 2}]}), encoding="utf-8"
+            )
             captures = Path(tmp) / "captures"
             captures.mkdir()
             (captures / "hero-lane-1.json").write_text(json.dumps(_envelope([_lane_record(("4",))])), encoding="utf-8")
@@ -842,7 +854,10 @@ class ReleasePipelineContractTests(unittest.TestCase):
         text = self.DATASET_STORE.read_text(encoding="utf-8")
         for path in self.OUTPUT_PATHS:
             rel = path.relative_to(academy.ASSETS).as_posix()
-            self.assertTrue('"%s"' % rel in text, f"DatasetStore.kt must list \"{rel}\" (manifest, download, install validation)")
+            self.assertTrue(
+                f'"{rel}"' in text,
+                f'DatasetStore.kt must list "{rel}" (manifest, download, install validation)',
+            )
 
 
 if __name__ == "__main__":

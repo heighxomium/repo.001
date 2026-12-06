@@ -213,7 +213,7 @@ fun ItemsScreen(
                     onClick = { builtOnly = !builtOnly },
                     label = {
                         Text(
-                            text = "In builds • $builtCount",
+                            text = stringResource(R.string.item_in_builds, builtCount),
                             style = MaterialTheme.typography.labelMedium
                         )
                     },
@@ -586,9 +586,4 @@ private fun ItemGridTile(item: Item, onClick: () -> Unit) {
             )
         }
     }
-}
-
-@Composable
-fun ItemsScreenContent(onItemClick: (Item) -> Unit = {}) {
-    ItemsScreen(onItemClick = onItemClick)
 }

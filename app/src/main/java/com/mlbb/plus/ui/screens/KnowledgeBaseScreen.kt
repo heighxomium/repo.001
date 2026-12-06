@@ -36,20 +36,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.model.KnowledgeBaseData
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.launch
 
 @Composable
@@ -223,7 +225,7 @@ fun KnowledgeBaseScreen(
 
                         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                             Text(
-                                text = "How it works",
+                                text = stringResource(R.string.kb_how_it_works),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -247,7 +249,7 @@ fun KnowledgeBaseScreen(
                         activeEntry.table?.let { table ->
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                                 Text(
-                                    text = "Quick Reference",
+                                    text = stringResource(R.string.kb_quick_reference),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -300,7 +302,7 @@ fun KnowledgeBaseScreen(
                         if (activeEntry.mistakes.isNotEmpty()) {
                             AppCard(borderColor = ext.warning.copy(alpha = 0.5f)) {
                                 Text(
-                                    text = "COMMON MISTAKES",
+                                    text = stringResource(R.string.kb_common_mistakes),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = ext.warning
                                 )
@@ -325,7 +327,7 @@ fun KnowledgeBaseScreen(
                         activeEntry.appTip?.let { tip ->
                             AppCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                                 Text(
-                                    text = "Using this in MLBB Plus",
+                                    text = stringResource(R.string.kb_using_in_app),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -342,7 +344,7 @@ fun KnowledgeBaseScreen(
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                                 Text(
-                                    text = "Related topics",
+                                    text = stringResource(R.string.kb_related_topics),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -398,7 +400,7 @@ fun KnowledgeBaseScreen(
                                             )
                                             Column(Modifier.weight(1f)) {
                                                 Text(
-                                                    text = "Previous",
+                                                    text = stringResource(R.string.action_previous),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -431,7 +433,7 @@ fun KnowledgeBaseScreen(
                                                 horizontalAlignment = Alignment.End
                                             ) {
                                                 Text(
-                                                    text = "Next",
+                                                    text = stringResource(R.string.action_next),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )

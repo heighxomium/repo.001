@@ -51,8 +51,9 @@ import argparse
 import logging
 import sys
 import time
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 try:  # package import (scripts.fetch_api_testdata) used by the unit tests
     from .build_academy_assets import TIMELINE_DAYS, merge_pages, project_hero_lanes
@@ -60,8 +61,9 @@ try:  # package import (scripts.fetch_api_testdata) used by the unit tests
     from .rone_client import API_BASES, RoneError, fetch_pages
 except ImportError:  # direct script execution: python3 scripts/fetch_api_testdata.py
     from build_academy_assets import TIMELINE_DAYS, merge_pages, project_hero_lanes
-    from rone_assets import atomic_write_json
     from rone_client import API_BASES, RoneError, fetch_pages
+
+    from rone_assets import atomic_write_json
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -103,8 +105,8 @@ LOGGER = logging.getLogger("fetch_api_testdata")
 def parse_hero_ids(raw: str) -> tuple[int, ...]:
     """Parse a comma-separated id list, rejecting duplicates and non-ids."""
     ids: list[int] = []
-    for chunk in raw.split(","):
-        chunk = chunk.strip()
+    for raw_chunk in raw.split(","):
+        chunk = raw_chunk.strip()
         if not chunk:
             continue
         if not chunk.isdigit():
@@ -331,7 +333,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # the cause, not just "Process completed with exit code 1".
         LOGGER.error("crawl failed: %s", _describe(exc))
         return 1
-    except Exception as exc:  # noqa: BLE001 - a crash must still name itself
+    except Exception as exc:
         # Unexpected failures (a bug, a disk error) deserve the same treatment:
         # log the type and message, then re-raise so the traceback survives.
         LOGGER.error("crawl aborted: %s: %s", type(exc).__name__, _describe(exc))

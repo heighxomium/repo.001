@@ -2,7 +2,7 @@
 
 What stands between a shipped MLBB Plus APK and the commonest attack on a fan app — decompile, rename, re-sign, redistribute — and what deliberately does not. The runtime half of this page is visible on the device: **Settings → HARDENING LANES**.
 
-`scripts/hardening_lanes.py` keeps a machine-readable copy of the lane table (`LANES`); `scripts/test_hardening_lanes.py` fails when this page and the registry drift apart, so the table below is the single place a release engineer checks.
+`scripts/hardening_lanes.py` keeps a machine-readable copy of the lane table (`LANES`); `scripts/tests/test_hardening_lanes.py` fails when this page and the registry drift apart, so the table below is the single place a release engineer checks.
 
 ## Lane status
 
@@ -71,7 +71,7 @@ Verdict precedence (`IntegrityPolicy`): `REPACKAGED_BUILD` → `RESIGNED_BUILD` 
 - The pin is XOR-masked with a keystream seeded from `versionName`/`versionCode`, so the bytes a patcher would overwrite differ every release.
 - `Sentinel.arm()` refuses to run a build that cannot load its own sentinel, and `verify-apk` requires the `.so` entry in the APK — deleting the library is not a bypass.
 - Failure policy mirrors Kotlin: fail open on anything ambiguous (no signing block, unreadable file, unpinned build), fail closed only when a check ran cleanly and disagreed; the committed test certificate is report-only here too.
-- The parser compiles for the host (`-DSENTINEL_HOST_TEST`) and `scripts/test_sentinel_compiles.py` tests it against synthetic APKs with a real signing-block layout.
+- The parser compiles for the host (`-DSENTINEL_HOST_TEST`) and `scripts/tests/test_sentinel_compiles.py` tests it against synthetic APKs with a real signing-block layout.
 
 Limits: the sentinel is code inside the APK. Someone who patches `classes.dex` now also needs ARM work per release; "expensive" is not "impossible". The path the app actually defends — decompile, rename, re-sign — dies at launch. The only check that cannot be patched out is off-device (§4).
 

@@ -1,116 +1,87 @@
-# Icons in MLBB Plus — Tabler Icons (KMP)
+# Icons and emblem art
 
-Every icon in the app (main screens, navigation, buttons, and the floating
-overlay widget) is a **Tabler Icon** rendered as a Compose `ImageVector`. The
-icons come from the **`dev.seyfarth:tabler-icons-kmp` 1.0.0** dependency
-(Tabler Icons **v3.35.0**, ~6,000 icons) — nothing icon-related is bundled in
-the APK any more, and no icon font is loaded at runtime. The version is pinned
-in `gradle/libs.versions.toml`.
+## 1. Where icons come from
 
-## How icons are used
+Every glyph in the app is a **Tabler Icon** (v3.35.0, MIT) rendered in the Outlined style through `dev.seyfarth:tabler-icons-kmp` 1.0.0 (`gradle/libs.versions.toml`). No icon font, drawable or vector XML is bundled for UI glyphs; the only raster art in the app is the hero/item portraits and the five lane emblems (§5). The launcher icon is a separate adaptive XML (§6).
 
-- `ui/icons/AppIcons.kt` is the single entry point:
-  - `AppIcons` is the registry of every icon the app uses, mapped to its
-    Tabler equivalent (`AppIcons.Gear` → `TablerIcons.Outlined.Settings`).
-    Registry names are app-stable — they predate the Tabler switch and did
-    not change when the icon set was swapped, so call sites were untouched
-    by the migration.
-  - `AppIcon` is the shared renderer: a thin wrapper over Material 3 `Icon`
-    with the app's default size (`AppDimens.IconSize`, 24dp). Decorative
-    icons pass `contentDescription = null` and are hidden from accessibility
-    services, exactly like Material's `Icon`.
-- All icons render in Tabler's **Outlined** style (24dp grid, 2dp rounded
-  strokes) so the whole UI shares one stroke weight. The library also ships
-  a `Filled` category (`TablerIcons.Filled.*`) if a filled accent is ever
-  needed.
+`ui/icons/AppIcons.kt` exposes every icon as an `ImageVector` under a stable app-side name, so screens never import Tabler directly:
 
-## Mapping notes (previous Font Awesome names → Tabler)
+```kotlin
+object AppIcons {
+    val House get() = TablerIcons.Outlined.Home
+    // … 70 properties
+}
 
-The registry keeps the old FA-era property names as the stable API. Where
-Tabler has no exact equivalent, the nearest Tabler icon was chosen:
+@Composable
+fun AppIcon(
+    icon: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,     // defaults to LocalContentColor
+    size: Dp = AppDimens.IconSize,        // 24 dp; IconSizeSmall = 18 dp inline
+)
+```
 
-| Registry name | Tabler icon | Note |
-|---|---|---|
-| `LayerGroup` | `Stack2` | layered items |
-| `ClockRotateLeft` | `History` | |
-| `ShieldHalved` | `ShieldHalf` | |
-| `BookOpen` | `Book2` | open book |
-| `TriangleExclamation` | `AlertTriangle` | |
-| `Newspaper` | `News` | no `newspaper` icon in Tabler v3.35 |
-| `CircleInfo` / `CircleQuestion` | `InfoCircle` / `Help` | |
-| `CircleXmark` | `CircleX` | |
-| `CircleFill` / `Circle` | `Point` / `Circle` | status dot: filled vs hollow |
-| `Play` / `CirclePlay` | `PlayerPlay` | Tabler's play-in-circle |
-| `Stop` | `PlayerStop` | |
-| `Xmark` | `X` | |
-| `ArrowUpRightFromSquare` | `ExternalLink` | |
-| `MagnifyingGlass` | `Search` | |
-| `ArrowDownWideShort` | `SortDescending` | |
-| `Sliders` | `Adjustments` | |
-| `TrashCan` | `Trash` | |
-| `RotateRight` | `RotateClockwise` | |
-| `ArrowTrendUp/Down` | `TrendingUp` / `TrendingDown` | |
-| `WandMagicSparkles` | `Wand` | |
-| `Fire` | `Flame` | |
-| `Bullseye` | `Target` | |
-| `Lightbulb` | `Bulb` | |
-| `VolumeHigh` / `VolumeXmark` | `Volume` / `VolumeOff` | |
-| `MobileScreenButton` | `DeviceMobile` | |
-| `Gamepad` | `DeviceGamepad` | |
-| `CartShopping` | `ShoppingCart` | |
-| `Crosshairs` | `Crosshair` | |
-| `GripLines` | `GripHorizontal` | |
-| `QuoteLeft` | `Quote` | |
-| `FlagCheckered` | `FlagCheck` | no checkered flag in Tabler v3.35 |
-| `HeartPulse` | `Heartbeat` | |
+Call sites use `AppIcon(AppIcons.Gear, contentDescription = null)` (decorative) or a description for actionable icons. The bottom navigation uses `House`, `UserGroup`, `LayerGroup`, `ClockRotateLeft`, `Gear` for Home, Heroes, Items, Patch, Settings.
 
-## How to add an icon
+## 2. Registry (70 names)
 
-1. Find the icon and its name at <https://tabler.io/icons> (outline set).
-2. Add a property to `AppIcons`:
-   `val SomeIcon get() = TablerIcons.Outlined.SomeIcon`.
-3. Use `AppIcon(AppIcons.SomeIcon, contentDescription = …)`.
+| App name | Tabler Outlined | App name | Tabler Outlined | App name | Tabler Outlined |
+|---|---|---|---|---|---|
+| `House` | `Home` | `User` | `User` | `UserGroup` | `Users` |
+| `LayerGroup` | `Stack2` | `ClockRotateLeft` | `History` | `Gear` | `Settings` |
+| `ShieldHalved` | `ShieldHalf` | `Shield` | `Shield` | `Newspaper` | `News` |
+| `BookOpen` | `Book2` | `Book` | `Book` | `CircleCheck` | `CircleCheck` |
+| `TriangleExclamation` | `AlertTriangle` | `CircleInfo` | `InfoCircle` | `CircleQuestion` | `Help` |
+| `CircleXmark` | `CircleX` | `CircleFill` | `Point` | `Circle` | `Circle` |
+| `CircleCheckRegular` | `CircleCheck` | `Check` | `Check` | `Play` | `PlayerPlay` |
+| `CirclePlay` | `PlayerPlay` | `Stop` | `PlayerStop` | `Xmark` | `X` |
+| `ChevronRight` | `ChevronRight` | `ChevronDown` | `ChevronDown` | `ChevronLeft` | `ChevronLeft` |
+| `ArrowLeft` | `ArrowLeft` | `ArrowRight` | `ArrowRight` | `ArrowUpRightFromSquare` | `ExternalLink` |
+| `MagnifyingGlass` | `Search` | `ArrowDownWideShort` | `SortDescending` | `Sliders` | `Adjustments` |
+| `TrashCan` | `Trash` | `Download` | `Download` | `RotateRight` | `RotateClockwise` |
+| `Rocket` | `Rocket` | `Filter` | `Filter` | `ArrowTrendUp` | `TrendingUp` |
+| `ArrowTrendDown` | `TrendingDown` | `WandMagicSparkles` | `Wand` | `Fire` | `Flame` |
+| `Trophy` | `Trophy` | `Bullseye` | `Target` | `Stopwatch` | `Stopwatch` |
+| `Clock` | `Clock` | `Bolt` | `Bolt` | `Star` | `Star` |
+| `StarRegular` | `Star` | `Lightbulb` | `Bulb` | `ListCheck` | `ListCheck` |
+| `Microphone` | `Microphone` | `VolumeHigh` | `Volume` | `VolumeXmark` | `VolumeOff` |
+| `MobileScreenButton` | `DeviceMobile` | `Robot` | `Robot` | `Gamepad` | `DeviceGamepad` |
+| `Hammer` | `Hammer` | `CartShopping` | `ShoppingCart` | `Crosshairs` | `Crosshair` |
+| `Compass` | `Compass` | `GripLines` | `GripHorizontal` | `QuoteLeft` | `Quote` |
+| `Medal` | `Medal` | `Crown` | `Crown` | `FlagCheckered` | `FlagCheck` |
+| `HeartPulse` | `Heartbeat` | `HourglassHalf` | `Hourglass` | `Link` | `Link` |
+| `Eye` | `Eye` | | | | |
 
-The `dev.seyfarth.tablericons.outlined.*` wildcard import in `AppIcons.kt`
-already exposes every Tabler icon, so no new import is needed per icon.
+### Mapping notes
 
-## License
+The app-side names are the ones the codebase has always used; each points at the nearest Tabler glyph. Nearest matches worth knowing: `House→Home`, `UserGroup→Users`, `LayerGroup→Stack2`, `ClockRotateLeft→History`, `ShieldHalved→ShieldHalf`, `Newspaper→News`, `BookOpen→Book2`, `TriangleExclamation→AlertTriangle`, `CircleInfo→InfoCircle`, `CircleQuestion→Help`, `CircleXmark→CircleX`, `CircleFill→Point`, `Xmark→X`, `ArrowUpRightFromSquare→ExternalLink`, `MagnifyingGlass→Search`, `ArrowDownWideShort→SortDescending`, `Sliders→Adjustments`, `TrashCan→Trash`, `RotateRight→RotateClockwise`, `Fire→Flame`, `Bullseye→Target`, `Lightbulb→Bulb`, `VolumeHigh→Volume`, `VolumeXmark→VolumeOff`, `MobileScreenButton→DeviceMobile`, `Gamepad→DeviceGamepad`, `Crosshairs→Crosshair`, `GripLines→GripHorizontal`, `QuoteLeft→Quote`, `FlagCheckered→FlagCheck`, `HeartPulse→Heartbeat`, `HourglassHalf→Hourglass`. Deliberate aliases (two names, one glyph): `Play`/`CirclePlay` → `PlayerPlay`, `Star`/`StarRegular` → `Star`, `CircleCheck`/`CircleCheckRegular` → `CircleCheck`.
 
-Tabler Icons are MIT-licensed (© Paweł Kuna); the KMP wrapper library is MIT
-too. The upstream dependency is declared in `gradle/libs.versions.toml`, so no
-icon asset or license text ships inside the APK.
+## 3. Adding an icon
 
-## Lane emblems in the spell tracker (quality-enhanced)
+1. Find the glyph at <https://tabler.io/icons> (Outlined set) and note its KMP property name (`dev.seyfarth.tablericons.outlined.<Name>`).
+2. Add one property to `AppIcons`: `val Gauge get() = TablerIcons.Outlined.Gauge` — the wildcard import already covers every Tabler icon.
+3. Use it through `AppIcon(AppIcons.Gauge, …)`; do not import `TablerIcons` in a screen.
+4. Add the row to the table above.
 
-**Both** in-game shapes that name a lane render the **MLBB lane emblems**
-(assets/`lanes/{exp,jungle,mid,gold,roam}.webp`) from the community
-repository `achedon12/mlbb` (`public/visuels/lanes`, pinned commit
-`4c4b50b`): the spell tracker's five cells in the card, and mini's five lane
-circles in the pentagon. They are the same renderer (`LaneIcon`) and the same
-five files, so the two shapes can never disagree about what a lane looks like.
-The originals are 50×50 and went blurry at cell density, so the bundled copies
-are **quality-enhanced to 200×200** (4× Lanczos upscale plus an unsharp-mask
-pass, alpha preserved; a maintenance note: the enhancement recipe is documented
-here rather than scripted in `scripts/`). Both shapes render the tile at
-**20 dp** — the card inside its 22 dp cell, mini inside a 44 dp circle — so the bitmap is downsampled
-at draw time, sharp, not blurry. Upstream has not moved: the five blobs are identical
-at `4c4b50b` and at the later `a2d6ba11`, so re-pinning would change nothing.
-These are game-derived fan assets (see the provenance caveat below); in the
-card, while a cooldown runs the seconds replace the emblem, and if an asset
-fails to decode the renderer falls back to the one-letter label (`laneLetter`,
-inside `LaneIcon` in `OverlayWidgets.kt`).
+## 4. Sizes
 
-Mini also **names every lane in text** — `laneShortLabel`, 7 sp under the tile
-inside the circle and 6 sp on the bubble's ring band, spelling `ROAM · JGL · EXP
-· GOLD · MID`. Clock position was the only other thing saying which sector was which.
-The tile paid for it: mini's emblem was 28 dp and is 20 dp now, which is also what
-matched the card's size, so one tile size and one fallback letter serve both shapes
-(the per-shape fallback size `LaneIcon` briefly grew was deleted with the difference).
-Four characters is the label's budget — a 66° sector at the band's centre radius is
-~27 dp of arc, and `GOLD` at 6 sp is ~15 dp wide. A vector-redraw variant was tried and reverted on
-2026-11-29 in favour of the authentic emblems — mini was drawn as vector
-glyphs for the same reason and reverted the same way on 2026-12-01.
+`AppDimens.IconSize` = 24 dp (leading icons, buttons, navigation), `AppDimens.IconSizeSmall` = 18 dp (inline badges, chips). Every icon inside a clickable row still sits in a 48 dp touch target (`TouchTargetMin`).
 
-`scripts/validate_assets.py` checks all five files exist, parse as WebP and
-are at least 100 px on the short side, so dropping a raw 50 px original into
-the bundle warns instead of passing silently.
+## 5. Lane emblems (raster art)
+
+`assets/lanes/{exp,jungle,mid,gold,roam}.webp` — 200 × 200 WebP with alpha, from the community repository `achedon12/mlbb` (`public/visuels/lanes`, pinned commit `4c4b50b`). Both overlay shapes that name a lane render these five files: the spell tracker's five cells in the card and mini's five lane circles in the pentagon (`LaneIcon` in `ui/widgets/EnemySpellTracker.kt`; `laneAssetName` next to it is the lane → file map shared by both). The tile is drawn at 20 dp (card) and 20 dp inside mini's 44 dp circle, so the bitmap is downsampled at draw time. While a cooldown runs the seconds replace the emblem; if an asset fails to decode, the renderer falls back to the one-letter label (`laneLetter`). Mini also spells the lane under the tile (`laneShortLabel` in `ui/widgets/LaneRing.kt`: `ROAM · JGL · EXP · GOLD · MID`).
+
+Enhancement recipe (the originals are 50 × 50 and went blurry at cell density): the bundled copies were upscaled 4× to 200 × 200 with a Lanczos filter, given one unsharp-mask pass, and saved as WebP with alpha preserved. It was done once with an image editor and is deliberately not scripted in `scripts/`; a replacement emblem should follow the same three steps so the five tiles keep the same look.
+
+`scripts/validate_assets.py` fails when any of the five files is missing or unreadable and warns when the short side is under 100 px (`LANE_MIN_EDGE`), so a raw 50 px original dropped into the bundle does not pass silently. Hero and item portraits (`assets/heroes/portraits/<slug|id>.webp`, mostly 224 px; `assets/items/portraits/<id>.webp`, ~100 px) are referenced by the JSON and checked by the same validator; a missing portrait renders the letter fallback in `AssetImage`.
+
+These are game-derived fan assets — see the provenance caveat in [`links.md`](links.md#7-provenance-and-methodology).
+
+## 6. Launcher icon
+
+Adaptive icon only: `res/mipmap-anydpi-v26/ic_launcher.xml` references `drawable/ic_launcher_background.xml`, `drawable/ic_launcher_foreground.xml` and `drawable/ic_launcher_monochrome.xml` (vector XML, themed-icon ready). There are no legacy PNG densities; `minSdk 29` guarantees the adaptive path.
+
+## 7. License
+
+Tabler Icons are MIT-licensed (© Paweł Kuna); the KMP wrapper library is MIT too. The upstream dependency is declared in `gradle/libs.versions.toml`, so no icon asset or license text ships inside the APK, and no attribution screen is required or shown.

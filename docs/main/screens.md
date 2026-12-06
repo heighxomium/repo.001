@@ -1,0 +1,154 @@
+# Screens and widgets
+
+Every surface the user can reach, what it is made of, and the test tags that instrumentation and Compose UI tests can rely on. Sizes are design tokens from `ui/theme/Dimens.kt`; spacing uses `Space2…Space32`, touch targets are at least `TouchTargetMin` (48 dp), content is capped at `MaxContentWidth` (960 dp) on wide screens.
+
+## 1. Navigation graph
+
+`ui/navigation/AppRoute.kt` defines a `sealed interface` of routes; `MainActivity` hosts a `NavHost` with a Material 3 bottom `NavigationBar` on phones and a `NavigationRail` on the start edge once the window is ≥ 600 dp wide; both are shown only on the five top-level routes, and detail routes keep the parent tab selected. Content is centred and capped at `MaxContentWidth` (960 dp) on wide screens.
+
+| Route | Tab | Tag | Opens |
+|---|---|---|---|
+| `HomeRoute` | Home (`nav_tab_home`) | — | — |
+| `HeroesRoute` | Heroes (`nav_tab_heroes`) | — | `HeroDetailRoute(heroId)` from a card |
+| `HeroDetailRoute(heroId)` | Heroes | — | another hero (counters, synergies, picks) or `ItemDetailRoute` (core items, build items) |
+| `ItemsRoute` | Items (`nav_tab_items`) | — | `ItemDetailRoute(itemId)` from a card |
+| `ItemDetailRoute(itemId)` | Items | — | `HeroDetailRoute` (who builds it), `ItemDetailRoute` (build path) |
+| `PatchRoute` | Patch (`nav_tab_patch`) | — | — |
+| `SettingsRoute` | Settings (`nav_tab_settings`) | — | `KnowledgeBaseRoute` |
+| `KnowledgeBaseRoute` | Settings (selected) | — | — |
+
+State: `AppViewModel` exposes `AppUiState` (data readiness, hero/item counts, patch version, selected role and type, overlay permission/running flags, integrity state). Screen-local state (query, filters, sort, layout, selected tab) is `rememberSaveable` inside the screen.
+
+## 2. Shared building blocks
+
+`ui/components/AppComponents.kt` and `UiKit.kt`: `AppTopBar`, `AppSearchBar`, `AppCard` (16 dp `CardLarge` shape, optional click), `SectionHeader` (title + optional subtitle), `SectionLabel`, `SubHeading`, `AppStatusBadge`, `TierBadge` + `tierSemanticColor`, `roleColor`, `AppButton` / `AppOutlinedButton` / `AppTextButton`, `AppExposedDropdown`, `EmptyState` / `ErrorState` / `LoadingState`, `IconTile`, `GradientHairline`, `DetailBackBar`. Icons come from the registry in `ui/icons/AppIcons.kt` ([`icons.md`](icons.md)). Images load through `AssetImage` (Coil 3, `file:///android_asset/…` models, letter `FallbackPortrait` when an asset is missing).
+
+`ui/screens/AcademyComponents.kt` adds the data cards shared by Hero Detail and Item Detail: `AcademyBuildCard`, `CompactBuildRow`, `DurationWinRateChart`, `MeterRow`, `TrendChart`, `LabelValueRow`, `ProvenanceLine`, `percentText`.
+
+## 3. Home
+
+`HomeScreen` — the role guide panel and the overlay launcher. Two exposed dropdowns — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — drive everything below:
+
+- `AppTopBar` ("$role guide • Patch …") and a **launch card**: `AppButton` **Launch Widget** (`home_launch_button`; **Enable Widget** while the overlay permission is missing — it then opens the Android permission screen and explains "Display over other apps"), a status line "Overlay is currently running" / "Overlay is idle — ready to launch", the permission state, and — when the OEM has a separate autostart/battery switch — a battery/autostart line with "Open autostart / battery settings" (`BackgroundStartSettings.resolveBackgroundStart`). Launching runs the launch gate, checks `Settings.canDrawOverlays` and starts `WidgetOverlayService` with the selected role and type (`MainActivity.launchWidget`).
+- The **guide card** ("{Role} Guide", badge **PERMISSION ON** / **SETUP NEEDED**): when the role's guide file is missing, a notice that the overlay still gives the timer, Turtle / Lord tracker and spell cooldowns; otherwise badges "PATCH …" or "GUIDE <patch> • OLDER THAN <live patch>", "{n} TYPES", "{m} STEPS", "UPDATED <date>", then the two `AppExposedDropdown`s — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — and the selected type's blurb and playstyle line.
+- `GuideTypeBriefing` for the selected type: **WIN** / **AVOID** lines (`winCondition`, `loseCondition`), **RECOMMENDED PICKS** (`PickChip` `home_pick_<id>`: portrait, name, note, "Tier X" when the hero resolves to a catalogue id; tap opens Hero Detail), and a loadout grid (Blessing, Emblem, Spells, Core items — only the entries the profile has).
+- `MechanicsCard` "{ROLE} MECHANICS • PATCH …" (`home_mechanics_toggle`): a 56 dp header row that expands the lane notes and **RULES OF THUMB**; it **starts collapsed** (state saved per role, `rememberSaveable(guide.role)`), with a subtitle counting notes and rules.
+
+Data: `GameData.guides[role]` (`guides/<lane>/meta.json` + `<type>/profile.json` + `steps.json`; the timed steps themselves are shown in the overlay, not on Home), `GameData.heroesById`, `GameData.patchNotes.shortVersion`, the last selected role/type persisted in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot).
+
+## 4. Heroes
+
+### 4.1 Heroes list (`HeroesScreen`)
+
+Top to bottom: `AppTopBar` ("Hero Explorer", "Patch … • N heroes") → search (`heroes_search_input`) → **one chip row**: a leading **Filters** `AssistChip` (`heroes_filters_chip`, "Filters • n" when tier or lane is active) followed by role chips (`hero_role_chip_<role>`) → count / Clear (`heroes_clear_filters`) / layout toggle (`heroes_layout_toggle`) / sort (`heroes_sort_button`) → content.
+
+- **Filters sheet** (`ModalBottomSheet`): TIER chips with band sizes ("S+ • 18", `hero_tier_chip_<tier>`), LANE chips (`hero_lane_chip_<lane>`), Clear (`heroes_filters_clear`), "Show N heroes" (`heroes_filters_show`).
+- **Sorts:** Recommended (tier, then win rate), Meta rank (`compositeRank`, untracked last), Win rate, Pick rate, Ban rate (live stats first), Name.
+- **Grid:** `LazyVerticalGrid` adaptive cells (72 dp); tile = portrait, name, role, tier badge, win rate + trend arrow, lanes (`hero_card_<id>`).
+- **List:** rows with the same facts plus `META #n` and `LOW SAMPLE`; when sorted by Recommended or Meta rank the list is grouped into tier sections (`heroes_section_<tier>`).
+- Empty: `EmptyState` with "Clear filters" when any filter is active.
+
+### 4.2 Hero Detail
+
+Header: portrait, name, title, role / lane, `META #n` and `LOW SAMPLE` badges when tracked. `PrimaryTabRow` with five tabs (`hero_tab_<name>`):
+
+| Tab | Cards (each renders only when its data exists) |
+|---|---|
+| **Overview** | `SkillsCard` (`hero_skills_card`): per skill — type badge, cooldown/cost chip, tag chips, description; subtitle "Priority Ultimate › Skill 1 › Skill 2" from `skillOrder`; lore (`loreFirstParagraph` + full lore), specialty, `COMBOS` list |
+| **Stats** | `hero_meta_standing`: WIN / PICK / BAN meters, composite rank "#n of 133", win-rate rank, meta score, pick-adjusted score, `LOW SAMPLE`, tier provenance subtitle; `hero_trend_chart`: 7-day win-rate line with per-day rows and first→last delta |
+| **Builds** | "POPULAR BUILDS • <LANE>" — the most-picked build as a full `AcademyBuildCard` (`academy_build_<n>`), the rest as `CompactBuildRow` (`academy_build_<n>_collapsed`) expanding on tap; `WIN RATE BY MATCH LENGTH` (`academy_duration_chart`); `RECOMMENDED SPELLS` with Academy descriptions; emblem and talents with "TIER n" labels; `CORE BUILD` (`hero_core_item_<id>`); Academy version/date footer |
+| **Counters** | **WORKS AGAINST** (favourable matchups) and **BAD AGAINST** (toughest) as `LinkedHeroTile`s — portrait, name, measured win-rate delta when the Rone matchup data is present — with the catalogue reasons and a provenance line (source, rank scope, window, updated date) |
+| **Synergies** | **BEST PARTNERS** as `LinkedHeroTile`s with deltas and provenance |
+
+## 5. Items
+
+### 5.1 Items list (`ItemsScreen`)
+
+Search (`items_search_input`) → one chip row: **In builds • n** toggle (`items_in_builds_chip`, items at least one measured build contains) then category chips with sizes (`item_category_chip_<category>`) → count / Clear (`items_clear_filters`) / layout (`items_layout_toggle`) / sort (`items_sort_button`; the button shows short labels "Price ↑", "Price ↓", "Build WR", the menu the full ones) → grid (`LazyVerticalGrid`, `item_card_<id>`) or category-grouped list (`items_section_<category>`) showing price and category, plus "Built in n builds • 52.1% WR" for items that measured hero builds contain.
+
+Sorts (`ItemSort`): Recommended, Price: low to high (button shows "Price ↑"), Price: high to low ("Price ↓"), Most built, Build win rate ("Build WR").
+
+### 5.2 Item Detail
+
+Header: icon, name, price, category, tier. Four tabs (`item_tab_<name>`):
+
+| Tab | Content |
+|---|---|
+| **Overview** | **STATS** (`statsDetailed`), passive and active blocks, **EQUIPMENT DATA** card from the Academy table when the catalogue has gaps (type, "Upgrade of …", stat and passive tips), **RELATED ITEMS** |
+| **Build Path** | `items/buildpath.json` tree, components → this item → upgrades |
+| **Usage** | `item_usage_summary` under **MEASURED USAGE**: build count, average win rate, lanes; **BUILT BY • <LANE>** per lane with per-lane averages and `HeroBuildTile`s (hero portrait, name, win rate); provenance |
+| **Hero Links** | **HERO SYNERGIES**, **EFFECTIVE AGAINST**, **BAD AGAINST HEROES**, **GOOD AGAINST ITEMS**, **BAD AGAINST ITEMS** (catalogue `matchup.json` lists) |
+
+## 6. Patch Notes
+
+Header "Patch Notes" with the version and server summary; badges for Original / Advanced server and "Testing Only". Tabs `CURRENT` (Original Server) and `ADVANCED`. Sections: Highlights, `HERO CHANGES (n)` and `ITEM CHANGES (n)` (rows link to the hero/item; "• META" when `isMeta`), Battlefield, System, Equipment Changes, Meta Notes, **Meta heroes by lane** (live heroes with `isMeta`), Overlay guide coverage, Roam Guide. Data: `patches/latest.json`.
+
+## 7. Settings
+
+| Card | What it does | Tag |
+|---|---|---|
+| Overlay permissions & data health | reports the "Display over other apps" permission (`overlayGranted`) and the overlay's running state; opens the Android permission screen | — |
+| Guide display mode (`WidgetDisplayModeCard`) | full / simplified / mini (`FloatingGuideSettings`) | — |
+| Autostart | deep link to the OEM autostart screen (`BackgroundStartSettings.resolveAutostart`) | `settings_autostart_card` |
+| Background start | "Auto start from background" toggle (used by `WidgetBootReceiver`) + deep link to background/battery settings | `settings_background_start_card` |
+| Security (`SecuritySection`) | **HARDENING LANES**: signer verdict, root indicators, RASP signals, Play Integrity (deferred), native `.so`, resources — see [`hardening.md`](hardening.md) | — |
+| Game datasets (`DatasetUpdateCard`) | installed dataset versions, "update all", plain-text download log | — |
+| Data status & troubleshooting (`DataFilesSection`) | per-file versions and validity; guide picks missing from the catalogue | — |
+| Help & Knowledge Base | opens `KnowledgeBaseRoute` | — |
+| Version | "MLBB Plus v1.0.0" | — |
+
+## 8. Knowledge Base
+
+19 explanatory entries from `ui/model/KnowledgeBase.kt` (quick start, hero tiers, rates, counters and synergies, patch tags and servers, rotation, the five roles, macro terms, wave states, vision, CC types…). Each entry shows *How it works*, *Quick Reference*, *Common mistakes*, *Using this in MLBB Plus*, *Related topics*, with Previous / Next navigation.
+
+## 9. Floating guide overlay
+
+| Piece | File | Role |
+|---|---|---|
+| `WidgetOverlayService` | `ui/WidgetOverlayService.kt` | Foreground service hosting the overlay (`specialUse`); started from **Home ▸ Launch Widget** (`MainActivity.launchWidget`) or by `WidgetBootReceiver` after a reboot when *Auto start from background* is on and the permission is granted; starts foreground immediately, (re)targets the role on `onStartCommand`, tears down on destroy |
+| `JetOverlay` | `ui/widgets/JetOverlay.kt` | Generic `WindowManager` + `ComposeView` host: `WRAP_CONTENT` window anchored top-centre, `NOT_TOUCH_MODAL`, drag handling, per-orientation clamping |
+| `FloatingGuide` | `ui/widgets/FloatingGuide.kt` | The two shapes — **bubble** (drag to move, drop on the trash target to dismiss; in mini it carries the five lane cooldowns as charging sectors) and the opened **card** / **cluster** |
+| `FloatingGuideSettings` | `ui/FloatingGuideSettings.kt` | The display mode preference (`full` / `simplified` / `mini`, default mini) in `SharedPreferences`, with a `revision` counter so the overlay recomposes live |
+| `RoamGuideWidget` | `ui/widgets/OverlayWidgets.kt` | The guide card in two rows: header (role → type selector, objective status), body (timer, step plan with −/+, blessings). `simplified` shows the header row only |
+| `EnemySpellTrackerWidget` | `ui/widgets/EnemySpellTracker.kt` | Five enemy lanes, each with its battle-spell cooldown; `LaneSpellPickerMenu` assigns spells; lane cooldowns tick with `laneCooldownRemaining` |
+| `MiniSpellCluster` | `ui/widgets/MiniSpellCluster.kt` | Mini mode opened: the five lanes as 44 dp circles on a 43 dp-circumradius pentagon with the bundled lane emblems; the centre control folds back to the bubble |
+| `LaneRing` | `ui/widgets/LaneRing.kt` | The five lanes as clock-position sectors (EXP at 12, then clockwise), used by both the ring and the pentagon so they read the same |
+| `GuideModel` | `ui/widgets/GuideModel.kt` | `GuidePlan` / `GuideStep` / `ObjectiveTimers`: next Turtle or Lord from game time and the player's recorded slays (`guides/<lane>/meta.json` → `meta.objective_timers`), blessings, step progress |
+| `ScreenProfiles` | `ui/widgets/ScreenProfiles.kt` | Remembers the screen size and bubble position per orientation as fractions |
+| `GuideControls` | `ui/widgets/GuideControls.kt` | Small controls shared by the widgets |
+| `WidgetLayout` | `ui/widgets/WidgetLayout.kt` | Pure layout rules: the landscape width cap (`landscapeWidgetWidthDp`) and which rows a display mode shows (`widgetModeLayout`), unit-tested in `WidgetModeLayoutTest` |
+| `BackgroundStartSettings` | `ui/BackgroundStartSettings.kt` | OEM-specific deep links for autostart / battery optimisation |
+
+The overlay never loads anything from the network; it reads `GameData` (the active generation) and the bundled lane emblems.
+
+## 10. Design tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `TouchTargetMin` | 48 dp | every chip, button, tab, tile |
+| `IconSize` / `IconSizeSmall` | 24 / 18 dp | leading icons, inline icons |
+| `CardLarge` / `Card` / `Chip` / `Input` | 16 / 12 / 8 / 12 dp radius | cards, dense cards, chips, text fields |
+| `Sheet` / `Dialog` | 28 dp (sheet: top corners only) | bottom sheets, dialogs |
+| `ScreenMargin` / `ScreenMarginWide` / `CardGap` / `SectionGap` | 16 / 24 / 12 / 24 dp | page padding, wide padding, card spacing, section spacing |
+| `MaxContentWidth` | 960 dp | content cap on tablets |
+| Typography | `bodySmall` (dense card text), `bodyMedium`, `labelLarge` (tabs, buttons), `labelMedium` / `labelSmall` (chips, badges, captions), `titleMedium` (names), `titleSmall` (card titles), `titleLarge` (screen headers) | Material 3 scale from `ui/theme/Type.kt` |
+| Charts | 96 dp plot height (`TrendChart`, `DurationWinRateChart`), fixed 40–60 % window | see [`data.md` §9](data.md#9-known-limits) |
+
+## 11. Test tag index
+
+Every `testTag` in the screens (prefix tags are listed with their parameter):
+
+| Screen | Tags |
+|---|---|
+| Navigation | `nav_tab_home`, `nav_tab_heroes`, `nav_tab_items`, `nav_tab_patch`, `nav_tab_settings` |
+| Home | `home_role_dropdown`, `home_playstyle_dropdown`, `home_launch_button`, `home_mechanics_toggle`, `home_pick_<heroId>` |
+| Heroes | `heroes_search_input`, `hero_role_chip_<role>`, `heroes_filters_chip`, `hero_tier_chip_<tier>`, `hero_lane_chip_<lane>`, `heroes_filters_clear`, `heroes_filters_show`, `heroes_clear_filters`, `heroes_layout_toggle`, `heroes_sort_button`, `hero_card_<heroId>`, `heroes_section_<tier>` |
+| Hero Detail | `hero_tab_<tab>`, `hero_skills_card`, `hero_meta_standing`, `hero_trend_chart`, `academy_build_<rank>`, `academy_build_<rank>_collapsed`, `academy_build_item_<itemId>`, `academy_duration_chart`, `hero_core_item_<itemId>` |
+| Items | `items_search_input`, `items_in_builds_chip`, `item_category_chip_<category>`, `items_clear_filters`, `items_layout_toggle`, `items_sort_button`, `item_card_<itemId>`, `items_section_<category>` |
+| Item Detail | `item_tab_<tab>`, `item_usage_summary` |
+| Patch | `patch_tab_<tab>`, `patch_hero_<heroId>`, `patch_item_<itemId>` |
+| Settings | `settings_autostart_card`, `settings_autostart_open_button`, `settings_background_start_card`, `dataset_version_<fileName>` |
+| Knowledge Base | `kb_topic_<entryId>` |
+| Overlay | `overlay_card`, `overlay_header`, `overlay_role_selector`, `overlay_guide_toggle`, `overlay_guide_text`, `overlay_clock_row`, `overlay_timer_button`, `overlay_objective_button`, `overlay_spell_toggle`, `overlay_spell_<lane>`, `overlay_collapse_button`, `overlay_mini_cluster`, `overlay_mini_lane_<lane>`, `overlay_mini_return` |
+
+Tags are part of the contract: keep them stable when a layout changes. Overlay behaviour is additionally covered by JVM tests (see [`structure.md` §6](structure.md#6-tests)); there is no instrumentation suite yet.

@@ -1,0 +1,145 @@
+# Data: what the app reads
+
+Everything the app displays comes from JSON and WebP files bundled under `app/src/main/assets/`. This page is the per-file contract: what each file contains, which keys the app reads, and what happens when a key is absent. How the files are produced and refreshed is [`pipeline.md`](pipeline.md); how they are installed at runtime is [`structure.md` §4](structure.md#4-dataset-generations).
+
+## 1. Rules every file follows
+
+| Rule | Where it is enforced |
+|---|---|
+| A file is **identified by path** and grouped in the install manifest (`DatasetStore.files`) so a download can only replace whole, validated groups. | `DatasetStore` |
+| Every file carries `version` and `updated` at the top level; the Settings dataset card shows the installed version per group. | `DatasetStore.versionStatuses`, producers |
+| Records are keyed by the catalogue id (`heroes[].id`, `items[].id`); sidecar files carry **only** `id` plus their own keys and are merged into the catalogue record by id. Unknown ids are skipped with a log line, never fatal. | `JsonLoader.mergedRecords`, install-time `requireIdReferences` |
+| Optional keys are read with `opt*` and default values; a missing or malformed **optional** file yields defaults. Only `guides/<lane>/meta.json` is strict (`types` index required) and only for the lane it names. | `Models.kt`, `Guides.kt` |
+| Images are referenced by **file name** inside the JSON (`portrait`, `image`, `file`) and resolved to `assets/<dir>/<file>`; a missing image renders the letter fallback. | `AssetImage`, `validate_assets.py` |
+| No file is fetched at runtime except through the project CDN mirror, and then only as a complete, validated generation. | `DatasetUpdater`, `DatasetStore` |
+
+## 2. File map
+
+Sizes are the bundled seed on 2026-12-05. "Group" is the install-manifest group the file belongs to.
+
+| Path | Size | `version` | Records | Read by |
+|---|---|---|---|---|
+| `catalog/heroes.json` | 108.7 KB | `2.2.23-tier-2026-11-23` | 133 heroes (+ `patchChanges`, `equipmentPatchChanges`) | `JsonLoader.loadHeroes` (base record), `loadPatchNotes` (patch manifest: `patchChanges`, `equipmentPatchChanges`, `patchDate`, `patchName`, `season`) |
+| `heroes/ranking.json` | 88.9 KB | updated 2026-12-05 | 133 rows + `tierSnapshot` + `rankings` block | merged into heroes; `rankings` read separately for the META STANDING card |
+| `heroes/lore.json` | 129.0 KB | — | 133 | merged (`lore`, `loreSource`, `loreSourceUrl`) |
+| `heroes/skills.json` | 141.5 KB | — | 133 | merged (`skills[]`, `recommendedSpells`, `recommendedEmblem`) |
+| `heroes/stats.json` | 33.6 KB | — | 133 | merged into `Hero.stats` (`HeroStats`: hp, hpGrowth, attack, attackGrowth, defense, magicDefense, movementSpeed, attackSpeed) — parsed, **not rendered** in the current UI |
+| `heroes/build.json` | 25.8 KB | — | 133 | merged (`coreBuild`, `coreItems`) |
+| `heroes/synergies.json` | 136.5 KB | — | 133 | merged (`counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst`, reasons, provenance) |
+| `heroes/academy.json` | 6.5 KB | updated 2026-12-05 | 133 ids; **1 full row** (hero 122) | merged (`builds[]`, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes`) |
+| `catalog/items.json` | 50.2 KB | `2.2.23-buildtree-2026-11-23` (updated 2026-11-26) | 99 items (+ `patchChanges`, 7 `notes`) | `JsonLoader.loadItems` (base record) |
+| `items/price.json` | 12.8 KB | — | 99 | merged (`price`, `sellPrice`, `priceType`, `priceNote`) |
+| `items/buildpath.json` | 21.7 KB | `buildTreeVersion` 2.2.23 | 99 | merged (`buildPath`, `buildPathIds`, `buildsInto`) |
+| `items/stats.json` | 31.1 KB | — | 99 | merged (`stats[]`, `statsDetailed[]`) |
+| `items/description.json` | 41.2 KB | — | 99 | merged (`description`, `passive`, `active`, `lore`) |
+| `items/matchup.json` | 44.0 KB | — | 99 | merged (`goodWith(Heroes)`, `goodAgainst(Heroes)`, `badAgainst(Heroes)`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `counters`, `counteredBy`) |
+| `academy/reference.json` | 11.0 KB | `academy-2026-12-05` (gameVersion 2.1.18) | `spells` 12, `talents` 26, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
+| `academy/equipment.json` | 5.3 KB | — | 23 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card |
+| `patches/latest.json` | 6.4 KB | `2.2.23` (`latest: true`) | 10 hero changes | `JsonLoader.loadPatchNotes` |
+| `guides/<lane>/meta.json` × 5 | — | per lane (`version`, `patch`, `updated`) | `types` index | `GuideLoader`, overlay `GuideModel` |
+| `guides/<lane>/<type>/profile.json` | — | — | 1 per type | `GuideLoader` |
+| `guides/<lane>/<type>/steps.json` | — | — | steps per type (286 total) | `GuideLoader` |
+| `heroes/portraits/<slug or id>.webp` (133), `items/portraits/<id>.webp` (99), `lanes/<lane>.webp` (5) | 2.2 MB + 0.9 MB + 88 KB | — | 224 px portraits (one 128 px), ~100 px item icons, 200 px emblems | `AssetImage` via Coil (`file:///android_asset/…`); hero portrait path = `heroes/portraits/<slug, else id>.webp`, item = `items/portraits/<id>.webp`; [`icons.md` §5](icons.md#5-lane-emblems-raster-art) |
+
+Sidecar files (`heroes/*`, `items/*`) are the unit of refresh: a producer rewrites one sidecar, the catalogue stays the spine.
+
+## 3. Hero record
+
+After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` record (defaults in parentheses):
+
+| Key | Type | Used for |
+|---|---|---|
+| `id`, `name`, `title`, `role`, `secondaryRole` (`null`), `lane`, `lanes` (`[]`), `specialty` (`[]`), `difficulty` (5), `releaseYear` (2016) | catalogue | list tile, header, role/lane filters |
+| `portrait`, `image`, `file`, `slug` | catalogue | portrait lookup (`heroes/<file>`), letter fallback |
+| `description`, `tags`, `patchNotes`, `patchVersion`, `isMeta`, `isOP` | catalogue | Patch "Meta heroes by lane", badges |
+| `winRate`, `pickRate`, `banRate` (0), `tier`, `tierLegacy`, `tierPatch`, `tierSource`, `tierSourceUrl`, `tierUpdated` | `ranking.json` `heroes[]` | list rates, tier chips, provenance line |
+| `patchTrend` (0) | `ranking.json` | trend arrow in the grid |
+| `compositeRank`, `winRateRank`, `adjustedScore`, `score`, `lowSample`, `tier` | `ranking.json` → `rankings.heroes[]` (by `heroId`) | META STANDING, "Meta rank" sort, `LOW SAMPLE` badge |
+| `rankings` (block) | `ranking.json` top level | formula id, tier thresholds (`tiers`), provider, scope, `rateUnits`, `reliability`, attribution |
+| `lore`, `loreSource`, `loreSourceUrl` | `lore.json` | Overview tab |
+| `skills[]` {`name`, `type`, `description`} | `skills.json` | Skills card |
+| `skills[]` {`skillId`, `cdCost`, `tags`}, `skillOrder`, `combos[]`, `winRateDelta`, `trendDays[]` | Rone enrichment (absent in the seed — see §8) | cooldown chips, tags, priority subtitle, COMBOS, Stats tab trend chart |
+| `recommendedSpells[]`, `recommendedEmblem` {…} | `skills.json` | Builds tab |
+| `coreBuild[]`, `coreItems[]` | `build.json` | CORE BUILD |
+| `stats` {…} | `stats.json` | parsed only |
+| `counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst` (id lists), `countersReason`, `counteredBySource`, `matchupDataSource`, `matchupDataSourceUrl`, `matchupDataWindow`, `matchupDataUpdated`, `matchupDataRank`, `matchupDataCoverage` | `synergies.json` | Counters and Synergies tabs with provenance |
+| `builds[]` {`itemIds`, `emblemId`, `emblemName`, `emblemAttributes`, `spellId`, `spellName`, `talentIds`, `lane`, `pickRate`, `winRate`}, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes` | `academy.json` | POPULAR BUILDS, WIN RATE BY MATCH LENGTH, spells, emblem, talents |
+
+`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list.
+
+## 4. Item record
+
+| Key | Type | Used for |
+|---|---|---|
+| `id`, `name`, `category`, `tier`, `status`, `tags`, `patchVersion`, `portrait`, `image`, `fandomFile`, `slug` | catalogue | list tile, category chips, detail header |
+| `price`, `sellPrice`, `priceType`, `priceNote` | `price.json` | price sort and header |
+| `buildPath[]` (names), `buildPathIds[]`, `buildsInto[]` | `buildpath.json` | Build Path tab, related items |
+| `stats[]`, `statsDetailed[]` {`stat`, `value`} | `stats.json` | Overview tab |
+| `description`, `passive`, `active`, `lore` | `description.json` | Overview tab |
+| `goodWithHeroes`, `goodAgainstHeroes`, `badAgainstHeroes`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `goodWith`, `goodAgainst`, `badAgainst`, `counters`, `counteredBy` | `matchup.json` | Hero Links tab, item counters |
+| derived: build count, average win rate, lanes | `GameData.academy.indexBuildUsage` (from `heroes/academy.json` builds) | "In builds" toggle, Usage tab, Most built / Build win rate sorts |
+
+The catalogue `patchChanges` and `notes` blocks are kept for the data card and provenance; the Patch screen reads item changes from `patches/latest.json`.
+
+## 5. Academy tables
+
+`academy/reference.json` — `spells[]` {`id`, `name`, `description`, `shortDescription`}, `talents[]` {`id`, `giftId`, `name`, `tier`, `description`}, `roles[]` {`id`, `name`, `attributes`}, plus `provider`, `sourceEndpoint`, `gameVersion`, `schemaVersion`, `attribution`.
+`academy/equipment.json` — `equipment[]` {`id`, `name`, `type`, `typeName`, `buildsFromId`, `stats`, `passives`}; used to fill the EQUIPMENT DATA card when the catalogue row is thin.
+
+Both are read with `readAcademyJson`, which returns an empty table when the file or block is missing.
+
+## 6. Patch notes
+
+`patches/latest.json` (flat layout — the root *is* the Original Server block): `version`, `latest`, `date`, `server`, `season`, `title`, `summary`, `highlights[]`, `heroChanges[]` {`heroId`, `heroName`, `type`, `title`, `impact`, `changes[]`, `skillsAffected[]`, `tierChange`, `isMeta`}, `itemChanges[]` {`itemId`, `itemName`, `type`, `changes[]`}, `battlefieldChanges[]`, `systemChanges[]`, `metaNotes`, `roamGuideLink`, `source`, `previousPatch`. `loadPatchNotes` also accepts a nested `originalServer` / `advancedServer` layout and an optional `nov01` event block (`details[]`, `livePatchOnNov01`) — none of which the shipped file uses.
+
+The Original Server block is then **overlaid with the catalogue manifest** (`catalog/heroes.json`): its `patchChanges[]` ({`id`, `hero`, `type`, `detail`}) are merged into `heroChanges` by hero id (the richer entry wins, result sorted by id), and `version` (minus a `-fixed` suffix), `patchDate`, `season`, `patchName`, `source` and `equipmentPatchChanges` replace the file's values — so the card title shows the patch date, not the snapshot refresh date.
+
+The Patch screen has two tabs: **Original Server** (always) and **Advanced Server** (only while `PatchNotes.advancedServer.hasContent`; the shipped file has no `advancedServer` block, so the tab is absent). "Equipment Changes" comes from `equipmentPatchChanges`; "Meta heroes by lane" from live heroes with `isMeta`; "Overlay guide coverage" counts guide types per lane; "Roam Guide" prints `roamGuideLink`.
+
+## 7. Guides (Home panel and overlay)
+
+One directory per lane under `guides/` — `roam`, `jungle`, `mid`, `gold`, `exp` — with the same shape:
+
+```
+guides/<lane>/meta.json            index + lane-wide tables
+guides/<lane>/<type>/profile.json  one playstyle type
+guides/<lane>/<type>/steps.json    timed steps for that type
+```
+
+`meta.json` → `meta` {`game`, `title`, `version`, `patch`, `latest`, `season`, `updated`, `based_on`, `how_to_use`, `objective_timers`, `roam_mechanics`, `global_rules`, `compact_mode`, `beginner_friendly`, `adaptive_height`, `roam_types_verified`, `hero_pool_rule`, `source_audit`}, `types` (ordered ids), `blessings`, `changelog`, `objectives`, `battle_spells`.
+
+`profile.json` → `id`, `label`, `playstyle`, `heroes[]`, `strengths[]`, `weaknesses[]`, `win_condition`, `lose_condition`, `blessing`, `blessing_id`, `blessing_alt`, `battle_spells`, `battle_spells_note`, `emblem`, `emblem_note`, `objective_templates` (plus `version`, `updated`). On Home the **Position** dropdown is the role (lane) selector and **Playstyle** selects the type; neither value is stored in the profile.
+
+`steps.json` → `steps[]` {`phase`, `timeLabel`, `startSeconds`, `endSeconds`, `instruction`, `callout`, `description`, `decision`, `checklist[]`, `dont[]`, `vision`, `objective_contest`, `objective_trade`, `compact`}.
+
+Lane types in the seed: **exp** bruiser, control_mage_exp, duelist, tank_exp, teamfight · **gold** burst_gold, crit, dps, early_fighter_gold, utility_gold · **jungle** assassin, fighter, mage_burst, marksman, tank · **mid** assassin_mid, burst, control, poke, sustain_push · **roam** charge, control, crowd_control, heal, initiator, support — 26 types, 286 steps.
+
+The overlay adds `meta.objective_timers` (Turtle / Lord schedule, overriding the patch-2.2.23 defaults in `GuideModel`) and the player's recorded slays. A role whose file is missing or invalid still gets the timer, objective tracker and spell tracker.
+
+## 8. Seed coverage
+
+The bundled seed is a snapshot, not a full extraction:
+
+| Surface | Seed |
+|---|---|
+| META STANDING (`rankings.heroes[]`) | every tracked hero (133) |
+| Tier / win / pick / ban columns | every hero |
+| Academy builds, duration chart, item usage | hero 122 and its three build items only |
+| Rone enrichment (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`, `winRateDelta`, `trendDays`) | **absent** — the keys default, the cards degrade (see §9) |
+| Lore, base stats, core build, synergies | every hero |
+| Guides | all five lanes, 26 types |
+
+A fresh install therefore shows the full list, tiers and META STANDING, but POPULAR BUILDS / trend charts for other heroes only after the first dataset update produced with `enrich_heroes=true` and `update_academy=true` ([`pipeline.md`](pipeline.md)).
+
+## 9. Known limits
+
+- **Fixed chart window.** `TrendChart` and `DurationWinRateChart` always draw 40–60 % on the y axis; a point outside clamps at the edge rather than rescaling.
+- **Absent-safe enrichment.** Without the Rone keys the Skills card shows name/type/description only (no cooldown chip, no tags, no priority line), COMBOS is hidden, and the Stats tab has no 7-day chart.
+- **One-hero Academy seed.** Item "built by n builds" is computed only from measured builds in `heroes/academy.json`; in the seed that is hero 122's builds.
+- **Low-sample rows.** `lowSample` (pick rate below 0.3 %, or the pick adjustment moves win rate by ≥ 2 points) flags the row and sorts it after reliable rows in its tier instead of hiding it.
+- **Provenance gaps.** The Heroes list rates have no provenance line (only the detail card does), and the Settings dataset card does not print the Rone attribution string; both are recorded in [`../temp/history.md`](../temp/history.md) as open items.
+- **`heroes/stats.json`** is parsed into `HeroStats` but no screen renders base stats.
+
+## 10. Changing a file
+
+Additive keys with defaults only; bump `version`/`updated`; keep ids stable; update the producer, `validate_assets.py`, `DatasetStore` validation when the key becomes required, and the tables above. The full checklist is in [`structure.md` §7](structure.md#7-change-impact-guide).

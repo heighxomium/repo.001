@@ -1,14 +1,20 @@
-# Temporary documentation
+# Temporary documentation — history, plans, audits, options
 
-Dated reviews, audit/check reports, working notes, and historical change records live here. These documents may describe superseded states; consult [`../main/`](../main/readme.md) for current product, architecture, and setup documentation.
+Everything under `temp/` is **dated or optional by design**: it records what happened, what was planned, what was audited, or what could be done. It may describe superseded states and is not kept in lock-step with the code. What the app is *now* lives in [`../main/`](../main/readme.md); when the two disagree, `main/` wins and the entry here is history.
 
-| File | Contents |
-|---|---|
-| `hero-ranking-implementation-canvas.md` | Working record for hero-ranking data integration |
-| `hero-ranking-source-audit.md` | Source/provenance audit for hero-ranking data |
-| `rone-api-maximization-plan.md` | Proposal: consume all ten Rone Arena Heroes endpoints through the existing producer → asset → Kotlin chain |
-| `ui-dataset-maximization-plan.md` | Plan and implementation record: render every key the two Rone producers add (skills, trend, ranks, scores, Academy builds) in the Heroes/Items screens with tier/category bands, Stats and Usage tabs, and the key → surface map with explicit exclusions |
-| `academy-api-maximization-plan.md` | Plan and implementation record: consume 10 of the 17 Rone Arena Academy endpoints (spells, talents, roles, equipment, per-hero builds and duration series; the rank ladder was removed on request) through the same chain, with the Heroes/Items screen overhaul that renders them |
-| `todo.md` | Proposed Mobalytics-inspired feature backlog and historical Android Release Build #148 change record |
+| File | Kind | Contents |
+|---|---|---|
+| `history.md` | chronology | What changed and when (matchups, tiers, item catalogue, Home simplification, data defects fixed, Rone integration, hardening, docs rebuild), "worth noting" items, the open roadmap with status, older audits kept for reference |
+| `hardening-options.md` | option research + runbooks | AndResGuard, Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), O-MVLL / dProtect, and "is this hard enough without a packer?" — nothing here is in the build |
+| `hero-ranking-implementation-canvas.md` | working record | Hero-ranking data integration: the Python Rone importer/calculator, offline tests and the manual repository-update workflow |
+| `hero-ranking-source-audit.md` | audit (2026-12-04) | Rone Arena service terms, hosts, limits and the chosen scope for the hero-ranking source |
+| `rone-api-maximization-plan.md` | plan / record (2026-12-05) | Consume the Rone Heroes endpoints through the producer → asset → Kotlin chain (skills, combos, matchups, trends) |
+| `ui-dataset-maximization-plan.md` | plan / record (2026-12-05) | Rendering every key the two Rone producers add on the Heroes and Items screens; known limits (chart window, seed coverage) |
+| `academy-api-maximization-plan.md` | plan / record (2026-12-05) | Consume 10 of the 17 Rone Academy endpoints (spells, talents, roles, equipment, per-hero builds, win rate by match length); the `ranks` removal |
+| `todo.md` | backlog + change record (2026-12-04) | Proposed feature backlog and the Android Release Build #148 change record |
 
-Anything intended to remain current with the code belongs in [`../main/`](../main/readme.md).
+Rules for this folder:
+
+1. A file is added here when it has a date in it or describes something that is not in the app. It is never edited to "keep up" with the code — a new dated entry or a new file is added instead.
+2. A fact that is still true and that a reader needs to use the app is lifted into `../main/` and linked from here; the dated wording stays.
+3. The plans (`*-plan.md`, `*-canvas.md`) are kept because they record *why* endpoints were consumed or skipped; they are not a to-do list. The only live to-do list is §3 of `history.md`.

@@ -2,4 +2,4 @@
 
 MLBB Plus is an offline-first Android companion for Mobile Legends: Bang Bang. It combines hero/item/patch reference screens with a role-aware floating guide overlay for Roam, Jungle, Mid, Gold, and EXP. This is an independent fan project and is not affiliated with Moonton.
 
-Build & setup instructions (JDK/SDK/Gradle versions, signing): [`docs/main/setup.md`](docs/main/setup.md) · Full documentation: [`docs/main/`](docs/main/readme.md)
+Build & setup instructions (JDK/SDK/Gradle versions, signing): [`docs/main/setup.md`](docs/main/setup.md) · Current-state documentation: [`docs/main/`](docs/main/readme.md) · Documentation shelf: [`docs/readme.md`](docs/readme.md) · History, plans and audits: [`docs/temp/`](docs/temp/readme.md)

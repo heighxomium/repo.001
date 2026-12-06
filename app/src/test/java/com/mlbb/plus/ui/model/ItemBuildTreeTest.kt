@@ -48,10 +48,11 @@ class ItemBuildTreeTest {
         assertEquals(2, legion.quantity)
         assertEquals(BuildTreeNode.State.RESOLVED, legion.state)
         assertEquals("Legion Sword", legion.name)
-        // The component's own recipe nests under it instead of flattening.
+        // The component's own recipe nests under it instead of flattening — and
+        // Legion Sword is itself built from two Daggers, so the child carries x2 too.
         assertEquals(1, legion.children.size)
         assertEquals("Dagger", legion.children.single().name)
-        assertEquals(1, legion.children.single().quantity)
+        assertEquals(2, legion.children.single().quantity)
     }
 
     @Test

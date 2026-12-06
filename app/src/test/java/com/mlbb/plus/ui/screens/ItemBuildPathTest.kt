@@ -53,7 +53,9 @@ class ItemBuildPathTest {
                 ItemDetailScreen(item = item, onItemClick = { openedItem = it })
             }
         }
-        composeRule.onNodeWithText("BUILD PATH", useUnmergedTree = true).performClick()
+        // Click through the tab's tag (the same node shape the passing settings/hero
+        // tests click); text queries below stay on the unmerged tree for assertions.
+        composeRule.onNodeWithTag("item_tab_build_path").performClick()
         composeRule.waitForIdle()
     }
 
@@ -71,7 +73,8 @@ class ItemBuildPathTest {
         assertTrue("expected quantity badges in the tree", quantityBadges.size >= 2)
         composeRule.onNodeWithText("Dagger", substring = true, useUnmergedTree = true).assertExists()
 
-        composeRule.onNodeWithText("Legion Sword", substring = true, useUnmergedTree = true)
+        // Click the merged row node (the clickable ancestor of the text).
+        composeRule.onNodeWithText("Legion Sword", substring = true)
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()
@@ -91,8 +94,8 @@ class ItemBuildPathTest {
         )
         missing.assertExists()
 
-        // Its sibling still resolves and navigates.
-        composeRule.onNodeWithText("Legion Sword", substring = true, useUnmergedTree = true)
+        // Its sibling still resolves and navigates (merged clickable row node).
+        composeRule.onNodeWithText("Legion Sword", substring = true)
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()

@@ -155,7 +155,10 @@ class HeroAcademyEnrichmentTest {
 
         assertEquals(1013, data.catalogItemFor(3002)?.id)
         assertEquals(1006, data.catalogItemFor(3007)?.id)
-        assertEquals("queenswings", normalizeAcademyName("Queen's Wings"))
+        // The possessive folds the whole "'s", so the apostrophe-less spelling joins too…
+        assertEquals(normalizeAcademyName("Queens Wings"), normalizeAcademyName("Queen's Wings"))
+        assertEquals(normalizeAcademyName("Haas's Claws"), normalizeAcademyName("Haas' Claws"))
+        // …but an id the table does not publish still never reaches the catalogue.
         assertNull(data.catalogItemFor(3010))
     }
 

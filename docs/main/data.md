@@ -54,7 +54,7 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `description`, `tags`, `patchNotes`, `patchVersion`, `isMeta`, `isOP` | catalogue | Patch "Meta heroes by lane", badges |
 | `winRate`, `pickRate`, `banRate` (0), `tier`, `tierLegacy`, `tierPatch`, `tierSource`, `tierSourceUrl`, `tierUpdated` | `ranking.json` `heroes[]` (the three source/url/updated keys arrive as `snapshotMeta` row defaults) | list rates, tier chips, provenance line |
 | `patchTrend` (0) | `ranking.json` (5 dp, derived first→last of `trendDays`) | trend arrow in the grid |
-| `compositeRank`, `winRateRank`, `adjustedScore`, `score`, `lowSample`, `tier` | `ranking.json` → `rankings.heroes[]` (by `heroId`) | META STANDING, "Meta rank" sort, `LOW SAMPLE` badge |
+| `compositeRank`, `winRateRank`, `adjustedScore`, `score`, `lowSample` | `ranking.json` `heroes[]` (schema v2 — the rankings block's rows are merged into the snapshot rows; pre-merge generations carry them under `rankings.heroes[]` by `heroId`, which the loader still overlays) | META STANDING, "Meta rank" sort, `LOW SAMPLE` badge |
 | `rankings` (block) | `ranking.json` top level | formula id, tier thresholds (`tiers`), provider, scope, `rateUnits`, `reliability`, attribution |
 | `lore`, `loreSource`, `loreSourceUrl` | `lore.json` | Overview tab |
 | `skills[]` {`name`, `type`, `description`} | `skills.json` | Skills card |
@@ -67,7 +67,7 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `trendUpdated`, `trendWindow`, `trendAttribution`; `tierSource`, `tierSourceUrl`, `tierUpdated` | `ranking.json` `trendMeta` / `snapshotMeta` blocks (schema v2) | Trend/patch provenance — same row-default mechanism as `matchupMeta` |
 | `builds[]` {`itemIds`, `emblemId`, `emblemName`, `emblemAttributes`, `spellId`, `spellName`, `talentIds`, `lane`, `pickRate`, `winRate`}, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes` | `academy.json` | POPULAR BUILDS, WIN RATE BY MATCH LENGTH, spells, emblem, talents |
 
-`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list. Two tiers exist per hero: the snapshot `tier` (MLBBDex tier list, 2026-11-23) and `rankings.heroes[].tier` (the same MLBBDex rule applied to a Rone `heroes/rank` slice on the block's own date), so they can differ when the two dates differ. Lists, filters and the detail header read the snapshot column (`hero.tier`); the META STANDING card reads the rankings block's ranks and scores (`compositeRank`, `winRateRank`, `metaScore`, `adjustedScore`), not its tier.
+`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list. One tier value lives on each row: at every regeneration the rankings run folds its all-ranks/7-day slice (the same MLBBDex formula) over the snapshot's values (schema v2 merges the block's rows into the snapshot; pre-merge generations reached the same end state through the loader's `rankings.heroes[]` overlay), while `tierLegacy`/`tierPatch` stay snapshot-sourced. Lists, filters and the detail header read `hero.tier`; the META STANDING card reads the rank fields (`compositeRank`, `winRateRank`, `metaScore`, `adjustedScore`).
 
 ## 4. Item record
 

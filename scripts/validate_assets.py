@@ -656,19 +656,25 @@ check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
 
 # heroes/ranking.json = tier snapshot + generated Rone `rankings` block (merge
-# target of scripts/build_hero_rankings.py). Both hero arrays must resolve.
+# target of scripts/build_hero_rankings.py). Schema v2 folds the block's rows
+# into the tier snapshot; pre-merge files still carry `rankings.heroes[]`, so
+# both shapes are accepted and checked.
 ranking_doc = load("heroes/ranking.json")
 rone = ranking_doc.get("rankings")
+ranked_count = 0
 if not isinstance(rone, dict):
     check(False, "heroes/ranking.json: missing 'rankings' object")
 else:
     rone_heroes = rone.get("heroes")
-    if not isinstance(rone_heroes, list) or not rone_heroes:
-        check(False, "heroes/ranking.json rankings: 'heroes' must be a non-empty array")
+    if rone_heroes is None:
+        pass  # schema v2: counted from the merged snapshot rows below
+    elif not isinstance(rone_heroes, list) or not rone_heroes:
+        check(False, "heroes/ranking.json rankings: 'heroes' must be a non-empty array when present")
     else:
         rone_ids = {h.get("heroId") for h in rone_heroes if isinstance(h, dict)}
         unknown = sorted(x for x in rone_ids if x not in hero_id_set)
         check(not unknown, f"heroes/ranking.json rankings reference unknown hero IDs {unknown[:5]}")
+        ranked_count = len(rone_heroes)
     check(isinstance(rone.get("version"), str) and rone["version"].startswith("rone-all-7d-"),
           "heroes/ranking.json rankings: version is missing or malformed")
 snapshot = ranking_doc.get("heroes")
@@ -678,6 +684,30 @@ else:
     snapshot_ids = {h.get("id") for h in snapshot if isinstance(h, dict)}
     unknown = sorted(x for x in snapshot_ids if x not in hero_id_set)
     check(not unknown, f"heroes/ranking.json tier snapshot references unknown hero IDs {unknown[:5]}")
+    # Schema v2 merged rank fields (score/adjustedScore/lowSample/compositeRank/
+    # winRateRank) on the snapshot rows; pre-merge files keep them under
+    # rankings.heroes[] instead and leave these rows bare.
+    merged_rows = 0
+    for row in snapshot:
+        if not isinstance(row, dict) or not isinstance(row.get("compositeRank"), int) \
+                or isinstance(row.get("compositeRank"), bool):
+            continue
+        merged_rows += 1
+        hero_row_id = row.get("id")
+        for field in ("score", "adjustedScore"):
+            value = row.get(field)
+            ok = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+            check(ok, f"heroes/ranking.json: hero {hero_row_id} {field} must be a finite number")
+        for field in ("compositeRank", "winRateRank"):
+            value = row.get(field)
+            ok = isinstance(value, int) and not isinstance(value, bool) and value > 0
+            check(ok, f"heroes/ranking.json: hero {hero_row_id} {field} must be a positive integer")
+        check(isinstance(row.get("lowSample"), bool),
+              f"heroes/ranking.json: hero {hero_row_id} lowSample must be a boolean")
+    if isinstance(rone, dict) and rone.get("heroes") is None:
+        check(merged_rows >= 100,
+              f"heroes/ranking.json: schema v2 expects merged rank fields on the snapshot rows (found {merged_rows})")
+        ranked_count = merged_rows
     # Daily trend points written by scripts/build_hero_enrichment.py --stage trends.
     # `patchTrend` shipped as a 0.0 placeholder before that producer existed, so
     # the field is only cross-checked for rows that carry a trend series.
@@ -721,7 +751,7 @@ else:
                   f"heroes/ranking.json: hero {row_id} patchTrend {trend} does not match its trend series ({expected:.6f})")
 check(str(ranking_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: heroes/ranking.json '{ranking_doc.get('version')}' vs patch_notes.json '{pv}'")
-print(f"hero rankings: {len(rone_heroes) if isinstance(rone, dict) and isinstance(rone.get('heroes'), list) else 0} ranked, "
+print(f"hero rankings: {ranked_count} ranked, "
       f"{len(snapshot) if isinstance(snapshot, list) else 0} tier-snapshot entries checked, {trend_rows} with trend series")
 
 # Academy datasets (scripts/build_academy_assets.py). Two collection files plus one hero

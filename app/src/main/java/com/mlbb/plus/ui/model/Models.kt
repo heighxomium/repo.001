@@ -702,18 +702,25 @@ object JsonLoader {
         val generatedAt: String = ""
     )
 
+    /** Provenance line shown for values that come from the generated Rone rankings block. */
+    private const val RONE_RANKING_TIER_SOURCE =
+        "Rone Arena API, all ranks / trailing 7 days (win rate + 0.25 x ban rate)"
+
     /**
      * Read `heroes/ranking.json` -> `rankings.heroes[]`. Returns an empty block when the file
      * has no rankings (a generation produced before scripts/build_hero_rankings.py ran) or when
      * it cannot be parsed: the tier snapshot parsed by [loadHeroes] then stays authoritative,
-     * which is the documented fallback rather than a crash.
+     * which is the documented fallback rather than a crash. Since schema v2 the producer folds
+     * the block's rows into the snapshot's `heroes[]`, so a block with `generatedAt` but no
+     * `heroes` array is the normal merged shape (rank fields already parsed from the rows).
      */
     private fun loadRoneRankings(context: Context): RoneRankings {
         val root = runCatching {
             JSONObject(DatasetStore.open(context, "heroes/ranking.json").bufferedReader().use { it.readText() })
         }.getOrNull() ?: return RoneRankings()
         val rankings = root.optJSONObject("rankings") ?: return RoneRankings()
-        val rows = rankings.optJSONArray("heroes") ?: return RoneRankings()
+        val rows = rankings.optJSONArray("heroes")
+            ?: return RoneRankings(generatedAt = rankings.optString("generatedAt"))
         val byId = HashMap<Int, JSONObject>(rows.length())
         for (i in 0 until rows.length()) {
             val row = rows.optJSONObject(i) ?: continue
@@ -743,7 +750,7 @@ object JsonLoader {
             lowSample = row.optBoolean("lowSample", false),
             isMeta = tier == "S+",
             tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
-            tierSource = "Rone Arena API, all ranks / trailing 7 days (win rate + 0.25 x ban rate)",
+            tierSource = RONE_RANKING_TIER_SOURCE,
             hasTrackedData = true
         )
     }
@@ -836,6 +843,14 @@ object JsonLoader {
                             badAgainst = if (o.has("badAgainst")) o.optJSONArray("badAgainst").toIntList() else if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else emptyList(),
                             goodWith = if (o.has("goodWith")) o.optJSONArray("goodWith").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             tierUpdated = o.optStr("tierUpdated"), tierSource = o.optStr("tierSource"),
+                            // Schema v2 ranking rows: scripts/build_hero_rankings.py folds the
+                            // Rone `rankings` block's rows into the tier snapshot, so the rank
+                            // fields ride on the row itself (0/false = no ranking coverage).
+                            metaScore = o.optDouble("score", 0.0).toFloat(),
+                            adjustedScore = o.optDouble("adjustedScore", 0.0).toFloat(),
+                            compositeRank = o.optInt("compositeRank", 0),
+                            winRateRank = o.optInt("winRateRank", 0),
+                            lowSample = o.optBoolean("lowSample", false),
                             stats = HeroStats(
                                 hp = statsObj.optInt("hp", 2500), hpGrowth = statsObj.optInt("hpGrowth", 150),
                                 attack = statsObj.optInt("attack", 110), attackGrowth = statsObj.optInt("attackGrowth", 9),
@@ -867,8 +882,21 @@ object JsonLoader {
             // tier snapshot and adds the composite score/rank the snapshot does not have. When it
             // is absent — a generation downloaded before that producer ran — the snapshot stands.
             val rankings = loadRoneRankings(context)
-            if (rankings.rows.isEmpty()) out else out.map { hero ->
-                rankings.rows[hero.id]?.let { row -> applyRoneRanking(hero, row, rankings) } ?: hero
+            when {
+                rankings.rows.isNotEmpty() -> out.map { hero ->
+                    rankings.rows[hero.id]?.let { row -> applyRoneRanking(hero, row, rankings) } ?: hero
+                }
+                // Schema v2: the rank fields ride on the rows themselves (parsed above), so only
+                // the block-level provenance and the meta flag remain to apply.
+                rankings.generatedAt.isNotBlank() -> out.map { hero ->
+                    if (hero.compositeRank > 0) hero.copy(
+                        tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
+                        tierSource = RONE_RANKING_TIER_SOURCE,
+                        isMeta = hero.tier.trim().uppercase() == "S+",
+                        hasTrackedData = true
+                    ) else hero
+                }
+                else -> out
             }
         } catch (e: Exception) {
             // Never crash on bad bundled JSON, but do not fail silently either:

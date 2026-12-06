@@ -128,6 +128,17 @@ The repository history is squashed, so these carry no date of their own.
   `bestPartners` loader fallback joins `goodAgainst`/`badAgainst`/`goodWith`. Kotlin was edited
   but not compiled in this environment (no JVM) — additive fields and fallback chains only.
 
+### 2026-12-06 (even later) — ranking rows merged (14.5 KB), fetch discipline pinned
+
+- **Ranking-rows merge (canvas A2 remainder).** `rankings.heroes[]` duplicated the tier
+  snapshot's rate/tier fields; the block's rows now fold into `heroes[]` by hero id
+  (`score`/`adjustedScore`/`lowSample`/`compositeRank`/`winRateRank` join the row) and the
+  published `rankings` block carries metadata only (`schemaVersion` 2). The loader parses the
+  rank fields off the rows and still overlays `rankings.heroes[]` for pre-merge generations;
+  `DatasetStore` validates either shape; the trends normalizer keeps the merged fields. The
+  bundled `ranking.json` was migrated from its own block (values preserved). Verdicts on
+  S1–S6/A3 are in the canvas's Part 5 addendum.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

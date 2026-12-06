@@ -237,7 +237,7 @@ class ReferenceCalculationTests(unittest.TestCase):
                 write_asset_atomic({"heroes": []}, destination, (1,))
             self.assertEqual(destination.read_text(encoding="utf-8"), "last-good")
 
-    def test_merge_preserves_tier_snapshot_and_replaces_rankings(self) -> None:
+    def test_merge_folds_rank_rows_into_the_snapshot_and_drops_them_from_the_block(self) -> None:
         rates = (HeroRates(1, 0.5, 0.1, 0.1),)
         ranked = calculate_rankings(rates, (1,))
         fresh = make_asset(ranked, rates, generated_at=datetime(2026, 12, 5, tzinfo=timezone.utc), source_base="https://arena.fastapicloud.dev")
@@ -245,19 +245,55 @@ class ReferenceCalculationTests(unittest.TestCase):
             "version": "2.2.23-tier-2026-11-23",
             "updated": "2026-11-23",
             "tierSnapshot": {"patch": "2.2.23"},
-            "heroes": [{"id": 1, "tier": "T1"}],
+            "heroes": [{"id": 1, "tier": "T1", "winRate": 0.1}],
             "rankings": {"version": "rone-all-7d-stale"},
         }
         merged = merge_ranking_document(existing, fresh)
         self.assertEqual(merged["version"], "2.2.23-tier-2026-11-23")
         self.assertEqual(merged["tierSnapshot"], {"patch": "2.2.23"})
-        self.assertEqual(merged["heroes"], [{"id": 1, "tier": "T1"}])
+        # Schema v2: the block's row folds into the snapshot row (rates/tier
+        # overwrite — the loader already displayed the block's values — and the
+        # rank-only fields join), and the published block carries no rows.
+        row = merged["heroes"][0]
+        fresh_row = fresh["heroes"][0]
+        self.assertEqual([r["id"] for r in merged["heroes"]], [1])
+        for field in ("winRate", "pickRate", "banRate", "tier", "score", "adjustedScore",
+                      "lowSample", "compositeRank", "winRateRank"):
+            self.assertEqual(row[field], fresh_row[field], field)
+        self.assertNotIn("heroes", merged["rankings"])
+        self.assertEqual(merged["rankings"]["schemaVersion"], 2)
         self.assertEqual(merged["rankings"]["version"], fresh["version"])
         # Top-level updated follows the generation date so the app's staleness
         # check treats the regenerated snapshot as the newer source.
         self.assertEqual(merged["updated"], "2026-12-05")
         # The original mapping must not be mutated.
         self.assertEqual(existing["rankings"], {"version": "rone-all-7d-stale"})
+        self.assertEqual(existing["heroes"], [{"id": 1, "tier": "T1", "winRate": 0.1}])
+
+    def test_merge_never_moves_updated_backwards(self) -> None:
+        rates = (HeroRates(1, 0.5, 0.1, 0.1),)
+        ranked = calculate_rankings(rates, (1,))
+        fresh = make_asset(ranked, rates, generated_at=datetime(2026, 12, 5, tzinfo=timezone.utc), source_base="https://arena.fastapicloud.dev")
+        existing = {
+            "version": "2.2.23-tier-2026-11-23",
+            "updated": "2026-12-06",
+            "tierSnapshot": {"patch": "2.2.23"},
+            "heroes": [{"id": 1, "tier": "T1"}],
+        }
+        self.assertEqual(merge_ranking_document(existing, fresh)["updated"], "2026-12-06")
+
+    def test_merge_refuses_rankings_for_a_hero_outside_the_snapshot(self) -> None:
+        rates = (HeroRates(2, 0.5, 0.1, 0.1),)
+        ranked = calculate_rankings(rates, (2,))
+        fresh = make_asset(ranked, rates, generated_at=datetime(2026, 12, 5, tzinfo=timezone.utc), source_base="https://arena.fastapicloud.dev")
+        existing = {
+            "version": "x",
+            "updated": "2026-11-23",
+            "tierSnapshot": {},
+            "heroes": [{"id": 1, "tier": "T1"}],
+        }
+        with self.assertRaisesRegex(RankingBuildError, "missing from the tier snapshot"):
+            merge_ranking_document(existing, fresh)
 
     def test_merge_refuses_to_overwrite_a_broken_tier_snapshot(self) -> None:
         rates = (HeroRates(1, 0.5, 0.1, 0.1),)

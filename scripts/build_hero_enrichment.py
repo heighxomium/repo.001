@@ -638,8 +638,11 @@ def _matchup_meta(generated_at: str) -> dict[str, Any]:
 # Schema v2 record key sets (closed): anything else on a row is legacy and is
 # dropped on write. The loader synthesises the alias list spellings from the
 # measured trio, and `matchupMeta`/`trendMeta`/`snapshotMeta` carry provenance.
+# The rank-only fields (`score` … `winRateRank`) are folded into these rows by
+# scripts/build_hero_rankings.py's schema-v2 merge and must survive this stage.
 MATCHUP_ROW_KEYS = {"id", "counters", "counteredBy", "synergies", "winRateDelta", "countersReason"}
-TREND_ROW_KEYS = {"id", "tier", "tierLegacy", "tierPatch", "winRate", "pickRate", "banRate", "patchTrend", "trendDays"}
+TREND_ROW_KEYS = {"id", "tier", "tierLegacy", "tierPatch", "winRate", "pickRate", "banRate", "patchTrend", "trendDays",
+                  "score", "adjustedScore", "lowSample", "compositeRank", "winRateRank"}
 
 
 def _normalize_matchup_record(record: dict[str, Any]) -> dict[str, Any]:

@@ -1,10 +1,14 @@
 {
   "heroes": [
     {
-      "banRate": 0.039,
+      "adjustedScore": 50.52,
+      "banRate": 0.0373,
+      "compositeRank": 68,
       "id": 1,
+      "lowSample": false,
       "patchTrend": 0.00136,
       "pickRate": 0.021,
+      "score": 50.46,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -52,13 +56,18 @@
           "winRate": 0.49668
         }
       ],
-      "winRate": 0.495
+      "winRate": 0.4953,
+      "winRateRank": 79
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 47.66,
+      "banRate": 0.0039,
+      "compositeRank": 118,
       "id": 2,
+      "lowSample": false,
       "patchTrend": 5e-05,
-      "pickRate": 0.006,
+      "pickRate": 0.0061,
+      "score": 46.47,
       "tier": "C",
       "tierLegacy": "C",
       "tierPatch": "2.2.23",
@@ -106,13 +115,18 @@
           "winRate": 0.46376
         }
       ],
-      "winRate": 0.464
+      "winRate": 0.4637,
+      "winRateRank": 122
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 58.19,
+      "banRate": 0.2783,
+      "compositeRank": 10,
       "id": 3,
+      "lowSample": false,
       "patchTrend": 0.0002,
-      "pickRate": 0.028,
+      "pickRate": 0.011,
+      "score": 58.52,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -160,13 +174,18 @@
           "winRate": 0.51586
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5157,
+      "winRateRank": 34
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 53.28,
+      "banRate": 0.1325,
+      "compositeRank": 26,
       "id": 4,
+      "lowSample": false,
       "patchTrend": -0.00112,
-      "pickRate": 0.012,
+      "pickRate": 0.0074,
+      "score": 53.26,
       "tier": "S",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -214,13 +233,18 @@
           "winRate": 0.49839
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.4995,
+      "winRateRank": 68
     },
     {
-      "banRate": 0.045,
+      "adjustedScore": 48.47,
+      "banRate": 0.0346,
+      "compositeRank": 104,
       "id": 5,
+      "lowSample": false,
       "patchTrend": 0.00046,
-      "pickRate": 0.035,
+      "pickRate": 0.0152,
+      "score": 48.0,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -268,13 +292,18 @@
           "winRate": 0.47182
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4714,
+      "winRateRank": 118
     },
     {
-      "banRate": 0.068,
+      "adjustedScore": 48.26,
+      "banRate": 0.0843,
+      "compositeRank": 116,
       "id": 6,
+      "lowSample": false,
       "patchTrend": -0.00058,
-      "pickRate": 0.032,
+      "pickRate": 0.0203,
+      "score": 47.69,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -322,13 +351,18 @@
           "winRate": 0.45528
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4559,
+      "winRateRank": 125
     },
     {
-      "banRate": 0.012,
+      "adjustedScore": 49.67,
+      "banRate": 0.0028,
+      "compositeRank": 89,
       "id": 7,
+      "lowSample": false,
       "patchTrend": -0.00085,
-      "pickRate": 0.018,
+      "pickRate": 0.0043,
+      "score": 49.39,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -376,13 +410,18 @@
           "winRate": 0.49232
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.4932,
+      "winRateRank": 85
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 51.56,
+      "banRate": 0.0825,
+      "compositeRank": 44,
       "id": 8,
+      "lowSample": false,
       "patchTrend": 0.00248,
-      "pickRate": 0.015,
+      "pickRate": 0.0102,
+      "score": 51.42,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -430,13 +469,18 @@
           "winRate": 0.49603
         }
       ],
-      "winRate": 0.508
+      "winRate": 0.4936,
+      "winRateRank": 83
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 50.46,
+      "banRate": 0.0104,
+      "compositeRank": 60,
       "id": 9,
+      "lowSample": false,
       "patchTrend": 0.00035,
-      "pickRate": 0.014,
+      "pickRate": 0.0034,
+      "score": 50.63,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -484,13 +528,18 @@
           "winRate": 0.50405
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5037,
+      "winRateRank": 54
     },
     {
-      "banRate": 0.031,
+      "adjustedScore": 45.01,
+      "banRate": 0.03,
+      "compositeRank": 122,
       "id": 10,
+      "lowSample": false,
       "patchTrend": 0.00999,
-      "pickRate": 0.022,
+      "pickRate": 0.0095,
+      "score": 43.21,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -538,13 +587,18 @@
           "winRate": 0.43457
         }
       ],
-      "winRate": 0.497
+      "winRate": 0.4246,
+      "winRateRank": 133
     },
     {
-      "banRate": 0.002,
+      "adjustedScore": 51.02,
+      "banRate": 0.003,
+      "compositeRank": 53,
       "id": 11,
+      "lowSample": false,
       "patchTrend": 0.00287,
-      "pickRate": 0.008,
+      "pickRate": 0.0049,
+      "score": 51.6,
       "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -592,13 +646,18 @@
           "winRate": 0.5181
         }
       ],
-      "winRate": 0.489
+      "winRate": 0.5152,
+      "winRateRank": 35
     },
     {
-      "banRate": 0.045,
+      "adjustedScore": 53.33,
+      "banRate": 0.0058,
+      "compositeRank": 25,
       "id": 12,
+      "lowSample": false,
       "patchTrend": 0.00146,
-      "pickRate": 0.028,
+      "pickRate": 0.0075,
+      "score": 54.6,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -646,13 +705,18 @@
           "winRate": 0.54598
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5445,
+      "winRateRank": 6
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 50.05,
+      "banRate": 0.0067,
+      "compositeRank": 79,
       "id": 13,
+      "lowSample": false,
       "patchTrend": 0.00107,
-      "pickRate": 0.019,
+      "pickRate": 0.0074,
+      "score": 50.01,
       "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -700,14 +764,19 @@
           "winRate": 0.49946
         }
       ],
-      "winRate": 0.521
+      "winRate": 0.4984,
+      "winRateRank": 72
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 54.86,
+      "banRate": 0.0859,
+      "compositeRank": 13,
       "id": 14,
+      "lowSample": false,
       "patchTrend": -0.00011,
-      "pickRate": 0.021,
-      "tier": "S",
+      "pickRate": 0.0071,
+      "score": 56.01,
+      "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -754,13 +823,18 @@
           "winRate": 0.53851
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5386,
+      "winRateRank": 10
     },
     {
-      "banRate": 0.018,
+      "adjustedScore": 59.92,
+      "banRate": 0.3851,
+      "compositeRank": 7,
       "id": 15,
+      "lowSample": false,
       "patchTrend": 0.00167,
-      "pickRate": 0.024,
+      "pickRate": 0.0168,
+      "score": 59.97,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -808,13 +882,18 @@
           "winRate": 0.50509
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5034,
+      "winRateRank": 55
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 47.48,
+      "banRate": 0.0051,
+      "compositeRank": 119,
       "id": 16,
+      "lowSample": false,
       "patchTrend": 0.00118,
-      "pickRate": 0.012,
+      "pickRate": 0.0069,
+      "score": 46.34,
       "tier": "C",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -862,13 +941,18 @@
           "winRate": 0.46335
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.4622,
+      "winRateRank": 123
     },
     {
-      "banRate": 0.152,
+      "adjustedScore": 45.64,
+      "banRate": 0.0207,
+      "compositeRank": 133,
       "id": 17,
+      "lowSample": true,
       "patchTrend": -0.00122,
-      "pickRate": 0.018,
+      "pickRate": 0.0067,
+      "score": 43.45,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -916,13 +1000,18 @@
           "winRate": 0.42811
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.4293,
+      "winRateRank": 131
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 49.88,
+      "banRate": 0.0166,
+      "compositeRank": 84,
       "id": 18,
+      "lowSample": false,
       "patchTrend": 0.00047,
-      "pickRate": 0.019,
+      "pickRate": 0.0155,
+      "score": 49.77,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -970,13 +1059,18 @@
           "winRate": 0.49404
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.4936,
+      "winRateRank": 82
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 55.57,
+      "banRate": 0.0974,
+      "compositeRank": 12,
       "id": 19,
+      "lowSample": false,
       "patchTrend": -0.00103,
-      "pickRate": 0.011,
+      "pickRate": 0.0099,
+      "score": 56.51,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1024,13 +1118,18 @@
           "winRate": 0.53975
         }
       ],
-      "winRate": 0.515
+      "winRate": 0.5408,
+      "winRateRank": 7
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 50.82,
+      "banRate": 0.0021,
+      "compositeRank": 33,
       "id": 20,
+      "lowSample": true,
       "patchTrend": -0.00017,
-      "pickRate": 0.009,
+      "pickRate": 0.0008,
+      "score": 53.76,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1078,13 +1177,18 @@
           "winRate": 0.53691
         }
       ],
-      "winRate": 0.508
+      "winRate": 0.5371,
+      "winRateRank": 11
     },
     {
-      "banRate": 0.048,
+      "adjustedScore": 48.96,
+      "banRate": 0.0146,
+      "compositeRank": 100,
       "id": 21,
+      "lowSample": false,
       "patchTrend": -0.00262,
-      "pickRate": 0.022,
+      "pickRate": 0.0073,
+      "score": 48.38,
       "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -1132,13 +1236,18 @@
           "winRate": 0.47757
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4802,
+      "winRateRank": 108
     },
     {
-      "banRate": 0.012,
+      "adjustedScore": 53.77,
+      "banRate": 0.1168,
+      "compositeRank": 23,
       "id": 22,
+      "lowSample": false,
       "patchTrend": 0.0038,
-      "pickRate": 0.018,
+      "pickRate": 0.0118,
+      "score": 53.98,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1186,13 +1295,18 @@
           "winRate": 0.51441
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5106,
+      "winRateRank": 42
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 51.58,
+      "banRate": 0.0058,
+      "compositeRank": 42,
       "id": 23,
+      "lowSample": false,
       "patchTrend": -2e-05,
-      "pickRate": 0.011,
+      "pickRate": 0.0057,
+      "score": 52.34,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1240,13 +1354,18 @@
           "winRate": 0.5219
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.5219,
+      "winRateRank": 25
     },
     {
-      "banRate": 0.022,
+      "adjustedScore": 51.26,
+      "banRate": 0.0235,
+      "compositeRank": 49,
       "id": 24,
+      "lowSample": false,
       "patchTrend": -0.00284,
-      "pickRate": 0.014,
+      "pickRate": 0.0032,
+      "score": 51.9,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1294,13 +1413,18 @@
           "winRate": 0.5103
         }
       ],
-      "winRate": 0.508
+      "winRate": 0.5131,
+      "winRateRank": 37
     },
     {
-      "banRate": 0.035,
+      "adjustedScore": 50.98,
+      "banRate": 0.0153,
+      "compositeRank": 55,
       "id": 25,
+      "lowSample": false,
       "patchTrend": 0.00017,
-      "pickRate": 0.021,
+      "pickRate": 0.0079,
+      "score": 51.21,
       "tier": "A",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -1348,13 +1472,18 @@
           "winRate": 0.50846
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5083,
+      "winRateRank": 46
     },
     {
-      "banRate": 0.042,
+      "adjustedScore": 46.72,
+      "banRate": 0.0315,
+      "compositeRank": 121,
       "id": 26,
+      "lowSample": false,
       "patchTrend": 3e-05,
-      "pickRate": 0.019,
+      "pickRate": 0.0108,
+      "score": 45.59,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -1402,13 +1531,18 @@
           "winRate": 0.44801
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.448,
+      "winRateRank": 128
     },
     {
-      "banRate": 0.003,
+      "adjustedScore": 66.84,
+      "banRate": 0.5382,
+      "compositeRank": 1,
       "id": 27,
+      "lowSample": false,
       "patchTrend": -0.00307,
-      "pickRate": 0.009,
+      "pickRate": 0.0165,
+      "score": 67.45,
       "tier": "S+",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -1456,13 +1590,18 @@
           "winRate": 0.5369
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.54,
+      "winRateRank": 8
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 49.16,
+      "banRate": 0.0072,
+      "compositeRank": 97,
       "id": 28,
+      "lowSample": false,
       "patchTrend": 0.00053,
-      "pickRate": 0.012,
+      "pickRate": 0.0124,
+      "score": 48.91,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1510,13 +1649,18 @@
           "winRate": 0.48783
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4873,
+      "winRateRank": 94
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 49.71,
+      "banRate": 0.0035,
+      "compositeRank": 88,
       "id": 29,
+      "lowSample": false,
       "patchTrend": 0.00104,
-      "pickRate": 0.014,
+      "pickRate": 0.0032,
+      "score": 49.35,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1564,13 +1708,18 @@
           "winRate": 0.49364
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4926,
+      "winRateRank": 86
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 49.38,
+      "banRate": 0.0171,
+      "compositeRank": 95,
       "id": 30,
+      "lowSample": false,
       "patchTrend": -0.00118,
-      "pickRate": 0.011,
+      "pickRate": 0.0091,
+      "score": 49.04,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1618,14 +1767,19 @@
           "winRate": 0.48493
         }
       ],
-      "winRate": 0.508
+      "winRate": 0.4861,
+      "winRateRank": 98
     },
     {
-      "banRate": 0.038,
+      "adjustedScore": 50.25,
+      "banRate": 0.0028,
+      "compositeRank": 74,
       "id": 31,
+      "lowSample": false,
       "patchTrend": -0.00164,
-      "pickRate": 0.024,
-      "tier": "A",
+      "pickRate": 0.0092,
+      "score": 50.3,
+      "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -1672,14 +1826,19 @@
           "winRate": 0.50071
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5024,
+      "winRateRank": 57
     },
     {
-      "banRate": 0.005,
+      "adjustedScore": 50.57,
+      "banRate": 0.0208,
+      "compositeRank": 59,
       "id": 32,
+      "lowSample": false,
       "patchTrend": -0.00183,
-      "pickRate": 0.008,
-      "tier": "B",
+      "pickRate": 0.0075,
+      "score": 50.59,
+      "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -1726,13 +1885,18 @@
           "winRate": 0.49885
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.5007,
+      "winRateRank": 62
     },
     {
-      "banRate": 0.002,
+      "adjustedScore": 51.43,
+      "banRate": 0.0089,
+      "compositeRank": 46,
       "id": 33,
+      "lowSample": false,
       "patchTrend": -9e-05,
-      "pickRate": 0.008,
+      "pickRate": 0.0084,
+      "score": 51.86,
       "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -1780,13 +1944,18 @@
           "winRate": 0.51624
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.5163,
+      "winRateRank": 33
     },
     {
-      "banRate": 0.012,
+      "adjustedScore": 63.92,
+      "banRate": 0.4833,
+      "compositeRank": 5,
       "id": 34,
+      "lowSample": false,
       "patchTrend": -0.00061,
-      "pickRate": 0.019,
+      "pickRate": 0.0059,
+      "score": 64.84,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1834,13 +2003,18 @@
           "winRate": 0.52699
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5276,
+      "winRateRank": 18
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 54.73,
+      "banRate": 0.1584,
+      "compositeRank": 18,
       "id": 35,
+      "lowSample": false,
       "patchTrend": -0.00082,
-      "pickRate": 0.011,
+      "pickRate": 0.0059,
+      "score": 55.13,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1888,13 +2062,18 @@
           "winRate": 0.51084
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5117,
+      "winRateRank": 38
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 48.98,
+      "banRate": 0.0041,
+      "compositeRank": 99,
       "id": 36,
+      "lowSample": false,
       "patchTrend": 0.00084,
-      "pickRate": 0.014,
+      "pickRate": 0.0069,
+      "score": 48.49,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -1942,13 +2121,18 @@
           "winRate": 0.4847
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.4839,
+      "winRateRank": 102
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 48.83,
+      "banRate": 0.0027,
+      "compositeRank": 112,
       "id": 37,
+      "lowSample": false,
       "patchTrend": 0.00022,
-      "pickRate": 0.012,
+      "pickRate": 0.0034,
+      "score": 47.75,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -1996,13 +2180,18 @@
           "winRate": 0.47705
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4768,
+      "winRateRank": 113
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 49.64,
+      "banRate": 0.0114,
+      "compositeRank": 90,
       "id": 38,
+      "lowSample": false,
       "patchTrend": 0.00073,
-      "pickRate": 0.016,
+      "pickRate": 0.0141,
+      "score": 49.5,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2050,13 +2239,18 @@
           "winRate": 0.49293
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4922,
+      "winRateRank": 88
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 49.19,
+      "banRate": 0.0009,
+      "compositeRank": 111,
       "id": 39,
+      "lowSample": true,
       "patchTrend": 0.0015,
-      "pickRate": 0.014,
+      "pickRate": 0.0025,
+      "score": 48.19,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2104,13 +2298,18 @@
           "winRate": 0.48312
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4816,
+      "winRateRank": 106
     },
     {
-      "banRate": 0.042,
+      "adjustedScore": 49.94,
+      "banRate": 0.0089,
+      "compositeRank": 83,
       "id": 40,
+      "lowSample": false,
       "patchTrend": -0.00058,
-      "pickRate": 0.028,
+      "pickRate": 0.006,
+      "score": 49.8,
       "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -2158,13 +2357,18 @@
           "winRate": 0.49525
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4958,
+      "winRateRank": 78
     },
     {
-      "banRate": 0.012,
+      "adjustedScore": 47.23,
+      "banRate": 0.0032,
+      "compositeRank": 120,
       "id": 41,
+      "lowSample": false,
       "patchTrend": -0.00046,
-      "pickRate": 0.015,
+      "pickRate": 0.0054,
+      "score": 45.66,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2212,13 +2416,18 @@
           "winRate": 0.45536
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4558,
+      "winRateRank": 126
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 49.51,
+      "banRate": 0.0284,
+      "compositeRank": 92,
       "id": 42,
+      "lowSample": false,
       "patchTrend": -0.00155,
-      "pickRate": 0.009,
+      "pickRate": 0.0081,
+      "score": 49.06,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -2266,13 +2475,18 @@
           "winRate": 0.48193
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.4835,
+      "winRateRank": 104
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 51.98,
+      "banRate": 0.0028,
+      "compositeRank": 31,
       "id": 43,
+      "lowSample": false,
       "patchTrend": 0.00092,
-      "pickRate": 0.016,
+      "pickRate": 0.0047,
+      "score": 53.2,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2320,13 +2534,18 @@
           "winRate": 0.53217
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5313,
+      "winRateRank": 14
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 48.53,
+      "banRate": 0.0076,
+      "compositeRank": 115,
       "id": 44,
+      "lowSample": false,
       "patchTrend": -0.00105,
-      "pickRate": 0.014,
+      "pickRate": 0.0035,
+      "score": 47.1,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -2374,13 +2593,18 @@
           "winRate": 0.46801
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4691,
+      "winRateRank": 120
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 55.07,
+      "banRate": 0.0116,
+      "compositeRank": 16,
       "id": 45,
+      "lowSample": true,
       "patchTrend": -0.00055,
-      "pickRate": 0.009,
+      "pickRate": 0.0059,
+      "score": 57.51,
       "tier": "S+",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -2428,13 +2652,18 @@
           "winRate": 0.57167
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.5722,
+      "winRateRank": 2
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 50.06,
+      "banRate": 0.0026,
+      "compositeRank": 78,
       "id": 46,
+      "lowSample": false,
       "patchTrend": 0.00035,
-      "pickRate": 0.012,
+      "pickRate": 0.0054,
+      "score": 50.05,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -2482,13 +2711,18 @@
           "winRate": 0.50025
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.4999,
+      "winRateRank": 66
     },
     {
-      "banRate": 0.045,
+      "adjustedScore": 45.67,
+      "banRate": 0.0045,
+      "compositeRank": 132,
       "id": 47,
+      "lowSample": true,
       "patchTrend": -0.00116,
-      "pickRate": 0.021,
+      "pickRate": 0.0047,
+      "score": 42.84,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -2536,13 +2770,18 @@
           "winRate": 0.42608
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4272,
+      "winRateRank": 132
     },
     {
-      "banRate": 0.014,
+      "adjustedScore": 53.16,
+      "banRate": 0.0441,
+      "compositeRank": 17,
       "id": 48,
+      "lowSample": true,
       "patchTrend": 0.00128,
-      "pickRate": 0.012,
+      "pickRate": 0.0021,
+      "score": 56.03,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2590,13 +2829,18 @@
           "winRate": 0.55059
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5493,
+      "winRateRank": 5
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 49.36,
+      "banRate": 0.0022,
+      "compositeRank": 110,
       "id": 49,
+      "lowSample": true,
       "patchTrend": 0.00109,
-      "pickRate": 0.013,
+      "pickRate": 0.0027,
+      "score": 48.59,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2644,13 +2888,18 @@
           "winRate": 0.48645
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4854,
+      "winRateRank": 99
     },
     {
-      "banRate": 0.002,
+      "adjustedScore": 51.47,
+      "banRate": 0.0045,
+      "compositeRank": 45,
       "id": 50,
+      "lowSample": false,
       "patchTrend": 0.00055,
-      "pickRate": 0.007,
+      "pickRate": 0.0034,
+      "score": 52.67,
       "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -2698,13 +2947,18 @@
           "winRate": 0.52614
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.5256,
+      "winRateRank": 22
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 49.77,
+      "banRate": 0.0477,
+      "compositeRank": 87,
       "id": 51,
+      "lowSample": false,
       "patchTrend": -0.00105,
-      "pickRate": 0.012,
+      "pickRate": 0.0063,
+      "score": 49.09,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2752,13 +3006,18 @@
           "winRate": 0.47792
         }
       ],
-      "winRate": 0.508
+      "winRate": 0.479,
+      "winRateRank": 111
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 48.59,
+      "banRate": 0.0018,
+      "compositeRank": 129,
       "id": 52,
+      "lowSample": true,
       "patchTrend": -0.00087,
-      "pickRate": 0.014,
+      "pickRate": 0.0029,
+      "score": 47.1,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2806,13 +3065,18 @@
           "winRate": 0.46971
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4706,
+      "winRateRank": 119
     },
     {
-      "banRate": 0.014,
+      "adjustedScore": 51.23,
+      "banRate": 0.1052,
+      "compositeRank": 51,
       "id": 53,
+      "lowSample": false,
       "patchTrend": 0.00056,
-      "pickRate": 0.018,
+      "pickRate": 0.0211,
+      "score": 51.03,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -2860,14 +3124,19 @@
           "winRate": 0.48455
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.484,
+      "winRateRank": 101
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 49.01,
+      "banRate": 0.0038,
+      "compositeRank": 98,
       "id": 54,
+      "lowSample": false,
       "patchTrend": -0.00289,
-      "pickRate": 0.009,
-      "tier": "C",
+      "pickRate": 0.0037,
+      "score": 48.14,
+      "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -2914,13 +3183,18 @@
           "winRate": 0.47752
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.4804,
+      "winRateRank": 107
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 53.24,
+      "banRate": 0.1383,
+      "compositeRank": 27,
       "id": 55,
+      "lowSample": false,
       "patchTrend": 0.00054,
-      "pickRate": 0.024,
+      "pickRate": 0.0175,
+      "score": 53.2,
       "tier": "S",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -2968,13 +3242,18 @@
           "winRate": 0.49797
         }
       ],
-      "winRate": 0.521
+      "winRate": 0.4974,
+      "winRateRank": 73
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 49.84,
+      "banRate": 0.0326,
+      "compositeRank": 86,
       "id": 56,
+      "lowSample": false,
       "patchTrend": -0.00082,
-      "pickRate": 0.016,
+      "pickRate": 0.0126,
+      "score": 49.6,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3022,13 +3301,18 @@
           "winRate": 0.48705
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4879,
+      "winRateRank": 93
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 54.49,
+      "banRate": 0.0589,
+      "compositeRank": 20,
       "id": 57,
+      "lowSample": false,
       "patchTrend": 0.00081,
-      "pickRate": 0.014,
+      "pickRate": 0.0136,
+      "score": 55.16,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3076,13 +3360,18 @@
           "winRate": 0.53767
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5369,
+      "winRateRank": 12
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 48.24,
+      "banRate": 0.0044,
+      "compositeRank": 117,
       "id": 58,
+      "lowSample": false,
       "patchTrend": 0.00108,
-      "pickRate": 0.012,
+      "pickRate": 0.0058,
+      "score": 47.27,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3130,13 +3419,18 @@
           "winRate": 0.47267
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4716,
+      "winRateRank": 117
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 49.92,
+      "banRate": 0.0031,
+      "compositeRank": 107,
       "id": 59,
+      "lowSample": true,
       "patchTrend": 0.00043,
-      "pickRate": 0.011,
+      "pickRate": 0.0028,
+      "score": 49.75,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3184,13 +3478,18 @@
           "winRate": 0.49711
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4967,
+      "winRateRank": 76
     },
     {
-      "banRate": 0.038,
+      "adjustedScore": 53.72,
+      "banRate": 0.0416,
+      "compositeRank": 24,
       "id": 60,
+      "lowSample": false,
       "patchTrend": -0.00017,
-      "pickRate": 0.028,
+      "pickRate": 0.0248,
+      "score": 54.04,
       "tier": "S",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -3238,13 +3537,18 @@
           "winRate": 0.52988
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5301,
+      "winRateRank": 16
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 48.9,
+      "banRate": 0.003,
+      "compositeRank": 101,
       "id": 61,
+      "lowSample": false,
       "patchTrend": -0.00124,
-      "pickRate": 0.016,
+      "pickRate": 0.0056,
+      "score": 48.28,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3292,13 +3596,18 @@
           "winRate": 0.48085
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4821,
+      "winRateRank": 105
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 54.45,
+      "banRate": 0.189,
+      "compositeRank": 21,
       "id": 62,
+      "lowSample": false,
       "patchTrend": -2e-05,
-      "pickRate": 0.014,
+      "pickRate": 0.0062,
+      "score": 54.31,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3346,13 +3655,18 @@
           "winRate": 0.49584
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4959,
+      "winRateRank": 77
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 49.88,
+      "banRate": 0.0359,
+      "compositeRank": 85,
       "id": 63,
+      "lowSample": false,
       "patchTrend": -0.00176,
-      "pickRate": 0.018,
+      "pickRate": 0.0117,
+      "score": 49.62,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3400,13 +3714,18 @@
           "winRate": 0.48549
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4872,
+      "winRateRank": 95
     },
     {
-      "banRate": 0.038,
+      "adjustedScore": 52.46,
+      "banRate": 0.0079,
+      "compositeRank": 30,
       "id": 64,
+      "lowSample": false,
       "patchTrend": -0.00149,
-      "pickRate": 0.019,
+      "pickRate": 0.0057,
+      "score": 53.65,
       "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3454,13 +3773,18 @@
           "winRate": 0.53309
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5346,
+      "winRateRank": 13
     },
     {
-      "banRate": 0.035,
+      "adjustedScore": 48.89,
+      "banRate": 0.0022,
+      "compositeRank": 102,
       "id": 65,
+      "lowSample": false,
       "patchTrend": -0.00294,
-      "pickRate": 0.021,
+      "pickRate": 0.0075,
+      "score": 48.42,
       "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -3508,13 +3832,18 @@
           "winRate": 0.48069
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4836,
+      "winRateRank": 103
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 50.3,
+      "banRate": 0.0021,
+      "compositeRank": 73,
       "id": 66,
+      "lowSample": false,
       "patchTrend": 0.00172,
-      "pickRate": 0.009,
+      "pickRate": 0.005,
+      "score": 50.45,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -3562,13 +3891,18 @@
           "winRate": 0.50572
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.504,
+      "winRateRank": 53
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 50.19,
+      "banRate": 0.0061,
+      "compositeRank": 105,
       "id": 67,
+      "lowSample": true,
       "patchTrend": 0.00034,
-      "pickRate": 0.012,
+      "pickRate": 0.0024,
+      "score": 50.24,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3616,13 +3950,18 @@
           "winRate": 0.50126
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5009,
+      "winRateRank": 61
     },
     {
-      "banRate": 0.052,
+      "adjustedScore": 51.81,
+      "banRate": 0.0175,
+      "compositeRank": 38,
       "id": 68,
+      "lowSample": false,
       "patchTrend": -8e-05,
-      "pickRate": 0.024,
+      "pickRate": 0.0064,
+      "score": 52.45,
       "tier": "A",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -3670,13 +4009,18 @@
           "winRate": 0.52008
         }
       ],
-      "winRate": 0.521
+      "winRate": 0.5202,
+      "winRateRank": 27
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 50.99,
+      "banRate": 0.0423,
+      "compositeRank": 54,
       "id": 69,
+      "lowSample": false,
       "patchTrend": -0.00061,
-      "pickRate": 0.01,
+      "pickRate": 0.0036,
+      "score": 50.93,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3724,13 +4068,18 @@
           "winRate": 0.49812
         }
       ],
-      "winRate": 0.508
+      "winRate": 0.4987,
+      "winRateRank": 70
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 65.77,
+      "banRate": 0.5616,
+      "compositeRank": 4,
       "id": 70,
+      "lowSample": false,
       "patchTrend": -0.00073,
-      "pickRate": 0.011,
+      "pickRate": 0.016,
+      "score": 66.1,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3778,13 +4127,18 @@
           "winRate": 0.51985
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5206,
+      "winRateRank": 26
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 48.63,
+      "banRate": 0.006,
+      "compositeRank": 103,
       "id": 71,
+      "lowSample": false,
       "patchTrend": -0.00159,
-      "pickRate": 0.009,
+      "pickRate": 0.0073,
+      "score": 48.0,
       "tier": "B",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -3832,13 +4186,18 @@
           "winRate": 0.47694
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.4785,
+      "winRateRank": 112
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 49.54,
+      "banRate": 0.0167,
+      "compositeRank": 91,
       "id": 72,
+      "lowSample": false,
       "patchTrend": 0.00209,
-      "pickRate": 0.013,
+      "pickRate": 0.0085,
+      "score": 49.23,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -3886,14 +4245,19 @@
           "winRate": 0.49024
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4881,
+      "winRateRank": 91
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 49.3,
+      "banRate": 0.0006,
+      "compositeRank": 126,
       "id": 73,
+      "lowSample": true,
       "patchTrend": 0.00061,
-      "pickRate": 0.018,
-      "tier": "B",
+      "pickRate": 0.0016,
+      "score": 47.95,
+      "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -3940,13 +4304,18 @@
           "winRate": 0.47996
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4794,
+      "winRateRank": 109
     },
     {
-      "banRate": 0.003,
+      "adjustedScore": 52.57,
+      "banRate": 0.0323,
+      "compositeRank": 29,
       "id": 74,
+      "lowSample": false,
       "patchTrend": 0.00146,
-      "pickRate": 0.008,
+      "pickRate": 0.0061,
+      "score": 53.44,
       "tier": "S",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -3994,13 +4363,18 @@
           "winRate": 0.52775
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.5263,
+      "winRateRank": 21
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 51.27,
+      "banRate": 0.0266,
+      "compositeRank": 48,
       "id": 75,
+      "lowSample": false,
       "patchTrend": -0.00142,
-      "pickRate": 0.012,
+      "pickRate": 0.0076,
+      "score": 51.5,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4048,14 +4422,19 @@
           "winRate": 0.50698
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5084,
+      "winRateRank": 45
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 50.19,
+      "banRate": 0.0035,
+      "compositeRank": 66,
       "id": 76,
+      "lowSample": true,
       "patchTrend": 0.00391,
-      "pickRate": 0.011,
-      "tier": "B",
+      "pickRate": 0.0009,
+      "score": 50.53,
+      "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -4102,13 +4481,18 @@
           "winRate": 0.50834
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5044,
+      "winRateRank": 52
     },
     {
-      "banRate": 0.003,
+      "adjustedScore": 51.09,
+      "banRate": 0.0436,
+      "compositeRank": 52,
       "id": 77,
+      "lowSample": false,
       "patchTrend": -0.001,
-      "pickRate": 0.009,
+      "pickRate": 0.0139,
+      "score": 51.09,
       "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -4156,13 +4540,18 @@
           "winRate": 0.49899
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.5,
+      "winRateRank": 65
     },
     {
-      "banRate": 0.035,
+      "adjustedScore": 53.78,
+      "banRate": 0.0309,
+      "compositeRank": 32,
       "id": 78,
+      "lowSample": true,
       "patchTrend": -0.00035,
-      "pickRate": 0.021,
+      "pickRate": 0.0041,
+      "score": 55.98,
       "tier": "S",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -4210,13 +4599,18 @@
           "winRate": 0.55177
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5521,
+      "winRateRank": 4
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 44.71,
+      "banRate": 0.0185,
+      "compositeRank": 123,
       "id": 79,
+      "lowSample": false,
       "patchTrend": 0.00175,
-      "pickRate": 0.021,
+      "pickRate": 0.0135,
+      "score": 43.43,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -4264,13 +4658,18 @@
           "winRate": 0.43138
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4296,
+      "winRateRank": 130
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 51.25,
+      "banRate": 0.0177,
+      "compositeRank": 50,
       "id": 80,
+      "lowSample": false,
       "patchTrend": 0.00048,
-      "pickRate": 0.014,
+      "pickRate": 0.0091,
+      "score": 51.52,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4318,13 +4717,18 @@
           "winRate": 0.51121
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5107,
+      "winRateRank": 41
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 48.56,
+      "banRate": 0.0219,
+      "compositeRank": 114,
       "id": 81,
+      "lowSample": false,
       "patchTrend": -0.0012,
-      "pickRate": 0.013,
+      "pickRate": 0.0081,
+      "score": 47.82,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4372,13 +4776,18 @@
           "winRate": 0.47156
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4728,
+      "winRateRank": 116
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 50.38,
+      "banRate": 0.0018,
+      "compositeRank": 61,
       "id": 82,
+      "lowSample": false,
       "patchTrend": -4e-05,
-      "pickRate": 0.012,
+      "pickRate": 0.0034,
+      "score": 50.68,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4426,13 +4835,18 @@
           "winRate": 0.50633
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5064,
+      "winRateRank": 49
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 50.33,
+      "banRate": 0.02,
+      "compositeRank": 72,
       "id": 83,
+      "lowSample": false,
       "patchTrend": -0.00057,
-      "pickRate": 0.012,
+      "pickRate": 0.0055,
+      "score": 50.24,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4480,13 +4894,18 @@
           "winRate": 0.49684
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4974,
+      "winRateRank": 74
     },
     {
-      "banRate": 0.038,
+      "adjustedScore": 51.73,
+      "banRate": 0.0069,
+      "compositeRank": 41,
       "id": 84,
+      "lowSample": false,
       "patchTrend": -0.0021,
-      "pickRate": 0.019,
+      "pickRate": 0.0072,
+      "score": 52.37,
       "tier": "A",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -4534,13 +4953,18 @@
           "winRate": 0.51989
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.522,
+      "winRateRank": 24
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 50.01,
+      "banRate": 0.0175,
+      "compositeRank": 81,
       "id": 85,
+      "lowSample": false,
       "patchTrend": 0.0013,
-      "pickRate": 0.014,
+      "pickRate": 0.0164,
+      "score": 49.93,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4588,13 +5012,18 @@
           "winRate": 0.49627
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.495,
+      "winRateRank": 80
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 49.29,
+      "banRate": 0.004,
+      "compositeRank": 96,
       "id": 86,
+      "lowSample": false,
       "patchTrend": 0.00057,
-      "pickRate": 0.012,
+      "pickRate": 0.005,
+      "score": 48.8,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4642,13 +5071,18 @@
           "winRate": 0.48753
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.487,
+      "winRateRank": 96
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 49.43,
+      "banRate": 0.0009,
+      "compositeRank": 125,
       "id": 87,
+      "lowSample": true,
       "patchTrend": -0.00113,
-      "pickRate": 0.011,
+      "pickRate": 0.0005,
+      "score": 45.78,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4696,13 +5130,18 @@
           "winRate": 0.45645
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4576,
+      "winRateRank": 124
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 65.14,
+      "banRate": 0.3993,
+      "compositeRank": 14,
       "id": 88,
+      "lowSample": true,
       "patchTrend": -0.00075,
-      "pickRate": 0.018,
+      "pickRate": 0.0045,
+      "score": 68.58,
       "tier": "S+",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -4750,13 +5189,18 @@
           "winRate": 0.58518
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.5859,
+      "winRateRank": 1
     },
     {
-      "banRate": 0.042,
+      "adjustedScore": 49.17,
+      "banRate": 0.0014,
+      "compositeRank": 127,
       "id": 89,
+      "lowSample": true,
       "patchTrend": -6e-05,
-      "pickRate": 0.019,
+      "pickRate": 0.0014,
+      "score": 47.34,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -4804,13 +5248,18 @@
           "winRate": 0.47301
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4731,
+      "winRateRank": 115
     },
     {
-      "banRate": 0.004,
+      "adjustedScore": 51.9,
+      "banRate": 0.0248,
+      "compositeRank": 37,
       "id": 90,
+      "lowSample": false,
       "patchTrend": 0.00071,
-      "pickRate": 0.009,
+      "pickRate": 0.0106,
+      "score": 52.26,
       "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -4858,13 +5307,18 @@
           "winRate": 0.51716
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.5164,
+      "winRateRank": 32
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 50.37,
+      "banRate": 0.0019,
+      "compositeRank": 62,
       "id": 91,
+      "lowSample": false,
       "patchTrend": 0.00029,
-      "pickRate": 0.013,
+      "pickRate": 0.0067,
+      "score": 50.52,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4912,13 +5366,18 @@
           "winRate": 0.50501
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5047,
+      "winRateRank": 51
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 58.28,
+      "banRate": 0.2418,
+      "compositeRank": 9,
       "id": 92,
+      "lowSample": false,
       "patchTrend": -0.00064,
-      "pickRate": 0.011,
+      "pickRate": 0.0127,
+      "score": 58.81,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -4966,13 +5425,18 @@
           "winRate": 0.52696
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5276,
+      "winRateRank": 19
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 51.91,
+      "banRate": 0.0694,
+      "compositeRank": 36,
       "id": 93,
+      "lowSample": false,
       "patchTrend": -0.00048,
-      "pickRate": 0.014,
+      "pickRate": 0.0079,
+      "score": 51.97,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5020,14 +5484,19 @@
           "winRate": 0.50187
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.5024,
+      "winRateRank": 58
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 50.65,
+      "banRate": 0.0043,
+      "compositeRank": 64,
       "id": 94,
+      "lowSample": true,
       "patchTrend": 0.00798,
-      "pickRate": 0.021,
-      "tier": "B",
+      "pickRate": 0.0028,
+      "score": 51.23,
+      "tier": "A",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -5074,13 +5543,18 @@
           "winRate": 0.51918
         }
       ],
-      "winRate": 0.521
+      "winRate": 0.5112,
+      "winRateRank": 39
     },
     {
-      "banRate": 0.032,
+      "adjustedScore": 49.41,
+      "banRate": 0.0073,
+      "compositeRank": 94,
       "id": 95,
+      "lowSample": false,
       "patchTrend": -0.00022,
-      "pickRate": 0.019,
+      "pickRate": 0.0067,
+      "score": 49.06,
       "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -5128,13 +5602,18 @@
           "winRate": 0.48857
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4888,
+      "winRateRank": 90
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 48.96,
+      "banRate": 0.0007,
+      "compositeRank": 128,
       "id": 96,
+      "lowSample": true,
       "patchTrend": -0.00114,
-      "pickRate": 0.012,
+      "pickRate": 0.0015,
+      "score": 46.78,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5182,13 +5661,18 @@
           "winRate": 0.46652
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4677,
+      "winRateRank": 121
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 51.29,
+      "banRate": 0.0043,
+      "compositeRank": 47,
       "id": 97,
+      "lowSample": false,
       "patchTrend": -0.00152,
-      "pickRate": 0.016,
+      "pickRate": 0.0043,
+      "score": 52.12,
       "tier": "A",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -5236,14 +5720,19 @@
           "winRate": 0.51863
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5202,
+      "winRateRank": 28
     },
     {
-      "banRate": 0.006,
+      "adjustedScore": 50.19,
+      "banRate": 0.0009,
+      "compositeRank": 65,
       "id": 98,
+      "lowSample": true,
       "patchTrend": 0.00036,
-      "pickRate": 0.011,
-      "tier": "B",
+      "pickRate": 0.0012,
+      "score": 50.61,
+      "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -5290,13 +5779,18 @@
           "winRate": 0.50622
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5059,
+      "winRateRank": 50
     },
     {
-      "banRate": 0.003,
+      "adjustedScore": 51.74,
+      "banRate": 0.0213,
+      "compositeRank": 40,
       "id": 99,
+      "lowSample": false,
       "patchTrend": 0.00151,
-      "pickRate": 0.008,
+      "pickRate": 0.0053,
+      "score": 52.42,
       "tier": "A",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
@@ -5344,13 +5838,18 @@
           "winRate": 0.52042
         }
       ],
-      "winRate": 0.498
+      "winRate": 0.5189,
+      "winRateRank": 29
     },
     {
-      "banRate": 0.028,
+      "adjustedScore": 50.33,
+      "banRate": 0.0123,
+      "compositeRank": 71,
       "id": 100,
+      "lowSample": false,
       "patchTrend": 0.00122,
-      "pickRate": 0.019,
+      "pickRate": 0.008,
+      "score": 50.34,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5398,13 +5897,18 @@
           "winRate": 0.50157
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5003,
+      "winRateRank": 64
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 50.16,
+      "banRate": 0.0004,
+      "compositeRank": 67,
       "id": 101,
+      "lowSample": true,
       "patchTrend": 0.0035,
-      "pickRate": 0.013,
+      "pickRate": 0.0005,
+      "score": 50.95,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5452,13 +5956,18 @@
           "winRate": 0.51292
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5094,
+      "winRateRank": 44
     },
     {
-      "banRate": 0.032,
+      "adjustedScore": 48.49,
+      "banRate": 0.0018,
+      "compositeRank": 130,
       "id": 102,
+      "lowSample": true,
       "patchTrend": 0.00557,
-      "pickRate": 0.019,
+      "pickRate": 0.0014,
+      "score": 45.04,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -5506,13 +6015,18 @@
           "winRate": 0.45549
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4499,
+      "winRateRank": 127
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 52.38,
+      "banRate": 0.0973,
+      "compositeRank": 34,
       "id": 103,
+      "lowSample": false,
       "patchTrend": -7e-05,
-      "pickRate": 0.016,
+      "pickRate": 0.0112,
+      "score": 52.37,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5560,13 +6074,18 @@
           "winRate": 0.49928
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4994,
+      "winRateRank": 69
     },
     {
-      "banRate": 0.042,
+      "adjustedScore": 60.23,
+      "banRate": 0.3624,
+      "compositeRank": 6,
       "id": 104,
+      "lowSample": false,
       "patchTrend": 0.00086,
-      "pickRate": 0.018,
+      "pickRate": 0.0066,
+      "score": 60.76,
       "tier": "S+",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -5614,13 +6133,18 @@
           "winRate": 0.51784
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.517,
+      "winRateRank": 31
     },
     {
-      "banRate": 0.038,
+      "adjustedScore": 50.22,
+      "banRate": 0.0046,
+      "compositeRank": 75,
       "id": 105,
+      "lowSample": false,
       "patchTrend": -0.0012,
-      "pickRate": 0.021,
+      "pickRate": 0.0067,
+      "score": 50.27,
       "tier": "B",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -5668,13 +6192,18 @@
           "winRate": 0.50034
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.5015,
+      "winRateRank": 59
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 49.54,
+      "banRate": 0.0107,
+      "compositeRank": 109,
       "id": 106,
+      "lowSample": true,
       "patchTrend": 0.00144,
-      "pickRate": 0.014,
+      "pickRate": 0.0027,
+      "score": 48.74,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5722,13 +6251,18 @@
           "winRate": 0.48621
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4848,
+      "winRateRank": 100
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 50.6,
+      "banRate": 0.0013,
+      "compositeRank": 58,
       "id": 107,
+      "lowSample": false,
       "patchTrend": 0.0004,
-      "pickRate": 0.012,
+      "pickRate": 0.0032,
+      "score": 51.13,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -5776,14 +6310,19 @@
           "winRate": 0.51137
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.511,
+      "winRateRank": 40
     },
     {
-      "banRate": 0.003,
+      "adjustedScore": 53.8,
+      "banRate": 0.0778,
+      "compositeRank": 22,
       "id": 108,
+      "lowSample": false,
       "patchTrend": 0.00134,
-      "pickRate": 0.009,
-      "tier": "S+",
+      "pickRate": 0.0046,
+      "score": 55.01,
+      "tier": "S",
       "tierLegacy": "B",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -5830,14 +6369,19 @@
           "winRate": 0.53198
         }
       ],
-      "winRate": 0.501
+      "winRate": 0.5306,
+      "winRateRank": 15
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 50.11,
+      "banRate": 0.0348,
+      "compositeRank": 76,
       "id": 109,
+      "lowSample": false,
       "patchTrend": -7e-05,
-      "pickRate": 0.014,
-      "tier": "A",
+      "pickRate": 0.0092,
+      "score": 49.87,
+      "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -5884,13 +6428,18 @@
           "winRate": 0.48991
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.49,
+      "winRateRank": 89
     },
     {
-      "banRate": 0.045,
+      "adjustedScore": 48.34,
+      "banRate": 0.001,
+      "compositeRank": 131,
       "id": 110,
+      "lowSample": true,
       "patchTrend": -0.00115,
-      "pickRate": 0.019,
+      "pickRate": 0.0012,
+      "score": 44.11,
       "tier": "C",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
@@ -5938,14 +6487,19 @@
           "winRate": 0.43975
         }
       ],
-      "winRate": 0.518
+      "winRate": 0.4409,
+      "winRateRank": 129
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 51.34,
+      "banRate": 0.0011,
+      "compositeRank": 63,
       "id": 111,
+      "lowSample": true,
       "patchTrend": 0.00083,
-      "pickRate": 0.012,
-      "tier": "S",
+      "pickRate": 0.0025,
+      "score": 52.9,
+      "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -5992,13 +6546,18 @@
           "winRate": 0.52958
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5287,
+      "winRateRank": 17
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 56.81,
+      "banRate": 0.1501,
+      "compositeRank": 11,
       "id": 112,
+      "lowSample": false,
       "patchTrend": 0.00035,
-      "pickRate": 0.016,
+      "pickRate": 0.0099,
+      "score": 57.74,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6046,13 +6605,18 @@
           "winRate": 0.54025
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5399,
+      "winRateRank": 9
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 50.38,
+      "banRate": 0.0184,
+      "compositeRank": 69,
       "id": 113,
+      "lowSample": false,
       "patchTrend": -0.0001,
-      "pickRate": 0.013,
+      "pickRate": 0.0055,
+      "score": 50.33,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6100,13 +6664,18 @@
           "winRate": 0.49859
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4987,
+      "winRateRank": 71
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 50.8,
+      "banRate": 0.0095,
+      "compositeRank": 56,
       "id": 114,
+      "lowSample": false,
       "patchTrend": -0.00143,
-      "pickRate": 0.018,
+      "pickRate": 0.0043,
+      "score": 51.19,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6154,14 +6723,19 @@
           "winRate": 0.50814
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5096,
+      "winRateRank": 43
     },
     {
-      "banRate": 0.045,
+      "adjustedScore": 52.25,
+      "banRate": 0.0147,
+      "compositeRank": 35,
       "id": 115,
+      "lowSample": false,
       "patchTrend": -0.00117,
-      "pickRate": 0.024,
-      "tier": "S",
+      "pickRate": 0.0154,
+      "score": 52.62,
+      "tier": "A",
       "tierLegacy": "S",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -6208,13 +6782,18 @@
           "winRate": 0.52136
         }
       ],
-      "winRate": 0.521
+      "winRate": 0.5225,
+      "winRateRank": 23
     },
     {
-      "banRate": 0.021,
+      "adjustedScore": 49.98,
+      "banRate": 0.0081,
+      "compositeRank": 82,
       "id": 116,
+      "lowSample": false,
       "patchTrend": -0.00084,
-      "pickRate": 0.016,
+      "pickRate": 0.007,
+      "score": 49.89,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6262,13 +6841,18 @@
           "winRate": 0.49602
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.4969,
+      "winRateRank": 75
     },
     {
-      "banRate": 0.009,
+      "adjustedScore": 51.58,
+      "banRate": 0.0175,
+      "compositeRank": 43,
       "id": 117,
+      "lowSample": false,
       "patchTrend": 0.00171,
-      "pickRate": 0.013,
+      "pickRate": 0.0046,
+      "score": 52.33,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6316,13 +6900,18 @@
           "winRate": 0.52061
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5189,
+      "winRateRank": 30
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 50.04,
+      "banRate": 0.0019,
+      "compositeRank": 106,
       "id": 118,
+      "lowSample": true,
       "patchTrend": 0.01139,
-      "pickRate": 0.014,
+      "pickRate": 0.0015,
+      "score": 50.04,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6370,13 +6959,18 @@
           "winRate": 0.51127
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4999,
+      "winRateRank": 67
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 50.03,
+      "banRate": 0.0391,
+      "compositeRank": 80,
       "id": 119,
+      "lowSample": false,
       "patchTrend": -0.00134,
-      "pickRate": 0.014,
+      "pickRate": 0.012,
+      "score": 49.79,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6424,13 +7018,18 @@
           "winRate": 0.4868
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4881,
+      "winRateRank": 92
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 48.67,
+      "banRate": 0.0101,
+      "compositeRank": 113,
       "id": 120,
+      "lowSample": false,
       "patchTrend": -0.00192,
-      "pickRate": 0.012,
+      "pickRate": 0.0055,
+      "score": 47.8,
       "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6478,14 +7077,19 @@
           "winRate": 0.47352
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4754,
+      "winRateRank": 114
     },
     {
-      "banRate": 0.014,
+      "adjustedScore": 50.34,
+      "banRate": 0.0099,
+      "compositeRank": 70,
       "id": 121,
+      "lowSample": false,
       "patchTrend": -0.00121,
-      "pickRate": 0.016,
-      "tier": "A",
+      "pickRate": 0.0085,
+      "score": 50.37,
+      "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -6532,13 +7136,18 @@
           "winRate": 0.50006
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5013,
+      "winRateRank": 60
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 59.34,
+      "banRate": 0.3656,
+      "compositeRank": 8,
       "id": 122,
+      "lowSample": false,
       "patchTrend": 5e-05,
-      "pickRate": 0.014,
+      "pickRate": 0.0178,
+      "score": 59.38,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6586,13 +7195,18 @@
           "winRate": 0.50242
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5024,
+      "winRateRank": 56
     },
     {
-      "banRate": 0.007,
+      "adjustedScore": 49.42,
+      "banRate": 0.0124,
+      "compositeRank": 93,
       "id": 123,
+      "lowSample": false,
       "patchTrend": -0.00071,
-      "pickRate": 0.012,
+      "pickRate": 0.006,
+      "score": 48.98,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6640,14 +7254,19 @@
           "winRate": 0.48595
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4867,
+      "winRateRank": 97
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 49.79,
+      "banRate": 0.0023,
+      "compositeRank": 124,
       "id": 124,
+      "lowSample": true,
       "patchTrend": 0.00123,
-      "pickRate": 0.011,
-      "tier": "B",
+      "pickRate": 0.0004,
+      "score": 47.96,
+      "tier": "C",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -6694,13 +7313,18 @@
           "winRate": 0.48025
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.479,
+      "winRateRank": 110
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 49.89,
+      "banRate": 0.0037,
+      "compositeRank": 108,
       "id": 125,
+      "lowSample": true,
       "patchTrend": 0.0007,
-      "pickRate": 0.014,
+      "pickRate": 0.0018,
+      "score": 49.55,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6748,13 +7372,18 @@
           "winRate": 0.49528
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4946,
+      "winRateRank": 81
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 50.07,
+      "banRate": 0.0283,
+      "compositeRank": 77,
       "id": 126,
+      "lowSample": false,
       "patchTrend": -0.00186,
-      "pickRate": 0.014,
+      "pickRate": 0.017,
+      "score": 49.96,
       "tier": "B",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6802,14 +7431,19 @@
           "winRate": 0.49063
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4925,
+      "winRateRank": 87
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 54.55,
+      "banRate": 0.1617,
+      "compositeRank": 19,
       "id": 127,
+      "lowSample": false,
       "patchTrend": 0.00068,
-      "pickRate": 0.014,
-      "tier": "S+",
+      "pickRate": 0.0064,
+      "score": 54.79,
+      "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -6856,14 +7490,19 @@
           "winRate": 0.50819
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5075,
+      "winRateRank": 47
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 53.2,
+      "banRate": 0.0885,
+      "compositeRank": 28,
       "id": 128,
+      "lowSample": false,
       "patchTrend": 0.00186,
-      "pickRate": 0.012,
-      "tier": "A",
+      "pickRate": 0.0065,
+      "score": 53.65,
+      "tier": "S",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
       "trendDays": [
@@ -6910,13 +7549,18 @@
           "winRate": 0.51624
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5144,
+      "winRateRank": 36
     },
     {
-      "banRate": 0.014,
+      "adjustedScore": 51.79,
+      "banRate": 0.0482,
+      "compositeRank": 39,
       "id": 129,
+      "lowSample": false,
       "patchTrend": -0.00039,
-      "pickRate": 0.016,
+      "pickRate": 0.0157,
+      "score": 51.9,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -6964,13 +7608,18 @@
           "winRate": 0.50654
         }
       ],
-      "winRate": 0.514
+      "winRate": 0.5069,
+      "winRateRank": 48
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 66.52,
+      "banRate": 0.5668,
+      "compositeRank": 3,
       "id": 130,
+      "lowSample": false,
       "patchTrend": 0.00018,
-      "pickRate": 0.014,
+      "pickRate": 0.0196,
+      "score": 66.89,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -7018,13 +7667,18 @@
           "winRate": 0.52735
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5272,
+      "winRateRank": 20
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 50.78,
+      "banRate": 0.0494,
+      "compositeRank": 57,
       "id": 131,
+      "lowSample": false,
       "patchTrend": 0.00052,
-      "pickRate": 0.014,
+      "pickRate": 0.0069,
+      "score": 50.58,
       "tier": "A",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -7072,13 +7726,18 @@
           "winRate": 0.49396
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.4934,
+      "winRateRank": 84
     },
     {
-      "banRate": 0.008,
+      "adjustedScore": 64.47,
+      "banRate": 0.4512,
+      "compositeRank": 15,
       "id": 132,
+      "lowSample": true,
       "patchTrend": 0.00086,
-      "pickRate": 0.012,
+      "pickRate": 0.0026,
+      "score": 68.1,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -7126,13 +7785,18 @@
           "winRate": 0.56908
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5682,
+      "winRateRank": 3
     },
     {
-      "banRate": 0.011,
+      "adjustedScore": 66.8,
+      "banRate": 0.671,
+      "compositeRank": 2,
       "id": 133,
+      "lowSample": false,
       "patchTrend": -0.00077,
-      "pickRate": 0.014,
+      "pickRate": 0.0061,
+      "score": 66.82,
       "tier": "S+",
       "tierLegacy": "A",
       "tierPatch": "2.2.23",
@@ -7180,7 +7844,8 @@
           "winRate": 0.49963
         }
       ],
-      "winRate": 0.512
+      "winRate": 0.5004,
+      "winRateRank": 63
     }
   ],
   "rankings": {
@@ -7188,1611 +7853,13 @@
     "calculatorVersion": "1",
     "formulaId": "achedon12-mlbb-tier-list-v1",
     "generatedAt": "2026-12-06T07:20:04Z",
-    "heroes": [
-      {
-        "adjustedScore": 66.84,
-        "banRate": 0.538216,
-        "compositeRank": 1,
-        "heroId": 27,
-        "lowSample": false,
-        "pickRate": 0.01654,
-        "score": 67.45,
-        "tier": "S+",
-        "winRate": 0.539974,
-        "winRateRank": 8
-      },
-      {
-        "adjustedScore": 66.8,
-        "banRate": 0.671002,
-        "compositeRank": 2,
-        "heroId": 133,
-        "lowSample": false,
-        "pickRate": 0.006099,
-        "score": 66.82,
-        "tier": "S+",
-        "winRate": 0.500404,
-        "winRateRank": 63
-      },
-      {
-        "adjustedScore": 66.52,
-        "banRate": 0.566772,
-        "compositeRank": 3,
-        "heroId": 130,
-        "lowSample": false,
-        "pickRate": 0.019579,
-        "score": 66.89,
-        "tier": "S+",
-        "winRate": 0.527166,
-        "winRateRank": 20
-      },
-      {
-        "adjustedScore": 65.77,
-        "banRate": 0.561595,
-        "compositeRank": 4,
-        "heroId": 70,
-        "lowSample": false,
-        "pickRate": 0.015975,
-        "score": 66.1,
-        "tier": "S+",
-        "winRate": 0.520575,
-        "winRateRank": 26
-      },
-      {
-        "adjustedScore": 63.92,
-        "banRate": 0.483334,
-        "compositeRank": 5,
-        "heroId": 34,
-        "lowSample": false,
-        "pickRate": 0.005944,
-        "score": 64.84,
-        "tier": "S+",
-        "winRate": 0.527601,
-        "winRateRank": 18
-      },
-      {
-        "adjustedScore": 60.23,
-        "banRate": 0.362438,
-        "compositeRank": 6,
-        "heroId": 104,
-        "lowSample": false,
-        "pickRate": 0.006586,
-        "score": 60.76,
-        "tier": "S+",
-        "winRate": 0.516977,
-        "winRateRank": 31
-      },
-      {
-        "adjustedScore": 59.92,
-        "banRate": 0.385091,
-        "compositeRank": 7,
-        "heroId": 15,
-        "lowSample": false,
-        "pickRate": 0.016839,
-        "score": 59.97,
-        "tier": "S+",
-        "winRate": 0.503421,
-        "winRateRank": 55
-      },
-      {
-        "adjustedScore": 59.34,
-        "banRate": 0.365558,
-        "compositeRank": 8,
-        "heroId": 122,
-        "lowSample": false,
-        "pickRate": 0.017831,
-        "score": 59.38,
-        "tier": "S+",
-        "winRate": 0.502366,
-        "winRateRank": 56
-      },
-      {
-        "adjustedScore": 58.28,
-        "banRate": 0.241828,
-        "compositeRank": 9,
-        "heroId": 92,
-        "lowSample": false,
-        "pickRate": 0.012707,
-        "score": 58.81,
-        "tier": "S+",
-        "winRate": 0.527595,
-        "winRateRank": 19
-      },
-      {
-        "adjustedScore": 58.19,
-        "banRate": 0.278264,
-        "compositeRank": 10,
-        "heroId": 3,
-        "lowSample": false,
-        "pickRate": 0.011027,
-        "score": 58.52,
-        "tier": "S+",
-        "winRate": 0.515656,
-        "winRateRank": 34
-      },
-      {
-        "adjustedScore": 56.81,
-        "banRate": 0.150094,
-        "compositeRank": 11,
-        "heroId": 112,
-        "lowSample": false,
-        "pickRate": 0.009904,
-        "score": 57.74,
-        "tier": "S+",
-        "winRate": 0.539901,
-        "winRateRank": 9
-      },
-      {
-        "adjustedScore": 55.57,
-        "banRate": 0.097381,
-        "compositeRank": 12,
-        "heroId": 19,
-        "lowSample": false,
-        "pickRate": 0.009938,
-        "score": 56.51,
-        "tier": "S+",
-        "winRate": 0.540783,
-        "winRateRank": 7
-      },
-      {
-        "adjustedScore": 54.86,
-        "banRate": 0.085874,
-        "compositeRank": 13,
-        "heroId": 14,
-        "lowSample": false,
-        "pickRate": 0.007107,
-        "score": 56.01,
-        "tier": "S+",
-        "winRate": 0.538622,
-        "winRateRank": 10
-      },
-      {
-        "adjustedScore": 65.14,
-        "banRate": 0.39933,
-        "compositeRank": 14,
-        "heroId": 88,
-        "lowSample": true,
-        "pickRate": 0.004493,
-        "score": 68.58,
-        "tier": "S+",
-        "winRate": 0.585925,
-        "winRateRank": 1
-      },
-      {
-        "adjustedScore": 64.47,
-        "banRate": 0.451168,
-        "compositeRank": 15,
-        "heroId": 132,
-        "lowSample": true,
-        "pickRate": 0.002631,
-        "score": 68.1,
-        "tier": "S+",
-        "winRate": 0.568225,
-        "winRateRank": 3
-      },
-      {
-        "adjustedScore": 55.07,
-        "banRate": 0.011563,
-        "compositeRank": 16,
-        "heroId": 45,
-        "lowSample": true,
-        "pickRate": 0.005859,
-        "score": 57.51,
-        "tier": "S+",
-        "winRate": 0.572218,
-        "winRateRank": 2
-      },
-      {
-        "adjustedScore": 53.16,
-        "banRate": 0.044072,
-        "compositeRank": 17,
-        "heroId": 48,
-        "lowSample": true,
-        "pickRate": 0.002145,
-        "score": 56.03,
-        "tier": "S+",
-        "winRate": 0.549315,
-        "winRateRank": 5
-      },
-      {
-        "adjustedScore": 54.73,
-        "banRate": 0.158371,
-        "compositeRank": 18,
-        "heroId": 35,
-        "lowSample": false,
-        "pickRate": 0.005857,
-        "score": 55.13,
-        "tier": "S",
-        "winRate": 0.511662,
-        "winRateRank": 38
-      },
-      {
-        "adjustedScore": 54.55,
-        "banRate": 0.161743,
-        "compositeRank": 19,
-        "heroId": 127,
-        "lowSample": false,
-        "pickRate": 0.00638,
-        "score": 54.79,
-        "tier": "S",
-        "winRate": 0.50751,
-        "winRateRank": 47
-      },
-      {
-        "adjustedScore": 54.49,
-        "banRate": 0.058881,
-        "compositeRank": 20,
-        "heroId": 57,
-        "lowSample": false,
-        "pickRate": 0.013594,
-        "score": 55.16,
-        "tier": "S",
-        "winRate": 0.536861,
-        "winRateRank": 12
-      },
-      {
-        "adjustedScore": 54.45,
-        "banRate": 0.189032,
-        "compositeRank": 21,
-        "heroId": 62,
-        "lowSample": false,
-        "pickRate": 0.006179,
-        "score": 54.31,
-        "tier": "S",
-        "winRate": 0.49586,
-        "winRateRank": 77
-      },
-      {
-        "adjustedScore": 53.8,
-        "banRate": 0.077841,
-        "compositeRank": 22,
-        "heroId": 108,
-        "lowSample": false,
-        "pickRate": 0.004577,
-        "score": 55.01,
-        "tier": "S",
-        "winRate": 0.530637,
-        "winRateRank": 15
-      },
-      {
-        "adjustedScore": 53.77,
-        "banRate": 0.116836,
-        "compositeRank": 23,
-        "heroId": 22,
-        "lowSample": false,
-        "pickRate": 0.011774,
-        "score": 53.98,
-        "tier": "S",
-        "winRate": 0.510611,
-        "winRateRank": 42
-      },
-      {
-        "adjustedScore": 53.72,
-        "banRate": 0.041569,
-        "compositeRank": 24,
-        "heroId": 60,
-        "lowSample": false,
-        "pickRate": 0.024841,
-        "score": 54.04,
-        "tier": "S",
-        "winRate": 0.530054,
-        "winRateRank": 16
-      },
-      {
-        "adjustedScore": 53.33,
-        "banRate": 0.005812,
-        "compositeRank": 25,
-        "heroId": 12,
-        "lowSample": false,
-        "pickRate": 0.007544,
-        "score": 54.6,
-        "tier": "S",
-        "winRate": 0.544522,
-        "winRateRank": 6
-      },
-      {
-        "adjustedScore": 53.28,
-        "banRate": 0.132471,
-        "compositeRank": 26,
-        "heroId": 4,
-        "lowSample": false,
-        "pickRate": 0.007391,
-        "score": 53.26,
-        "tier": "S",
-        "winRate": 0.499512,
-        "winRateRank": 68
-      },
-      {
-        "adjustedScore": 53.24,
-        "banRate": 0.138279,
-        "compositeRank": 27,
-        "heroId": 55,
-        "lowSample": false,
-        "pickRate": 0.017514,
-        "score": 53.2,
-        "tier": "S",
-        "winRate": 0.497429,
-        "winRateRank": 73
-      },
-      {
-        "adjustedScore": 53.2,
-        "banRate": 0.088495,
-        "compositeRank": 28,
-        "heroId": 128,
-        "lowSample": false,
-        "pickRate": 0.006547,
-        "score": 53.65,
-        "tier": "S",
-        "winRate": 0.514379,
-        "winRateRank": 36
-      },
-      {
-        "adjustedScore": 52.57,
-        "banRate": 0.032277,
-        "compositeRank": 29,
-        "heroId": 74,
-        "lowSample": false,
-        "pickRate": 0.006088,
-        "score": 53.44,
-        "tier": "S",
-        "winRate": 0.526295,
-        "winRateRank": 21
-      },
-      {
-        "adjustedScore": 52.46,
-        "banRate": 0.007861,
-        "compositeRank": 30,
-        "heroId": 64,
-        "lowSample": false,
-        "pickRate": 0.005702,
-        "score": 53.65,
-        "tier": "S",
-        "winRate": 0.534576,
-        "winRateRank": 13
-      },
-      {
-        "adjustedScore": 51.98,
-        "banRate": 0.002838,
-        "compositeRank": 31,
-        "heroId": 43,
-        "lowSample": false,
-        "pickRate": 0.004697,
-        "score": 53.2,
-        "tier": "S",
-        "winRate": 0.531253,
-        "winRateRank": 14
-      },
-      {
-        "adjustedScore": 53.78,
-        "banRate": 0.030851,
-        "compositeRank": 32,
-        "heroId": 78,
-        "lowSample": true,
-        "pickRate": 0.004098,
-        "score": 55.98,
-        "tier": "S",
-        "winRate": 0.552117,
-        "winRateRank": 4
-      },
-      {
-        "adjustedScore": 50.82,
-        "banRate": 0.002087,
-        "compositeRank": 33,
-        "heroId": 20,
-        "lowSample": true,
-        "pickRate": 0.00079,
-        "score": 53.76,
-        "tier": "S",
-        "winRate": 0.537076,
-        "winRateRank": 11
-      },
-      {
-        "adjustedScore": 52.38,
-        "banRate": 0.097337,
-        "compositeRank": 34,
-        "heroId": 103,
-        "lowSample": false,
-        "pickRate": 0.011221,
-        "score": 52.37,
-        "tier": "A",
-        "winRate": 0.499352,
-        "winRateRank": 69
-      },
-      {
-        "adjustedScore": 52.25,
-        "banRate": 0.014727,
-        "compositeRank": 35,
-        "heroId": 115,
-        "lowSample": false,
-        "pickRate": 0.015367,
-        "score": 52.62,
-        "tier": "A",
-        "winRate": 0.522534,
-        "winRateRank": 23
-      },
-      {
-        "adjustedScore": 51.91,
-        "banRate": 0.069394,
-        "compositeRank": 36,
-        "heroId": 93,
-        "lowSample": false,
-        "pickRate": 0.007866,
-        "score": 51.97,
-        "tier": "A",
-        "winRate": 0.502351,
-        "winRateRank": 58
-      },
-      {
-        "adjustedScore": 51.9,
-        "banRate": 0.024771,
-        "compositeRank": 37,
-        "heroId": 90,
-        "lowSample": false,
-        "pickRate": 0.010563,
-        "score": 52.26,
-        "tier": "A",
-        "winRate": 0.516448,
-        "winRateRank": 32
-      },
-      {
-        "adjustedScore": 51.81,
-        "banRate": 0.017472,
-        "compositeRank": 38,
-        "heroId": 68,
-        "lowSample": false,
-        "pickRate": 0.00638,
-        "score": 52.45,
-        "tier": "A",
-        "winRate": 0.520155,
-        "winRateRank": 27
-      },
-      {
-        "adjustedScore": 51.79,
-        "banRate": 0.04823,
-        "compositeRank": 39,
-        "heroId": 129,
-        "lowSample": false,
-        "pickRate": 0.015728,
-        "score": 51.9,
-        "tier": "A",
-        "winRate": 0.506934,
-        "winRateRank": 48
-      },
-      {
-        "adjustedScore": 51.74,
-        "banRate": 0.021259,
-        "compositeRank": 40,
-        "heroId": 99,
-        "lowSample": false,
-        "pickRate": 0.005294,
-        "score": 52.42,
-        "tier": "A",
-        "winRate": 0.51891,
-        "winRateRank": 29
-      },
-      {
-        "adjustedScore": 51.73,
-        "banRate": 0.006929,
-        "compositeRank": 41,
-        "heroId": 84,
-        "lowSample": false,
-        "pickRate": 0.00722,
-        "score": 52.37,
-        "tier": "A",
-        "winRate": 0.521988,
-        "winRateRank": 24
-      },
-      {
-        "adjustedScore": 51.58,
-        "banRate": 0.005797,
-        "compositeRank": 42,
-        "heroId": 23,
-        "lowSample": false,
-        "pickRate": 0.005716,
-        "score": 52.34,
-        "tier": "A",
-        "winRate": 0.521921,
-        "winRateRank": 25
-      },
-      {
-        "adjustedScore": 51.58,
-        "banRate": 0.017507,
-        "compositeRank": 43,
-        "heroId": 117,
-        "lowSample": false,
-        "pickRate": 0.004615,
-        "score": 52.33,
-        "tier": "A",
-        "winRate": 0.5189,
-        "winRateRank": 30
-      },
-      {
-        "adjustedScore": 51.56,
-        "banRate": 0.082531,
-        "compositeRank": 44,
-        "heroId": 8,
-        "lowSample": false,
-        "pickRate": 0.010208,
-        "score": 51.42,
-        "tier": "A",
-        "winRate": 0.493552,
-        "winRateRank": 83
-      },
-      {
-        "adjustedScore": 51.47,
-        "banRate": 0.004481,
-        "compositeRank": 45,
-        "heroId": 50,
-        "lowSample": false,
-        "pickRate": 0.0034,
-        "score": 52.67,
-        "tier": "A",
-        "winRate": 0.525589,
-        "winRateRank": 22
-      },
-      {
-        "adjustedScore": 51.43,
-        "banRate": 0.008893,
-        "compositeRank": 46,
-        "heroId": 33,
-        "lowSample": false,
-        "pickRate": 0.008446,
-        "score": 51.86,
-        "tier": "A",
-        "winRate": 0.516327,
-        "winRateRank": 33
-      },
-      {
-        "adjustedScore": 51.29,
-        "banRate": 0.004335,
-        "compositeRank": 47,
-        "heroId": 97,
-        "lowSample": false,
-        "pickRate": 0.004253,
-        "score": 52.12,
-        "tier": "A",
-        "winRate": 0.520151,
-        "winRateRank": 28
-      },
-      {
-        "adjustedScore": 51.27,
-        "banRate": 0.026571,
-        "compositeRank": 48,
-        "heroId": 75,
-        "lowSample": false,
-        "pickRate": 0.007603,
-        "score": 51.5,
-        "tier": "A",
-        "winRate": 0.508402,
-        "winRateRank": 45
-      },
-      {
-        "adjustedScore": 51.26,
-        "banRate": 0.02351,
-        "compositeRank": 49,
-        "heroId": 24,
-        "lowSample": false,
-        "pickRate": 0.003154,
-        "score": 51.9,
-        "tier": "A",
-        "winRate": 0.513142,
-        "winRateRank": 37
-      },
-      {
-        "adjustedScore": 51.25,
-        "banRate": 0.017737,
-        "compositeRank": 50,
-        "heroId": 80,
-        "lowSample": false,
-        "pickRate": 0.009133,
-        "score": 51.52,
-        "tier": "A",
-        "winRate": 0.510731,
-        "winRateRank": 41
-      },
-      {
-        "adjustedScore": 51.23,
-        "banRate": 0.105202,
-        "compositeRank": 51,
-        "heroId": 53,
-        "lowSample": false,
-        "pickRate": 0.021148,
-        "score": 51.03,
-        "tier": "A",
-        "winRate": 0.483991,
-        "winRateRank": 101
-      },
-      {
-        "adjustedScore": 51.09,
-        "banRate": 0.043621,
-        "compositeRank": 52,
-        "heroId": 77,
-        "lowSample": false,
-        "pickRate": 0.013872,
-        "score": 51.09,
-        "tier": "A",
-        "winRate": 0.499988,
-        "winRateRank": 65
-      },
-      {
-        "adjustedScore": 51.02,
-        "banRate": 0.003021,
-        "compositeRank": 53,
-        "heroId": 11,
-        "lowSample": false,
-        "pickRate": 0.00488,
-        "score": 51.6,
-        "tier": "A",
-        "winRate": 0.51523,
-        "winRateRank": 35
-      },
-      {
-        "adjustedScore": 50.99,
-        "banRate": 0.042298,
-        "compositeRank": 54,
-        "heroId": 69,
-        "lowSample": false,
-        "pickRate": 0.003596,
-        "score": 50.93,
-        "tier": "A",
-        "winRate": 0.498729,
-        "winRateRank": 70
-      },
-      {
-        "adjustedScore": 50.98,
-        "banRate": 0.015335,
-        "compositeRank": 55,
-        "heroId": 25,
-        "lowSample": false,
-        "pickRate": 0.007927,
-        "score": 51.21,
-        "tier": "A",
-        "winRate": 0.508293,
-        "winRateRank": 46
-      },
-      {
-        "adjustedScore": 50.8,
-        "banRate": 0.009472,
-        "compositeRank": 56,
-        "heroId": 114,
-        "lowSample": false,
-        "pickRate": 0.004284,
-        "score": 51.19,
-        "tier": "A",
-        "winRate": 0.509565,
-        "winRateRank": 43
-      },
-      {
-        "adjustedScore": 50.78,
-        "banRate": 0.049428,
-        "compositeRank": 57,
-        "heroId": 131,
-        "lowSample": false,
-        "pickRate": 0.006853,
-        "score": 50.58,
-        "tier": "A",
-        "winRate": 0.493437,
-        "winRateRank": 84
-      },
-      {
-        "adjustedScore": 50.6,
-        "banRate": 0.001293,
-        "compositeRank": 58,
-        "heroId": 107,
-        "lowSample": false,
-        "pickRate": 0.003223,
-        "score": 51.13,
-        "tier": "A",
-        "winRate": 0.510972,
-        "winRateRank": 40
-      },
-      {
-        "adjustedScore": 50.57,
-        "banRate": 0.020754,
-        "compositeRank": 59,
-        "heroId": 32,
-        "lowSample": false,
-        "pickRate": 0.00749,
-        "score": 50.59,
-        "tier": "A",
-        "winRate": 0.500683,
-        "winRateRank": 62
-      },
-      {
-        "adjustedScore": 50.46,
-        "banRate": 0.010424,
-        "compositeRank": 60,
-        "heroId": 9,
-        "lowSample": false,
-        "pickRate": 0.003357,
-        "score": 50.63,
-        "tier": "A",
-        "winRate": 0.503705,
-        "winRateRank": 54
-      },
-      {
-        "adjustedScore": 50.38,
-        "banRate": 0.001821,
-        "compositeRank": 61,
-        "heroId": 82,
-        "lowSample": false,
-        "pickRate": 0.003362,
-        "score": 50.68,
-        "tier": "A",
-        "winRate": 0.506373,
-        "winRateRank": 49
-      },
-      {
-        "adjustedScore": 50.37,
-        "banRate": 0.001897,
-        "compositeRank": 62,
-        "heroId": 91,
-        "lowSample": false,
-        "pickRate": 0.006712,
-        "score": 50.52,
-        "tier": "A",
-        "winRate": 0.504724,
-        "winRateRank": 51
-      },
-      {
-        "adjustedScore": 51.34,
-        "banRate": 0.00109,
-        "compositeRank": 63,
-        "heroId": 111,
-        "lowSample": true,
-        "pickRate": 0.002509,
-        "score": 52.9,
-        "tier": "A",
-        "winRate": 0.528748,
-        "winRateRank": 17
-      },
-      {
-        "adjustedScore": 50.65,
-        "banRate": 0.004274,
-        "compositeRank": 64,
-        "heroId": 94,
-        "lowSample": true,
-        "pickRate": 0.002783,
-        "score": 51.23,
-        "tier": "A",
-        "winRate": 0.511198,
-        "winRateRank": 39
-      },
-      {
-        "adjustedScore": 50.19,
-        "banRate": 0.000885,
-        "compositeRank": 65,
-        "heroId": 98,
-        "lowSample": true,
-        "pickRate": 0.001246,
-        "score": 50.61,
-        "tier": "A",
-        "winRate": 0.50586,
-        "winRateRank": 50
-      },
-      {
-        "adjustedScore": 50.19,
-        "banRate": 0.003472,
-        "compositeRank": 66,
-        "heroId": 76,
-        "lowSample": true,
-        "pickRate": 0.000898,
-        "score": 50.53,
-        "tier": "A",
-        "winRate": 0.504434,
-        "winRateRank": 52
-      },
-      {
-        "adjustedScore": 50.16,
-        "banRate": 0.00042,
-        "compositeRank": 67,
-        "heroId": 101,
-        "lowSample": true,
-        "pickRate": 0.000549,
-        "score": 50.95,
-        "tier": "A",
-        "winRate": 0.509416,
-        "winRateRank": 44
-      },
-      {
-        "adjustedScore": 50.52,
-        "banRate": 0.037319,
-        "compositeRank": 68,
-        "heroId": 1,
-        "lowSample": false,
-        "pickRate": 0.021036,
-        "score": 50.46,
-        "tier": "B",
-        "winRate": 0.49532,
-        "winRateRank": 79
-      },
-      {
-        "adjustedScore": 50.38,
-        "banRate": 0.018387,
-        "compositeRank": 69,
-        "heroId": 113,
-        "lowSample": false,
-        "pickRate": 0.005474,
-        "score": 50.33,
-        "tier": "B",
-        "winRate": 0.498693,
-        "winRateRank": 71
-      },
-      {
-        "adjustedScore": 50.34,
-        "banRate": 0.009864,
-        "compositeRank": 70,
-        "heroId": 121,
-        "lowSample": false,
-        "pickRate": 0.008509,
-        "score": 50.37,
-        "tier": "B",
-        "winRate": 0.501267,
-        "winRateRank": 60
-      },
-      {
-        "adjustedScore": 50.33,
-        "banRate": 0.012333,
-        "compositeRank": 71,
-        "heroId": 100,
-        "lowSample": false,
-        "pickRate": 0.007951,
-        "score": 50.34,
-        "tier": "B",
-        "winRate": 0.500345,
-        "winRateRank": 64
-      },
-      {
-        "adjustedScore": 50.33,
-        "banRate": 0.020042,
-        "compositeRank": 72,
-        "heroId": 83,
-        "lowSample": false,
-        "pickRate": 0.005489,
-        "score": 50.24,
-        "tier": "B",
-        "winRate": 0.497415,
-        "winRateRank": 74
-      },
-      {
-        "adjustedScore": 50.3,
-        "banRate": 0.002083,
-        "compositeRank": 73,
-        "heroId": 66,
-        "lowSample": false,
-        "pickRate": 0.004995,
-        "score": 50.45,
-        "tier": "B",
-        "winRate": 0.503999,
-        "winRateRank": 53
-      },
-      {
-        "adjustedScore": 50.25,
-        "banRate": 0.002752,
-        "compositeRank": 74,
-        "heroId": 31,
-        "lowSample": false,
-        "pickRate": 0.009209,
-        "score": 50.3,
-        "tier": "B",
-        "winRate": 0.502353,
-        "winRateRank": 57
-      },
-      {
-        "adjustedScore": 50.22,
-        "banRate": 0.004571,
-        "compositeRank": 75,
-        "heroId": 105,
-        "lowSample": false,
-        "pickRate": 0.006714,
-        "score": 50.27,
-        "tier": "B",
-        "winRate": 0.501538,
-        "winRateRank": 59
-      },
-      {
-        "adjustedScore": 50.11,
-        "banRate": 0.034771,
-        "compositeRank": 76,
-        "heroId": 109,
-        "lowSample": false,
-        "pickRate": 0.009182,
-        "score": 49.87,
-        "tier": "B",
-        "winRate": 0.489977,
-        "winRateRank": 89
-      },
-      {
-        "adjustedScore": 50.07,
-        "banRate": 0.028279,
-        "compositeRank": 77,
-        "heroId": 126,
-        "lowSample": false,
-        "pickRate": 0.017006,
-        "score": 49.96,
-        "tier": "B",
-        "winRate": 0.492491,
-        "winRateRank": 87
-      },
-      {
-        "adjustedScore": 50.06,
-        "banRate": 0.00257,
-        "compositeRank": 78,
-        "heroId": 46,
-        "lowSample": false,
-        "pickRate": 0.005366,
-        "score": 50.05,
-        "tier": "B",
-        "winRate": 0.499901,
-        "winRateRank": 66
-      },
-      {
-        "adjustedScore": 50.05,
-        "banRate": 0.006678,
-        "compositeRank": 79,
-        "heroId": 13,
-        "lowSample": false,
-        "pickRate": 0.007403,
-        "score": 50.01,
-        "tier": "B",
-        "winRate": 0.498385,
-        "winRateRank": 72
-      },
-      {
-        "adjustedScore": 50.03,
-        "banRate": 0.039098,
-        "compositeRank": 80,
-        "heroId": 119,
-        "lowSample": false,
-        "pickRate": 0.012,
-        "score": 49.79,
-        "tier": "B",
-        "winRate": 0.488145,
-        "winRateRank": 92
-      },
-      {
-        "adjustedScore": 50.01,
-        "banRate": 0.01747,
-        "compositeRank": 81,
-        "heroId": 85,
-        "lowSample": false,
-        "pickRate": 0.016376,
-        "score": 49.93,
-        "tier": "B",
-        "winRate": 0.494971,
-        "winRateRank": 80
-      },
-      {
-        "adjustedScore": 49.98,
-        "banRate": 0.008061,
-        "compositeRank": 82,
-        "heroId": 116,
-        "lowSample": false,
-        "pickRate": 0.006979,
-        "score": 49.89,
-        "tier": "B",
-        "winRate": 0.496858,
-        "winRateRank": 75
-      },
-      {
-        "adjustedScore": 49.94,
-        "banRate": 0.00885,
-        "compositeRank": 83,
-        "heroId": 40,
-        "lowSample": false,
-        "pickRate": 0.006034,
-        "score": 49.8,
-        "tier": "B",
-        "winRate": 0.495826,
-        "winRateRank": 78
-      },
-      {
-        "adjustedScore": 49.88,
-        "banRate": 0.016592,
-        "compositeRank": 84,
-        "heroId": 18,
-        "lowSample": false,
-        "pickRate": 0.015451,
-        "score": 49.77,
-        "tier": "B",
-        "winRate": 0.493571,
-        "winRateRank": 82
-      },
-      {
-        "adjustedScore": 49.88,
-        "banRate": 0.035892,
-        "compositeRank": 85,
-        "heroId": 63,
-        "lowSample": false,
-        "pickRate": 0.011673,
-        "score": 49.62,
-        "tier": "B",
-        "winRate": 0.487247,
-        "winRateRank": 95
-      },
-      {
-        "adjustedScore": 49.84,
-        "banRate": 0.032636,
-        "compositeRank": 86,
-        "heroId": 56,
-        "lowSample": false,
-        "pickRate": 0.012644,
-        "score": 49.6,
-        "tier": "B",
-        "winRate": 0.48787,
-        "winRateRank": 93
-      },
-      {
-        "adjustedScore": 49.77,
-        "banRate": 0.047743,
-        "compositeRank": 87,
-        "heroId": 51,
-        "lowSample": false,
-        "pickRate": 0.006349,
-        "score": 49.09,
-        "tier": "B",
-        "winRate": 0.478971,
-        "winRateRank": 111
-      },
-      {
-        "adjustedScore": 49.71,
-        "banRate": 0.003512,
-        "compositeRank": 88,
-        "heroId": 29,
-        "lowSample": false,
-        "pickRate": 0.003164,
-        "score": 49.35,
-        "tier": "B",
-        "winRate": 0.492602,
-        "winRateRank": 86
-      },
-      {
-        "adjustedScore": 49.67,
-        "banRate": 0.002809,
-        "compositeRank": 89,
-        "heroId": 7,
-        "lowSample": false,
-        "pickRate": 0.004279,
-        "score": 49.39,
-        "tier": "B",
-        "winRate": 0.49317,
-        "winRateRank": 85
-      },
-      {
-        "adjustedScore": 49.64,
-        "banRate": 0.011354,
-        "compositeRank": 90,
-        "heroId": 38,
-        "lowSample": false,
-        "pickRate": 0.014081,
-        "score": 49.5,
-        "tier": "B",
-        "winRate": 0.492201,
-        "winRateRank": 88
-      },
-      {
-        "adjustedScore": 49.54,
-        "banRate": 0.01671,
-        "compositeRank": 91,
-        "heroId": 72,
-        "lowSample": false,
-        "pickRate": 0.008548,
-        "score": 49.23,
-        "tier": "B",
-        "winRate": 0.488146,
-        "winRateRank": 91
-      },
-      {
-        "adjustedScore": 49.51,
-        "banRate": 0.028388,
-        "compositeRank": 92,
-        "heroId": 42,
-        "lowSample": false,
-        "pickRate": 0.008069,
-        "score": 49.06,
-        "tier": "B",
-        "winRate": 0.48348,
-        "winRateRank": 104
-      },
-      {
-        "adjustedScore": 49.42,
-        "banRate": 0.012398,
-        "compositeRank": 93,
-        "heroId": 123,
-        "lowSample": false,
-        "pickRate": 0.005961,
-        "score": 48.98,
-        "tier": "B",
-        "winRate": 0.486661,
-        "winRateRank": 97
-      },
-      {
-        "adjustedScore": 49.41,
-        "banRate": 0.007304,
-        "compositeRank": 94,
-        "heroId": 95,
-        "lowSample": false,
-        "pickRate": 0.006698,
-        "score": 49.06,
-        "tier": "B",
-        "winRate": 0.488794,
-        "winRateRank": 90
-      },
-      {
-        "adjustedScore": 49.38,
-        "banRate": 0.017115,
-        "compositeRank": 95,
-        "heroId": 30,
-        "lowSample": false,
-        "pickRate": 0.009092,
-        "score": 49.04,
-        "tier": "B",
-        "winRate": 0.48611,
-        "winRateRank": 98
-      },
-      {
-        "adjustedScore": 49.29,
-        "banRate": 0.004049,
-        "compositeRank": 96,
-        "heroId": 86,
-        "lowSample": false,
-        "pickRate": 0.005017,
-        "score": 48.8,
-        "tier": "B",
-        "winRate": 0.486963,
-        "winRateRank": 96
-      },
-      {
-        "adjustedScore": 49.16,
-        "banRate": 0.007227,
-        "compositeRank": 97,
-        "heroId": 28,
-        "lowSample": false,
-        "pickRate": 0.012393,
-        "score": 48.91,
-        "tier": "B",
-        "winRate": 0.487297,
-        "winRateRank": 94
-      },
-      {
-        "adjustedScore": 49.01,
-        "banRate": 0.003805,
-        "compositeRank": 98,
-        "heroId": 54,
-        "lowSample": false,
-        "pickRate": 0.003735,
-        "score": 48.14,
-        "tier": "B",
-        "winRate": 0.480409,
-        "winRateRank": 107
-      },
-      {
-        "adjustedScore": 48.98,
-        "banRate": 0.004071,
-        "compositeRank": 99,
-        "heroId": 36,
-        "lowSample": false,
-        "pickRate": 0.00688,
-        "score": 48.49,
-        "tier": "B",
-        "winRate": 0.483857,
-        "winRateRank": 102
-      },
-      {
-        "adjustedScore": 48.96,
-        "banRate": 0.014591,
-        "compositeRank": 100,
-        "heroId": 21,
-        "lowSample": false,
-        "pickRate": 0.007341,
-        "score": 48.38,
-        "tier": "B",
-        "winRate": 0.48019,
-        "winRateRank": 108
-      },
-      {
-        "adjustedScore": 48.9,
-        "banRate": 0.002984,
-        "compositeRank": 101,
-        "heroId": 61,
-        "lowSample": false,
-        "pickRate": 0.005648,
-        "score": 48.28,
-        "tier": "B",
-        "winRate": 0.482088,
-        "winRateRank": 105
-      },
-      {
-        "adjustedScore": 48.89,
-        "banRate": 0.002194,
-        "compositeRank": 102,
-        "heroId": 65,
-        "lowSample": false,
-        "pickRate": 0.007484,
-        "score": 48.42,
-        "tier": "B",
-        "winRate": 0.483632,
-        "winRateRank": 103
-      },
-      {
-        "adjustedScore": 48.63,
-        "banRate": 0.006,
-        "compositeRank": 103,
-        "heroId": 71,
-        "lowSample": false,
-        "pickRate": 0.007334,
-        "score": 48.0,
-        "tier": "B",
-        "winRate": 0.478528,
-        "winRateRank": 112
-      },
-      {
-        "adjustedScore": 48.47,
-        "banRate": 0.034584,
-        "compositeRank": 104,
-        "heroId": 5,
-        "lowSample": false,
-        "pickRate": 0.015239,
-        "score": 48.0,
-        "tier": "B",
-        "winRate": 0.471356,
-        "winRateRank": 118
-      },
-      {
-        "adjustedScore": 50.19,
-        "banRate": 0.006075,
-        "compositeRank": 105,
-        "heroId": 67,
-        "lowSample": true,
-        "pickRate": 0.002377,
-        "score": 50.24,
-        "tier": "B",
-        "winRate": 0.50092,
-        "winRateRank": 61
-      },
-      {
-        "adjustedScore": 50.04,
-        "banRate": 0.001916,
-        "compositeRank": 106,
-        "heroId": 118,
-        "lowSample": true,
-        "pickRate": 0.001465,
-        "score": 50.04,
-        "tier": "B",
-        "winRate": 0.499881,
-        "winRateRank": 67
-      },
-      {
-        "adjustedScore": 49.92,
-        "banRate": 0.003088,
-        "compositeRank": 107,
-        "heroId": 59,
-        "lowSample": true,
-        "pickRate": 0.002777,
-        "score": 49.75,
-        "tier": "B",
-        "winRate": 0.496679,
-        "winRateRank": 76
-      },
-      {
-        "adjustedScore": 49.89,
-        "banRate": 0.003704,
-        "compositeRank": 108,
-        "heroId": 125,
-        "lowSample": true,
-        "pickRate": 0.001837,
-        "score": 49.55,
-        "tier": "B",
-        "winRate": 0.49458,
-        "winRateRank": 81
-      },
-      {
-        "adjustedScore": 49.54,
-        "banRate": 0.010679,
-        "compositeRank": 109,
-        "heroId": 106,
-        "lowSample": true,
-        "pickRate": 0.002713,
-        "score": 48.74,
-        "tier": "B",
-        "winRate": 0.484769,
-        "winRateRank": 100
-      },
-      {
-        "adjustedScore": 49.36,
-        "banRate": 0.002237,
-        "compositeRank": 110,
-        "heroId": 49,
-        "lowSample": true,
-        "pickRate": 0.002684,
-        "score": 48.59,
-        "tier": "B",
-        "winRate": 0.48536,
-        "winRateRank": 99
-      },
-      {
-        "adjustedScore": 49.19,
-        "banRate": 0.000932,
-        "compositeRank": 111,
-        "heroId": 39,
-        "lowSample": true,
-        "pickRate": 0.00249,
-        "score": 48.19,
-        "tier": "B",
-        "winRate": 0.481618,
-        "winRateRank": 106
-      },
-      {
-        "adjustedScore": 48.83,
-        "banRate": 0.002714,
-        "compositeRank": 112,
-        "heroId": 37,
-        "lowSample": false,
-        "pickRate": 0.003436,
-        "score": 47.75,
-        "tier": "C",
-        "winRate": 0.47683,
-        "winRateRank": 113
-      },
-      {
-        "adjustedScore": 48.67,
-        "banRate": 0.010098,
-        "compositeRank": 113,
-        "heroId": 120,
-        "lowSample": false,
-        "pickRate": 0.005474,
-        "score": 47.8,
-        "tier": "C",
-        "winRate": 0.475441,
-        "winRateRank": 114
-      },
-      {
-        "adjustedScore": 48.56,
-        "banRate": 0.021888,
-        "compositeRank": 114,
-        "heroId": 81,
-        "lowSample": false,
-        "pickRate": 0.008114,
-        "score": 47.82,
-        "tier": "C",
-        "winRate": 0.472764,
-        "winRateRank": 116
-      },
-      {
-        "adjustedScore": 48.53,
-        "banRate": 0.007614,
-        "compositeRank": 115,
-        "heroId": 44,
-        "lowSample": false,
-        "pickRate": 0.003494,
-        "score": 47.1,
-        "tier": "C",
-        "winRate": 0.469058,
-        "winRateRank": 120
-      },
-      {
-        "adjustedScore": 48.26,
-        "banRate": 0.084291,
-        "compositeRank": 116,
-        "heroId": 6,
-        "lowSample": false,
-        "pickRate": 0.020323,
-        "score": 47.69,
-        "tier": "C",
-        "winRate": 0.455857,
-        "winRateRank": 125
-      },
-      {
-        "adjustedScore": 48.24,
-        "banRate": 0.004382,
-        "compositeRank": 117,
-        "heroId": 58,
-        "lowSample": false,
-        "pickRate": 0.005795,
-        "score": 47.27,
-        "tier": "C",
-        "winRate": 0.471593,
-        "winRateRank": 117
-      },
-      {
-        "adjustedScore": 47.66,
-        "banRate": 0.0039,
-        "compositeRank": 118,
-        "heroId": 2,
-        "lowSample": false,
-        "pickRate": 0.006104,
-        "score": 46.47,
-        "tier": "C",
-        "winRate": 0.46371,
-        "winRateRank": 122
-      },
-      {
-        "adjustedScore": 47.48,
-        "banRate": 0.005067,
-        "compositeRank": 119,
-        "heroId": 16,
-        "lowSample": false,
-        "pickRate": 0.006948,
-        "score": 46.34,
-        "tier": "C",
-        "winRate": 0.462168,
-        "winRateRank": 123
-      },
-      {
-        "adjustedScore": 47.23,
-        "banRate": 0.003163,
-        "compositeRank": 120,
-        "heroId": 41,
-        "lowSample": false,
-        "pickRate": 0.005444,
-        "score": 45.66,
-        "tier": "C",
-        "winRate": 0.455815,
-        "winRateRank": 126
-      },
-      {
-        "adjustedScore": 46.72,
-        "banRate": 0.031544,
-        "compositeRank": 121,
-        "heroId": 26,
-        "lowSample": false,
-        "pickRate": 0.010784,
-        "score": 45.59,
-        "tier": "C",
-        "winRate": 0.447977,
-        "winRateRank": 128
-      },
-      {
-        "adjustedScore": 45.01,
-        "banRate": 0.029993,
-        "compositeRank": 122,
-        "heroId": 10,
-        "lowSample": false,
-        "pickRate": 0.009543,
-        "score": 43.21,
-        "tier": "C",
-        "winRate": 0.424582,
-        "winRateRank": 133
-      },
-      {
-        "adjustedScore": 44.71,
-        "banRate": 0.018526,
-        "compositeRank": 123,
-        "heroId": 79,
-        "lowSample": false,
-        "pickRate": 0.013476,
-        "score": 43.43,
-        "tier": "C",
-        "winRate": 0.429632,
-        "winRateRank": 130
-      },
-      {
-        "adjustedScore": 49.79,
-        "banRate": 0.002349,
-        "compositeRank": 124,
-        "heroId": 124,
-        "lowSample": true,
-        "pickRate": 0.000443,
-        "score": 47.96,
-        "tier": "C",
-        "winRate": 0.479023,
-        "winRateRank": 110
-      },
-      {
-        "adjustedScore": 49.43,
-        "banRate": 0.000918,
-        "compositeRank": 125,
-        "heroId": 87,
-        "lowSample": true,
-        "pickRate": 0.000492,
-        "score": 45.78,
-        "tier": "C",
-        "winRate": 0.457575,
-        "winRateRank": 124
-      },
-      {
-        "adjustedScore": 49.3,
-        "banRate": 0.000575,
-        "compositeRank": 126,
-        "heroId": 73,
-        "lowSample": true,
-        "pickRate": 0.001594,
-        "score": 47.95,
-        "tier": "C",
-        "winRate": 0.479355,
-        "winRateRank": 109
-      },
-      {
-        "adjustedScore": 49.17,
-        "banRate": 0.001384,
-        "compositeRank": 127,
-        "heroId": 89,
-        "lowSample": true,
-        "pickRate": 0.001423,
-        "score": 47.34,
-        "tier": "C",
-        "winRate": 0.473069,
-        "winRateRank": 115
-      },
-      {
-        "adjustedScore": 48.96,
-        "banRate": 0.000684,
-        "compositeRank": 128,
-        "heroId": 96,
-        "lowSample": true,
-        "pickRate": 0.001466,
-        "score": 46.78,
-        "tier": "C",
-        "winRate": 0.467656,
-        "winRateRank": 121
-      },
-      {
-        "adjustedScore": 48.59,
-        "banRate": 0.001784,
-        "compositeRank": 129,
-        "heroId": 52,
-        "lowSample": true,
-        "pickRate": 0.002949,
-        "score": 47.1,
-        "tier": "C",
-        "winRate": 0.470583,
-        "winRateRank": 119
-      },
-      {
-        "adjustedScore": 48.49,
-        "banRate": 0.001836,
-        "compositeRank": 130,
-        "heroId": 102,
-        "lowSample": true,
-        "pickRate": 0.001354,
-        "score": 45.04,
-        "tier": "C",
-        "winRate": 0.449919,
-        "winRateRank": 127
-      },
-      {
-        "adjustedScore": 48.34,
-        "banRate": 0.000951,
-        "compositeRank": 131,
-        "heroId": 110,
-        "lowSample": true,
-        "pickRate": 0.001194,
-        "score": 44.11,
-        "tier": "C",
-        "winRate": 0.440898,
-        "winRateRank": 129
-      },
-      {
-        "adjustedScore": 45.67,
-        "banRate": 0.004538,
-        "compositeRank": 132,
-        "heroId": 47,
-        "lowSample": true,
-        "pickRate": 0.004709,
-        "score": 42.84,
-        "tier": "C",
-        "winRate": 0.42724,
-        "winRateRank": 132
-      },
-      {
-        "adjustedScore": 45.64,
-        "banRate": 0.020689,
-        "compositeRank": 133,
-        "heroId": 17,
-        "lowSample": true,
-        "pickRate": 0.006662,
-        "score": 43.45,
-        "tier": "C",
-        "winRate": 0.429329,
-        "winRateRank": 131
-      }
-    ],
     "provider": "Rone Arena API",
     "rateUnits": "fraction",
     "reliability": {
       "fragileWinRateAdjustmentPoints": 2.0,
       "pickRateThresholdPercent": 0.3
     },
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "scope": {
       "days": 7,
       "locale": "en",

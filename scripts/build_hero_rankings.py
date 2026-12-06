@@ -436,13 +436,27 @@ def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Seque
 # data pipeline, not by this script, and must survive every regeneration.
 RANKING_SIBLING_KEYS = ("version", "updated", "tierSnapshot", "heroes")
 
+# Row keys the block's `heroes[]` rows fold into the tier snapshot (schema v2 —
+# canvas.12062026.md Part 4 "merge the duplicated ranking rows"): rates and tier
+# overwrite the snapshot's values (the app already displayed the block's fresher
+# ones through the loader overlay), and the rank-only fields join them.
+MERGED_RANKING_FIELDS = ("winRate", "pickRate", "banRate", "tier", "score", "adjustedScore",
+                         "lowSample", "compositeRank", "winRateRank")
+
 
 def merge_ranking_document(existing: Mapping[str, Any], rankings: Mapping[str, Any]) -> dict[str, Any]:
-    """Place a fresh Rone doc under `rankings`, preserving the tier snapshot.
+    """Place a fresh Rone doc under `rankings`, folding its rows into the snapshot.
+
+    Schema v2: `rankings.heroes[]` duplicated the snapshot's rate/tier fields, so
+    the block's rows merge into `heroes[]` by hero id and the published block
+    keeps its metadata only (`schemaVersion` 2). Generations that still carry
+    `rankings.heroes[]` (schema v1) keep loading — the app's loader overlays
+    either shape. The incoming rows must already be validated
+    ([validate_asset] runs first in the write path).
 
     Top-level `updated` drives the app's per-file staleness check for this
-    file, so it is bumped to the generation date; otherwise an older in-app
-    override would keep shadowing the regenerated snapshot.
+    file, so it advances to the generation date (never backwards); otherwise an
+    older in-app override would keep shadowing the regenerated snapshot.
     """
     if not isinstance(existing, Mapping):
         raise RankingBuildError("existing heroes/ranking.json must be a JSON object")
@@ -453,11 +467,41 @@ def merge_ranking_document(existing: Mapping[str, Any], rankings: Mapping[str, A
         )
     if not isinstance(existing.get("heroes"), list) or not existing["heroes"]:
         raise RankingBuildError("existing heroes/ranking.json tier snapshot heroes must be a non-empty array")
+    block_rows = rankings.get("heroes")
+    if not isinstance(block_rows, list) or not block_rows:
+        raise RankingBuildError("rankings document has no heroes to merge into the tier snapshot")
+    merged_rows: dict[int, dict[str, Any]] = {}
+    order: list[int] = []
+    for index, row in enumerate(existing["heroes"], start=1):
+        if not isinstance(row, dict):
+            raise RankingBuildError(f"existing heroes/ranking.json heroes[{index}] must be an object")
+        hero_id = _positive_int(row.get("id"), f"existing heroes[{index}].id")
+        if hero_id in merged_rows:
+            raise RankingBuildError(f"existing heroes/ranking.json has duplicate hero id {hero_id}")
+        merged_rows[hero_id] = dict(row)
+        order.append(hero_id)
+    for index, rank in enumerate(block_rows, start=1):
+        if not isinstance(rank, dict):
+            raise RankingBuildError(f"rankings heroes[{index}] must be an object")
+        hero_id = _positive_int(rank.get("heroId"), f"rankings heroes[{index}].heroId")
+        target = merged_rows.get(hero_id)
+        if target is None:
+            raise RankingBuildError(
+                f"rankings heroes[{index}] references hero id {hero_id} missing from the tier snapshot"
+            )
+        for field in MERGED_RANKING_FIELDS:
+            if field in rank:
+                target[field] = rank[field]
     merged = dict(existing)
-    merged["rankings"] = dict(rankings)
+    merged["heroes"] = [merged_rows[hero_id] for hero_id in order]
+    block = {key: value for key, value in rankings.items() if key != "heroes"}
+    block["schemaVersion"] = 2
+    merged["rankings"] = block
     generated_at = rankings.get("generatedAt")
     if isinstance(generated_at, str) and len(generated_at) >= 10:
-        merged["updated"] = generated_at[:10]
+        stamp = generated_at[:10]
+        current = merged.get("updated")
+        merged["updated"] = stamp if not (isinstance(current, str) and current > stamp) else current
     return merged
 
 

@@ -919,3 +919,35 @@ block's public shape), S1 source fingerprinting, S3 drops of the `rankings` bloc
 loading. Kotlin was edited but not compiled here (no JVM in this environment): `Models.kt`,
 `ItemDetailScreen.kt` changes are signature-safe (additive fields, fallback chains) and the pinned
 Kotlin tests construct models with named arguments only.
+
+---
+
+## Part 5 addendum (2026-12-06, later) — the remaining doable refactorings landed
+
+On the owner's follow-up ("do the refactoring of those that are doable"), the two remaining
+items that qualify as pure refactorings landed:
+
+- **A2 remainder — ranking-rows merge (14.5 KB).** `build_hero_rankings.py`'s
+  `merge_ranking_document` now folds `rankings.heroes[]` into the tier-snapshot rows by id
+  (rates + tier overwrite — the loader already displayed the block's values — and
+  `score`/`adjustedScore`/`lowSample`/`compositeRank`/`winRateRank` join them). The published
+  `rankings` block keeps its metadata only (`schemaVersion` 2). `Models.kt` parses the rank
+  fields off the rows and applies just the block-level provenance; the old overlay path stays
+  for pre-merge generations (downloaded or bundled), and `DatasetStore`'s install-time
+  validation accepts either shape. The enrichment trends normalizer's row whitelist carries
+  the five rank fields. The bundled `ranking.json` was migrated in place from its own block
+  (value-preserving). "one shape per thing" is now complete for the ranking file.
+- **S5 — fetch-discipline tests.** `scripts/test_fetch_discipline.py` pins the exact fetch
+  surface of both `LiveSource`s and the rankings slice, and asserts no producer path ever
+  contains `/relations` or `/compatibility` (the study crawl keeps `relations` deliberately —
+  it proved the duplication).
+
+### Verdicts on the rest (not refactoring, or not doable from this environment)
+
+| Item | Verdict |
+|---|---|
+| S1 one-pass per-hero fetch | The headline (one invocation, one source, one summary) landed as `--stage all` in the main round; the remaining per-hero reordering changes no call count — deliberately skipped |
+| S2 skip-unchanged runs (fingerprinting) | Doable, but it is a caching feature and needs the `[DECIDE: fingerprint source]` answered first (rank-block `version` hash vs `_updatedAt` vs content hash of captures) — say which and it can be built |
+| S3 parallel fetch (shared token bucket) | Doable in principle, but its failure modes are network-side (503/429 pressure) and this environment cannot reach the API to validate it — pair it with the next real `update_assets` run |
+| A3 lazy per-role guides | Its own decision was "measure first"; there is no JVM here to take the cold-start measurement |
+| S6 `[VERIFY]` field selection | Needs one live probe call against the API — not possible from this sandbox |

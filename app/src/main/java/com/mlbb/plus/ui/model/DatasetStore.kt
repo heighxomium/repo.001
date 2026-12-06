@@ -255,7 +255,9 @@ object DatasetStore {
                 }
                 val ranking = requireNotNull(roots["heroes/ranking.json"])
                 val rone = ranking.optJSONObject("rankings") ?: error("heroes/ranking.json is missing 'rankings'.")
-                requireObjects(rone, "heroes", minimum = 100)
+                // Legacy v1 has a nested heroes array; v2 stores ranks on snapshot rows.
+                // If the key is present it must still be a well-formed legacy array.
+                if (rone.has("heroes")) requireObjects(rone, "heroes", minimum = 100)
             }
 
             "items.json" -> {
@@ -354,19 +356,13 @@ object DatasetStore {
         // Pre-merge generations (schema v1) carry their own `rankings.heroes[]` rows keyed by
         // heroId; schema v2 folds them into the snapshot rows, which then carry the merged rank
         // fields. Validate whichever shape is installed.
-        val roneHeroes = rone.optJSONArray("heroes")
         val snapshotRows = requireObjects(rankingRoot, "heroes", minimum = 100)
-        if (roneHeroes != null) {
-            require(roneHeroes.length() >= 100) {
-                "heroes/ranking.json rankings: 'heroes' must have at least 100 entries."
-            }
+        if (rone.has("heroes")) {
+            val roneHeroes = requireObjects(rone, "heroes", minimum = 100)
             val rankingIds = uniqueIds(roneHeroes, "heroId", "heroes/ranking.json rankings")
             require(heroIds.containsAll(rankingIds)) { "heroes/ranking.json rankings reference an unknown hero id." }
         } else {
-            var ranked = 0
-            for (i in 0 until snapshotRows.length()) {
-                if ((snapshotRows.optJSONObject(i)?.optInt("compositeRank", 0) ?: 0) > 0) ranked++
-            }
+            val ranked = snapshotRows.count { it.optInt("compositeRank", 0) > 0 }
             require(ranked >= 100) {
                 "heroes/ranking.json: the rankings block has no rows and only $ranked snapshot rows carry merged rank fields."
             }

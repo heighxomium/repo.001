@@ -85,6 +85,74 @@ class DatasetStoreTest {
     }
 
     @Test
+    fun legacyRankingGenerationInstalls() {
+        val legacy = rankingGeneration { ranking ->
+            ranking.getJSONObject("rankings").put("heroes", legacyRows(ranking))
+        }
+
+        DatasetStore.installGeneration(app, legacy)
+        assertTrue(DatasetStore.versionStatuses(app).all { it.isDownloadedOverride })
+    }
+
+    @Test
+    fun rankingValidationRejectsInvalidGenerationsWithoutReplacingActiveGeneration() {
+        val valid = bundledDatasetBytes()
+        DatasetStore.installGeneration(app, valid)
+        val activeRanking = DatasetStore.open(app, "heroes/ranking.json").use { it.readBytes() }
+        val pointer = java.io.File(app.filesDir, "mlbb-datasets/active-generation")
+        val activeGeneration = pointer.readText()
+
+        fun reject(expectedMessage: String, change: (org.json.JSONObject) -> Unit) {
+            val failure = runCatching { DatasetStore.installGeneration(app, rankingGeneration(change)) }.exceptionOrNull()
+            assertTrue("Expected validation error containing '$expectedMessage', got $failure",
+                failure?.message?.contains(expectedMessage) == true)
+            assertEquals(activeGeneration, pointer.readText())
+            assertTrue(activeRanking.contentEquals(DatasetStore.open(app, "heroes/ranking.json").use { it.readBytes() }))
+            assertTrue(DatasetStore.versionStatuses(app).all { it.isDownloadedOverride })
+        }
+
+        reject("only 99 snapshot rows carry merged rank fields") { ranking ->
+            val rows = ranking.getJSONArray("heroes")
+            for (i in 99 until rows.length()) rows.getJSONObject(i).put("compositeRank", 0)
+        }
+        reject("missing 'heroes'") { ranking -> ranking.getJSONObject("rankings").put("heroes", "not an array") }
+        reject("missing 'heroes'") { ranking -> ranking.getJSONObject("rankings").put("heroes", org.json.JSONObject.NULL) }
+        reject("unexpectedly small") { ranking ->
+            ranking.getJSONObject("rankings").put("heroes", org.json.JSONArray())
+        }
+        reject("malformed entry") { ranking ->
+            ranking.getJSONObject("rankings").put("heroes", legacyRows(ranking).put(0, "not an object"))
+        }
+        reject("missing or invalid heroId") { ranking ->
+            ranking.getJSONObject("rankings").put("heroes", legacyRows(ranking).also { it.getJSONObject(0).put("heroId", 0) })
+        }
+        reject("duplicate heroId values") { ranking ->
+            ranking.getJSONObject("rankings").put("heroes", legacyRows(ranking).also {
+                it.getJSONObject(0).put("heroId", it.getJSONObject(1).getInt("heroId"))
+            })
+        }
+        reject("reference an unknown hero id") { ranking ->
+            ranking.getJSONObject("rankings").put("heroes", legacyRows(ranking).also { it.getJSONObject(0).put("heroId", 999999) })
+        }
+    }
+
+    private fun rankingGeneration(change: (org.json.JSONObject) -> Unit): Map<String, ByteArray> {
+        val datasets = bundledDatasetBytes().toMutableMap()
+        val path = "heroes/ranking.json"
+        val ranking = org.json.JSONObject(datasets.getValue(path).toString(Charsets.UTF_8))
+        change(ranking)
+        datasets[path] = ranking.toString().toByteArray(Charsets.UTF_8)
+        return datasets
+    }
+
+    private fun legacyRows(ranking: org.json.JSONObject): org.json.JSONArray {
+        val rows = ranking.getJSONArray("heroes")
+        val legacy = org.json.JSONArray()
+        for (i in 0 until rows.length()) legacy.put(org.json.JSONObject().put("heroId", rows.getJSONObject(i).getInt("id")))
+        return legacy
+    }
+
+    @Test
     fun emptyCatalogueIsRejectedWithoutInstallingAnyDataset() {
         val incomplete = bundledDatasetBytes().toMutableMap()
         val heroes = org.json.JSONObject(incomplete.getValue("catalog/heroes.json").toString(Charsets.UTF_8))

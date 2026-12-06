@@ -1,611 +1,651 @@
 {
-  "version": "2.2.23-buildtree-2026-12-06",
-  "updated": "2026-12-06",
   "buildTreeMetadata": {
+    "method": "buildComponents is projected from the live Academy targetequipid reverse graph joined by catalogId (plus reviewed overrides); buildsInto is its exact reverse edge. quantityVerified is true only when an override or an identical prior component set verifies the count; unverified counts default to 1 and render no xN badge.",
     "patch": "2.2.23",
-    "updated": "2026-11-23",
-    "method": "buildsInto is the reverse of buildPathIds; component links resolve by stable item ID. The shipped copy additionally repairs the tier-1 Dagger row, whose upstream scrape recorded a self-reference (Dagger builds from Dagger)."
+    "source": "Rone Arena API /api/academy/equipment/expanded",
+    "updated": "2026-12-06"
   },
   "items": [
     {
+      "buildComponents": [
+        {
+          "id": 1106,
+          "quantity": 2,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Legion Sword",
         "Legion Sword"
       ],
       "buildPathIds": [
-        1106
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1001
-    },
-    {
-      "buildPath": [
-        "Dagger",
-        "Vampire Mallet"
-      ],
-      "buildPathIds": [
-        1101,
-        1104
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1002
-    },
-    {
-      "buildPath": [
-        "Blade of Despair Fragment",
-        "Javelin"
-      ],
-      "buildPathIds": [
-        1103
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1003
-    },
-    {
-      "buildPath": [
-        "Legion Sword",
-        "Pirate's Dagger"
-      ],
-      "buildPathIds": [
-        1106
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1004
-    },
-    {
-      "buildPath": [
-        "Dagger",
-        "Vampire Mallet"
-      ],
-      "buildPathIds": [
-        1101,
-        1104
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1005
-    },
-    {
-      "buildPath": [
-        "Legion Sword",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
         1106,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1006
-    },
-    {
-      "buildPath": [
-        "Legion Sword",
-        "Pirate's Dagger"
-      ],
-      "buildPathIds": [
         1106
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1007
+      "buildsInto": [],
+      "id": 1001,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Legion Sword",
-        "Vitality Crystal",
-        "Magic Necklace"
+        "Knife",
+        "Vampire Mallet",
+        "Regular Spear"
       ],
       "buildPathIds": [
-        1106,
-        3101,
-        2103
+        1102,
+        1104,
+        1107
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1008
+      "buildsInto": [],
+      "id": 1002,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 1103,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1106,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Dagger",
-        "Javelin"
-      ],
-      "buildPathIds": [
-        1101,
-        1103
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1009
-    },
-    {
-      "buildPath": [
-        "Dagger",
-        "Pirate's Dagger"
-      ],
-      "buildPathIds": [
-        1101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1010
-    },
-    {
-      "buildPath": [
-        "Dagger",
-        "Vampire Mallet"
-      ],
-      "buildPathIds": [
-        1101,
-        1104
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1011
-    },
-    {
-      "buildPath": [
-        "Dagger",
+        "Javelin",
         "Legion Sword"
       ],
       "buildPathIds": [
-        1101,
+        1103,
         1106
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1012
+      "buildsInto": [],
+      "id": 1003,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 1106,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Legion Sword"
+      ],
+      "buildPathIds": [
+        1106
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1004,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
         "Vampire Mallet",
-        "Javelin"
+        "Regular Spear"
       ],
       "buildPathIds": [
         1104,
-        1103
+        1107
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1013
+      "buildsInto": [],
+      "id": 1005,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 1108,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1109,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Legion Sword",
-        "Vitality Crystal",
-        "Vampire Mallet"
+        "Ogre Tomahawk",
+        "Fury Hammer"
       ],
       "buildPathIds": [
-        1106,
-        3101,
-        1104
+        1108,
+        1109
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1014
+      "buildsInto": [],
+      "id": 1006,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1109,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Legion Sword",
-        "Dagger"
-      ],
-      "buildPathIds": [
-        1106,
-        1101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1015
-    },
-    {
-      "buildPath": [
-        "Blade of Despair Fragment",
-        "Boots"
-      ],
-      "buildPathIds": [
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 1016
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Mana Necklace"
-      ],
-      "buildPathIds": [
-        2105
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2001
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Mystery Codex"
-      ],
-      "buildPathIds": [
-        2105,
-        2101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2002
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Boots"
-      ],
-      "buildPathIds": [
-        2105,
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2003
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        2105,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2004
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Mystery Codex"
-      ],
-      "buildPathIds": [
-        2105,
-        2101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2005
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        2105,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2006
-    },
-    {
-      "buildPath": [
-        "Steel Legplates",
-        "Leather Jerkin"
-      ],
-      "buildPathIds": [
-        3106,
-        3102
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3001
-    },
-    {
-      "buildPath": [
-        "Steel Legplates",
-        "Magic Necklace"
-      ],
-      "buildPathIds": [
-        3106,
-        2103
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3002
-    },
-    {
-      "buildPath": [
-        "Vitality Crystal",
-        "Steel Legplates"
-      ],
-      "buildPathIds": [
-        3101,
-        3106
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3003
-    },
-    {
-      "buildPath": [
-        "Vitality Crystal",
-        "Magic Necklace"
-      ],
-      "buildPathIds": [
-        3101,
-        2103
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3005
-    },
-    {
-      "buildPath": [
-        "Vitality Crystal",
-        "Steel Legplates"
-      ],
-      "buildPathIds": [
-        3101,
-        3106
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3006
-    },
-    {
-      "buildPath": [
-        "Vitality Crystal",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3008
-    },
-    {
-      "buildPath": [
-        "Vitality Crystal",
-        "Steel Legplates"
-      ],
-      "buildPathIds": [
-        3101,
-        3106
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3009
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        2105,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4001
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        2105,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4002
-    },
-    {
-      "buildPath": [
-        "Boots"
-      ],
-      "buildPathIds": [
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 5001
-    },
-    {
-      "buildPath": [
-        "Boots"
-      ],
-      "buildPathIds": [
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 5002
-    },
-    {
-      "buildPath": [
-        "Boots"
-      ],
-      "buildPathIds": [
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 5003
-    },
-    {
-      "buildPath": [
-        "Boots"
-      ],
-      "buildPathIds": [
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 5004
-    },
-    {
-      "buildPath": [
-        "Boots"
-      ],
-      "buildPathIds": [
-        5101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 5005
-    },
-    {
-      "buildPath": [
-        "Magic Wand",
-        "Magic Necklace"
-      ],
-      "buildPathIds": [
-        2105,
-        2103
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 6001
-    },
-    {
-      "buildPath": [
-        "Legion Sword",
+        "Dagger",
         "Iron Hunting Bow",
-        "Javelin"
+        "Fury Hammer"
+      ],
+      "buildPathIds": [
+        1101,
+        1105,
+        1109
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1007,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1108,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2110,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Iron Hunting Bow",
+        "Ogre Tomahawk",
+        "Azure Blade"
+      ],
+      "buildPathIds": [
+        1105,
+        1108,
+        2110
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1008,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1110,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Knife",
+        "Rogue Meteor"
+      ],
+      "buildPathIds": [
+        1102,
+        1110
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1009,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1109,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Knife",
+        "Fury Hammer"
+      ],
+      "buildPathIds": [
+        1102,
+        1109
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1010,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1107,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1111,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Regular Spear",
+        "Swift Crossbow"
+      ],
+      "buildPathIds": [
+        1107,
+        1111
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1011,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Dagger",
+        "Regular Spear"
+      ],
+      "buildPathIds": [
+        1101,
+        1107
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1012,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1110,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Dagger",
+        "Vampire Mallet",
+        "Rogue Meteor"
+      ],
+      "buildPathIds": [
+        1101,
+        1104,
+        1110
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1013,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1108,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Iron Hunting Bow",
+        "Ogre Tomahawk",
+        "Hero's Ring"
+      ],
+      "buildPathIds": [
+        1105,
+        1108,
+        3105
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1014,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1106,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 1107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Legion Sword",
+        "Regular Spear"
       ],
       "buildPathIds": [
         1106,
-        1105,
-        1103
+        1107
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1017
+      "buildsInto": [],
+      "id": 1015,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 6101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Magic Blade",
-        "Knife"
+        "Expert Gloves"
       ],
       "buildPathIds": [
-        1112,
-        1102
+        6101
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1018
+      "buildsInto": [],
+      "id": 1016,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 1103,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 1105,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 1106,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Javelin",
+        "Iron Hunting Bow",
+        "Legion Sword"
+      ],
+      "buildPathIds": [
+        1103,
+        1105,
+        1106
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1017,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 1112,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Knife",
+        "Magic Blade"
+      ],
+      "buildPathIds": [
+        1102,
+        1112
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 1018,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
-        1002,
-        1005,
-        1009,
-        1010,
-        1011,
+        1007,
         1012,
-        1015,
+        1013,
         1106,
         1107,
         1108,
         1109,
         1112
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1101
+      "id": 1101,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        1002,
+        1009,
+        1010,
         1018,
         1107,
         1110,
-        1111
+        1111,
+        5001
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1102
+      "id": 1102,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         1003,
-        1009,
-        1013,
         1017,
         1110
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1103
+      "id": 1103,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         1002,
         1005,
-        1011,
         1013,
-        1014,
         1112
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1104
+      "id": 1104,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        1007,
+        1008,
+        1014,
         1017
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1105
+      "id": 1105,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 2,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Dagger",
         "Dagger"
       ],
       "buildPathIds": [
+        1101,
         1101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         1001,
+        1003,
         1004,
-        1006,
-        1007,
-        1008,
-        1012,
-        1014,
         1015,
         1017
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1106
+      "id": 1106,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
-        "Knife",
-        "Dagger"
+        "Dagger",
+        "Knife"
       ],
       "buildPathIds": [
-        1102,
-        1101
+        1101,
+        1102
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1107
+      "buildsInto": [
+        1002,
+        1005,
+        1011,
+        1012,
+        1015
+      ],
+      "id": 1107,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Dagger",
         "Vitality Crystal"
@@ -614,22 +654,51 @@
         1101,
         3101
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1108
+      "buildsInto": [
+        1006,
+        1008,
+        1014
+      ],
+      "id": 1108,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Dagger"
       ],
       "buildPathIds": [
         1101
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1109
+      "buildsInto": [
+        1006,
+        1007,
+        1010
+      ],
+      "id": 1109,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 1103,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Knife",
         "Javelin"
@@ -638,25 +707,51 @@
         1102,
         1103
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 1110
+      "buildsInto": [
+        1009,
+        1013
+      ],
+      "id": 1110,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 2,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Knife",
         "Knife"
       ],
       "buildPathIds": [
+        1102,
         1102
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        1011,
         2012
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1111
+      "id": 1111,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 1101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 1104,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Dagger",
         "Vampire Mallet"
@@ -665,86 +760,347 @@
         1101,
         1104
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         1018
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 1112
+      "id": 1112,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 2102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Magic Wand",
+        "Power Crystal",
         "Book of Sages",
-        "Power Crystal"
-      ],
-      "buildPathIds": [
-        2105,
-        2104,
-        2102
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2007
-    },
-    {
-      "buildPath": [
-        "Mystic Container",
-        "Exotic Veil",
-        "Mystery Codex"
-      ],
-      "buildPathIds": [
-        2107,
-        2106,
-        2101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2008
-    },
-    {
-      "buildPath": [
-        "Mystic Container",
-        "Magic Wand",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        2107,
-        2105,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2009
-    },
-    {
-      "buildPath": [
-        "Elegant Gem",
-        "Book of Sages"
-      ],
-      "buildPathIds": [
-        2109,
-        2104
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 2010
-    },
-    {
-      "buildPath": [
-        "Tome of Evil",
-        "Magic Necklace",
         "Magic Wand"
       ],
       "buildPathIds": [
-        2108,
-        2103,
+        2102,
+        2104,
         2105
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 2011
+      "buildsInto": [],
+      "id": 2001,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Magic Wand"
+      ],
+      "buildPathIds": [
+        2105
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2002,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2106,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Magic Wand",
+        "Exotic Veil"
+      ],
+      "buildPathIds": [
+        2105,
+        2106
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2003,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2101,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2106,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Mystery Codex",
+        "Exotic Veil",
+        "Vitality Crystal"
+      ],
+      "buildPathIds": [
+        2101,
+        2106,
+        3101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2004,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Magic Wand"
+      ],
+      "buildPathIds": [
+        2105
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2005,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 6101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Vitality Crystal",
+        "Hero's Ring",
+        "Expert Gloves"
+      ],
+      "buildPathIds": [
+        3101,
+        3105,
+        6101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2006,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Power Crystal",
+        "Book of Sages",
+        "Magic Wand"
+      ],
+      "buildPathIds": [
+        2102,
+        2104,
+        2105
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2007,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2106,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2107,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Mystery Codex",
+        "Exotic Veil",
+        "Mystic Container"
+      ],
+      "buildPathIds": [
+        2101,
+        2106,
+        2107
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2008,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2107,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Magic Wand",
+        "Mystic Container",
+        "Vitality Crystal"
+      ],
+      "buildPathIds": [
+        2105,
+        2107,
+        3101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2009,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2109,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Book of Sages",
+        "Elegant Gem"
+      ],
+      "buildPathIds": [
+        2104,
+        2109
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2010,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2103,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2108,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Magic Necklace",
+        "Magic Wand",
+        "Tome of Evil"
+      ],
+      "buildPathIds": [
+        2103,
+        2105,
+        2108
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 2011,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1111,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Swift Crossbow",
         "Book of Sages"
@@ -753,127 +1109,178 @@
         1111,
         2104
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 2012
+      "buildsInto": [],
+      "id": 2012,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Magic Wand"
       ],
       "buildPathIds": [
         2105
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 2013
+      "buildsInto": [],
+      "id": 2013,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
-        2002,
-        2005,
+        2004,
         2008,
         2105,
         2106,
         2107,
         5006
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2101
+      "id": 2101,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        2001,
         2007,
         2109
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2102
+      "id": 2102,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
-        1008,
-        3002,
-        3005,
-        6001,
         2011,
         2108,
         2110,
         5007
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2103
+      "id": 2103,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        2001,
         2007,
         2010,
         2012,
-        2108
+        2108,
+        4002,
+        6001
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2104
+      "id": 2104,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [
+        {
+          "id": 2101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Mystery Codex"
       ],
       "buildPathIds": [
         2101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         2001,
         2002,
         2003,
-        2004,
         2005,
-        2006,
-        4001,
-        4002,
-        6001,
         2007,
         2009,
         2011,
-        2013
+        2013,
+        4002,
+        6001
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2105
+      "id": 2105,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 2101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Mystery Codex"
       ],
       "buildPathIds": [
         2101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        2003,
+        2004,
         2008
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2106
+      "id": 2106,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 2101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Mystery Codex"
       ],
       "buildPathIds": [
         2101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         2008,
         2009
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2107
+      "id": 2107,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 2103,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Magic Necklace",
         "Book of Sages"
@@ -882,13 +1289,26 @@
         2103,
         2104
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         2011
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2108
+      "id": 2108,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 2102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Power Crystal",
         "Vitality Crystal"
@@ -897,239 +1317,607 @@
         2102,
         3101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         2010
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 2109
+      "id": 2109,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 2103,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Magic Necklace"
       ],
       "buildPathIds": [
         2103
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 2110
+      "buildsInto": [
+        1008,
+        6001
+      ],
+      "id": 2110,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3106,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Leather Jerkin",
+        "Steel Legplates"
+      ],
+      "buildPathIds": [
+        3102,
+        3106
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3001,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3110,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Leather Jerkin",
+        "Magic Resist Cloak",
+        "Black Ice Shield"
+      ],
+      "buildPathIds": [
+        3102,
+        3103,
+        3110
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3002,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3109,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
         "Ares Belt",
+        "Dreadnaught Armor"
+      ],
+      "buildPathIds": [
+        3107,
+        3109
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3003,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3111,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Magic Resist Cloak",
+        "Healing Necklace",
+        "Silence Robe"
+      ],
+      "buildPathIds": [
+        3103,
+        3104,
+        3111
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3005,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Vitality Crystal",
+        "Leather Jerkin",
+        "Ares Belt"
+      ],
+      "buildPathIds": [
+        3101,
+        3102,
+        3107
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3006,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Ares Belt"
+      ],
+      "buildPathIds": [
+        3107
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3008,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3106,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Steel Legplates",
+        "Ares Belt"
+      ],
+      "buildPathIds": [
+        3106,
+        3107
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3009,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 6101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
         "Hero's Ring",
+        "Ares Belt",
         "Expert Gloves"
       ],
       "buildPathIds": [
-        3107,
         3105,
+        3107,
         6101
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3010
+      "buildsInto": [],
+      "id": 3010,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
-        "Ares Belt",
         "Leather Jerkin",
-        "Magic Resist Cloak"
+        "Magic Resist Cloak",
+        "Ares Belt"
       ],
       "buildPathIds": [
-        3107,
         3102,
-        3103
+        3103,
+        3107
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3011
+      "buildsInto": [],
+      "id": 3011,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3108,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
-        "Molten Essence",
+        "Magic Resist Cloak",
         "Ares Belt",
-        "Magic Resist Cloak"
+        "Molten Essence"
       ],
       "buildPathIds": [
-        3108,
+        3103,
         3107,
-        3103
+        3108
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3012
+      "buildsInto": [],
+      "id": 3012,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
+        "Vitality Crystal",
+        "Hero's Ring"
+      ],
+      "buildPathIds": [
+        3101,
+        3105
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 3013,
+      "recipeTier": 3
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3107,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Leather Jerkin",
         "Hero's Ring",
-        "Vitality Crystal"
+        "Ares Belt"
       ],
       "buildPathIds": [
+        3102,
         3105,
-        3101
+        3107
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3013
+      "buildsInto": [],
+      "id": 3014,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3111,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
-        "Ares Belt",
-        "Hero's Ring",
-        "Leather Jerkin"
+        "Vitality Crystal",
+        "Silence Robe"
       ],
       "buildPathIds": [
-        3107,
-        3105,
-        3102
+        3101,
+        3111
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3014
+      "buildsInto": [],
+      "id": 3015,
+      "recipeTier": 3
     },
     {
-      "buildPath": [
-        "Silence Robe",
-        "Vitality Crystal"
-      ],
-      "buildPathIds": [
-        3111,
-        3101
-      ],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 3015
-    },
-    {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
-        1006,
-        1008,
-        1014,
+        1108,
         2004,
         2006,
-        3003,
-        3005,
-        3006,
-        3008,
-        3009,
-        4001,
-        4002,
-        1108,
         2009,
         2109,
+        3006,
         3013,
         3015,
         3107,
         3108,
-        3111
+        3111,
+        4002
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3101
+      "id": 3101,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         3001,
+        3002,
+        3006,
         3011,
         3014,
         3106,
         3109,
-        3110
+        3110,
+        5002
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3102
+      "id": 3102,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        3002,
+        3005,
         3011,
         3012,
         3110,
-        3111
+        3111,
+        5003
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3103
+      "id": 3103,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3104
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
       "buildsInto": [
+        3005,
+        5005
+      ],
+      "id": 3104,
+      "recipeTier": 1
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [
+        1014,
+        2006,
         3010,
         3013,
-        3014
+        3014,
+        4001,
+        5004
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3105
+      "id": 3105,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Leather Jerkin"
       ],
       "buildPathIds": [
         3102
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         3001,
-        3002,
-        3003,
-        3006,
         3009
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3106
+      "id": 3106,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Vitality Crystal"
       ],
       "buildPathIds": [
         3101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        3003,
+        3006,
+        3008,
+        3009,
         3010,
         3011,
         3012,
         3014
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3107
+      "id": 3107,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Vitality Crystal"
       ],
       "buildPathIds": [
         3101
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
         3012
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3108
+      "id": 3108,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Leather Jerkin"
       ],
       "buildPathIds": [
         3102
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3109
+      "buildsInto": [
+        3003
+      ],
+      "id": 3109,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Leather Jerkin",
         "Magic Resist Cloak"
@@ -1138,11 +1926,26 @@
         3102,
         3103
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 3110
+      "buildsInto": [
+        3002
+      ],
+      "id": 3110,
+      "recipeTier": 2
     },
     {
+      "buildComponents": [
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
       "buildPath": [
         "Vitality Crystal",
         "Magic Resist Cloak"
@@ -1151,93 +1954,324 @@
         3101,
         3103
       ],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
+        3005,
         3015
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 3111
+      "id": 3111,
+      "recipeTier": 2
     },
     {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4106
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4107
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4108
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4109
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4110
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4111
-    },
-    {
-      "buildPath": [],
-      "buildPathIds": [],
-      "buildsInto": [],
-      "buildTreeVersion": "2.2.23",
-      "id": 4112
-    },
-    {
+      "buildComponents": [
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 6101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Boots",
-        "Mystery Codex"
+        "Hero's Ring",
+        "Expert Gloves"
       ],
       "buildPathIds": [
-        5101,
-        2101
+        3105,
+        6101
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 5006
+      "buildsInto": [],
+      "id": 4001,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 3101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
       "buildPath": [
-        "Boots",
-        "Magic Necklace"
+        "Book of Sages",
+        "Magic Wand",
+        "Vitality Crystal"
       ],
       "buildPathIds": [
-        5101,
-        2103
+        2104,
+        2105,
+        3101
       ],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 5007
+      "buildsInto": [],
+      "id": 4002,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4106,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4107,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4108,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4109,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4110,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4111,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 4112,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 1102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Knife",
+        "Boots"
+      ],
+      "buildPathIds": [
+        1102,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5001,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3102,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Leather Jerkin",
+        "Boots"
+      ],
+      "buildPathIds": [
+        3102,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5002,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3103,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Magic Resist Cloak",
+        "Boots"
+      ],
+      "buildPathIds": [
+        3103,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5003,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Hero's Ring",
+        "Boots"
+      ],
+      "buildPathIds": [
+        3105,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5004,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 3104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Healing Necklace",
+        "Boots"
+      ],
+      "buildPathIds": [
+        3104,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5005,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2101,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Mystery Codex",
+        "Boots"
+      ],
+      "buildPathIds": [
+        2101,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5006,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2103,
+          "quantity": 1,
+          "quantityVerified": true
+        },
+        {
+          "id": 5101,
+          "quantity": 1,
+          "quantityVerified": true
+        }
+      ],
+      "buildPath": [
+        "Magic Necklace",
+        "Boots"
+      ],
+      "buildPathIds": [
+        2103,
+        5101
+      ],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5007,
+      "recipeTier": 2
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
       "buildsInto": [
-        1016,
-        2003,
         5001,
         5002,
         5003,
@@ -1246,38 +2280,102 @@
         5006,
         5007
       ],
-      "buildTreeVersion": "2.2.23",
-      "id": 5101
+      "id": 5101,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
-      "buildsInto": [
-        3010
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5201,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 5202,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [
+        {
+          "id": 2104,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2105,
+          "quantity": 1,
+          "quantityVerified": false
+        },
+        {
+          "id": 2110,
+          "quantity": 1,
+          "quantityVerified": false
+        }
+      ],
+      "buildPath": [
+        "Book of Sages",
+        "Magic Wand",
+        "Azure Blade"
+      ],
+      "buildPathIds": [
+        2104,
+        2105,
+        2110
       ],
       "buildTreeVersion": "2.2.23",
-      "id": 6101
+      "buildsInto": [],
+      "id": 6001,
+      "recipeTier": 3
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 9101
+      "buildsInto": [
+        1016,
+        2006,
+        3010,
+        4001
+      ],
+      "id": 6101,
+      "recipeTier": 1
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 9102
+      "buildsInto": [],
+      "id": 9101,
+      "recipeTier": 0
     },
     {
+      "buildComponents": [],
       "buildPath": [],
       "buildPathIds": [],
-      "buildsInto": [],
       "buildTreeVersion": "2.2.23",
-      "id": 9103
+      "buildsInto": [],
+      "id": 9102,
+      "recipeTier": 0
+    },
+    {
+      "buildComponents": [],
+      "buildPath": [],
+      "buildPathIds": [],
+      "buildTreeVersion": "2.2.23",
+      "buildsInto": [],
+      "id": 9103,
+      "recipeTier": 0
     }
-  ]
+  ],
+  "updated": "2026-12-06",
+  "version": "2.2.23-livegraph-2026-12-06"
 }

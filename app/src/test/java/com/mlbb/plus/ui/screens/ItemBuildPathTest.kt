@@ -2,9 +2,9 @@ package com.mlbb.plus.ui.screens
 
 import android.content.Context
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -54,8 +54,11 @@ class ItemBuildPathTest {
             }
         }
         // Click through the tab's tag (the same node shape the passing settings/hero
-        // tests click); text queries below stay on the unmerged tree for assertions.
+        // tests click), then scroll the card into view: the Build Path card sits below
+        // Overview-length content, and Compose only composes what the scroll sees.
         composeRule.onNodeWithTag("item_tab_build_path").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("item_build_path_card").performScrollTo()
         composeRule.waitForIdle()
     }
 
@@ -83,18 +86,15 @@ class ItemBuildPathTest {
     }
 
     @Test
-    fun aComponentTheCatalogueLacksKeepsItsNameWithoutAnIconOrLink() {
+    fun aLiveGraphComponentResolvesAndNavigates() {
         openBuildPath(itemNamed("Malefic Roar"))
 
-        // Pirate's Dagger is published by the recipe source but has no catalogue row:
-        // the name stays, TalkBack hears why, and there is no navigation target.
-        val missing = composeRule.onNodeWithContentDescription(
-            "Pirate's Dagger, not in the item catalogue",
-            useUnmergedTree = true
-        )
-        missing.assertExists()
+        // The live-graph recipe for Malefic Roar is Legion Sword alone (the removed
+        // "Pirate's Dagger" name is gone from items/buildpath.json), so every component
+        // row resolves to a real catalogue record and opens it.
+        composeRule.onNodeWithTag("item_build_path_card").assertExists()
+        composeRule.onNodeWithText("Legion Sword", substring = true, useUnmergedTree = true).assertExists()
 
-        // Its sibling still resolves and navigates (merged clickable row node).
         composeRule.onNodeWithText("Legion Sword", substring = true)
             .performScrollTo()
             .performClick()
@@ -114,6 +114,29 @@ class ItemBuildPathTest {
         composeRule
             .onNodeWithText("BUILDS INTO", useUnmergedTree = true)
             .assertExists("builds-into card missing")
+    }
+
+    @Test
+    fun anUnknownLiveComponentIdRendersAsALabelledUnlinkedLeaf() {
+        // Live-graph recipes are keyed by catalogue id; an id the generation no longer
+        // carries (a retired component) must not crash the renderer or invent a record.
+        val dangling = Item(
+            id = 999001,
+            name = "Test Recipe",
+            buildComponents = listOf(
+                com.mlbb.plus.ui.model.BuildComponent(id = 1101, quantity = 1, quantityVerified = true),
+                com.mlbb.plus.ui.model.BuildComponent(id = 424242, quantity = 1, quantityVerified = false)
+            )
+        )
+        openBuildPath(dangling)
+
+        composeRule.onNodeWithTag("item_build_path_card").assertExists()
+        composeRule.onNodeWithText("Dagger", substring = true, useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("Unknown item (#424242)", substring = true, useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Unknown item (#424242), not in the item catalogue",
+            useUnmergedTree = true
+        ).assertExists()
     }
 
     @Test

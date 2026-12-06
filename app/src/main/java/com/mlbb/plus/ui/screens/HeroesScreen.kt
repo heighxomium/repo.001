@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -108,6 +109,11 @@ private fun groupedHeroEntries(heroes: List<Hero>): List<HeroListEntry> {
     return entries
 }
 
+/**
+ * Collapse a tier label to one of the five tiers the ranking producer publishes
+ * (S+ / S / A / B / C). The producer writes exactly these; anything else is an
+ * unpublishable label and sorts after C rather than inventing a sixth section.
+ */
 internal fun normalizedHeroTier(tier: String): String {
     val t = tier.trim().uppercase()
     return when {
@@ -115,6 +121,7 @@ internal fun normalizedHeroTier(tier: String): String {
         t.startsWith("S") -> "S"
         t.startsWith("A") -> "A"
         t.startsWith("B") -> "B"
+        t.startsWith("C") -> "C"
         else -> t
     }
 }
@@ -124,7 +131,8 @@ private fun tierRank(tier: String): Int = when (normalizedHeroTier(tier)) {
     "S" -> 1
     "A" -> 2
     "B" -> 3
-    else -> 4
+    "C" -> 4
+    else -> 5
 }
 
 @Composable
@@ -562,10 +570,18 @@ private fun HeroListRow(hero: Hero, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
             if (hero.hasLiveStats) {
-                MeterRow(label = "WR", fraction = hero.winRate, color = MaterialTheme.colorScheme.primary)
+                MeterRow(
+                    label = stringResource(R.string.rate_label_win),
+                    fraction = hero.winRate,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Text(
-                    text = "PICK ${percentText(hero.pickRate)}  •  BAN ${percentText(hero.banRate)}" +
-                        if (hero.lowSample) "  •  LOW SAMPLE" else "",
+                    text = stringResource(
+                        R.string.hero_card_pick_ban,
+                        percentText(hero.pickRate),
+                        percentText(hero.banRate)
+                    ) +
+                        if (hero.lowSample) stringResource(R.string.hero_card_low_sample_suffix) else "",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -646,11 +662,6 @@ private fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
     }
 }
 
-@Composable
-fun HeroesScreenContent(onHeroClick: (Hero) -> Unit = {}) {
-    HeroesScreen(onHeroClick = onHeroClick)
-}
-
 /**
  * Tier and lane filters in one Material 3 bottom sheet, so the list keeps a single chip row. The chips
  * keep their `hero_tier_chip_*` / `hero_lane_chip_*` tags; Clear resets both sections at once.
@@ -683,7 +694,7 @@ private fun HeroFiltersSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Filter heroes",
+                    text = stringResource(R.string.heroes_filter_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -723,7 +734,13 @@ private fun HeroFiltersSheet(
                     .fillMaxWidth()
                     .testTag("heroes_filters_show")
             ) {
-                Text(text = "Show $resultCount hero${if (resultCount == 1) "" else "s"}")
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.heroes_filter_show_count,
+                        resultCount,
+                        resultCount
+                    )
+                )
             }
         }
     }

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Offline tests for Rone normalization and the reference ranking method."""
 from __future__ import annotations
 
@@ -5,11 +6,11 @@ import io
 import json
 import tempfile
 import unittest
-from urllib.error import HTTPError
-from urllib.request import Request
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
+from urllib.request import Request
 
 from scripts.build_hero_rankings import (
     AllowlistedRedirectHandler,

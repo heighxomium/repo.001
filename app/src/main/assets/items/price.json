@@ -1,6 +1,6 @@
 {
   "version": "2.2.23-buildtree-2026-11-23",
-  "updated": "2026-11-26",
+  "updated": "2026-12-06",
   "items": [
     {
       "price": 3010,
@@ -115,153 +115,6 @@
       "id": 1016
     },
     {
-      "price": 2250,
-      "sellPrice": 1350,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 2001
-    },
-    {
-      "price": 2180,
-      "sellPrice": 1308,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 2002
-    },
-    {
-      "price": 2000,
-      "sellPrice": 1200,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 2003
-    },
-    {
-      "price": 2150,
-      "sellPrice": 1290,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 2004
-    },
-    {
-      "price": 2100,
-      "sellPrice": 1260,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 2005
-    },
-    {
-      "price": 1910,
-      "sellPrice": 1146,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 2006
-    },
-    {
-      "price": 1910,
-      "sellPrice": 1146,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3001
-    },
-    {
-      "price": 2010,
-      "sellPrice": 1206,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3002
-    },
-    {
-      "price": 2170,
-      "sellPrice": 1302,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3003
-    },
-    {
-      "price": 1880,
-      "sellPrice": 1128,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3005
-    },
-    {
-      "price": 2120,
-      "sellPrice": 1272,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3006
-    },
-    {
-      "price": 2500,
-      "sellPrice": 1500,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3008
-    },
-    {
-      "price": 2100,
-      "sellPrice": 1260,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 3009
-    },
-    {
-      "price": 2010,
-      "sellPrice": 1206,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 4001
-    },
-    {
-      "price": 1850,
-      "sellPrice": 1110,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 4002
-    },
-    {
-      "price": 710,
-      "sellPrice": 426,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 5001
-    },
-    {
-      "price": 720,
-      "sellPrice": 432,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 5002
-    },
-    {
-      "price": 720,
-      "sellPrice": 432,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 5003
-    },
-    {
-      "price": 710,
-      "sellPrice": 426,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 5004
-    },
-    {
-      "price": 720,
-      "sellPrice": 432,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 5005
-    },
-    {
-      "price": 2120,
-      "sellPrice": 1272,
-      "priceType": "shop",
-      "priceNote": "",
-      "id": 6001
-    },
-    {
       "price": 2140,
       "sellPrice": 1284,
       "priceType": "shop",
@@ -358,6 +211,48 @@
       "priceType": "shop",
       "priceNote": "",
       "id": 1112
+    },
+    {
+      "price": 2250,
+      "sellPrice": 1350,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2001
+    },
+    {
+      "price": 2180,
+      "sellPrice": 1308,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2002
+    },
+    {
+      "price": 2000,
+      "sellPrice": 1200,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2003
+    },
+    {
+      "price": 2150,
+      "sellPrice": 1290,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2004
+    },
+    {
+      "price": 2100,
+      "sellPrice": 1260,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2005
+    },
+    {
+      "price": 1910,
+      "sellPrice": 1146,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 2006
     },
     {
       "price": 2250,
@@ -479,6 +374,55 @@
       "id": 2110
     },
     {
+      "price": 1910,
+      "sellPrice": 1146,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3001
+    },
+    {
+      "price": 2010,
+      "sellPrice": 1206,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3002
+    },
+    {
+      "price": 2170,
+      "sellPrice": 1302,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3003
+    },
+    {
+      "price": 1880,
+      "sellPrice": 1128,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3005
+    },
+    {
+      "price": 2120,
+      "sellPrice": 1272,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3006
+    },
+    {
+      "price": 2500,
+      "sellPrice": 1500,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3008
+    },
+    {
+      "price": 2100,
+      "sellPrice": 1260,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 3009
+    },
+    {
       "price": 2250,
       "sellPrice": 1350,
       "priceType": "shop",
@@ -598,6 +542,20 @@
       "id": 3111
     },
     {
+      "price": 2010,
+      "sellPrice": 1206,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 4001
+    },
+    {
+      "price": 1850,
+      "sellPrice": 1110,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 4002
+    },
+    {
       "price": null,
       "sellPrice": 0,
       "priceType": "granted",
@@ -647,6 +605,41 @@
       "id": 4112
     },
     {
+      "price": 710,
+      "sellPrice": 426,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5001
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5002
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5003
+    },
+    {
+      "price": 710,
+      "sellPrice": 426,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5004
+    },
+    {
+      "price": 720,
+      "sellPrice": 432,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 5005
+    },
+    {
       "price": 720,
       "sellPrice": 432,
       "priceType": "shop",
@@ -666,6 +659,27 @@
       "priceType": "shop",
       "priceNote": "",
       "id": 5101
+    },
+    {
+      "id": 5201,
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "granted",
+      "priceNote": "Floryn exclusive starting item (replaces boots)"
+    },
+    {
+      "id": 5202,
+      "price": null,
+      "sellPrice": 0,
+      "priceType": "special",
+      "priceNote": "Floryn exclusive upgrade; price not published by the Academy feed"
+    },
+    {
+      "price": 2120,
+      "sellPrice": 1272,
+      "priceType": "shop",
+      "priceNote": "",
+      "id": 6001
     },
     {
       "price": 500,

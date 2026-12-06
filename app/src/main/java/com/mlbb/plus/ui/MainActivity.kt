@@ -65,6 +65,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.LoadingState
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.navigation.AppRoute
@@ -318,176 +319,186 @@ private fun MLBBPlusApp(
                         }
                     }
                 ) { padding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = AppRoute.HomeRoute,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(padding)
-                            .consumeWindowInsets(padding),
-                        // Instant screen changes, no cross-fade: navigation here is a flat
-                        // list -> detail structure, so a fade communicates no hierarchy and
-                        // only adds perceived latency on every screen change.
-                        enterTransition = { EnterTransition.None },
-                        exitTransition = { ExitTransition.None },
-                        popEnterTransition = { EnterTransition.None },
-                        popExitTransition = { ExitTransition.None }
-                    ) {
-                        composable<AppRoute.HomeRoute> {
-                            HomeScreen(
-                                selectedRole = uiState.selectedRole,
-                                onRoleChange = { viewModel.selectRole(it, ctx) },
-                                selectedRoleType = uiState.selectedRoleType,
-                                onRoleTypeChange = { viewModel.selectRoleType(it, ctx) },
-                                overlayGranted = uiState.overlayGranted,
-                                overlayRunning = uiState.overlayRunning,
-                                onLaunchWidget = {
-                                    val started = onLaunchWidget(uiState.selectedRole, uiState.selectedRoleType)
-                                    if (started) {
-                                        viewModel.refreshOverlayState(granted = true, running = true)
-                                    }
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            if (started) overlayRunningMsg else overlayPermissionMsg
-                                        )
-                                    }
-                                },
-                                onBackgroundStartReturned = {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
-                                    }
-                                },
-                                onHeroClick = { heroId ->
-                                    if (GameData.heroesById.containsKey(heroId)) {
-                                        navController.navigate(AppRoute.HeroDetailRoute(heroId))
-                                    }
-                                }
-                            )
+                    // GameData.load() runs before setContent, so this branch normally never
+                    // composes. It exists so a generation that failed to load (or a future
+                    // async load) shows one honest loading state instead of five different
+                    // empty states — and so AppUiState.isDataReady is actually consumed.
+                    if (!uiState.isDataReady) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            LoadingState()
                         }
-
-                        composable<AppRoute.HeroesRoute> {
-                            HeroesScreen(
-                                onHeroClick = { hero ->
-                                    navController.navigate(AppRoute.HeroDetailRoute(hero.id))
-                                }
-                            )
-                        }
-
-                        composable<AppRoute.HeroDetailRoute> { entry ->
-                            val route = entry.toRoute<AppRoute.HeroDetailRoute>()
-                            val hero = GameData.heroesById[route.heroId]
-                            if (hero != null) {
-                                HeroDetailScreen(
-                                    hero = hero,
-                                    onBack = { navController.popBackStack() },
-                                    onHeroClick = { target ->
-                                        navController.navigate(AppRoute.HeroDetailRoute(target.id))
+                    } else {
+                        NavHost(
+                            navController = navController,
+                            startDestination = AppRoute.HomeRoute,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(padding)
+                                .consumeWindowInsets(padding),
+                            // Instant screen changes, no cross-fade: navigation here is a flat
+                            // list -> detail structure, so a fade communicates no hierarchy and
+                            // only adds perceived latency on every screen change.
+                            enterTransition = { EnterTransition.None },
+                            exitTransition = { ExitTransition.None },
+                            popEnterTransition = { EnterTransition.None },
+                            popExitTransition = { ExitTransition.None }
+                        ) {
+                            composable<AppRoute.HomeRoute> {
+                                HomeScreen(
+                                    selectedRole = uiState.selectedRole,
+                                    onRoleChange = { viewModel.selectRole(it, ctx) },
+                                    selectedRoleType = uiState.selectedRoleType,
+                                    onRoleTypeChange = { viewModel.selectRoleType(it, ctx) },
+                                    overlayGranted = uiState.overlayGranted,
+                                    overlayRunning = uiState.overlayRunning,
+                                    onLaunchWidget = {
+                                        val started = onLaunchWidget(uiState.selectedRole, uiState.selectedRoleType)
+                                        if (started) {
+                                            viewModel.refreshOverlayState(granted = true, running = true)
+                                        }
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                if (started) overlayRunningMsg else overlayPermissionMsg
+                                            )
+                                        }
                                     },
-                                    onItemClick = { item ->
-                                        navController.navigate(AppRoute.ItemDetailRoute(item.id))
+                                    onBackgroundStartReturned = {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
+                                        }
+                                    },
+                                    onHeroClick = { heroId ->
+                                        if (GameData.heroesById.containsKey(heroId)) {
+                                            navController.navigate(AppRoute.HeroDetailRoute(heroId))
+                                        }
                                     }
                                 )
-                            } else {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    EmptyState(
-                                        icon = AppIcons.UserGroup,
-                                        titleRes = R.string.state_empty_title,
-                                        messageRes = R.string.state_empty_message,
-                                        actionLabelRes = R.string.action_back,
-                                        onAction = { navController.popBackStack() }
-                                    )
-                                }
                             }
-                        }
 
-                        composable<AppRoute.ItemsRoute> {
-                            ItemsScreen(
-                                onItemClick = { item ->
-                                    navController.navigate(AppRoute.ItemDetailRoute(item.id))
-                                }
-                            )
-                        }
-
-                        composable<AppRoute.ItemDetailRoute> { entry ->
-                            val route = entry.toRoute<AppRoute.ItemDetailRoute>()
-                            val item = GameData.itemsById[route.itemId]
-                            if (item != null) {
-                                ItemDetailScreen(
-                                    item = item,
-                                    onBack = { navController.popBackStack() },
-                                    onItemClick = { target ->
-                                        navController.navigate(AppRoute.ItemDetailRoute(target.id))
-                                    },
+                            composable<AppRoute.HeroesRoute> {
+                                HeroesScreen(
                                     onHeroClick = { hero ->
                                         navController.navigate(AppRoute.HeroDetailRoute(hero.id))
                                     }
                                 )
-                            } else {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    EmptyState(
-                                        icon = AppIcons.LayerGroup,
-                                        titleRes = R.string.state_empty_title,
-                                        messageRes = R.string.state_empty_message,
-                                        actionLabelRes = R.string.action_back,
-                                        onAction = { navController.popBackStack() }
-                                    )
-                                }
                             }
-                        }
 
-                        composable<AppRoute.PatchRoute> {
-                            PatchNotesScreen(
-                                onHeroClick = { heroId ->
-                                    if (GameData.heroesById.containsKey(heroId)) {
-                                        navController.navigate(AppRoute.HeroDetailRoute(heroId))
-                                    }
-                                },
-                                onItemClick = { itemId ->
-                                    if (GameData.itemsById.containsKey(itemId)) {
-                                        navController.navigate(AppRoute.ItemDetailRoute(itemId))
-                                    }
-                                }
-                            )
-                        }
-
-                        composable<AppRoute.SettingsRoute> {
-                            SettingsScreen(
-                                overlayGranted = uiState.overlayGranted,
-                                integrityReport = uiState.integrityReport,
-                                integrityRunning = uiState.integrityRunning,
-                                onRunIntegrityChecks = { viewModel.refreshIntegrity(ctx, force = true) },
-                                onOverlayGrantedChange = { wanted ->
-                                    if (wanted) {
-                                        ctx.startActivity(
-                                            Intent(
-                                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                "package:${ctx.packageName}".toUri()
-                                            )
+                            composable<AppRoute.HeroDetailRoute> { entry ->
+                                val route = entry.toRoute<AppRoute.HeroDetailRoute>()
+                                val hero = GameData.heroesById[route.heroId]
+                                if (hero != null) {
+                                    HeroDetailScreen(
+                                        hero = hero,
+                                        onBack = { navController.popBackStack() },
+                                        onHeroClick = { target ->
+                                            navController.navigate(AppRoute.HeroDetailRoute(target.id))
+                                        },
+                                        onItemClick = { item ->
+                                            navController.navigate(AppRoute.ItemDetailRoute(item.id))
+                                        }
+                                    )
+                                } else {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        EmptyState(
+                                            icon = AppIcons.UserGroup,
+                                            titleRes = R.string.state_empty_title,
+                                            messageRes = R.string.state_empty_message,
+                                            actionLabelRes = R.string.action_back,
+                                            onAction = { navController.popBackStack() }
                                         )
                                     }
-                                },
-                                onOpenKnowledgeBase = {
-                                    navController.navigate(AppRoute.KnowledgeBaseRoute)
-                                },
-                                onBackgroundStartReturned = {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
-                                    }
                                 }
-                            )
-                        }
+                            }
 
-                        composable<AppRoute.KnowledgeBaseRoute> {
-                            KnowledgeBaseScreen(
-                                onBack = { navController.popBackStack() },
-                                onNavigate = { target ->
-                                    when (target) {
-                                        KnowledgeActionTarget.HEROES -> navigateToTab(AppTab.HEROES)
-                                        KnowledgeActionTarget.ITEMS -> navigateToTab(AppTab.ITEMS)
-                                        KnowledgeActionTarget.PATCH -> navigateToTab(AppTab.PATCH)
+                            composable<AppRoute.ItemsRoute> {
+                                ItemsScreen(
+                                    onItemClick = { item ->
+                                        navController.navigate(AppRoute.ItemDetailRoute(item.id))
+                                    }
+                                )
+                            }
+
+                            composable<AppRoute.ItemDetailRoute> { entry ->
+                                val route = entry.toRoute<AppRoute.ItemDetailRoute>()
+                                val item = GameData.itemsById[route.itemId]
+                                if (item != null) {
+                                    ItemDetailScreen(
+                                        item = item,
+                                        onBack = { navController.popBackStack() },
+                                        onItemClick = { target ->
+                                            navController.navigate(AppRoute.ItemDetailRoute(target.id))
+                                        },
+                                        onHeroClick = { hero ->
+                                            navController.navigate(AppRoute.HeroDetailRoute(hero.id))
+                                        }
+                                    )
+                                } else {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        EmptyState(
+                                            icon = AppIcons.LayerGroup,
+                                            titleRes = R.string.state_empty_title,
+                                            messageRes = R.string.state_empty_message,
+                                            actionLabelRes = R.string.action_back,
+                                            onAction = { navController.popBackStack() }
+                                        )
                                     }
                                 }
-                            )
+                            }
+
+                            composable<AppRoute.PatchRoute> {
+                                PatchNotesScreen(
+                                    onHeroClick = { heroId ->
+                                        if (GameData.heroesById.containsKey(heroId)) {
+                                            navController.navigate(AppRoute.HeroDetailRoute(heroId))
+                                        }
+                                    },
+                                    onItemClick = { itemId ->
+                                        if (GameData.itemsById.containsKey(itemId)) {
+                                            navController.navigate(AppRoute.ItemDetailRoute(itemId))
+                                        }
+                                    }
+                                )
+                            }
+
+                            composable<AppRoute.SettingsRoute> {
+                                SettingsScreen(
+                                    overlayGranted = uiState.overlayGranted,
+                                    integrityReport = uiState.integrityReport,
+                                    integrityRunning = uiState.integrityRunning,
+                                    onRunIntegrityChecks = { viewModel.refreshIntegrity(ctx, force = true) },
+                                    onOverlayGrantedChange = { wanted ->
+                                        if (wanted) {
+                                            ctx.startActivity(
+                                                Intent(
+                                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                    "package:${ctx.packageName}".toUri()
+                                                )
+                                            )
+                                        }
+                                    },
+                                    onOpenKnowledgeBase = {
+                                        navController.navigate(AppRoute.KnowledgeBaseRoute)
+                                    },
+                                    onBackgroundStartReturned = {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
+                                        }
+                                    }
+                                )
+                            }
+
+                            composable<AppRoute.KnowledgeBaseRoute> {
+                                KnowledgeBaseScreen(
+                                    onBack = { navController.popBackStack() },
+                                    onNavigate = { target ->
+                                        when (target) {
+                                            KnowledgeActionTarget.HEROES -> navigateToTab(AppTab.HEROES)
+                                            KnowledgeActionTarget.ITEMS -> navigateToTab(AppTab.ITEMS)
+                                            KnowledgeActionTarget.PATCH -> navigateToTab(AppTab.PATCH)
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }

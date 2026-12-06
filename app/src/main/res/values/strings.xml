@@ -23,7 +23,6 @@
 
     <!-- Shared component & screen labels -->
     <string name="action_back">Back</string>
-    <string name="action_retry">Retry</string>
     <string name="action_clear">Clear</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="action_clear_search">Clear search</string>
@@ -54,4 +53,83 @@
     <string name="matchups_countered_by">COUNTERED BY</string>
     <string name="matchups_empty_title">No matchups yet</string>
     <string name="matchups_empty_message">Measured pairings for this hero aren\'t in the current dataset yet.</string>
+
+    <!-- Heroes: filter sheet confirm button — the count is a plural -->
+    <plurals name="heroes_filter_show_count">
+        <item quantity="one">Show %d hero</item>
+        <item quantity="other">Show %d heroes</item>
+    </plurals>
+
+    <!-- Localized UI copy migrated from hardcoded Compose literals (2026-12-06 sweep) -->
+    <string name="badge_pick_rate">PICK %1$s</string>
+    <string name="badge_win_rate">WIN %1$s</string>
+    <string name="badge_overall_rate">OVERALL %1$s</string>
+    <string name="badge_win_pick_ban">WR %1$s • PICK %2$s • BAN %3$s</string>
+    <string name="dataset_card_title">Game datasets</string>
+    <string name="dataset_card_subtitle">View versions or update all game datasets</string>
+    <string name="dataset_card_versions">Installed dataset versions</string>
+    <string name="dataset_card_log">Download log</string>
+    <string name="dataset_card_explainer">Fetches the public MLBB Plus JSON files over HTTPS on request. All files are installed together, and any download or validation failure keeps the prior set. New files load when the app process restarts; stop and restart a running floating guide after relaunch to use its refreshed guide data.</string>
+    <string name="hero_meta_snapshot">Meta snapshot %1$s</string>
+    <string name="hero_stat_win">WIN %1$s%%</string>
+    <string name="hero_stat_pick">PICK %1$s%%</string>
+    <string name="hero_stat_ban">BAN %1$s%%</string>
+    <string name="badge_low_sample">LOW SAMPLE</string>
+    <string name="badge_meta_rank">META #%1$d</string>
+    <string name="source_fandom">Source: Mobile Legends Wiki (Fandom)</string>
+    <string name="source_rone">Source: Rone Arena API (arena.rone.dev)</string>
+    <string name="provenance_measured_rates">Measured rates: Rone Arena API (arena.rone.dev) • all ranks • trailing 7 days</string>
+    <string name="provenance_statistics">Statistics provided by Rone Arena API (arena.rone.dev)</string>
+    <string name="badge_talent_tier">TIER %1$d</string>
+    <string name="provenance_skill_text">Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)</string>
+    <string name="rate_label_win">WR</string>
+    <string name="hero_card_low_sample_suffix">  •  LOW SAMPLE</string>
+    <string name="hero_card_pick_ban">PICK %1$s • BAN %2$s</string>
+    <string name="heroes_filter_title">Filter heroes</string>
+    <string name="home_missing_guide">No %1$s_guide.json found. The overlay still gives you the game timer, Turtle / Lord tracker and enemy spell cooldowns.</string>
+    <string name="badge_hero_tier">Tier %1$s</string>
+    <string name="badge_upgrade_of">Upgrade of %1$s</string>
+    <string name="item_base_tier_note">Base tier item — no component prerequisites.</string>
+    <string name="item_no_synergy">No hero synergy data for this item.</string>
+    <string name="item_no_matchups">No matchup data for this item.</string>
+    <string name="badge_win_rate_short">WR %1$s</string>
+    <string name="item_in_builds">In builds • %1$d</string>
+    <string name="kb_how_it_works">How it works</string>
+    <string name="kb_quick_reference">Quick Reference</string>
+    <string name="kb_common_mistakes">COMMON MISTAKES</string>
+    <string name="kb_using_in_app">Using this in MLBB Plus</string>
+    <string name="kb_related_topics">Related topics</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_next">Next</string>
+    <string name="patch_overlay_coverage">Overlay guide coverage</string>
+    <string name="security_hardening_lanes">HARDENING LANES</string>
+    <string name="security_device_only">Runs on this device only: RootBeer root indicators, debugger and </string>
+    <string name="settings_overlay_permission_steps">On the next screen, find MLBB Plus and enable ‘Display over other apps’. Return here afterward.</string>
+    <string name="settings_autostart_title">Autostart / Auto launch</string>
+    <string name="settings_autostart_detail">Your phone\'s security app owns the auto-launch switch (MIUI: Autostart). Apps cannot read or flip it, so it needs a manual check.</string>
+    <string name="settings_open_autostart">Open autostart settings</string>
+    <string name="settings_autostart_steps">On the next screen, find MLBB Plus and enable ‘Autostart’ / ‘Auto-launch’, then return to this app.</string>
+    <string name="settings_battery_detail">Your phone\'s battery manager (MIUI: Background autostart) may stop the guide while you are in-game unless background activity is allowed.</string>
+    <string name="settings_open_background">Open background settings</string>
+    <string name="settings_battery_steps">On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.</string>
+    <string name="settings_kb_title">Help &amp; Knowledge Base</string>
+    <string name="settings_kb_subtitle">Meta, hero tiers, rotation, CC matrix, battle spell CDs &amp; objective timers</string>
+    <string name="settings_version">MLBB Plus v%1$s</string>
+    <string name="settings_data_status_title">Data status &amp; troubleshooting</string>
+    <string name="settings_data_status_subtitle">Inspect bundled JSON datasets and guide versions</string>
+    <string name="settings_missing_hero_picks">Guide picks not in heroes.json: %1$s</string>
+    <string name="settings_missing_core_items">Guide core items not in items.json: %1$s</string>
+        <string name="rate_label_pick">PICK</string>
+    <string name="rate_label_ban">BAN</string>
+    <string name="label_composite_rank">Composite rank</string>
+    <string name="label_win_rate_rank">Win-rate rank</string>
+    <string name="value_rank_of">#%1$d of %2$d</string>
+    <string name="label_meta_score">Meta score</string>
+    <string name="label_adjusted_score">Pick-adjusted score</string>
+    <string name="label_position">Position</string>
+    <string name="label_playstyle">Playstyle</string>
+    <string name="label_builds">Builds</string>
+    <string name="label_heroes">Heroes</string>
+    <string name="label_average_build_win_rate">Average build win rate</string>
+    <string name="label_lanes">Lanes</string>
 </resources>

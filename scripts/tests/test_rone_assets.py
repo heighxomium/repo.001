@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Offline tests for the shared Rone asset helpers.
 
 These cover the sidecar contract the producers share: strict field validation,
@@ -12,10 +13,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-if str(Path(__file__).resolve().parent.parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if str(Path(__file__).resolve().parents[2]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.rone_assets import (  # noqa: E402
+from scripts.rone_assets import (
     RoneError,
     atomic_write_json,
     bump_updated,
@@ -33,17 +34,15 @@ class ValidatorTests(unittest.TestCase):
     def test_positive_int_rejects_bools_zero_and_strings(self) -> None:
         self.assertEqual(positive_int(7, "id"), 7)
         for value in (True, 0, -1, "7", 7.0, None):
-            with self.subTest(value=value):
-                with self.assertRaisesRegex(RoneError, "positive integer"):
-                    positive_int(value, "id")
+            with self.subTest(value=value), self.assertRaisesRegex(RoneError, "positive integer"):
+                positive_int(value, "id")
 
     def test_fraction_rejects_percentages_bools_and_non_finite(self) -> None:
         self.assertEqual(fraction(0.5, "winRate"), 0.5)
         self.assertEqual(fraction(1, "winRate"), 1.0)
         for value in (50.6, -0.1, 1.2, True, "0.5", float("nan"), float("inf")):
-            with self.subTest(value=value):
-                with self.assertRaises(RoneError):
-                    fraction(value, "winRate")
+            with self.subTest(value=value), self.assertRaises(RoneError):
+                fraction(value, "winRate")
 
     def test_signed_fraction_allows_negative_deltas(self) -> None:
         self.assertEqual(signed_fraction(-0.164405, "delta"), -0.164405)
@@ -100,11 +99,10 @@ class SidecarTests(unittest.TestCase):
             ({"version": "1", "heroes": ["x"]}, "must be an object"),
         )
         for payload, message in cases:
-            with self.subTest(payload=payload):
-                with tempfile.TemporaryDirectory() as tmp:
-                    path = self._sidecar(tmp, payload)
-                    with self.assertRaisesRegex(RoneError, message):
-                        load_sidecar(path)
+            with self.subTest(payload=payload), tempfile.TemporaryDirectory() as tmp:
+                path = self._sidecar(tmp, payload)
+                with self.assertRaisesRegex(RoneError, message):
+                    load_sidecar(path)
 
     def test_record_ids_rejects_duplicates(self) -> None:
         self.assertEqual(record_ids([{"id": 2}, {"id": 1}], "heroes"), (1, 2))

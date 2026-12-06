@@ -48,7 +48,7 @@ Mini's lane tiles were redrawn as vector glyphs for the pentagon, and the card's
 
 ### 2026-12-03 / 2026-12-04 — Rone source audit, lane reconciliation, guide audit
 
-- Rone Arena API revision `9fa5a03` (committed 2026-12-03) inspected; service terms recorded 2026-12-04 in [`hero-ranking-source-audit.md`](hero-ranking-source-audit.md) (50 req / 10 s, ~300 s cache, 503 failover, free non-commercial with visible attribution, written permission for ads/commercial).
+- Rone Arena API revision `9fa5a03` (committed 2026-12-03) inspected; service terms recorded 2026-12-04 and summarised in §4 (50 req / 10 s, ~300 s cache, 503 failover, free non-commercial with visible attribution, written permission for ads/commercial).
 - Roam guide and the 34-entry lane candidate pool reconciled to the 2.2.23 Original Server snapshot; scope and caveats in `guides/roam/meta.json` → `meta.source_audit`.
 - The five bare `items.json.notes` keys replaced with verified catalogue notes (documentation metadata, not read by the app).
 - Hero lane / multi-lane tags reconciled to the MLBBDex public hero API (upstream Mobile Legends Wiki, CC BY-SA), recorded in `catalog/heroes.json` → `laneSource`.
@@ -58,12 +58,12 @@ Mini's lane tiles were redrawn as vector glyphs for the pentagon, and the card's
 
 The repository history is squashed, so these carry no date of their own.
 
-- Hardening: RASP signals + verdicts, the Kotlin launch gate, the native sentinel (`libsentinel.so`), RootBeer, the lane registry and the `verify-apk` gate; the option research is in [`hardening-options.md`](hardening-options.md) (comparison checked 2026-12-05).
+- Hardening: RASP signals + verdicts, the Kotlin launch gate, the native sentinel (`libsentinel.so`), RootBeer, the lane registry and the `verify-apk` gate; the option research and the "no packer" conclusion now live in [`../main/hardening.md` §5](../main/hardening.md#5-resource-and-native-obfuscation--not-in-the-build) (comparison checked 2026-12-05).
 - Icons switched from the bundled Font Awesome set to Tabler Icons through `tabler-icons-kmp`; registry names kept ([`../main/icons.md`](../main/icons.md)).
 
 ### 2026-12-05 — Rone producers, Academy data, docs rebuild
 
-- `scripts/build_hero_rankings.py` (rankings block), `scripts/build_hero_enrichment.py` (skills / combos / matchups / trends) and `scripts/build_academy_assets.py` (reference, equipment, per-hero builds) added with shared `rone_client.py` / `rone_assets.py`; `DatasetStore` generations with install-time validation and `DatasetUpdater` (CDN mirror) replace the "no update layer" boundary of the 21 Nov snapshot. Records: [`hero-ranking-implementation-canvas.md`](hero-ranking-implementation-canvas.md), [`rone-api-maximization-plan.md`](rone-api-maximization-plan.md), [`ui-dataset-maximization-plan.md`](ui-dataset-maximization-plan.md), [`academy-api-maximization-plan.md`](academy-api-maximization-plan.md).
+- `scripts/build_hero_rankings.py` (rankings block), `scripts/build_hero_enrichment.py` (skills / combos / matchups / trends) and `scripts/build_academy_assets.py` (reference, equipment, per-hero builds) added with shared `rone_client.py` / `rone_assets.py`; `DatasetStore` generations with install-time validation and `DatasetUpdater` (CDN mirror) replace the "no update layer" boundary of the 21 Nov snapshot. Records: the 2026-12-05 plans and canvases (removed from `temp/` on 2026-12-06; the entries on this page preserve their outcomes) and [`../main/pipeline.md`](../main/pipeline.md) for the current pipeline.
 - **Academy `ranks` and `ranks/{rank_id}` endpoints removed from the app on the owner's request**; the validator refuses a leftover ranks file. They are not to be re-added.
 - Docs rebuilt: current-state pages under [`../main/`](../readme.md), everything dated under `temp/` (this file, the index, the options research).
 - **Upstream README review (later the same day).** Read `achedon12/mlbb` (MLBBDex) and `ridwaanhall/rone-arena-api` READMEs + `HOSTED_API_TERMS.md` at their heads (`02bb24d` and `9fa5a03`) and corrected the docs: MLBBDex *is* `achedon12/mlbb` and its tier list is **recomputed from win/ban rates** (measurements from `arena.rone.dev`), not editorial; there is no separate `mlbb-tier-list` repository — the rule lives in `src/lib/tier-list.ts` (constants verified identical to `build_hero_rankings.py`); the lane emblems come from MLBBDex `public/visuels/lanes`, which its MIT licence **excludes** (Moonton artwork), blobs unchanged at `02bb24d`; Rone's required credit is now *"Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton."* — the app and the generated `attribution` fields still print the older sentence; Rone asks for a contact in the `User-Agent`; MLBBDex's API data is CC BY-SA (share-alike) and limited to 90 requests / min.
@@ -103,10 +103,10 @@ The repository history is squashed, so these carry no date of their own.
 ### 2026-12-06 (later) — the canvas applied: schema v2, item upgrade graph, offline rebuild
 
 - **What.** On the owner's instruction ("using your skill.md do the canvas and apply recommended
-  refactoring for it all"), the refactorings recommended in
-  [`canvas.12062026.md`](canvas.12062026.md) Parts 2–4 landed in one pass (record: the canvas's
-  **Part 5 — Implementation record**). Scope was refactoring only; net-new UI (anti-synergy group,
-  chart toggles, font-markup rendering, remote icons) and the ranking-rows merge stayed deferred.
+  refactoring for it all"), the canvas's recommended refactorings (Parts 2–4 of the 2026-12-06
+  canvas, since removed; its Part 5 implementation record is summarised here) landed in one
+  pass. Scope was refactoring only; net-new UI (anti-synergy group, chart toggles, font-markup
+  rendering, remote icons) and the ranking-rows merge stayed deferred.
 - **Schema v2 (one consolidated bump).** Synergies rows shrink to the measured trio plus
   `winRateDelta` (4 dp); alias list spellings and the 42 KB `legacyMatchup` blocks are gone and
   Models.kt synthesises the aliases at load. Per-row provenance hoists to document-level
@@ -139,9 +139,62 @@ The repository history is squashed, so these carry no date of their own.
   bundled `ranking.json` was migrated from its own block (values preserved). Verdicts on
   S1–S6/A3 are in the canvas's Part 5 addendum.
 
-### 2026-12-06 — image datasets + release.yml four-task redesign (dataset-task-split-canvas.md)
+### 2026-12-06 — image datasets + release.yml four-task redesign
 
 The split canvas lands end to end. **Image datasets (§6):** `scripts/build_image_assets.py` fetches the API's icon art (skill `skillicon`, spell/talent icons, `emblem_icon`, `equipicon`) into `icons/{skills,spells,talents,emblems}/*.webp` + refreshed `items/portraits/`, keyed by the ids the text datasets already carry — no new dataset fields; the Kotlin models derive paths (`mediaIconPath`, `MediaIconConventionTest`) and `AssetIcon` renders them with the tinted-tile fallback. `icons/manifest.json` (sha256/bytes/width/height/source/fetchedAt) + `validate_assets.py` media section (hard gate on manifest drift, warn on unfetched refs). The class/lane/attr icon families are deferred: upstream serves them as hashed-name SVGs (no stable keys, no rasterizer). **Release workflow (§7):** the six dispatch checkboxes collapse to four tasks (`update_datasets` default off — Python tests + text and image datasets in two commits, media first; `ci_and_sync_cdn` default off; `build_release` default on; `upload_release` default off — new `publish-release` job creating the GitHub release at the exact built commit) plus the owner's versioning spec `v.<YYYY.MMDD>.<run number>.<run id>` with derived `versionCode` (`YYMMDD*1000 + min(run,999)`), exported as `APP_VERSION`/`APP_VERSION_CODE`. 235 + 14 new Python tests green. First live icon fetch runs in CI (`update_datasets` → image stage).
+
+### 2026-12-06 — Item Usage crash, skill-icon producer, live item recipes
+
+The canvas's three measured defects land together, each with the regression test the canvas asked for.
+
+- **Item Usage crash (blocker, fixed).** `ItemDetailScreen` keyed its Usage `LazyRow` by `"<lane>:<hero.id>"` while `indexBuildUsage` emits one `HeroBuildUse` **per build**; a hero with 2–3 same-lane builds containing the item produced duplicate keys and Compose threw `IllegalArgumentException: Key … was already used`. Bundled data hit this on **120 (item, lane) bands** (Glowing Wand · Mid Lane: 61 uses, 27 heroes). Fix: `ui/model/ItemUsageSummary.kt` groups uses by `(lane, hero.id)` (`groupBuildUsesByLane`, `pickWeightedWinRate`), so the key is unique by construction; the tab now shows one tile per hero per lane with a `×N builds` badge and a pick-weighted win rate, and the summary card labels **Builds** and **Heroes** separately. Regression tests: `ItemUsageSummaryTest` (duplicate-key invariant over the whole shipped bundle) and `ItemUsageTabTest` (the Glowing Wand repro, summary counts, empty state).
+- **Hero skill icons (major).** The UI and `skills.json` were already wired; the producer crashed. `build_image_assets.py` read `record.data.id` from `/api/heroes`, which publishes **`hero_id`**, so the image stage failed before downloading anything and no `icons/` directory shipped (run #391 logged only a warning). Fix: `LiveSource.hero_ids()` now shares `build_hero_enrichment.project_roster`; the image stage also hard-fails once `icons/manifest.json` has shipped, so a broken build can no longer look green. Related fix: equipment art now uses the plain `/api/academy/equipment` feed (the only one publishing `equipicon`) and is keyed by **catalogue id via `catalogId`** — writing `items/portraits/{equipid}.webp` had been overwriting ~89 item portraits across the two colliding id spaces (Academy `2008` Corrosion Scythe vs catalogue `2008` Ice Queen Wand). New `icons/equipment/{academyId}.webp` holds Academy-only art. Tests: `test_build_image_assets` (real roster parse, equipment route, ID-collision, redirect allowlist), `MediaIconConventionTest`, `HeroDetailCardsTest`.
+- **Item build trees (major).** `items/buildpath.json` is now **generated** (`build_academy_assets.py --stage buildpath`) from the live Academy `targetequipid` graph joined through `catalogId`, replacing the hand-curated 2026-11-23 snapshot that disagreed with the live graph on 35 of 71 joined recipes and shipped removed ghost components (`Pirate's Dagger`, `Blade of Despair Fragment`, `Mana Necklace`). Rows carry `buildComponents[{id, quantity, quantityVerified}]`, an exact reverse `buildsInto`, and `recipeTier` (1/2/3, 0 = untiered). `×N` renders **only** for verified counts (API publishes no quantities; `RECIPE_QUANTITY_OVERRIDES` is empty until checked in-game). Catalogue: 7 blessing pseudo-items retired (blessings are boot enchantments — now a Movement-item card), Fleeting Time / Flask of the Oasis moved to Magic, potions to Consumable, Floryn's Lantern of Hope (5201) and Shimmering Lantern (5202) added, `Magic Boots`→`Magic Shoes`/`Demon Boots`→`Demon Shoes` review overrides. `ItemsScreen` sorts and badges now read `resolvedRecipeTier` instead of the unmaintained `S`/`A` grades. `validate_assets.py` enforces component ids/quantities/reverse symmetry/price sanity/ghost names. Tests: `BuildpathProjectionTests`, `test_validate_assets` recipes, `ItemBuildTreeTest`, `ItemBuildPathTest`, `DatasetStoreTest`.
+
+Also fixed while landing the above: `JSONObject.optStr` threw on numeric `statsDetailed[].value`, silently dropping 138 stat rows; `Item.priceLabel()` no longer prints "0 Gold" for unpriced rows. Live verification (`build_* --fetch` + the first icon download) still has to run in `update_datasets` — this sandbox has no route to Rone or wsrv.nl.
+
+### 2026-12-06 (final) — whole-codebase quality sweep, two passes
+
+A repo-wide audit followed by two targeted fix passes, with `app/keystore/` excluded on
+instruction. Findings were recorded in a running canvas that was removed on completion, since this
+folder now keeps only this chronology, `todo.md` and the index.
+
+- **Pass 1 — dead code and hygiene.** Removed the legacy palette and aliases, half-deleted wrapper
+  shells and an orphaned `action_retry`; extracted 61 hardcoded user-visible strings to
+  `strings.xml` (115 entries, no undefined or unused keys). Split `Models.kt` (1,366 lines, three
+  jobs) into `Models.kt` (565), `JsonLoader.kt` (694) and `GameData.kt` (131) at pre-existing
+  section markers, verified with a 42/42 declaration-parity check. Moved the Python tests into
+  `scripts/tests/`, added `ruff.toml`, cleaned the whole lint baseline, and gated `ruff check` in
+  CI. A `LoadingState()` call inside `NavHost`'s builder lambda (not a `@Composable` context) was
+  caught by CI, not locally, because this environment has no JVM or Android SDK.
+- **Pass 2 — tier `C` was unmodelled in three consumers and unvalidated in the producer.** The
+  ranking data publishes five tiers (`S+ 17, S 16, A 34, B 44, C 22`) and the UI offers `C` as a
+  filter, but `normalizedHeroTier` had no `C` branch, so `tierRank` ranked `C` equal to garbage
+  (`4`, shared with `""`); `AppExtendedColors` had no `tierC`, so 22 of 133 heroes rendered with the
+  "unknown tier" colour. Both fixed, with unknown labels now sorting *after* `C`. On the Python
+  side `TIER_ORDER` is canonical and `C` is the implicit fallback below the 48.0 `B` threshold, but
+  `validate_assets.py` never checked the vocabulary — a producer bug writing `"B+"` would have
+  shipped. `RANKING_TIERS` is now enforced, with tests that bind the validator's copy to
+  `build_hero_rankings.TIER_ORDER` via `ast` so the two cannot drift (confirmed to fail on drift).
+- **Also.** Deleted an empty `res/values/dimens.xml` whose comment falsely claimed it mirrored
+  `AppDimens`; re-enabled release lint (`checkReleaseBuilds = false` had skipped the variant where
+  R8 can break reflective access) with all report formats on, keeping `abortOnError = false`
+  deliberately since the finding list has never been read; corrected `docs/main` pages that still
+  described the pre-split file layout.
+- **Known gap.** `abortOnError` should be flipped once `app/build/reports/lint-results-debug.xml`
+  has been read from a CI run. Artifact storage is over quota, so reports are not currently
+  retrievable — that is the blocking step.
+
+### 2026-12-06 — Worker (Main) #386 Kotlin compilation failure
+
+Manually dispatched on `main` at `15f9954`; `update-datasets` passed (Python tests, validation,
+commit) and `ci` then failed in *Unit tests, lint and debug build*, so `sync_cdn`/`build-release`/
+`publish-release` were skipped. Dataset commits are not rolled back by a later CI failure — worth
+noting, since a red CI run can still have moved data to `main`. The dispatch SHA is not necessarily
+the SHA `ci` tested: after a selected update the workflow checks out `main`, which had advanced to
+`688b781` (the update's own dataset commit). Analysis and a proposed remediation only; the failure
+was superseded by later runs and the canvas was removed on 2026-12-06 without a post-fix
+verification recorded against it.
 
 ## 2. Worth noting
 
@@ -165,12 +218,29 @@ Status was recorded on 27 Nov 2026 unless a later date is given; "done" was re-v
 - [ ] Accessibility, large text, landscape and tablet/foldable layouts verified on real devices.
 - [ ] Overlay permission, foreground-service start/stop, notification behaviour and OEM restrictions tested across Android versions.
 - [ ] **Attribution gaps (2026-12-05):** (a) the Heroes list rates have no provenance line and the Settings dataset card prints no Rone credit — Rone requires a visible credit wherever its data is shown; (b) the sentence that *is* shown (Hero Detail `ProvenanceLine`) and written into every generated `attribution` field — "Statistics provided by Rone Arena API (arena.rone.dev)." — predates the current terms, which prescribe *"Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton."* (short form "Data: Rone Arena API" with a link is accepted); switching the Kotlin string and the producers' `attribution` constant is a small code + data change; (c) `scripts/rone_client.py` sends `User-Agent: MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact via repository)` — Rone asks for a contact address in it.
+- [ ] **Deferred from the 2026-12-06 canvases** (recorded there, nothing started): anti-synergy group in the Matchups tab; chart period toggles; font-markup rendering in Academy text; remote icon fetching at runtime; source fingerprinting to skip unchanged producer runs (needs a `[DECIDE]` on the fingerprint source); parallel fetch behind a shared token bucket (needs a live API run to validate); lazy per-role guide loading (needs a cold-start measurement on a device).
 - Medium-term proposals (not started): rank / server / patch scope filters for matchups and meta statistics; explain matchup direction, sample limits and confidence in the UI; per-hero loadout and draft planning; bookmarks / recently viewed; overlay customisation (size, opacity, position); guide languages and glossary.
 - Longer-term proposals (not started): user guide profiles and saved builds; patch-diff history and change notifications; draft assistant with team-composition analysis; local review/training mode; community guide contributions with review, provenance and moderation.
 
 These are proposals, not commitments. Correctness, accessibility and reliability come before more recommendation surfaces.
 
 ## 4. Older audits kept for reference
+
+- **Rone Arena source audit (2026-12-04):** provider chosen over the alternatives; hosts
+  `arena.fastapicloud.dev` (primary) and `arena.rone.dev` (mirror, same code and data), no key.
+  Limits 50 requests / 10 s per IP with a 10 s block on 429, `Cache-Control: max-age=300`, and a
+  503 that names a failover host. Free for personal, community, study and own-stream use with a
+  visible credit; selling, ads, paid tournaments, sponsored shows and trading need written
+  permission (`hello@rone.dev`). A `User-Agent` naming the app and a contact is requested. Scope
+  was set to the `/api/heroes*` and Academy groups only. Current terms and attribution obligations are transcribed in
+  [`../main/links.md` §4](../main/links.md#4-attribution-obligations) and [`../main/pipeline.md`](../main/pipeline.md).
+- **Removed plans and canvases (2026-12-06):** the 2026-12-05/06 plans (`rone-`, `academy-` and
+  `ui-dataset-maximization`), the ranking implementation canvas and source audit, the
+  `canvas.12062026` collection, and the item-tree / dataset-split / worker-386 / hardening-options
+  and quality-sweep canvases were deleted from `temp/` on the owner's instruction. Their outcomes
+  are the timeline entries above; their open items are in §3; the hardening research is in
+  [`../main/hardening.md` §5](../main/hardening.md#5-resource-and-native-obfuscation--not-in-the-build).
+  They remain readable in git history (`git log --diff-filter=D -- docs/temp/`).
 
 - **Matchup coverage audit (2026-11-21, re-verified 2026-11-27):** 133 heroes; every hero has favourable, toughest and ally entries; toughest 3–5 per hero, favourable and ally 4–5; 43 heroes on the MLBBHub fallback; no self-links, duplicates or unresolved ids; `matchupData*` provenance fields consistent. A coverage/shape check, not proof that each recommendation is strategically correct.
 - **Portrait audit (2026-11-27):** all local portrait paths resolve for 99 items and 133 heroes.

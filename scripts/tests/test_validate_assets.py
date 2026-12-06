@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for validate_assets.py's cross-asset and guide-content checks."""
+import ast
 import json
 import re
 import shutil
@@ -9,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 ASSET_SOURCE = ROOT / "app" / "src" / "main" / "assets"
 VALIDATOR = ROOT / "scripts" / "validate_assets.py"
 
@@ -78,6 +79,60 @@ class ValidateAssetsBuildReferenceTests(_ValidatorHarness):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("All checks passed", result.stdout)
+
+    def test_unverified_multi_quantity_component_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 1001)
+            row["buildComponents"] = [{"id": 1106, "quantity": 2, "quantityVerified": False}]
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("without quantityVerified=true", result.stdout)
+
+    def test_asymmetric_builds_into_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 1107)  # Regular Spear
+            row["buildsInto"] = []
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("!= reverse of buildComponents", result.stdout)
+
+    def test_over_price_recipe_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 3012)  # Cursed Helmet 1910g
+            row["buildComponents"].append({"id": 3101, "quantity": 1, "quantityVerified": False})
+            row["buildPathIds"].append(3101)
+            row["buildPath"].append("Vitality Crystal")
+            next(r for r in data["items"] if r["id"] == 3101)["buildsInto"].append(3012)
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("components cost 2020g > item price 1910g", result.stdout)
+
+    def test_unresolved_ghost_component_name_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 1004)
+            row["buildPath"].append("Pirate's Dagger")
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unresolved component name", result.stdout)
+        self.assertIn("Pirate's Dagger", result.stdout)
+
+    def test_category_mismatch_against_academy_type_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 4001)  # Fleeting Time is Magic
+            row["category"] = "Roam"
+
+        self.edit_json("catalog/items.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("category 'Roam' != Academy typeName 'Magic'", result.stdout)
 
     def test_malformed_numeric_string_is_rejected(self):
         self.edit_json(
@@ -364,7 +419,9 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
         # The rank ladder was removed from the app; a reference file that still carries it is
         # from an older producer run. The app never reads it, so this is a warning, not a failure.
         def edit(data):
-            data["ranks"] = [{"division": 1, "name": "Warrior", "level": 1, "levelLabel": "III", "rankIdStart": 1, "rankIdEnd": 4}]
+            data["ranks"] = [
+                {"division": 1, "name": "Warrior", "level": 1, "levelLabel": "III", "rankIdStart": 1, "rankIdEnd": 4}
+            ]
 
         self.edit_json("academy/reference.json", edit)
         result = self.assert_passes(self.run_validator())
@@ -532,3 +589,65 @@ class SkillKitTests(_ValidatorHarness):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ValidateAssetsRankingTierTests(_ValidatorHarness):
+    """The tier vocabulary is canonical in build_hero_rankings.TIER_ORDER."""
+
+    def test_published_vocabulary_passes(self):
+        # Guard against the check being written so tightly that a legit future tier fails.
+        self.assert_passes(self.run_validator())
+
+    def test_tier_outside_vocabulary_is_rejected(self):
+        def edit(data):
+            data["heroes"][0]["tier"] = "B+"
+
+        self.edit_json("heroes/ranking.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("tiers outside", result.stdout)
+        self.assertIn("'B+'", result.stdout)
+
+    def test_lowercase_tier_is_rejected(self):
+        # HeroesScreen upper-cases for display, so "s" renders fine but is still a
+        # producer bug worth catching at build time rather than in the UI.
+        def edit(data):
+            data["heroes"][0]["tier"] = "s"
+
+        self.edit_json("heroes/ranking.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("tiers outside", result.stdout)
+
+
+def _module_constant(path, name):
+    """Read a module-level literal without executing the module (the validator is a script)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == name:
+                    return ast.literal_eval(node.value)
+    raise AssertionError(f"{name} not found at module level in {path.name}")
+
+
+class ValidateAssetsTierVocabularyIsPinnedTests(unittest.TestCase):
+    """validate_assets.RANKING_TIERS and build_hero_rankings.TIER_ORDER must agree.
+
+    Two hand-written copies of a vocabulary drift. This pins them so adding a tier to
+    the producer without teaching the validator fails here instead of in production.
+    """
+
+    def test_validator_vocabulary_matches_producer(self):
+        producer = _module_constant(ROOT / "scripts" / "build_hero_rankings.py", "TIER_ORDER")
+        validator = _module_constant(ROOT / "scripts" / "validate_assets.py", "RANKING_TIERS")
+        self.assertEqual(tuple(producer), tuple(validator))
+
+    def test_threshold_tiers_are_a_subset_of_the_vocabulary(self):
+        # TIER_THRESHOLDS is the graded ladder; the last tier is the fallback, so the
+        # ladder must be exactly the vocabulary minus that fallback, in order.
+        producer_path = ROOT / "scripts" / "build_hero_rankings.py"
+        order = _module_constant(producer_path, "TIER_ORDER")
+        thresholds = _module_constant(producer_path, "TIER_THRESHOLDS")
+        self.assertEqual(tuple(name for name, _ in thresholds), tuple(order[:-1]))
+        self.assertEqual(order[-1], "C")

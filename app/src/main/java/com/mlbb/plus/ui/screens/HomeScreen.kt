@@ -264,7 +264,7 @@ private fun RolePanel(
 
                 if (guide == null) {
                     Text(
-                        text = "No ${selectedRole.lowercase()}_guide.json found. The overlay still gives you the game timer, Turtle / Lord tracker and enemy spell cooldowns.",
+                        text = stringResource(R.string.home_missing_guide, selectedRole.lowercase()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -300,7 +300,7 @@ private fun RolePanel(
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
                 ) {
                     AppExposedDropdown(
-                        label = "Position",
+                        label = stringResource(R.string.label_position),
                         selectedOption = selectedRole,
                         options = roles,
                         displayFor = { it },
@@ -309,7 +309,7 @@ private fun RolePanel(
                         fieldModifier = Modifier.testTag("home_role_dropdown")
                     )
                     AppExposedDropdown(
-                        label = "Playstyle",
+                        label = stringResource(R.string.label_playstyle),
                         selectedOption = selectedRoleType,
                         options = typeIds,
                         displayFor = { RoleTypes.labelFor(selectedRole, it) },
@@ -553,7 +553,7 @@ private fun PickChip(pick: HeroPick, onHeroClick: (Int) -> Unit) {
                     )
                 } else if (hero != null) {
                     Text(
-                        text = "Tier ${hero.tier}",
+                        text = stringResource(R.string.badge_hero_tier, hero.tier),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

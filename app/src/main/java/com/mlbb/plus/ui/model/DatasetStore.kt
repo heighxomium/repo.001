@@ -348,6 +348,23 @@ object DatasetStore {
             listOf("buildPathIds", "buildsInto").forEach { key ->
                 requireIdReferences(item, key, itemIds, "Item ${item.optString("name")} -> item")
             }
+            item.optJSONArray("buildComponents")?.let { components ->
+                for (index in 0 until components.length()) {
+                    val component = components.optJSONObject(index)
+                        ?: error("Item ${item.optString("name")} has a malformed buildComponents entry.")
+                    val componentId = component.optInt("id", -1)
+                    require(componentId in itemIds) {
+                        "Item ${item.optString("name")} -> unknown component item $componentId"
+                    }
+                    require(component.optInt("quantity", 0) >= 1) {
+                        "Item ${item.optString("name")} has a non-positive component quantity."
+                    }
+                    val verified = component.optBoolean("quantityVerified", false)
+                    require(component.optInt("quantity", 1) == 1 || verified) {
+                        "Item ${item.optString("name")} claims an unverified component quantity > 1."
+                    }
+                }
+            }
         }
 
         // Rone ranking snapshot nested under heroes/ranking.json.rankings.

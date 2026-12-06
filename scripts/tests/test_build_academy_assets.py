@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Unit tests for `build_academy_assets` (Academy reference datasets producer).
 
 Every test is offline: the network source is replaced with stubs, and stage
@@ -14,10 +15,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import build_academy_assets as academy  # noqa: E402
-from rone_client import RoneError  # noqa: E402
+from scripts import build_academy_assets as academy
+from scripts.rone_client import RoneError
 
 # --------------------------------------------------------------------------- #
 # Response stubs shaped like the live endpoints
@@ -62,7 +63,7 @@ def _equipment(equip_id, name, tips="", skills=(), equiptype="1", typename="Dama
         "equiptips": tips, "equiptype": equiptype, "equiptypename": typename, "targetequipid": target,
     }
     for position, skill in enumerate(skills, start=1):
-        data["equipskill%d" % position] = skill
+        data[f"equipskill{position}"] = skill
     return {"data": data}
 
 
@@ -78,7 +79,9 @@ def _build(item_ids, pick, win, rune=20005, talents=(111, 122, 131), spell="Flic
     return {
         "equipid": list(item_ids), "runeid": rune, "skillid": 20100, "new_rune_skill": list(talents),
         "emblem": {"data": {"emblemid": rune, "emblemname": "Assassin",
-                             "emblemattr": {"emblemattr": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n"}}},
+                             "emblemattr": {
+                                 "emblemattr": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n"
+                             }}},
         "battleskill": {"data": {"__data": {"skillname": spell}}},
         "build_pick_rate": pick, "build_win_rate": win,
     }
@@ -191,7 +194,9 @@ class ProjectionTests(unittest.TestCase):
             academy.project_spells(_envelope([]))
 
     def test_talents_read_emblemskill(self):
-        talents = academy.project_talents(_envelope([_talent(61020, "Swift", tier=1), _talent(61010, "Weapons Master")]))
+        talents = academy.project_talents(
+            _envelope([_talent(61020, "Swift", tier=1), _talent(61010, "Weapons Master")])
+        )
         self.assertEqual([talent["id"] for talent in talents], [61010, 61020])
         self.assertEqual(talents[0]["name"], "Weapons Master")
         self.assertEqual(talents[0]["tier"], 2)
@@ -199,7 +204,9 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(talents[1]["tier"], 1)
 
     def test_roles_split_attributes_and_require_title(self):
-        roles = academy.project_roles(_envelope([_role(20002, "Tank", "HP +5\nPhysical DEF +2"), _role(20001, "All", "")]))
+        roles = academy.project_roles(
+            _envelope([_role(20002, "Tank", "HP +5\nPhysical DEF +2"), _role(20001, "All", "")])
+        )
         self.assertEqual([role["id"] for role in roles], [20001, 20002])
         self.assertEqual(roles[1]["attributes"], ["HP +5", "Physical DEF +2"])
         self.assertEqual(roles[0]["attributes"], [])
@@ -353,7 +360,8 @@ class ProjectionTests(unittest.TestCase):
 
     def test_builds_tolerate_missing_optional_fields(self):
         builds = academy.project_builds(_builds_payload(4, [{"equipid": [1]}]), "Mid")
-        self.assertEqual(builds, [{"lane": "Mid", "itemIds": [1], "emblemId": 0, "emblemName": "", "emblemAttributes": [],
+        self.assertEqual(builds, [{
+            "lane": "Mid", "itemIds": [1], "emblemId": 0, "emblemName": "", "emblemAttributes": [],
                                    "talentIds": [], "spellId": 0, "spellName": "", "pickRate": 0.0, "winRate": 0.0}])
 
     def test_builds_reject_malformed_rows(self):
@@ -377,7 +385,9 @@ class ProjectionTests(unittest.TestCase):
         with self.assertRaises(RoneError):
             academy.project_duration_win_rate(_envelope([{"data": {"total_win_rate": 0.5}}]))
         with self.assertRaises(RoneError):
-            academy.project_duration_win_rate(_envelope([{"data": {"time_win_rate": [{"time_min": "10", "win_rate": 0.5}]}}]))
+            academy.project_duration_win_rate(
+                _envelope([{"data": {"time_win_rate": [{"time_min": "10", "win_rate": 0.5}]}}])
+            )
 
     def test_hero_titles_keyed_by_hero_id(self):
         titles = academy.project_hero_titles(_catalog_payload([(133, "Esper Assassin"), (1, "Miya")]))
@@ -649,7 +659,9 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             assets = Path(tmp) / "assets"
             (assets / "catalog").mkdir(parents=True)
-            (assets / "catalog" / "heroes.json").write_text(json.dumps({"heroes": [{"id": 1}, {"id": 2}]}), encoding="utf-8")
+            (assets / "catalog" / "heroes.json").write_text(
+                json.dumps({"heroes": [{"id": 1}, {"id": 2}]}), encoding="utf-8"
+            )
             captures = Path(tmp) / "captures"
             captures.mkdir()
             (captures / "hero-lane-1.json").write_text(json.dumps(_envelope([_lane_record(("4",))])), encoding="utf-8")
@@ -666,6 +678,125 @@ class CliTests(unittest.TestCase):
             self.assertNotIn("builds", heroes[1])
 
 
+class BuildpathProjectionTests(unittest.TestCase):
+    """Live upgrade-graph -> catalogue buildpath contract (item-tree remediation)."""
+
+    @classmethod
+    def setUpClass(cls):
+        source = academy.CapturedSource(academy.ROOT / "test" / "api")
+        cls.catalog_items = academy._catalog_items(academy.CATALOG_ITEMS_PATH)
+        cls.equipment = academy.project_equipment(
+            source.equipment(), source.equipment_expanded(),
+            catalog_item_ids=academy._catalog_item_ids(academy.CATALOG_ITEMS_PATH),
+        )
+        cls.prices = academy._catalog_prices(academy.PRICE_PATH)
+        _doc, prior = academy.load_sidecar(academy.BUILDPATH_PATH, "items")
+        cls.prior_rows = {int(r["id"]): r for r in prior}
+        cls.updates = academy.project_buildpath_updates(
+            cls.equipment, cls.catalog_items, cls.prices, cls.prior_rows,
+        )
+
+    def test_live_component_sets_replace_stale_curated_recipes(self):
+        # Corrosion Scythe (1011): curated said Dagger + Vampire Mallet; live is Regular Spear + Swift Crossbow.
+        self.assertEqual(
+            [c["id"] for c in self.updates[1011]["buildComponents"]], [1107, 1111],
+        )
+        # Genius Wand (2003): curated had Boots (5101); live is Magic Wand + Exotic Veil.
+        genius_ids = [c["id"] for c in self.updates[2003]["buildComponents"]]
+        self.assertEqual(genius_ids, [2105, 2106])
+        self.assertNotIn(5101, genius_ids)
+        # Sky Piercer (1016): curated had removed Blade of Despair Fragment + Boots; live is Expert Gloves.
+        self.assertEqual([c["id"] for c in self.updates[1016]["buildComponents"]], [6101])
+        self.assertNotIn("Blade of Despair Fragment", self.updates[1016]["buildPath"])
+
+    def test_former_dead_end_tier_two_items_gain_live_builds_into(self):
+        self.assertEqual(self.updates[1107]["buildsInto"], [1002, 1005, 1011, 1012, 1015])
+        self.assertEqual(self.updates[3110]["buildsInto"], [3002])
+        self.assertEqual(self.updates[3109]["buildsInto"], [3003])
+        self.assertEqual(self.updates[2110]["buildsInto"], [1008, 6001])
+
+    def test_quantities_carry_forward_only_when_component_set_matches(self):
+        # Blade of Despair -> Legion Sword x2 verified (both graphs name {1106}).
+        self.assertEqual(
+            self.updates[1001]["buildComponents"],
+            [{"id": 1106, "quantity": 2, "quantityVerified": True}],
+        )
+        # Guardian Helmet changed from 2x Vitality Crystal to Ares Belt: old x2 must NOT carry over.
+        self.assertEqual(
+            self.updates[3008]["buildComponents"],
+            [{"id": 3107, "quantity": 1, "quantityVerified": False}],
+        )
+
+    def test_cursed_helmet_override_drops_redundant_over_price_transitive_edge(self):
+        cursed = self.updates[3012]
+        self.assertEqual([c["id"] for c in cursed["buildComponents"]], [3103, 3107, 3108])
+        # Without the reviewed override, upstream's transitive 1201 edge prices components
+        # at 2020g > 1910g; project_buildpath_updates must refuse to write that recipe.
+        academy.RECIPE_COMPONENT_OVERRIDES[3201] = (1201, 1203, 2201, 2202)
+        try:
+            with self.assertRaisesRegex(RoneError, "components cost 2020g > item price 1910g"):
+                academy.project_buildpath_updates(self.equipment, self.catalog_items, self.prices, {})
+        finally:
+            academy.RECIPE_COMPONENT_OVERRIDES[3201] = (1203, 2201, 2202)
+
+    def test_recipe_tiers_match_shop_chevrons(self):
+        self.assertEqual(self.updates[1101]["recipeTier"], 1)  # Dagger
+        self.assertEqual(self.updates[1106]["recipeTier"], 2)  # Legion Sword
+        self.assertEqual(self.updates[5002]["recipeTier"], 2)  # Warrior Boots
+        self.assertEqual(self.updates[1001]["recipeTier"], 3)  # Blade of Despair
+        self.assertEqual(self.updates[1016]["recipeTier"], 3)  # Sky Piercer (shallow but finished)
+        self.assertEqual(self.updates[2006]["recipeTier"], 3)  # Winter Crown
+        self.assertEqual(self.updates[9101]["recipeTier"], 0)  # Power Potion (consumable)
+        self.assertEqual(self.updates[5201]["recipeTier"], 0)  # Lantern of Hope (special)
+        self.assertEqual(self.updates[4106]["recipeTier"], 0)  # Retired blessing
+
+    def test_rename_and_special_overrides_join_active_items(self):
+        by_id = {int(e["id"]): e for e in self.equipment}
+        self.assertEqual(by_id[2303]["catalogId"], 5004)   # Magic Boots -> Magic Shoes
+        self.assertEqual(by_id[2308]["catalogId"], 5007)   # Demon Boots -> Demon Shoes
+        self.assertEqual(by_id[3205]["catalogId"], 3015)   # Athena's Shield -> Valkyrie's Shield
+        self.assertEqual(by_id[10001]["catalogId"], 5201)  # Lantern of Hope
+        self.assertEqual(by_id[10000]["catalogId"], 5202)  # Shimmering Lantern
+
+    def test_quantity_override_must_name_a_real_component(self):
+        academy.RECIPE_QUANTITY_OVERRIDES[1004] = {1101: 2}  # Dagger is not a Malefic Roar component
+        try:
+            with self.assertRaisesRegex(RoneError, "non-components"):
+                academy.project_buildpath_updates(self.equipment, self.catalog_items, self.prices, {})
+        finally:
+            academy.RECIPE_QUANTITY_OVERRIDES.clear()
+
+    def test_stage_buildpath_writes_and_is_idempotent(self):
+        class _EquipmentOnly:
+            def __init__(self, inner):
+                self.inner = inner
+
+            def equipment(self):
+                return self.inner.equipment()
+
+            def equipment_expanded(self):
+                return self.inner.equipment_expanded()
+
+        source = _EquipmentOnly(academy.CapturedSource(academy.ROOT / "test" / "api"))
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "buildpath.json"
+            target.write_text(academy.BUILDPATH_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+            first = academy.stage_buildpath(
+                source, buildpath_path=target, patch="2.2.23",
+            )
+            self.assertEqual(first, 0)  # bundled file already matches the captured live graph
+            # Force one stale row so the stage repairs it, then converges on the second run.
+            doc = json.loads(target.read_text(encoding="utf-8"))
+            for row in doc["items"]:
+                if row["id"] == 1011:
+                    row["buildComponents"] = [{"id": 1101, "quantity": 1, "quantityVerified": False}]
+            target.write_text(json.dumps(doc), encoding="utf-8")
+            self.assertGreater(academy.stage_buildpath(source, buildpath_path=target, patch="2.2.23"), 0)
+            self.assertEqual(academy.stage_buildpath(source, buildpath_path=target, patch="2.2.23"), 0)
+            written = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(written["version"].split("-")[0], "2.2.23")
+
+
 class ReleasePipelineContractTests(unittest.TestCase):
     """Cross-layer contract for the release pipeline: release.yml must run every writing
     Academy stage (inside the merged ``update_datasets`` task — canvas §7 folded the
@@ -676,7 +807,7 @@ class ReleasePipelineContractTests(unittest.TestCase):
 
     WORKFLOW = academy.ROOT / ".github" / "workflows" / "release.yml"
     DATASET_STORE = academy.ROOT / "app/src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt"
-    OUTPUT_PATHS = (academy.REFERENCE_PATH, academy.EQUIPMENT_PATH, academy.ACADEMY_PATH)
+    OUTPUT_PATHS = (academy.REFERENCE_PATH, academy.EQUIPMENT_PATH, academy.BUILDPATH_PATH, academy.ACADEMY_PATH)
 
     def relative_outputs(self):
         return sorted(path.relative_to(academy.ROOT).as_posix() for path in self.OUTPUT_PATHS)
@@ -723,7 +854,10 @@ class ReleasePipelineContractTests(unittest.TestCase):
         text = self.DATASET_STORE.read_text(encoding="utf-8")
         for path in self.OUTPUT_PATHS:
             rel = path.relative_to(academy.ASSETS).as_posix()
-            self.assertTrue('"%s"' % rel in text, f"DatasetStore.kt must list \"{rel}\" (manifest, download, install validation)")
+            self.assertTrue(
+                f'"{rel}"' in text,
+                f'DatasetStore.kt must list "{rel}" (manifest, download, install validation)',
+            )
 
 
 if __name__ == "__main__":

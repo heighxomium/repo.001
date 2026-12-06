@@ -1,4 +1,5 @@
-"""Fetch-discipline rules (canvas.12062026.md Part 4, S5).
+#!/usr/bin/env python3
+"""Fetch-discipline rules (docs/main/pipeline.md §6).
 
 The producers must fetch neither `/relations` (the roster's `relation` block is
 byte-identical — verified in the `test/` study) nor `/compatibility` (an alias
@@ -13,9 +14,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts import build_academy_assets
-from scripts import build_hero_enrichment
-from scripts import build_hero_rankings
+from scripts import build_academy_assets, build_hero_enrichment, build_hero_rankings
 
 FORBIDDEN = ("relations", "compatibility")
 

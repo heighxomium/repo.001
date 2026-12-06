@@ -26,41 +26,59 @@ import json
 import logging
 import math
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 try:  # package import (scripts.build_hero_rankings) used by the unit tests
+    from .rone_assets import (
+        atomic_write_json as _atomic_write_json,
+    )
+    from .rone_assets import (
+        fraction as _fraction,
+    )
+    from .rone_assets import (
+        iso_utc,
+    )
+    from .rone_assets import (
+        positive_int as _positive_int,
+    )
     from .rone_client import (  # AllowlistedRedirectHandler/_validated_base are re-exported for the tests
         API_BASES,
-        AllowlistedRedirectHandler,  # noqa: F401
+        AllowlistedRedirectHandler,
         RoneError,
         Transport,
         fetch_pages,
         http_get,
-        validated_base as _validated_base,  # noqa: F401
     )
-    from .rone_assets import (
-        atomic_write_json as _atomic_write_json,
-        fraction as _fraction,
-        iso_utc,
-        positive_int as _positive_int,
+    from .rone_client import (
+        validated_base as _validated_base,
     )
 except ImportError:  # direct script execution: python3 scripts/build_hero_rankings.py
     from rone_client import (
         API_BASES,
-        AllowlistedRedirectHandler,  # noqa: F401
+        AllowlistedRedirectHandler,
         RoneError,
         Transport,
         fetch_pages,
         http_get,
-        validated_base as _validated_base,  # noqa: F401
     )
+    from rone_client import (
+        validated_base as _validated_base,
+    )
+
     from rone_assets import (
         atomic_write_json as _atomic_write_json,
+    )
+    from rone_assets import (
         fraction as _fraction,
+    )
+    from rone_assets import (
         iso_utc,
+    )
+    from rone_assets import (
         positive_int as _positive_int,
     )
 
@@ -72,12 +90,12 @@ __all__ = [
     "API_BASES",
     "API_PATH",
     "RANK_QUERY",
+    "TIER_ORDER",
+    "TIER_THRESHOLDS",
     "AllowlistedRedirectHandler",
     "HeroRates",
     "RankedHero",
     "RankingBuildError",
-    "TIER_ORDER",
-    "TIER_THRESHOLDS",
     "_validated_base",
     "calculate_rankings",
     "fetch_rone_pages",
@@ -340,7 +358,7 @@ def make_asset(
         "rateUnits": "fraction",
         "calculatorVersion": CALCULATOR_VERSION,
         "formulaId": FORMULA_ID,
-        "tiers": {name: threshold for name, threshold in TIER_THRESHOLDS},
+        "tiers": dict(TIER_THRESHOLDS),
         "reliability": {"pickRateThresholdPercent": 0.3, "fragileWinRateAdjustmentPoints": 2.0},
         "heroes": [
             {
@@ -370,7 +388,7 @@ def validate_asset(asset: Mapping[str, Any], expected_ids: Sequence[int]) -> Non
         raise RankingBuildError("asset scope is not all-ranks / 7-day / English")
     if asset.get("rateUnits") != "fraction":
         raise RankingBuildError("asset rateUnits must be fraction")
-    if asset.get("tiers") != {name: threshold for name, threshold in TIER_THRESHOLDS}:
+    if asset.get("tiers") != dict(TIER_THRESHOLDS):
         raise RankingBuildError("asset tier thresholds do not match this calculator")
     if asset.get("reliability") != {"pickRateThresholdPercent": 0.3, "fragileWinRateAdjustmentPoints": 2.0}:
         raise RankingBuildError("asset reliability metadata does not match this calculator")
@@ -437,7 +455,7 @@ def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Seque
 RANKING_SIBLING_KEYS = ("version", "updated", "tierSnapshot", "heroes")
 
 # Row keys the block's `heroes[]` rows fold into the tier snapshot (schema v2 —
-# canvas.12062026.md Part 4 "merge the duplicated ranking rows"): rates and tier
+# "merge the duplicated ranking rows", docs/main/data.md): rates and tier
 # overwrite the snapshot's values (the app already displayed the block's fresher
 # ones through the loader overlay), and the rank-only fields join them.
 MERGED_RANKING_FIELDS = ("winRate", "pickRate", "banRate", "tier", "score", "adjustedScore",
@@ -529,11 +547,29 @@ def _load_input(path: Path) -> tuple[Mapping[str, Any], ...]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source_group = parser.add_mutually_exclusive_group(required=True)
-    source_group.add_argument("--input-json", type=Path, help="raw API response, compact Termux jq projection, or an array of paginated responses")
-    source_group.add_argument("--fetch", action="store_true", help="fetch the selected all-ranks / 7-day Rone API slice")
+    source_group.add_argument(
+        "--input-json",
+        type=Path,
+        help="raw API response, compact Termux jq projection, or an array of paginated responses",
+    )
+    source_group.add_argument(
+        "--fetch",
+        action="store_true",
+        help="fetch the selected all-ranks / 7-day Rone API slice",
+    )
     parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument("--roster", type=Path, default=DEFAULT_ROSTER, help="heroes.json roster (default: bundled app roster)")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="output JSON path (default: app assets/heroes/ranking.json)")
+    parser.add_argument(
+        "--roster",
+        type=Path,
+        default=DEFAULT_ROSTER,
+        help="heroes.json roster (default: bundled app roster)",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT,
+        help="output JSON path (default: app assets/heroes/ranking.json)",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:

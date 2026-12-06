@@ -177,6 +177,56 @@ class DatasetStoreTest {
     }
 
     @Test
+    fun unverifiedMultiQuantityBuildComponentIsRejected() {
+        // The Usage/Build Path UI shows "xN" only for verified counts; an override that
+        // claims 2 copies without verification is a fabricated recipe and must not install.
+        val incompatible = buildPathGeneration { row ->
+            row.put(
+                "buildComponents",
+                org.json.JSONArray().put(
+                    org.json.JSONObject().put("id", 1106).put("quantity", 2).put("quantityVerified", false)
+                )
+            )
+        }
+
+        val failure = runCatching { DatasetStore.installGeneration(app, incompatible) }.exceptionOrNull()
+        assertTrue(
+            "Expected the unverified quantity to be rejected, got $failure",
+            failure?.message?.contains("unverified component quantity") == true
+        )
+        assertTrue(DatasetStore.versionStatuses(app).none { it.isDownloadedOverride })
+    }
+
+    @Test
+    fun unknownBuildComponentIdIsRejected() {
+        val incompatible = buildPathGeneration { row ->
+            row.put(
+                "buildComponents",
+                org.json.JSONArray().put(
+                    org.json.JSONObject().put("id", 999999).put("quantity", 1).put("quantityVerified", false)
+                )
+            )
+        }
+
+        val failure = runCatching { DatasetStore.installGeneration(app, incompatible) }.exceptionOrNull()
+        assertTrue(
+            "Expected the unknown component id to be rejected, got $failure",
+            failure?.message?.contains("unknown component item 999999") == true
+        )
+        assertTrue(DatasetStore.versionStatuses(app).none { it.isDownloadedOverride })
+    }
+
+    private fun buildPathGeneration(change: (org.json.JSONObject) -> Unit): Map<String, ByteArray> {
+        val datasets = bundledDatasetBytes().toMutableMap()
+        val path = "items/buildpath.json"
+        val document = org.json.JSONObject(datasets.getValue(path).toString(Charsets.UTF_8))
+        val row = document.getJSONArray("items").getJSONObject(0)
+        change(row)
+        datasets[path] = document.toString().toByteArray(Charsets.UTF_8)
+        return datasets
+    }
+
+    @Test
     fun mismatchedCataloguePatchVersionsAreRejected() {
         val incompatible = bundledDatasetBytes().toMutableMap()
         val items = org.json.JSONObject(incompatible.getValue("catalog/items.json").toString(Charsets.UTF_8))

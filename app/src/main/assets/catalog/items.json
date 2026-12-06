@@ -1,13 +1,13 @@
 {
-  "version": "2.2.23-buildtree-2026-11-23",
+  "version": "2.2.23-livegraph-2026-12-06",
   "latest": true,
-  "updated": "2026-11-26",
+  "updated": "2026-12-06",
   "patchDate": "2026-11-11",
   "patchName": "Patch 2.2.23 — Popol and Kupa Revamp (Original Server)",
   "season": "Season 42 — Starward Decade",
   "source": "https://mobile-legends.fandom.com/wiki/Equipment",
-  "totalItems": 99,
-  "totalActiveItems": 99,
+  "totalItems": 101,
+  "totalActiveItems": 94,
   "patchChanges": [
     "Removed unavailable legacy/duplicate items as of Nov 26, 2026: Courage Mask (4003, replaced by Blessing: Encourage), legacy shop Favor (4004, replaced by Blessing: Favor), and Athena’s Shield (3004, renamed to Valkyrie’s Shield 3015).",
     "Chastise Pauldron (3009) NERFED: Chastise 75% -> 80% (attackers keep more Attack Speed)",
@@ -22,12 +22,13 @@
   ],
   "notes": [
     "broadsword: No item is literally named Broadsword in MLBB; the relevant Tier 2 component is Legion Sword (1106), as also recorded in patchChanges.",
-    "portraitPattern: All 99 item records have explicit portrait and fandomFile values. Their URLs use static.wikia.nocookie.net/mobile-legends/images/{first MD5 character}/{first two MD5 characters}/{fandomFile}; the per-file hash path is retained explicitly.",
+    "portraitPattern: All 101 item records have explicit portrait and fandomFile values. Their URLs use static.wikia.nocookie.net/mobile-legends/images/{first MD5 character}/{first two MD5 characters}/{fandomFile}; the per-file hash path is retained explicitly.",
     "blessings: Individual Roam/Jungle blessing records are items 4106–4112; their effects are stored on each item's passive or active description. There is no separate root-level blessings map in this catalogue.",
     "equipmentSource: The catalogue source URL is https://mobile-legends.fandom.com/wiki/Equipment (see the root source field).",
-    "portraitOverrides: There is no separate portraitOverrides map. All 99 item records carry explicit portrait and fandomFile values; use those per-item values rather than generating URLs from item names.",
+    "portraitOverrides: There is no separate portraitOverrides map. All 101 item records carry explicit portrait and fandomFile values; use those per-item values rather than generating URLs from item names.",
     "Removed legacy entries: Roam Boots, Blade of Despair Fragment, Pirate's Dagger, and Mana Necklace. Equipment page direct access was blocked; names were cross-checked against its search-indexed mirrored list where available. This list may not be exhaustive.",
-    "Removed Twilight Armor; replaced by Chastise Pauldron."
+    "Removed Twilight Armor; replaced by Chastise Pauldron.",
+    "2026-12-06: Retired 7 non-shop blessing pseudo-items (4106-4112 -> status=retired; Roam/Jungle blessings are boot enchantments). Reclassified Fleeting Time & Flask of the Oasis to Magic, Expert Gloves to Attack (live equiptypename), and potions to Consumable. Added Floryn's exclusive Lantern of Hope (5201) and Shimmering Lantern (5202) from the Academy equipment feed (icons resolved via catalogId)."
   ],
   "schema": {
     "id": "Stable MLBB Plus item ID. Heroes.json coreItems and coreBuild reference this ID.",
@@ -327,359 +328,6 @@
       "patchVersion": "2.2.23"
     },
     {
-      "id": 2001,
-      "name": "Lightning Truncheon",
-      "slug": "lightning-truncheon",
-      "category": "Magic",
-      "tier": "S",
-      "tags": [
-        "magic",
-        "burst"
-      ],
-      "status": "active",
-      "image": "items/portraits/2001.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/ee/Lightning_Truncheon.png",
-      "fandomFile": "Lightning_Truncheon.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 2002,
-      "name": "Holy Crystal",
-      "slug": "holy-crystal",
-      "category": "Magic",
-      "tier": "S",
-      "tags": [
-        "magic",
-        "late-game",
-        "burst"
-      ],
-      "status": "active",
-      "image": "items/portraits/2002.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/6/64/Holy_Crystal.png",
-      "fandomFile": "Holy_Crystal.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 2003,
-      "name": "Genius Wand",
-      "slug": "genius-wand",
-      "category": "Magic",
-      "tier": "S",
-      "tags": [
-        "magic",
-        "penetration"
-      ],
-      "status": "active",
-      "image": "items/portraits/2003.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/20/Genius_Wand.png",
-      "fandomFile": "Genius_Wand.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 2004,
-      "name": "Glowing Wand",
-      "slug": "glowing-wand",
-      "category": "Magic",
-      "tier": "A",
-      "tags": [
-        "magic",
-        "burn",
-        "anti-heal"
-      ],
-      "status": "active",
-      "image": "items/portraits/2004.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/7a/Glowing_Wand.png",
-      "fandomFile": "Glowing_Wand.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 2005,
-      "name": "Blood Wings",
-      "slug": "blood-wings",
-      "category": "Magic",
-      "tier": "A",
-      "tags": [
-        "magic",
-        "shield",
-        "survivability"
-      ],
-      "status": "active",
-      "image": "items/portraits/2005.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/44/Blood_Wings.png",
-      "fandomFile": "Blood_Wings.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 2006,
-      "name": "Winter Crown",
-      "slug": "winter-crown",
-      "category": "Magic",
-      "tier": "A",
-      "tags": [
-        "magic",
-        "defensive",
-        "active"
-      ],
-      "status": "active",
-      "image": "items/portraits/2006.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/9d/Winter_Crown.png",
-      "fandomFile": "Winter_Crown.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 3001,
-      "name": "Blade Armor",
-      "slug": "blade-armor",
-      "category": "Defense",
-      "tier": "S",
-      "tags": [
-        "defense",
-        "anti-crit",
-        "reflect"
-      ],
-      "status": "active",
-      "image": "items/portraits/3001.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d9/Blade_Armor.png",
-      "fandomFile": "Blade_Armor.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 3002,
-      "name": "Dominance Ice",
-      "slug": "dominance-ice",
-      "category": "Defense",
-      "tier": "S",
-      "tags": [
-        "defense",
-        "aura",
-        "anti-heal"
-      ],
-      "status": "active",
-      "image": "items/portraits/3002.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e3/Dominance_Ice.png",
-      "fandomFile": "Dominance_Ice.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 3003,
-      "name": "Antique Cuirass",
-      "slug": "antique-cuirass",
-      "category": "Defense",
-      "tier": "S",
-      "tags": [
-        "defense",
-        "anti-burst",
-        "patch-2.2.23-buff"
-      ],
-      "status": "active",
-      "image": "items/portraits/3003.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/40/Antique_Cuirass.png",
-      "fandomFile": "Antique_Cuirass.png",
-      "patchVersion": "2.2.23",
-      "patchChange": "BUFFED: Deter 6% -> 8% per stack"
-    },
-    {
-      "id": 3005,
-      "name": "Radiant Armor",
-      "slug": "radiant-armor",
-      "category": "Defense",
-      "tier": "A",
-      "tags": [
-        "defense",
-        "anti-magic",
-        "poke"
-      ],
-      "status": "active",
-      "image": "items/portraits/3005.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d8/Radiant_Armor.png",
-      "fandomFile": "Radiant_Armor.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 3006,
-      "name": "Immortality",
-      "slug": "immortality",
-      "category": "Defense",
-      "tier": "S",
-      "tags": [
-        "defense",
-        "revive"
-      ],
-      "status": "active",
-      "image": "items/portraits/3006.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/84/Immortality.png",
-      "fandomFile": "Immortality.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 3008,
-      "name": "Guardian Helmet",
-      "slug": "guardian-helmet",
-      "category": "Defense",
-      "tier": "A",
-      "tags": [
-        "defense",
-        "hp",
-        "sustain"
-      ],
-      "status": "active",
-      "image": "items/portraits/3008.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a3/Guardian_Helmet.png",
-      "fandomFile": "Guardian_Helmet.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 3009,
-      "name": "Chastise Pauldron",
-      "slug": "chastise-pauldron",
-      "category": "Defense",
-      "tier": "A",
-      "tags": [
-        "defense",
-        "anti-attack-speed",
-        "patch-2.2.23-nerf"
-      ],
-      "status": "active",
-      "image": "items/portraits/3009.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/2f/Chastise_Pauldron.png",
-      "fandomFile": "Chastise_Pauldron.png",
-      "patchVersion": "2.2.23",
-      "patchChange": "NERFED: Chastise 75% -> 80% (attackers keep more Attack Speed)"
-    },
-    {
-      "id": 4001,
-      "name": "Fleeting Time",
-      "slug": "fleeting-time",
-      "category": "Roam",
-      "tier": "A",
-      "tags": [
-        "roam",
-        "cdr",
-        "ultimate"
-      ],
-      "status": "active",
-      "image": "items/portraits/4001.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/71/Fleeting_Time.png",
-      "fandomFile": "Fleeting_Time.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 4002,
-      "name": "Flask of the Oasis",
-      "slug": "flask-of-the-oasis",
-      "category": "Roam",
-      "tier": "A",
-      "tags": [
-        "roam",
-        "heal",
-        "shield"
-      ],
-      "status": "active",
-      "image": "items/portraits/4002.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/c/c5/Flask_of_the_Oasis.png",
-      "fandomFile": "Flask_of_the_Oasis.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 5001,
-      "name": "Swift Boots",
-      "slug": "swift-boots",
-      "category": "Movement",
-      "tier": "A",
-      "tags": [
-        "movement",
-        "attack-speed"
-      ],
-      "status": "active",
-      "image": "items/portraits/5001.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/07/Swift_Boots.png",
-      "fandomFile": "Swift_Boots.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 5002,
-      "name": "Warrior Boots",
-      "slug": "warrior-boots",
-      "category": "Movement",
-      "tier": "A",
-      "tags": [
-        "movement",
-        "physical-defense"
-      ],
-      "status": "active",
-      "image": "items/portraits/5002.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4b/Warrior_Boots.png",
-      "fandomFile": "Warrior_Boots.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 5003,
-      "name": "Tough Boots",
-      "slug": "tough-boots",
-      "category": "Movement",
-      "tier": "S",
-      "tags": [
-        "movement",
-        "magic-defense",
-        "anti-cc"
-      ],
-      "status": "active",
-      "image": "items/portraits/5003.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/89/Tough_Boots.png",
-      "fandomFile": "Tough_Boots.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 5004,
-      "name": "Magic Shoes",
-      "slug": "magic-shoes",
-      "category": "Movement",
-      "tier": "A",
-      "tags": [
-        "movement",
-        "cdr"
-      ],
-      "status": "active",
-      "image": "items/portraits/5004.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/5a/Magic_Shoes.png",
-      "fandomFile": "Magic_Shoes.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 5005,
-      "name": "Rapid Boots",
-      "slug": "rapid-boots",
-      "category": "Movement",
-      "tier": "A",
-      "tags": [
-        "movement",
-        "roam",
-        "rotation"
-      ],
-      "status": "active",
-      "image": "items/portraits/5005.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a4/Rapid_Boots.png",
-      "fandomFile": "Rapid_Boots.png",
-      "patchVersion": "2.2.23"
-    },
-    {
-      "id": 6001,
-      "name": "Starlium Scythe",
-      "slug": "starlium-scythe",
-      "category": "Magic",
-      "tier": "A",
-      "tags": [
-        "magic",
-        "true-damage",
-        "jungle"
-      ],
-      "status": "active",
-      "image": "items/portraits/6001.webp",
-      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/26/Starlium_Scythe.png",
-      "fandomFile": "Starlium_Scythe.png",
-      "patchVersion": "2.2.23"
-    },
-    {
       "id": 1017,
       "name": "Great Dragon Spear",
       "slug": "great-dragon-spear",
@@ -911,6 +559,106 @@
       "image": "items/portraits/1112.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/ae/Magic_Blade.png",
       "fandomFile": "Magic_Blade.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 2001,
+      "name": "Lightning Truncheon",
+      "slug": "lightning-truncheon",
+      "category": "Magic",
+      "tier": "S",
+      "tags": [
+        "magic",
+        "burst"
+      ],
+      "status": "active",
+      "image": "items/portraits/2001.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/ee/Lightning_Truncheon.png",
+      "fandomFile": "Lightning_Truncheon.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 2002,
+      "name": "Holy Crystal",
+      "slug": "holy-crystal",
+      "category": "Magic",
+      "tier": "S",
+      "tags": [
+        "magic",
+        "late-game",
+        "burst"
+      ],
+      "status": "active",
+      "image": "items/portraits/2002.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/6/64/Holy_Crystal.png",
+      "fandomFile": "Holy_Crystal.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 2003,
+      "name": "Genius Wand",
+      "slug": "genius-wand",
+      "category": "Magic",
+      "tier": "S",
+      "tags": [
+        "magic",
+        "penetration"
+      ],
+      "status": "active",
+      "image": "items/portraits/2003.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/20/Genius_Wand.png",
+      "fandomFile": "Genius_Wand.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 2004,
+      "name": "Glowing Wand",
+      "slug": "glowing-wand",
+      "category": "Magic",
+      "tier": "A",
+      "tags": [
+        "magic",
+        "burn",
+        "anti-heal"
+      ],
+      "status": "active",
+      "image": "items/portraits/2004.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/7a/Glowing_Wand.png",
+      "fandomFile": "Glowing_Wand.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 2005,
+      "name": "Blood Wings",
+      "slug": "blood-wings",
+      "category": "Magic",
+      "tier": "A",
+      "tags": [
+        "magic",
+        "shield",
+        "survivability"
+      ],
+      "status": "active",
+      "image": "items/portraits/2005.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/44/Blood_Wings.png",
+      "fandomFile": "Blood_Wings.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 2006,
+      "name": "Winter Crown",
+      "slug": "winter-crown",
+      "category": "Magic",
+      "tier": "A",
+      "tags": [
+        "magic",
+        "defensive",
+        "active"
+      ],
+      "status": "active",
+      "image": "items/portraits/2006.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/9d/Winter_Crown.png",
+      "fandomFile": "Winter_Crown.png",
       "patchVersion": "2.2.23"
     },
     {
@@ -1196,6 +944,126 @@
       "patchVersion": "2.2.23"
     },
     {
+      "id": 3001,
+      "name": "Blade Armor",
+      "slug": "blade-armor",
+      "category": "Defense",
+      "tier": "S",
+      "tags": [
+        "defense",
+        "anti-crit",
+        "reflect"
+      ],
+      "status": "active",
+      "image": "items/portraits/3001.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d9/Blade_Armor.png",
+      "fandomFile": "Blade_Armor.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 3002,
+      "name": "Dominance Ice",
+      "slug": "dominance-ice",
+      "category": "Defense",
+      "tier": "S",
+      "tags": [
+        "defense",
+        "aura",
+        "anti-heal"
+      ],
+      "status": "active",
+      "image": "items/portraits/3002.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e3/Dominance_Ice.png",
+      "fandomFile": "Dominance_Ice.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 3003,
+      "name": "Antique Cuirass",
+      "slug": "antique-cuirass",
+      "category": "Defense",
+      "tier": "S",
+      "tags": [
+        "defense",
+        "anti-burst",
+        "patch-2.2.23-buff"
+      ],
+      "status": "active",
+      "image": "items/portraits/3003.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/40/Antique_Cuirass.png",
+      "fandomFile": "Antique_Cuirass.png",
+      "patchVersion": "2.2.23",
+      "patchChange": "BUFFED: Deter 6% -> 8% per stack"
+    },
+    {
+      "id": 3005,
+      "name": "Radiant Armor",
+      "slug": "radiant-armor",
+      "category": "Defense",
+      "tier": "A",
+      "tags": [
+        "defense",
+        "anti-magic",
+        "poke"
+      ],
+      "status": "active",
+      "image": "items/portraits/3005.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/d/d8/Radiant_Armor.png",
+      "fandomFile": "Radiant_Armor.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 3006,
+      "name": "Immortality",
+      "slug": "immortality",
+      "category": "Defense",
+      "tier": "S",
+      "tags": [
+        "defense",
+        "revive"
+      ],
+      "status": "active",
+      "image": "items/portraits/3006.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/84/Immortality.png",
+      "fandomFile": "Immortality.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 3008,
+      "name": "Guardian Helmet",
+      "slug": "guardian-helmet",
+      "category": "Defense",
+      "tier": "A",
+      "tags": [
+        "defense",
+        "hp",
+        "sustain"
+      ],
+      "status": "active",
+      "image": "items/portraits/3008.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a3/Guardian_Helmet.png",
+      "fandomFile": "Guardian_Helmet.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 3009,
+      "name": "Chastise Pauldron",
+      "slug": "chastise-pauldron",
+      "category": "Defense",
+      "tier": "A",
+      "tags": [
+        "defense",
+        "anti-attack-speed",
+        "patch-2.2.23-nerf"
+      ],
+      "status": "active",
+      "image": "items/portraits/3009.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/2f/Chastise_Pauldron.png",
+      "fandomFile": "Chastise_Pauldron.png",
+      "patchVersion": "2.2.23",
+      "patchChange": "NERFED: Chastise 75% -> 80% (attackers keep more Attack Speed)"
+    },
+    {
       "id": 3010,
       "name": "Queen's Wings",
       "slug": "queens-wings",
@@ -1477,6 +1345,40 @@
       "patchVersion": "2.2.23"
     },
     {
+      "id": 4001,
+      "name": "Fleeting Time",
+      "slug": "fleeting-time",
+      "category": "Magic",
+      "tier": "A",
+      "tags": [
+        "magic",
+        "cdr",
+        "ultimate"
+      ],
+      "status": "active",
+      "image": "items/portraits/4001.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/7/71/Fleeting_Time.png",
+      "fandomFile": "Fleeting_Time.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 4002,
+      "name": "Flask of the Oasis",
+      "slug": "flask-of-the-oasis",
+      "category": "Magic",
+      "tier": "A",
+      "tags": [
+        "magic",
+        "heal",
+        "shield"
+      ],
+      "status": "active",
+      "image": "items/portraits/4002.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/c/c5/Flask_of_the_Oasis.png",
+      "fandomFile": "Flask_of_the_Oasis.png",
+      "patchVersion": "2.2.23"
+    },
+    {
       "id": 4106,
       "name": "Conceal",
       "slug": "conceal",
@@ -1487,11 +1389,12 @@
         "blessing",
         "active"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4106.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/e/e0/Active_-_Conceal.png",
       "fandomFile": "Active_-_Conceal.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 4107,
@@ -1503,11 +1406,12 @@
         "roam",
         "blessing"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4107.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/1/17/Passive_-_Dire_Hit.png",
       "fandomFile": "Passive_-_Dire_Hit.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 4108,
@@ -1519,11 +1423,12 @@
         "jungle",
         "blessing"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4108.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/9/9f/Flame_Retribution.png",
       "fandomFile": "Flame_Retribution.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 4109,
@@ -1535,11 +1440,12 @@
         "jungle",
         "blessing"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4109.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/b/bd/Ice_Retribution.png",
       "fandomFile": "Ice_Retribution.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 4110,
@@ -1551,11 +1457,12 @@
         "jungle",
         "blessing"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4110.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4c/Bloody_Retribution.png",
       "fandomFile": "Bloody_Retribution.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 4111,
@@ -1567,11 +1474,12 @@
         "roam",
         "blessing"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4111.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/86/Passive_-_Encourage.png",
       "fandomFile": "Passive_-_Encourage.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 4112,
@@ -1583,10 +1491,93 @@
         "roam",
         "blessing"
       ],
-      "status": "active",
+      "status": "retired",
       "image": "items/portraits/4112.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a0/Passive_-_Favor.png",
       "fandomFile": "Passive_-_Favor.png",
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
+    },
+    {
+      "id": 5001,
+      "name": "Swift Boots",
+      "slug": "swift-boots",
+      "category": "Movement",
+      "tier": "A",
+      "tags": [
+        "movement",
+        "attack-speed"
+      ],
+      "status": "active",
+      "image": "items/portraits/5001.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/07/Swift_Boots.png",
+      "fandomFile": "Swift_Boots.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 5002,
+      "name": "Warrior Boots",
+      "slug": "warrior-boots",
+      "category": "Movement",
+      "tier": "A",
+      "tags": [
+        "movement",
+        "physical-defense"
+      ],
+      "status": "active",
+      "image": "items/portraits/5002.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/4/4b/Warrior_Boots.png",
+      "fandomFile": "Warrior_Boots.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 5003,
+      "name": "Tough Boots",
+      "slug": "tough-boots",
+      "category": "Movement",
+      "tier": "S",
+      "tags": [
+        "movement",
+        "magic-defense",
+        "anti-cc"
+      ],
+      "status": "active",
+      "image": "items/portraits/5003.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/8/89/Tough_Boots.png",
+      "fandomFile": "Tough_Boots.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 5004,
+      "name": "Magic Shoes",
+      "slug": "magic-shoes",
+      "category": "Movement",
+      "tier": "A",
+      "tags": [
+        "movement",
+        "cdr"
+      ],
+      "status": "active",
+      "image": "items/portraits/5004.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/5a/Magic_Shoes.png",
+      "fandomFile": "Magic_Shoes.png",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 5005,
+      "name": "Rapid Boots",
+      "slug": "rapid-boots",
+      "category": "Movement",
+      "tier": "A",
+      "tags": [
+        "movement",
+        "roam",
+        "rotation"
+      ],
+      "status": "active",
+      "image": "items/portraits/5005.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/a/a4/Rapid_Boots.png",
+      "fandomFile": "Rapid_Boots.png",
       "patchVersion": "2.2.23"
     },
     {
@@ -1638,10 +1629,63 @@
       "patchVersion": "2.2.23"
     },
     {
+      "id": 5201,
+      "name": "Lantern of Hope",
+      "slug": "lantern-of-hope",
+      "category": "Movement",
+      "tier": "Special",
+      "recipeTier": 0,
+      "tags": [
+        "movement",
+        "floryn-exclusive",
+        "special"
+      ],
+      "status": "active",
+      "image": "",
+      "portrait": "",
+      "fandomFile": "",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 5202,
+      "name": "Shimmering Lantern",
+      "slug": "shimmering-lantern",
+      "category": "Movement",
+      "tier": "Special",
+      "recipeTier": 0,
+      "tags": [
+        "movement",
+        "floryn-exclusive",
+        "special"
+      ],
+      "status": "active",
+      "image": "",
+      "portrait": "",
+      "fandomFile": "",
+      "patchVersion": "2.2.23"
+    },
+    {
+      "id": 6001,
+      "name": "Starlium Scythe",
+      "slug": "starlium-scythe",
+      "category": "Magic",
+      "tier": "A",
+      "tags": [
+        "magic",
+        "true-damage",
+        "jungle"
+      ],
+      "status": "active",
+      "image": "items/portraits/6001.webp",
+      "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/2/26/Starlium_Scythe.png",
+      "fandomFile": "Starlium_Scythe.png",
+      "patchVersion": "2.2.23"
+    },
+    {
       "id": 6101,
       "name": "Expert Gloves",
       "slug": "expert-gloves",
-      "category": "Attack & Magic",
+      "category": "Attack",
       "tier": "Tier 1",
       "tags": [
         "hybrid",
@@ -1657,7 +1701,7 @@
       "id": 9101,
       "name": "Power Potion",
       "slug": "power-potion",
-      "category": "Attack",
+      "category": "Consumable",
       "tier": "Tier 3",
       "tags": [
         "attack",
@@ -1668,13 +1712,14 @@
       "image": "items/portraits/9101.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/06/Power_Potion.png",
       "fandomFile": "Power_Potion.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 9102,
       "name": "Magic Potion",
       "slug": "magic-potion",
-      "category": "Magic",
+      "category": "Consumable",
       "tier": "Tier 3",
       "tags": [
         "magic",
@@ -1685,13 +1730,14 @@
       "image": "items/portraits/9102.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/5/58/Magic_Potion.png",
       "fandomFile": "Magic_Potion.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     },
     {
       "id": 9103,
       "name": "Rock Potion",
       "slug": "rock-potion",
-      "category": "Defense",
+      "category": "Consumable",
       "tier": "Tier 3",
       "tags": [
         "defense",
@@ -1702,7 +1748,8 @@
       "image": "items/portraits/9103.webp",
       "portrait": "https://static.wikia.nocookie.net/mobile-legends/images/0/03/Rock_Potion.png",
       "fandomFile": "Rock_Potion.png",
-      "patchVersion": "2.2.23"
+      "patchVersion": "2.2.23",
+      "recipeTier": 0
     }
   ]
 }

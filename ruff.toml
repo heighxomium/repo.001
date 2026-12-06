@@ -1,0 +1,40 @@
+# Ruff config for the Python producers, validators and tests in scripts/.
+#
+# House conventions encoded here: stdlib-only modules, type hints on public functions,
+# `logging` in producers, and `print` only where stdout *is* the report contract
+# (validate_assets.py, hardening_lanes.py). Every ignore states its reason so a later
+# sweep can re-litigate it instead of silently inheriting it.
+
+target-version = "py310"
+line-length = 120
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import sorting
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "C4",   # comprehensions
+    "RUF",  # ruff-specific
+    "BLE",  # blind except
+    "EXE",  # shebang / executable bit
+    "PLW",  # pylint warnings
+]
+
+ignore = [
+    # Print is deliberate: the report goes to stdout and tests assert on it.
+    "T201",
+]
+
+[lint.per-file-ignores]
+# Tests bootstrap sys.path to <repo root> before importing `scripts.*`. That import has to
+# stay below the bootstrap, so E402 is structural here, not sloppy ordering.
+"scripts/test_*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
+"scripts/tests/test_*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
+
+
+[lint.isort]
+known-first-party = ["scripts", "rone_assets"]

@@ -30,19 +30,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.PatchData
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
-import com.mlbb.plus.ui.icons.AppIcon
-import com.mlbb.plus.ui.icons.AppIcons
 
 private enum class PatchTab(val label: String) {
     CURRENT("Current"),
@@ -294,7 +296,7 @@ private fun PatchNotesContent(
                 if (coverage.isNotEmpty()) {
                     AppCard {
                         Text(
-                            text = "Overlay guide coverage",
+                            text = stringResource(R.string.patch_overlay_coverage),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )

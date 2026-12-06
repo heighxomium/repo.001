@@ -2,7 +2,6 @@ package com.mlbb.plus.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -198,7 +195,7 @@ private fun SettingsContent(
                         )
                     }
                     Text(
-                        text = "On the next screen, find MLBB Plus and enable ‘Display over other apps’. Return here afterward.",
+                        text = stringResource(R.string.settings_overlay_permission_steps),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -249,12 +246,12 @@ private fun SettingsContent(
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                             Text(
-                                text = "Autostart / Auto launch",
+                                text = stringResource(R.string.settings_autostart_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Your phone's security app owns the auto-launch switch (MIUI: Autostart). Apps cannot read or flip it, so it needs a manual check.",
+                                text = stringResource(R.string.settings_autostart_detail),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -273,12 +270,12 @@ private fun SettingsContent(
                         modifier = Modifier.testTag("settings_autostart_open_button")
                     ) {
                         Text(
-                            text = "Open autostart settings",
+                            text = stringResource(R.string.settings_open_autostart),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
                     Text(
-                        text = "On the next screen, find MLBB Plus and enable ‘Autostart’ / ‘Auto-launch’, then return to this app.",
+                        text = stringResource(R.string.settings_autostart_steps),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -309,7 +306,7 @@ private fun SettingsContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Your phone's battery manager (MIUI: Background autostart) may stop the guide while you are in-game unless background activity is allowed.",
+                                text = stringResource(R.string.settings_battery_detail),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -326,12 +323,12 @@ private fun SettingsContent(
                         modifier = Modifier.testTag("settings_background_start_open_button")
                     ) {
                         Text(
-                            text = "Open background settings",
+                            text = stringResource(R.string.settings_open_background),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
                     Text(
-                        text = "On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.",
+                        text = stringResource(R.string.settings_battery_steps),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -365,12 +362,12 @@ private fun SettingsContent(
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                         Text(
-                            text = "Help & Knowledge Base",
+                            text = stringResource(R.string.settings_kb_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Meta, hero tiers, rotation, CC matrix, battle spell CDs & objective timers",
+                            text = stringResource(R.string.settings_kb_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -386,7 +383,7 @@ private fun SettingsContent(
             DataFilesSection()
 
             Text(
-                text = "MLBB Plus v${BuildConfig.VERSION_NAME}",
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -458,53 +455,6 @@ private fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
 }
 
 @Composable
-internal fun SettingsRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onChecked: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(AppShapes.CardLarge)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChecked),
-        shape = AppShapes.CardLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .padding(AppDimens.Space16),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = AppDimens.Space12),
-                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(checked = checked, onCheckedChange = null)
-        }
-    }
-}
-
-@Composable
 private fun DataFilesSection() {
     val ext = AppTheme.colors
     val notes = GameData.patchNotes
@@ -523,12 +473,12 @@ private fun DataFilesSection() {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "Data status & troubleshooting",
+                        text = stringResource(R.string.settings_data_status_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Inspect bundled JSON datasets and guide versions",
+                        text = stringResource(R.string.settings_data_status_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -601,14 +551,14 @@ private fun DataFilesSection() {
                 val missingItems = GameData.unlinkedGuideItems
                 if (missingPicks.isNotEmpty()) {
                     Text(
-                        text = "Guide picks not in heroes.json: ${missingPicks.joinToString(", ")}",
+                        text = stringResource(R.string.settings_missing_hero_picks, missingPicks.joinToString(", ")),
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.warning
                     )
                 }
                 if (missingItems.isNotEmpty()) {
                     Text(
-                        text = "Guide core items not in items.json: ${missingItems.joinToString(", ")}",
+                        text = stringResource(R.string.settings_missing_core_items, missingItems.joinToString(", ")),
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.warning
                     )

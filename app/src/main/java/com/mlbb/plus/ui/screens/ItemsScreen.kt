@@ -49,11 +49,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
-import com.mlbb.plus.ui.components.TierBadge
-import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
@@ -102,14 +102,17 @@ private fun groupedItemEntries(items: List<Item>): List<ItemListEntry> {
     return entries
 }
 
-private fun itemTierRank(tier: String): Int {
-    val t = tier.trim().uppercase()
-    return when {
-        t.startsWith("S") -> 0
-        t.startsWith("A") -> 1
-        t.startsWith("B") -> 2
-        else -> 3
-    }
+/**
+ * Shop recipe tier for the "Recommended" / "Most built" sorts: 1 = base, 2 = intermediate,
+ * 3 = finished, and untiered rows (consumables, specials, retired records) last.
+ *
+ * The old mapping ranked the unmaintained hero-style `S`/`A`/`B` grades and sent every
+ * `Tier 1`/`Tier 2`/`Tier 3` string to the same rank, so 1500g potions sorted above 250g
+ * Daggers inside a category band.
+ */
+private fun itemTierRank(item: Item): Int {
+    val tier = item.resolvedRecipeTier
+    return if (tier in 1..3) tier else 4
 }
 
 @Composable
@@ -150,10 +153,10 @@ fun ItemsScreen(
             ItemSort.PRICE_HIGH -> base.sortedWith(compareBy({ it.priceType == "granted" }, { -it.price }))
             // Category first so the list layout can band the items; then tier, then price.
             ItemSort.RECOMMENDED -> base.sortedWith(
-                compareBy({ itemSectionKey(it) }, { itemTierRank(it.tier) }, { it.priceType == "granted" }, { it.price })
+                compareBy({ itemSectionKey(it) }, { itemTierRank(it) }, { it.priceType == "granted" }, { it.price })
             )
             ItemSort.MOST_BUILT -> base.sortedWith(
-                compareByDescending<Item> { academy.buildsUsing(it.id).size }.thenBy { itemTierRank(it.tier) }
+                compareByDescending<Item> { academy.buildsUsing(it.id).size }.thenBy { itemTierRank(it) }
             )
             // Null (never built) is smaller than any rate, so descending order leaves those last.
             ItemSort.BUILD_WIN_RATE -> base.sortedWith(compareByDescending<Item> { academy.buildWinRate(it.id) })
@@ -210,7 +213,7 @@ fun ItemsScreen(
                     onClick = { builtOnly = !builtOnly },
                     label = {
                         Text(
-                            text = "In builds • $builtCount",
+                            text = stringResource(R.string.item_in_builds, builtCount),
                             style = MaterialTheme.typography.labelMedium
                         )
                     },
@@ -493,11 +496,14 @@ private fun ItemListRow(item: Item, onClick: () -> Unit) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                TierBadge(tier = item.tier)
+                // Shop chevron (T1/T2/T3), never the unmaintained hero-style S/A grade.
+                item.recipeTierBadge?.let { badge ->
+                    AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
+                }
             }
             val usage = buildUsageLine(item)
             val details = listOfNotNull(
-                (if (item.priceType == "granted") "Granted" else "${item.price} Gold"),
+                item.priceLabel(),
                 item.category.takeIf { it.isNotBlank() },
                 usage
             )
@@ -580,9 +586,4 @@ private fun ItemGridTile(item: Item, onClick: () -> Unit) {
             )
         }
     }
-}
-
-@Composable
-fun ItemsScreenContent(onItemClick: (Item) -> Unit = {}) {
-    ItemsScreen(onItemClick = onItemClick)
 }

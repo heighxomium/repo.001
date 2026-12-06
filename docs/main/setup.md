@@ -56,7 +56,7 @@ Behaviour that follows from these: a build signed with the test key reads **Test
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts -p "test_*.py"   # 196 tests: client, producers, validator, CDN sync, hardening gate, sentinel host build
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 270 tests: client, producers, validator, CDN sync, hardening gate, sentinel host build
 python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 188 JVM tests in 22 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
@@ -82,7 +82,7 @@ Autostart and battery-optimisation screens differ per OEM; **Home** (hint card) 
 
 ## 6. Dataset updates without a new release
 
-Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--datasetstore)).
+Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater-datasetstore)).
 
 ## 7. Troubleshooting
 

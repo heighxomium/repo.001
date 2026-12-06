@@ -8,10 +8,11 @@ emblem talents, role/emblem definitions, the equipment catalogue
 with stats and passive text, and per-hero recommended builds with pick/win
 rates plus a win-rate-by-match-length series.
 
-Three files are written, all registered in `DatasetStore.files`:
+Four files are written, all registered in `DatasetStore.files`:
 
   academy/reference.json   spells + talents + roles (+ game version)
   academy/equipment.json   published equipment (id, name, type, stats, passives)
+  items/buildpath.json     catalogue recipes from the live upgrade graph (`buildpath` stage)
   heroes/academy.json      per hero: lanes, builds[], durationWinRate[]
 
 `heroes/academy.json` is a hero sidecar: it carries one record per catalogue
@@ -45,12 +46,13 @@ import json
 import logging
 import re
 import sys
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 try:  # package import (scripts.build_academy_assets) used by the unit tests
-    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
+    from .build_hero_rankings import load_roster
     from .rone_assets import (
         atomic_write_json,
         bump_updated,
@@ -62,9 +64,11 @@ try:  # package import (scripts.build_academy_assets) used by the unit tests
         positive_int,
         rounded,
     )
-    from .build_hero_rankings import load_roster
+    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
 except ImportError:  # direct script execution: python3 scripts/build_academy_assets.py
+    from build_hero_rankings import load_roster
     from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
+
     from rone_assets import (
         atomic_write_json,
         bump_updated,
@@ -76,16 +80,17 @@ except ImportError:  # direct script execution: python3 scripts/build_academy_as
         positive_int,
         rounded,
     )
-    from build_hero_rankings import load_roster
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app/src/main/assets"
 DEFAULT_ROSTER = ASSETS / "catalog/heroes.json"
 CATALOG_ITEMS_PATH = ASSETS / "catalog/items.json"
+PRICE_PATH = ASSETS / "items/price.json"
+BUILDPATH_PATH = ASSETS / "items/buildpath.json"
 REFERENCE_PATH = ASSETS / "academy/reference.json"
 EQUIPMENT_PATH = ASSETS / "academy/equipment.json"
 ACADEMY_PATH = ASSETS / "heroes/academy.json"
-STAGES = ("reference", "equipment", "heroes", "audit")
+STAGES = ("reference", "equipment", "buildpath", "heroes", "audit")
 ATTRIBUTION = "Statistics provided by Rone Arena API (arena.rone.dev)."
 SCHEMA_VERSION = 1
 # The timeline endpoint is lane- and window-scoped and rejects a request without
@@ -280,27 +285,71 @@ def normalize_academy_name(value: str) -> str:
 
 
 # Renames the pure name-join cannot see: published name key -> catalogue item
-# id. Verified against catalog/items.json `patchChanges` (Athena's Shield was
-# renamed Valkyrie's Shield 3015); do not guess entries here.
+# id. Verified entries only (do not guess): Athena's Shield -> Valkyrie's Shield
+# (catalog/items.json patchChanges), Magic/Demon Boots -> Magic/Demon Shoes (same
+# boot stats in the expanded feed), and Floryn's exclusive Lanterns (plain feed).
 EQUIPMENT_CATALOG_OVERRIDES: dict[str, int] = {
     "athenashield": 3015,
+    "magicboots": 5004,
+    "demonboots": 5007,
+    "lanternofhope": 5201,
+    "shimmeringlantern": 5202,
 }
+
+# Reviewed corrections to upstream's `targetequipid` reverse edges, keyed by
+# Academy equipment id -> direct component Academy ids. Cursed Helmet (3201,
+# 1910g) inherits a transitive Vitality Crystal (1201) edge alongside Ares Belt
+# (2201) and Molten Essence (2202): keeping 1201 prices the direct components at
+# 2020g > 1910g, which is impossible in the shop. Dropping the redundant leaf
+# gives 1720g <= 1910g and matches the published recipe.
+RECIPE_COMPONENT_OVERRIDES: dict[int, tuple[int, ...]] = {
+    3201: (1203, 2201, 2202),
+}
+
+# Reviewed component quantities where a recipe needs >1 of a component and the
+# curated record did not already agree on the exact component set (the API's
+# `targetequipid` is a unique-id set and never publishes counts). Keyed by
+# catalogue item id -> {component catalogue id: quantity}. Empty until verified
+# against the in-game shop; unverified counts ship as quantity=1, verified=false
+# and render no `xN` badge.
+RECIPE_QUANTITY_OVERRIDES: dict[int, dict[int, int]] = {}
+
+
+def resolve_catalog_id(published_name: str, catalog_item_ids: Mapping[str, int] | None) -> int:
+    """Catalogue item id for an Academy equipment name (reviewed rename wins), or 0."""
+    key = normalize_academy_name(published_name)
+    override = EQUIPMENT_CATALOG_OVERRIDES.get(key)
+    if override is not None:
+        return override
+    if catalog_item_ids is not None:
+        return catalog_item_ids.get(key, 0)
+    return 0
 
 
 def _catalog_item_ids(catalog_items_path: Path) -> dict[str, int]:
-    """`{normalize_academy_name(name): id}` for the app's item catalogue."""
+    """`{normalize_academy_name(name): id}` for the app's active shop items."""
+    mapping: dict[str, int] = {}
+    for item in _catalog_items(catalog_items_path):
+        if str(item.get("status", "active")).lower() != "active":
+            continue
+        name = _text(item.get("name"))
+        item_id = positive_int(item.get("id"), f"{catalog_items_path} item id")
+        if name:
+            mapping[normalize_academy_name(name)] = item_id
+    return mapping
+
+
+def _catalog_items(catalog_items_path: Path) -> list[Mapping[str, Any]]:
+    """Validated item records from `catalog/items.json` (active and retired)."""
     document = load_json_document(catalog_items_path, "item catalogue")
     items = document.get("items")
     if not isinstance(items, list) or not items:
         raise RoneError(f"{catalog_items_path} must contain a non-empty items array")
-    mapping: dict[str, int] = {}
     for index, item in enumerate(items, start=1):
         if not isinstance(item, dict):
             raise RoneError(f"{catalog_items_path} items[{index}] must be an object")
-        name = _text(item.get("name"))
-        item_id = positive_int(item.get("id"), f"{catalog_items_path} items[{index}].id")
-        mapping[normalize_academy_name(name)] = item_id
-    return mapping
+        positive_int(item.get("id"), f"{catalog_items_path} items[{index}].id")
+    return items
 
 
 def project_equipment(
@@ -317,7 +366,7 @@ def project_equipment(
     (name only) are kept: a build's item ids are resolved through this table by
     id, so a name-only record still lets the app label the item.
 
-    Schema v2 (canvas.12062026.md Part 3, T1): `targetequipid` is a
+    Schema v2 (docs/main/data.md): `targetequipid` is a
     semicolon-delimited list of the items this one **builds into** (checked
     against the curated build trees) — it used to be stored as a scalar
     `buildsFromId`, semantically inverted, and every `;`-bearing value parsed
@@ -353,8 +402,8 @@ def project_equipment(
         ]
         # "2207;3212" / "3206;" → [2207, 3212] / [3206]; junk and zeros dropped.
         targets: list[int] = []
-        for piece in _text(data.get("targetequipid")).split(";"):
-            piece = piece.strip()
+        for raw_piece in _text(data.get("targetequipid")).split(";"):
+            piece = raw_piece.strip()
             if piece.isdigit() and int(piece) > 0 and int(piece) not in targets:
                 targets.append(int(piece))
         entry["buildsIntoIds"] = targets
@@ -378,12 +427,220 @@ def project_equipment(
         entry["buildsFromIds"] = sorted(reverse.get(entry["id"], []))
         # Legacy scalar retained for old loaders: the primary component, or 0.
         entry["buildsFromId"] = entry["buildsFromIds"][0] if entry["buildsFromIds"] else 0
-        key = normalize_academy_name(entry["name"])
-        catalog_id = EQUIPMENT_CATALOG_OVERRIDES.get(key)
-        if catalog_id is None and catalog_item_ids is not None:
-            catalog_id = catalog_item_ids.get(key)
-        entry["catalogId"] = catalog_id if catalog_id else 0
+        entry["catalogId"] = resolve_catalog_id(entry["name"], catalog_item_ids)
     return [merged[key] for key in sorted(merged)]
+
+
+def _legacy_component_counts(
+    existing_row: Mapping[str, Any], catalog_name_to_id: Mapping[str, int],
+) -> dict[int, int] | None:
+    """Counts from an existing sidecar row, or None when any component is unresolved.
+
+    Reads `buildComponents` first (current schema) and falls back to repeated
+    `buildPath` names (pre-livegraph schema). Unresolved legacy names such as
+    "Pirate's Dagger" return None so their counts are never carried onto a new recipe.
+    """
+    components = existing_row.get("buildComponents")
+    if isinstance(components, list):
+        counts: dict[int, int] = {}
+        for entry in components:
+            if (
+                not isinstance(entry, dict)
+                or type(entry.get("id")) is not int
+                or type(entry.get("quantity")) is not int
+            ):
+                return None
+            if entry["id"] <= 0 or entry["quantity"] <= 0 or entry.get("quantityVerified") is not True:
+                return None
+            counts[entry["id"]] = counts.get(entry["id"], 0) + entry["quantity"]
+        return counts
+    names = existing_row.get("buildPath")
+    if not isinstance(names, list):
+        return None
+    counts = {}
+    for raw in names:
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        comp_id = catalog_name_to_id.get(normalize_academy_name(raw))
+        if comp_id is None:
+            return None
+        counts[comp_id] = counts.get(comp_id, 0) + 1
+    return counts
+
+
+def project_recipe_tiers(
+    catalog_items: Sequence[Mapping[str, Any]],
+    components_by_id: Mapping[int, Sequence[Mapping[str, Any]]],
+    builds_into_by_id: Mapping[int, Sequence[int]],
+) -> dict[int, int]:
+    """Shop recipe tier per catalogue item: 1 = base, 2 = intermediate/boots, 3 = finished; 0 = untiered.
+
+    Matches the in-game shop chevrons: consumables, retired blessings and hero-exclusive
+    specials stay 0 (no tier badge). An Attack/Magic/Defense item with components and no
+    upgrade targets is a finished Tier-3 item even when its recipe is shallow (e.g. Sky
+    Piercer, Oracle and Winter Crown build straight from tier-1 parts). Otherwise depth
+    is 1 + max(component tier), capped at 3; upgraded boots land at 2. Cycles stop at 3.
+    """
+    untiered = {
+        int(item["id"])
+        for item in catalog_items
+        if str(item.get("status", "active")).lower() != "active"
+        or str(item.get("category", "")).casefold() == "consumable"
+        or "floryn-exclusive" in (item.get("tags") or [])
+    }
+    equipment_categories = {
+        int(item["id"])
+        for item in catalog_items
+        if str(item.get("category", "")).casefold() in {"attack", "magic", "defense"}
+    }
+    finished = {
+        item_id
+        for item_id in equipment_categories - untiered
+        if components_by_id.get(item_id) and not builds_into_by_id.get(item_id)
+    }
+    memo: dict[int, int] = {}
+
+    def depth(item_id: int, visiting: frozenset[int]) -> int:
+        if item_id in untiered:
+            return 0
+        if item_id in finished:
+            return 3
+        if item_id in memo:
+            return memo[item_id]
+        if item_id in visiting:
+            return 3
+        components = components_by_id.get(item_id) or []
+        if not components:
+            result = 1
+        else:
+            child_depths = [depth(int(comp["id"]), visiting | {item_id}) for comp in components]
+            non_zero = [d for d in child_depths if d > 0]
+            result = min(3, 1 + max(non_zero)) if non_zero else 0
+        memo[item_id] = result
+        return result
+
+    return {int(item["id"]): depth(int(item["id"]), frozenset()) for item in catalog_items}
+
+
+def project_buildpath_updates(
+    equipment_rows: Sequence[Mapping[str, Any]],
+    catalog_items: Sequence[Mapping[str, Any]],
+    prices_by_id: Mapping[int, int | None],
+    existing_rows: Mapping[int, Mapping[str, Any]],
+) -> dict[int, dict[str, Any]]:
+    """Project the live Academy upgrade graph onto catalogue item ids.
+
+    Component sets come from the live `buildsFromIds` graph (with reviewed
+    `RECIPE_COMPONENT_OVERRIDES`); a row whose live components do not all resolve
+    to active catalogue items is left untouched rather than silently truncated.
+    Quantities carry forward from the previous sidecar only when both graphs name
+    the exact same component-id set (and every legacy name resolved); otherwise
+    only `RECIPE_QUANTITY_OVERRIDES` may set a verified count > 1. Direct component
+    cost above the item's shop price is rejected as an impossible recipe.
+    """
+    equipment_by_id = {int(row["id"]): row for row in equipment_rows}
+    equipment_by_catalog: dict[int, Mapping[str, Any]] = {}
+    for row in equipment_rows:
+        catalog_id = row.get("catalogId") or 0
+        if catalog_id > 0 and catalog_id not in equipment_by_catalog:
+            equipment_by_catalog[int(catalog_id)] = row
+
+    active_items = [item for item in catalog_items if str(item.get("status", "active")).lower() == "active"]
+    active_ids = {int(item["id"]) for item in active_items}
+    for key, target in EQUIPMENT_CATALOG_OVERRIDES.items():
+        if target not in active_ids:
+            raise RoneError(f"EQUIPMENT_CATALOG_OVERRIDES[{key!r}] -> {target} is not an active catalogue item")
+    name_to_id = {normalize_academy_name(str(item["name"])): int(item["id"]) for item in active_items}
+    item_names = {int(item["id"]): _text(item.get("name")) for item in catalog_items}
+
+    components_by_id: dict[int, list[dict[str, Any]]] = {}
+    for item in catalog_items:
+        item_id = int(item["id"])
+        if item_id not in active_ids:
+            components_by_id[item_id] = []
+            continue
+        equipment = equipment_by_catalog.get(item_id)
+        if equipment is None:
+            # Plain-feed-only special items (e.g. Floryn's Lanterns) publish no recipe upstream.
+            components_by_id[item_id] = []
+            continue
+        equip_id = int(equipment["id"])
+        academy_sources = RECIPE_COMPONENT_OVERRIDES.get(equip_id, tuple(equipment.get("buildsFromIds") or ()))
+        resolved_ids: list[int] = []
+        unresolved = False
+        for source_id in academy_sources:
+            source_row = equipment_by_id.get(source_id)
+            if source_row is None:
+                raise RoneError(f"{equipment['name']} (academy {equip_id}): unknown component academy id {source_id}")
+            comp_catalog_id = int(source_row.get("catalogId") or 0)
+            if comp_catalog_id not in active_ids:
+                unresolved = True
+                break
+            if comp_catalog_id not in resolved_ids:
+                resolved_ids.append(comp_catalog_id)
+        if unresolved:
+            LOGGER.warning(
+                "%s (%d): live components do not all resolve to active catalogue items; keeping existing row",
+                item_names.get(item_id), item_id,
+            )
+            continue
+        if item_id in resolved_ids:
+            raise RoneError(f"{item_names.get(item_id)} ({item_id}) has a self-referencing live recipe")
+
+        prior_counts = _legacy_component_counts(existing_rows.get(item_id, {}), name_to_id)
+        same_component_set = prior_counts is not None and set(prior_counts) == set(resolved_ids)
+        overrides = RECIPE_QUANTITY_OVERRIDES.get(item_id, {})
+        unknown_overrides = set(overrides) - set(resolved_ids)
+        if unknown_overrides:
+            raise RoneError(
+                f"RECIPE_QUANTITY_OVERRIDES[{item_id}] names non-components {sorted(unknown_overrides)}"
+            )
+        entries: list[dict[str, Any]] = []
+        for comp_id in sorted(resolved_ids):
+            if comp_id in overrides:
+                quantity = positive_int(overrides[comp_id], f"RECIPE_QUANTITY_OVERRIDES[{item_id}][{comp_id}]")
+                verified = True
+            elif same_component_set and prior_counts is not None:
+                quantity = prior_counts[comp_id]
+                verified = True
+            else:
+                quantity = 1
+                verified = False
+            entries.append({"id": comp_id, "quantity": quantity, "quantityVerified": verified})
+
+        price = prices_by_id.get(item_id)
+        if price and price > 0 and all(prices_by_id.get(comp["id"]) for comp in entries):
+            component_total = sum(int(prices_by_id[comp["id"]] or 0) * comp["quantity"] for comp in entries)
+            if component_total > price:
+                raise RoneError(
+                    f"{item_names.get(item_id)} ({item_id}): components cost {component_total}g > item price {price}g"
+                )
+        components_by_id[item_id] = entries
+
+    reverse: dict[int, list[int]] = {int(item["id"]): [] for item in catalog_items}
+    for item_id, entries in components_by_id.items():
+        for comp in entries:
+            target_list = reverse.get(comp["id"])
+            if target_list is not None and item_id not in target_list:
+                target_list.append(item_id)
+    tiers = project_recipe_tiers(catalog_items, components_by_id, reverse)
+
+    updates: dict[int, dict[str, Any]] = {}
+    for item in catalog_items:
+        item_id = int(item["id"])
+        if item_id not in components_by_id:
+            continue
+        entries = components_by_id[item_id]
+        expanded_ids = [comp["id"] for comp in entries for _ in range(comp["quantity"])]
+        updates[item_id] = {
+            "id": item_id,
+            "buildComponents": entries,
+            "buildPath": [item_names[comp_id] for comp_id in expanded_ids],
+            "buildPathIds": expanded_ids,
+            "buildsInto": sorted(reverse.get(item_id, [])),
+            "recipeTier": tiers[item_id],
+        }
+    return updates
 
 
 def project_hero_lanes(payload: Mapping[str, Any]) -> list[tuple[str, str]]:
@@ -450,9 +707,15 @@ def project_builds(payload: Mapping[str, Any], lane: str) -> list[dict[str, Any]
             "emblemId": positive_int(build.get("runeid"), f"{endpoint}: build[{index}].runeid")
             if type(build.get("runeid")) is int else 0,
             "emblemName": _text(emblem_data.get("emblemname")) if isinstance(emblem_data, dict) else "",
-            "emblemAttributes": _lines(emblem_attr.get("emblemattr") if isinstance(emblem_attr, dict) else None),
-            "talentIds": [positive_int(value, f"{endpoint}: build[{index}].new_rune_skill") for value in build["new_rune_skill"]]
-            if isinstance(build.get("new_rune_skill"), list) else [],
+            "emblemAttributes": _lines(
+                emblem_attr.get("emblemattr") if isinstance(emblem_attr, dict) else None
+            ),
+            "talentIds": [
+                positive_int(value, f"{endpoint}: build[{index}].new_rune_skill")
+                for value in build["new_rune_skill"]
+            ]
+            if isinstance(build.get("new_rune_skill"), list)
+            else [],
             "spellId": positive_int(build.get("skillid"), f"{endpoint}: build[{index}].skillid")
             if type(build.get("skillid")) is int else 0,
             "spellName": _text(spell_inner.get("skillname")) if isinstance(spell_inner, dict) else "",
@@ -749,6 +1012,10 @@ def stage_equipment(
 ) -> int:
     """academy/equipment.json: the full published equipment catalogue."""
     generated_at = iso_utc(datetime.now(timezone.utc))
+    active_ids = set(_catalog_item_ids(catalog_items_path).values())
+    for key, target in EQUIPMENT_CATALOG_OVERRIDES.items():
+        if target not in active_ids:
+            raise RoneError(f"EQUIPMENT_CATALOG_OVERRIDES[{key!r}] -> {target} is not an active catalogue item")
     catalog_item_ids = _catalog_item_ids(catalog_items_path)
     equipment = project_equipment(
         source.equipment(), source.equipment_expanded(), catalog_item_ids=catalog_item_ids
@@ -767,6 +1034,72 @@ def stage_equipment(
     atomic_write_json(equipment_path, document)
     LOGGER.info("equipment: wrote %d entries to %s", len(equipment), equipment_path)
     return 1
+
+
+def _catalog_prices(price_path: Path) -> dict[int, int | None]:
+    """`{catalogue item id: shop price or None}` from `items/price.json`."""
+    _document, records = load_sidecar(price_path, "items")
+    prices: dict[int, int | None] = {}
+    for record in records:
+        item_id = positive_int(record.get("id"), f"{price_path} item id")
+        value = record.get("price")
+        if value is not None and type(value) is not int:
+            raise RoneError(f"{price_path}: item {item_id} price must be an integer or null")
+        prices[item_id] = value
+    return prices
+
+
+def stage_buildpath(
+    source: Any,
+    *,
+    buildpath_path: Path = BUILDPATH_PATH,
+    catalog_items_path: Path = CATALOG_ITEMS_PATH,
+    price_path: Path = PRICE_PATH,
+    patch: str = "",
+    dry_run: bool = False,
+) -> int:
+    """`items/buildpath.json`: live Academy recipes joined to catalogue item ids."""
+    generated_at = iso_utc(datetime.now(timezone.utc))
+    catalog_items = _catalog_items(catalog_items_path)
+    catalog_item_ids = _catalog_item_ids(catalog_items_path)
+    equipment = project_equipment(
+        source.equipment(), source.equipment_expanded(), catalog_item_ids=catalog_item_ids
+    )
+    document, records = load_sidecar(buildpath_path, "items")
+    updates = project_buildpath_updates(
+        equipment,
+        catalog_items,
+        _catalog_prices(price_path),
+        {int(record["id"]): record for record in records},
+    )
+    merged, changed = overlay_by_id(list(records), updates, what=str(buildpath_path))
+    if not changed:
+        LOGGER.info("buildpath: nothing to write; %s left untouched", buildpath_path.name)
+        return 0
+    payload = dict(bump_updated(document, generated_at, changed))
+    prefix = f"{patch}-" if patch else ""
+    payload["version"] = f"{prefix}livegraph-{generated_at[:10]}"
+    metadata = dict(payload.get("buildTreeMetadata") or {})
+    metadata.update({
+        "updated": generated_at[:10],
+        "method": (
+            "buildComponents is projected from the live Academy targetequipid reverse graph joined "
+            "by catalogId (plus reviewed overrides); buildsInto is its exact reverse edge. "
+            "quantityVerified is true only when an override or an identical prior component set "
+            "verifies the count; unverified counts default to 1 and render no xN badge."
+        ),
+        "source": "Rone Arena API /api/academy/equipment/expanded",
+    })
+    if patch:
+        metadata["patch"] = patch
+    payload["buildTreeMetadata"] = metadata
+    payload["items"] = merged
+    if dry_run:
+        LOGGER.info("buildpath: dry run, %d records would change in %s", changed, buildpath_path.name)
+        return changed
+    atomic_write_json(buildpath_path, payload)
+    LOGGER.info("buildpath: wrote %d changed records to %s", changed, buildpath_path)
+    return changed
 
 
 def catalogue_patch(roster_path: Path) -> str:
@@ -839,7 +1172,20 @@ def stage_heroes(
                 update.update(projected)
                 update["durationLane"] = lanes[0][1]
         updates[hero_id] = update
-    return _write_sidecar(academy_path, document, records, updates, label="heroes", generated_at=generated_at, dry_run=dry_run)
+    return _write_sidecar(
+        academy_path,
+        document,
+        records,
+        updates,
+        label="heroes",
+        generated_at=generated_at,
+        dry_run=dry_run,
+    )
+
+
+def _is_rate(value: object) -> bool:
+    """True for a finite numeric rate; bool is an int subclass and is never a rate."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _normalize_academy_record(record: dict[str, Any]) -> dict[str, Any]:
@@ -848,33 +1194,22 @@ def _normalize_academy_record(record: dict[str, Any]) -> dict[str, Any]:
     builds = row.get("builds")
     if isinstance(builds, list):
         row["builds"] = [
-            {
-                **build,
-                **{
-                    key: rounded(build[key])
-                    for key in ("pickRate", "winRate")
-                    if isinstance(build.get(key), (int, float)) and not isinstance(build.get(key), bool)
-                },
-            }
-            if isinstance(build, dict) else build
+            {**build, **{key: rounded(build[key]) for key in ("pickRate", "winRate") if _is_rate(build.get(key))}}
+            if isinstance(build, dict)
+            else build
             for build in builds
         ]
     buckets = row.get("durationWinRate")
     if isinstance(buckets, list):
-        row["durationWinRate"] = [
-            {
-                **bucket,
-                **{
-                    "winRate": rounded(bucket["winRate"])
-                    for _ in (0,)
-                    if isinstance(bucket.get("winRate"), (int, float)) and not isinstance(bucket.get("winRate"), bool)
-                },
-            }
-            if isinstance(bucket, dict) else bucket
-            for bucket in buckets
-        ]
+        normalized_buckets = []
+        for bucket in buckets:
+            if isinstance(bucket, dict) and _is_rate(bucket.get("winRate")):
+                normalized_buckets.append({**bucket, "winRate": rounded(bucket["winRate"])})
+            else:
+                normalized_buckets.append(bucket)
+        row["durationWinRate"] = normalized_buckets
     total = row.get("durationTotalWinRate")
-    if isinstance(total, (int, float)) and not isinstance(total, bool):
+    if _is_rate(total):
         row["durationTotalWinRate"] = rounded(total)
     return row
 
@@ -950,17 +1285,32 @@ def stage_audit(source: Any, roster_path: Path = DEFAULT_ROSTER) -> int:
     if new_titles:
         LOGGER.warning("%d academy hero id(s) are absent from the catalogue: %s", len(new_titles), new_titles)
     if lane_mismatches:
-        LOGGER.warning("%d hero lane assignment(s) disagree with the academy lane endpoint", len(lane_mismatches))
+        LOGGER.warning(
+            "%d hero lane assignment(s) disagree with the academy lane endpoint",
+            len(lane_mismatches),
+        )
     return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--stage", choices=STAGES, required=True, help="which stage to run")
     parser.add_argument("--fetch", action="store_true", help="fetch from the documented Rone hosts")
-    parser.add_argument("--input-dir", type=Path, help="read captured responses from this directory instead of the network")
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        help="read captured responses from this directory instead of the network",
+    )
     parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument("--assets-dir", type=Path, default=ASSETS, help="asset directory to read and write (default: the bundled app assets)")
+    parser.add_argument(
+        "--assets-dir",
+        type=Path,
+        default=ASSETS,
+        help="asset directory to read and write (default: the bundled app assets)",
+    )
     parser.add_argument("--roster", type=Path, help="heroes.json roster (default: <assets-dir>/catalog/heroes.json)")
     parser.add_argument("--dry-run", action="store_true", help="report what would change without writing any file")
     args = parser.parse_args(argv)
@@ -976,7 +1326,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.stage == "reference":
             stage_reference(source, reference_path=academy_dir / "reference.json", dry_run=args.dry_run)
         elif args.stage == "equipment":
-            stage_equipment(source, equipment_path=academy_dir / "equipment.json", dry_run=args.dry_run)
+            stage_equipment(
+                source,
+                equipment_path=academy_dir / "equipment.json",
+                catalog_items_path=args.assets_dir / "catalog/items.json",
+                dry_run=args.dry_run,
+            )
+        elif args.stage == "buildpath":
+            stage_buildpath(
+                source,
+                buildpath_path=args.assets_dir / "items/buildpath.json",
+                catalog_items_path=args.assets_dir / "catalog/items.json",
+                price_path=args.assets_dir / "items/price.json",
+                patch=patch,
+                dry_run=args.dry_run,
+            )
         elif args.stage == "heroes":
             stage_heroes(
                 source, roster_ids, academy_path=args.assets_dir / "heroes/academy.json",

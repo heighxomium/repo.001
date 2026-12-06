@@ -1,6 +1,6 @@
 {
   "version": "2.2.23-buildtree-2026-11-23",
-  "updated": "2026-11-26",
+  "updated": "2026-12-06",
   "items": [
     {
       "stats": [
@@ -344,418 +344,6 @@
     },
     {
       "stats": [
-        "+75 Magic Power",
-        "+400 Mana",
-        "+10% Cooldown Reduction"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 75
-        },
-        {
-          "stat": "Mana",
-          "value": 400
-        },
-        {
-          "stat": "Cooldown Reduction",
-          "value": "10%"
-        }
-      ],
-      "id": 2001
-    },
-    {
-      "stats": [
-        "+100 Magic Power"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 100
-        }
-      ],
-      "id": 2002
-    },
-    {
-      "stats": [
-        "+75 Magic Power",
-        "+5% Movement Speed",
-        "+10 Magic Penetration"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 75
-        },
-        {
-          "stat": "Movement Speed",
-          "value": "5%"
-        },
-        {
-          "stat": "Magic Penetration",
-          "value": 10
-        }
-      ],
-      "id": 2003
-    },
-    {
-      "stats": [
-        "+60 Magic Power",
-        "+300 HP",
-        "+5% Movement Speed"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 60
-        },
-        {
-          "stat": "HP",
-          "value": 300
-        },
-        {
-          "stat": "Movement Speed",
-          "value": "5%"
-        }
-      ],
-      "id": 2004
-    },
-    {
-      "stats": [
-        "+90 Magic Power"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 90
-        }
-      ],
-      "id": 2005
-    },
-    {
-      "stats": [
-        "+45 Adaptive Attack",
-        "+400 HP",
-        "+5% Cooldown Reduction"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Adaptive Attack",
-          "value": 45
-        },
-        {
-          "stat": "HP",
-          "value": 400
-        },
-        {
-          "stat": "Cooldown Reduction",
-          "value": "5%"
-        }
-      ],
-      "id": 2006
-    },
-    {
-      "stats": [
-        "+80 Physical Defense",
-        "+20% Crit Damage Reduction"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Physical Defense",
-          "value": 80
-        },
-        {
-          "stat": "Crit Damage Reduction",
-          "value": "20%"
-        }
-      ],
-      "id": 3001
-    },
-    {
-      "stats": [
-        "+40 Physical Defense",
-        "+40 Magic Defense",
-        "+5% Movement Speed"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Physical Defense",
-          "value": 40
-        },
-        {
-          "stat": "Magic Defense",
-          "value": 40
-        },
-        {
-          "stat": "Movement Speed",
-          "value": "5%"
-        }
-      ],
-      "id": 3002
-    },
-    {
-      "stats": [
-        "+920 HP",
-        "+40 Physical Defense",
-        "+4 HP Regen"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "HP",
-          "value": 920
-        },
-        {
-          "stat": "Physical Defense",
-          "value": 40
-        },
-        {
-          "stat": "HP Regen",
-          "value": 4
-        }
-      ],
-      "id": 3003
-    },
-    {
-      "stats": [
-        "+950 HP",
-        "+40 Magic Defense",
-        "+12 HP Regen"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "HP",
-          "value": 950
-        },
-        {
-          "stat": "Magic Defense",
-          "value": 40
-        },
-        {
-          "stat": "HP Regen",
-          "value": 12
-        }
-      ],
-      "id": 3005
-    },
-    {
-      "stats": [
-        "+850 HP",
-        "+15 Physical Defense"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "HP",
-          "value": 850
-        },
-        {
-          "stat": "Physical Defense",
-          "value": 15
-        }
-      ],
-      "id": 3006
-    },
-    {
-      "stats": [
-        "+1800 HP",
-        "+20 HP Regen"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "HP",
-          "value": 1800
-        },
-        {
-          "stat": "HP Regen",
-          "value": 20
-        }
-      ],
-      "id": 3008
-    },
-    {
-      "stats": [
-        "+900 HP",
-        "+40 Physical Defense"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "HP",
-          "value": 900
-        },
-        {
-          "stat": "Physical Defense",
-          "value": 40
-        }
-      ],
-      "id": 3009
-    },
-    {
-      "stats": [
-        "+30 Adaptive Attack",
-        "+600 HP",
-        "+15% Cooldown Reduction"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Adaptive Attack",
-          "value": 30
-        },
-        {
-          "stat": "HP",
-          "value": 600
-        },
-        {
-          "stat": "Cooldown Reduction",
-          "value": "15%"
-        }
-      ],
-      "id": 4001
-    },
-    {
-      "stats": [
-        "+60 Magic Power",
-        "+300 HP",
-        "+10% Cooldown Reduction",
-        "+12% Healing Effect"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 60
-        },
-        {
-          "stat": "HP",
-          "value": 300
-        },
-        {
-          "stat": "Cooldown Reduction",
-          "value": "10%"
-        },
-        {
-          "stat": "Healing Effect",
-          "value": "12%"
-        }
-      ],
-      "id": 4002
-    },
-    {
-      "stats": [
-        "+40 Movement Speed",
-        "+15% Attack Speed"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Movement Speed",
-          "value": 40
-        },
-        {
-          "stat": "Attack Speed",
-          "value": "15%"
-        }
-      ],
-      "id": 5001
-    },
-    {
-      "stats": [
-        "+40 Movement Speed",
-        "+22 Physical Defense"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Movement Speed",
-          "value": 40
-        },
-        {
-          "stat": "Physical Defense",
-          "value": 22
-        }
-      ],
-      "id": 5002
-    },
-    {
-      "stats": [
-        "+40 Movement Speed",
-        "+22 Magic Defense"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Movement Speed",
-          "value": 40
-        },
-        {
-          "stat": "Magic Defense",
-          "value": 22
-        }
-      ],
-      "id": 5003
-    },
-    {
-      "stats": [
-        "+40 Movement Speed",
-        "+10% Cooldown Reduction"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Movement Speed",
-          "value": 40
-        },
-        {
-          "stat": "Cooldown Reduction",
-          "value": "10%"
-        }
-      ],
-      "id": 5004
-    },
-    {
-      "stats": [
-        "+65 Movement Speed",
-        "+35% Slow Reduction",
-        "+12 HP Regen"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Movement Speed",
-          "value": 65
-        },
-        {
-          "stat": "Slow Reduction",
-          "value": "35%"
-        },
-        {
-          "stat": "HP Regen",
-          "value": 12
-        }
-      ],
-      "id": 5005
-    },
-    {
-      "stats": [
-        "+75 Magic Power",
-        "+10% Cooldown Reduction",
-        "+8% Hybrid Lifesteal",
-        "+6 Mana Regen"
-      ],
-      "statsDetailed": [
-        {
-          "stat": "Magic Power",
-          "value": 75
-        },
-        {
-          "stat": "Cooldown Reduction",
-          "value": "10%"
-        },
-        {
-          "stat": "Hybrid Lifesteal",
-          "value": "8%"
-        },
-        {
-          "stat": "Mana Regen",
-          "value": 6
-        }
-      ],
-      "id": 6001
-    },
-    {
-      "stats": [
         "+70 Physical Attack",
         "+10% Cooldown Reduction",
         "+20% Crit Chance"
@@ -976,6 +564,118 @@
         }
       ],
       "id": 1112
+    },
+    {
+      "stats": [
+        "+75 Magic Power",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Mana",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "id": 2001
+    },
+    {
+      "stats": [
+        "+100 Magic Power"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 100
+        }
+      ],
+      "id": 2002
+    },
+    {
+      "stats": [
+        "+75 Magic Power",
+        "+5% Movement Speed",
+        "+10 Magic Penetration"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        },
+        {
+          "stat": "Magic Penetration",
+          "value": 10
+        }
+      ],
+      "id": 2003
+    },
+    {
+      "stats": [
+        "+60 Magic Power",
+        "+300 HP",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 60
+        },
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "id": 2004
+    },
+    {
+      "stats": [
+        "+90 Magic Power"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 90
+        }
+      ],
+      "id": 2005
+    },
+    {
+      "stats": [
+        "+45 Adaptive Attack",
+        "+400 HP",
+        "+5% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Adaptive Attack",
+          "value": 45
+        },
+        {
+          "stat": "HP",
+          "value": 400
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "5%"
+        }
+      ],
+      "id": 2006
     },
     {
       "stats": [
@@ -1293,6 +993,140 @@
     },
     {
       "stats": [
+        "+80 Physical Defense",
+        "+20% Crit Damage Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 80
+        },
+        {
+          "stat": "Crit Damage Reduction",
+          "value": "20%"
+        }
+      ],
+      "id": 3001
+    },
+    {
+      "stats": [
+        "+40 Physical Defense",
+        "+40 Magic Defense",
+        "+5% Movement Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Physical Defense",
+          "value": 40
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 40
+        },
+        {
+          "stat": "Movement Speed",
+          "value": "5%"
+        }
+      ],
+      "id": 3002
+    },
+    {
+      "stats": [
+        "+920 HP",
+        "+40 Physical Defense",
+        "+4 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 920
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 40
+        },
+        {
+          "stat": "HP Regen",
+          "value": 4
+        }
+      ],
+      "id": 3003
+    },
+    {
+      "stats": [
+        "+950 HP",
+        "+40 Magic Defense",
+        "+12 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 950
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 40
+        },
+        {
+          "stat": "HP Regen",
+          "value": 12
+        }
+      ],
+      "id": 3005
+    },
+    {
+      "stats": [
+        "+850 HP",
+        "+15 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 850
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 15
+        }
+      ],
+      "id": 3006
+    },
+    {
+      "stats": [
+        "+1800 HP",
+        "+20 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 1800
+        },
+        {
+          "stat": "HP Regen",
+          "value": 20
+        }
+      ],
+      "id": 3008
+    },
+    {
+      "stats": [
+        "+900 HP",
+        "+40 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "HP",
+          "value": 900
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 40
+        }
+      ],
+      "id": 3009
+    },
+    {
+      "stats": [
         "+750 HP",
         "+30 Adaptive Attack",
         "+10% Cooldown Reduction",
@@ -1582,6 +1416,55 @@
     },
     {
       "stats": [
+        "+30 Adaptive Attack",
+        "+600 HP",
+        "+15% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Adaptive Attack",
+          "value": 30
+        },
+        {
+          "stat": "HP",
+          "value": 600
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "15%"
+        }
+      ],
+      "id": 4001
+    },
+    {
+      "stats": [
+        "+60 Magic Power",
+        "+300 HP",
+        "+10% Cooldown Reduction",
+        "+12% Healing Effect"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 60
+        },
+        {
+          "stat": "HP",
+          "value": 300
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Healing Effect",
+          "value": "12%"
+        }
+      ],
+      "id": 4002
+    },
+    {
+      "stats": [
         "Conceal Blessing"
       ],
       "statsDetailed": [
@@ -1667,6 +1550,96 @@
     {
       "stats": [
         "+40 Movement Speed",
+        "+15% Attack Speed"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Attack Speed",
+          "value": "15%"
+        }
+      ],
+      "id": 5001
+    },
+    {
+      "stats": [
+        "+40 Movement Speed",
+        "+22 Physical Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Physical Defense",
+          "value": 22
+        }
+      ],
+      "id": 5002
+    },
+    {
+      "stats": [
+        "+40 Movement Speed",
+        "+22 Magic Defense"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Magic Defense",
+          "value": 22
+        }
+      ],
+      "id": 5003
+    },
+    {
+      "stats": [
+        "+40 Movement Speed",
+        "+10% Cooldown Reduction"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 40
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        }
+      ],
+      "id": 5004
+    },
+    {
+      "stats": [
+        "+65 Movement Speed",
+        "+35% Slow Reduction",
+        "+12 HP Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Movement Speed",
+          "value": 65
+        },
+        {
+          "stat": "Slow Reduction",
+          "value": "35%"
+        },
+        {
+          "stat": "HP Regen",
+          "value": 12
+        }
+      ],
+      "id": 5005
+    },
+    {
+      "stats": [
+        "+40 Movement Speed",
         "+15 Magic Power",
         "+10 Magic Penetration"
       ],
@@ -1714,6 +1687,43 @@
         }
       ],
       "id": 5101
+    },
+    {
+      "id": 5201,
+      "stats": [],
+      "statsDetailed": []
+    },
+    {
+      "id": 5202,
+      "stats": [],
+      "statsDetailed": []
+    },
+    {
+      "stats": [
+        "+75 Magic Power",
+        "+10% Cooldown Reduction",
+        "+8% Hybrid Lifesteal",
+        "+6 Mana Regen"
+      ],
+      "statsDetailed": [
+        {
+          "stat": "Magic Power",
+          "value": 75
+        },
+        {
+          "stat": "Cooldown Reduction",
+          "value": "10%"
+        },
+        {
+          "stat": "Hybrid Lifesteal",
+          "value": "8%"
+        },
+        {
+          "stat": "Mana Regen",
+          "value": 6
+        }
+      ],
+      "id": 6001
     },
     {
       "stats": [

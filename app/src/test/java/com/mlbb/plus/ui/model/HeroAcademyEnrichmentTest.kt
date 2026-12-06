@@ -136,6 +136,39 @@ class HeroAcademyEnrichmentTest {
     }
 
     @Test
+    fun `a published catalogId wins over the name join so renames resolve to active rows`() {
+        // `academy/equipment.json` carries the reviewed `catalogId` join (built once by
+        // scripts/build_academy_assets.py). It exists so a rename upstream — Athena's Shield ->
+        // Valkyrie's Shield, Floryn's Lanterns — still resolves without re-teaching the name map.
+        val academy = AcademyCatalogue(
+            equipment = listOf(
+                AcademyEquipment(id = 3205, name = "Athena's Shield", catalogId = 3015),
+                AcademyEquipment(id = 2303, name = "Magic Boots", catalogId = 5004),
+                // Verified catalogId pointing at a name that differs from the catalogue row.
+                AcademyEquipment(id = 10001, name = "Lantern of Hope", catalogId = 5201)
+            )
+        )
+        val items = listOf(
+            Item(id = 3015, name = "Valkyrie's Shield"),
+            Item(id = 5004, name = "Magic Shoes"),
+            Item(id = 5201, name = "Lantern of Hope"),
+            // The stale pre-rename name must not shadow the catalogueId join.
+            Item(id = 9999, name = "Athena's Shield")
+        )
+        val data = AcademyData(reference, academy, items)
+
+        assertEquals(3015, data.catalogItemFor(3205)?.id)
+        assertEquals(5004, data.catalogItemFor(2303)?.id)
+        assertEquals(5201, data.catalogItemFor(10001)?.id)
+        // Retired rows stay out of the join even when catalogId names them.
+        val retired = listOf(Item(id = 3015, name = "Valkyrie's Shield", status = "retired"))
+        assertNull(AcademyData(reference, academy, retired).catalogItemFor(3205))
+        // The reverse lookup the item screens use resolves the same way.
+        assertEquals(2303, data.equipmentFor(Item(id = 5004, name = "Magic Shoes"))?.id)
+        assertNull(data.equipmentFor(Item(id = 424242, name = "Nope")))
+    }
+
+    @Test
     fun `name matching folds possessives and a standalone the`() {
         // Verified upstream spellings: the API publishes "Haas' Claws" where the wiki catalogue
         // has "Haas's Claws", and "Blade of the Heptaseas" vs "Blade of Heptaseas".

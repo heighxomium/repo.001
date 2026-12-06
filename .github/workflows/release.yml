@@ -2,8 +2,7 @@ name: Worker (Main)
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes four tasks (canvas docs/temp/dataset-task-split-canvas.md
-# §7): update datasets (Python tests + text AND image datasets, committed to
+# Manual dispatch exposes four tasks (docs/main/pipeline.md): update datasets (Python tests + text AND image datasets, committed to
 # main — default off), CI + sync CDN (tests/lint/debug build, then mirror
 # validated JSON datasets to public heighxomium/repo.cdn — default off), the
 # release build (signed APK + AAB with the date-based version — default ON), and
@@ -58,8 +57,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install the Python linter
+        run: python3 -m pip install --disable-pip-version-check "ruff==0.17.6"
+
+      - name: Lint the Python tooling
+        run: ruff check scripts
+
       - name: Run Python unit tests
-        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
@@ -67,8 +72,8 @@ jobs:
   update-datasets:
     # Manual dataset refresh only; contacts Rone and pushes the validated result
     # to main (two commits: image datasets first, text datasets second — so every
-    # pushed state validates). One task covers both dataset families (canvas
-    # docs/temp/dataset-task-split-canvas.md §7): the Python suite gates, then the
+    # pushed state validates). One task covers both dataset families (docs/main/
+    # pipeline.md): the Python suite gates, then the
     # text stages (rankings, per-hero enrichment, Academy) and the image stage
     # (scripts/build_image_assets.py), each per-stage left-untouched on failure.
     # Kept self-contained (its own test + validation gates) so it does not depend
@@ -98,7 +103,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run Python unit tests
-        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - name: Validate bundled assets (pre-flight)
         run: python3 scripts/validate_assets.py
@@ -126,7 +131,7 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
-          for stage in reference equipment heroes; do
+          for stage in reference equipment buildpath heroes; do
             echo "::group::build_academy_assets --stage $stage"
             if python3 scripts/build_academy_assets.py --stage "$stage" --fetch; then
               echo "stage $stage: ok"
@@ -139,14 +144,18 @@ jobs:
             echo "::warning::academy roster audit failed; it writes no files"
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
-        continue-on-error: true
         run: |
           set -uo pipefail
           echo "::group::build_image_assets --stage all --fetch"
           if python3 scripts/build_image_assets.py --stage all --fetch; then
             echo "image datasets: ok"
+          elif [ -f app/src/main/assets/icons/manifest.json ]; then
+            # Once icons have shipped, silently skipping a broken image build would
+            # leave stale/missing art looking like a green run (run #391 regression).
+            echo "::error::image stage failed after icons/manifest.json already shipped"
+            exit 1
           else
-            echo "::warning::image stage failed; previous files were left untouched"
+            echo "::warning::initial image stage failed; no bundled icons yet"
           fi
           echo "::endgroup::"
 
@@ -180,7 +189,8 @@ jobs:
                     app/src/main/assets/heroes/synergies.json \
                     app/src/main/assets/heroes/academy.json \
                     app/src/main/assets/academy/reference.json \
-                    app/src/main/assets/academy/equipment.json
+                    app/src/main/assets/academy/equipment.json \
+                    app/src/main/assets/items/buildpath.json
           if git diff --cached --quiet; then
             echo "The generated dataset is unchanged; nothing to commit."
             exit 0
@@ -216,8 +226,13 @@ jobs:
       # freshly committed dataset (after `update_assets`), so producer tests that read the
       # bundled sidecars must run here too (run #302: three validator tests were seed-bound
       # and only surfaced after the first real enrichment).
+      - name: Lint the Python tooling
+        run: |
+          python3 -m pip install --disable-pip-version-check "ruff==0.17.6"
+          ruff check scripts
+
       - name: Test producers, asset validator, CDN sync, and hardening tooling
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
@@ -274,7 +289,11 @@ jobs:
           exit "$status"
 
       - name: Upload test, lint & debug artifacts
+        # Diagnostics only. A missing artifact (including the repository's artifact
+        # storage quota being exhausted) must never fail a job whose compile, tests and
+        # lint already passed — the step is always() and the failure would land after them.
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: debug-and-reports
@@ -378,7 +397,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
         working-directory: source
         run: |
-          python3 scripts/test_sync_cdn_assets.py
+          python3 -m unittest scripts.tests.test_sync_cdn_assets
           python3 scripts/validate_assets.py
 
       - name: Check out public CDN repository

@@ -27,10 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
@@ -98,12 +100,12 @@ internal fun DatasetUpdateCard() {
                 IconTile(icon = AppIcons.Download, size = 40.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                     Text(
-                        text = "Game datasets",
+                        text = stringResource(R.string.dataset_card_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "View versions or update all game datasets",
+                        text = stringResource(R.string.dataset_card_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -120,7 +122,7 @@ internal fun DatasetUpdateCard() {
         if (expanded) {
             AppCard(modifier = Modifier.testTag("settings_dataset_update_content")) {
                 Text(
-                    text = "Installed dataset versions",
+                    text = stringResource(R.string.dataset_card_versions),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -192,7 +194,7 @@ internal fun DatasetUpdateCard() {
 
                 if (logLines.isNotEmpty()) {
                     Text(
-                        text = "Download log",
+                        text = stringResource(R.string.dataset_card_log),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -200,7 +202,7 @@ internal fun DatasetUpdateCard() {
                 }
 
                 Text(
-                    text = "Fetches the public MLBB Plus JSON files over HTTPS on request. All files are installed together, and any download or validation failure keeps the prior set. New files load when the app process restarts; stop and restart a running floating guide after relaunch to use its refreshed guide data.",
+                    text = stringResource(R.string.dataset_card_explainer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

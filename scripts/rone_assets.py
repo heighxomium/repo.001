@@ -17,9 +17,10 @@ import json
 import math
 import os
 import tempfile
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 try:  # package import (scripts.rone_assets) used by the unit tests
     from .rone_client import RoneError
@@ -70,7 +71,7 @@ def iso_utc(moment: datetime) -> str:
 
 # Published rates are rounded to this many decimals (0.01 pp precision) before
 # they reach an asset: 6-decimal fractions were ~10% of some sidecars for
-# precision nothing displays (canvas.12062026.md Part 4). Trend *series* points
+# precision nothing displays (docs/main/data.md). Trend *series* points
 # use one extra decimal because patchTrend is their first-to-last difference:
 # at 4 dp every difference below 0.02 pp collapses to zero.
 RATE_DECIMALS = 4
@@ -86,12 +87,16 @@ def atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
     """Serialize deterministically and replace the target file atomically."""
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        encoded = (json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        encoded = (
+            json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+        ).encode("utf-8")
     except ValueError as exc:  # non-finite floats are refused before anything is written
         raise RoneError(f"cannot serialize {path.name}: {exc}") from exc
     temporary_path: Path | None = None
     try:
-        with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False) as handle:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False
+        ) as handle:
             temporary_path = Path(handle.name)
             handle.write(encoded)
             handle.flush()

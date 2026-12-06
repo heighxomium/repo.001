@@ -219,6 +219,8 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(academy._text('<font color="ffe63c">Blessing</font>: Accumulate 1000 Gold'),
                          "Blessing: Accumulate 1000 Gold")
         self.assertEqual(academy._text("+40 Movement Speed<br>"), "+40 Movement Speed")
+        self.assertEqual(academy._text("word1<br>word2"), "word1 word2")
+        self.assertEqual(academy._text("word1<br/>word2"), "word1 word2")
         self.assertEqual(academy._text("Swift: +10% movement speed"), "Swift: +10% movement speed")
         self.assertEqual(academy._text('<font color="A4AAC7">During the first 5 minutes</font> &amp; more\n  lines'),
                          "During the first 5 minutes & more lines")

@@ -121,6 +121,7 @@ def _data_of(record: Mapping[str, Any], endpoint: str, index: int) -> Mapping[st
 
 
 _TAG = re.compile(r"<[^>]+>")
+_BR = re.compile(r"<br\s*/?>", re.IGNORECASE)
 
 
 def _text(value: Any) -> str:
@@ -129,12 +130,13 @@ def _text(value: Any) -> str:
     The Academy feed wraps highlighted words in `<font color="...">...</font>` and
     separates stat lines with `<br>`; the app renders these fields as plain `Text`,
     so the markup is removed here (at the producer) rather than shown literally.
-    Entities are unescaped and runs of whitespace collapsed so the shipped JSON is
-    clean single-line text.
+    Line breaks become spaces (never glued to the following word), entities are
+    unescaped and runs of whitespace collapsed so the shipped JSON is clean
+    single-line text.
     """
     if not isinstance(value, str):
         return ""
-    without_tags = _TAG.sub("", value)
+    without_tags = _TAG.sub("", _BR.sub(" ", value))
     return " ".join(html.unescape(without_tags).split())
 
 

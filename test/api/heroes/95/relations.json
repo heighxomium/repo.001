@@ -1,0 +1,45 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "data": {
+          "hero": {
+            "data": {
+              "name": "Yu Zhong"
+            }
+          },
+          "hero_id": 95,
+          "relation": {
+            "assist": {
+              "target_hero_id": [
+                38,
+                115,
+                0
+              ]
+            },
+            "strong": {
+              "target_hero_id": [
+                108,
+                16,
+                0,
+                0
+              ]
+            },
+            "weak": {
+              "target_hero_id": [
+                53,
+                40,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

@@ -1,0 +1,55 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796499664720,
+        "_id": "6b1468d015a0b79933b23adf",
+        "_updatedAt": 1796499664720,
+        "data": {
+          "big_rank": "101",
+          "hero_name": "肃游",
+          "heroid": 126,
+          "real_road": 4,
+          "time_win_rate": [
+            {
+              "time_max": 12,
+              "time_min": 10,
+              "win_rate": 0.5266229636874611
+            },
+            {
+              "time_max": 14,
+              "time_min": 12,
+              "win_rate": 0.5037190706571755
+            },
+            {
+              "time_max": 16,
+              "time_min": 14,
+              "win_rate": 0.4920393708260802
+            },
+            {
+              "time_max": 18,
+              "time_min": 16,
+              "win_rate": 0.486972904695424
+            },
+            {
+              "time_max": 20,
+              "time_min": 18,
+              "win_rate": 0.4850456316682076
+            },
+            {
+              "time_min": 20,
+              "win_rate": 0.4901906291851666
+            }
+          ],
+          "total_win_rate": 0.4981994035365039
+        },
+        "id": 6243952,
+        "sourceId": 2777027
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

@@ -1,0 +1,148 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796487064852,
+        "_id": "6b143798536dbcd11ccbeed6",
+        "_updatedAt": 1796487064852,
+        "data": {
+          "big_rank": "101",
+          "build": [
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+0.15 Total Physical Attack)</font> <font color=\"62f8fe\">(+0.15 Total Magic Power)</font> HP on hit.",
+                    "skilldescemblem": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+15% Total Physical Attack)</font> <font color=\"62f8fe\">(+15% Total Magic Power)</font> HP on hit.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
+                    "skillid": 20030,
+                    "skillname": "Inspire"
+                  },
+                  "battleskillid": 20030,
+                  "skillshortdesc": "Enhance Basic Attacks"
+                }
+              },
+              "build_pick_rate": 0.0347364668316601,
+              "build_win_rate": 0.5092443849471961,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
+                  "emblemattr": {
+                    "emblemattr": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+                    "emblemattrid": "2000660",
+                    "emblemname": "Mage"
+                  },
+                  "emblemid": 20006,
+                  "emblemname": "Mage"
+                }
+              },
+              "equipid": [
+                2108,
+                3103,
+                3005
+              ],
+              "new_rune_skill": [
+                111,
+                122,
+                631
+              ],
+              "runeid": 20006,
+              "skillid": 20030
+            },
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+0.15 Total Physical Attack)</font> <font color=\"62f8fe\">(+0.15 Total Magic Power)</font> HP on hit.",
+                    "skilldescemblem": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+15% Total Physical Attack)</font> <font color=\"62f8fe\">(+15% Total Magic Power)</font> HP on hit.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
+                    "skillid": 20030,
+                    "skillname": "Inspire"
+                  },
+                  "battleskillid": 20030,
+                  "skillshortdesc": "Enhance Basic Attacks"
+                }
+              },
+              "build_pick_rate": 0.025333905127026,
+              "build_win_rate": 0.5302659487681514,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
+                  "emblemattr": {
+                    "emblemattr": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+                    "emblemattrid": "2000660",
+                    "emblemname": "Mage"
+                  },
+                  "emblemid": 20006,
+                  "emblemname": "Mage"
+                }
+              },
+              "equipid": [
+                2108,
+                3103,
+                3005
+              ],
+              "new_rune_skill": [
+                111,
+                521,
+                631
+              ],
+              "runeid": 20006,
+              "skillid": 20030
+            },
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+0.15 Total Physical Attack)</font> <font color=\"62f8fe\">(+0.15 Total Magic Power)</font> HP on hit.",
+                    "skilldescemblem": "For up to 8 Basic Attacks within the next 5s, increase Attack Speed to 1.5 times and the Attack Speed cap to 500%.\nThe Basic Attacks also <font color=\"62f8fe\">ignore</font> 8 (+1*Hero Level) of the target's <font color=\"ffe63c\">Physical Defense</font> and restore 60<font color=\"fba51f\">(+15% Total Physical Attack)</font> <font color=\"62f8fe\">(+15% Total Magic Power)</font> HP on hit.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
+                    "skillid": 20030,
+                    "skillname": "Inspire"
+                  },
+                  "battleskillid": 20030,
+                  "skillshortdesc": "Enhance Basic Attacks"
+                }
+              },
+              "build_pick_rate": 0.0546297205272213,
+              "build_win_rate": 0.5241979722316801,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
+                  "emblemattr": {
+                    "emblemattr": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+                    "emblemattrid": "2000660",
+                    "emblemname": "Mage"
+                  },
+                  "emblemid": 20006,
+                  "emblemname": "Mage"
+                }
+              },
+              "equipid": [
+                2108,
+                3103,
+                3005
+              ],
+              "new_rune_skill": [
+                112,
+                122,
+                631
+              ],
+              "runeid": 20006,
+              "skillid": 20030
+            }
+          ],
+          "hero_name": "尤利恩",
+          "heroid": 116,
+          "real_road": 1
+        },
+        "id": 6228521,
+        "sourceId": 2776688
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

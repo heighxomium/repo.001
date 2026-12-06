@@ -1,0 +1,148 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796487064852,
+        "_id": "6b143798536dbcd11ccbeece",
+        "_updatedAt": 1796487064852,
+        "data": {
+          "big_rank": "101",
+          "build": [
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+                    "skilldescemblem": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
+                    "skillid": 20020,
+                    "skillname": "Retribution"
+                  },
+                  "battleskillid": 20020,
+                  "skillshortdesc": "Jungle Special"
+                }
+              },
+              "build_pick_rate": 0.0196193752611448,
+              "build_win_rate": 0.5352956090258243,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
+                  "emblemattr": {
+                    "emblemattr": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+                    "emblemattrid": "2000660",
+                    "emblemname": "Mage"
+                  },
+                  "emblemid": 20006,
+                  "emblemname": "Mage"
+                }
+              },
+              "equipid": [
+                2108,
+                3005,
+                3103
+              ],
+              "new_rune_skill": [
+                112,
+                122,
+                631
+              ],
+              "runeid": 20006,
+              "skillid": 20020
+            },
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+                    "skilldescemblem": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
+                    "skillid": 20020,
+                    "skillname": "Retribution"
+                  },
+                  "battleskillid": 20020,
+                  "skillshortdesc": "Jungle Special"
+                }
+              },
+              "build_pick_rate": 0.3654210198692689,
+              "build_win_rate": 0.5557014726462713,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
+                  "emblemattr": {
+                    "emblemattr": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+                    "emblemattrid": "2000660",
+                    "emblemname": "Mage"
+                  },
+                  "emblemid": 20006,
+                  "emblemname": "Mage"
+                }
+              },
+              "equipid": [
+                2108,
+                3103,
+                3005
+              ],
+              "new_rune_skill": [
+                112,
+                122,
+                631
+              ],
+              "runeid": 20006,
+              "skillid": 20020
+            },
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+                    "skilldescemblem": "Deal 520 (+80*Hero Level) <font color=\"ffe63c\">True Damage</font> to the target Creep or Minion.\n<font color=\"62f8fe\">Passive</font>: Increases Creep rewards by 60% and reduces damage taken from basic Creeps by 40%. Also grants 15% additional Damage Reduction in the allied jungle during the first 2 min. Cannot share Minion rewards with allied heroes in the first 5 min.\n<font color=\"62f8fe\">Blessing:</font> Accumulate 5 Creep kills, hero kills, or assists to upgrade the spell according to the Jungling Boots' Blessing.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
+                    "skillid": 20020,
+                    "skillname": "Retribution"
+                  },
+                  "battleskillid": 20020,
+                  "skillshortdesc": "Jungle Special"
+                }
+              },
+              "build_pick_rate": 0.0334002400873941,
+              "build_win_rate": 0.5364763951237155,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
+                  "emblemattr": {
+                    "emblemattr": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+                    "emblemattrid": "2000660",
+                    "emblemname": "Mage"
+                  },
+                  "emblemid": 20006,
+                  "emblemname": "Mage"
+                }
+              },
+              "equipid": [
+                2108,
+                3103,
+                3005
+              ],
+              "new_rune_skill": [
+                111,
+                122,
+                631
+              ],
+              "runeid": 20006,
+              "skillid": 20020
+            }
+          ],
+          "hero_name": "尤利恩",
+          "heroid": 116,
+          "real_road": 4
+        },
+        "id": 6228513,
+        "sourceId": 2776688
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

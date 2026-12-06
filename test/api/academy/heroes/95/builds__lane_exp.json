@@ -1,0 +1,148 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796487064852,
+        "_id": "6b143798536dbcd11ccbf559",
+        "_updatedAt": 1796487064852,
+        "data": {
+          "big_rank": "101",
+          "build": [
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+                    "skilldescemblem": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
+                    "skillid": 20070,
+                    "skillname": "Petrify"
+                  },
+                  "battleskillid": 20070,
+                  "skillshortdesc": "AOE Control"
+                }
+              },
+              "build_pick_rate": 0.0357142857142857,
+              "build_win_rate": 0.5555364963120364,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
+                  "emblemattr": {
+                    "emblemattr": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
+                    "emblemattrid": "2000760",
+                    "emblemname": "Fighter"
+                  },
+                  "emblemid": 20007,
+                  "emblemname": "Fighter"
+                }
+              },
+              "equipid": [
+                2013,
+                3009,
+                2208
+              ],
+              "new_rune_skill": [
+                511,
+                721,
+                133
+              ],
+              "runeid": 20007,
+              "skillid": 20070
+            },
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+                    "skilldescemblem": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
+                    "skillid": 20070,
+                    "skillname": "Petrify"
+                  },
+                  "battleskillid": 20070,
+                  "skillshortdesc": "AOE Control"
+                }
+              },
+              "build_pick_rate": 0.0456108256947719,
+              "build_win_rate": 0.552157800096487,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
+                  "emblemattr": {
+                    "emblemattr": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
+                    "emblemattrid": "2000760",
+                    "emblemname": "Fighter"
+                  },
+                  "emblemid": 20007,
+                  "emblemname": "Fighter"
+                }
+              },
+              "equipid": [
+                2013,
+                2208,
+                3204
+              ],
+              "new_rune_skill": [
+                111,
+                721,
+                531
+              ],
+              "runeid": 20007,
+              "skillid": 20070
+            },
+            {
+              "battleskill": {
+                "data": {
+                  "__data": {
+                    "skilldesc": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+                    "skilldescemblem": "Deal 100 (+15*Hero Level) <font color=\"7f62fe\">Magic Damage</font> to nearby enemies, <font color=\"62f8fe\">petrify</font> them for 0.8s, and slow them by 50% for 0.8s afterward.",
+                    "skillicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
+                    "skillid": 20070,
+                    "skillname": "Petrify"
+                  },
+                  "battleskillid": 20070,
+                  "skillshortdesc": "AOE Control"
+                }
+              },
+              "build_pick_rate": 0.0427652750807281,
+              "build_win_rate": 0.607459012559347,
+              "emblem": {
+                "data": {
+                  "attriicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
+                  "emblemattr": {
+                    "emblemattr": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
+                    "emblemattrid": "2000760",
+                    "emblemname": "Fighter"
+                  },
+                  "emblemid": 20007,
+                  "emblemname": "Fighter"
+                }
+              },
+              "equipid": [
+                3009,
+                2013,
+                2208
+              ],
+              "new_rune_skill": [
+                111,
+                721,
+                133
+              ],
+              "runeid": 20007,
+              "skillid": 20070
+            }
+          ],
+          "hero_name": "翀",
+          "heroid": 95,
+          "real_road": 1
+        },
+        "id": 6229157,
+        "sourceId": 2776688
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

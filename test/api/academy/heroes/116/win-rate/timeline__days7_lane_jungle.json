@@ -1,0 +1,55 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796499664720,
+        "_id": "6b1468d015a0b79933b23c0a",
+        "_updatedAt": 1796499664720,
+        "data": {
+          "big_rank": "101",
+          "hero_name": "尤利恩",
+          "heroid": 116,
+          "real_road": 4,
+          "time_win_rate": [
+            {
+              "time_max": 12,
+              "time_min": 10,
+              "win_rate": 0.5639281894576011
+            },
+            {
+              "time_max": 14,
+              "time_min": 12,
+              "win_rate": 0.5185566427112808
+            },
+            {
+              "time_max": 16,
+              "time_min": 14,
+              "win_rate": 0.4960117969002458
+            },
+            {
+              "time_max": 18,
+              "time_min": 16,
+              "win_rate": 0.492642816157999
+            },
+            {
+              "time_max": 20,
+              "time_min": 18,
+              "win_rate": 0.492440961167377
+            },
+            {
+              "time_min": 20,
+              "win_rate": 0.49612226127517
+            }
+          ],
+          "total_win_rate": 0.5105438538479832
+        },
+        "id": 6244251,
+        "sourceId": 2777027
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

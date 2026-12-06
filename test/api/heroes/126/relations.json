@@ -1,0 +1,40 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "data": {
+          "hero": {
+            "data": {
+              "name": "Suyou"
+            }
+          },
+          "hero_id": 126,
+          "relation": {
+            "assist": {
+              "target_hero_id": [
+                14,
+                6
+              ]
+            },
+            "strong": {
+              "target_hero_id": [
+                121,
+                115
+              ]
+            },
+            "weak": {
+              "target_hero_id": [
+                114,
+                77
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

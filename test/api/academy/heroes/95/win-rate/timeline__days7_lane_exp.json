@@ -1,0 +1,55 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796499664720,
+        "_id": "6b1468d015a0b79933b23e84",
+        "_updatedAt": 1796499664720,
+        "data": {
+          "big_rank": "101",
+          "hero_name": "翀",
+          "heroid": 95,
+          "real_road": 1,
+          "time_win_rate": [
+            {
+              "time_max": 12,
+              "time_min": 10,
+              "win_rate": 0.4803544042288186
+            },
+            {
+              "time_max": 14,
+              "time_min": 12,
+              "win_rate": 0.4938884706630396
+            },
+            {
+              "time_max": 16,
+              "time_min": 14,
+              "win_rate": 0.5002422792684945
+            },
+            {
+              "time_max": 18,
+              "time_min": 16,
+              "win_rate": 0.4959256749408093
+            },
+            {
+              "time_max": 20,
+              "time_min": 18,
+              "win_rate": 0.4890248962422315
+            },
+            {
+              "time_min": 20,
+              "win_rate": 0.4868188666979436
+            }
+          ],
+          "total_win_rate": 0.4920885941429667
+        },
+        "id": 6244885,
+        "sourceId": 2777027
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

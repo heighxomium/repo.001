@@ -1,0 +1,55 @@
+{
+  "code": 0,
+  "data": {
+    "records": [
+      {
+        "_createdAt": 1796499664720,
+        "_id": "6b1468d015a0b79933b23a0d",
+        "_updatedAt": 1796499664720,
+        "data": {
+          "big_rank": "101",
+          "hero_name": "彼良良",
+          "heroid": 133,
+          "real_road": 4,
+          "time_win_rate": [
+            {
+              "time_max": 12,
+              "time_min": 10,
+              "win_rate": 0.5189735936509245
+            },
+            {
+              "time_max": 14,
+              "time_min": 12,
+              "win_rate": 0.5084518860490121
+            },
+            {
+              "time_max": 16,
+              "time_min": 14,
+              "win_rate": 0.498756576286718
+            },
+            {
+              "time_max": 18,
+              "time_min": 16,
+              "win_rate": 0.4903953396066497
+            },
+            {
+              "time_max": 20,
+              "time_min": 18,
+              "win_rate": 0.4896797596607574
+            },
+            {
+              "time_min": 20,
+              "win_rate": 0.4904755624912998
+            }
+          ],
+          "total_win_rate": 0.5005073951455293
+        },
+        "id": 6243742,
+        "sourceId": 2777027
+      }
+    ],
+    "total": 1
+  },
+  "message": "OK",
+  "traceID": null
+}

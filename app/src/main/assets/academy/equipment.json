@@ -5,154 +5,325 @@
       "buildsFromId": 0,
       "id": 3531,
       "name": "Magic Boots - Conceal",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Conceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10% Cooldown Reduction<br>",
+        "+150 Extra Max HP<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3532,
+      "name": "Magic Boots - Encourage",
+      "passives": [
+        "Passive - Encourage:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10% Cooldown Reduction<br>",
+        "+150 Extra Max HP<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3533,
       "name": "Magic Boots - Favor",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Favor:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10% Cooldown Reduction<br>",
+        "+150 Extra Max HP<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3534,
       "name": "Magic Boots - Dire Hit",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Dire Hit:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10% Cooldown Reduction<br>",
+        "+150 Extra Max HP<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3541,
       "name": "Arcane Boots - Conceal",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Conceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15 Magic Power<br>",
+        "+10 Magic Penetration<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3542,
       "name": "Arcane Boots - Encourage",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Encourage:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15 Magic Power<br>",
+        "+10 Magic Penetration<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3543,
       "name": "Arcane Boots - Favor",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Favor:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15 Magic Power<br>",
+        "+10 Magic Penetration<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3544,
       "name": "Arcane Boots - Dire Hit",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Dire Hit:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15 Magic Power<br>",
+        "+10 Magic Penetration<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3551,
       "name": "Swift Boots - Conceal",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Conceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15% Extra Attack Speed<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3552,
       "name": "Swift Boots - Encourage",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Encourage:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15% Extra Attack Speed<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3553,
       "name": "Swift Boots - Favor",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Favor:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15% Extra Attack Speed<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3554,
       "name": "Swift Boots - Dire Hit",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Dire Hit:",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+15% Extra Attack Speed<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3561,
       "name": "Rapid Boots- Conceal",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Conceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+65 Movement Speed<br>",
+        "+35% Slow Reduction<br>",
+        "+12 HP Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3562,
       "name": "Rapid Boots - Encourage",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Encourage:",
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+65 Movement Speed<br>",
+        "+35% Slow Reduction<br>",
+        "+12 HP Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3563,
       "name": "Rapid Boots - Favor",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Favor:",
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+65 Movement Speed<br>",
+        "+35% Slow Reduction<br>",
+        "+12 HP Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3564,
       "name": "Rapid Boots - Dire Hit",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Dire Hit:",
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+65 Movement Speed<br>",
+        "+35% Slow Reduction<br>",
+        "+12 HP Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3571,
       "name": "Demon Boots - Conceal",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Conceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10 Mana Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
       "id": 3572,
       "name": "Demon Boots - Encourage",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Encourage:",
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10 Mana Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
@@ -161,13 +332,13 @@
       "passives": [
         "Passive - Favor:",
         "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
-        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
-        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\nDuring the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
       ],
       "stats": [
-        "+40 Movement Speed",
-        "+10 Mana Regen"
+        "+40 Movement Speed<br>",
+        "+10 Mana Regen<br>"
       ],
       "type": "5",
       "typeName": "Roam"
@@ -176,10 +347,19 @@
       "buildsFromId": 0,
       "id": 3574,
       "name": "Demon Boots - Dire Hit",
-      "passives": [],
-      "stats": [],
-      "type": "",
-      "typeName": ""
+      "passives": [
+        "Passive - Dire Hit:",
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>"
+      ],
+      "stats": [
+        "+40 Movement Speed<br>",
+        "+10 Mana Regen<br>"
+      ],
+      "type": "5",
+      "typeName": "Roam"
     },
     {
       "buildsFromId": 0,
@@ -218,7 +398,7 @@
       "typeName": ""
     }
   ],
-  "generatedAt": "2026-12-05T22:10:07Z",
+  "generatedAt": "2026-12-05T23:40:05Z",
   "provider": "Rone Arena API",
   "schemaVersion": 1,
   "sourceEndpoint": "https://arena.rone.dev/api/academy/equipment",

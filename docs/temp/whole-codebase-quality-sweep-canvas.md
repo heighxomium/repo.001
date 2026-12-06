@@ -2,7 +2,7 @@
 title: Whole-Codebase Quality Sweep — Canvas
 type: Plan
 updated: 2026-12-06
-status: Fixed (pass 2)
+status: Fixed (pass 4, CI-verified)
 tags: audit, refactoring, skills, whole-repo
 related: [docs/main/pipeline.md, docs/main/structure.md, docs/temp/history.md]
 ---
@@ -242,6 +242,47 @@ Moved to `scripts/tests/` with `__init__.py`, package-qualified imports, correct
 #### D-4 · MINOR · Root had 16 entries
 `ruff.toml` was necessary (config belongs in root) and `.ruff_cache/` was untracked and
 unignored. Added the ignore; root is now 15 real entries, inside the guideline.
+
+### Third and fourth passes (structural)
+
+#### K-8 · MAJOR · `Models.kt` was 1,366 lines doing three jobs
+26 data classes + a 680-line tolerant JSON parser + the process-wide store.
+`android-code-review` flags a 500+ line file that mixes data, logic and state.
+
+**Split:** `Models.kt` (565) keeps the constants, `RoleTypes` and the data classes;
+`JsonLoader.kt` (694) keeps the private `JSONArray`/`JSONObject` helpers and the parser;
+`GameData.kt` (131) keeps the store, which is the parser's only consumer.
+Same package, so no import churn. Verified mechanically: all 42 top-level declarations
+present, none added, per-file brace/paren balance, no private helper crossing a file
+boundary, and every type the two new files reference still resolves.
+
+#### K-9 · BLOCKER (caught by CI, not by me) · `LoadingState()` in a non-composable context
+The first attempt put the loading branch inside the `NavHost` **builder** lambda, which is
+not `@Composable`; `:app:compileDebugKotlin` failed with "`@Composable` invocations can
+only happen from the context of a `@Composable` function". Fixed by hoisting the check
+into the Scaffold's composable body as an `if/else`. Recorded because it shows the limit of
+this environment: no local Kotlin compiler, so CI is the only compiler, and static
+brace-balance checks cannot catch a composable-context error.
+
+#### K-10 · REGISTER · Remaining large files, deliberately not split
+`HeroDetailScreen` (928), `ItemDetailScreen` (847), `HeroesScreen` (776),
+`OverlayWidgets` (668), `SettingsScreen` (663), `HomeScreen` (650), `JsonLoader` (694).
+Each is one cohesive screen or widget file with a single public entry point; the long
+functions are declarative Compose trees, not branching logic. Splitting them means moving
+nested composables across files and re-threading parameters — a large diff whose only
+verification would be a CI round-trip per attempt. Deferred with reason: the access-risk
+outweighs the readability gain, and the review skill's actual threshold (500+ lines **and**
+mixed responsibilities) no longer applies to `Models.kt`.
+
+#### Verification
+
+| Gate | Result |
+|---|---|
+| `ci` (Kotlin compile, unit tests, lint, debug APK) | pass |
+| `python-tests` (ruff, 270 tests, asset validator) | pass |
+| `ruff check scripts` | clean (was 126 findings) |
+| `python3 scripts/validate_assets.py` | pass, 2 pre-existing warnings |
+| Release/CDN/dataset jobs | skipped, as expected on a PR |
 
 ## 2. Fix order
 

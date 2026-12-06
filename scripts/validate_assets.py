@@ -349,9 +349,21 @@ for h in heroes:
         if not isinstance(order, list) or not all(type(level) is int and level > 0 for level in order):
             check(False, f"{name}: skillOrder must be an array of positive integers")
 
-    for position, skill in enumerate(h.get("skills") or [], start=1):
+    skills_list = h.get("skills") or []
+    # Every hero ships a full kit: a passive plus at least three active skills.
+    # A shorter list means the source dropped entries (the 4-active-ability
+    # heroes carry a Skill 3 between Skill 2 and the Ultimate), so fail loudly.
+    check(len(skills_list) >= 4,
+          f"{name}: skills has {len(skills_list)} entries; expected at least 4 (passive + 3 actives)")
+    for position, skill in enumerate(skills_list, start=1):
         if not isinstance(skill, dict):
             continue
+        check(isinstance(skill.get("name"), str) and skill["name"].strip(),
+              f"{name}: skills[{position}].name must be a non-empty string")
+        check(isinstance(skill.get("type"), str) and skill["type"].strip(),
+              f"{name}: skills[{position}].type must be a non-empty string")
+        check(isinstance(skill.get("description"), str) and skill["description"].strip(),
+              f"{name}: skills[{position}].description must be a non-empty string")
         if "skillId" in skill:
             check(type(skill["skillId"]) is int and skill["skillId"] > 0,
                   f"{name}: skills[{position}].skillId must be a positive integer")

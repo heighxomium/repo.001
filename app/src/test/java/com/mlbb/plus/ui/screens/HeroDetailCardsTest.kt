@@ -12,6 +12,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -124,5 +125,29 @@ class HeroDetailCardsTest {
                 .assertExists()
         }
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
+    }
+
+    @Test
+    fun fourAbilityHeroRendersTheWholeKitIncludingSkillThree() {
+        // Regression for the 4-active-ability heroes (Fredrinn, Yu Zhong, Sun,
+        // Zhask, Popol and Kupa): the kit carries a Skill 3 between Skill 2 and
+        // the Ultimate, and every entry must reach the Skills card.
+        val fourAbilityHero = GameData.heroes.first { candidate -> candidate.name == "Fredrinn" }
+        assertEquals(
+            listOf("Passive", "Skill 1", "Skill 2", "Skill 3", "Ultimate"),
+            fourAbilityHero.skills.map { skill -> skill.type },
+        )
+
+        composeRule.setContent {
+            MLBBPlusTheme {
+                HeroDetailScreen(hero = fourAbilityHero)
+            }
+        }
+
+        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_body").assertExists()
+        fourAbilityHero.skills.forEach { skill ->
+            composeRule.onNodeWithText(skill.name, useUnmergedTree = true).assertExists()
+        }
     }
 }

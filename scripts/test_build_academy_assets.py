@@ -212,6 +212,31 @@ class ProjectionTests(unittest.TestCase):
         with self.assertRaises(RoneError):
             academy.project_game_version(_version_payload([(100, "")]))
 
+    def test_text_strips_upstream_markup(self):
+        # The Academy feed wraps highlighted words in <font> tags and separates stat
+        # lines with <br>; the app renders these fields as plain Text, so the producer
+        # must ship plain text (the refreshed bundle carried 65 <font> tags).
+        self.assertEqual(academy._text('<font color="ffe63c">Blessing</font>: Accumulate 1000 Gold'),
+                         "Blessing: Accumulate 1000 Gold")
+        self.assertEqual(academy._text("+40 Movement Speed<br>"), "+40 Movement Speed")
+        self.assertEqual(academy._text("Swift: +10% movement speed"), "Swift: +10% movement speed")
+        self.assertEqual(academy._text('<font color="A4AAC7">During the first 5 minutes</font> &amp; more\n  lines'),
+                         "During the first 5 minutes & more lines")
+        self.assertEqual(academy._text(None), "")
+        self.assertEqual(academy._text(42), "")
+        self.assertEqual(academy._text("  spaced   out  "), "spaced out")
+
+    def test_equipment_passives_and_stats_are_plain_text(self):
+        equipment = academy.project_equipment(
+            _envelope([_equipment(10002, "Bud of Hope")]),
+            _envelope([_equipment(10002, "Bud of Hope",
+                                  tips="+40 Movement Speed<br>+10 Mana Regen",
+                                  skills=('<font color="ffe63c">Swift</font>: +10% movement speed',))]),
+        )
+        entry = equipment[0]
+        self.assertEqual(entry["stats"], ["+40 Movement Speed", "+10 Mana Regen"])
+        self.assertEqual(entry["passives"], ["Swift: +10% movement speed"])
+
     def test_split_stat_tips(self):
         self.assertEqual(academy.split_stat_tips("+40 Movement Speed+10 Mana Regen"),
                          ["+40 Movement Speed", "+10 Mana Regen"])

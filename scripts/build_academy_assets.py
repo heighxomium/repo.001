@@ -40,6 +40,7 @@ write records the target does not contain, and replaces files atomically.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import logging
 import re
@@ -119,8 +120,22 @@ def _data_of(record: Mapping[str, Any], endpoint: str, index: int) -> Mapping[st
     return data
 
 
+_TAG = re.compile(r"<[^>]+>")
+
+
 def _text(value: Any) -> str:
-    return value.strip() if isinstance(value, str) else ""
+    """Plain text from an upstream string.
+
+    The Academy feed wraps highlighted words in `<font color="...">...</font>` and
+    separates stat lines with `<br>`; the app renders these fields as plain `Text`,
+    so the markup is removed here (at the producer) rather than shown literally.
+    Entities are unescaped and runs of whitespace collapsed so the shipped JSON is
+    clean single-line text.
+    """
+    if not isinstance(value, str):
+        return ""
+    without_tags = _TAG.sub("", value)
+    return " ".join(html.unescape(without_tags).split())
 
 
 def _positive_number(value: Any, field: str) -> int:

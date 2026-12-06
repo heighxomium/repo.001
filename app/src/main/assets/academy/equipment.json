@@ -3,11 +3,2129 @@
   "equipment": [
     {
       "buildsFromId": 0,
+      "id": 1001,
+      "name": "Dagger",
+      "passives": [],
+      "stats": [
+        "+15 Extra Physical Attack"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1002,
+      "name": "Knife",
+      "passives": [],
+      "stats": [
+        "+10% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1003,
+      "name": "Javelin",
+      "passives": [],
+      "stats": [
+        "+8% Crit Chance"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1004,
+      "name": "Vampire Mallet",
+      "passives": [],
+      "stats": [
+        "+8 Extra Physical Attack",
+        "+8% Lifesteal"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1005,
+      "name": "Iron Hunting Bow",
+      "passives": [],
+      "stats": [
+        "+10 Extra Physical Attack",
+        "+5% Cooldown Reduction"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1006,
+      "name": "Regular Spear",
+      "passives": [],
+      "stats": [
+        "+20 Extra Physical Attack",
+        "+10% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1007,
+      "name": "Swift Crossbow",
+      "passives": [
+        "Crossbow: Each Basic Attack deals 40 extra Adaptive Damage.",
+        "Impulse: Basic Attacks grant 3% extra Attack Speed for 3s, capped at 5 stacks."
+      ],
+      "stats": [
+        "+20% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1008,
+      "name": "Expert Gloves",
+      "passives": [],
+      "stats": [
+        "+30 Adaptive Attack"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1010,
+      "name": "Power Potion",
+      "passives": [
+        "Increase power: Upon purchase, grants 30 Physical Attack and 15% Lifesteal for 120s."
+      ],
+      "stats": [],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1101,
+      "name": "Mystery Codex",
+      "passives": [],
+      "stats": [
+        "+15 Magic Power"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1102,
+      "name": "Power Crystal",
+      "passives": [],
+      "stats": [
+        "+280 Mana"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1103,
+      "name": "Magic Necklace",
+      "passives": [],
+      "stats": [
+        "+2 Mana Regen"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1104,
+      "name": "Book of Sages",
+      "passives": [],
+      "stats": [
+        "+8 Magic Power",
+        "+5% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1105,
+      "name": "Mystic Container",
+      "passives": [],
+      "stats": [
+        "+15 Magic Power",
+        "+8% Spell Vamp"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1110,
+      "name": "Magic Potion",
+      "passives": [
+        "Increase power: Upon purchase, grants 30 extra Magic Power and 10% Cooldown Reduction for 120s."
+      ],
+      "stats": [],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1111,
+      "name": "Throw Forbidden",
+      "passives": [
+        "Heavy Mountain: Become immune to allied Jawhead's Ejector in this match."
+      ],
+      "stats": [],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1112,
+      "name": "Broken Heart",
+      "passives": [
+        "Heart Broken: Become immune to allied Cecilion's Moonlit Waltz in this match."
+      ],
+      "stats": [],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1113,
+      "name": "Allow Throw",
+      "passives": [
+        "Trust: Allow allied Jawhead to fling you."
+      ],
+      "stats": [],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1114,
+      "name": "Resonating Heart",
+      "passives": [
+        "Restore: Allow allied Cecilion to use Moonlit Waltz on the user of this equipment."
+      ],
+      "stats": [],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1201,
+      "name": "Vitality Crystal",
+      "passives": [],
+      "stats": [
+        "+230 Extra Max HP"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1202,
+      "name": "Leather Jerkin",
+      "passives": [],
+      "stats": [
+        "+14 Extra Physical Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1203,
+      "name": "Magic Resist Cloak",
+      "passives": [],
+      "stats": [
+        "+14 Extra Magic Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1204,
+      "name": "Healing Necklace",
+      "passives": [],
+      "stats": [
+        "+4 HP Regen"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1205,
+      "name": "Hero's Ring",
+      "passives": [],
+      "stats": [
+        "+150 Extra Max HP",
+        "+5% Cooldown Reduction"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1210,
+      "name": "Rock Potion",
+      "passives": [
+        "Increase power: Upon purchase, grants 500 Max HP and 5% Damage Reduction for 120s."
+      ],
+      "stats": [],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1301,
+      "name": "Boots",
+      "passives": [],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1401,
+      "name": "Hunter's Knife",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1411,
+      "name": "Ice Hunter's Speed Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1412,
+      "name": "Flame Hunter's Speed Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1413,
+      "name": "Behemoth Hunter's Speed Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1501,
+      "name": "Wooden Mask",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1511,
+      "name": "Roaming Boots - Conceal",
+      "passives": [
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1512,
+      "name": "Roaming Boots - Encourage",
+      "passives": [
+        "Passive - Encourage:",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1513,
+      "name": "Roaming Boots - Favor",
+      "passives": [
+        "Passive - Favor:",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 1514,
+      "name": "Roaming Boots - Dire Hit",
+      "passives": [
+        "Passive - Dire Hit:",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+20 Movement Speed"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2001,
+      "name": "Legion Sword",
+      "passives": [],
+      "stats": [
+        "+60 Extra Physical Attack"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2002,
+      "name": "Ogre Tomahawk",
+      "passives": [],
+      "stats": [
+        "+25 Extra Physical Attack",
+        "+230 Extra Max HP"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2003,
+      "name": "Rogue Meteor",
+      "passives": [],
+      "stats": [
+        "+15% Extra Attack Speed",
+        "+10% Crit Chance"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2004,
+      "name": "Fury hammer",
+      "passives": [],
+      "stats": [
+        "+12Physical Penetration",
+        "+35 Extra Physical Attack"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2005,
+      "name": "Magic Blade",
+      "passives": [
+        "Lifeline: When taking damage that reduces HP below 30%, gain a (+60*Hero Level) shield and 50% Movement Speed that rapidly decays over 3s. This effect has a 60s cooldown."
+      ],
+      "stats": [
+        "+25 Extra Physical Attack",
+        "+10% Lifesteal"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2006,
+      "name": "Demon Hunter Sword",
+      "passives": [
+        "Engulf: Basic Attacks deal 8% of the target's current HP as extra Physical Damage (capped at 60 against minions).",
+        "Devour: Each Basic Attack recovers 10(+4*Hero Level) HP. This effect is halved against minions."
+      ],
+      "stats": [
+        "+35 Extra Physical Attack",
+        "+20% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2007,
+      "name": "Deadly Blade",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2008,
+      "name": "Corrosion Scythe",
+      "passives": [
+        "Corrosion: Basic Attacks gain 80 extra Physical Damage and slow the target by 8% (halved for ranged Basic Attacks) for 1.5s. Stacks up to 5 times.",
+        "Impulse: Basic Attacks grant 6% extra Attack Speed for 3s, capped at 5 stacks."
+      ],
+      "stats": [
+        "+30 Extra Physical Attack",
+        "+5% Movement Speed",
+        "+30% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2009,
+      "name": "Golden Staff",
+      "passives": [
+        "Swift: Every 1% extra Crit Chance gained is converted into 1% extra Attack Speed.",
+        "Endless Strike: After every 2 non-Crit Basic Attacks, the Attack Speed of the next Basic Attack is increased by 80% (and Attack Speed cap is increased to 500%) and triggers Attack Effects an additional 2 time(s)."
+      ],
+      "stats": [
+        "+55 Extra Physical Attack",
+        "+15% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2010,
+      "name": "Greedy Crusher (removed)",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2011,
+      "name": "Wind of Nature",
+      "passives": [
+        "Wind Chant: Immune to all Physical Damage"
+      ],
+      "stats": [
+        "+30 Extra Physical Attack",
+        "+20% Extra Attack Speed",
+        "+10% Lifesteal"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2012,
+      "name": "Evil Hunter (removed)",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2013,
+      "name": "War Axe",
+      "passives": [
+        "Fighting Spirit: Attacks grant 12 extra Physical Attack per second for 4s, up to 6 stacks. Deals extra 10% True Damage based on the damage dealt (no damage reduction counted) at full stacks. Marksmen, Mages, and Supports only receive 50% of these stacked effects."
+      ],
+      "stats": [
+        "+35 Extra Physical Attack",
+        "+400 Extra Max HP",
+        "+10% Cooldown Reduction",
+        "+8% Hybrid Lifesteal"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2014,
+      "name": "Sky Piercer",
+      "passives": [
+        "Lethality: After dealing damage to an enemy hero, executes the hero if their HP is lower than 4%. Gains 10 stack(s) of Lethality for each kill and loses 30% of current stack(s) for each death. Each stack of Lethality increases the HP threshold of the execute effect by 0.1%, stacking up to 80 times."
+      ],
+      "stats": [
+        "+60 Adaptive Attack",
+        "+15 Movement Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2015,
+      "name": "百战神斧（已废弃）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2101,
+      "name": "Magic Wand",
+      "passives": [],
+      "stats": [
+        "+45 Magic Power"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2102,
+      "name": "Tome of Evil",
+      "passives": [],
+      "stats": [
+        "+30 Magic Power",
+        "+2 Mana Regen",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2103,
+      "name": "Azure Blade",
+      "passives": [
+        "Judgement: After casting a skill, the next Basic Attack within 3s deals 50 extra True Damage (1.5s cooldown)."
+      ],
+      "stats": [
+        "+5 Mana Regen",
+        "+5% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2104,
+      "name": "Exotic Veil",
+      "passives": [],
+      "stats": [
+        "+30 Magic Power",
+        "+5% Movement Speed"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2105,
+      "name": "Elegant Gem",
+      "passives": [
+        "Gift: When HP drops below 50%, recovers 15% of HP over the next 3s. When Mana drops below 50%, restores 15% of Mana over the next 3s. Cooldown: 60s."
+      ],
+      "stats": [
+        "+300 Extra Max HP",
+        "+380 Mana"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2106,
+      "name": "Enchanted Talisman",
+      "passives": [
+        "Mana Spring: Regenerates 15% Max Mana every 10s.",
+        "Magic Mastery: Max Cooldown Reduction is increased by 5%."
+      ],
+      "stats": [
+        "+75 Magic Power",
+        "+300 Extra Max HP",
+        "+15% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2107,
+      "name": "Winter Crown",
+      "passives": [
+        "Frozen: Upon use, becomes frozen but immune to all damage and effects."
+      ],
+      "stats": [
+        "+45 Adaptive Attack",
+        "+400 Extra Max HP",
+        "+5% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2108,
+      "name": "Feather of Heaven",
+      "passives": [
+        "Affliction: Each Basic Attack deals extra 50 (+0.3 Total Magic Power) Magic Damage.",
+        "Impulse: Basic Attacks grant 6% extra Attack Speed for 3s, capped at 5 stacks."
+      ],
+      "stats": [
+        "+60 Magic Power",
+        "+20% Extra Attack Speed",
+        "+10% Lifesteal",
+        "+5% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2110,
+      "name": "锁魂项链（已删除）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2111,
+      "name": "Shadow Twinblades",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2112,
+      "name": "Wishing Lantern",
+      "passives": [
+        "Butterfly Goddess: For every 900 Magic Damage dealt to an enemy hero (calculated before Damage Reduction), a Butterfly Goddess is summoned to attack the enemy hero, dealing Magic Damage equal to 8% of their current HP."
+      ],
+      "stats": [
+        "+75 Magic Power",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2113,
+      "name": "寒冬权杖（已废弃）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2201,
+      "name": "Ares Belt",
+      "passives": [],
+      "stats": [
+        "+600 Extra Max HP"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2202,
+      "name": "Molten Essence",
+      "passives": [
+        "Burning Soul: Deals (+0.006 Total HP) Magic Damage to nearby enemies per second. This damage is increased by 125(+15*Hero Level)% against creeps and minions."
+      ],
+      "stats": [
+        "+540 Extra Max HP"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2203,
+      "name": "Silence Robe",
+      "passives": [],
+      "stats": [
+        "+540 Extra Max HP",
+        "+23 Extra Magic Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2204,
+      "name": "Black Ice Shield",
+      "passives": [
+        "Fortress Shield: For each enemy hero within 3.5 units, Physical & Magic Defense is increased by 4, up to 20."
+      ],
+      "stats": [
+        "+20 Extra Physical Defense",
+        "+20 Extra Magic Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2205,
+      "name": "Dreadnaught Armor",
+      "passives": [
+        "Deter: When hit by a skill, reduces the attacker's Physical Damage by 4% for 2s (this effect stacks up to 3 times)."
+      ],
+      "stats": [
+        "+30 Extra Physical Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2206,
+      "name": "Steel Legplates",
+      "passives": [],
+      "stats": [
+        "+35 Extra Physical Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2207,
+      "name": "Blade Armor",
+      "passives": [
+        "Bladed Armor: When struck by a Basic Attack, deals Physical Damage equal to 30 (+0.02 Total Physical Defense)% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1s."
+      ],
+      "stats": [
+        "+20% Crit Damage Reduction",
+        "+80 Extra Physical Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2208,
+      "name": "Queen's Wings",
+      "passives": [
+        "Demonize: When HP drops below 40%, gains 30% Damage Reduction for 3s and reduces skill cooldowns by 2s. The effect has a 60s cooldown.",
+        "Defiance: For every 1% HP lost, damage is increased by 0.25%, up to 15%."
+      ],
+      "stats": [
+        "+750 Extra Max HP",
+        "+30 Adaptive Attack",
+        "+10% Cooldown Reduction",
+        "+10% Spell Vamp"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2209,
+      "name": "雷霆腰带（已废弃）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2210,
+      "name": "Ares Crown (removed)",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2211,
+      "name": "女王之翼（已废弃）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2212,
+      "name": "Thunder Belt",
+      "passives": [
+        "Thunderbolt: Every 4s, the next Basic Attack deals 50 (+1 Extra Physical Defense) (+1 Extra Magic Defense) extra True Damage to the target and enemies around them, and briefly slows them by 99%. Hybrid Defense permanently increases by 1 each time the attack hits an enemy hero. This effect is reduced to 50% for Marksmen and Mages."
+      ],
+      "stats": [
+        "+600 Extra Max HP",
+        "+15 Extra Physical Defense",
+        "+15 Extra Magic Defense",
+        "+20 Movement Speed"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2301,
+      "name": "Warrior Boots",
+      "passives": [
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2302,
+      "name": "Tough Boots",
+      "passives": [
+        "Fortitude: CC and Slow Duration reduced by 25%"
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2303,
+      "name": "Magic Boots",
+      "passives": [],
+      "stats": [
+        "+40 Movement Speed",
+        "+10% Cooldown Reduction",
+        "+150 Extra Max HP"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2304,
+      "name": "Arcane Boots",
+      "passives": [],
+      "stats": [
+        "+40 Movement Speed",
+        "+15 Magic Power",
+        "+10 Magic Penetration"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2305,
+      "name": "Swift Boots",
+      "passives": [],
+      "stats": [
+        "+40 Movement Speed",
+        "+15% Extra Attack Speed"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2306,
+      "name": "Rapid Boots",
+      "passives": [
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage."
+      ],
+      "stats": [
+        "+65 Movement Speed",
+        "+35% Slow Reduction",
+        "+12 HP Regen"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2308,
+      "name": "Demon Boots",
+      "passives": [
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)"
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10 Mana Regen"
+      ],
+      "type": "3",
+      "typeName": "Movement"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2401,
+      "name": "Curse Sword",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2402,
+      "name": "Pillager Axe",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2403,
+      "name": "Nimble Blade",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 2501,
+      "name": "Iron Mask",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3001,
+      "name": "Malefic Roar",
+      "passives": [
+        "Armor Buster: Increase Physical Penetration by 30%.",
+        "Breaker: When attacking an enemy, gains 0.1% extra Physical Penetration for each point of the enemy's Physical Defense, capped at 30%."
+      ],
+      "stats": [
+        "+60 Extra Physical Attack"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3002,
+      "name": "Haas' Claws",
+      "passives": [
+        "Frenzy: Critical strikes grant 20% Attack Speed for 2s."
+      ],
+      "stats": [
+        "+20% Lifesteal",
+        "+40 Extra Physical Attack",
+        "+15% Extra Attack Speed",
+        "+20% Crit Chance"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3003,
+      "name": "Berserker's Fury",
+      "passives": [
+        "Doom: Critical strikes grant 5% extra Physical Attack for 2s."
+      ],
+      "stats": [
+        "+40% Crit Damage",
+        "+65 Extra Physical Attack",
+        "+25% Crit Chance"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3004,
+      "name": "Endless Battle",
+      "passives": [
+        "Divine Justice: After casting a skill, the next Basic Attack within 3s deals (+0.6 Total Physical Attack) extra True Damage and recovers 80 (+0.4 Total Physical Attack) HP (1.5s cooldown)."
+      ],
+      "stats": [
+        "+60 Extra Physical Attack",
+        "+250 Extra Max HP",
+        "+10% Cooldown Reduction",
+        "+5% Movement Speed",
+        "+5 Mana Regen"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3005,
+      "name": "Windtalker",
+      "passives": [
+        "Typhoon: Every 5-2s (reduced by 0.2s for each Basic Attack), the next Basic Attack will hit up to 3 enemy units for 150-362 Magic Damage. (This attack can Crit and the damage increases to 200% against Minions.)"
+      ],
+      "stats": [
+        "+35% Extra Attack Speed",
+        "+20% Crit Chance",
+        "+20 Movement Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3006,
+      "name": "Scarlet Phantom",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3007,
+      "name": "Blade of the Heptaseas",
+      "passives": [
+        "Ambush: If no damage is taken or dealt within 5s (excluding from Minions or Creeps), the next Basic Attack will deal an additional 160 (+0.4 Total Physical Attack) Physical Damage and slow the target by 40% for 1.5s."
+      ],
+      "stats": [
+        "+15Physical Penetration",
+        "+70 Extra Physical Attack",
+        "+250 Extra Max HP"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3008,
+      "name": "Blade of Despair",
+      "passives": [
+        "Despair: Dealing damage to non-Minion enemies below 50% HP increases Physical Attack by 25% for 2s (takes effect before the damage is dealt)."
+      ],
+      "stats": [
+        "+160 Extra Physical Attack",
+        "+5% Movement Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3009,
+      "name": "Hunter Strike",
+      "passives": [
+        "Retribution: Dealing damage to the same enemy hero or creep 5 times in a row grants 50% extra Movement Speed that decays over 3s (8s cooldown)."
+      ],
+      "stats": [
+        "+15Physical Penetration",
+        "+80 Extra Physical Attack",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3010,
+      "name": "Bloodlust Axe",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3011,
+      "name": "Goldshine Hammer (removed)",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3012,
+      "name": "Rose Gold Meteor",
+      "passives": [
+        "Dragon Scale: Every 4 extra Physical Attack increases Hybrid Defense by 1, up to 50 (effect is halved if Main Role is not Fighter).",
+        "Lifeline: When taking damage that reduces HP below 30%, gain a (+120*Hero Level) shield and 50% Movement Speed that rapidly decays over 3s. This effect has a 60s cooldown."
+      ],
+      "stats": [
+        "+30 Extra Physical Attack",
+        "+20% Extra Attack Speed",
+        "+10% Lifesteal"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3013,
+      "name": "Sea Halberd",
+      "passives": [
+        "Lifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3s.",
+        "Punish: Increase damage by 8% against enemy heroes with higher extra HP."
+      ],
+      "stats": [
+        "+80 Extra Physical Attack",
+        "+20% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3014,
+      "name": "Great Dragon Spear",
+      "passives": [
+        "Supreme Warrior: After casting an Ultimate, increase Movement Speed by 30% for 7.5s. This effect has a 15s cooldown."
+      ],
+      "stats": [
+        "+70 Extra Physical Attack",
+        "+10% Cooldown Reduction",
+        "+20% Crit Chance"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3015,
+      "name": "Malefic Gun",
+      "passives": [
+        "Armor Buster: Increase Physical Penetration by 30%.",
+        "Malefic Energy: Increases Basic Attack range by 12%. When hitting a target, gains 10% Movement Speed for 0.5s."
+      ],
+      "stats": [
+        "+40 Extra Physical Attack",
+        "+20% Extra Attack Speed"
+      ],
+      "type": "0",
+      "typeName": "Attack"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3101,
+      "name": "Divine Glaive",
+      "passives": [
+        "Spellbreaker: When attacking an enemy, gains 0.1% extra Magic Penetration for each point of the enemy's Magic Defense, capped at 20%."
+      ],
+      "stats": [
+        "+40% Magic Penetration",
+        "+60 Magic Power"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3102,
+      "name": "Holy Crystal",
+      "passives": [
+        "Mystery: Gains 21%-35% extra Magic Power (scales with level)."
+      ],
+      "stats": [
+        "+165 Magic Power"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3103,
+      "name": "Concentrated Energy",
+      "passives": [
+        "Recharge: Increases Magic Power by 5 after dealing Magic Damage (this effect stacks up to 6 times and can only gain 1 stack every 0.4s). When reaching full stacks, increases Magic Damage by 12% for 5s."
+      ],
+      "stats": [
+        "+20% Hybrid Lifesteal",
+        "+75 Magic Power",
+        "+400 Extra Max HP"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3104,
+      "name": "Ice Queen Wand",
+      "passives": [
+        "Ice Bound: When a skill deals damage to an enemy hero, it will also slow them by 10% for 2s (stacks up to 3 times). This effect has a 0.4s cooldown."
+      ],
+      "stats": [
+        "+60 Magic Power",
+        "+10% Spell Vamp",
+        "+300 Extra Max HP",
+        "+7% Movement Speed"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3105,
+      "name": "Glowing Wand",
+      "passives": [
+        "Scorch: Dealing Magic Damage burns the targets for 3s, also dealing extra Magic Damage equal to 1% of the target's Max HP per second.",
+        "Lifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3s."
+      ],
+      "stats": [
+        "+60 Magic Power",
+        "+300 Extra Max HP",
+        "+5% Movement Speed"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3106,
+      "name": "Starlium Scythe",
+      "passives": [
+        "Crisis: After casting a skill, the next Basic Attack within 3s deals 100 (+1 Total Magic Power) extra True Damage and reduces the target's Movement Speed by 40% for 1.5s (5s cooldown)."
+      ],
+      "stats": [
+        "+75 Magic Power",
+        "+10% Cooldown Reduction",
+        "+8% Hybrid Lifesteal",
+        "+6 Mana Regen"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3107,
+      "name": "命运刻钟（已废弃）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3108,
+      "name": "Blood Wings",
+      "passives": [
+        "Guard: Gains a 800 (+1 Total Magic Power) Shield that will regenerate 20s after being damaged. The Shield also grants 30 Movement Speed while it lasts and 150 Movement Speed for 1s after it breaks."
+      ],
+      "stats": [
+        "+90 Magic Power"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3109,
+      "name": "Fleeting Time",
+      "passives": [
+        "Timestream: Hero kills or assists reduce the Ultimate's current cooldown by 30%."
+      ],
+      "stats": [
+        "+30 Adaptive Attack",
+        "+600 Extra Max HP",
+        "+15% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3110,
+      "name": "Lightning Truncheon",
+      "passives": [
+        "Resonate: Every 6s, the next skill echoes, dealing 255 (+0.85 Total Magic Power) extra Magic Damage to all enemies in range."
+      ],
+      "stats": [
+        "+75 Magic Power",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3111,
+      "name": "Genius Wand",
+      "passives": [
+        "Magic: Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5(+0.5*Hero Level) for 2s. Stacks up to 3 times."
+      ],
+      "stats": [
+        "+10Magic Penetration",
+        "+75 Magic Power",
+        "+5% Movement Speed"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3112,
+      "name": "Flask of the Oasis",
+      "passives": [
+        "Blessing: When casting a healing or shield skill, if the target's HP is below 35% or falls below 35% within 3s, they will get a (+100*Hero Level) shield that lasts 3s. When this effect triggers, it also reduces the cooldown of the caster's skills by 2s. This effect can only trigger once every 60s on the same target, and will not trigger on self-only healing and shield skills."
+      ],
+      "stats": [
+        "+12% Healing Effect",
+        "+60 Magic Power",
+        "+300 Extra Max HP",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3113,
+      "name": "Clock of Destiny",
+      "passives": [
+        "Destiny: Gains 4.5(+0.5*Hero Level) Hybrid Defense for 5s when dealing Magic Damage to enemy heroes, stacking up to 6 times (can gain 1 stack every 0.4s).",
+        "Gift: When HP drops below 50%, recovers 15% of HP over the next 3s. When Mana drops below 50%, restores 15% of Mana over the next 3s. Cooldown: 60s."
+      ],
+      "stats": [
+        "+45 Magic Power",
+        "+400 Extra Max HP",
+        "+400 Mana",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "1",
+      "typeName": "Magic"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3201,
+      "name": "Cursed Helmet",
+      "passives": [
+        "Burning Soul: Deals (+0.012 Total HP) Magic Damage to nearby enemies per second. This damage is increased by 125(+15*Hero Level)% against creeps and minions.",
+        "Curse: Dealing damage with Burning Soul will reduce the target's Hybrid Defense by 3 for 3s. Stacks up to 3 times."
+      ],
+      "stats": [
+        "+1200 Extra Max HP",
+        "+20 Extra Magic Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3202,
+      "name": "Guardian Helmet",
+      "passives": [
+        "Recovery: After 5s out of combat, recover (+0.025 Total HP) HP per second.",
+        "Defender: Upon taking more than 500 damage in a single instance, recover 30 (+0.003 Total HP)% HP from the excess damage beyond that amount."
+      ],
+      "stats": [
+        "+1800 Extra Max HP",
+        "+20 HP Regen"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3203,
+      "name": "Antique Cuirass",
+      "passives": [
+        "Deter: When hit by a skill, reduces the attacker's Physical Damage by 6% for 2s (this effect stacks up to 3 times)."
+      ],
+      "stats": [
+        "+920 Extra Max HP",
+        "+40 Extra Physical Defense",
+        "+4 HP Regen"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3204,
+      "name": "Oracle",
+      "passives": [
+        "Bless: Received Shield and HP Regen effects are increased by 25%."
+      ],
+      "stats": [
+        "+850 Extra Max HP",
+        "+20 Extra Physical Defense",
+        "+20 Extra Magic Defense",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3205,
+      "name": "Athena's Shield",
+      "passives": [
+        "Shield: Upon taking Magic Damage from enemy hero skills or Basic Attacks, reduces Magic Damage taken by 25% for 3s (including the damage that triggers the effect). Regains this effect 5s after leaving combat."
+      ],
+      "stats": [
+        "+900 Extra Max HP",
+        "+48 Extra Magic Defense",
+        "+2 HP Regen"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3206,
+      "name": "Dominance Ice",
+      "passives": [
+        "Fortress Shield: For each enemy hero within 3.5 units, Physical & Magic Defense is increased by 8, up to 40.",
+        "Lifebane: Reduces shield and HP Regen of nearby enemies within 3.5 units to 60% of normal for 1s."
+      ],
+      "stats": [
+        "+40 Extra Physical Defense",
+        "+40 Extra Magic Defense",
+        "+5% Movement Speed"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3207,
+      "name": "Immortality",
+      "passives": [
+        "Immortal: Resurrect 2.5s upon death and get 16% HP and a shield that can absorb 150(+70*Hero Level) damage. Shield lasts 3s. This effect has a 210s cooldown."
+      ],
+      "stats": [
+        "+850 Extra Max HP",
+        "+15 Extra Physical Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3208,
+      "name": "Brute Force Breastplate",
+      "passives": [
+        "Brute Force: Each second after dealing damage, gain 8 extra Adaptive Attack and 2% extra Movement Speed for 4s, up to 6 stacks. Gain 25% extra Control Duration Reduction at full stacks."
+      ],
+      "stats": [
+        "+800 Extra Max HP",
+        "+20 Extra Physical Defense",
+        "+10% Cooldown Reduction"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3209,
+      "name": "Twilight Armor (Discarded)",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3210,
+      "name": "Radiant Armor",
+      "passives": [
+        "Holy Blessing: Taking Magic Damage grants 5(+1*Hero Level) Magic Defense for 5s, up to 6 stacks (can only gain 1 stack(s) every 0.4s)."
+      ],
+      "stats": [
+        "+950 Extra Max HP",
+        "+40 Extra Magic Defense",
+        "+12 HP Regen"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3211,
+      "name": "破碎流年（已废弃）",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3212,
+      "name": "Chastise Pauldron",
+      "passives": [
+        "Chastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 75% of normal for 2s.",
+        "Redemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2s. This effect has a 60s cooldown."
+      ],
+      "stats": [
+        "+900 Extra Max HP",
+        "+40 Extra Physical Defense"
+      ],
+      "type": "2",
+      "typeName": "Defense"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3401,
+      "name": "Star Shard",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3402,
+      "name": "Beast Killer",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3403,
+      "name": "Raptor Machete",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3411,
+      "name": "Ice Hunter's Warrior Boots",
+      "passives": [
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3412,
+      "name": "Flame Hunter's Warrior Boots",
+      "passives": [
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3413,
+      "name": "Behemoth Hunter's Warrior Boots",
+      "passives": [
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3421,
+      "name": "Ice Hunter's Tough Boots",
+      "passives": [
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3422,
+      "name": "Flame Hunter's Tough Boots",
+      "passives": [
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3423,
+      "name": "Behemoth Hunter's Tough Boots",
+      "passives": [
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3431,
+      "name": "Ice Hunter's Magic Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10% Cooldown Reduction",
+        "+150 Extra Max HP"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3432,
+      "name": "Flame Hunter's Magic Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10% Cooldown Reduction",
+        "+150 Extra Max HP"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3433,
+      "name": "Behemoth Hunter's Magic Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10% Cooldown Reduction",
+        "+150 Extra Max HP"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3441,
+      "name": "Ice Hunter's Arcane Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+15 Magic Power",
+        "+10 Magic Penetration"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3442,
+      "name": "Flame Hunter's Arcane Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+15 Magic Power",
+        "+10 Magic Penetration"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3443,
+      "name": "Behemoth Hunter's Arcane Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+15 Magic Power",
+        "+10 Magic Penetration"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3451,
+      "name": "Ice Hunter's Swift Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+15% Extra Attack Speed"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3452,
+      "name": "Flame Hunter's Swift Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+15% Extra Attack Speed"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3453,
+      "name": "Behemoth Hunter's Swift Boots",
+      "passives": [
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+15% Extra Attack Speed"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3461,
+      "name": "Ice Hunter's Rapid Boots",
+      "passives": [
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+65 Movement Speed",
+        "+35% Slow Reduction",
+        "+12 HP Regen"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3462,
+      "name": "Flame Hunter's Rapid Boots",
+      "passives": [
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+65 Movement Speed",
+        "+35% Slow Reduction",
+        "+12 HP Regen"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3463,
+      "name": "Behemoth Hunter's Rapid Boots",
+      "passives": [
+        "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+65 Movement Speed",
+        "+35% Slow Reduction",
+        "+12 HP Regen"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3471,
+      "name": "Ice Hunter's Demon Boots",
+      "passives": [
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10 Mana Regen"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3472,
+      "name": "Flame Hunter's Demon Boots",
+      "passives": [
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10 Mana Regen"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3473,
+      "name": "Behemoth Hunter's Demon Boots",
+      "passives": [
+        "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+        "Hunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes)."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+10 Mana Regen"
+      ],
+      "type": "4",
+      "typeName": "Jungle"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3501,
+      "name": "Shadow Mask",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3502,
+      "name": "Courage Mask",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3503,
+      "name": "Awe Mask",
+      "passives": [],
+      "stats": [],
+      "type": "",
+      "typeName": ""
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3511,
+      "name": "Warrior Boots - Conceal",
+      "passives": [
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3512,
+      "name": "Warrior Boots - Encourage",
+      "passives": [
+        "Passive - Encourage:",
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3513,
+      "name": "Warrior Boots - Favor",
+      "passives": [
+        "Passive - Favor:",
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3514,
+      "name": "Warrior Boots - Dire Hit",
+      "passives": [
+        "Passive - Dire Hit:",
+        "Valor: Gain 4 extra Physical Defense for 3s when taking Physical Damage, up to 20.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Physical Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3521,
+      "name": "Tough Boots - Conceal",
+      "passives": [
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3522,
+      "name": "Tough Boots - Encourage",
+      "passives": [
+        "Passive - Encourage:",
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3523,
+      "name": "Tough Boots - Favor",
+      "passives": [
+        "Passive - Favor:",
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
+      "id": 3524,
+      "name": "Tough Boots - Dire Hit",
+      "passives": [
+        "Passive - Dire Hit:",
+        "Fortitude: CC and Slow Duration reduced by 25%",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
+      ],
+      "stats": [
+        "+40 Movement Speed",
+        "+18 Extra Magic Defense"
+      ],
+      "type": "5",
+      "typeName": "Roam"
+    },
+    {
+      "buildsFromId": 0,
       "id": 3531,
       "name": "Magic Boots - Conceal",
       "passives": [
-        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -61,7 +2179,7 @@
       "name": "Magic Boots - Dire Hit",
       "passives": [
         "Passive - Dire Hit:",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -78,8 +2196,8 @@
       "id": 3541,
       "name": "Arcane Boots - Conceal",
       "passives": [
-        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -133,7 +2251,7 @@
       "name": "Arcane Boots - Dire Hit",
       "passives": [
         "Passive - Dire Hit:",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -150,8 +2268,8 @@
       "id": 3551,
       "name": "Swift Boots - Conceal",
       "passives": [
-        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -202,7 +2320,7 @@
       "name": "Swift Boots - Dire Hit",
       "passives": [
         "Passive - Dire Hit:",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -218,9 +2336,9 @@
       "id": 3561,
       "name": "Rapid Boots- Conceal",
       "passives": [
-        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
         "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -277,7 +2395,7 @@
       "passives": [
         "Passive - Dire Hit:",
         "Side Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -294,9 +2412,9 @@
       "id": 3571,
       "name": "Demon Boots - Conceal",
       "passives": [
-        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+        "Conceal: Blessing: Accumulate 1000 Gold through Devotion and Thriving to unlock Conceal! (Current: ) Active: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
         "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -350,7 +2468,7 @@
       "passives": [
         "Passive - Dire Hit:",
         "Mysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
-        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+        "Devotion: When near allied heroes, does not share Gold and EXP from minions and creeps, but gains Gold and EXP when dealing damage to enemy heroes (Cooldown: 15s). Revealing enemies also grants Gold and EXP. A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Thriving: Unique in Team: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
         "Blessing: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill. During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted."
       ],
@@ -398,7 +2516,7 @@
       "typeName": ""
     }
   ],
-  "generatedAt": "2026-12-06T00:58:41Z",
+  "generatedAt": "2026-12-06T03:01:02Z",
   "provider": "Rone Arena API",
   "schemaVersion": 1,
   "sourceEndpoint": "https://arena.rone.dev/api/academy/equipment",

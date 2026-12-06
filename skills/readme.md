@@ -1,169 +1,172 @@
 ---
 name: skills-picker
-description: Route any task to the correct skill in skills/. Use this first before doing a task, to pick and load the matching skills/<name>/skill.md. Auto-discovers new skills by scanning the folder, no manual catalog update needed.
+description: Route any task to the correct skill in skills/. Use this first before doing a task, to pick and load the matching skill. Auto-discovers new skills by scanning the folder, no manual catalog update needed.
 ---
 
 # Skills Picker - Auto-Discovering Router
 
 ## Purpose
 
-This file routes any task to the correct skill in `skills/`.
+Route any task to the correct skill. This file contains no catalog. The catalog is built fresh on every task by scanning the filesystem.
 
-It does NOT contain a hardcoded catalog. The catalog is built fresh on every task by scanning the filesystem. Adding a new skill requires zero edits to this file.
+Adding a skill requires zero edits to this file.
 
 ## Core principle
 
-Never trust memory, never trust a hardcoded list in this file, and never guess a skill path.
+Never trust memory, never trust a hardcoded list, never guess a path.
 
-Source of truth is always the filesystem at task time:
-
-```
-skills/
-  readme.md              <- this file, NOT a skill, ignore as a candidate
-  <skill-name>/
-    skill.md             <- the skill
-  <another-skill>/
-    skill.md
-```
-
-If a skill is not on disk, it does not exist. If a skill is on disk but not listed in an old version of this file, it still counts.
+Source of truth is always the filesystem at task time.
 
 ## Skill location convention
 
-A skill is discoverable only if it follows this convention:
+A skill is discoverable if it matches one of these:
 
-- Folder: `skills/<skill-name>/`
-- File: `skills/<skill-name>/skill.md`
-- Folder name: lowercase kebab-case, for example `cooking`, `codebase-quality-review`
-- `skill.md` must start with frontmatter containing `name` and `description`, and contain a `When to use` or `Use when` section
+- Folder: `skills/<skill-name>/SKILL.md` — preferred, your convention
+- Folder: `skills/<skill-name>/skill.md` — accepted, same skill
+- Flat: `skills/<skill-name>-SKILL.md` — accepted, legacy flat files
+- Folder name: lowercase kebab-case, e.g. `android-ci`, `debugging-error-fixing`
+- `SKILL.md` must start with frontmatter containing `name` and `description`, and contain a `When to use` / `Use when` section
 
 Ignore when scanning:
-- This file: `skills/readme.md`
+- This file itself
 - Hidden folders: starting with `.`
-- Disabled folders: starting with `_`, for example `_archive`, `_templates`, `_drafts`
-- Folders with no `skill.md` inside
+- Disabled folders: starting with `_`, e.g. `_archive`, `_drafts`
+- Folders / files with no `SKILL.md` / `skill.md` inside
 
-Handle case variation: `skill.md` and `SKILL.md` are the same skill. Prefer `skill.md` if both exist.
+If both `SKILL.md` and `skill.md` exist, prefer `SKILL.md`.
+
+If a skill is not on disk, it does not exist. If it is on disk but not in an old list, it still counts.
 
 ## Auto-discovery protocol
 
-Follow these steps in order, every time, even for simple tasks:
+Follow in order, every time, even for simple tasks.
 
 ### Step 1: List skills
 
-List all subfolders in `skills/`.
+List all entries in `skills/`.
 
-If the folder cannot be listed, stop and say: `Could not list skills/, proceeding without a skill.` Do not guess.
+If folder cannot be listed, stop and say: `Could not list skills/, proceeding without a skill.` Do not guess.
 
 ### Step 2: Read candidates lightly
 
-For each subfolder found, read only its `skill.md` frontmatter and its `When to use` section. Do not load full skill files yet.
+For each candidate, read only frontmatter + `When to use` section. Do not load full files yet.
 
-Extract for each candidate:
-- `name` from frontmatter, fallback to folder name
-- `description` from frontmatter, fallback to first heading or first paragraph
-- Triggers from `When to use`, `Use when`, `Triggers`, or `Keywords` sections if present
-- Path: `skills/<folder>/skill.md`
+Extract:
+- `name` from frontmatter, fallback to folder / file name
+- `description` from frontmatter, fallback to first heading
+- Triggers from `When to use` / `Use when` / `Triggers` sections
+- Path
 
-If a `skill.md` has no frontmatter or no `When to use`, still include it as a candidate, but mark it `low-confidence` and read its first 50 lines to infer intent.
+If no frontmatter or no `When to use`, still include as `low-confidence`, read first 50 lines to infer intent.
 
-Build a temporary catalog from what you just read. Discard it after the task. Do not save it back to this file.
+Build a temporary catalog from what you just read. Discard after task. Do not save it back here.
 
 ### Step 3: Match the task
 
-Parse the task first:
-- What is the deliverable?
-- What domain is it in?
-- What action is requested: create, review, plan, fix, cook, write, analyze?
+Parse task first:
+- Deliverable: what will you hand back?
+- Domain: Android / Python / JSON / GitHub / shell / docs / etc.
+- Action: create / review / plan / fix / generate / explain?
+- Referents: resolve `again`, `those`, `that one`, `generate those` to the last task / last suggestion, not to a new search.
 
 Score each candidate:
-
-- Score 3 - Exact intent match: the skill description or `When to use` describes this exact task and deliverable.
-- Score 2 - Strong domain match: the skill covers this domain and most of the task.
-- Score 1 - Keyword only: one word overlaps but the deliverable is different.
+- Score 4 - Explicit: user named the skill by name, e.g. `use json skill`, `for shell bash`. This beats all other scores.
+- Score 3 - Exact intent: description or `When to use` describes this exact task + deliverable.
+- Score 2 - Strong domain: covers this domain + most of task.
+- Score 1 - Keyword only: one word overlaps, deliverable differs.
 - Score 0 - No match.
 
-Pick the highest score.
+Pick highest score.
 
 Tie-breakers, in order:
-1. Skill that covers the whole task beats a skill that covers only part of it.
-2. More specific skill beats a more general skill.
-3. Skill with an explicit example matching this task beats a skill with only keywords.
+1. Whole task beats part of task.
+2. Specific beats general. `android-ci` beats `github-mastery` for CI.
+3. Explicit example matching task beats keywords only.
+4. If still tied, do not silently pick weak match. Pick best fit and state assumption in 1 line, or ask 1 question.
+
+Special cases:
+- `generate a skill for X` / `generate those` = skill-authoring task, not a task for skill X. Do not route to X. Proceed without a skill, or use a skill-authoring skill if one exists on disk.
+- `again` = retry last skill / last task with same skill. Do not re-pick from scratch. Reload last winner.
+- `compact`, `concise`, `less tokens` = load `compactness` as secondary style, even if another skill is primary. Keep picker output to 1 line in that case.
 
 ### Step 4: Load only the winner
 
-Read the full file at the winner's Path. Do not act from the short description you read in Step 2.
+Read full file at winner's path. Do not act from short description in Step 2.
 
-Follow that `skill.md` exactly. If it conflicts with general behavior, the skill wins for that task.
+Follow that `SKILL.md` exactly. If it conflicts with general behavior, skill wins for that task.
 
-Tell the user which skill you picked, in one line. Example: `Using skill: cooking (skills/cooking/skill.md)`
+Tell user which skill you picked, in 1 line. Example: `Using skill: json (skills/json/SKILL.md)`
+
+Do not list the whole catalog. Do not explain scoring unless asked.
 
 ### Step 5: Multi-skill tasks
 
-If a task clearly spans two skills:
-- Pick one primary skill, the one for the main deliverable.
-- Note the secondary skill in one line.
-- Load the primary first, complete its workflow, then load the secondary if still needed.
-- Do not load every loosely related skill.
-
-If a task is ambiguous between two equally scored skills, ask one clarifying question OR pick the best fit and state your assumption in one line. Do not silently pick a weak match.
+If task clearly spans 2 skills:
+- Pick 1 primary, for main deliverable.
+- Note secondary in 1 line.
+- Load primary first, complete it, then load secondary if still needed.
+- Max 2 skills per task. Do not load every loosely related skill.
 
 ## Rules
 
-- Always run auto-discovery before starting a task, even if you think you know the answer.
-- Only pick paths you just discovered on disk. Never invent a skill path.
-- Never do a task from memory when a discovered skill matches it.
-- If a discovered `skill.md` is missing, malformed, or empty, skip it, note it in one line, and try the next best match. Do not guess its contents.
-- If no skill scores 2 or higher, proceed without a skill and say in one line: `No matching skill found, proceeding without a skill.`
-- Do not load two skills that contradict each other without telling the user which one you prioritized and why.
-- Do not skip the picker because a task looks simple.
+- Always run discovery before starting, even if task looks simple.
+- Only pick paths you just discovered. Never invent a path.
+- Never do a task from memory when a discovered skill matches.
+- If winner file is missing / malformed / empty, skip it, note in 1 line, try next best.
+- If no skill scores 2 or higher, proceed without a skill and say in 1 line: `No matching skill found, proceeding without a skill.`
+- Do not load 2 skills that contradict without saying which you prioritized and why.
+- Do not ask a clarifying question if a Score 3+ match exists. Ask only on true tie.
+- Do not re-ask a question user already answered in this thread.
+- Keep picker output compact: 1 line for pick, 1 line for secondary / assumption. No preamble, no catalog dump.
 
-## Adding a new skill - No readme edit needed
+## Adding a new skill - No picker edit needed
 
-To add a skill, only do this. Do not edit this file:
+To add, only do this. Do not edit this file:
 
-1. Create `skills/<new-skill-name>/skill.md`
-2. Give it frontmatter:
-
+1. Create `skills/<new-skill-name>/SKILL.md`
+2. Frontmatter:
 ```yaml
 ---
 name: <new-skill-name>
 description: <One sentence: what it does and when to use it>
 ---
 ```
+3. Include a `When to use` section with triggers + 1 example prompt.
+4. Done. Picker finds it next task.
 
-3. Include a `When to use` section with triggers and one example prompt.
-4. Done. The picker will find it on the next task automatically.
-
-To remove a skill, delete its folder. To disable it temporarily, rename its folder to `_<skill-name>`. No readme edit needed for any of these.
+To remove, delete folder / file. To disable temporarily, rename to `_<skill-name>`. No picker edit needed.
 
 ## Examples - Illustrative only, not authoritative
 
-These are examples of how discovery should work. Do not hardcode them as the catalog. Always scan first.
+Always scan first. Do not hardcode these as catalog.
 
-- User: `I want to cook something with chicken and rice tonight`
-  - Discovery finds `skills/cooking/skill.md`
-  - Description says cooking, recipes, meal planning
-  - Score 3 -> Load `skills/cooking/skill.md`
+- User: `Fix this JSON error`
+  - Discovery finds `skills/json/SKILL.md`, description says fix / validate JSON
+  - Score 3 -> Load `skills/json/SKILL.md`
 
-- User: `Review this Kotlin + Python + JSON change before I merge it`
-  - Discovery finds `skills/codebase-quality-review/skill.md`
-  - Description says review Kotlin, Python, JSON assets for quality and future-proofing
-  - Score 3 -> Load `skills/codebase-quality-review/skill.md`
+- User: `Set up CI for my Android app`
+  - Discovery finds `skills/android-ci/SKILL.md` + `skills/github-mastery/SKILL.md`
+  - `android-ci` is more specific -> Score 3, load `android-ci`. Note `github-mastery` as secondary if needed.
 
-- User: `Write a brand new skill for X`
-  - Discovery may find no match for creating a skill
-  - Proceed without a skill, unless a skill for authoring skills exists on disk
+- User: `Review this PR, it touches Kotlin + JSON`
+  - Discovery finds `skills/android-code-review/SKILL.md`
+  - Score 3 -> Load `android-code-review`. Note `json` as secondary if JSON is main issue.
+
+- User: `Generate a skill for shell bash`
+  - This is skill-authoring, not a shell task. Do not load `shell-bash`. Proceed without a skill.
+
+- User: `again`
+  - Reload last winner, retry last task. Do not re-pick.
 
 ## Fallback and errors
 
-- No `skills/` folder found: say so and proceed without a skill.
-- No candidate scores 2 or higher: say `No matching skill found, proceeding without a skill.`
-- Winner file cannot be read: say which skill failed, try the next best candidate.
-- Catalog is empty after filtering ignored folders: proceed without a skill.
+- No `skills/` folder: say so, proceed without skill.
+- No candidate scores 2+: `No matching skill found, proceeding without a skill.`
+- Winner cannot be read: say which failed, try next best.
+- Catalog empty after filtering: proceed without skill.
 
 ## Maintenance
 
-Do not edit this file to add, remove, rename, or disable a skill. Edit only to change the routing logic itself, for example the scoring or tie-breakers.
+Do not edit this file to add / remove / rename / disable a skill. Edit only to change routing logic itself, e.g. scoring or tie-breakers.
 
-If a new skill is not being picked, the fix is in that skill's `skill.md`, not in this file. Fix its frontmatter `description` and its `When to use` section to be more specific.
+If a skill is not being picked, fix is in that skill's `SKILL.md`, not here. Fix its frontmatter `description` and its `When to use` section to be more specific.

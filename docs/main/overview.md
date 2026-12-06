@@ -73,6 +73,8 @@ The bubble drags anywhere, docks to remembered positions per orientation, and is
 
 The contract for every file is in [`data.md`](data.md); the pipeline that produces and validates it is in [`pipeline.md`](pipeline.md).
 
+**Data credits:** statistics (win, pick and ban rates, rankings, builds, matchups, Academy tables) — Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton. Tier list rule and lane emblems — [MLBBDex](https://mlbbdex.com) (`achedon12/mlbb`); hero and item facts cross-checked against the [Mobile Legends wiki](https://mobilelegends.fandom.com) (CC BY-SA). Full source list and terms: [`links.md`](links.md).
+
 ## 6. Product principles
 
 1. **Useful before clever:** the next action is obvious; nothing decorative competes with gameplay information.

@@ -1,6 +1,6 @@
 {
   "version": "2.2.23-tier-2026-11-23",
-  "updated": "2026-11-23",
+  "updated": "2026-12-06",
   "heroes": [
     {
       "skills": [
@@ -944,22 +944,27 @@
         {
           "name": "Simian God",
           "type": "Passive",
-          "description": "Summons a clone when Sun's HP drops or when he uses skills. Clones deal Physical Damage and copy Sun's attacks."
+          "description": "Enemies hit by Sun and his Doppelgangers take reduced Physical Defense. Sun recovers HP when his Doppelgangers deal damage."
         },
         {
-          "name": "Golden Cudgel",
+          "name": "Endless Variety",
           "type": "Skill 1",
-          "description": "Slams his cudgel, dealing Physical Damage and summoning a clone."
+          "description": "Hurls his Golden Staff, dealing Physical Damage to enemies in its path. The staff morphs into a Doppelganger that fights for him."
+        },
+        {
+          "name": "Swift Exchange",
+          "type": "Skill 2",
+          "description": "Hurls his Golden Staff, dealing Physical Damage, then conjures a Doppelganger at his location and conceals himself along the staff's path."
         },
         {
           "name": "Instantaneous Move",
-          "type": "Skill 2",
-          "description": "Dashes to a target, dealing Physical Damage and summoning a clone."
+          "type": "Skill 3",
+          "description": "Commands his Doppelgangers to strike the target with him, dealing Physical Damage and slowing them."
         },
         {
-          "name": "Golden Combo",
+          "name": "Clone Techniques",
           "type": "Ultimate",
-          "description": "Spins, dealing Physical Damage to nearby enemies and summoning clones."
+          "description": "Summons a Doppelganger that inherits his attributes and fights for him."
         }
       ],
       "recommendedSpells": [
@@ -1770,19 +1775,24 @@
     {
       "skills": [
         {
-          "name": "Nightmaric Spawn",
+          "name": "Decimation Summon",
           "type": "Passive",
-          "description": "Zhask is accompanied by Nightmaric Spawn. Spawn deals Magic Damage and can be commanded."
+          "description": "Upon death, Zhask summons a frenzied Nightmaric Spawn that fights until it falls."
         },
         {
-          "name": "Death Ray",
+          "name": "Nightmaric Spawn",
           "type": "Skill 1",
-          "description": "Fires a ray that deals Magic Damage to enemies in a line."
+          "description": "Summons a Nightmaric Spawn at the target location that attacks nearby enemies with Death Rays."
         },
         {
           "name": "Mind Eater",
           "type": "Skill 2",
           "description": "Summons a mind eater that deals Magic Damage and slows enemies."
+        },
+        {
+          "name": "Hive Clones",
+          "type": "Skill 3",
+          "description": "Releases a swarm of Hive Clones that explode on contact, dealing Magic Damage and slowing enemies. They burrow and ambush passersby if they find no target."
         },
         {
           "name": "Dominator's Descent",
@@ -3354,24 +3364,29 @@
     {
       "skills": [
         {
-          "name": "Biting Cold",
+          "name": "We Are Friends",
           "type": "Passive",
-          "description": "Kupa's Wolf Soul converts to Frost. Basic Attacks and skills apply Frost. At full Frost, enemies are frozen. [REVAMPED in 2.2.23]"
+          "description": "Kupa recovers HP while out of combat. When Kupa is down, Popol can pray to bring him back. Kupa's consecutive attacks empower Popol's next Basic Attack."
         },
         {
-          "name": "Icefield Sprint / Alpha Assault",
+          "name": "Bite 'em, Kupa!",
           "type": "Skill 1",
-          "description": "Popol: Dashes, gaining Movement Speed. Kupa: Dashes to a target, dealing Physical Damage. [REVAMPED]"
+          "description": "Throws a spear at the target while commanding Kupa to lunge and bite, dealing Physical Damage. In Alpha Wolf Form, Kupa stuns the target."
         },
         {
-          "name": "Kupa, Help Me! / Kupa, Surprise Attack!",
+          "name": "Kupa, Help!",
           "type": "Skill 2",
-          "description": "Calls Kupa to attack a target, dealing Physical Damage and stunning them. [REVAMPED]"
+          "description": "Calls Kupa back, gaining a shield and dealing Physical Damage to nearby enemies. Popol can ride Kupa to move rapidly."
         },
         {
-          "name": "We Are Icefield Predators",
+          "name": "Popol's Surprise",
+          "type": "Skill 3",
+          "description": "Sets a trap that detonates when stepped on, dealing Magic Damage, immobilizing the enemy and creating a slowing frost zone."
+        },
+        {
+          "name": "We Are Angry!",
           "type": "Ultimate",
-          "description": "Popol rides Kupa, gaining bonus Physical Attack, Movement Speed and CC immunity. Kupa's attacks deal bonus damage. [REVAMPED — Mount Form]"
+          "description": "Popol and Kupa enter the Enraged state, gaining Attack and Movement Speed. Kupa transforms into Alpha Wolf Form with bonus HP and enhanced skills."
         }
       ],
       "recommendedSpells": [
@@ -3403,6 +3418,11 @@
           "name": "Soul Grip",
           "type": "Skill 2",
           "description": "Grabs enemies, dealing Physical Damage and pulling them."
+        },
+        {
+          "name": "Furious Dive",
+          "type": "Skill 3",
+          "description": "Leaps to the target area and dashes once more, dealing Physical Damage and knocking enemies airborne."
         },
         {
           "name": "Black Dragon Form",
@@ -4187,14 +4207,19 @@
           "description": "Gains bonus Physical Defense when using skills. Basic Attacks deal extra damage."
         },
         {
-          "name": "Piercing Appraisal",
+          "name": "Piercing Strike",
           "type": "Skill 1",
-          "description": "Slashes, dealing Physical Damage and slowing enemies."
+          "description": "Thrusts his sword, dealing Physical Damage and slowing enemies. His next Basic Attack gains extra range and bonus damage."
         },
         {
           "name": "Brave Assault",
           "type": "Skill 2",
           "description": "Dashes, dealing Physical Damage and knocking enemies airborne."
+        },
+        {
+          "name": "Energy Eruption",
+          "type": "Skill 3",
+          "description": "Deals Physical Damage to nearby enemies and taunts them. Hitting an enemy grants bonus defenses and reduces the cooldowns of Piercing Strike and Brave Assault. Costs 1 Combo Point."
         },
         {
           "name": "Appraiser's Wrath",

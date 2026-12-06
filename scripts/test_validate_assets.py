@@ -465,5 +465,70 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
         self.assertEqual(baseline + 1, self.unknown_build_item_count(result.stdout))
 
 
+class SkillKitTests(_ValidatorHarness):
+    """The Skills card must ship every ability of the real kit.
+
+    Four-ability heroes (Fredrinn, Yu Zhong, Sun, Zhask, Popol and Kupa) carry a
+    Skill 3 between Skill 2 and the Ultimate; an earlier generation capped every
+    hero at four entries, so those heroes only showed three actives in the app.
+    """
+
+    FOUR_ABILITY_KITS = {
+        117: ["Crystalline Armor", "Piercing Strike", "Brave Assault", "Energy Eruption", "Appraiser's Wrath"],
+        95: ["Cursing Touch", "Dragon Tail", "Soul Grip", "Furious Dive", "Black Dragon Form"],
+        27: ["Simian God", "Endless Variety", "Swift Exchange", "Instantaneous Move", "Clone Techniques"],
+        50: ["Decimation Summon", "Nightmaric Spawn", "Mind Eater", "Hive Clones", "Dominator's Descent"],
+        94: ["We Are Friends", "Bite 'em, Kupa!", "Kupa, Help!", "Popol's Surprise", "We Are Angry!"],
+    }
+
+    def load_skills(self):
+        return json.loads(
+            (self.assets_dir / "heroes" / "skills.json").read_text(encoding="utf-8")
+        )
+
+    def test_four_ability_kits_ship_five_skill_entries(self):
+        heroes = {record["id"]: record for record in self.load_skills()["heroes"]}
+        for hero_id, expected_names in self.FOUR_ABILITY_KITS.items():
+            skills = heroes[hero_id]["skills"]
+            self.assertEqual(
+                [skill["name"] for skill in skills], expected_names,
+                f"hero {hero_id} skill names",
+            )
+            self.assertEqual(
+                [skill["type"] for skill in skills],
+                ["Passive", "Skill 1", "Skill 2", "Skill 3", "Ultimate"],
+                f"hero {hero_id} skill types",
+            )
+
+    def test_every_hero_ships_a_full_kit(self):
+        for record in self.load_skills()["heroes"]:
+            self.assertGreaterEqual(
+                len(record.get("skills") or []), 4,
+                f"hero {record['id']} ships fewer than four skill entries",
+            )
+
+    def test_a_blank_skill_name_fails(self):
+        def edit(data):
+            record = next(h for h in data["heroes"] if h["id"] == 117)
+            record["skills"][1]["name"] = " "
+
+        self.edit_json("heroes/skills.json", edit)
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("skills[2].name must be a non-empty string", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_a_truncated_skill_list_fails(self):
+        def edit(data):
+            record = next(h for h in data["heroes"] if h["id"] == 117)
+            record["skills"] = record["skills"][:3]
+
+        self.edit_json("heroes/skills.json", edit)
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("skills has 3 entries; expected at least 4", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

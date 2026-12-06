@@ -22,7 +22,7 @@ Sizes are the bundled generation on 2026-12-05, refreshed by `update_assets` (th
 | `catalog/heroes.json` | 108.7 KB | `2.2.23-tier-2026-11-23` | 133 heroes (+ `patchChanges`, `equipmentPatchChanges`) | `JsonLoader.loadHeroes` (base record), `loadPatchNotes` (patch manifest: `patchChanges`, `equipmentPatchChanges`, `patchDate`, `patchName`, `season`) |
 | `heroes/ranking.json` | 245.2 KB | updated 2026-12-05 | 133 rows + `tierSnapshot` + `rankings` block | merged into heroes; `rankings` read separately for the META STANDING card |
 | `heroes/lore.json` | 129.0 KB | — | 133 | merged (`lore`, `loreSource`, `loreSourceUrl`) |
-| `heroes/skills.json` | 141.5 KB | — | 133 | merged (`skills[]`, `recommendedSpells`, `recommendedEmblem`) |
+| `heroes/skills.json` | 143.0 KB | updated 2026-12-06 | 133 | merged (`skills[]`, `recommendedSpells`, `recommendedEmblem`) |
 | `heroes/stats.json` | 33.6 KB | — | 133 | merged into `Hero.stats` (`HeroStats`: hp, hpGrowth, attack, attackGrowth, defense, magicDefense, movementSpeed, attackSpeed) — parsed, **not rendered** in the current UI |
 | `heroes/build.json` | 25.8 KB | — | 133 | merged (`coreBuild`, `coreItems`) |
 | `heroes/synergies.json` | 294.2 KB | — | 133 | merged (`counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst`, reasons, provenance) |

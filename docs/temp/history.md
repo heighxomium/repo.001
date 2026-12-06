@@ -75,6 +75,12 @@ The repository history is squashed, so these carry no date of their own.
 - Also fixed: the Academy feed's `<font>`/`<br>` markup was written verbatim into `academy/equipment.json` and `academy/reference.json` and would have shown as literal tags in the app; the producer now strips it and the shipped tables were re-stripped.
 - Still open from that run: the `detail` stage failed, so `skills.json` has no `combos`/`skillOrder` yet; re-dispatching the release workflow is needed to sync the refreshed dataset to the CDN and build a release.
 
+### 2026-12-06 — four-ability skill kits restored
+
+- The Skills card only ever showed three actives for the heroes whose real kit has four (a Skill 3 between Skill 2 and the Ultimate): the bundled `heroes/skills.json` capped every hero at four entries. Restored the missing Skill 3 for **Fredrinn** (Energy Eruption), **Yu Zhong** (Furious Dive), **Zhask** (Hive Clones) and **Popol and Kupa** (Popol's Surprise), and rebuilt **Sun**'s 2.2.16 kit (Endless Variety / Swift Exchange / Instantaneous Move / Clone Techniques). Masha is not affected: patch 2.2.16 revamped her to a standard three-active kit (Primal Pact / Feral Swipe / Claw Strike / Savage Maul), and Pharsa, Lunox and the rest of the roster are passive-plus-three as well.
+- While those five kits were open their names were aligned to the wiki: Fredrinn's Skill 1 is Piercing Strike (not "Piercing Appraisal"), Zhask's passive is Decimation Summon and his Skill 1 is Nightmaric Spawn, and Popol's released 2.2.23 names replace the pre-release drafts. Sources: Mobile Legends Wiki (Fandom) and Liquipedia, CC BY-SA — the attribution `skills.json` already carries.
+- `updated` bumped to 2026-12-06 so existing installs pick the fix up on the next dataset check. `validate_assets.py` now fails on kits shorter than four entries or a blank `name`/`type`/`description`, `test_validate_assets.py` pins the five kits, and `HeroDetailCardsTest` asserts Fredrinn's whole kit reaches the card.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

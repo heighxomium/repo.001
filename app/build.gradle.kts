@@ -152,10 +152,20 @@ android {
   }
 
   lint {
-    // Non-fatal on purpose for now: lint findings are reported in the CI artifacts but do
-    // not block merges. Flip abortOnError once the baseline is clean (see docs/temp/review-2026-11-27.md).
+    // Errors are non-fatal *for now*, but they are no longer invisible: the report is
+    // written to app/build/reports/lint-results-debug.html (+ .xml/.txt) so a CI run and a
+    // local :app:lintDebug both surface the exact finding list.
+    //
+    // This block used to point at docs/temp/review-2026-11-27.md, which no longer exists,
+    // and used checkReleaseBuilds = false, which skipped the release variant entirely —
+    // that is precisely the variant whose R8 shrinking can break things. Release lint now
+    // runs; it reports without blocking while the baseline is being burned down.
     abortOnError = false
-    checkReleaseBuilds = false
+    checkReleaseBuilds = true
+    checkDependencies = true
+    htmlReport = true
+    textReport = true
+    xmlReport = true
   }
 
   testOptions {

@@ -144,6 +144,9 @@ fun tierSemanticColor(tier: String): Color {
         normalized.startsWith("S") -> ext.tierS
         normalized.startsWith("A") -> ext.tierA
         normalized.startsWith("B") -> ext.tierB
+        // "C" is a real tier in the ranking data (22 of 133 heroes) and is offered as a
+        // filter chip, so it needs its own tint rather than the "unknown tier" colour.
+        normalized.startsWith("C") -> ext.tierC
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }

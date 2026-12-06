@@ -9,7 +9,7 @@ Everything the app displays comes from JSON and WebP files bundled under `app/sr
 | A file is **identified by path** and grouped in the install manifest (`DatasetStore.files`) so a download can only replace whole, validated groups. | `DatasetStore` |
 | Every file carries `version` and `updated` at the top level; the Settings dataset card shows the installed version per group. | `DatasetStore.versionStatuses`, producers |
 | Records are keyed by the catalogue id (`heroes[].id`, `items[].id`); sidecar files carry **only** `id` plus their own keys and are merged into the catalogue record by id. Unknown ids are skipped with a log line, never fatal. | `JsonLoader.mergedRecords`, install-time `requireIdReferences` |
-| Optional keys are read with `opt*` and default values; a missing or malformed **optional** file yields defaults. Only `guides/<lane>/meta.json` is strict (`types` index required) and only for the lane it names. | `Models.kt`, `Guides.kt` |
+| Optional keys are read with `opt*` and default values; a missing or malformed **optional** file yields defaults. Only `guides/<lane>/meta.json` is strict (`types` index required) and only for the lane it names. | `Models.kt` (data classes), `JsonLoader.kt` (reader), `Guides.kt` |
 | Images are referenced by **file name** inside the JSON (`portrait`, `image`, `file`) and resolved to `assets/<dir>/<file>`; a missing image renders the letter fallback. | `AssetImage`, `validate_assets.py` |
 | No file is fetched at runtime except through the project CDN mirror, and then only as a complete, validated generation. | `DatasetUpdater`, `DatasetStore` |
 

@@ -44,8 +44,10 @@ app/
         BackgroundStartSettings.kt, FloatingGuideSettings.kt, WidgetBootReceiver.kt, WidgetOverlayService.kt
         navigation/AppRoute.kt  sealed routes + AppTab
         viewmodel/AppViewModel.kt
-        model/                  Models.kt (data classes, GameData, JsonLoader), DatasetStore.kt (manifest,
-                                generations, install validation), DatasetUpdater.kt, Guides.kt, KnowledgeBase.kt
+        model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader),
+                                GameData.kt (process-wide store), DatasetStore.kt (manifest, generations,
+                                install validation), DatasetUpdater.kt, Guides.kt, KnowledgeBase.kt,
+                                ItemBuildTree.kt, ItemUsageSummary.kt
         screens/                Home, Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents
         widgets/                FloatingGuide, JetOverlay, OverlayWidgets, EnemySpellTracker, MiniSpellCluster,

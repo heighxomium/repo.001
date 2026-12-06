@@ -2,7 +2,7 @@
 title: Whole-Codebase Quality Sweep — Canvas
 type: Plan
 updated: 2026-12-06
-status: Fixed (pass 4, CI-verified)
+status: Fixed (sweep 2, pass 2)
 tags: audit, refactoring, skills, whole-repo
 related: [docs/main/pipeline.md, docs/main/structure.md, docs/temp/history.md]
 ---
@@ -283,6 +283,74 @@ mixed responsibilities) no longer applies to `Models.kt`.
 | `ruff check scripts` | clean (was 126 findings) |
 | `python3 scripts/validate_assets.py` | pass, 2 pre-existing warnings |
 | Release/CDN/dataset jobs | skipped, as expected on a PR |
+
+---
+
+# Sweep 2 (same exclusions)
+
+A second full pass, starting from the areas sweep 1 touched least: Gradle build config,
+`res/`, `cpp/`, the Kotlin test suite, and the newest model files.
+
+### Real defects found and fixed
+
+#### S2-1 · MAJOR · Tier `C` was unmodelled in three places at once
+`heroes/ranking.json` publishes five tiers — `S+ 17, S 16, A 34, B 44, C 22` — and
+`HeroesScreen` offers `C` as a filter chip, but:
+- `normalizedHeroTier` had no `C` branch, so `C` fell through to the arbitrary-string `else`;
+- `tierRank` therefore ranked `C` equal to garbage (`4`, shared with `""`), so the "by tier"
+  sort interleaved C with unlabelled rows instead of ordering it after B;
+- `AppExtendedColors` had `tierS/tierA/tierB` and no `tierC`, so `tierSemanticColor(C)` returned
+  the generic "unknown tier" colour — 22 of 133 heroes rendered with a no-information badge.
+
+**Fix:** `C` is now an explicit tier in all three (`tierC` token added to both palettes;
+`normalizedHeroTier` and `tierRank` model it; unknown labels now sort after `C` instead of
+colliding with it). No test asserted the old ranks.
+
+Not-a-bug, verified: `groupBy { normalizedHeroTier }` still yields a unique `tier:<T>` key per
+section, so the `C` fix cannot reintroduce the duplicate-key crash that started this series.
+
+#### S2-2 · MINOR · `res/values/dimens.xml` was an empty `<resources>` element
+The file's own comment claimed it "mirrors AppDimens", but it contained zero `<dimen>`
+entries, and the app has no XML layouts to consume them. Deleted; `Dimens.kt` is the source
+of truth and its 24 tokens are unchanged.
+
+#### S2-3 · MAJOR · The lint gate was switched off and pointed at a deleted file
+`lint { abortOnError = false; checkReleaseBuilds = false }` with a comment "flip
+abortOnError once the baseline is clean (see `docs/temp/review-2026-11-27.md`)" — that file
+does not exist, so the instruction was unfollowable. Worse, `checkReleaseBuilds = false`
+skipped lint for the **release** variant, which is exactly where R8 shrinking can break
+reflective access.
+
+**Fix:** release lint re-enabled, `checkDependencies` and all three report formats turned
+on explicitly, and the stale reference replaced with what is actually true. `abortOnError`
+stays `false` deliberately: making it fail without ever having seen the finding list would
+be guesswork, and there is no JVM or Android SDK in this environment to read the list.
+**Follow-up needed:** read `app/build/reports/lint-results-debug.xml` from a CI run and then
+flip `abortOnError` — that is the one-line change that turns lint into a real gate.
+
+#### S2-4 · MINOR · `docs/main` described the file layout from before the sweep-1 split
+`structure.md` said `Models.kt (data classes, GameData, JsonLoader)` and `data.md` attributed
+the reader to `Models.kt`. Both now name `JsonLoader.kt` and `GameData.kt` separately, and
+the two model files sweep 1 added (`ItemBuildTree.kt`, `ItemUsageSummary.kt`) are listed.
+
+### Investigated and cleared (recorded so a later sweep does not redo it)
+
+- **`SENTINEL_HAS_PIN` double definition** (`app/build.gradle.kts` passes `-D…=0|1`; `CMakeLists.txt`
+  also emits `SENTINEL_HAS_PIN=${SENTINEL_HAS_PIN}`). This *looks* like it must produce an empty
+  `-DSENTINEL_HAS_PIN=` and break `#if`. It does not: AGP `cmake { arguments }` are CMake
+  **cache variables**, so `${SENTINEL_HAS_PIN}` substitutes to `0`/`1` and the CMake line is
+  merely redundant. Verified by compiling `sentinel.cpp` with g++ on all three paths
+  (pinned / unpinned / host-test): clean under `-Wall -Wextra`, and the existing 9-test
+  sentinel suite passes.
+- **`<queries>` completeness:** all 11 vendor packages the code probes for `resolveActivity`
+  are declared; set-equal to the manifest.
+- **Lazy-list keys:** every `items()` that could carry duplicates passes a namespaced key
+  (`tier:`/`hero:`/`category:`/`item:`), and each namespace is disjoint.
+- **`androidx` / Compose / serialization dependencies:** all in use (`kotlinx-serialization`
+  drives `DatasetStore`'s revision response and the `@Serializable` nav routes), so nothing
+  is dead weight.
+- **Backup rules, ProGuard, CMake flags:** correct and documented; `ic_launcher_background`
+  and the mipmaps are referenced, not empty.
 
 ## 2. Fix order
 

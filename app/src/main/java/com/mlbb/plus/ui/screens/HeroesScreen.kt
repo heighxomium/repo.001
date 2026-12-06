@@ -109,6 +109,11 @@ private fun groupedHeroEntries(heroes: List<Hero>): List<HeroListEntry> {
     return entries
 }
 
+/**
+ * Collapse a tier label to one of the five tiers the ranking producer publishes
+ * (S+ / S / A / B / C). The producer writes exactly these; anything else is an
+ * unpublishable label and sorts after C rather than inventing a sixth section.
+ */
 internal fun normalizedHeroTier(tier: String): String {
     val t = tier.trim().uppercase()
     return when {
@@ -116,6 +121,7 @@ internal fun normalizedHeroTier(tier: String): String {
         t.startsWith("S") -> "S"
         t.startsWith("A") -> "A"
         t.startsWith("B") -> "B"
+        t.startsWith("C") -> "C"
         else -> t
     }
 }
@@ -125,7 +131,8 @@ private fun tierRank(tier: String): Int = when (normalizedHeroTier(tier)) {
     "S" -> 1
     "A" -> 2
     "B" -> 3
-    else -> 4
+    "C" -> 4
+    else -> 5
 }
 
 @Composable

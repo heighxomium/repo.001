@@ -1,0 +1,24 @@
+# test/ — API study set
+
+Purpose: committed, human-readable copies of the documented Rone Arena API
+responses (`arena.fastapicloud.dev`, failing over to `arena.rone.dev`), for
+studying endpoint shapes without a live call.
+
+Contains: one JSON file per fetched endpoint, mirroring the API path —
+`api/heroes/roster.json` is `GET /api/heroes`, `api/heroes/126/stats.json`
+is `GET /api/heroes/126/stats`, and so on. Academy files whose request needs
+query parameters record them in the filename: `builds__lane_exp.json` is
+`GET .../builds?lane=exp`, and `timeline__days7_lane_exp.json` is
+`GET .../win-rate/timeline?days=7&lane=exp` (the timeline endpoint requires
+both parameters).
+
+Do NOT put: app assets (they live under `app/src/main/assets/`) or
+hand-edited data here. Every file is generated — re-run
+`python3 scripts/fetch_api_testdata.py --out test` (or dispatch the
+**API study crawl** workflow, which commits the result when run from `main`)
+instead of editing.
+
+Refreshed: 2026-12-06 by the initial crawl (Suyou 126, Yu Zhong 95,
+Julian 116, Lukas 127, Hirara 133). Provider terms: statistics and endpoint
+content are the Rone Arena API's, fetched for study; see `docs/temp/history.md`
+for the record of this crawl.

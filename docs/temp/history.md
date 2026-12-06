@@ -87,6 +87,11 @@ The repository history is squashed, so these carry no date of their own.
 - UX rules applied: a group without data is hidden instead of showing the old "available in heroes.json" placeholder (which leaked a file name), a hero with nothing measured gets the shared empty state ("No matchups yet"), and the tab/section labels moved into `strings.xml` (`hero_tab_*`, `matchups_*`) instead of new hardcoded text.
 - Test tags: `hero_tab_matchups` replaces `hero_tab_counters` / `hero_tab_synergies`; sections are `hero_matchups_good_with`, `hero_matchups_counters`, `hero_matchups_countered_by`. Covered by `HeroMatchupsTest` (four tabs, three groups in API order, reason line, empty state).
 
+### 2026-12-06 — API study crawl (`test/`)
+
+- **What.** `scripts/fetch_api_testdata.py` fetches every documented Rone Arena endpoint the data layer reads into `test/`, mirroring the API path so a file's URL is its path (`test/api/heroes/126/stats.json` ↔ `GET /api/heroes/126/stats`): roster (`/api/heroes`, `/positions`, `/rank`), per-hero core (`/{id}` plus `skill-combos`, `stats`, `counters`, `relations`, `trends`, `teammates`), and Academy (the 7 collections plus per-hero `lane`, `builds` for every published lane, and the `days=7` win-rate timeline for the primary lane). Study set: Suyou 126, Yu Zhong 95, Julian 116, Lukas 127, Hirara 133.
+- **How.** Transport reuses `rone_client` (documented hosts, 50 requests/10 s throttle, retries with 503 failover, `code: 0` validation); writes go through `rone_assets.atomic_write_json`. Required endpoints fail the crawl closed; the Academy timeline — which hard-requires `days` + `lane`, both recorded in the filename `timeline__days7_lane_<slug>.json` — is best-effort and reported as a warning. `.github/workflows/fetch-testdata.yml` runs the crawl on demand: dispatched from `main` it commits `test/**` back to main, otherwise it uploads an artifact. Offline coverage in `scripts/test_fetch_api_testdata.py`; provenance and refresh instructions in [`test/README.md`](../../test/README.md).
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

@@ -13034,14 +13034,14 @@
           ],
           "lane": "Roam",
           "pickRate": 0.0817,
-          "spellId": 20050,
-          "spellName": "Revitalize",
+          "spellId": 20100,
+          "spellName": "Flicker",
           "talentIds": [
             111,
             121,
             331
           ],
-          "winRate": 0.5771
+          "winRate": 0.5603
         },
         {
           "emblemAttributes": [
@@ -13059,14 +13059,14 @@
           ],
           "lane": "Roam",
           "pickRate": 0.0817,
-          "spellId": 20100,
-          "spellName": "Flicker",
+          "spellId": 20050,
+          "spellName": "Revitalize",
           "talentIds": [
             111,
             121,
             331
           ],
-          "winRate": 0.5603
+          "winRate": 0.5771
         },
         {
           "emblemAttributes": [

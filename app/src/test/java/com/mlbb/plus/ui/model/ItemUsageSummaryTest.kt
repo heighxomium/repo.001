@@ -68,23 +68,60 @@ class ItemUsageSummaryTest {
     }
 
     @Test
-    fun `every lane band of the shipped bundle yields distinct keys`() {
-        // Regression for the reported crash: 119+ (item, lane) bands carried duplicate
-        // keys on the bundled generation. The grouping invariant must hold for all of them.
-        val duplicateBands = mutableListOf<Pair<String, Int>>()
+    fun `multiple same lane builds per hero collapse into one tile across the whole bundle`() {
+        // Regression for the reported crash. The Academy really does publish several builds
+        // per hero per lane — e.g. hero 95's three EXP-lane builds all contain 2013/2208 —
+        // so `buildsUsing` holds repeated `(lane, hero.id)` pairs on 120 item/lane bands.
+        //
+        // Grouping must collapse those into ONE tile per hero per lane: that is what makes
+        // the `LazyRow` key unique. It must also never drop a use while doing it, so every
+        // item's build total is preserved exactly. (An item whose build total equals its key
+        // count simply had no duplicates to collapse — also fine.)
+        val itemsWithRepeats = mutableListOf<Int>()
+        val duplicateKeys = mutableListOf<Pair<String, Int>>()
+        val lostUses = mutableListOf<Pair<String, Int>>()
         GameData.items
             .filter { it.status == "active" }
             .forEach { item ->
                 val uses = GameData.academy.buildsUsing(item.id)
                 if (uses.isEmpty()) return@forEach
+                if (uses.size > uses.map { usageLaneLabel(it.build.lane) to it.hero.id }.distinct().size) {
+                    itemsWithRepeats += item.id
+                }
                 val keys = keysOf(groupBuildUsesByLane(uses))
-                if (keys.size != keys.distinct().size) duplicateBands += item.name to item.id
+                if (keys.size != keys.distinct().size) duplicateKeys += item.name to item.id
+                val groupedBuilds = groupBuildUsesByLane(uses).values.sumOf { summaries ->
+                    summaries.sumOf { it.builds.size }
+                }
+                if (groupedBuilds != uses.size) lostUses += item.name to item.id
             }
 
         assertTrue(
-            "duplicate LazyRow keys would crash Compose for: $duplicateBands",
-            duplicateBands.isEmpty()
+            "fixture assumption: the bundled generation must contain a hero with several " +
+                "same-lane builds containing one item",
+            itemsWithRepeats.isNotEmpty()
         )
+        assertTrue("duplicate LazyRow keys would crash Compose for: $duplicateKeys", duplicateKeys.isEmpty())
+        assertTrue("grouping must not drop a measured use: $lostUses", lostUses.isEmpty())
+    }
+
+    @Test
+    fun `repeats collapse one tile per hero without changing the build total`() {
+        // Three builds for hero 7 on Mid Lane plus one each for heroes 1 and 2.
+        val uses = listOf(
+            use(heroId = 7, lane = "Mid Lane", pickRate = 0.10f, winRate = 0.52f),
+            use(heroId = 7, lane = "Mid Lane", pickRate = 0.05f, winRate = 0.48f),
+            use(heroId = 1, lane = "Mid Lane", pickRate = 0.20f, winRate = 0.50f),
+            use(heroId = 2, lane = "Roam", pickRate = 0.03f, winRate = 0.47f)
+        )
+
+        val grouped = groupBuildUsesByLane(uses)
+
+        // Five uses, four distinct (lane, hero) keys: exactly one collapse, no loss.
+        assertEquals(4, keysOf(grouped).size)
+        assertEquals(uses.size, grouped.values.sumOf { lane -> lane.sumOf { it.builds.size } })
+        assertEquals(2, grouped.getValue("Mid Lane").size)
+        assertEquals(3, grouped.getValue("Mid Lane").first { it.hero.id == 7 }.builds.size)
     }
 
     @Test
@@ -96,8 +133,9 @@ class ItemUsageSummaryTest {
             use(3, "   ") // blank upstream lane groups under "Any lane"
         )
 
+        // Normal lanes alphabetically, then the blank-lane bucket.
         assertEquals(
-            listOf("Any lane", "Mid Lane", "Roam"),
+            listOf("Mid Lane", "Roam", "Any lane"),
             groupBuildUsesByLane(uses).keys.toList()
         )
         // Within a lane: highest top pick rate first, ties by hero id for determinism.

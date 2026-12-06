@@ -61,7 +61,8 @@ class ItemUsageTabTest {
         openUsage(itemNamed("Glowing Wand"))
 
         composeRule.onNodeWithTag("item_usage_summary").assertExists()
-        composeRule.onNodeWithText("HEROES", useUnmergedTree = true).assertExists()
+        // Summary rows are LabelValueRow ("Builds" / "Heroes"); the lane band is a SectionHeader.
+        composeRule.onNodeWithText("Heroes", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("BUILT BY • MID LANE", useUnmergedTree = true).assertExists()
 
         // One tile per hero per lane: 27 Mid Lane heroes, not 61 duplicate tiles.

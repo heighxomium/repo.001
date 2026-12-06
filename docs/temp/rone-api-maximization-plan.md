@@ -3,7 +3,7 @@
 **Date:** 2026-12-05
 **Status:** proposal, not implemented. Nothing here changes assets or Kotlin yet.
 **Scope:** the ten Heroes endpoints on `https://arena.fastapicloud.dev/api` (mirror `https://arena.rone.dev/api`), version `1.9.7`.
-**Review lens:** [`skills/codebase-quality-review/skill.md`](../../skills/codebase-quality-review/skill.md) — every phase below is judged against its five checks (§8), and its contract rule (Python producer → JSON asset → Kotlin consumer must agree exactly) drives the file list in each phase.
+**Review lens:** [`skills/codebase-quality-review/skill.md`](../../skills/codebase-quality-review/SKILL.md) — every phase below is judged against its five checks (§8), and its contract rule (Python producer → JSON asset → Kotlin consumer must agree exactly) drives the file list in each phase.
 
 Related: [`hero-ranking-source-audit.md`](hero-ranking-source-audit.md) (provider choice and terms), [`hero-ranking-implementation-canvas.md`](hero-ranking-implementation-canvas.md) (the shipped rank producer), [`todo.md`](todo.md) (P0–P3 feature backlog this plan feeds).
 

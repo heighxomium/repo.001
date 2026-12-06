@@ -77,8 +77,8 @@ jobs:
 
   update_assets:
     # Manual dataset refresh only; contacts Rone and pushes the validated result
-    # to main. Kept self-contained (its own test + validation gates) because the
-    # push/PR python-tests job lives in update-dataset.yml, not in this workflow.
+    # to main. Kept self-contained (its own test + validation gates) so it does
+    # not depend on the push/PR python-tests job above.
     if: github.event_name == 'workflow_dispatch' && inputs.update_assets
     runs-on: ubuntu-latest
     timeout-minutes: 15

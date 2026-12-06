@@ -58,7 +58,7 @@ Behaviour that follows from these: a build signed with the test key reads **Test
 ```bash
 python3 -m unittest discover -s scripts -p "test_*.py"   # 196 tests: client, producers, validator, CDN sync, hardening gate, sentinel host build
 python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
-./gradlew :app:testDebugUnitTest                         # 162 JVM tests in 17 files (JUnit 4 + Robolectric)
+./gradlew :app:testDebugUnitTest                         # 188 JVM tests in 22 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
 python3 scripts/hardening_lanes.py list                  # lane table
 python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk> \

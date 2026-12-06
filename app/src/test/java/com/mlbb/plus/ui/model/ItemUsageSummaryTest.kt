@@ -107,7 +107,7 @@ class ItemUsageSummaryTest {
 
     @Test
     fun `repeats collapse one tile per hero without changing the build total`() {
-        // Three builds for hero 7 on Mid Lane plus one each for heroes 1 and 2.
+        // Two Mid Lane builds for hero 7, one each for heroes 1 (Mid Lane) and 2 (Roam).
         val uses = listOf(
             use(heroId = 7, lane = "Mid Lane", pickRate = 0.10f, winRate = 0.52f),
             use(heroId = 7, lane = "Mid Lane", pickRate = 0.05f, winRate = 0.48f),
@@ -117,11 +117,11 @@ class ItemUsageSummaryTest {
 
         val grouped = groupBuildUsesByLane(uses)
 
-        // Five uses, four distinct (lane, hero) keys: exactly one collapse, no loss.
-        assertEquals(4, keysOf(grouped).size)
+        // Four uses across three distinct (lane, hero) keys: exactly one collapse, no loss.
+        assertEquals(3, keysOf(grouped).size)
         assertEquals(uses.size, grouped.values.sumOf { lane -> lane.sumOf { it.builds.size } })
         assertEquals(2, grouped.getValue("Mid Lane").size)
-        assertEquals(3, grouped.getValue("Mid Lane").first { it.hero.id == 7 }.builds.size)
+        assertEquals(2, grouped.getValue("Mid Lane").first { it.hero.id == 7 }.builds.size)
     }
 
     @Test

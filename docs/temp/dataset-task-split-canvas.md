@@ -258,3 +258,97 @@ is developed (captures replayed locally, live runs in CI).
 **Phasing:** phase 1 = A–D + E's detail/academy/items wiring (icons — the ask); phase 2 =
 hero art (`smallmap`/`head_big`/`painting`, collab excluded) + guide-spell chips; phase 3 =
 CDN media lane + `DatasetUpdater` media generations. Ready to build phase 1 on the word.
+
+---
+
+## 7. Release workflow redesign — four tasks + date-based versioning (owner spec, 2026-12-06)
+
+*Still canvas — this section designs `release.yml`; nothing is implemented yet. Owner spec:
+four dispatch tasks with these defaults, plus versioning `{YY}.{MMDD}.{release.yml run
+number}.{runner ID}`.*
+
+### 7.1 The four tasks (replacing today's six inputs)
+
+| # | Task (input) | Default | Runs | Folds in (today) |
+|---|---|---|---|---|
+| 1 | `update_datasets` — "Python test and update datasets (both image and text)" | **unchecked** | Python suite + `validate_assets` gate → text updates (rankings + enrichment + academy stages) → **image update** (§6 producer) → commits to main | `update_assets`, `enrich_heroes`, `update_academy` (step gates folded away; per-stage left-untouched + audit semantics **kept**), and the suite half of `python-tests` |
+| 2 | `ci_and_sync_cdn` — "CI and sync CDN" | **unchecked** | the `ci` job (per-OS Python checks, npm synthetic, gradle `testDebugUnitTest`/`lintDebug`/`assembleDebug`, emulator tests) → `sync_cdn` mirror (JSON; media lane stays phase 3) | `run_ci`, `sync_cdn` |
+| 3 | `build_release` — "Build release" | **checked** | asset validation → signing (upload key or test key) → `assembleRelease` + `bundleRelease` → hardening gate → upload `release-apk-and-aab` artifact | `run_release` (the `build-release` job, unchanged otherwise) |
+| 4 | `upload_release` — "Upload to GitHub release page" | **unchecked** | **new `publish-release` job**: create the GitHub Release (tag + title = the computed version, generated notes) attaching the APK, AAB and hardening report | *(nothing today — this job does not exist yet)* |
+
+So: `workflow_dispatch` inputs become exactly `update_datasets` (bool, false),
+`ci_and_sync_cdn` (bool, false), `build_release` (bool, **true**), `upload_release` (bool,
+false). A bare dispatch = "just build and version the release from committed state" — the
+common case becomes the default.
+
+### 7.2 Event behavior and job graph (preserved semantics)
+
+- **push / pull_request: unchanged** — `python-tests` + `ci` run as today (PRs always get CI;
+  no release secrets ever touch PR code). The four tasks are dispatch-only, matching the
+  current "release build is manual-only" security posture.
+- **Gate chain (dispatch):** task 3 requires every selected earlier task to be
+  *success-or-skipped* (same `always()` pattern as today); task 4 `needs: build_release` +
+  its input + the artifact. `build_release` alone with everything else unchecked works —
+  that is the new default.
+- **Checkout rule kept:** CI/build check out the post-update `main` tip when task 1 ran in the
+  same run, else `github.sha`.
+- **Commits inside task 1:** text datasets and media in **separate commits** (§3/§6) —
+  "Update Rone datasets" and "Update image datasets" — keeping text diffs line-reviewable.
+- **CDN mirror:** the push-to-main auto-sync path (datasets/sync tooling changes) is kept, so
+  task 1's commits reach `repo.cdn` automatically after their push; task 2's sync covers the
+  explicit manual case. Note the consequence as designed: checking task 1 alone still mirrors
+  (via the push path), task 2 alone re-mirrors current main.
+
+### 7.3 Versioning (new; the spec: `{YY}.{MMDD}.{run number}.{runner ID}`)
+
+- **Format:** `versionName = YY.MMDD.RUN.RID`, e.g. today's run #83 on the hosted runner
+  `GitHub Actions 2` → **`26.1206.83.2`**. Concretely:
+  - `YY`, `MMDD` = current date at build time — owner's "today" (see timezone below);
+  - `RUN` = `github.run_number` of `release.yml` — exactly the `#N` shown on each run in the
+    workflow's Actions list. Behavior note (accepted with the spec): this counter also
+    counts push/PR runs of the workflow, so it grows faster than release count;
+  - `RID` = runner ID = the numeric suffix of `RUNNER_NAME` on the runner that **builds**
+    (`GitHub Actions 2` → `2`, self-hosted names → trailing number, fallback `0`).
+- **Single source:** computed once in `build-release` (the job that stamps the APK) and passed
+  as outputs (`release_version`, `version_code`, `built_sha`) to `publish-release` — so the
+  tag and the APK's `versionName` can never diverge even across different runners.
+- **versionCode** (Android needs a monotonic int): derived as `YYMMDD * 1000 + min(RUN, 999)`
+  → `261206083` for the example. Monotonic within a day (run rises) and across days (+1000
+  step > max 999 runs/day); well under Play's 2,100,000,000 cap; trivially above the current
+  `33`.
+- **Wiring:** `app/build.gradle.kts` already reads `APP_VERSION` / `APP_VERSION_CODE` env vars
+  (fallback `1.16.2` / `33`) — the build step just exports them; **no Gradle changes needed**.
+  The in-app Settings version line and the Security card pick it up automatically.
+- **Release page:** tag `v{versionName}` (e.g. `v26.1206.83.2`), title = the version,
+  `--generate-notes`, assets = APK + AAB + `build/hardening/report.json`; `gh release create`
+  with `contents: write` scoped to the publish job only. Tag points at `built_sha` (the exact
+  commit the APK was built from).
+- **`run-name:`** nicety: `Release RUN.MMDD…` partial (run-name sees `github.run_number` but
+  not the runner) — optional, cosmetic.
+
+### 7.4 [DECIDE]s this design leaves open (small, one-liners)
+
+- [DECIDE: **timezone** for "today" — `Asia/Manila` (owner's day; recommended — the runner's
+  UTC date differs from the owner's between 00:00–07:59 Manila) vs UTC.]
+- [DECIDE: **runner-ID token** — trailing number of `RUNNER_NAME` (recommended: `2`, matches
+  the spec's example shape) vs a sanitized name slug (`githubactions2`).]
+- [DECIDE: **tag prefix** — `v26.1206.83.2` (recommended) vs bare `26.1206.83.2`.]
+- [DECIDE: **versionCode formula** — `YYMMDD*1000 + min(run,999)` as proposed, or keep a
+  separate manual `APP_VERSION_CODE` input alongside.]
+- [NOTE: `run_number` counting push/PR runs (accepted with the spec) — if releases should
+  number only release runs, the alternative is a counter file or `run_id`-derived value;
+  the spec's "(ex. #83)" matches `run_number` as-is.]
+
+### 7.5 Implementation delta (when approved)
+
+1. `release.yml`: regroup inputs to the four tasks with the new defaults (§7.1); rename/merge
+   jobs accordingly (`datasets` = suite+text+image stages+commits; `ci-and-sync` = ci→sync;
+   `build-release` + version step + outputs; new `publish-release`); keep push/PR paths,
+   checkout rules, gate chain, signing and hardening gates byte-compatible in behavior.
+2. `build-release` gains a "Compute release version" step (shell per §7.3) exporting
+   `APP_VERSION` / `APP_VERSION_CODE` to the gradle step and the outputs to `publish-release`.
+3. `publish-release`: `gh release create` (or `softprops/action-gh-release`), `contents:
+   write`, attach APK + AAB + hardening report.
+4. Docs: `docs/main/setup.md` / `screens.md` version notes; canvas §7 becomes the record.
+5. Tests: workflow YAML re-parses (pyyaml); `hardening_lanes.py` untouched; version shell is
+   pure bash (unit-testable via a tiny extracted script if we want — optional).

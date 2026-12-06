@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -64,12 +66,11 @@ import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
-private enum class HeroDetailTab(val label: String) {
-    OVERVIEW("Overview"),
-    STATS("Stats"),
-    BUILDS("Builds"),
-    COUNTERS("Counters"),
-    SYNERGIES("Synergies")
+private enum class HeroDetailTab(@StringRes val labelRes: Int) {
+    OVERVIEW(R.string.hero_tab_overview),
+    STATS(R.string.hero_tab_stats),
+    BUILDS(R.string.hero_tab_builds),
+    MATCHUPS(R.string.hero_tab_matchups)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -82,9 +83,6 @@ fun HeroDetailScreen(
 ) {
     var selectedTab by rememberSaveable(hero.id) { mutableStateOf(HeroDetailTab.OVERVIEW) }
 
-    val counters = remember(hero.id) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
-    val badMatchups = remember(hero.id) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
-    val synergies = remember(hero.id) { hero.goodWith.mapNotNull { GameData.heroesById[it] } }
     val coreBuild = remember(hero.id, hero.coreItems) {
         hero.coreItems.filter { it.itemId != 0 }
     }
@@ -215,7 +213,7 @@ fun HeroDetailScreen(
                         onClick = { selectedTab = tab },
                         text = {
                             Text(
-                                text = tab.label,
+                                text = stringResource(tab.labelRes),
                                 style = MaterialTheme.typography.labelLarge,
                                 maxLines = 1
                             )
@@ -609,89 +607,111 @@ fun HeroDetailScreen(
                     }
                 }
 
-                HeroDetailTab.COUNTERS -> {
-                    if (hero.matchupDataSource.isNotBlank()) {
-                        AppCard {
-                            Text(
-                                text = listOfNotNull(
-                                    hero.matchupDataSource.takeIf { it.isNotBlank() },
-                                    hero.matchupDataRank.takeIf { it.isNotBlank() },
-                                    hero.matchupDataWindow.takeIf { it.isNotBlank() },
-                                    hero.matchupDataUpdated.takeIf { it.isNotBlank() }?.let { "updated $it" }
-                                ).joinToString(" • "),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    AppCard {
-                        SectionHeader(title = "WORKS AGAINST")
-                        if (counters.isEmpty()) {
-                            Text(
-                                text = "No counter data available in heroes.json.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        } else {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                items(counters, key = { it.id }) { target ->
-                                    LinkedHeroTile(
-                                        hero = target,
-                                        onClick = { onHeroClick(target) },
-                                        delta = hero.winRateDeltaFor(target.id)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    AppCard {
-                        SectionHeader(title = "BAD AGAINST")
-                        if (badMatchups.isEmpty()) {
-                            Text(
-                                text = "No bad-matchup data available in heroes.json.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        } else {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                items(badMatchups, key = { it.id }) { target ->
-                                    LinkedHeroTile(
-                                        hero = target,
-                                        onClick = { onHeroClick(target) },
-                                        delta = hero.winRateDeltaFor(target.id)
-                                    )
-                                }
-                            }
-                        }
-                    }
+                HeroDetailTab.MATCHUPS -> {
+                    MatchupsBody(hero = hero, onHeroClick = onHeroClick)
                 }
+            }
+        }
+    }
+}
 
-                HeroDetailTab.SYNERGIES -> {
-                    val partnerFallback = hero.bestPartners.mapNotNull { GameData.heroesById[it] }
-                    val partners = if (synergies.isNotEmpty()) synergies else partnerFallback
-                    if (partners.isEmpty()) {
-                        EmptyState(
-                            icon = AppIcons.UserGroup,
-                            titleRes = R.string.state_empty_title,
-                            messageRes = R.string.state_empty_message
-                        )
-                    } else {
-                        AppCard {
-                            SectionHeader(title = "BEST PARTNERS")
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                items(partners, key = { it.id }) { partner ->
-                                    LinkedHeroTile(
-                                        hero = partner,
-                                        onClick = { onHeroClick(partner) },
-                                        delta = hero.winRateDeltaFor(partner.id)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+/**
+ * The Matchups tab: the three relation groups of the official hero API — assist
+ * ("works well with"), strong ("counters") and weak ("countered by") — on one screen
+ * so the whole matchup story is readable without switching tabs. One provenance line
+ * covers every group, groups without data are hidden rather than padded, and a hero
+ * with no measured pairings gets the shared empty state.
+ */
+@Composable
+private fun MatchupsBody(hero: Hero, onHeroClick: (Hero) -> Unit) {
+    val goodWith = remember(hero.id) {
+        hero.goodWith.ifEmpty { hero.bestPartners }.mapNotNull { GameData.heroesById[it] }
+    }
+    val strong = remember(hero.id) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
+    val weak = remember(hero.id) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
+
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
+        // One source line for all three groups: provider, rank scope, window, updated date.
+        if (hero.matchupDataSource.isNotBlank()) {
+            AppCard {
+                Text(
+                    text = listOfNotNull(
+                        hero.matchupDataSource.takeIf { it.isNotBlank() },
+                        hero.matchupDataRank.takeIf { it.isNotBlank() },
+                        hero.matchupDataWindow.takeIf { it.isNotBlank() },
+                        hero.matchupDataUpdated.takeIf { it.isNotBlank() }?.let { "updated $it" }
+                    ).joinToString(" • "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        if (goodWith.isEmpty() && strong.isEmpty() && weak.isEmpty()) {
+            EmptyState(
+                icon = AppIcons.UserGroup,
+                titleRes = R.string.matchups_empty_title,
+                messageRes = R.string.matchups_empty_message
+            )
+        } else {
+            if (goodWith.isNotEmpty()) {
+                MatchupSection(
+                    testTag = "hero_matchups_good_with",
+                    title = stringResource(R.string.matchups_good_with),
+                    targets = goodWith,
+                    hero = hero,
+                    onHeroClick = onHeroClick
+                )
+            }
+            if (strong.isNotEmpty()) {
+                MatchupSection(
+                    testTag = "hero_matchups_counters",
+                    title = stringResource(R.string.matchups_counters),
+                    reason = hero.countersReason.takeIf { it.isNotBlank() },
+                    targets = strong,
+                    hero = hero,
+                    onHeroClick = onHeroClick
+                )
+            }
+            if (weak.isNotEmpty()) {
+                MatchupSection(
+                    testTag = "hero_matchups_countered_by",
+                    title = stringResource(R.string.matchups_countered_by),
+                    targets = weak,
+                    hero = hero,
+                    onHeroClick = onHeroClick
+                )
+            }
+        }
+    }
+}
+
+/** One relation group of the Matchups tab: label, the published reason when the dataset has one, and the target tiles. */
+@Composable
+private fun MatchupSection(
+    testTag: String,
+    title: String,
+    targets: List<Hero>,
+    hero: Hero,
+    onHeroClick: (Hero) -> Unit,
+    reason: String? = null
+) {
+    AppCard(modifier = Modifier.testTag(testTag)) {
+        SectionHeader(title = title)
+        if (reason != null) {
+            Text(
+                text = reason,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+            items(targets, key = { it.id }) { target ->
+                LinkedHeroTile(
+                    hero = target,
+                    onClick = { onHeroClick(target) },
+                    delta = hero.winRateDeltaFor(target.id)
+                )
             }
         }
     }

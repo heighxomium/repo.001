@@ -121,7 +121,7 @@ class RetryTests(unittest.TestCase):
         def transport(url: str, timeout: float) -> bytes:
             raise error
 
-        with self.assertRaisesRegex(RoneError, "HTTP 404"):
+        with self.assertRaisesRegex(RoneError, r"HTTP 404 for /api/heroes/122"):
             request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
         self.assertEqual(slept, [])
 

@@ -81,12 +81,27 @@ class ParseTests(unittest.TestCase):
             crawler.parse_hero_ids(" , ")
 
 
+class EndpointPathTests(unittest.TestCase):
+    """Guards the routing mistake that failed the first crawl (HTTP 404)."""
+
+    def test_teammates_is_an_academy_route_not_a_heroes_route(self) -> None:
+        # GET /api/heroes/<id>/teammates is 404; the route is
+        # GET /api/academy/heroes/<id>/teammates.
+        self.assertNotIn("teammates", crawler.HERO_ENDPOINTS)
+        self.assertIn("teammates", crawler.ACADEMY_HERO_ENDPOINTS)
+
+    def test_hero_endpoints_are_the_core_heroes_routes(self) -> None:
+        self.assertEqual(
+            crawler.HERO_ENDPOINTS, ("skill-combos", "stats", "counters", "relations", "trends")
+        )
+
+
 class CrawlLayoutTests(unittest.TestCase):
     OUT = Path("out")
 
     def crawl(self, fetch: RecordingFetch, sections: tuple[str, ...] = crawler.SECTIONS):
         writer = RecordingWriter()
-        warnings = crawler.crawl(self.OUT, (126,), sections, fetch, write=writer)
+        warnings, _written = crawler.crawl(self.OUT, (126,), sections, fetch, write=writer)
         rels = {str(Path(key).relative_to(self.OUT)) for key in writer.files}
         return rels, warnings, fetch, writer
 
@@ -105,7 +120,6 @@ class CrawlLayoutTests(unittest.TestCase):
             "api/heroes/126/counters.json",
             "api/heroes/126/relations.json",
             "api/heroes/126/trends.json",
-            "api/heroes/126/teammates.json",
             # academy collections
             "api/academy/meta/version.json",
             "api/academy/roles.json",
@@ -114,7 +128,9 @@ class CrawlLayoutTests(unittest.TestCase):
             "api/academy/equipment.json",
             "api/academy/equipment/expanded.json",
             "api/academy/heroes/catalog.json",
-            # academy per hero (lane 4 = jungle in the default fake)
+            # academy per hero (lane 4 = jungle in the default fake). teammates
+            # is an Academy route; /api/heroes/<id>/teammates is HTTP 404.
+            "api/academy/heroes/126/teammates.json",
             "api/academy/heroes/126/lane.json",
             "api/academy/heroes/126/builds__lane_jungle.json",
             "api/academy/heroes/126/win-rate/timeline__days7_lane_jungle.json",
@@ -125,6 +141,8 @@ class CrawlLayoutTests(unittest.TestCase):
         self.assertEqual(calls["/api/heroes/126"], {"lang": "en"})
         self.assertEqual(calls["/api/heroes/rank"], {"lang": "en"})
         self.assertEqual(calls["/api/academy/heroes/126/builds"], {"lane": "jungle"})
+        self.assertNotIn("/api/heroes/126/teammates", calls)
+        self.assertEqual(calls["/api/academy/heroes/126/teammates"], {})
         self.assertEqual(
             calls["/api/academy/heroes/126/win-rate/timeline"],
             {"lane": "jungle", "days": crawler.TIMELINE_DAYS},
@@ -173,9 +191,76 @@ class CrawlLayoutTests(unittest.TestCase):
         self.assertFalse(any("builds" in path for path in rels))
 
 
+class LoggingTests(unittest.TestCase):
+    """The run log is the only diagnosis a failed CI job gives us."""
+
+    OUT = Path("out")
+
+    def test_every_request_is_logged_with_path_parameters_and_target(self) -> None:
+        with self.assertLogs("fetch_api_testdata", level="INFO") as captured:
+            crawler.crawl(self.OUT, (126,), ("academy",), RecordingFetch(), write=RecordingWriter())
+        output = "\n".join(captured.output)
+        self.assertIn("section academy: start", output)
+        self.assertIn(
+            "OK /api/academy/heroes/126/builds?lane=jungle "
+            "-> api/academy/heroes/126/builds__lane_jungle.json",
+            output,
+        )
+        self.assertIn("OK /api/academy/heroes/126/lane -> api/academy/heroes/126/lane.json", output)
+        self.assertIn("crawl done:", output)
+
+    def test_a_failed_request_is_logged_with_its_path_before_raising(self) -> None:
+        with self.assertLogs("fetch_api_testdata", level="ERROR") as captured:
+            with self.assertRaises(RoneError):
+                crawler.crawl(
+                    self.OUT,
+                    (126,),
+                    ("heroes",),
+                    RecordingFetch(fail_paths=("/api/heroes/126/stats",)),
+                    write=RecordingWriter(),
+                )
+        self.assertIn("FAILED /api/heroes/126/stats", "\n".join(captured.output))
+
+    def test_paginated_endpoints_log_their_page_count(self) -> None:
+        first = envelope([{"data": {"id": 1}}, {"data": {"id": 2}}])
+        second = envelope([{"data": {"id": 3}}])
+        with mock.patch.object(crawler, "fetch_pages", return_value=(first, second)):
+            with self.assertLogs("fetch_api_testdata", level="INFO") as captured:
+                merged = crawler.default_fetch("/api/academy/equipment", {})
+        self.assertEqual(len(merged["data"]["records"]), 3)
+        self.assertIn("2 pages fetched, records merged", "\n".join(captured.output))
+
+    def test_crawl_reports_the_number_of_files_it_wrote(self) -> None:
+        writer = RecordingWriter()
+        warnings, written = crawler.crawl(
+            self.OUT, (126,), ("roster",), RecordingFetch(), write=writer
+        )
+        self.assertEqual(warnings, [])
+        self.assertEqual(written, 3)
+        self.assertEqual(len(writer.files), 3)
+
+
 class MainTests(unittest.TestCase):
+    def test_logging_is_verbose_by_default(self) -> None:
+        with mock.patch.object(crawler.logging, "basicConfig") as basic:
+            with mock.patch.object(crawler, "crawl", return_value=([], 0)):
+                crawler.main([])
+        self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.INFO)
+
+    def test_quiet_flag_reduces_logging_to_warnings_and_errors(self) -> None:
+        with mock.patch.object(crawler.logging, "basicConfig") as basic:
+            with mock.patch.object(crawler, "crawl", return_value=([], 0)):
+                crawler.main(["-q"])
+        self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.WARNING)
+
+    def test_verbose_flag_asks_for_debug_detail(self) -> None:
+        with mock.patch.object(crawler.logging, "basicConfig") as basic:
+            with mock.patch.object(crawler, "crawl", return_value=([], 0)):
+                crawler.main(["-v"])
+        self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.DEBUG)
+
     def test_main_returns_zero_after_a_successful_crawl(self) -> None:
-        with mock.patch.object(crawler, "crawl", return_value=[]) as crawl:
+        with mock.patch.object(crawler, "crawl", return_value=([], 3)) as crawl:
             code = crawler.main(["--out", "test", "--heroes", "126", "--only", "roster"])
         self.assertEqual(code, 0)
         _out_root, hero_ids, sections, _fetch = crawl.call_args.args

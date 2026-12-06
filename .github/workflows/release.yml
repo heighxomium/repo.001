@@ -290,7 +290,11 @@ jobs:
           exit "$status"
 
       - name: Upload test, lint & debug artifacts
+        # Diagnostics only. A missing artifact (including the repository's artifact
+        # storage quota being exhausted) must never fail a job whose compile, tests and
+        # lint already passed — the step is always() and the failure would land after them.
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: debug-and-reports

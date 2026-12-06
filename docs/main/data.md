@@ -65,7 +65,7 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst` (id lists), `countersReason`, `counteredBySource`, `matchupDataSource`, `matchupDataSourceUrl`, `matchupDataWindow`, `matchupDataUpdated`, `matchupDataRank`, `matchupDataCoverage` | `synergies.json` | Counters and Synergies tabs with provenance |
 | `builds[]` {`itemIds`, `emblemId`, `emblemName`, `emblemAttributes`, `spellId`, `spellName`, `talentIds`, `lane`, `pickRate`, `winRate`}, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes` | `academy.json` | POPULAR BUILDS, WIN RATE BY MATCH LENGTH, spells, emblem, talents |
 
-`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list.
+`tierSnapshot` (counts, tier definitions, method, meta flag rule, patch, scope, source, url) documents how the tier column was produced; the app does not read it — tier band sizes and `isMeta` are computed from the live hero list. Two tiers exist per hero: the snapshot `tier` (MLBBDex tier list, 2026-11-23) and `rankings.heroes[].tier` (the same MLBBDex rule applied to a Rone `heroes/rank` slice on the block's own date), so they can differ when the two dates differ. Lists, filters and the detail header read the snapshot column (`hero.tier`); the META STANDING card reads the rankings block's ranks and scores (`compositeRank`, `winRateRank`, `metaScore`, `adjustedScore`), not its tier.
 
 ## 4. Item record
 

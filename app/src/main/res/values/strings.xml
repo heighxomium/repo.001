@@ -41,4 +41,17 @@
     <string name="snackbar_overlay_running">Guide running — switch to your game</string>
     <string name="snackbar_permission_needed">Allow “Display over other apps” for MLBB Plus, then return here.</string>
     <string name="snackbar_background_start_returned">Back from settings — if “Background autostart” / “No battery restrictions” is on for MLBB Plus, the floating guide can keep running over your game.</string>
+
+    <!-- Hero detail: tab labels (HeroDetailTab) -->
+    <string name="hero_tab_overview">Overview</string>
+    <string name="hero_tab_stats">Stats</string>
+    <string name="hero_tab_builds">Builds</string>
+    <string name="hero_tab_matchups">Matchups</string>
+
+    <!-- Hero detail: Matchups tab — the three relation groups of the official API (assist / strong / weak) -->
+    <string name="matchups_good_with">GOOD WITH</string>
+    <string name="matchups_counters">COUNTERS</string>
+    <string name="matchups_countered_by">COUNTERED BY</string>
+    <string name="matchups_empty_title">No matchups yet</string>
+    <string name="matchups_empty_message">Measured pairings for this hero aren\'t in the current dataset yet.</string>
 </resources>

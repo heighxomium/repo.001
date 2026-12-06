@@ -81,6 +81,12 @@ The repository history is squashed, so these carry no date of their own.
 - While those five kits were open their names were aligned to the wiki: Fredrinn's Skill 1 is Piercing Strike (not "Piercing Appraisal"), Zhask's passive is Decimation Summon and his Skill 1 is Nightmaric Spawn, and Popol's released 2.2.23 names replace the pre-release drafts. Sources: Mobile Legends Wiki (Fandom) and Liquipedia, CC BY-SA — the attribution `skills.json` already carries.
 - `updated` bumped to 2026-12-06 so existing installs pick the fix up on the next dataset check. `validate_assets.py` now fails on kits shorter than four entries or a blank `name`/`type`/`description`, `test_validate_assets.py` pins the five kits, and `HeroDetailCardsTest` asserts Fredrinn's whole kit reaches the card.
 
+### 2026-12-06 — hero Matchups tab (Counters + Synergies merged)
+
+- The hero detail screen's five tabs became four: **Counters** and **Synergies** collapsed into one **Matchups** tab modelled on the official hero API's relation block (`relation.assist` / `.strong` / `.weak`): **GOOD WITH**, **COUNTERS** and **COUNTERED BY** in that order, each a `LinkedHeroTile` row with the measured win-rate delta, the published `countersReason` shown under **COUNTERS** when the dataset has one (5 heroes today), and a single provenance line covering the whole tab.
+- UX rules applied: a group without data is hidden instead of showing the old "available in heroes.json" placeholder (which leaked a file name), a hero with nothing measured gets the shared empty state ("No matchups yet"), and the tab/section labels moved into `strings.xml` (`hero_tab_*`, `matchups_*`) instead of new hardcoded text.
+- Test tags: `hero_tab_matchups` replaces `hero_tab_counters` / `hero_tab_synergies`; sections are `hero_matchups_good_with`, `hero_matchups_counters`, `hero_matchups_countered_by`. Covered by `HeroMatchupsTest` (four tabs, three groups in API order, reason line, empty state).
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

@@ -50,15 +50,14 @@ Top to bottom: `AppTopBar` ("Hero Explorer", "Patch … • N heroes") → searc
 
 ### 4.2 Hero Detail
 
-Header: portrait, name, title, role / lane, `META #n` and `LOW SAMPLE` badges when tracked. `PrimaryTabRow` with five tabs (`hero_tab_<name>`):
+Header: portrait, name, title, role / lane, `META #n` and `LOW SAMPLE` badges when tracked. `PrimaryTabRow` with four tabs (`hero_tab_<name>`):
 
 | Tab | Cards (each renders only when its data exists) |
 |---|---|
 | **Overview** | `SkillsCard` (`hero_skills_card`), **collapsed by default**: header shows "Priority Ultimate › Skill 1 › Skill 2" from `skillOrder`, tap (`hero_skills_toggle`, chevron announces Expand/Collapse skills) opens `hero_skills_body` — per skill: type badge, cooldown/cost chip, tag chips, description; Hero Lore card (`hero_lore_card`) likewise collapsed by default, `hero_lore_toggle` opens `hero_lore_body` (`loreFirstParagraph` + full lore) with the wiki attribution; then specialty, `COMBOS` list |
 | **Stats** | `hero_meta_standing`: WIN / PICK / BAN meters, composite rank "#n of 133", win-rate rank, meta score, pick-adjusted score, `LOW SAMPLE`, tier provenance subtitle; `hero_trend_chart`: 7-day win-rate line with per-day rows and first→last delta |
 | **Builds** | "POPULAR BUILDS • <LANE>" — the most-picked build as a full `AcademyBuildCard` (`academy_build_<n>`), the rest as `CompactBuildRow` (`academy_build_<n>_collapsed`) expanding on tap; `WIN RATE BY MATCH LENGTH` (`academy_duration_chart`); `RECOMMENDED SPELLS` with Academy descriptions; emblem and talents with "TIER n" labels; `CORE BUILD` (`hero_core_item_<id>`); Academy version/date footer |
-| **Counters** | **WORKS AGAINST** (favourable matchups) and **BAD AGAINST** (toughest) as `LinkedHeroTile`s — portrait, name, measured win-rate delta when the Rone matchup data is present — with the catalogue reasons and a provenance line (source, rank scope, window, updated date) |
-| **Synergies** | **BEST PARTNERS** as `LinkedHeroTile`s with deltas and provenance |
+| **Matchups** | One tab for the official hero API's three relation groups, in API order: **GOOD WITH** (assist), **COUNTERS** (strong — carries the published `countersReason` when the dataset has one) and **COUNTERED BY** (weak), each as `LinkedHeroTile`s — portrait, name, measured win-rate delta when the Rone matchup data is present — with one provenance line (source, rank scope, window, updated date) covering the whole tab; a group without data is hidden, a hero with nothing measured gets the shared empty state (`hero_matchups_good_with`, `hero_matchups_counters`, `hero_matchups_countered_by`) |
 
 ## 5. Items
 
@@ -141,7 +140,7 @@ Every `testTag` in the screens (prefix tags are listed with their parameter):
 | Navigation | `nav_tab_home`, `nav_tab_heroes`, `nav_tab_items`, `nav_tab_patch`, `nav_tab_settings` |
 | Home | `home_role_dropdown`, `home_playstyle_dropdown`, `home_launch_button`, `home_mechanics_toggle`, `home_pick_<heroId>` |
 | Heroes | `heroes_search_input`, `hero_role_chip_<role>`, `heroes_filters_chip`, `hero_tier_chip_<tier>`, `hero_lane_chip_<lane>`, `heroes_filters_clear`, `heroes_filters_show`, `heroes_clear_filters`, `heroes_layout_toggle`, `heroes_sort_button`, `hero_card_<heroId>`, `heroes_section_<tier>` |
-| Hero Detail | `hero_tab_<tab>`, `hero_skills_card`, `hero_meta_standing`, `hero_trend_chart`, `academy_build_<rank>`, `academy_build_<rank>_collapsed`, `academy_build_item_<itemId>`, `academy_duration_chart`, `hero_core_item_<itemId>` |
+| Hero Detail | `hero_tab_<tab>`, `hero_matchups_good_with`, `hero_matchups_counters`, `hero_matchups_countered_by`, `hero_skills_card`, `hero_meta_standing`, `hero_trend_chart`, `academy_build_<rank>`, `academy_build_<rank>_collapsed`, `academy_build_item_<itemId>`, `academy_duration_chart`, `hero_core_item_<itemId>` |
 | Items | `items_search_input`, `items_in_builds_chip`, `item_category_chip_<category>`, `items_clear_filters`, `items_layout_toggle`, `items_sort_button`, `item_card_<itemId>`, `items_section_<category>` |
 | Item Detail | `item_tab_<tab>`, `item_usage_summary` |
 | Patch | `patch_tab_<tab>`, `patch_hero_<heroId>`, `patch_item_<itemId>` |

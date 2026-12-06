@@ -1,7 +1,7 @@
 {
   "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
   "gameVersion": "2.1.18",
-  "generatedAt": "2026-12-06T00:58:39Z",
+  "generatedAt": "2026-12-06T07:22:34Z",
   "provider": "Rone Arena API",
   "roles": [
     {
@@ -177,6 +177,20 @@
       "tier": 2
     },
     {
+      "description": "Damage against Lord and Turtle is increased by 15%. This bonus is halved against regular Creeps and doesn't affect the damage of Retribution.",
+      "giftId": 122,
+      "id": 61120,
+      "name": "Seasoned Hunter",
+      "tier": 2
+    },
+    {
+      "description": "Movement Speed in the Jungle and River is increased by 10%. This bonus is halved when in combat with enemy heroes, Lord or Turtle.",
+      "giftId": 121,
+      "id": 61130,
+      "name": "Wilderness Blessing",
+      "tier": 2
+    },
+    {
       "description": "When HP is below 50%, Physical & Magic Defense are increased by 15.",
       "giftId": 321,
       "id": 61210,
@@ -245,6 +259,34 @@
       "id": 62320,
       "name": "Focusing Mark",
       "tier": 3
+    },
+    {
+      "description": "Dealing damage with skills deals 4% of target's Max HP as extra Adaptive Damage and restores 2% Mana on hit. If the hero does not use Mana, recovers 1% HP instead. The extra Adaptive Damage dealt to non-hero units is up to 120. Cooldown: 5s",
+      "giftId": 131,
+      "id": 62330,
+      "name": "Impure Rage",
+      "tier": 3
+    },
+    {
+      "description": "After every 3 separate Basic Attacks or skills hit an enemy hero, all damage dealt increases by 8% for 6s. A single Basic Attack or skill that deals damage multiple times only counts as 1. Cooldown: 6s.",
+      "giftId": 133,
+      "id": 62370,
+      "name": "War Cry",
+      "tier": 3
+    },
+    {
+      "description": "Gain 16 Adaptive Attack.",
+      "giftId": 111,
+      "id": 63010,
+      "name": "Thrill",
+      "tier": 1
+    },
+    {
+      "description": "Gain 10% extra Attack Speed.",
+      "giftId": 112,
+      "id": 63020,
+      "name": "Swift",
+      "tier": 1
     },
     {
       "description": "Gain 5% extra Crit Chance and 10% extra Crit Damage.",

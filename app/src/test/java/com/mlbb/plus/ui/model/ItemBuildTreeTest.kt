@@ -8,9 +8,10 @@ import org.junit.Test
 
 /**
  * Recipe-tree shapes the Build Path tab renders out of `items/buildpath.json`:
- * quantities from repeated component names, nesting, branching, components the
- * catalogue lacks, and cycle safety. Fixture rows only — the shipped recipes are
- * exercised end-to-end against the bundle in `ItemBuildPathTest`.
+ * quantities from repeated component names (legacy generations) and from
+ * `buildComponents` ids (live-graph generations), nesting, branching, components
+ * the catalogue lacks, and cycle safety. Fixture rows only — the shipped recipes
+ * are exercised end-to-end against the bundle in `ItemBuildPathTest`.
  */
 class ItemBuildTreeTest {
 
@@ -110,6 +111,91 @@ class ItemBuildTreeTest {
         assertEquals(2, rows.size)
         assertTrue(rows.all { it.state == BuildTreeNode.State.NAME_ONLY && it.item == null })
         assertEquals(listOf("Legion Sword", "Dagger"), rows.map { it.name })
+    }
+
+    // ---------- live-graph (ID-based) recipes: items/buildpath.json buildComponents ----------
+
+    private fun component(id: Int, quantity: Int = 1, verified: Boolean = false) =
+        BuildComponent(id = id, quantity = quantity, quantityVerified = verified)
+
+    private val liveItems = listOf(
+        item(1101, "Dagger"),
+        Item(id = 1106, name = "Legion Sword", buildComponents = listOf(component(1101, quantity = 2, verified = true))),
+        Item(id = 1001, name = "Blade of Despair", buildComponents = listOf(component(1106, quantity = 2, verified = true))),
+        // An ID the generation does not carry (retired component) must stay a labelled leaf.
+        Item(id = 2004, name = "Glowing Wand", buildComponents = listOf(component(424242))),
+        // Unverified counts render but never claim "xN".
+        Item(id = 3001, name = "Unverified Double", buildComponents = listOf(component(1101, quantity = 2, verified = false))),
+        // Cycle through IDs stops instead of looping.
+        Item(id = 5001, name = "Loop A", buildComponents = listOf(component(5002))),
+        Item(id = 5002, name = "Loop B", buildComponents = listOf(component(5001)))
+    )
+    private val byId: (Int) -> Item? = { id -> liveItems.firstOrNull { it.id == id } }
+    private val emptyName: (String) -> Item? = { null }
+
+    @Test
+    fun `id based components expand through their own rows with verified quantities`() {
+        val rows = ItemBuildTree.of(liveItems.first { it.name == "Blade of Despair" }, byId, emptyName)
+
+        val legion = rows.single()
+        assertEquals("Legion Sword", legion.name)
+        assertEquals(2, legion.quantity)
+        assertTrue(legion.quantityVerified)
+        assertTrue(legion.showQuantityBadge)
+        assertEquals(BuildTreeNode.State.RESOLVED, legion.state)
+        assertEquals(1, legion.children.size)
+        assertEquals("Dagger", legion.children.single().name)
+        assertEquals(2, legion.children.single().quantity)
+    }
+
+    @Test
+    fun `an unverified quantity renders the row but no badge`() {
+        val rows = ItemBuildTree.of(liveItems.first { it.name == "Unverified Double" }, byId, emptyName)
+
+        val row = rows.single()
+        assertEquals(2, row.quantity)
+        assertFalse(row.quantityVerified)
+        assertFalse(row.showQuantityBadge)
+    }
+
+    @Test
+    fun `an unknown component id becomes a labelled unlinked leaf`() {
+        val rows = ItemBuildTree.of(liveItems.first { it.name == "Glowing Wand" }, byId, emptyName)
+
+        val missing = rows.single()
+        assertEquals(BuildTreeNode.State.NAME_ONLY, missing.state)
+        assertNull(missing.item)
+        assertFalse(missing.navigable)
+        assertEquals("Unknown item (#424242)", missing.name)
+        assertTrue(missing.children.isEmpty())
+    }
+
+    @Test
+    fun `an id cycle stops at the repeated component`() {
+        val rows = ItemBuildTree.of(liveItems.first { it.name == "Loop A" }, byId, emptyName)
+
+        val b = rows.single()
+        assertEquals(BuildTreeNode.State.RESOLVED, b.state)
+        val aAgain = b.children.single()
+        assertEquals("Loop A", aAgain.name)
+        assertEquals(BuildTreeNode.State.CYCLE, aAgain.state)
+        assertTrue(aAgain.children.isEmpty())
+    }
+
+    @Test
+    fun `a row carrying buildComponents prefers ids over legacy names`() {
+        // Blade of Despair also carries the legacy name list on the bundled generation;
+        // the ID-based components must win so a renamed catalogue row cannot mis-resolve.
+        val both = Item(
+            id = 1001,
+            name = "Blade of Despair",
+            buildPath = listOf("Legion Sword", "Legion Sword"),
+            buildComponents = listOf(component(1106, quantity = 2, verified = true))
+        )
+        val rows = ItemBuildTree.of(both, byId, { name -> liveItems.firstOrNull { it.name == name } })
+
+        assertEquals(listOf("Legion Sword"), rows.map { it.name })
+        assertEquals(2, rows.single().quantity)
     }
 
     @Test

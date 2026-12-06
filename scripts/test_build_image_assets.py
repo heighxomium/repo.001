@@ -59,12 +59,41 @@ class ExtractionFromCapturesTests(unittest.TestCase):
             {20001, 20003, 20005, 20006, 20007, 20008, 20012},
         )
         self.assertEqual(by_family["emblems"][20005], "icons/emblems/20005.webp")
-        self.assertGreater(len(by_family["items"]), 100)
+        self.assertGreater(len(by_family["equipment"]), 170)
+        self.assertEqual(len(by_family["items"]), 94)  # every active shop item joins via catalogId
         self.assertGreater(len(by_family["talents"]), 10)
         for family, rows in by_family.items():
             directory = images.FAMILY_DIRS[family]
             for key, path in rows.items():
                 self.assertEqual(path, f"{directory}/{key}.webp")
+
+    def test_item_portraits_never_collide_across_academy_and_catalogue_ids(self) -> None:
+        # Academy 2008 is Corrosion Scythe (catalogue 1011); catalogue 2008 is Ice Queen Wand
+        # (Academy 3104). Keying items/portraits by raw equipid overwrote Ice Queen Wand's art.
+        source = images.CapturedSource(TEST_API)
+        by_key = {t.key: t.path for t in images.collect_targets(source, ("items",))}
+        self.assertEqual(by_key[1011], "items/portraits/1011.webp")
+        self.assertEqual(by_key[2008], "items/portraits/2008.webp")  # from Academy 3104 Ice Queen Wand
+        equipment_targets = {t.key: t for t in images.collect_targets(source, ("equipment",))}
+        item_targets = {t.key: t for t in images.collect_targets(source, ("items",))}
+        self.assertEqual(item_targets[1011].source_url, equipment_targets[2008].source_url)
+        self.assertEqual(item_targets[2008].source_url, equipment_targets[3104].source_url)
+        self.assertNotEqual(item_targets[2008].source_url, equipment_targets[2008].source_url)
+        # Floryn's plain-feed-only Lantern of Hope (Academy 10001 -> catalogue 5201) resolves too.
+        self.assertEqual(item_targets[5201].source_url, equipment_targets[10001].source_url)
+        self.assertEqual(equipment_targets[10001].path, "icons/equipment/10001.webp")
+
+    def test_captured_targets_build_a_verifiable_manifest_offline(self) -> None:
+        source = images.CapturedSource(TEST_API)
+        targets = images.collect_targets(source, tuple(images.FAMILY_DIRS))
+        mapping = {target.source_url: WEBP_1PX for target in targets}
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp)
+            manifest = images.build(
+                targets, assets, transport=transport_serving(mapping), sleeper=no_sleep, today="2026-12-06",
+            )
+            self.assertEqual(images.verify_manifest(assets, manifest), [])
+            self.assertEqual(images.manifest_orphans(assets, manifest), [])
 
     def test_source_urls_are_proxied_http(self) -> None:
         source = images.CapturedSource(TEST_API)
@@ -216,7 +245,7 @@ class FetchDisciplineTests(unittest.TestCase):
 
     def test_live_source_surface_is_the_six_documented_routes(self) -> None:
         seen: list[str] = []
-        empty = {"code": 0, "data": {"records": [{"data": {"id": 7}}], "total": 1}}
+        empty = {"code": 0, "data": {"records": [{"data": {"hero_id": 7, "hero": {"data": {"name": "Stub"}}}}], "total": 1}}
 
         def fake_fetch(path, params=None, **kwargs):
             seen.append(path)
@@ -233,7 +262,7 @@ class FetchDisciplineTests(unittest.TestCase):
             sorted(set(seen)),
             [
                 "/api/academy/emblems",
-                "/api/academy/equipment/expanded",
+                "/api/academy/equipment",
                 "/api/academy/roles",
                 "/api/academy/spells",
                 "/api/heroes",
@@ -241,6 +270,74 @@ class FetchDisciplineTests(unittest.TestCase):
             ],
         )
         self.assertFalse(any("relations" in path or "compatibility" in path for path in seen))
+
+    def test_live_equipment_uses_the_plain_feed_that_publishes_equipicon(self) -> None:
+        # `extract_equipment` reads `equipid` + `equipicon`, which only the plain
+        # /api/academy/equipment feed publishes (the expanded feed keys stats by
+        # equipid and carries no icon). Pointing the source at /expanded made the
+        # equipment family silently empty, so pin the route itself.
+        seen: list[str] = []
+        empty = {"code": 0, "data": {"records": [{"data": {"hero_id": 7, "hero": {"data": {"name": "Stub"}}}}], "total": 1}}
+
+        def fake_fetch(path, params=None, **kwargs):
+            seen.append(path)
+            return [empty]
+
+        source = images.LiveSource(fetcher=fake_fetch, sleeper=no_sleep)
+        source.equipment()
+        self.assertEqual(seen, ["/api/academy/equipment"])
+
+    def test_live_equipment_extracts_icons_once_the_plain_feed_is_captured(self) -> None:
+        # Offline proof against the committed capture: pointing the equipment family at the
+        # plain feed yields real equipicon targets instead of an empty set (per-file download
+        # failures still leave files untouched by design — this is the extraction contract).
+        source = images.CapturedSource(TEST_API)
+        targets = images.collect_targets(source, ("equipment",))
+        self.assertGreater(len(targets), 170)
+        self.assertTrue(all(t.path.startswith("icons/equipment/") for t in targets))
+        self.assertTrue(all(t.source_url.startswith("https://wsrv.nl/") for t in targets))
+
+    def test_live_hero_ids_parse_real_captured_roster(self) -> None:
+        # Run #391 regression: /api/heroes publishes `record.data.hero_id`, not `record.data.id`.
+        roster = json.loads((TEST_API / "heroes" / "roster.json").read_text(encoding="utf-8"))
+        source = images.LiveSource(fetcher=lambda *a, **k: [roster], sleeper=no_sleep)
+        self.assertEqual(source.hero_ids(), list(range(1, 134)))
+
+
+class UrlPolicyTests(unittest.TestCase):
+    def test_proxy_urls_request_bounded_square_webp_and_preserve_target(self) -> None:
+        normalized = images.normalize_icon_url(PNG_URL, 96)
+        self.assertIn("url=https%3A%2F%2Fakmweb.youngjoygame.com%2Ficon.png", normalized)
+        self.assertIn("w=96", normalized)
+        self.assertIn("h=96", normalized)
+        self.assertIn("output=webp", normalized)
+        self.assertIn("fit=cover", normalized)
+        # Idempotent: re-normalizing an already pinned URL changes nothing.
+        self.assertEqual(images.normalize_icon_url(normalized, 96), normalized)
+
+    def test_off_allowlist_http_credential_and_nonstandard_port_urls_are_rejected(self) -> None:
+        for bad in (
+            "https://evil.example.com/icon.png",
+            "http://wsrv.nl/?url=x",
+            "https://user:pass@wsrv.nl/?url=x",
+            "https://wsrv.nl:8443/?url=x",
+        ):
+            with self.assertRaises(RoneError, msg=bad):
+                images.validated_image_url(bad)
+        with self.assertRaises(RoneError):
+            images.image_http_get("https://evil.example.com/icon.png")
+
+    def test_redirect_handler_rejects_off_allowlist_targets(self) -> None:
+        from urllib.request import Request
+
+        handler = images.AllowlistedImageRedirectHandler()
+        request = Request(PNG_URL)
+        with self.assertRaises(RoneError):
+            handler.redirect_request(request, None, 302, "Found", {}, "https://evil.example.com/x.png")
+        redirected = handler.redirect_request(
+            request, None, 302, "Found", {}, "https://akmweb.youngjoygame.com/icon.png"
+        )
+        self.assertIsNotNone(redirected)
 
 
 if __name__ == "__main__":

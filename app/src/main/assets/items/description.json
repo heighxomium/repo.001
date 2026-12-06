@@ -1,6 +1,6 @@
 {
   "version": "2.2.23-buildtree-2026-11-23",
-  "updated": "2026-11-26",
+  "updated": "2026-12-06",
   "items": [
     {
       "description": "The highest Physical Attack item in the game. Core finisher for burst marksmen and assassins who want to snowball low-HP targets. The +5% Movement Speed helps chase and reposition.",
@@ -163,210 +163,6 @@
       "id": 1016
     },
     {
-      "description": "Core burst mage item. Resonate adds AoE burst to every rotation, especially strong in teamfights where enemies clump. Core on Xavier, Lunox, Kagura and most burst mages.",
-      "lore": "Lightning that echoes.",
-      "passive": {
-        "name": "Resonate",
-        "description": "Every 6 seconds, the next skill echoes, dealing 255 (+85% Magic Power) extra Magic Damage to all enemies in range."
-      },
-      "active": null,
-      "id": 2001
-    },
-    {
-      "description": "Highest Magic Power scaling. Late-game mage core — the percentage Magic Power boost gets stronger as you level and as you stack other Magic Power items. Build it 3rd-4th when you have a Magic Power base to multiply.",
-      "lore": "Crystal of holy mystery.",
-      "passive": {
-        "name": "Mystery",
-        "description": "Increases Magic Power by 21%-35% (scales with hero level)."
-      },
-      "active": null,
-      "id": 2002
-    },
-    {
-      "description": "Magic penetration + shred for mages. Stacking Magic Defense reduction makes your whole team’s magic damage hit harder. Core vs teams stacking Athena's Shield / Radiant Armor.",
-      "lore": "Genius sees through defense.",
-      "passive": {
-        "name": "Magic",
-        "description": "Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5+(0.5*Hero Level) for 2 seconds. Stacks up to 3 times."
-      },
-      "active": null,
-      "id": 2003
-    },
-    {
-      "description": "Burn + anti-heal for poke mages. Scorch shreds tanks with Max HP burn, Lifebane cuts healing from Estes, Rafaela and lifesteal heroes. Core on Valir, Lylia, Chang'e and other poke mages.",
-      "lore": "A wand that glows with burning spite.",
-      "passive": {
-        "name": "Scorch / Lifebane",
-        "description": "Scorch: Dealing Magic Damage burns the targets for 3 seconds, also dealing extra Magic Damage equal to 1% of the target's Max HP per second. Lifebane: Dealing damage to the target will reduce the Shield and HP Regen effects on them to 60% of normal for 3 seconds."
-      },
-      "active": null,
-      "id": 2004
-    },
-    {
-      "description": "Tanky mage late game. The large shield + Move Speed lets squishy mages survive dives and reposition. Pair with Holy Crystal for the biggest late-game Magic Power + shield combo.",
-      "lore": "Wings of blood, shield of magic.",
-      "passive": {
-        "name": "Guard",
-        "description": "Gains a 800 (+100% Magic Power) Shield that will regenerate 20 seconds after being damaged. The Shield also grants 30 Movement Speed while it lasts and 150 Movement Speed for 1 second after it breaks."
-      },
-      "active": null,
-      "id": 2005
-    },
-    {
-      "description": "Mage defensive active — like Wind of Nature for mages. Freeze to dodge Saber/Lancelot/Hayabusa burst, wait for cooldowns, or stall while your ultimate ticks. Use it after casting your combo so damage keeps ticking while you're untargetable.",
-      "lore": "Frozen in winter, safe from harm.",
-      "passive": null,
-      "active": {
-        "name": "Frozen",
-        "description": "Becomes frozen, untargetable, and immune to damage for 2 seconds (100 seconds cooldown). Cannot move or cast skills while frozen, but skills already cast won't be interrupted."
-      },
-      "id": 2006
-    },
-    {
-      "description": "Anti-crit / anti-marksman armor. Reflects Basic Attack damage back and slows the attacker. Core vs Bruno, Moskov, Miya, Claude and other Basic Attack marksmen. In 2.2.23 it remains the best answer to crit marksmen.",
-      "lore": "Armor with blades — hurt the attacker.",
-      "passive": {
-        "name": "Bladed Armor",
-        "description": "When struck by a Basic Attack, deals Physical Damage equal to 30 (+2% Total Physical Defense)% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1 second."
-      },
-      "active": null,
-      "id": 3001
-    },
-    {
-      "description": "Anti-attack-speed + anti-heal aura. Must-have vs marksmen and high-heal comps. The Hybrid Defense aura scales in teamfights when multiple enemies are near you.",
-      "lore": "Ice that dominates the battlefield.",
-      "passive": {
-        "name": "Fortress Shield / Lifebane",
-        "description": "Fortress Shield: For each enemy hero within 5 units, Hybrid Defense is increased by 8, up to 40. Lifebane: Reduces Shield and HP Regen effects of nearby enemies within 5 units to 60% of normal for 1 second."
-      },
-      "active": null,
-      "id": 3002
-    },
-    {
-      "description": "Anti-burst physical armor. BUFFED in Patch 2.2.23 — Deter now reduces attacker's Physical Damage by 8% per stack (was 6%), up to 24% total. Now the best physical defense vs skill-burst heroes like Saber, Lancelot and Paquito, and it finally competes with Chastise Pauldron.",
-      "lore": "Ancient armor that deters attackers.",
-      "passive": {
-        "name": "Deter",
-        "description": "When hit by a skill, reduces the attacker's Physical Damage by 8% for 2 seconds (this effect stacks up to 3 times). [BUFFED in Patch 2.2.23: 6% -> 8%]"
-      },
-      "active": null,
-      "id": 3003
-    },
-    {
-      "description": "Anti-poke magic armor vs sustained magic damage. Stacks Magic Defense the longer you take magic damage — best vs Chang'e, Lylia, Valir, Yve and other poke mages. Use Radiant for poke, Athena's for burst.",
-      "lore": "Radiant light against magic.",
-      "passive": {
-        "name": "Holy Blessing",
-        "description": "Taking Magic Damage grants 5 (+1*Hero Level) Magic Defense for 5 seconds, up to 6 stacks (can only gain 1 stack(s) every 0.4 seconds)."
-      },
-      "active": null,
-      "id": 3005
-    },
-    {
-      "description": "Second life. Core for Roam / initiators and late-game carries. Revive to turn a lost teamfight, bait enemies into overcommitting, or survive to finish an objective.",
-      "lore": "Death is not the end.",
-      "passive": {
-        "name": "Immortal",
-        "description": "Resurrect 2.5 seconds upon death and gets 16% Max HP and a shield that can absorb 150 (+70*Hero Level) damage. Shield lasts 3 seconds. This effect has a 210 seconds cooldown."
-      },
-      "active": null,
-      "id": 3006
-    },
-    {
-      "description": "Sustain tank helmet. The highest HP item + out-of-combat regen lets tanks stay on the map without recalling. Best on high-HP tanks like Hylos, Belerick, Gloo and Baxia.",
-      "lore": "A helmet that guards and heals.",
-      "passive": {
-        "name": "Recovery / Defender",
-        "description": "Recovery: After 5 seconds out of combat, recover (2.5% Total HP) HP per second. Defender: Upon taking more than 500 damage in a single instance, recover 30 (+0.3% Total HP)% HP from the excess damage beyond that amount."
-      },
-      "active": null,
-      "id": 3008
-    },
-    {
-      "description": "Anti-Attack Speed armor. NERFED in Patch 2.2.23 — attackers now keep 80% of their Attack Speed (was 75%), so it's less oppressive vs Attack Speed heroes. Still strong vs Moskov, Miya, Claude and other Attack Speed marksmen, but Antique Cuirass (buffed to 8%) now competes for the slot. Replaces Twilight Armor.",
-      "lore": "Chastise those who strike too fast.",
-      "passive": {
-        "name": "Chastise / Redemption",
-        "description": "Chastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 80% of normal for 2 seconds. [NERFED in Patch 2.2.23: 75% -> 80%]. Redemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2 seconds. This effect has a 60 seconds cooldown."
-      },
-      "active": null,
-      "id": 3009
-    },
-    {
-      "description": "Ultimate spam for supports, Roam and ultimate-dependent heroes. Every kill/assist refunds 30% of your Ultimate cooldown, so you can use game-changing ultimates much more often. Core on Estes, Angela, Mathilda, Tigreal and other Roam initiators.",
-      "lore": "Time flows faster for the swift.",
-      "passive": {
-        "name": "Timestream",
-        "description": "After killing or assisting in killing an enemy hero, reduces the cooldown of your hero's Ultimate by 30%."
-      },
-      "active": null,
-      "id": 4001
-    },
-    {
-      "description": "Healer support item. Amplifies healing/shielding and adds an emergency shield when allies drop low. Core on Estes, Floryn, Rafaela, Angela and other healers.",
-      "lore": "An oasis in the desert of battle.",
-      "passive": {
-        "name": "Blessing",
-        "description": "When casting a healing or shield skill, if the target's HP is below 35%, or falls below 35% within 3 seconds, they will get a (100*Hero Level) shield that lasts 3 seconds. When this effect triggers, it also reduces the cooldown of the caster's skills by 2 seconds. (This effect can only trigger once every 60 seconds on the same target, and will not trigger on self-only healing and shield skills.)"
-      },
-      "active": null,
-      "id": 4002
-    },
-    {
-      "description": "Attack Speed boots for marksmen and Basic Attack fighters. Best when you need Attack Speed early and the enemy has little CC or magic burst.",
-      "lore": "Swift as the wind.",
-      "passive": null,
-      "active": null,
-      "id": 5001
-    },
-    {
-      "description": "Physical Defense boots. Default vs physical-heavy enemy teams (marksman + assassin + fighter). The stacking Physical Defense makes you tankier the longer you are hit.",
-      "lore": "Boots of a warrior.",
-      "passive": {
-        "name": "Valor",
-        "description": "Taking Physical Damage increases Physical Defense. Stacks up to 5 times."
-      },
-      "active": null,
-      "id": 5002
-    },
-    {
-      "description": "Anti-CC boots vs mages and CC-heavy teams. The 30% CC reduction is huge vs Eudora, Aurora, Tigreal, Atlas and other CC chains. Default pick when enemy has 2+ CC heroes.",
-      "lore": "Tough against magic and control.",
-      "passive": {
-        "name": "Fortitude",
-        "description": "Reduces the duration of Crowd Control effects by 30%."
-      },
-      "active": null,
-      "id": 5003
-    },
-    {
-      "description": "CDR boots for mages and supports. Best when you need your skills up more often and the enemy has low burst. Core on most mages and CDR supports.",
-      "lore": "Shoes that quicken magic.",
-      "passive": null,
-      "active": null,
-      "id": 5004
-    },
-    {
-      "description": "Roam speed boots for fast rotations. The +65 Movement Speed is the highest in the game, perfect for Roamers who need to gank and rotate. Loses speed in combat, so it's for map movement, not fighting.",
-      "lore": "Run fast, roam faster.",
-      "passive": {
-        "name": "Side Effect",
-        "description": "Loses 20 Movement Speed for 5 seconds upon dealing or taking damage."
-      },
-      "active": null,
-      "id": 5005
-    },
-    {
-      "description": "Enhanced Basic Attacks for mage junglers and skill-weaving mages. The True Damage proc + slow rewards skill -> Basic Attack weaving. Core on Harith, Lunox, Julian, Guinevere and mage Junglers. In 2.2.23 it is a Magic item (not a Jungle-only item) — usable in Mid and Jungle.",
-      "lore": "A scythe that harvests stars.",
-      "passive": {
-        "name": "Crisis",
-        "description": "After casting a skill, the next Basic Attack within 3 seconds deals 90 (+60% Total Magic Power) extra True Damage and reduces the target's Movement Speed by 15% for 1.5 seconds (1.5 seconds cooldown)."
-      },
-      "active": null,
-      "id": 6001
-    },
-    {
       "description": "CDR + Crit + Attack item for ult-reliant assassins and fighters. Core when you want to chase after ult.",
       "lore": "",
       "passive": {
@@ -475,6 +271,66 @@
       },
       "active": null,
       "id": 1112
+    },
+    {
+      "description": "Core burst mage item. Resonate adds AoE burst to every rotation, especially strong in teamfights where enemies clump. Core on Xavier, Lunox, Kagura and most burst mages.",
+      "lore": "Lightning that echoes.",
+      "passive": {
+        "name": "Resonate",
+        "description": "Every 6 seconds, the next skill echoes, dealing 255 (+85% Magic Power) extra Magic Damage to all enemies in range."
+      },
+      "active": null,
+      "id": 2001
+    },
+    {
+      "description": "Highest Magic Power scaling. Late-game mage core — the percentage Magic Power boost gets stronger as you level and as you stack other Magic Power items. Build it 3rd-4th when you have a Magic Power base to multiply.",
+      "lore": "Crystal of holy mystery.",
+      "passive": {
+        "name": "Mystery",
+        "description": "Increases Magic Power by 21%-35% (scales with hero level)."
+      },
+      "active": null,
+      "id": 2002
+    },
+    {
+      "description": "Magic penetration + shred for mages. Stacking Magic Defense reduction makes your whole team’s magic damage hit harder. Core vs teams stacking Athena's Shield / Radiant Armor.",
+      "lore": "Genius sees through defense.",
+      "passive": {
+        "name": "Magic",
+        "description": "Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5+(0.5*Hero Level) for 2 seconds. Stacks up to 3 times."
+      },
+      "active": null,
+      "id": 2003
+    },
+    {
+      "description": "Burn + anti-heal for poke mages. Scorch shreds tanks with Max HP burn, Lifebane cuts healing from Estes, Rafaela and lifesteal heroes. Core on Valir, Lylia, Chang'e and other poke mages.",
+      "lore": "A wand that glows with burning spite.",
+      "passive": {
+        "name": "Scorch / Lifebane",
+        "description": "Scorch: Dealing Magic Damage burns the targets for 3 seconds, also dealing extra Magic Damage equal to 1% of the target's Max HP per second. Lifebane: Dealing damage to the target will reduce the Shield and HP Regen effects on them to 60% of normal for 3 seconds."
+      },
+      "active": null,
+      "id": 2004
+    },
+    {
+      "description": "Tanky mage late game. The large shield + Move Speed lets squishy mages survive dives and reposition. Pair with Holy Crystal for the biggest late-game Magic Power + shield combo.",
+      "lore": "Wings of blood, shield of magic.",
+      "passive": {
+        "name": "Guard",
+        "description": "Gains a 800 (+100% Magic Power) Shield that will regenerate 20 seconds after being damaged. The Shield also grants 30 Movement Speed while it lasts and 150 Movement Speed for 1 second after it breaks."
+      },
+      "active": null,
+      "id": 2005
+    },
+    {
+      "description": "Mage defensive active — like Wind of Nature for mages. Freeze to dodge Saber/Lancelot/Hayabusa burst, wait for cooldowns, or stall while your ultimate ticks. Use it after casting your combo so damage keeps ticking while you're untargetable.",
+      "lore": "Frozen in winter, safe from harm.",
+      "passive": null,
+      "active": {
+        "name": "Frozen",
+        "description": "Becomes frozen, untargetable, and immune to damage for 2 seconds (100 seconds cooldown). Cannot move or cast skills while frozen, but skills already cast won't be interrupted."
+      },
+      "id": 2006
     },
     {
       "description": "Anti-high-HP mage item. Butterfly procs shred tanks and high-HP fighters.",
@@ -623,6 +479,76 @@
       "id": 2110
     },
     {
+      "description": "Anti-crit / anti-marksman armor. Reflects Basic Attack damage back and slows the attacker. Core vs Bruno, Moskov, Miya, Claude and other Basic Attack marksmen. In 2.2.23 it remains the best answer to crit marksmen.",
+      "lore": "Armor with blades — hurt the attacker.",
+      "passive": {
+        "name": "Bladed Armor",
+        "description": "When struck by a Basic Attack, deals Physical Damage equal to 30 (+2% Total Physical Defense)% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1 second."
+      },
+      "active": null,
+      "id": 3001
+    },
+    {
+      "description": "Anti-attack-speed + anti-heal aura. Must-have vs marksmen and high-heal comps. The Hybrid Defense aura scales in teamfights when multiple enemies are near you.",
+      "lore": "Ice that dominates the battlefield.",
+      "passive": {
+        "name": "Fortress Shield / Lifebane",
+        "description": "Fortress Shield: For each enemy hero within 5 units, Hybrid Defense is increased by 8, up to 40. Lifebane: Reduces Shield and HP Regen effects of nearby enemies within 5 units to 60% of normal for 1 second."
+      },
+      "active": null,
+      "id": 3002
+    },
+    {
+      "description": "Anti-burst physical armor. BUFFED in Patch 2.2.23 — Deter now reduces attacker's Physical Damage by 8% per stack (was 6%), up to 24% total. Now the best physical defense vs skill-burst heroes like Saber, Lancelot and Paquito, and it finally competes with Chastise Pauldron.",
+      "lore": "Ancient armor that deters attackers.",
+      "passive": {
+        "name": "Deter",
+        "description": "When hit by a skill, reduces the attacker's Physical Damage by 8% for 2 seconds (this effect stacks up to 3 times). [BUFFED in Patch 2.2.23: 6% -> 8%]"
+      },
+      "active": null,
+      "id": 3003
+    },
+    {
+      "description": "Anti-poke magic armor vs sustained magic damage. Stacks Magic Defense the longer you take magic damage — best vs Chang'e, Lylia, Valir, Yve and other poke mages. Use Radiant for poke, Athena's for burst.",
+      "lore": "Radiant light against magic.",
+      "passive": {
+        "name": "Holy Blessing",
+        "description": "Taking Magic Damage grants 5 (+1*Hero Level) Magic Defense for 5 seconds, up to 6 stacks (can only gain 1 stack(s) every 0.4 seconds)."
+      },
+      "active": null,
+      "id": 3005
+    },
+    {
+      "description": "Second life. Core for Roam / initiators and late-game carries. Revive to turn a lost teamfight, bait enemies into overcommitting, or survive to finish an objective.",
+      "lore": "Death is not the end.",
+      "passive": {
+        "name": "Immortal",
+        "description": "Resurrect 2.5 seconds upon death and gets 16% Max HP and a shield that can absorb 150 (+70*Hero Level) damage. Shield lasts 3 seconds. This effect has a 210 seconds cooldown."
+      },
+      "active": null,
+      "id": 3006
+    },
+    {
+      "description": "Sustain tank helmet. The highest HP item + out-of-combat regen lets tanks stay on the map without recalling. Best on high-HP tanks like Hylos, Belerick, Gloo and Baxia.",
+      "lore": "A helmet that guards and heals.",
+      "passive": {
+        "name": "Recovery / Defender",
+        "description": "Recovery: After 5 seconds out of combat, recover (2.5% Total HP) HP per second. Defender: Upon taking more than 500 damage in a single instance, recover 30 (+0.3% Total HP)% HP from the excess damage beyond that amount."
+      },
+      "active": null,
+      "id": 3008
+    },
+    {
+      "description": "Anti-Attack Speed armor. NERFED in Patch 2.2.23 — attackers now keep 80% of their Attack Speed (was 75%), so it's less oppressive vs Attack Speed heroes. Still strong vs Moskov, Miya, Claude and other Attack Speed marksmen, but Antique Cuirass (buffed to 8%) now competes for the slot. Replaces Twilight Armor.",
+      "lore": "Chastise those who strike too fast.",
+      "passive": {
+        "name": "Chastise / Redemption",
+        "description": "Chastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 80% of normal for 2 seconds. [NERFED in Patch 2.2.23: 75% -> 80%]. Redemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2 seconds. This effect has a 60 seconds cooldown."
+      },
+      "active": null,
+      "id": 3009
+    },
+    {
       "description": "Low-HP retaliation item for fighters and sustain heroes.",
       "lore": "",
       "passive": {
@@ -769,6 +695,26 @@
       "id": 3111
     },
     {
+      "description": "Ultimate spam for supports, Roam and ultimate-dependent heroes. Every kill/assist refunds 30% of your Ultimate cooldown, so you can use game-changing ultimates much more often. Core on Estes, Angela, Mathilda, Tigreal and other Roam initiators.",
+      "lore": "Time flows faster for the swift.",
+      "passive": {
+        "name": "Timestream",
+        "description": "After killing or assisting in killing an enemy hero, reduces the cooldown of your hero's Ultimate by 30%."
+      },
+      "active": null,
+      "id": 4001
+    },
+    {
+      "description": "Healer support item. Amplifies healing/shielding and adds an emergency shield when allies drop low. Core on Estes, Floryn, Rafaela, Angela and other healers.",
+      "lore": "An oasis in the desert of battle.",
+      "passive": {
+        "name": "Blessing",
+        "description": "When casting a healing or shield skill, if the target's HP is below 35%, or falls below 35% within 3 seconds, they will get a (100*Hero Level) shield that lasts 3 seconds. When this effect triggers, it also reduces the cooldown of the caster's skills by 2 seconds. (This effect can only trigger once every 60 seconds on the same target, and will not trigger on self-only healing and shield skills.)"
+      },
+      "active": null,
+      "id": 4002
+    },
+    {
       "description": "Roam Blessing — stealth engage / escape for the Roamer and nearby allies.",
       "lore": "",
       "passive": null,
@@ -839,6 +785,50 @@
       "id": 4112
     },
     {
+      "description": "Attack Speed boots for marksmen and Basic Attack fighters. Best when you need Attack Speed early and the enemy has little CC or magic burst.",
+      "lore": "Swift as the wind.",
+      "passive": null,
+      "active": null,
+      "id": 5001
+    },
+    {
+      "description": "Physical Defense boots. Default vs physical-heavy enemy teams (marksman + assassin + fighter). The stacking Physical Defense makes you tankier the longer you are hit.",
+      "lore": "Boots of a warrior.",
+      "passive": {
+        "name": "Valor",
+        "description": "Taking Physical Damage increases Physical Defense. Stacks up to 5 times."
+      },
+      "active": null,
+      "id": 5002
+    },
+    {
+      "description": "Anti-CC boots vs mages and CC-heavy teams. The 30% CC reduction is huge vs Eudora, Aurora, Tigreal, Atlas and other CC chains. Default pick when enemy has 2+ CC heroes.",
+      "lore": "Tough against magic and control.",
+      "passive": {
+        "name": "Fortitude",
+        "description": "Reduces the duration of Crowd Control effects by 30%."
+      },
+      "active": null,
+      "id": 5003
+    },
+    {
+      "description": "CDR boots for mages and supports. Best when you need your skills up more often and the enemy has low burst. Core on most mages and CDR supports.",
+      "lore": "Shoes that quicken magic.",
+      "passive": null,
+      "active": null,
+      "id": 5004
+    },
+    {
+      "description": "Roam speed boots for fast rotations. The +65 Movement Speed is the highest in the game, perfect for Roamers who need to gank and rotate. Loses speed in combat, so it's for map movement, not fighting.",
+      "lore": "Run fast, roam faster.",
+      "passive": {
+        "name": "Side Effect",
+        "description": "Loses 20 Movement Speed for 5 seconds upon dealing or taking damage."
+      },
+      "active": null,
+      "id": 5005
+    },
+    {
       "description": "Magic Penetration boots for mages. Default mage boots vs tanky teams.",
       "lore": "",
       "passive": null,
@@ -861,6 +851,30 @@
       "passive": null,
       "active": null,
       "id": 5101
+    },
+    {
+      "id": 5201,
+      "description": "Floryn's exclusive equipment, carried instead of boots. Published by the Academy equipment feed; detailed stats are not published in the expanded feed.",
+      "lore": null,
+      "passive": null,
+      "active": null
+    },
+    {
+      "id": 5202,
+      "description": "Upgraded form of Floryn's Lantern of Hope. Published by the Academy equipment feed; detailed stats are not published in the expanded feed.",
+      "lore": null,
+      "passive": null,
+      "active": null
+    },
+    {
+      "description": "Enhanced Basic Attacks for mage junglers and skill-weaving mages. The True Damage proc + slow rewards skill -> Basic Attack weaving. Core on Harith, Lunox, Julian, Guinevere and mage Junglers. In 2.2.23 it is a Magic item (not a Jungle-only item) — usable in Mid and Jungle.",
+      "lore": "A scythe that harvests stars.",
+      "passive": {
+        "name": "Crisis",
+        "description": "After casting a skill, the next Basic Attack within 3 seconds deals 90 (+60% Total Magic Power) extra True Damage and reduces the target's Movement Speed by 15% for 1.5 seconds (1.5 seconds cooldown)."
+      },
+      "active": null,
+      "id": 6001
     },
     {
       "description": "Adaptive Attack component. Builds into Sky Piercer, Winter Crown, Fleeting Time and Queen's Wings.",

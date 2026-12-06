@@ -126,7 +126,7 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
-          for stage in reference equipment heroes; do
+          for stage in reference equipment buildpath heroes; do
             echo "::group::build_academy_assets --stage $stage"
             if python3 scripts/build_academy_assets.py --stage "$stage" --fetch; then
               echo "stage $stage: ok"
@@ -139,14 +139,18 @@ jobs:
             echo "::warning::academy roster audit failed; it writes no files"
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
-        continue-on-error: true
         run: |
           set -uo pipefail
           echo "::group::build_image_assets --stage all --fetch"
           if python3 scripts/build_image_assets.py --stage all --fetch; then
             echo "image datasets: ok"
+          elif [ -f app/src/main/assets/icons/manifest.json ]; then
+            # Once icons have shipped, silently skipping a broken image build would
+            # leave stale/missing art looking like a green run (run #391 regression).
+            echo "::error::image stage failed after icons/manifest.json already shipped"
+            exit 1
           else
-            echo "::warning::image stage failed; previous files were left untouched"
+            echo "::warning::initial image stage failed; no bundled icons yet"
           fi
           echo "::endgroup::"
 
@@ -180,7 +184,8 @@ jobs:
                     app/src/main/assets/heroes/synergies.json \
                     app/src/main/assets/heroes/academy.json \
                     app/src/main/assets/academy/reference.json \
-                    app/src/main/assets/academy/equipment.json
+                    app/src/main/assets/academy/equipment.json \
+                    app/src/main/assets/items/buildpath.json
           if git diff --cached --quiet; then
             echo "The generated dataset is unchanged; nothing to commit."
             exit 0

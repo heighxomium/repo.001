@@ -6,6 +6,7 @@ Everything under `temp/` is **dated or optional by design**: it records what hap
 | File | Kind | Contents |
 |---|---|---|
 | `worker-main-386-failure-canvas.md` | failure analysis (2026-12-06) | Worker (Main) #386 Kotlin compilation failure, schema-v2 install-validation risk, and proposed regression and verification plan. |
+| `item-tree-skill-icons-usage-canvas.md` | canvas / plan (2026-12-06) | Evidence-first diagnosis and staged build plan for: Item Usage `LazyRow` duplicate-key crash (119 item/lane bands), skill icons absent because `build_image_assets.py` reads `data.id` instead of `data.hero_id` (plus the equipment-portrait ID-space landmine), and item build trees diverging from the live Academy graph on 35/71 recipes + outdated pseudo-items/categories/tier sort. Planning only — 6 `[DECIDE]`s open. |
 | `history.md` | chronology | What changed and when (matchups, tiers, item catalogue, Home simplification, data defects fixed, Rone integration, hardening, docs rebuild), "worth noting" items, the open roadmap with status, older audits kept for reference |
 | `hardening-options.md` | option research + runbooks | AndResGuard, Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), O-MVLL / dProtect, and "is this hard enough without a packer?" — nothing here is in the build |
 | `hero-ranking-implementation-canvas.md` | working record | Hero-ranking data integration: the Python Rone importer/calculator, offline tests and the manual repository-update workflow |

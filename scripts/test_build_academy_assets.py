@@ -666,6 +666,125 @@ class CliTests(unittest.TestCase):
             self.assertNotIn("builds", heroes[1])
 
 
+class BuildpathProjectionTests(unittest.TestCase):
+    """Live upgrade-graph -> catalogue buildpath contract (item-tree remediation)."""
+
+    @classmethod
+    def setUpClass(cls):
+        source = academy.CapturedSource(academy.ROOT / "test" / "api")
+        cls.catalog_items = academy._catalog_items(academy.CATALOG_ITEMS_PATH)
+        cls.equipment = academy.project_equipment(
+            source.equipment(), source.equipment_expanded(),
+            catalog_item_ids=academy._catalog_item_ids(academy.CATALOG_ITEMS_PATH),
+        )
+        cls.prices = academy._catalog_prices(academy.PRICE_PATH)
+        _doc, prior = academy.load_sidecar(academy.BUILDPATH_PATH, "items")
+        cls.prior_rows = {int(r["id"]): r for r in prior}
+        cls.updates = academy.project_buildpath_updates(
+            cls.equipment, cls.catalog_items, cls.prices, cls.prior_rows,
+        )
+
+    def test_live_component_sets_replace_stale_curated_recipes(self):
+        # Corrosion Scythe (1011): curated said Dagger + Vampire Mallet; live is Regular Spear + Swift Crossbow.
+        self.assertEqual(
+            [c["id"] for c in self.updates[1011]["buildComponents"]], [1107, 1111],
+        )
+        # Genius Wand (2003): curated had Boots (5101); live is Magic Wand + Exotic Veil.
+        genius_ids = [c["id"] for c in self.updates[2003]["buildComponents"]]
+        self.assertEqual(genius_ids, [2105, 2106])
+        self.assertNotIn(5101, genius_ids)
+        # Sky Piercer (1016): curated had removed Blade of Despair Fragment + Boots; live is Expert Gloves.
+        self.assertEqual([c["id"] for c in self.updates[1016]["buildComponents"]], [6101])
+        self.assertNotIn("Blade of Despair Fragment", self.updates[1016]["buildPath"])
+
+    def test_former_dead_end_tier_two_items_gain_live_builds_into(self):
+        self.assertEqual(self.updates[1107]["buildsInto"], [1002, 1005, 1011, 1012, 1015])
+        self.assertEqual(self.updates[3110]["buildsInto"], [3002])
+        self.assertEqual(self.updates[3109]["buildsInto"], [3003])
+        self.assertEqual(self.updates[2110]["buildsInto"], [1008, 6001])
+
+    def test_quantities_carry_forward_only_when_component_set_matches(self):
+        # Blade of Despair -> Legion Sword x2 verified (both graphs name {1106}).
+        self.assertEqual(
+            self.updates[1001]["buildComponents"],
+            [{"id": 1106, "quantity": 2, "quantityVerified": True}],
+        )
+        # Guardian Helmet changed from 2x Vitality Crystal to Ares Belt: old x2 must NOT carry over.
+        self.assertEqual(
+            self.updates[3008]["buildComponents"],
+            [{"id": 3107, "quantity": 1, "quantityVerified": False}],
+        )
+
+    def test_cursed_helmet_override_drops_redundant_over_price_transitive_edge(self):
+        cursed = self.updates[3012]
+        self.assertEqual([c["id"] for c in cursed["buildComponents"]], [3103, 3107, 3108])
+        # Without the reviewed override, upstream's transitive 1201 edge prices components
+        # at 2020g > 1910g; project_buildpath_updates must refuse to write that recipe.
+        academy.RECIPE_COMPONENT_OVERRIDES[3201] = (1201, 1203, 2201, 2202)
+        try:
+            with self.assertRaisesRegex(RoneError, "components cost 2020g > item price 1910g"):
+                academy.project_buildpath_updates(self.equipment, self.catalog_items, self.prices, {})
+        finally:
+            academy.RECIPE_COMPONENT_OVERRIDES[3201] = (1203, 2201, 2202)
+
+    def test_recipe_tiers_match_shop_chevrons(self):
+        self.assertEqual(self.updates[1101]["recipeTier"], 1)  # Dagger
+        self.assertEqual(self.updates[1106]["recipeTier"], 2)  # Legion Sword
+        self.assertEqual(self.updates[5002]["recipeTier"], 2)  # Warrior Boots
+        self.assertEqual(self.updates[1001]["recipeTier"], 3)  # Blade of Despair
+        self.assertEqual(self.updates[1016]["recipeTier"], 3)  # Sky Piercer (shallow but finished)
+        self.assertEqual(self.updates[2006]["recipeTier"], 3)  # Winter Crown
+        self.assertEqual(self.updates[9101]["recipeTier"], 0)  # Power Potion (consumable)
+        self.assertEqual(self.updates[5201]["recipeTier"], 0)  # Lantern of Hope (special)
+        self.assertEqual(self.updates[4106]["recipeTier"], 0)  # Retired blessing
+
+    def test_rename_and_special_overrides_join_active_items(self):
+        by_id = {int(e["id"]): e for e in self.equipment}
+        self.assertEqual(by_id[2303]["catalogId"], 5004)   # Magic Boots -> Magic Shoes
+        self.assertEqual(by_id[2308]["catalogId"], 5007)   # Demon Boots -> Demon Shoes
+        self.assertEqual(by_id[3205]["catalogId"], 3015)   # Athena's Shield -> Valkyrie's Shield
+        self.assertEqual(by_id[10001]["catalogId"], 5201)  # Lantern of Hope
+        self.assertEqual(by_id[10000]["catalogId"], 5202)  # Shimmering Lantern
+
+    def test_quantity_override_must_name_a_real_component(self):
+        academy.RECIPE_QUANTITY_OVERRIDES[1004] = {1101: 2}  # Dagger is not a Malefic Roar component
+        try:
+            with self.assertRaisesRegex(RoneError, "non-components"):
+                academy.project_buildpath_updates(self.equipment, self.catalog_items, self.prices, {})
+        finally:
+            academy.RECIPE_QUANTITY_OVERRIDES.clear()
+
+    def test_stage_buildpath_writes_and_is_idempotent(self):
+        class _EquipmentOnly:
+            def __init__(self, inner):
+                self.inner = inner
+
+            def equipment(self):
+                return self.inner.equipment()
+
+            def equipment_expanded(self):
+                return self.inner.equipment_expanded()
+
+        source = _EquipmentOnly(academy.CapturedSource(academy.ROOT / "test" / "api"))
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "buildpath.json"
+            target.write_text(academy.BUILDPATH_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+            first = academy.stage_buildpath(
+                source, buildpath_path=target, patch="2.2.23",
+            )
+            self.assertEqual(first, 0)  # bundled file already matches the captured live graph
+            # Force one stale row so the stage repairs it, then converges on the second run.
+            doc = json.loads(target.read_text(encoding="utf-8"))
+            for row in doc["items"]:
+                if row["id"] == 1011:
+                    row["buildComponents"] = [{"id": 1101, "quantity": 1, "quantityVerified": False}]
+            target.write_text(json.dumps(doc), encoding="utf-8")
+            self.assertGreater(academy.stage_buildpath(source, buildpath_path=target, patch="2.2.23"), 0)
+            self.assertEqual(academy.stage_buildpath(source, buildpath_path=target, patch="2.2.23"), 0)
+            written = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(written["version"].split("-")[0], "2.2.23")
+
+
 class ReleasePipelineContractTests(unittest.TestCase):
     """Cross-layer contract for the release pipeline: release.yml must run every writing
     Academy stage (inside the merged ``update_datasets`` task — canvas §7 folded the
@@ -676,7 +795,7 @@ class ReleasePipelineContractTests(unittest.TestCase):
 
     WORKFLOW = academy.ROOT / ".github" / "workflows" / "release.yml"
     DATASET_STORE = academy.ROOT / "app/src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt"
-    OUTPUT_PATHS = (academy.REFERENCE_PATH, academy.EQUIPMENT_PATH, academy.ACADEMY_PATH)
+    OUTPUT_PATHS = (academy.REFERENCE_PATH, academy.EQUIPMENT_PATH, academy.BUILDPATH_PATH, academy.ACADEMY_PATH)
 
     def relative_outputs(self):
         return sorted(path.relative_to(academy.ROOT).as_posix() for path in self.OUTPUT_PATHS)

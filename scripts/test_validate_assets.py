@@ -79,6 +79,60 @@ class ValidateAssetsBuildReferenceTests(_ValidatorHarness):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("All checks passed", result.stdout)
 
+    def test_unverified_multi_quantity_component_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 1001)
+            row["buildComponents"] = [{"id": 1106, "quantity": 2, "quantityVerified": False}]
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("without quantityVerified=true", result.stdout)
+
+    def test_asymmetric_builds_into_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 1107)  # Regular Spear
+            row["buildsInto"] = []
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("!= reverse of buildComponents", result.stdout)
+
+    def test_over_price_recipe_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 3012)  # Cursed Helmet 1910g
+            row["buildComponents"].append({"id": 3101, "quantity": 1, "quantityVerified": False})
+            row["buildPathIds"].append(3101)
+            row["buildPath"].append("Vitality Crystal")
+            next(r for r in data["items"] if r["id"] == 3101)["buildsInto"].append(3012)
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("components cost 2020g > item price 1910g", result.stdout)
+
+    def test_unresolved_ghost_component_name_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 1004)
+            row["buildPath"].append("Pirate's Dagger")
+
+        self.edit_json("items/buildpath.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unresolved component name", result.stdout)
+        self.assertIn("Pirate's Dagger", result.stdout)
+
+    def test_category_mismatch_against_academy_type_is_rejected(self):
+        def edit(data):
+            row = next(r for r in data["items"] if r["id"] == 4001)  # Fleeting Time is Magic
+            row["category"] = "Roam"
+
+        self.edit_json("catalog/items.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("category 'Roam' != Academy typeName 'Magic'", result.stdout)
+
     def test_malformed_numeric_string_is_rejected(self):
         self.edit_json(
             "heroes/build.json",

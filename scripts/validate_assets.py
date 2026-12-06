@@ -267,6 +267,103 @@ for item_index, item in enumerate(items):
                 check(False, f"items.json: {item_name} {field}[{position}] references unknown item ID {item_id}")
 print(f"item build graph: checked {item_graph_references} references")
 
+# Live-graph recipe contract (build_academy_assets.py --stage buildpath). Optional so a
+# pre-livegraph generation still validates; once buildComponents is present it is strict.
+if any("buildComponents" in item for item in items):
+    merged_items_by_id = {item.get("id"): item for item in items if isinstance(item.get("id"), int)}
+    normalized_name_to_id = {
+        re.sub(r"[^a-z0-9]", "", str(item.get("name", "")).casefold().replace("'s", "")): item.get("id")
+        for item in items
+    }
+    expected_reverse = {item_id: [] for item_id in merged_items_by_id}
+    component_checks = 0
+    for item in items:
+        item_id = item.get("id")
+        item_name = item.get("name") or f"record #{item_id}"
+        if "buildComponents" not in item:
+            continue
+        components = item["buildComponents"]
+        if not isinstance(components, list):
+            check(False, f"items/buildpath.json: {item_name} buildComponents must be an array")
+            continue
+        seen_components = set()
+        expanded_ids = []
+        for position, comp in enumerate(components, start=1):
+            label = f"items/buildpath.json: {item_name} buildComponents[{position}]"
+            if not isinstance(comp, dict):
+                check(False, f"{label} must be an object")
+                continue
+            comp_id = comp.get("id")
+            quantity = comp.get("quantity")
+            verified = comp.get("quantityVerified")
+            if not is_positive_json_int(comp_id) or comp_id not in item_id_set:
+                check(False, f"{label}.id {comp_id!r} does not resolve to a catalogue item")
+                continue
+            if comp_id == item_id:
+                check(False, f"{label} self-references {item_name}")
+            if comp_id in seen_components:
+                check(False, f"{label} duplicates component id {comp_id}")
+            seen_components.add(comp_id)
+            if not is_positive_json_int(quantity):
+                check(False, f"{label}.quantity must be a positive integer")
+                continue
+            if type(verified) is not bool:
+                check(False, f"{label}.quantityVerified must be a boolean")
+            elif quantity > 1 and not verified:
+                check(False, f"{label} claims quantity {quantity} without quantityVerified=true")
+            if comp_id not in expected_reverse:
+                expected_reverse[comp_id] = []
+            expected_reverse[comp_id].append(item_id)
+            expanded_ids.extend([comp_id] * quantity)
+            component_checks += 1
+
+        # Legacy mirrors must carry the same expanded components (no deduplicated buildPathIds).
+        legacy_ids = [parse_positive_item_id(v) for v in item.get("buildPathIds", [])]
+        check(legacy_ids == expanded_ids,
+              f"items/buildpath.json: {item_name} buildPathIds {item.get('buildPathIds')} != expanded buildComponents {expanded_ids}")
+        # No unresolved ghost component names (Pirate's Dagger / Mana Necklace class bug).
+        for raw_name in item.get("buildPath", []):
+            if isinstance(raw_name, str) and raw_name.strip():
+                key = re.sub(r"[^a-z0-9]", "", raw_name.casefold().replace("'s", ""))
+                check(key in normalized_name_to_id,
+                      f"items/buildpath.json: {item_name} has unresolved component name {raw_name!r}")
+
+        # Component cost can never exceed the finished item's shop price.
+        price = item.get("price")
+        comp_prices = [merged_items_by_id[cid].get("price") for cid in seen_components if cid in merged_items_by_id]
+        quantities = {c["id"]: c["quantity"] for c in components if isinstance(c, dict) and is_positive_json_int(c.get("id")) and is_positive_json_int(c.get("quantity"))}
+        if type(price) is int and price > 0 and len(comp_prices) == len(seen_components) and all(type(p) is int and p > 0 for p in comp_prices):
+            total = sum(merged_items_by_id[cid]["price"] * quantities[cid] for cid in seen_components)
+            check(total <= price,
+                  f"items/buildpath.json: {item_name} components cost {total}g > item price {price}g")
+
+        recipe_tier = item.get("recipeTier")
+        check(type(recipe_tier) is int and 0 <= recipe_tier <= 3,
+              f"items/buildpath.json: {item_name} recipeTier must be 0..3")
+        is_tiered = (item.get("status") == "active"
+                     and str(item.get("category", "")).casefold() != "consumable"
+                     and "floryn-exclusive" not in (item.get("tags") or []))
+        if is_tiered:
+            check(recipe_tier in (1, 2, 3), f"items/buildpath.json: {item_name} active equipment must have recipeTier 1..3")
+            if not components:
+                check(recipe_tier == 1, f"items/buildpath.json: {item_name} has no components so recipeTier must be 1")
+            elif recipe_tier in (1, 2, 3):
+                child_tiers = [merged_items_by_id[cid].get("recipeTier", 0) for cid in seen_components if cid in merged_items_by_id]
+                if recipe_tier < 3 and child_tiers:
+                    check(recipe_tier == 1 + max(child_tiers),
+                          f"items/buildpath.json: {item_name} recipeTier {recipe_tier} != 1 + max(component tiers) {1 + max(child_tiers)}")
+                check(recipe_tier > max(child_tiers, default=0) or recipe_tier == 3,
+                      f"items/buildpath.json: {item_name} recipeTier {recipe_tier} must exceed its components' tiers")
+
+    for item in items:
+        if "buildsInto" not in item or "buildComponents" not in item:
+            continue
+        actual_into = sorted(parse_positive_item_id(v) for v in item.get("buildsInto", []) if parse_positive_item_id(v) is not None)
+        expected_into = sorted(expected_reverse.get(item.get("id"), []))
+        check(actual_into == expected_into and len(actual_into) == len(set(actual_into)),
+              f"items/buildpath.json: {item.get('name')} buildsInto {item.get('buildsInto')} != reverse of buildComponents {expected_into}")
+    print(f"item live recipes: checked {component_checks} verified component entries (symmetry, quantities, prices, tiers)")
+
 # Image paths resolve (local paths only; http(s) skipped)
 def check_images(records, kind):
     missing = []
@@ -282,6 +379,21 @@ def check_images(records, kind):
 
 check_images(heroes, "heroes")
 check_images(items, "items")
+
+# Active items with no explicit local path derive `items/portraits/<id>.webp` in AssetImage;
+# surface any not yet fetched by build_image_assets.py as a warning (fallback tile renders).
+missing_derived_item_icons = [
+    f"items/portraits/{item['id']}.webp ({item.get('name')})"
+    for item in items
+    if item.get("status") == "active"
+    and not str(item.get("image") or "").startswith("items/")
+    and not (ASSETS / "items" / "portraits" / f"{item['id']}.webp").is_file()
+]
+if missing_derived_item_icons:
+    warnings.append(
+        f"{len(missing_derived_item_icons)} active items have no bundled portrait yet "
+        f"(run build_image_assets.py --stage items --fetch): {missing_derived_item_icons}"
+    )
 
 # Matchup integrity: no self-links, no dups, all resolve
 for h in heroes:
@@ -853,6 +965,13 @@ for index, row in enumerate(equipment_rows, start=1):
         if ok and catalog_id > 0:
             check(catalog_id in item_id_set,
                   f"academy/equipment.json: equipment[{index}].catalogId {catalog_id} is not a catalogue item id")
+            joined_item = next((i for i in items if i.get("id") == catalog_id), None)
+            upstream_type = str(row.get("typeName") or "").strip()
+            # Potions carry their stat type upstream (Attack/Magic/Defense); the app groups them as Consumable.
+            is_consumable = joined_item is not None and str(joined_item.get("category", "")).casefold() == "consumable"
+            if joined_item is not None and joined_item.get("status") == "active" and not is_consumable and upstream_type in {"Attack", "Magic", "Defense", "Movement"}:
+                check(str(joined_item.get("category", "")).casefold() == upstream_type.casefold(),
+                      f"catalog/items.json: {joined_item.get('name')} category {joined_item.get('category')!r} != Academy typeName {upstream_type!r}")
 
 # Name join health: the catalogue's item names against the Academy table (the app resolves build
 # items by this join), and the heroes' recommended spell/talent names against the reference tables.
@@ -1017,6 +1136,7 @@ MEDIA_FAMILY_DIRS = {
     "spells": "icons/spells",
     "talents": "icons/talents",
     "emblems": "icons/emblems",
+    "equipment": "icons/equipment",
     "items": "items/portraits",
 }
 if manifest_file.is_file():
@@ -1082,7 +1202,8 @@ if manifest_file.is_file():
         for row_id in sorted(academy_ids.get(table, ())):
             icon_refs.append((f"{directory}/{row_id}.webp", f"{table} id {row_id}"))
     for equip_id in sorted(academy_equipment_ids):
-        icon_refs.append((f"items/portraits/{equip_id}.webp", f"equipment id {equip_id}"))
+        # Academy equipment ids live in icons/equipment/; items/portraits/ is keyed by catalogue id.
+        icon_refs.append((f"icons/equipment/{equip_id}.webp", f"equipment id {equip_id}"))
     missing_icons = [f"{label} -> {rel}" for rel, label in icon_refs if not (ASSETS / rel).is_file()]
     if missing_icons:
         warnings.append(

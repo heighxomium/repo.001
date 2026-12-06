@@ -258,6 +258,8 @@ data class AcademyEquipment(
     val catalogId: Int = 0
 ) {
     val hasDetails: Boolean get() = stats.isNotEmpty() || passives.isNotEmpty()
+    /** Bundled Academy-id equipment icon (`icons/equipment/{id}.webp`); null when id is 0. */
+    val iconPath: String? get() = mediaIconPath("equipment", id)
 }
 
 class AcademyReference(
@@ -290,11 +292,14 @@ class AcademyCatalogue(
 ) {
     private val byId = equipment.associateBy { it.id }
     private val byName = equipment.associateBy { normalizeAcademyName(it.name) }
+    private val byCatalogId = equipment.filter { it.catalogId > 0 }.associateBy { it.catalogId }
 
     val isLoaded: Boolean get() = equipment.isNotEmpty()
     /** Academy equipment id -> entry (ids are the API's own numbering, not the catalogue's). */
     operator fun get(academyId: Int): AcademyEquipment? = byId[academyId]
     fun named(name: String): AcademyEquipment? = byName[normalizeAcademyName(name)]
+    /** Catalogue item -> Academy row via verified `catalogId` first (handles renames), then name. */
+    fun forCatalogItem(itemId: Int, name: String): AcademyEquipment? = byCatalogId[itemId] ?: named(name)
 }
 
 /**
@@ -367,11 +372,24 @@ class AcademyData(
     private val itemsById = items.associateBy { it.id }
     private val itemsByName = items.associateBy { normalizeAcademyName(it.name) }
 
-    /** The catalogue item the equipment table's published name matches, or null when it does not. */
+    /**
+     * The active catalogue item an Academy equipment id resolves to: its verified `catalogId`
+     * first (covers renames such as Athena's Shield -> Valkyrie's Shield and Floryn's Lantern),
+     * then the published-name join for generations written before `catalogId` existed.
+     * Never falls back to matching the numeric id across the two id spaces, and never returns
+     * a retired record.
+     */
     fun catalogItemFor(academyItemId: Int): Item? {
-        val published = catalogue[academyItemId]?.name?.takeIf { it.isNotBlank() } ?: return null
-        return itemsByName[normalizeAcademyName(published)]
+        val entry = catalogue[academyItemId] ?: return null
+        if (entry.catalogId > 0) {
+            itemsById[entry.catalogId]?.takeIf { it.status == "active" }?.let { return it }
+        }
+        val published = entry.name.takeIf { it.isNotBlank() } ?: return null
+        return itemsByName[normalizeAcademyName(published)]?.takeIf { it.status == "active" }
     }
+
+    /** The Academy equipment row joined to a catalogue item (by `catalogId`, else name). */
+    fun equipmentFor(item: Item): AcademyEquipment? = catalogue.forCatalogItem(item.id, item.name)
 
     /** Display name for an Academy equipment id: the table's name, else the catalogue item's, else null. */
     fun itemNameFor(academyItemId: Int): String? =
@@ -394,6 +412,18 @@ class AcademyData(
 // ---------- ITEM ----------
 
 data class ItemStat(val stat: String = "", val value: String = "")
+
+/**
+ * One direct component in an item's live recipe (`items/buildpath.json` `buildComponents`).
+ * [id] is a **catalogue** item id. [quantityVerified] is true only when a reviewed override
+ * or an unchanged prior component set verified the count; unverified counts stay 1 and the
+ * UI shows no `xN` badge rather than inventing one.
+ */
+data class BuildComponent(
+    val id: Int = 0,
+    val quantity: Int = 1,
+    val quantityVerified: Boolean = false
+)
 
 data class Item(
     val id: Int,
@@ -429,9 +459,38 @@ data class Item(
     val tags: List<String> = emptyList(),
     val image: String = "",
     val portrait: String = "",
-    /** active items appear in the catalog; removed entries remain available for legacy builds. */
-    val status: String = "active"
-)
+    /** active items appear in the catalog; retired entries remain for guide text and id stability. */
+    val status: String = "active",
+    /** Live ID-based recipe from `items/buildpath.json`; empty on pre-livegraph generations. */
+    val buildComponents: List<BuildComponent> = emptyList(),
+    /**
+     * Shop recipe tier from `items/buildpath.json`: 1 = base, 2 = intermediate/upgraded boots,
+     * 3 = finished, 0 = untiered (consumable / special / retired). Negative means absent
+     * (older generation), in which case [resolvedRecipeTier] maps the legacy [tier] string.
+     */
+    val recipeTier: Int = -1
+) {
+    /** Recipe tier 0..3, reading [recipeTier] when published and mapping legacy [tier] otherwise. */
+    val resolvedRecipeTier: Int
+        get() = if (recipeTier >= 0) recipeTier else when {
+            tier.equals("Blessing", ignoreCase = true) || tier.equals("Special", ignoreCase = true) -> 0
+            category.equals("Consumable", ignoreCase = true) -> 0
+            else -> Regex("\\d+").find(tier)?.value?.toIntOrNull()?.takeIf { it in 1..3 } ?: 3
+        }
+
+    /** Compact shop-chevron badge ("T1"/"T2"/"T3"), or null for untiered items. Never a hero S/A grade. */
+    val recipeTierBadge: String? get() = resolvedRecipeTier.takeIf { it in 1..3 }?.let { "T$it" }
+
+    /** Spoken/header tier label ("Tier 1"), or null for untiered items. */
+    val recipeTierText: String? get() = resolvedRecipeTier.takeIf { it in 1..3 }?.let { "Tier $it" }
+
+    /** Price for list/detail rows; never prints "0 Gold" when upstream publishes no price. */
+    fun priceLabel(short: Boolean = false): String = when {
+        priceType == "granted" -> "Granted"
+        price > 0 -> if (short) "${price}g" else "$price Gold"
+        else -> "Price n/a"
+    }
+}
 
 // ---------- PATCH NOTES ----------
 
@@ -627,8 +686,31 @@ private fun JSONArray?.toDurationBuckets(): List<HeroDurationBucket> {
     }
 }
 
-private fun JSONObject.optStr(key: String, def: String = ""): String =
-    if (has(key) && !isNull(key)) getString(key) else def
+private fun JSONArray?.toBuildComponents(): List<BuildComponent> {
+    val array = this ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i ->
+        val entry = array.optJSONObject(i) ?: return@mapNotNull null
+        val id = entry.optInt("id", 0)
+        if (id <= 0) return@mapNotNull null
+        BuildComponent(
+            id = id,
+            quantity = entry.optInt("quantity", 1).coerceAtLeast(1),
+            quantityVerified = entry.optBoolean("quantityVerified", false)
+        )
+    }
+}
+
+// JSONObject.getString throws on numbers: items/stats.json `statsDetailed[].value` mixes
+// 65 (number) and "35%" (string), which silently dropped 138 stat rows inside runCatching.
+// Scalars coerce to text; objects/arrays fall back to the default.
+private fun JSONObject.optStr(key: String, def: String = ""): String {
+    if (!has(key) || isNull(key)) return def
+    return when (val value = opt(key)) {
+        is String -> value
+        is Number, is Boolean -> value.toString()
+        else -> def
+    }
+}
 private fun JSONObject.optStrNonBlank(key: String, def: String): String =
     optStr(key, def).ifBlank { def }
 
@@ -970,7 +1052,9 @@ object JsonLoader {
                             recommendedFor = if (o.has("recommendedFor")) o.optJSONArray("recommendedFor").toStringList() else emptyList(),
                             tags = if (o.has("tags")) o.optJSONArray("tags").toStringList() else emptyList(),
                             image = o.optStr("image"), portrait = o.optStr("portrait"),
-                            status = o.optStrNonBlank("status", "active").lowercase()
+                            status = o.optStrNonBlank("status", "active").lowercase(),
+                            buildComponents = o.optJSONArray("buildComponents").toBuildComponents(),
+                            recipeTier = o.optInt("recipeTier", -1)
                         )
                     )
                 }

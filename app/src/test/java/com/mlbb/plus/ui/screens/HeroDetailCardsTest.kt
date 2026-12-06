@@ -11,8 +11,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.HeroSkill
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -149,5 +151,31 @@ class HeroDetailCardsTest {
         fourAbilityHero.skills.forEach { skill ->
             composeRule.onNodeWithText(skill.name, useUnmergedTree = true).assertExists()
         }
+    }
+
+    @Test
+    fun expandedSkillsRenderBundledIconModelsAndDegradeWhenTheSkillIdIsUnpublished() {
+        // Issue report: "hero skill icons not wired (or possibly missing)". The UI was wired;
+        // the producer crashed before downloading anything. Pin both halves of the contract:
+        // a published skillId composes an AssetIcon for icons/skills/<id>.webp, and an
+        // unpublished one composes a labelled tinted tile instead of a broken image.
+        val enriched = GameData.heroes.first { candidate ->
+            candidate.skills.any { it.skillId > 0 } && candidate.skills.first().skillId > 0
+        }
+        composeRule.setContent {
+            MLBBPlusTheme {
+                HeroDetailScreen(hero = enriched)
+            }
+        }
+        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_body").assertExists()
+
+        val first = enriched.skills.first()
+        assertTrue("fixture assumption: first skill is enriched", first.skillId > 0)
+        composeRule.onNodeWithContentDescription(first.name, useUnmergedTree = true).assertExists()
+
+        // An unpublished id renders the same row without an icon node (fallback tile text stays).
+        val unpublished = HeroSkill(name = "Mystery Passive", type = "Passive")
+        assertEquals("unpublished skill ids must not derive an icon path", null, unpublished.iconPath)
     }
 }

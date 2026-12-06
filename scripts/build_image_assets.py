@@ -12,26 +12,33 @@ content-hash-stable (never re-written for identical bytes).
 
 Families and their upstream identity:
 
-  icons/skills/{skillId}.webp   hero detail  heroskilllist[].skilllist[].skillicon
-  icons/spells/{id}.webp        /api/academy/spells    data.__data.skillid + skillicon
-  icons/talents/{id}.webp       /api/academy/emblems   data.emblemskill.skillid + skillicon
-  icons/emblems/{id}.webp       /api/academy/roles     data.emblem_id + emblem_icon
-  items/portraits/{id}.webp     /api/academy/equipment/expanded  equipid + equipicon
+  icons/skills/{skillId}.webp    hero detail  heroskilllist[].skilllist[].skillicon
+  icons/spells/{id}.webp         /api/academy/spells    data.__data.skillid + skillicon
+  icons/talents/{id}.webp        /api/academy/emblems   data.emblemskill.skillid + skillicon
+  icons/emblems/{id}.webp        /api/academy/roles     data.emblem_id + emblem_icon
+  icons/equipment/{equipid}.webp /api/academy/equipment equipid + equipicon (Academy id space)
+  items/portraits/{catalogId}.webp  same feed, resolved through `catalogId` ONLY
 
-`items` deliberately reuses the existing `items/portraits/{id}.webp` lookup so
-every screen that already renders an item icon gains the refresh for free.
+Two equipment id spaces exist and collide numerically (Academy `2008` is
+Corrosion Scythe; catalogue `2008` is Ice Queen Wand). `AssetImage` reads
+`items/portraits/{catalogueId}.webp`, so `items` NEVER keys by raw `equipid`:
+an equipment icon lands in `items/portraits/` only under its verified `catalogId`
+(name join + reviewed overrides), while every Academy row also lands under its
+own id in `icons/equipment/`.
 
-Policy (canvas §6.2): bytes are stored as fetched (passthrough) once they pass
-a magic-byte check (webp/png/jpeg — SVG and HTML are rejected per file), so the
-manifest is hash-stable by construction. A per-file failure logs a warning and
-leaves the previous file untouched — the same left-untouched semantics as the
-text stages. The manifest (`icons/manifest.json`) records per file: sha256,
-bytes, width, height, source URL and fetchedAt; identical content keeps its
-existing entry verbatim, so unchanged runs rewrite nothing.
+Policy: wsrv.nl proxy URLs request a bounded square WebP (`output=webp&w=…&h=…&fit=cover`),
+so `.webp` files are real WebP at icon resolution rather than full-size PNG/SVG bytes.
+Bytes still pass a magic-byte check (webp/png/jpeg — raw SVG and HTML are rejected per
+file) and are stored as fetched, so the manifest is hash-stable by construction. A
+per-file failure logs a warning and leaves the previous file untouched — the same
+left-untouched semantics as the text stages. The manifest (`icons/manifest.json`)
+records per file: sha256, bytes, width, height, source URL and fetchedAt; identical
+content keeps its existing entry verbatim, so unchanged runs rewrite nothing.
 
-Images are fetched over their own downloader rather than `rone_client.http_get`:
-icon URLs sit behind the wsrv.nl image proxy, whose redirects may cross to
-CDN hosts the API allowlist does not cover.
+Images use their own downloader because icon URLs sit behind the wsrv.nl image
+proxy rather than the Rone API hosts; both the initial host and every redirect
+target are restricted to the documented HTTPS image hosts (`wsrv.nl`,
+`images.weserv.nl`, `akmweb.youngjoygame.com`).
 
 Run:
   python3 scripts/build_image_assets.py --stage all --input-dir test/api
@@ -49,14 +56,19 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
-from urllib.request import Request, build_opener
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 try:  # package import (scripts.build_image_assets) used by the unit tests
     from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
     from .rone_assets import atomic_write_json, load_json_document, positive_int
+    from .build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
+    from .build_hero_enrichment import project_roster
 except ImportError:  # direct script execution: python3 scripts/build_image_assets.py
     from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
     from rone_assets import atomic_write_json, load_json_document, positive_int
+    from build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
+    from build_hero_enrichment import project_roster
 
 LOGGER = logging.getLogger("build_image_assets")
 
@@ -72,8 +84,19 @@ FAMILY_DIRS: dict[str, str] = {
     "spells": "icons/spells",
     "talents": "icons/talents",
     "emblems": "icons/emblems",
+    "equipment": "icons/equipment",
     "items": "items/portraits",
 }
+FAMILY_EDGE_PX: dict[str, int] = {
+    "skills": 96,
+    "spells": 96,
+    "talents": 96,
+    "emblems": 96,
+    "equipment": 128,
+    "items": 128,
+}
+ALLOWED_IMAGE_HOSTS = frozenset({"wsrv.nl", "images.weserv.nl", "akmweb.youngjoygame.com"})
+PROXY_HOSTS = frozenset({"wsrv.nl", "images.weserv.nl"})
 STAGES: tuple[str, ...] = ("all",) + tuple(FAMILY_DIRS)
 
 
@@ -160,7 +183,38 @@ def _data_of(record: Mapping[str, Any], context: str) -> Mapping[str, Any]:
     return data
 
 
-def _icon_url(value: Any, context: str) -> str | None:
+def validated_image_url(value: str) -> str:
+    """Reject non-HTTPS URLs, credentials, non-standard ports and off-allowlist hosts."""
+    try:
+        parsed = urlparse(value.strip())
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError as exc:
+        raise RoneError("image URL is malformed") from exc
+    if parsed.scheme != "https" or hostname not in ALLOWED_IMAGE_HOSTS or parsed.username or parsed.password:
+        raise RoneError(f"image URL host is not allowlisted: {hostname!r}")
+    if port not in (None, 443):
+        raise RoneError("image URL must use the standard HTTPS port")
+    return value.strip()
+
+
+def normalize_icon_url(value: str, edge_px: int) -> str:
+    """Pin wsrv.nl proxy URLs to a bounded square WebP so `.webp` files are real WebP."""
+    url = validated_image_url(value)
+    parsed = urlparse(url)
+    if parsed.hostname not in PROXY_HOSTS:
+        return url
+    edge = positive_int(edge_px, "icon edge")
+    query = [
+        (key, val)
+        for key, val in parse_qsl(parsed.query, keep_blank_values=True)
+        if key not in {"w", "h", "fit", "output", "q"}
+    ]
+    query.extend([("w", str(edge)), ("h", str(edge)), ("fit", "cover"), ("output", "webp")])
+    return urlunparse(parsed._replace(query=urlencode(query)))
+
+
+def _icon_url(value: Any) -> str | None:
     """An http(s) icon URL, or None when the row publishes no icon."""
     if not isinstance(value, str):
         return None
@@ -171,14 +225,15 @@ def _icon_url(value: Any, context: str) -> str | None:
 
 
 def _target(family: str, key: Any, url: Any, context: str) -> IconTarget | None:
-    if _icon_url(url, context) is None:
+    raw_url = _icon_url(url)
+    if raw_url is None:
         return None
     identifier = positive_int(key, f"{context}: id")
     return IconTarget(
         family=family,
         key=identifier,
         path=f"{FAMILY_DIRS[family]}/{identifier}.webp",
-        source_url=url.strip(),
+        source_url=normalize_icon_url(raw_url, FAMILY_EDGE_PX[family]),
     )
 
 
@@ -253,13 +308,37 @@ def extract_emblems(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
     return targets
 
 
-def extract_items(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
-    """/academy/equipment/expanded → equipment icons (equipid + equipicon)."""
+def extract_equipment(pages: Iterable[Mapping[str, Any]]) -> list[IconTarget]:
+    """/academy/equipment → Academy-id equipment icons (`icons/equipment/{equipid}.webp`)."""
     targets: list[IconTarget] = []
     for page in pages:
-        for index, record in enumerate(_records_of(page, "/api/academy/equipment/expanded"), start=1):
-            data = _data_of(record, f"/api/academy/equipment/expanded: records[{index}]")
-            target = _target("items", data.get("equipid"), data.get("equipicon"), f"/api/academy/equipment/expanded: records[{index}]")
+        for index, record in enumerate(_records_of(page, "/api/academy/equipment"), start=1):
+            data = _data_of(record, f"/api/academy/equipment: records[{index}]")
+            target = _target("equipment", data.get("equipid"), data.get("equipicon"), f"/api/academy/equipment: records[{index}]")
+            if target is not None:
+                targets.append(target)
+    return targets
+
+
+def extract_items(
+    pages: Iterable[Mapping[str, Any]],
+    catalog_item_ids: Mapping[str, int],
+) -> list[IconTarget]:
+    """/academy/equipment → `items/portraits/{catalogId}.webp`, ONLY via verified `catalogId`.
+
+    Never keyed by raw `equipid`: Academy `1001` is Dagger while catalogue `1001`
+    is Blade of Despair. Unresolved Academy rows stay in `icons/equipment/` only.
+    """
+    targets: list[IconTarget] = []
+    for page in pages:
+        for index, record in enumerate(_records_of(page, "/api/academy/equipment"), start=1):
+            context = f"/api/academy/equipment: records[{index}]"
+            data = _data_of(record, context)
+            name = data.get("equipname")
+            catalog_id = resolve_catalog_id(name if isinstance(name, str) else "", catalog_item_ids)
+            if catalog_id <= 0:
+                continue
+            target = _target("items", catalog_id, data.get("equipicon"), context)
             if target is not None:
                 targets.append(target)
     return targets
@@ -270,24 +349,40 @@ _EXTRACTORS: dict[str, Callable[[Iterable[Mapping[str, Any]]], list[IconTarget]]
     "spells": extract_spells,
     "talents": extract_talents,
     "emblems": extract_emblems,
-    "items": extract_items,
+    "equipment": extract_equipment,
 }
 
 
-def collect_targets(source: "CapturedSource | LiveSource", families: Sequence[str]) -> list[IconTarget]:
+def collect_targets(
+    source: "CapturedSource | LiveSource",
+    families: Sequence[str],
+    *,
+    catalog_item_ids: Mapping[str, int] | None = None,
+) -> list[IconTarget]:
     """Every icon target for the requested families, de-duplicated per family/id."""
     wanted = tuple(families)
+    unknown = set(wanted) - set(FAMILY_DIRS)
+    if unknown:
+        raise RoneError(f"unknown image families: {sorted(unknown)}")
+    if "items" in wanted and catalog_item_ids is None:
+        catalog_item_ids = _catalog_item_ids(ASSETS / "catalog" / "items.json")
     collected: list[IconTarget] = []
     fetches: dict[str, Callable[[], list[Mapping[str, Any]]]] = {
         "skills": lambda: [page for hero_id in source.hero_ids() for page in source.hero_detail(hero_id)],
         "spells": source.spells,
         "talents": source.emblems,
         "emblems": source.roles,
+        "equipment": source.equipment,
         "items": source.equipment,
     }
     for family in wanted:
+        pages = fetches[family]()
+        if family == "items":
+            family_targets = extract_items(pages, catalog_item_ids or {})
+        else:
+            family_targets = _EXTRACTORS[family](pages)
         seen: dict[int, str] = {}
-        for target in _EXTRACTORS[family](fetches[family]()):
+        for target in family_targets:
             previous = seen.get(target.key)
             if previous is None:
                 seen[target.key] = target.source_url
@@ -335,7 +430,7 @@ class CapturedSource:
         return [self._read("academy/roles.json")]
 
     def equipment(self) -> list[Mapping[str, Any]]:
-        return [self._read("academy/equipment/expanded.json")]
+        return [self._read("academy/equipment.json")]
 
 
 class LiveSource:
@@ -359,15 +454,10 @@ class LiveSource:
         return list(self._fetch(path, dict(params or {}), base_url=self.base_url))
 
     def hero_ids(self) -> list[int]:
-        ids: set[int] = set()
-        for page in self._pages("/api/heroes", {"size": 1000}):
-            for record in _records_of(page, "/api/heroes"):
-                data = _data_of(record, "/api/heroes")
-                identifier = positive_int(data.get("id"), "/api/heroes: record id")
-                ids.add(identifier)
-        if not ids:
-            raise RoneError("/api/heroes: no hero ids returned")
-        return sorted(ids)
+        # `/api/heroes` publishes `record.data.hero_id` (not `id`); share the text
+        # producer's roster projection so the two cannot drift apart again.
+        roster = project_roster(merge_pages(self._pages("/api/heroes", {"size": 1000}), "/api/heroes"))
+        return sorted(roster)
 
     def hero_detail(self, hero_id: int) -> list[Mapping[str, Any]]:
         return self._pages(f"/api/heroes/{hero_id}")
@@ -382,17 +472,28 @@ class LiveSource:
         return self._pages("/api/academy/roles")
 
     def equipment(self) -> list[Mapping[str, Any]]:
-        return self._pages("/api/academy/equipment/expanded")
+        return self._pages("/api/academy/equipment")
 
 
 # --------------------------------------------------------------------------- #
 # Download + manifest
 # --------------------------------------------------------------------------- #
 
+class AllowlistedImageRedirectHandler(HTTPRedirectHandler):
+    """Reject redirects to hosts outside the documented image proxy / CDN hosts."""
+
+    def redirect_request(
+        self, request: Request, file: Any, code: int, message: str, headers: Any, new_url: str,
+    ) -> Request | None:
+        validated_image_url(new_url)
+        return super().redirect_request(request, file, code, message, headers, new_url)
+
+
 def image_http_get(url: str, timeout: float = IMAGE_FETCH_TIMEOUT_SECONDS) -> bytes:
-    """One GET for image bytes, with the standard redirect policy (see module doc)."""
+    """One GET for image bytes on allowlisted HTTPS hosts, with allowlisted redirects."""
+    validated_image_url(url)
     request = Request(url, headers={"User-Agent": "mlbb-plus-image-build/1.0", "Accept": "image/*"})
-    opener = build_opener()
+    opener = build_opener(AllowlistedImageRedirectHandler())
     with opener.open(request, timeout=timeout) as response:
         body = response.read(MAX_IMAGE_BYTES + 1)
     if len(body) > MAX_IMAGE_BYTES:
@@ -579,7 +680,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     def run() -> int:
         source = CapturedSource(Path(args.input_dir)) if args.input_dir else LiveSource()
         manifest = load_manifest(manifest_path(assets_dir))
-        targets = collect_targets(source, families)
+        catalog_ids = _catalog_item_ids(assets_dir / "catalog" / "items.json") if "items" in families else None
+        targets = collect_targets(source, families, catalog_item_ids=catalog_ids)
         LOGGER.info("image targets: %d (%s)", len(targets), ", ".join(families))
         build(
             targets,

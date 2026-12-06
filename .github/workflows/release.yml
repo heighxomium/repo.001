@@ -1,4 +1,4 @@
-name: Dataset Update, CI, CDN Sync and Android Release Build
+name: Worker (Main)
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).

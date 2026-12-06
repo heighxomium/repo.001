@@ -366,6 +366,7 @@ class StageTests(unittest.TestCase):
         return next(record for record in document["heroes"] if record["id"] == hero_id)
 
     def test_detail_stage_adds_combos_and_skill_metadata_without_touching_other_keys(self) -> None:
+        before = json.loads(self.skills_path.read_text(encoding="utf-8"))
         changed = stage_detail(FakeSource(), (122,), skills_path=self.skills_path)
         self.assertEqual(changed, 1)
         document = json.loads(self.skills_path.read_text(encoding="utf-8"))
@@ -374,20 +375,31 @@ class StageTests(unittest.TestCase):
         self.assertEqual(nolan["skillOrder"], [3, 1, 2])
         self.assertIn("recommendedSpells", nolan, "existing keys must survive the overlay")
         self.assertTrue(all("skillId" in skill for skill in nolan["skills"]))
-        self.assertNotIn("combos", self._record(document, 1))
+        # A hero outside the requested set is left exactly as the document had it — the
+        # sidecar may be the unenriched seed or one a real `update_assets` run enriched.
+        self.assertEqual(self._record(document, 1), self._record(before, 1))
 
     def test_matchups_stage_replaces_lists_and_keeps_the_replaced_snapshot(self) -> None:
+        before = json.loads(self.synergies_path.read_text(encoding="utf-8"))
         stage_matchups(FakeSource(), (122,), synergies_path=self.synergies_path)
         document = json.loads(self.synergies_path.read_text(encoding="utf-8"))
         nolan = self._record(document, 122)
+        previous = self._record(before, 122)
         self.assertEqual(nolan["counters"], [34, 112, 83, 11, 121])
         self.assertEqual(nolan["goodAgainst"], nolan["counters"])
         self.assertEqual(nolan["counteredBy"], [24, 3, 21, 51, 35])
         self.assertEqual(nolan["badAgainst"], nolan["counteredBy"])
-        self.assertEqual(nolan["legacyMatchup"]["counters"], [34, 101, 83, 125, 112])
-        self.assertEqual(nolan["legacyMatchup"]["counteredBySource"], "MLBBHub direct ranked counters")
+        # The snapshot is whatever lists the document carried before this run: the curated
+        # catalogue lists in the captured seed, the previous measured lists once a real
+        # `update_assets` run has replaced them. Both must be preserved verbatim.
+        self.assertEqual(nolan["legacyMatchup"]["counters"], previous["counters"])
+        self.assertEqual(nolan["legacyMatchup"]["counteredBy"], previous["counteredBy"])
+        for key in ("matchupDataSource", "counteredBySource"):
+            if previous.get(key):
+                self.assertEqual(nolan["legacyMatchup"][key], previous[key])
         self.assertIn("Rone Arena API", nolan["matchupDataSource"])
-        self.assertNotIn("winRateDelta", self._record(document, 1))
+        # A hero outside the requested set is left exactly as it was — enriched or not.
+        self.assertEqual(self._record(document, 1), self._record(before, 1))
 
     def test_trends_stage_writes_into_the_tier_snapshot_and_preserves_rankings(self) -> None:
         stage_trends(FakeSource(), (122,), ranking_path=self.ranking_path)

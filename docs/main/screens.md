@@ -54,7 +54,7 @@ Header: portrait, name, title, role / lane, `META #n` and `LOW SAMPLE` badges wh
 
 | Tab | Cards (each renders only when its data exists) |
 |---|---|
-| **Overview** | `SkillsCard` (`hero_skills_card`): per skill — type badge, cooldown/cost chip, tag chips, description; subtitle "Priority Ultimate › Skill 1 › Skill 2" from `skillOrder`; lore (`loreFirstParagraph` + full lore), specialty, `COMBOS` list |
+| **Overview** | `SkillsCard` (`hero_skills_card`), **collapsed by default**: header shows "Priority Ultimate › Skill 1 › Skill 2" from `skillOrder`, tap (`hero_skills_toggle`, chevron announces Expand/Collapse skills) opens `hero_skills_body` — per skill: type badge, cooldown/cost chip, tag chips, description; Hero Lore card (`hero_lore_card`) likewise collapsed by default, `hero_lore_toggle` opens `hero_lore_body` (`loreFirstParagraph` + full lore) with the wiki attribution; then specialty, `COMBOS` list |
 | **Stats** | `hero_meta_standing`: WIN / PICK / BAN meters, composite rank "#n of 133", win-rate rank, meta score, pick-adjusted score, `LOW SAMPLE`, tier provenance subtitle; `hero_trend_chart`: 7-day win-rate line with per-day rows and first→last delta |
 | **Builds** | "POPULAR BUILDS • <LANE>" — the most-picked build as a full `AcademyBuildCard` (`academy_build_<n>`), the rest as `CompactBuildRow` (`academy_build_<n>_collapsed`) expanding on tap; `WIN RATE BY MATCH LENGTH` (`academy_duration_chart`); `RECOMMENDED SPELLS` with Academy descriptions; emblem and talents with "TIER n" labels; `CORE BUILD` (`hero_core_item_<id>`); Academy version/date footer |
 | **Counters** | **WORKS AGAINST** (favourable matchups) and **BAD AGAINST** (toughest) as `LinkedHeroTile`s — portrait, name, measured win-rate delta when the Rone matchup data is present — with the catalogue reasons and a provenance line (source, rank scope, window, updated date) |
@@ -75,7 +75,7 @@ Header: icon, name, price, category, tier. Four tabs (`item_tab_<name>`):
 | Tab | Content |
 |---|---|
 | **Overview** | **STATS** (`statsDetailed`), passive and active blocks, **EQUIPMENT DATA** card from the Academy table when the catalogue has gaps (type, "Upgrade of …", stat and passive tips), **RELATED ITEMS** |
-| **Build Path** | `items/buildpath.json` tree, components → this item → upgrades |
+| **Build Path** | `item_build_path_card`: component **tree** from `items/buildpath.json` — indented rows (`BuildTreeRows`) with the bundled icon, `×N` quantity badges and nested prerequisites; components the catalogue lacks keep their upstream name with no icon/link (TalkBack: "… not in the item catalogue"), a base item reads "Base tier item — no component prerequisites.", a malformed self-reference stops as a leaf; a resolved row opens that item. **BUILDS INTO** stays a separate `LinkedItemTile` row |
 | **Usage** | `item_usage_summary` under **MEASURED USAGE**: build count, average win rate, lanes; **BUILT BY • <LANE>** per lane with per-lane averages and `HeroBuildTile`s (hero portrait, name, win rate); provenance |
 | **Hero Links** | **HERO SYNERGIES**, **EFFECTIVE AGAINST**, **BAD AGAINST HEROES**, **GOOD AGAINST ITEMS**, **BAD AGAINST ITEMS** (catalogue `matchup.json` lists) |
 
@@ -87,10 +87,8 @@ Header "Patch Notes" with the version and server summary; badges for Original / 
 
 | Card | What it does | Tag |
 |---|---|---|
-| Overlay permissions & data health | reports the "Display over other apps" permission (`overlayGranted`) and the overlay's running state; opens the Android permission screen | — |
-| Guide display mode (`WidgetDisplayModeCard`) | full / simplified / mini (`FloatingGuideSettings`) | — |
-| Autostart | deep link to the OEM autostart screen (`BackgroundStartSettings.resolveAutostart`) | `settings_autostart_card` |
-| Background start | "Auto start from background" toggle (used by `WidgetBootReceiver`) + deep link to background/battery settings | `settings_background_start_card` |
+| Floating Guide | **one card, collapsed by default** (header: title + permission status line + chevron, `settings_floating_guide_toggle`): inside — the "Display over other apps" permission action (`settings_overlay_permission_button`) and the guide display mode card (`settings_widget_display_mode_card`, full / simplified / mini via `FloatingGuideSettings`) | `settings_floating_guide_card` |
+| Startup Permissions | **one card, collapsed by default** (`settings_startup_permissions_toggle`): inside — Autostart (deep link to the OEM autostart screen, `BackgroundStartSettings.resolveAutostart`) and Background start ("Auto start from background" toggle used by `WidgetBootReceiver` + deep link to background/battery settings) | `settings_startup_permissions_card`, inner cards keep `settings_autostart_card` / `settings_background_start_card` |
 | Security (`SecuritySection`) | **HARDENING LANES**: signer verdict, root indicators, RASP signals, Play Integrity (deferred), native `.so`, resources — see [`hardening.md`](hardening.md) | — |
 | Game datasets (`DatasetUpdateCard`) | installed dataset versions, "update all", plain-text download log | — |
 | Data status & troubleshooting (`DataFilesSection`) | per-file versions and validity; guide picks missing from the catalogue | — |

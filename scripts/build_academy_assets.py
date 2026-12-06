@@ -453,6 +453,32 @@ def project_hero_titles(payload: Mapping[str, Any]) -> dict[int, str]:
 # Sources
 # --------------------------------------------------------------------------- #
 
+def merge_pages(pages: Sequence[Mapping[str, Any]], path: str) -> Mapping[str, Any]:
+    """One payload carrying every page's records, for [LiveSource._get].
+
+    ``fetch_pages`` has already validated the advertised total and each page's
+    row count; this keeps the first page's envelope and concatenates the
+    records in order. Taking only the first page silently truncated every
+    paginated collection -- the equipment feed (184 rows) landed at 24 and the
+    emblem feed (26 rows) at 20, which starved the app's name-based item
+    resolution. A single-page response is returned untouched.
+    """
+    if len(pages) == 1:
+        return pages[0]
+    records: list[Any] = []
+    for index, page in enumerate(pages, start=1):
+        data = page.get("data")
+        if not isinstance(data, dict) or not isinstance(data.get("records"), list):
+            raise RoneError(f"{path}: page {index} has no data.records to merge")
+        records.extend(data["records"])
+    first = pages[0]
+    merged_data = dict(first.get("data") or {})
+    merged_data["records"] = records
+    merged = dict(first)
+    merged["data"] = merged_data
+    return merged
+
+
 class LiveSource:
     """Fetches from the documented Rone hosts, throttled inside the rate limit.
 
@@ -482,7 +508,8 @@ class LiveSource:
         if wait > 0:
             self._sleep(wait)
         self._last_request = self._clock()
-        return self._fetch(path, dict(params or {}), base_url=self.base_url)[0]
+        pages = self._fetch(path, dict(params or {}), base_url=self.base_url)
+        return merge_pages(pages, path)
 
     def spells(self) -> Mapping[str, Any]:
         return self._get("/api/academy/spells")

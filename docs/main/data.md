@@ -29,12 +29,12 @@ Sizes are the bundled generation on 2026-12-05, refreshed by `update_assets` (th
 | `heroes/academy.json` | 408.6 KB | updated 2026-12-05 | 133 full rows | merged (`builds[]`, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes`) |
 | `catalog/items.json` | 50.2 KB | `2.2.23-buildtree-2026-11-23` (updated 2026-11-26) | 99 items (+ `patchChanges`, 7 `notes`) | `JsonLoader.loadItems` (base record) |
 | `items/price.json` | 12.8 KB | — | 99 | merged (`price`, `sellPrice`, `priceType`, `priceNote`) |
-| `items/buildpath.json` | 21.7 KB | `buildTreeVersion` 2.2.23 | 99 | merged (`buildPath`, `buildPathIds`, `buildsInto`) |
+| `items/buildpath.json` | 21.8 KB | `2.2.23-buildtree-2026-12-06` (`buildTreeVersion` 2.2.23) | 99 | merged (`buildPath`, `buildPathIds`, `buildsInto`); quantities live in the repeated `buildPath` names; the shipped copy repairs the tier-1 Dagger self-reference the upstream scrape recorded |
 | `items/stats.json` | 31.1 KB | — | 99 | merged (`stats[]`, `statsDetailed[]`) |
 | `items/description.json` | 41.2 KB | — | 99 | merged (`description`, `passive`, `active`, `lore`) |
 | `items/matchup.json` | 44.0 KB | — | 99 | merged (`goodWith(Heroes)`, `goodAgainst(Heroes)`, `badAgainst(Heroes)`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `counters`, `counteredBy`) |
 | `academy/reference.json` | 9.5 KB | `academy-2026-12-05` (gameVersion 2.1.18) | `spells` 12, `talents` 20, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
-| `academy/equipment.json` | 24.7 KB | — | 24 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card |
+| `academy/equipment.json` | 90.5 KB | `academy-2026-12-06` | 184 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card; build-item ids join the catalogue by published name only |
 | `patches/latest.json` | 6.4 KB | `2.2.23` (`latest: true`) | 10 hero changes | `JsonLoader.loadPatchNotes` |
 | `guides/<lane>/meta.json` × 5 | — | per lane (`version`, `patch`, `updated`) | `types` index | `GuideLoader`, overlay `GuideModel` |
 | `guides/<lane>/<type>/profile.json` | — | — | 1 per type | `GuideLoader` |
@@ -73,7 +73,7 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 |---|---|---|
 | `id`, `name`, `category`, `tier`, `status`, `tags`, `patchVersion`, `portrait`, `image`, `fandomFile`, `slug` | catalogue | list tile, category chips, detail header |
 | `price`, `sellPrice`, `priceType`, `priceNote` | `price.json` | price sort and header |
-| `buildPath[]` (names), `buildPathIds[]`, `buildsInto[]` | `buildpath.json` | Build Path tab, related items |
+| `buildPath[]` (names), `buildPathIds[]`, `buildsInto[]` | `buildpath.json` | Build Path tab tree (indented components with quantities), related items |
 | `stats[]`, `statsDetailed[]` {`stat`, `value`} | `stats.json` | Overview tab |
 | `description`, `passive`, `active`, `lore` | `description.json` | Overview tab |
 | `goodWithHeroes`, `goodAgainstHeroes`, `badAgainstHeroes`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `goodWith`, `goodAgainst`, `badAgainst`, `counters`, `counteredBy` | `matchup.json` | Hero Links tab, item counters |
@@ -84,7 +84,7 @@ The catalogue `patchChanges` and `notes` blocks are kept for the data card and p
 ## 5. Academy tables
 
 `academy/reference.json` — `spells[]` {`id`, `name`, `description`, `shortDescription`}, `talents[]` {`id`, `giftId`, `name`, `tier`, `description`}, `roles[]` {`id`, `name`, `attributes`}, plus `provider`, `sourceEndpoint`, `gameVersion`, `schemaVersion`, `attribution`.
-`academy/equipment.json` — `equipment[]` {`id`, `name`, `type`, `typeName`, `buildsFromId`, `stats`, `passives`}; used to fill the EQUIPMENT DATA card when the catalogue row is thin.
+`academy/equipment.json` — `equipment[]` {`id`, `name`, `type`, `typeName`, `buildsFromId`, `stats`, `passives`}; used to fill the EQUIPMENT DATA card when the catalogue row is thin. The bundled copy is the full 184-entry table (version `academy-2026-12-06`); build item ids in `heroes/academy.json` resolve through this table's published name, never by numeric id across the two id spaces.
 
 Both are read with `readAcademyJson`, which returns an empty table when the file or block is missing.
 

@@ -11,7 +11,7 @@ Everything under `temp/` is **dated or optional by design**: it records what hap
 | `rone-api-maximization-plan.md` | plan / record (2026-12-05) | Consume the Rone Heroes endpoints through the producer → asset → Kotlin chain (skills, combos, matchups, trends) |
 | `ui-dataset-maximization-plan.md` | plan / record (2026-12-05) | Rendering every key the two Rone producers add on the Heroes and Items screens; known limits (chart window, seed coverage) |
 | `academy-api-maximization-plan.md` | plan / record (2026-12-05) | Consume 10 of the 17 Rone Academy endpoints (spells, talents, roles, equipment, per-hero builds, win rate by match length); the `ranks` removal |
-| `hero-item-settings-remediation-plan.md` | plan (2026-12-06) | Collapsible hero and settings cards, popular-build mapping and icons, and item recipe trees |
+| `hero-item-settings-remediation-plan.md` | plan / record (2026-12-06) | Collapsible hero and settings cards, popular-build mapping and icons, and item recipe trees; implemented the same day — the record documents the two id-space root causes, the 184-row equipment rebuild, the tree data repair and the test matrix |
 | `todo.md` | backlog + change record (2026-12-04) | Proposed feature backlog and the Android Release Build #148 change record |
 
 Rules for this folder:

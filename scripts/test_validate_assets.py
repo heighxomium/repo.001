@@ -417,11 +417,11 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
 
     @staticmethod
     def unknown_build_item_count(stdout):
-        """How many build item ids the validator reported as unknown to both tables.
+        """How many build item ids the validator reported as missing from the equipment table.
 
         The warning lists only the first eight ids, so the count is the comparable part.
         """
-        match = re.search(r"heroes/academy\.json: (\d+) build item ids resolve to neither", stdout)
+        match = re.search(r"heroes/academy\.json: (\d+) build item ids are not in", stdout)
         return int(match.group(1)) if match else 0
 
     def append_build_items(self, *item_ids):
@@ -432,18 +432,37 @@ class ValidateAssetsAcademyTests(_ValidatorHarness):
 
         self.edit_academy_hero(mutate)
 
-    def test_a_build_item_unknown_to_both_tables_warns_but_passes(self):
+    def test_a_build_item_missing_from_the_equipment_table_warns_but_passes(self):
         baseline = self.unknown_build_item_count(self.run_validator().stdout)
         self.append_build_items(999999)
         result = self.assert_passes(self.run_validator())
-        self.assertIn("resolve to neither the Academy equipment table nor the catalogue", result.stdout)
+        self.assertIn("are not in the Academy equipment table", result.stdout)
+        self.assertIn("never by catalogue id", result.stdout)
         self.assertEqual(baseline + 1, self.unknown_build_item_count(result.stdout))
 
-    def test_a_build_item_the_catalogue_knows_passes_silently(self):
+    def test_a_build_item_the_equipment_table_knows_passes_silently(self):
         baseline = self.unknown_build_item_count(self.run_validator().stdout)
-        self.append_build_items(3009, 3001)
+        # 3531 is a roam-boots variant in the bundled equipment table (and in the full
+        # 184-row table), so its id resolves by published name and must not warn.
+        self.append_build_items(3531, 10001)
         result = self.assert_passes(self.run_validator())
         self.assertEqual(baseline, self.unknown_build_item_count(result.stdout))
+
+    def test_a_catalogue_only_build_item_id_warns(self):
+        """The id spaces are separate: a catalogue id the equipment table lacks never resolves."""
+        equipment = json.loads((self.assets_dir / "academy" / "equipment.json").read_text(encoding="utf-8"))
+        catalogue_ids = {
+            row["id"]
+            for row in json.loads((self.assets_dir / "catalog" / "items.json").read_text(encoding="utf-8"))["items"]
+        }
+        academy_ids = {row["id"] for row in equipment["equipment"]}
+        catalogue_only = sorted(catalogue_ids - academy_ids)
+        if not catalogue_only:
+            self.skipTest("the bundled equipment table covers every catalogue id")
+        baseline = self.unknown_build_item_count(self.run_validator().stdout)
+        self.append_build_items(catalogue_only[0])
+        result = self.assert_passes(self.run_validator())
+        self.assertEqual(baseline + 1, self.unknown_build_item_count(result.stdout))
 
 
 if __name__ == "__main__":

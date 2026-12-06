@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -230,18 +231,56 @@ fun HeroDetailScreen(
 
                     val loreText = hero.loreFirstParagraph.ifBlank { hero.lore }
                     if (loreText.isNotBlank()) {
-                        AppCard {
-                            SectionHeader(title = "HERO LORE")
-                            Text(
-                                text = loreText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "Source: Mobile Legends Wiki (Fandom)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        // Collapsed by default like the Skills card and the Settings security
+                        // card: the Overview stays scannable, the text and attribution are
+                        // one tap away, and the choice survives a saveable-state restore.
+                        var loreExpanded by rememberSaveable { mutableStateOf(false) }
+                        AppCard(modifier = Modifier.testTag("hero_lore_card")) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = AppDimens.TouchTargetMin)
+                                    .clip(AppShapes.Card)
+                                    .semantics { role = Role.Button }
+                                    .clickable { loreExpanded = !loreExpanded }
+                                    .testTag("hero_lore_toggle"),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                            ) {
+                                SectionHeader(
+                                    title = "HERO LORE",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                AppIcon(
+                                    icon = AppIcons.ChevronDown,
+                                    contentDescription = if (loreExpanded) {
+                                        "Collapse hero lore"
+                                    } else {
+                                        "Expand hero lore"
+                                    },
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.graphicsLayer {
+                                        rotationZ = if (loreExpanded) 180f else 0f
+                                    }
+                                )
+                            }
+                            if (loreExpanded) {
+                                Column(
+                                    modifier = Modifier.testTag("hero_lore_body"),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                ) {
+                                    Text(
+                                        text = loreText,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "Source: Mobile Legends Wiki (Fandom)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -662,60 +701,95 @@ fun HeroDetailScreen(
  * The hero's kit: one block per skill with its type, plus the cooldown/cost text, tags and the
  * level-up priority when the Rone detail pass has enriched the record. Catalogue skill text alone
  * still renders, so the card is useful on generations built before that producer ran.
+ *
+ * Collapsed by default with a saved toggle (same interaction as the Settings security card),
+ * so a first visit to Overview is a header, not a wall of skill text; the priority subtitle
+ * stays visible while collapsed because it is the card's summary line.
  */
 @Composable
 private fun SkillsCard(hero: Hero) {
     if (hero.skills.isEmpty()) return
     val enriched = hero.skills.any { it.cdCost.isNotBlank() || it.tags.isNotEmpty() } || hero.skillPriorityLabels.isNotEmpty()
+    var expanded by rememberSaveable { mutableStateOf(false) }
     AppCard(modifier = Modifier.testTag("hero_skills_card")) {
-        SectionHeader(
-            title = "SKILLS",
-            subtitle = hero.skillPriorityLabels.takeIf { it.isNotEmpty() }?.joinToString(" › ")?.let { "Priority $it" }
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-            hero.skills.forEach { skill ->
-                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .clip(AppShapes.Card)
+                .semantics { role = Role.Button }
+                .clickable { expanded = !expanded }
+                .testTag("hero_skills_toggle"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            SectionHeader(
+                title = "SKILLS",
+                subtitle = hero.skillPriorityLabels.takeIf { it.isNotEmpty() }?.joinToString(" › ")?.let { "Priority $it" },
+                modifier = Modifier.weight(1f)
+            )
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = if (expanded) "Collapse skills" else "Expand skills",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+            )
+        }
+        if (expanded) {
+            SkillsBody(hero = hero, enriched = enriched)
+        }
+    }
+}
+
+/** Expanded content of the skills card: the per-skill blocks plus the enrichment provenance. */
+@Composable
+private fun SkillsBody(hero: Hero, enriched: Boolean) {
+    Column(
+        modifier = Modifier.testTag("hero_skills_body"),
+        verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+    ) {
+        hero.skills.forEach { skill ->
+            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                ) {
+                    AppStatusBadge(
+                        text = skill.type,
+                        color = if (skill.type.equals("Ultimate", ignoreCase = true)) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.secondary
+                    )
+                    Text(
+                        text = skill.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                // Upstream separates cooldown and cost with runs of spaces; render them as one chip pair.
+                val cost = skill.cdCost.replace(Regex("\\s{2,}"), " • ").trim()
+                if (cost.isNotBlank() || skill.tags.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
-                        AppStatusBadge(
-                            text = skill.type,
-                            color = if (skill.type.equals("Ultimate", ignoreCase = true)) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            text = skill.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    // Upstream separates cooldown and cost with runs of spaces; render them as one chip pair.
-                    val cost = skill.cdCost.replace(Regex("\\s{2,}"), " • ").trim()
-                    if (cost.isNotBlank() || skill.tags.isNotEmpty()) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
-                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
-                        ) {
-                            if (cost.isNotBlank()) {
-                                AppStatusBadge(text = cost, color = MaterialTheme.colorScheme.tertiary)
-                            }
-                            skill.tags.forEach { tag -> AppStatusBadge(text = tag, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (cost.isNotBlank()) {
+                            AppStatusBadge(text = cost, color = MaterialTheme.colorScheme.tertiary)
                         }
+                        skill.tags.forEach { tag -> AppStatusBadge(text = tag, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
-                    if (skill.description.isNotBlank()) {
-                        Text(
-                            text = skill.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                }
+                if (skill.description.isNotBlank()) {
+                    Text(
+                        text = skill.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
-        if (enriched) {
-            ProvenanceLine(text = "Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)")
-        }
+    }
+    if (enriched) {
+        ProvenanceLine(text = "Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)")
     }
 }
 

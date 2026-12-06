@@ -1,0 +1,128 @@
+package com.mlbb.plus.ui.screens
+
+import android.content.Context
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.theme.MLBBPlusTheme
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Overview's Skills and Hero Lore cards: collapsed by default so a first visit is a
+ * header rather than a wall of text, one tap either way with a spoken expand/collapse
+ * state, and the choice restored across a saveable-state restore — the same contract
+ * as the Settings SECURITY & INTEGRITY card.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class HeroDetailCardsTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private lateinit var hero: Hero
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        GameData.load(context)
+        hero = GameData.heroes.first { candidate ->
+            candidate.skills.isNotEmpty() &&
+                (candidate.loreFirstParagraph.isNotBlank() || candidate.lore.isNotBlank())
+        }
+    }
+
+    @Test
+    fun skillsAndLoreStartCollapsedAndToggleIndependently() {
+        composeRule.setContent {
+            MLBBPlusTheme {
+                HeroDetailScreen(hero = hero)
+            }
+        }
+
+        // Default: both headers are there, neither body is composed.
+        composeRule.onNodeWithTag("hero_skills_card").assertExists()
+        composeRule.onNodeWithTag("hero_lore_card").assertExists()
+        composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
+        composeRule.onNodeWithTag("hero_lore_body").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Expand skills", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription("Expand hero lore", useUnmergedTree = true).assertExists()
+
+        // Open skills only: lore stays collapsed, the two cards are independent.
+        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_body").assertExists()
+        composeRule.onNodeWithTag("hero_lore_body").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Collapse skills", useUnmergedTree = true).assertExists()
+
+        // Open lore as well, with its attribution preserved behind the toggle.
+        composeRule.onNodeWithTag("hero_lore_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_lore_body").assertExists()
+        composeRule.onNodeWithText("Source: Mobile Legends Wiki (Fandom)", useUnmergedTree = true).assertExists()
+
+        // Close skills again; the body leaves composition, the card header stays.
+        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
+        composeRule.onNodeWithTag("hero_skills_card").assertExists()
+        composeRule.onNodeWithContentDescription("Expand skills", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun expandedStateSurvivesASaveableStateRestore() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MLBBPlusTheme {
+                HeroDetailScreen(hero = hero)
+            }
+        }
+
+        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_lore_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_body").assertExists()
+        composeRule.onNodeWithTag("hero_lore_body").assertExists()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        // The saved choice comes back: skills and lore still expanded.
+        composeRule.onNodeWithTag("hero_skills_body").assertExists()
+        composeRule.onNodeWithTag("hero_lore_body").assertExists()
+
+        // And a restore after closing stays closed.
+        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
+        composeRule.onNodeWithTag("hero_lore_body").assertExists()
+    }
+
+    @Test
+    fun collapsedSkillsKeepThePrioritySummaryVisible() {
+        composeRule.setContent {
+            MLBBPlusTheme {
+                HeroDetailScreen(hero = hero)
+            }
+        }
+
+        // The header subtitle is the card's summary line; it must not hide with the body.
+        if (hero.skillPriorityLabels.isNotEmpty()) {
+            composeRule
+                .onNodeWithText(
+                    "Priority ${hero.skillPriorityLabels.joinToString(" › ")}",
+                    useUnmergedTree = true
+                )
+                .assertExists()
+        }
+        composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
+    }
+}

@@ -81,6 +81,21 @@ class ParseTests(unittest.TestCase):
             crawler.parse_hero_ids(" , ")
 
 
+class EndpointPathTests(unittest.TestCase):
+    """Guards the routing mistake that failed the first crawl (HTTP 404)."""
+
+    def test_teammates_is_an_academy_route_not_a_heroes_route(self) -> None:
+        # GET /api/heroes/<id>/teammates is 404; the route is
+        # GET /api/academy/heroes/<id>/teammates.
+        self.assertNotIn("teammates", crawler.HERO_ENDPOINTS)
+        self.assertIn("teammates", crawler.ACADEMY_HERO_ENDPOINTS)
+
+    def test_hero_endpoints_are_the_core_heroes_routes(self) -> None:
+        self.assertEqual(
+            crawler.HERO_ENDPOINTS, ("skill-combos", "stats", "counters", "relations", "trends")
+        )
+
+
 class CrawlLayoutTests(unittest.TestCase):
     OUT = Path("out")
 
@@ -105,7 +120,6 @@ class CrawlLayoutTests(unittest.TestCase):
             "api/heroes/126/counters.json",
             "api/heroes/126/relations.json",
             "api/heroes/126/trends.json",
-            "api/heroes/126/teammates.json",
             # academy collections
             "api/academy/meta/version.json",
             "api/academy/roles.json",
@@ -114,7 +128,9 @@ class CrawlLayoutTests(unittest.TestCase):
             "api/academy/equipment.json",
             "api/academy/equipment/expanded.json",
             "api/academy/heroes/catalog.json",
-            # academy per hero (lane 4 = jungle in the default fake)
+            # academy per hero (lane 4 = jungle in the default fake). teammates
+            # is an Academy route; /api/heroes/<id>/teammates is HTTP 404.
+            "api/academy/heroes/126/teammates.json",
             "api/academy/heroes/126/lane.json",
             "api/academy/heroes/126/builds__lane_jungle.json",
             "api/academy/heroes/126/win-rate/timeline__days7_lane_jungle.json",
@@ -125,6 +141,8 @@ class CrawlLayoutTests(unittest.TestCase):
         self.assertEqual(calls["/api/heroes/126"], {"lang": "en"})
         self.assertEqual(calls["/api/heroes/rank"], {"lang": "en"})
         self.assertEqual(calls["/api/academy/heroes/126/builds"], {"lane": "jungle"})
+        self.assertNotIn("/api/heroes/126/teammates", calls)
+        self.assertEqual(calls["/api/academy/heroes/126/teammates"], {})
         self.assertEqual(
             calls["/api/academy/heroes/126/win-rate/timeline"],
             {"lane": "jungle", "days": crawler.TIMELINE_DAYS},

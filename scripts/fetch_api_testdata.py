@@ -11,6 +11,8 @@ path under test/::
     GET /api/heroes/rank?lang=en                 -> test/api/heroes/rank.json
     GET /api/heroes/<id>?lang=en                 -> test/api/heroes/<id>.json
     GET /api/heroes/<id>/stats                   -> test/api/heroes/<id>/stats.json
+    ... skill-combos, counters, relations, trends (Heroes router)
+    GET /api/academy/heroes/<id>/teammates       -> test/api/academy/heroes/<id>/teammates.json
     GET /api/academy/meta/version                -> test/api/academy/meta/version.json
     GET /api/academy/heroes/<id>/lane            -> test/api/academy/heroes/<id>/lane.json
     GET /api/academy/heroes/<id>/builds?lane=..  -> test/api/academy/heroes/<id>/builds__lane_<slug>.json
@@ -58,8 +60,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_HERO_IDS = (126, 95, 116, 127, 133)
 
 # Per-hero endpoints on the core /api/heroes side (each becomes
-# test/api/heroes/<id>/<endpoint>.json).
-HERO_ENDPOINTS = ("skill-combos", "stats", "counters", "relations", "trends", "teammates")
+# test/api/heroes/<id>/<endpoint>.json). Only endpoints the Heroes router
+# publishes belong here: ``teammates`` is an /api/academy route and returns
+# HTTP 404 under /api/heroes (the reason the first crawl of this workflow
+# failed), so it lives in ACADEMY_HERO_ENDPOINTS instead.
+HERO_ENDPOINTS = ("skill-combos", "stats", "counters", "relations", "trends")
+
+# Per-hero Academy endpoints that are not part of the lane/builds/timeline
+# group (each becomes test/api/academy/heroes/<id>/<endpoint>.json).
+ACADEMY_HERO_ENDPOINTS = ("teammates",)
 
 # Documented Academy collection endpoints (each becomes
 # test/api/academy/<collection>.json). /academy/ranks* is deliberately absent:
@@ -146,6 +155,12 @@ def crawl(
         for collection in ACADEMY_COLLECTIONS:
             required(f"api/academy/{collection}.json", f"/api/academy/{collection}", {})
         for hero_id in hero_ids:
+            for endpoint in ACADEMY_HERO_ENDPOINTS:
+                required(
+                    f"api/academy/heroes/{hero_id}/{endpoint}.json",
+                    f"/api/academy/heroes/{hero_id}/{endpoint}",
+                    {},
+                )
             lane_payload = required(
                 f"api/academy/heroes/{hero_id}/lane.json",
                 f"/api/academy/heroes/{hero_id}/lane",

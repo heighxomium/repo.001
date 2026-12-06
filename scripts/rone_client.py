@@ -152,7 +152,7 @@ def _get_with_retries(
         except HTTPError as exc:
             if exc.code not in (429, 503) or attempt + 1 >= MAX_ATTEMPTS:
                 exc.close()
-                raise RoneError(f"Rone API returned HTTP {exc.code}") from exc
+                raise RoneError(f"Rone API returned HTTP {exc.code} for {path}") from exc
             delay = _retry_delay(exc)
             if exc.code == 503:
                 alternative = _alternative_base(exc)

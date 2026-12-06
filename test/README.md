@@ -6,8 +6,12 @@ studying endpoint shapes without a live call.
 
 Contains: one JSON file per fetched endpoint, mirroring the API path —
 `api/heroes/roster.json` is `GET /api/heroes`, `api/heroes/126/stats.json`
-is `GET /api/heroes/126/stats`, and so on. Academy files whose request needs
-query parameters record them in the filename: `builds__lane_exp.json` is
+is `GET /api/heroes/126/stats`, and so on. The path is the route, not the
+group: `api/academy/heroes/126/teammates.json` is
+`GET /api/academy/heroes/126/teammates` — the Heroes router publishes no
+`teammates` route, so the same file under `api/heroes/` would be a 404.
+Academy files whose request needs query parameters record them in the
+filename: `builds__lane_exp.json` is
 `GET .../builds?lane=exp`, and `timeline__days7_lane_exp.json` is
 `GET .../win-rate/timeline?days=7&lane=exp` (the timeline endpoint requires
 both parameters).

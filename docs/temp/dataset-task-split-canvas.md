@@ -264,8 +264,8 @@ CDN media lane + `DatasetUpdater` media generations. Ready to build phase 1 on t
 ## 7. Release workflow redesign — four tasks + date-based versioning (owner spec, 2026-12-06)
 
 *Still canvas — this section designs `release.yml`; nothing is implemented yet. Owner spec:
-four dispatch tasks with these defaults, plus versioning `{YY}.{MMDD}.{release.yml run
-number}.{runner ID}`.*
+four dispatch tasks with these defaults, plus versioning per the owner's literal snippet (§7.3,
+updated 2026-12-06).*
 
 ### 7.1 The four tasks (replacing today's six inputs)
 
@@ -299,42 +299,56 @@ common case becomes the default.
   explicit manual case. Note the consequence as designed: checking task 1 alone still mirrors
   (via the push path), task 2 alone re-mirrors current main.
 
-### 7.3 Versioning (new; the spec: `{YY}.{MMDD}.{run number}.{runner ID}`)
+### 7.3 Versioning (owner's literal spec, updated 2026-12-06)
 
-- **Format:** `versionName = YY.MMDD.RUN.RID`, e.g. today's run #83 on the hosted runner
-  `GitHub Actions 2` → **`26.1206.83.2`**. Concretely:
-  - `YY`, `MMDD` = current date at build time — owner's "today" (see timezone below);
-  - `RUN` = `github.run_number` of `release.yml` — exactly the `#N` shown on each run in the
-    workflow's Actions list. Behavior note (accepted with the spec): this counter also
-    counts push/PR runs of the workflow, so it grows faster than release count;
-  - `RID` = runner ID = the numeric suffix of `RUNNER_NAME` on the runner that **builds**
-    (`GitHub Actions 2` → `2`, self-hosted names → trailing number, fallback `0`).
+```yaml
+VERSION="v.$(date +'%Y.%m%d').${{ github.run_number }}.${{ github.run_id }}"
+```
+
+- **Format (as written):** `v.{YYYY}.{MMDD}.{run_number}.{run_id}` — worked example for
+  today's run #83 (run id `1762428582909`): **`v.2026.1206.83.1762428582909`**. Segment
+  semantics:
+  - `v.` — literal prefix (owner's snippet; supersedes the earlier bare/`v` question);
+  - `%Y.%m%d` — **four-digit** year + month/day at build time, computed with plain `date`
+    (runner default timezone; set `TZ=Asia/Manila` in the step if "today" should mean the
+    owner's day — noted, not blocking);
+  - `github.run_number` — exactly the `#N` in the workflow's Actions list. Behavior note
+    (accepted with the spec): it also counts push/PR runs of this workflow;
+  - `github.run_id` — the run's unique ID (stable across every job/attempt of the run).
+    This resolves the earlier "runner ID" question: it is `run_id`, not `RUNNER_NAME`.
 - **Single source:** computed once in `build-release` (the job that stamps the APK) and passed
-  as outputs (`release_version`, `version_code`, `built_sha`) to `publish-release` — so the
-  tag and the APK's `versionName` can never diverge even across different runners.
-- **versionCode** (Android needs a monotonic int): derived as `YYMMDD * 1000 + min(RUN, 999)`
-  → `261206083` for the example. Monotonic within a day (run rises) and across days (+1000
-  step > max 999 runs/day); well under Play's 2,100,000,000 cap; trivially above the current
-  `33`.
+  as outputs (`release_version`, `version_code`, `built_sha`) to `publish-release` — the tag
+  and the APK's `versionName` can never diverge. (`run_number`/`run_id` are run-stable; the
+  date is the only clock read, so compute-once also keeps the date consistent if a run spans
+  midnight.)
+- **versionCode** (Android needs a monotonic int ≤ 2,100,000,000 — the 4-digit-year name
+  cannot be embedded): derived as `YYMMDD * 1000 + min(run_number, 999)` → `261206083` for
+  the example (2-digit year on purpose). Monotonic within a day (run rises) and across days
+  (+1000 step > max 999 runs/day); trivially above the current `33`.
 - **Wiring:** `app/build.gradle.kts` already reads `APP_VERSION` / `APP_VERSION_CODE` env vars
   (fallback `1.16.2` / `33`) — the build step just exports them; **no Gradle changes needed**.
   The in-app Settings version line and the Security card pick it up automatically.
-- **Release page:** tag `v{versionName}` (e.g. `v26.1206.83.2`), title = the version,
-  `--generate-notes`, assets = APK + AAB + `build/hardening/report.json`; `gh release create`
-  with `contents: write` scoped to the publish job only. Tag points at `built_sha` (the exact
-  commit the APK was built from).
-- **`run-name:`** nicety: `Release RUN.MMDD…` partial (run-name sees `github.run_number` but
-  not the runner) — optional, cosmetic.
+- **Release page:** tag = `VERSION` as written (e.g. `v.2026.1206.83.1762428582909`), title =
+  the version, `--generate-notes`, assets = APK + AAB + `build/hardening/report.json`;
+  `gh release create` with `contents: write` scoped to the publish job only. Tag points at
+  `built_sha` (the exact commit the APK was built from). One-source default: the same string
+  is the tag, the title and `APP_VERSION` (so the in-app version line shows the full
+  `v.2026.1206.83.…`); stripping `v.` for `versionName` only is possible if preferred —
+  noted, default is the literal string.
+- **`run-name:`** nicety: `Release v.$(date…).${{ github.run_number }}` partial (run-name sees
+  `run_number` but neither `run_id`'s shell date nor is the shell snippet expanded there —
+  static prefix + run number only) — optional, cosmetic.
 
-### 7.4 [DECIDE]s this design leaves open (small, one-liners)
+### 7.4 [DECIDE]s — status after the owner's snippet
 
-- [DECIDE: **timezone** for "today" — `Asia/Manila` (owner's day; recommended — the runner's
-  UTC date differs from the owner's between 00:00–07:59 Manila) vs UTC.]
-- [DECIDE: **runner-ID token** — trailing number of `RUNNER_NAME` (recommended: `2`, matches
-  the spec's example shape) vs a sanitized name slug (`githubactions2`).]
-- [DECIDE: **tag prefix** — `v26.1206.83.2` (recommended) vs bare `26.1206.83.2`.]
-- [DECIDE: **versionCode formula** — `YYMMDD*1000 + min(run,999)` as proposed, or keep a
-  separate manual `APP_VERSION_CODE` input alongside.]
+- [RESOLVED: prefix — `v.` literal (owner snippet).]
+- [RESOLVED: year — four-digit `%Y` (owner snippet).]
+- [RESOLVED: "runner ID" — `github.run_id` (owner snippet; not `RUNNER_NAME`).]
+- [RESOLVED-WITH-NOTE: "today" timezone — the snippet's plain `date` = runner default (UTC).
+  If the date should be the owner's Manila day, the step sets `TZ=Asia/Manila`; one line,
+  decided at implementation.]
+- [DECIDE: **versionCode formula** — `YYMMDD*1000 + min(run_number,999)` (proposed in §7.3;
+  2-digit year on purpose, Play's 2.1e9 cap) or a separate manual `APP_VERSION_CODE` input.]
 - [NOTE: `run_number` counting push/PR runs (accepted with the spec) — if releases should
   number only release runs, the alternative is a counter file or `run_id`-derived value;
   the spec's "(ex. #83)" matches `run_number` as-is.]

@@ -37,6 +37,11 @@ object RoleTypes {
 
 // ---------- HERO ----------
 
+/** Media-dataset icon path (docs/main/data.md "Media datasets"): ids map to
+ *  `icons/<family>/<id>.webp`; an unpublished id (0) maps to null and the UI
+ *  falls back to its tinted tile. Produced by scripts/build_image_assets.py. */
+fun mediaIconPath(family: String, id: Int): String? = if (id > 0) "icons/$family/$id.webp" else null
+
 data class HeroSkill(
     val name: String = "",
     val type: String = "",
@@ -46,7 +51,10 @@ data class HeroSkill(
     val skillId: Int = 0,
     val cdCost: String = "",
     val tags: List<String> = emptyList()
-)
+) {
+    /** Bundled skill icon; null when the skill id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("skills", skillId)
+}
 
 /** A recorded skill sequence for one hero, e.g. "LANING COMBOS". */
 data class HeroCombo(
@@ -207,7 +215,10 @@ data class AcademySpell(
     val name: String = "",
     val shortDescription: String = "",
     val description: String = ""
-)
+) {
+    /** Bundled spell icon; null when the spell id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("spells", id)
+}
 
 /** Emblem talent from academy/reference.json; joined to hero recommendations by name. */
 data class AcademyTalent(
@@ -215,14 +226,20 @@ data class AcademyTalent(
     val name: String = "",
     val description: String = "",
     val tier: Int = 0
-)
+) {
+    /** Bundled talent icon; null when the talent id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("talents", id)
+}
 
 /** One emblem/role (Tank, Assassin, ...) with the attributes its emblem grants. */
 data class AcademyRole(
     val id: Int = 0,
     val name: String = "",
     val attributes: List<String> = emptyList()
-)
+) {
+    /** Bundled emblem-set icon; null when the emblem id is unpublished. */
+    val iconPath: String? get() = mediaIconPath("emblems", id)
+}
 
 /** Equipment entry from academy/equipment.json; stats/passives are empty on name-only rows. */
 data class AcademyEquipment(

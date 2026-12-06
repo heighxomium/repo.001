@@ -139,6 +139,10 @@ The repository history is squashed, so these carry no date of their own.
   bundled `ranking.json` was migrated from its own block (values preserved). Verdicts on
   S1–S6/A3 are in the canvas's Part 5 addendum.
 
+### 2026-12-06 — image datasets + release.yml four-task redesign (dataset-task-split-canvas.md)
+
+The split canvas lands end to end. **Image datasets (§6):** `scripts/build_image_assets.py` fetches the API's icon art (skill `skillicon`, spell/talent icons, `emblem_icon`, `equipicon`) into `icons/{skills,spells,talents,emblems}/*.webp` + refreshed `items/portraits/`, keyed by the ids the text datasets already carry — no new dataset fields; the Kotlin models derive paths (`mediaIconPath`, `MediaIconConventionTest`) and `AssetIcon` renders them with the tinted-tile fallback. `icons/manifest.json` (sha256/bytes/width/height/source/fetchedAt) + `validate_assets.py` media section (hard gate on manifest drift, warn on unfetched refs). The class/lane/attr icon families are deferred: upstream serves them as hashed-name SVGs (no stable keys, no rasterizer). **Release workflow (§7):** the six dispatch checkboxes collapse to four tasks (`update_datasets` default off — Python tests + text and image datasets in two commits, media first; `ci_and_sync_cdn` default off; `build_release` default on; `upload_release` default off — new `publish-release` job creating the GitHub release at the exact built commit) plus the owner's versioning spec `v.<YYYY.MMDD>.<run number>.<run id>` with derived `versionCode` (`YYMMDD*1000 + min(run,999)`), exported as `APP_VERSION`/`APP_VERSION_CODE`. 235 + 14 new Python tests green. First live icon fetch runs in CI (`update_datasets` → image stage).
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

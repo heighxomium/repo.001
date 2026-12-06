@@ -668,10 +668,11 @@ class CliTests(unittest.TestCase):
 
 class ReleasePipelineContractTests(unittest.TestCase):
     """Cross-layer contract for the release pipeline: release.yml must run every writing
-    Academy stage (gated on its own dispatch checkbox) before the post-build validation
-    and commit exactly the files the producer writes; DatasetStore.kt must list the same
-    files so the app downloads what the pipeline commits. A gap in either silently drops
-    a regenerated dataset."""
+    Academy stage (inside the merged ``update_datasets`` task — canvas §7 folded the
+    per-stage checkboxes into one task) before the post-build validation and commit
+    exactly the files the producer writes; DatasetStore.kt must list the same files so
+    the app downloads what the pipeline commits. A gap in either silently drops a
+    regenerated dataset."""
 
     WORKFLOW = academy.ROOT / ".github" / "workflows" / "release.yml"
     DATASET_STORE = academy.ROOT / "app/src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt"
@@ -682,32 +683,40 @@ class ReleasePipelineContractTests(unittest.TestCase):
 
     def test_workflow_runs_every_writing_stage_then_the_audit_before_validating(self):
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        step_start = text.index("- name: Build Academy datasets")
-        step_end = text.index("Validate bundled assets (after build)")
-        block = text[step_start:step_end]
-        self.assertIn("if: inputs.update_academy", block)
+        job = text[text.index("\n  update-datasets:\n"):text.index("\n  ci:\n")]
+        step_start = job.index("- name: Build Academy datasets")
+        step_end = job.index("Validate bundled assets (after build)")
+        block = job[step_start:step_end]
         stages = re.search(r"for stage in ([a-z ]+); do", block)
         self.assertIsNotNone(stages, block)
         writing_stages = [stage for stage in academy.STAGES if stage != "audit"]
         self.assertEqual(stages.group(1).split(), writing_stages)
         self.assertIn('--stage audit --fetch', block)
-        self.assertLess(step_start, text.index("git add --"))
+        self.assertLess(step_start, job.index("git add --"))
 
-    def test_workflow_declares_the_academy_dispatch_checkbox(self):
+    def test_workflow_declares_the_merged_dataset_task(self):
+        # Academy (and image) updates are part of the merged update_datasets task;
+        # its default is off — a bare dispatch builds, it does not fetch.
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        self.assertRegex(text, r"\n      update_academy:\n(?:        .*\n)+?        default: true\n")
+        self.assertRegex(text, r"\n      update_datasets:\n(?:        .*\n)+?        default: false\n")
 
     def test_workflow_commits_every_file_the_producer_writes(self):
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        commit = re.search(r"git add -- (?P<paths>.*?)\n\s+if git diff --cached --quiet", text, re.S)
-        self.assertIsNotNone(commit, "update_assets must stage the generated files explicitly")
-        staged = [path.strip() for path in commit.group("paths").replace("\\\n", " ").split()]
+        staged: set[str] = set()
+        for commit in re.finditer(r"git add -- (?P<paths>.*?)\n\s+if git diff --cached --quiet", text, re.S):
+            staged.update(path.strip() for path in commit.group("paths").replace("\\\n", " ").split())
         expected = self.relative_outputs()
-        self.assertEqual(sorted(set(staged) & set(expected)), expected)
-        # Staging is an allow-list: every staged path must exist in the bundled assets so a
-        # typo cannot make the commit step fail (`git add` errors on missing paths).
-        for path in staged:
-            self.assertTrue((academy.ROOT / path).is_file(), path)
+        self.assertEqual(sorted(staged & set(expected)), expected)
+        # The media commit (canvas §6) stages the image families alongside the
+        # item portraits the equipment icons refresh.
+        self.assertIn("app/src/main/assets/icons", staged)
+        self.assertIn("app/src/main/assets/items/portraits", staged)
+        # Staging is an allow-list: every staged path must exist in the bundled assets
+        # so a typo cannot make the commit step fail (`git add` errors on missing
+        # paths). icons/ is the one exception: the image stage creates it on its first
+        # successful run (the commit step mkdir -p's it so `git add` never errors).
+        for path in staged - {"app/src/main/assets/icons"}:
+            self.assertTrue((academy.ROOT / path).exists(), path)
 
     def test_kotlin_manifest_downloads_every_file_the_producer_writes(self):
         # DatasetStore lists assets/-relative paths; the producer writes under assets/.

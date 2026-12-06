@@ -104,6 +104,32 @@ fun ItemImage(
     )
 }
 
+/**
+ * Loads a bundled dataset icon (`icons/<family>/<id>.webp`, docs/main/data.md
+ * "Media datasets") and falls back to a tinted initial tile when the icon is
+ * absent or fails to decode — the image generation is optional, so a generation
+ * built before scripts/build_image_assets.py ran never breaks a row.
+ */
+@Composable
+fun AssetIcon(
+    path: String,
+    initial: String,
+    tint: Color,
+    modifier: Modifier,
+    contentDescription: String,
+    stateKey: Any
+) {
+    AssetPortrait(
+        model = assetModel("", path),
+        initial = initial,
+        tint = tint,
+        modifier = modifier,
+        contentScale = ContentScale.Crop,
+        contentDescription = contentDescription,
+        stateKey = stateKey
+    )
+}
+
 @Composable
 private fun FallbackPortrait(
     initial: String,

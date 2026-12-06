@@ -446,6 +446,18 @@ fun HeroDetailScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                                         ) {
+                                            spell?.let { joined ->
+                                                joined.iconPath?.let { iconPath ->
+                                                    AssetIcon(
+                                                        path = iconPath,
+                                                        initial = name.firstOrNull()?.uppercase() ?: "?",
+                                                        tint = MaterialTheme.colorScheme.secondary,
+                                                        modifier = Modifier.size(AppDimens.IconSize),
+                                                        contentDescription = name,
+                                                        stateKey = joined.id
+                                                    )
+                                                }
+                                            }
                                             AppStatusBadge(text = name, color = MaterialTheme.colorScheme.secondary)
                                             spell?.shortDescription?.takeIf { it.isNotBlank() }?.let { short ->
                                                 Text(
@@ -504,6 +516,16 @@ fun HeroDetailScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                                             ) {
+                                                talent.iconPath?.let { iconPath ->
+                                                    AssetIcon(
+                                                        path = iconPath,
+                                                        initial = talent.name.firstOrNull()?.uppercase() ?: "?",
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(AppDimens.IconSize),
+                                                        contentDescription = talent.name,
+                                                        stateKey = talent.id
+                                                    )
+                                                }
                                                 Text(
                                                     text = talent.name,
                                                     style = MaterialTheme.typography.titleSmall,
@@ -774,6 +796,16 @@ private fun SkillsBody(hero: Hero, enriched: Boolean) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                 ) {
+                    skill.iconPath?.let { iconPath ->
+                        AssetIcon(
+                            path = iconPath,
+                            initial = skill.name.firstOrNull()?.uppercase() ?: "?",
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(AppDimens.IconSize),
+                            contentDescription = skill.name,
+                            stateKey = skill.skillId
+                        )
+                    }
                     AppStatusBadge(
                         text = skill.type,
                         color = if (skill.type.equals("Ultimate", ignoreCase = true)) MaterialTheme.colorScheme.primary

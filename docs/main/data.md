@@ -132,7 +132,7 @@ The captured seed (the generation the Python tests model) is a snapshot, not a f
 | Lore, base stats, core build, synergies | every hero | every hero |
 | Guides | all five lanes, 26 types | all five lanes, 26 types |
 
-A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS and trend charts for every hero, but no COMBOS card and no skill cooldown chips until a dataset update produced with `enrich_heroes=true` and `update_academy=true` ([`pipeline.md`](pipeline.md)).
+A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS and trend charts for every hero, but no COMBOS card and no skill cooldown chips until a dataset update produced with the `update_datasets` task of `release.yml` ([`pipeline.md`](pipeline.md)).
 
 ## 9. Known limits
 
@@ -146,3 +146,17 @@ A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUI
 ## 10. Changing a file
 
 Additive keys with defaults only; bump `version`/`updated`; keep ids stable; update the producer, `validate_assets.py`, `DatasetStore` validation when the key becomes required, and the tables above. The full checklist is in [`structure.md` §7](structure.md#7-change-impact-guide).
+
+## 11. Media datasets (icons)
+
+Bundled icons are **optional everywhere**: `icons/manifest.json` exists only after the image task (`release.yml` → `update_datasets` → `scripts/build_image_assets.py`) first runs, and an unbuilt generation simply renders the app's tinted-tile fallback. The datasets carry only ids; each model derives its icon path from the id (Kotlin `mediaIconPath`, `MediaIconConventionTest`):
+
+| Family | Id source | Bundled path |
+|---|---|---|
+| Skill icons | `heroes/skills.json` `skills[].skillId` | `icons/skills/{skillId}.webp` |
+| Spell icons | `academy/reference.json` `spells[].id` | `icons/spells/{id}.webp` |
+| Talent icons | `academy/reference.json` `talents[].id` | `icons/talents/{id}.webp` |
+| Emblem-set icons | `academy/reference.json` `roles[].id` | `icons/emblems/{id}.webp` |
+| Equipment icons | `academy/equipment.json` `equipment[].id` | `items/portraits/{id}.webp` (the existing lookup) |
+
+`icons/manifest.json` (schemaVersion 1) records per file `sha256`, `bytes`, `width`, `height`, `source` and `fetchedAt` under `families.{skills,spells,talents,emblems,items}`; identical content is never rewritten (content-hash skip). `validate_assets.py` fails on manifest drift or unclaimed files under `icons/` (items/portraits orphans only warn — the original set is curated), and warns on referenced icons the fetch never delivered. Provenance and policy: the icons are Moonton artwork proxied through the Rone API's image URLs — same non-commercial fan posture as the portraits (the repository LICENSE excludes visual assets); see [`../temp/dataset-task-split-canvas.md`](../temp/dataset-task-split-canvas.md) §6.

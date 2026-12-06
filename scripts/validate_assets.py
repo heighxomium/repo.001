@@ -27,6 +27,7 @@ Run: python3 scripts/validate_assets.py [--assets-dir PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -1001,6 +1002,97 @@ for key, stem in LANE_EMBLEMS.items():
                 "want the 200px enhancement (recipe in docs/main/icons.md)" % (stem, edge)
             )
 print("lane emblems: %d checked against assets/lanes/" % len(LANE_EMBLEMS))
+
+# Image datasets (canvas docs/temp/dataset-task-split-canvas.md §6; produced by
+# scripts/build_image_assets.py). icons/manifest.json exists only after the image
+# task first runs; until then every derived icon path falls back to the app's
+# tinted tile and there is nothing to verify. Once the manifest exists its
+# integrity is strict (sha256/bytes drift fails), while a referenced icon the
+# fetch never delivered only warns - one dropped download must not block a
+# release, matching the left-untouched semantics of the producers.
+manifest_rel = "icons/manifest.json"
+manifest_file = ASSETS / "icons" / "manifest.json"
+MEDIA_FAMILY_DIRS = {
+    "skills": "icons/skills",
+    "spells": "icons/spells",
+    "talents": "icons/talents",
+    "emblems": "icons/emblems",
+    "items": "items/portraits",
+}
+if manifest_file.is_file():
+    manifest = load(manifest_rel)
+    check(manifest.get("schemaVersion") == 1, f"{manifest_rel}: schemaVersion must be 1")
+    families = manifest.get("families")
+    check(isinstance(families, dict), f"{manifest_rel}: families must be an object")
+    manifest_problems = []
+    manifest_files = 0
+    claimed = set()
+    if isinstance(families, dict):
+        for family, rows in families.items():
+            if family not in MEDIA_FAMILY_DIRS:
+                manifest_problems.append(f"unknown family {family!r}")
+                continue
+            if not isinstance(rows, dict):
+                manifest_problems.append(f"family {family!r} must map paths to entries")
+                continue
+            for rel_path, entry in rows.items():
+                claimed.add(rel_path)
+                manifest_files += 1
+                f = ASSETS / rel_path
+                if not isinstance(entry, dict):
+                    manifest_problems.append(f"{rel_path}: entry must be an object")
+                    continue
+                if not f.is_file():
+                    manifest_problems.append(f"{rel_path}: listed in the manifest but missing on disk")
+                    continue
+                blob = f.read_bytes()
+                digest = hashlib.sha256(blob).hexdigest()
+                if entry.get("sha256") != digest:
+                    manifest_problems.append(f"{rel_path}: sha256 drifted from the manifest")
+                if entry.get("bytes") != len(blob):
+                    manifest_problems.append(f"{rel_path}: byte count drifted from the manifest")
+    check(not manifest_problems,
+          f"{manifest_rel}: {len(manifest_problems)} integrity problems e.g. {manifest_problems[:3]}")
+    # Unclaimed files: hard failure under icons/ (every icon there is produced),
+    # warning under items/portraits (the original curated set may predate the manifest).
+    orphan_problems = []
+    for directory in sorted(set(MEDIA_FAMILY_DIRS.values())):
+        base = ASSETS / directory
+        if not base.is_dir():
+            continue
+        for f in sorted(base.iterdir()):
+            if not f.is_file() or f.name == "manifest.json":
+                continue
+            rel = f"{directory}/{f.name}"
+            if rel not in claimed:
+                orphan_problems.append(rel)
+    hard_orphans = [o for o in orphan_problems if not o.startswith("items/")]
+    check(not hard_orphans, f"{manifest_rel}: unclaimed files under icons/ e.g. {hard_orphans[:3]}")
+    for soft in (o for o in orphan_problems if o.startswith("items/")):
+        warnings.append(f"{soft} is not in icons/manifest.json (curated legacy file?)")
+    # Derived icon references (docs/main/data.md, "Media datasets"): the datasets
+    # carry only ids, and the app maps id -> icons/<family>/<id>.webp.
+    icon_refs = []
+    for h in heroes:
+        for skill in (h.get("skills") or []):
+            if isinstance(skill, dict) and isinstance(skill.get("skillId"), int) and skill["skillId"] > 0:
+                icon_refs.append((f"icons/skills/{skill['skillId']}.webp",
+                                  f"{h.get('name')} skill {skill.get('name')!r}"))
+    for table, directory in (("spells", "icons/spells"), ("talents", "icons/talents"), ("roles", "icons/emblems")):
+        for row_id in sorted(academy_ids.get(table, ())):
+            icon_refs.append((f"{directory}/{row_id}.webp", f"{table} id {row_id}"))
+    for equip_id in sorted(academy_equipment_ids):
+        icon_refs.append((f"items/portraits/{equip_id}.webp", f"equipment id {equip_id}"))
+    missing_icons = [f"{label} -> {rel}" for rel, label in icon_refs if not (ASSETS / rel).is_file()]
+    if missing_icons:
+        warnings.append(
+            f"{len(missing_icons)} of {len(icon_refs)} derived icon paths are unfetched "
+            f"(app falls back to tiles) e.g. {missing_icons[:3]}"
+        )
+    print(f"image datasets: {manifest_files} manifest files verified, "
+          f"{len(icon_refs)} derived icon paths ({len(missing_icons)} unfetched)")
+else:
+    print("image datasets: manifest absent (image generation not built yet)")
 
 for w in warnings:
     print(f"WARN: {w}")

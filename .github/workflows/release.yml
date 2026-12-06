@@ -2,14 +2,13 @@ name: Dataset Update, CI, CDN Sync and Android Release Build
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes six checkboxes, all on by default: update assets
-# (fetch Rone data, validate it, commit it to main), enrich heroes (the slower
-# per-hero Rone pass: skills, combos, measured matchups, trends), build the
-# Academy datasets (spells, talents, roles, equipment, per-hero builds and
-# win-rate-by-match-length), CI, sync CDN (mirror validated JSON datasets from
-# main to public heighxomium/repo.cdn), and the release build. Selected stages
-# run in order —
-#   update assets (+ optional enrichment + optional Academy build) → CI → sync CDN → release
+# Manual dispatch exposes four tasks (canvas docs/temp/dataset-task-split-canvas.md
+# §7): update datasets (Python tests + text AND image datasets, committed to
+# main — default off), CI + sync CDN (tests/lint/debug build, then mirror
+# validated JSON datasets to public heighxomium/repo.cdn — default off), the
+# release build (signed APK + AAB with the date-based version — default ON), and
+# upload to the GitHub release page (default off). Selected stages run in order —
+#   update datasets → CI + sync CDN → release build → release upload
 # — and a later stage runs only if every earlier selected stage succeeded (or
 # was unchecked and therefore skipped).
 
@@ -18,36 +17,26 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      update_assets:
-        description: Fetch Rone dataset, validate it, and commit it to main
+      update_datasets:
+        description: Python tests + update the datasets (text and images) and commit to main
+        type: boolean
+        required: true
+        default: false
+      ci_and_sync_cdn:
+        description: Run CI (tests, lint, debug build) and mirror validated JSON datasets to heighxomium/repo.cdn
+        type: boolean
+        required: true
+        default: false
+      build_release:
+        description: Build the signed release APK and AAB with the date-based version
         type: boolean
         required: true
         default: true
-      enrich_heroes:
-        description: Also run the per-hero Rone pass (skills, combos, matchups, trends)
+      upload_release:
+        description: Upload the built artifacts to the GitHub release page
         type: boolean
         required: true
-        default: true
-      update_academy:
-        description: Also build the Academy datasets (spells, talents, roles, equipment, per-hero builds)
-        type: boolean
-        required: true
-        default: true
-      run_ci:
-        description: Run asset validation, unit tests, lint, and the debug build
-        type: boolean
-        required: true
-        default: true
-      sync_cdn:
-        description: Mirror validated JSON datasets from main to heighxomium/repo.cdn
-        type: boolean
-        required: true
-        default: true
-      run_release:
-        description: Build the signed release APK and AAB
-        type: boolean
-        required: true
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -75,13 +64,19 @@ jobs:
       - name: Validate bundled assets
         run: python3 scripts/validate_assets.py
 
-  update_assets:
+  update-datasets:
     # Manual dataset refresh only; contacts Rone and pushes the validated result
-    # to main. Kept self-contained (its own test + validation gates) so it does
-    # not depend on the push/PR python-tests job above.
-    if: github.event_name == 'workflow_dispatch' && inputs.update_assets
+    # to main (two commits: image datasets first, text datasets second — so every
+    # pushed state validates). One task covers both dataset families (canvas
+    # docs/temp/dataset-task-split-canvas.md §7): the Python suite gates, then the
+    # text stages (rankings, per-hero enrichment, Academy) and the image stage
+    # (scripts/build_image_assets.py), each per-stage left-untouched on failure.
+    # Kept self-contained (its own test + validation gates) so it does not depend
+    # on the push/PR python-tests job above. 30 minutes: the image stage downloads
+    # the full icon catalogue on top of the per-hero text passes.
+    if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: write
 
@@ -112,7 +107,6 @@ jobs:
         run: python3 scripts/build_hero_rankings.py --fetch
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
-        if: inputs.enrich_heroes
         continue-on-error: true
         run: |
           set -uo pipefail
@@ -129,7 +123,6 @@ jobs:
             echo "::warning::roster/lane audit failed; it writes no files"
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
-        if: inputs.update_academy
         continue-on-error: true
         run: |
           set -uo pipefail
@@ -145,14 +138,43 @@ jobs:
           python3 scripts/build_academy_assets.py --stage audit --fetch || \
             echo "::warning::academy roster audit failed; it writes no files"
 
+      - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          echo "::group::build_image_assets --stage all --fetch"
+          if python3 scripts/build_image_assets.py --stage all --fetch; then
+            echo "image datasets: ok"
+          else
+            echo "::warning::image stage failed; previous files were left untouched"
+          fi
+          echo "::endgroup::"
+
       - name: Validate bundled assets (after build)
         run: python3 scripts/validate_assets.py
 
-      - name: Commit validated dataset directly to main
+      # Two commits, media first: a state with icons but no icon references always
+      # validates, so the text commit can never land on a broken tree.
+      - name: Commit image datasets directly to main
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # The icons directory appears only after the first successful image
+          # stage; create it so `git add` never errors on the allow-list below.
+          mkdir -p app/src/main/assets/icons
+          git add -- app/src/main/assets/icons \
+                    app/src/main/assets/items/portraits
+          if git diff --cached --quiet; then
+            echo "The generated image datasets are unchanged; nothing to commit."
+          else
+            git commit -m "Update image datasets"
+            git push origin HEAD:refs/heads/main
+          fi
+
+      - name: Commit validated dataset directly to main
+        run: |
+          set -euo pipefail
           git add -- app/src/main/assets/heroes/ranking.json \
                     app/src/main/assets/heroes/skills.json \
                     app/src/main/assets/heroes/synergies.json \
@@ -167,13 +189,13 @@ jobs:
           git push origin HEAD:refs/heads/main
 
   ci:
-    needs: update_assets
-    # PRs always get CI (update_assets is skipped there). On manual runs, honor
-    # the CI checkbox, but only after a selected dataset update succeeded.
+    needs: update-datasets
+    # PRs always get CI (update-datasets is skipped there). On manual runs, honor
+    # the CI + CDN sync checkbox, but only after a selected dataset update succeeded.
     if: >-
       always() &&
-      (needs.update_assets.result == 'success' || needs.update_assets.result == 'skipped') &&
-      (github.event_name == 'pull_request' || inputs.run_ci)
+      (needs.update-datasets.result == 'success' || needs.update-datasets.result == 'skipped') &&
+      (github.event_name == 'pull_request' || inputs.ci_and_sync_cdn)
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -183,7 +205,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_assets) && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -263,10 +285,11 @@ jobs:
           if-no-files-found: warn
 
   sync_cdn:
-    needs: [python-tests, update_assets, ci]
-    # Mirrors validated JSON dataset files (main only; no *.webp images) into
-    # heighxomium/repo.cdn under repo.001/datasets/. Runs after CI on manual
-    # dispatch (update_assets -> ci -> sync_cdn -> build-release), and after
+    needs: [python-tests, update-datasets, ci]
+    # Mirrors validated JSON dataset files (main only; no *.webp images — the
+    # media lane stays a later phase) into heighxomium/repo.cdn under
+    # repo.001/datasets/. Runs after CI on manual dispatch
+    # (update-datasets -> ci -> sync_cdn -> build-release), and after
     # python-tests on pushes to main when JSON datasets or sync tooling change.
     if: >-
       always() &&
@@ -278,14 +301,13 @@ jobs:
         ) ||
         (
           github.event_name == 'workflow_dispatch' &&
-          inputs.sync_cdn &&
+          inputs.ci_and_sync_cdn &&
           (
-            (inputs.update_assets && needs.update_assets.result == 'success') ||
-            (!inputs.update_assets && needs.update_assets.result == 'skipped')
+            (inputs.update_datasets && needs.update-datasets.result == 'success') ||
+            (!inputs.update_datasets && needs.update-datasets.result == 'skipped')
           ) &&
           (
-            (inputs.run_ci && needs.ci.result == 'success') ||
-            (!inputs.run_ci && needs.ci.result == 'skipped')
+            needs.ci.result == 'success'
           )
         )
       )
@@ -306,7 +328,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           # When update_assets ran, mirror the freshly committed main tip.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_assets) && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
           path: source
           fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
           persist-credentials: false
@@ -399,35 +421,41 @@ jobs:
           git push origin HEAD:refs/heads/main
 
   build-release:
-    needs: [update_assets, ci, sync_cdn]
+    needs: [update-datasets, ci, sync_cdn]
     # A release build is manual-only, avoiding release-secret access from PRs.
-    # Every earlier selected stage (update_assets, ci, sync_cdn) must have
+    # Every earlier selected stage (update datasets, CI + sync CDN) must have
     # succeeded; any unchecked stage must be skipped.
     if: >-
       always() &&
       github.event_name == 'workflow_dispatch' &&
-      inputs.run_release &&
+      inputs.build_release &&
       (
-        (inputs.update_assets && needs.update_assets.result == 'success') ||
-        (!inputs.update_assets && needs.update_assets.result == 'skipped')
+        (inputs.update_datasets && needs.update-datasets.result == 'success') ||
+        (!inputs.update_datasets && needs.update-datasets.result == 'skipped')
       ) &&
       (
-        (inputs.run_ci && needs.ci.result == 'success') ||
-        (!inputs.run_ci && needs.ci.result == 'skipped')
+        (inputs.ci_and_sync_cdn && needs.ci.result == 'success') ||
+        (!inputs.ci_and_sync_cdn && needs.ci.result == 'skipped')
       ) &&
       (
-        (inputs.sync_cdn && needs.sync_cdn.result == 'success') ||
-        (!inputs.sync_cdn && needs.sync_cdn.result == 'skipped')
+        (inputs.ci_and_sync_cdn && needs.sync_cdn.result == 'success') ||
+        (!inputs.ci_and_sync_cdn && needs.sync_cdn.result == 'skipped')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # The computed version and the exact built commit, shared with publish-release
+    # so the GitHub tag can never disagree with the APK's versionName.
+    outputs:
+      release_version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      built_sha: ${{ steps.version.outputs.built_sha }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           # Same rule as CI: build the post-update main tip when an update ran.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_assets) && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -437,6 +465,40 @@ jobs:
       # Release gate: validate bundled data even if the user chose build-only.
       - name: Validate bundled JSON & portrait assets
         run: python3 scripts/validate_assets.py
+
+      # Versioning (canvas §7.3, owner spec):
+      #   VERSION="v.$(date +'%Y.%m%d').${{ github.run_number }}.${{ github.run_id }}"
+      # e.g. v.2026.1206.83.1762428582909 — four-digit year, run number as shown
+      # in this workflow's Actions list, run id as the final segment. Computed
+      # once here (the job that stamps the APK) and shared via outputs; the date
+      # is read with plain `date` (runner timezone) per the spec. versionCode is
+      # the monotonic int Android needs: YYMMDD*1000 + min(run, 999) — the
+      # four-digit-year name cannot fit Play's 2,100,000,000 cap. The Gradle
+      # build reads APP_VERSION / APP_VERSION_CODE (app/build.gradle.kts).
+      - name: Compute release version
+        id: version
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          VERSION="v.$(date +'%Y.%m%d').${RUN_NUMBER}.${RUN_ID}"
+          VDATE=$(date +'%y%m%d')
+          RUN_PART=$RUN_NUMBER
+          if [ "$RUN_PART" -gt 999 ]; then RUN_PART=999; fi
+          VERSION_CODE=$((10#$VDATE * 1000 + RUN_PART))
+          if [ "$VERSION_CODE" -gt 2100000000 ]; then
+            echo "::error::versionCode ${VERSION_CODE} exceeds Play's 2,100,000,000 cap."
+            exit 1
+          fi
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          {
+            echo "version=$VERSION"
+            echo "version_code=$VERSION_CODE"
+            echo "built_sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release version: $VERSION (versionCode $VERSION_CODE)"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -565,3 +627,44 @@ jobs:
             app/build/outputs/bundle/release/*.aab
             build/hardening/report.json
           if-no-files-found: warn
+
+  publish-release:
+    # Task 4 (canvas §7): create the GitHub release at the exact commit the APK
+    # was built from, titled with the computed version, and attach the artifacts.
+    needs: build-release
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.upload_release &&
+      needs.build-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: release-apk-and-aab
+          path: release-assets
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build-release.outputs.release_version }}
+          BUILT_SHA: ${{ needs.build-release.outputs.built_sha }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob globstar
+          assets=(release-assets/**/*.apk release-assets/**/*.aab release-assets/**/report.json)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "::error::No release artifacts found to upload."
+            exit 1
+          fi
+          gh release create "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$BUILT_SHA" \
+            --title "$VERSION" \
+            --generate-notes \
+            "${assets[@]}"

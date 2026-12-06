@@ -62,10 +62,10 @@ The bubble drags anywhere, docks to remembered positions per orientation, and is
 |---|---|---|---|
 | Hero catalogue + lore, skills, stats, build, synergies | 133 | curated catalogue; matchups from the MLBB Meta Analyser snapshot with MLBBHub fallback | bundled; refreshed by the producers |
 | Tier snapshot | 133 (S+ 18, S 16, A 32, B 46, C 21) | MLBBDex tier list, 2026-11-23 | per patch |
-| Measured rates + rankings block | 133 tracked heroes | Rone Arena API, all ranks, trailing 7 days | `update_assets` |
-| Rone enrichment (skill cooldowns/tags/priority, combos, matchup deltas, 7-day trend) | in the bundled generation since the 2026-12-05 refresh, except combos/skill priority (the `detail` stage failed in run #302 — see [`data.md`](data.md) §8) | Rone Arena API | `update_assets` |
-| Academy tables | 12 spells, 20 talents, 7 roles, 184 equipment entries | Rone Academy API | `update_academy` |
-| Academy per-hero builds and duration series | 133 rows, all populated in the bundled generation (hero 122 only in the captured seed) | Rone Academy API | `update_academy` |
+| Measured rates + rankings block | 133 tracked heroes | Rone Arena API, all ranks, trailing 7 days | `update_datasets` |
+| Rone enrichment (skill cooldowns/tags/priority, combos, matchup deltas, 7-day trend) | in the bundled generation since the 2026-12-05 refresh, except combos/skill priority (the `detail` stage failed in run #302 — see [`data.md`](data.md) §8) | Rone Arena API | `update_datasets` |
+| Academy tables | 12 spells, 20 talents, 7 roles, 184 equipment entries | Rone Academy API | `update_datasets` |
+| Academy per-hero builds and duration series | 133 rows, all populated in the bundled generation (hero 122 only in the captured seed) | Rone Academy API | `update_datasets` |
 | Item catalogue + price, stats, description, build path, matchups | 99 | Fandom Equipment wiki snapshot (2026-11-26) | bundled |
 | Patch notes | 2.2.23 | curated | per patch |
 | Role guides | 5 lanes, 26 playstyle types, 286 steps | curated (`guides/<lane>/`) | per patch |

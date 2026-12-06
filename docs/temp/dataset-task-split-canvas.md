@@ -259,6 +259,16 @@ is developed (captures replayed locally, live runs in CI).
 hero art (`smallmap`/`head_big`/`painting`, collab excluded) + guide-spell chips; phase 3 =
 CDN media lane + `DatasetUpdater` media generations. Ready to build phase 1 on the word.
 
+*Implementation notes (2026-12-06, post-build — recommended refactoring applied to this
+very plan): (a) §6.2A's `icon` path fields were **replaced by derived paths** — every model
+already carries its id (`HeroSkill.skillId`, `AcademySpell/AcademyTalent/AcademyRole.id`,
+equipment `id`), so one convention (`icons/<family>/<id>.webp`, Kotlin `mediaIconPath`)
+replaces four additive schema fields; zero dataset-schema churn, legacy generations load
+unchanged. (b) The class/lane/attr families are **deferred**: upstream serves them as
+hashed-name SVGs (`de611167….svg`) — no stable identity keys and SVG needs rasterizing
+before the platform decoders can use them. Phase 1 therefore covers skills, spells,
+talents, emblems and items.*
+
 ---
 
 ## 7. Release workflow redesign — four tasks + date-based versioning (owner spec, 2026-12-06)
@@ -366,3 +376,9 @@ VERSION="v.$(date +'%Y.%m%d').${{ github.run_number }}.${{ github.run_id }}"
 4. Docs: `docs/main/setup.md` / `screens.md` version notes; canvas §7 becomes the record.
 5. Tests: workflow YAML re-parses (pyyaml); `hardening_lanes.py` untouched; version shell is
    pure bash (unit-testable via a tiny extracted script if we want — optional).
+
+*Status (2026-12-06): all of §7 implemented — four tasks with these exact defaults, version
+step per the owner's literal spec (plain `date`, runner timezone; `versionCode` = the derived
+`YYMMDD*1000 + min(run,999)`), new `publish-release` job (`gh release create` at
+`built_sha`, artifacts attached), push/PR paths unchanged. See [`history.md`](history.md)
+2026-12-06 entry.*

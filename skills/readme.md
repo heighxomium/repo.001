@@ -87,7 +87,7 @@ Tie-breakers, in order:
 Special cases:
 - `generate a skill for X` / `generate those` = skill-authoring task, not a task for skill X. Do not route to X. Proceed without a skill, or use a skill-authoring skill if one exists on disk.
 - `again` = retry last skill / last task with same skill. Do not re-pick from scratch. Reload last winner.
-- `compact`, `concise`, `less tokens` = load `compactness` as secondary style, even if another skill is primary. Keep picker output to 1 line in that case.
+- `compact`, `concise`, `less tokens` = load `compactness` as a style skill, on top of primary + secondary. Style does not count toward the 2 content-skill limit. Keep picker output to 1 line in that case.
 
 ### Step 4: Load only the winner
 
@@ -95,17 +95,19 @@ Read full file at winner's path. Do not act from short description in Step 2.
 
 Follow that `SKILL.md` exactly. If it conflicts with general behavior, skill wins for that task.
 
-Tell user which skill you picked, in 1 line. Example: `Using skill: json (skills/json/SKILL.md)`
+Tell user which skill you picked, in 1 line. Example: `Using skill: json (skills/json/SKILL.md)` or with style: `Using skill: json + compactness (skills/json/SKILL.md)`
 
 Do not list the whole catalog. Do not explain scoring unless asked.
 
 ### Step 5: Multi-skill tasks
 
-If task clearly spans 2 skills:
-- Pick 1 primary, for main deliverable.
-- Note secondary in 1 line.
-- Load primary first, complete it, then load secondary if still needed.
-- Max 2 skills per task. Do not load every loosely related skill.
+For each task, you can load up to 3 slots:
+- 1 primary content skill — for main deliverable
+- 1 secondary content skill — supports primary, if task clearly spans 2 skills
+- 1 style skill — `compactness`, only if user asked for compact / concise / less tokens. Style does not count toward content limit.
+
+Load primary first, complete it, then load secondary if still needed. Apply style skill to all output.
+- Max 2 content skills per task. Do not load every loosely related skill.
 
 ## Rules
 

@@ -15,26 +15,26 @@ Everything the app displays comes from JSON and WebP files bundled under `app/sr
 
 ## 2. File map
 
-Sizes are the bundled seed on 2026-12-05. "Group" is the install-manifest group the file belongs to.
+Sizes are the bundled generation on 2026-12-05, refreshed by `update_assets` (the captured seed the tests model is smaller — see §8). "Group" is the install-manifest group the file belongs to.
 
 | Path | Size | `version` | Records | Read by |
 |---|---|---|---|---|
 | `catalog/heroes.json` | 108.7 KB | `2.2.23-tier-2026-11-23` | 133 heroes (+ `patchChanges`, `equipmentPatchChanges`) | `JsonLoader.loadHeroes` (base record), `loadPatchNotes` (patch manifest: `patchChanges`, `equipmentPatchChanges`, `patchDate`, `patchName`, `season`) |
-| `heroes/ranking.json` | 88.9 KB | updated 2026-12-05 | 133 rows + `tierSnapshot` + `rankings` block | merged into heroes; `rankings` read separately for the META STANDING card |
+| `heroes/ranking.json` | 245.2 KB | updated 2026-12-05 | 133 rows + `tierSnapshot` + `rankings` block | merged into heroes; `rankings` read separately for the META STANDING card |
 | `heroes/lore.json` | 129.0 KB | — | 133 | merged (`lore`, `loreSource`, `loreSourceUrl`) |
 | `heroes/skills.json` | 141.5 KB | — | 133 | merged (`skills[]`, `recommendedSpells`, `recommendedEmblem`) |
 | `heroes/stats.json` | 33.6 KB | — | 133 | merged into `Hero.stats` (`HeroStats`: hp, hpGrowth, attack, attackGrowth, defense, magicDefense, movementSpeed, attackSpeed) — parsed, **not rendered** in the current UI |
 | `heroes/build.json` | 25.8 KB | — | 133 | merged (`coreBuild`, `coreItems`) |
-| `heroes/synergies.json` | 136.5 KB | — | 133 | merged (`counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst`, reasons, provenance) |
-| `heroes/academy.json` | 6.5 KB | updated 2026-12-05 | 133 ids; **1 full row** (hero 122) | merged (`builds[]`, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes`) |
+| `heroes/synergies.json` | 294.2 KB | — | 133 | merged (`counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst`, reasons, provenance) |
+| `heroes/academy.json` | 408.6 KB | updated 2026-12-05 | 133 full rows | merged (`builds[]`, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes`) |
 | `catalog/items.json` | 50.2 KB | `2.2.23-buildtree-2026-11-23` (updated 2026-11-26) | 99 items (+ `patchChanges`, 7 `notes`) | `JsonLoader.loadItems` (base record) |
 | `items/price.json` | 12.8 KB | — | 99 | merged (`price`, `sellPrice`, `priceType`, `priceNote`) |
 | `items/buildpath.json` | 21.7 KB | `buildTreeVersion` 2.2.23 | 99 | merged (`buildPath`, `buildPathIds`, `buildsInto`) |
 | `items/stats.json` | 31.1 KB | — | 99 | merged (`stats[]`, `statsDetailed[]`) |
 | `items/description.json` | 41.2 KB | — | 99 | merged (`description`, `passive`, `active`, `lore`) |
 | `items/matchup.json` | 44.0 KB | — | 99 | merged (`goodWith(Heroes)`, `goodAgainst(Heroes)`, `badAgainst(Heroes)`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `counters`, `counteredBy`) |
-| `academy/reference.json` | 11.0 KB | `academy-2026-12-05` (gameVersion 2.1.18) | `spells` 12, `talents` 26, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
-| `academy/equipment.json` | 5.3 KB | — | 23 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card |
+| `academy/reference.json` | 9.5 KB | `academy-2026-12-05` (gameVersion 2.1.18) | `spells` 12, `talents` 20, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
+| `academy/equipment.json` | 24.7 KB | — | 24 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card |
 | `patches/latest.json` | 6.4 KB | `2.2.23` (`latest: true`) | 10 hero changes | `JsonLoader.loadPatchNotes` |
 | `guides/<lane>/meta.json` × 5 | — | per lane (`version`, `patch`, `updated`) | `types` index | `GuideLoader`, overlay `GuideModel` |
 | `guides/<lane>/<type>/profile.json` | — | — | 1 per type | `GuideLoader` |
@@ -58,7 +58,7 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `rankings` (block) | `ranking.json` top level | formula id, tier thresholds (`tiers`), provider, scope, `rateUnits`, `reliability`, attribution |
 | `lore`, `loreSource`, `loreSourceUrl` | `lore.json` | Overview tab |
 | `skills[]` {`name`, `type`, `description`} | `skills.json` | Skills card |
-| `skills[]` {`skillId`, `cdCost`, `tags`}, `skillOrder`, `combos[]`, `winRateDelta`, `trendDays[]` | Rone enrichment (absent in the seed — see §8) | cooldown chips, tags, priority subtitle, COMBOS, Stats tab trend chart |
+| `skills[]` {`skillId`, `cdCost`, `tags`}, `skillOrder`, `combos[]`, `winRateDelta`, `trendDays[]` | Rone enrichment (present in the bundled generation except `combos`/`skillOrder` — see §8) | cooldown chips, tags, priority subtitle, COMBOS, Stats tab trend chart |
 | `recommendedSpells[]`, `recommendedEmblem` {…} | `skills.json` | Builds tab |
 | `coreBuild[]`, `coreItems[]` | `build.json` | CORE BUILD |
 | `stats` {…} | `stats.json` | parsed only |
@@ -116,26 +116,27 @@ Lane types in the seed: **exp** bruiser, control_mage_exp, duelist, tank_exp, te
 
 The overlay adds `meta.objective_timers` (Turtle / Lord schedule, overriding the patch-2.2.23 defaults in `GuideModel`) and the player's recorded slays. A role whose file is missing or invalid still gets the timer, objective tracker and spell tracker.
 
-## 8. Seed coverage
+## 8. Seed vs bundled generation coverage
 
-The bundled seed is a snapshot, not a full extraction:
+The captured seed (the generation the Python tests model) is a snapshot, not a full extraction. The bundled generation was refreshed by `update_assets` on 2026-12-05 and carries the full enrichment for every hero:
 
-| Surface | Seed |
-|---|---|
-| META STANDING (`rankings.heroes[]`) | every tracked hero (133) |
-| Tier / win / pick / ban columns | every hero |
-| Academy builds, duration chart, item usage | hero 122 and its three build items only |
-| Rone enrichment (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`, `winRateDelta`, `trendDays`) | **absent** — the keys default, the cards degrade (see §9) |
-| Lore, base stats, core build, synergies | every hero |
-| Guides | all five lanes, 26 types |
+| Surface | Captured seed | Bundled generation (2026-12-05) |
+|---|---|---|
+| META STANDING (`rankings.heroes[]`) | every tracked hero (133) | every tracked hero (133) |
+| Tier / win / pick / ban columns | every hero | every hero |
+| Academy builds, duration chart, item usage | hero 122 and its three build items only | every hero (133) |
+| Rone enrichment (`winRateDelta`, `trendDays`) | **absent** — the keys default, the cards degrade (see §9) | every hero (133) |
+| Rone enrichment (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`) | **absent** | **still absent** — the `detail` stage failed in run #302 and left `skills.json` untouched |
+| Lore, base stats, core build, synergies | every hero | every hero |
+| Guides | all five lanes, 26 types | all five lanes, 26 types |
 
-A fresh install therefore shows the full list, tiers and META STANDING, but POPULAR BUILDS / trend charts for other heroes only after the first dataset update produced with `enrich_heroes=true` and `update_academy=true` ([`pipeline.md`](pipeline.md)).
+A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS and trend charts for every hero, but no COMBOS card and no skill cooldown chips until a dataset update produced with `enrich_heroes=true` and `update_academy=true` ([`pipeline.md`](pipeline.md)).
 
 ## 9. Known limits
 
 - **Fixed chart window.** `TrendChart` and `DurationWinRateChart` always draw 40–60 % on the y axis; a point outside clamps at the edge rather than rescaling.
 - **Absent-safe enrichment.** Without the Rone keys the Skills card shows name/type/description only (no cooldown chip, no tags, no priority line), COMBOS is hidden, and the Stats tab has no 7-day chart.
-- **One-hero Academy seed.** Item "built by n builds" is computed only from measured builds in `heroes/academy.json`; in the seed that is hero 122's builds.
+- **One-hero Academy seed.** Item "built by n builds" is computed only from measured builds in `heroes/academy.json`; in the captured seed that is hero 122's builds (the bundled generation has all 133).
 - **Low-sample rows.** `lowSample` (pick rate below 0.3 %, or the pick adjustment moves win rate by ≥ 2 points) flags the row and sorts it after reliable rows in its tier instead of hiding it.
 - **Provenance gaps.** The Heroes list rates have no provenance line (only the detail card does), and the Settings dataset card does not print the Rone attribution string; both are recorded in [`../temp/history.md`](../temp/history.md) as open items.
 - **`heroes/stats.json`** is parsed into `HeroStats` but no screen renders base stats.

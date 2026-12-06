@@ -115,6 +115,6 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 
 - Datasets are parsed with `org.json` throughout `JsonLoader`; `kotlinx.serialization` is used only for the typed navigation routes (`@Serializable` in `AppRoute.kt`) and the GitHub ref lookup in `DatasetStore`. A new dataset file follows the `org.json` + defaults + `runCatching` pattern.
 - `GameData` is a singleton object with `@Volatile var` fields written once by `load()`; there is no DI container. `AppViewModel` holds app-wide state (`AppUiState`); screen-local state (query, filters, sort, layout, tab) is `rememberSaveable` inside the composable.
-- The bundled seed exercises every *Academy* surface for one hero (122) and its three items, and the rankings block for every tracked hero; the Rone enrichment keys arrive with the first `enrich_heroes` run ([`data.md` §8](data.md#8-seed-coverage)).
+- The bundled generation exercises every *Academy* surface for all 133 heroes and the rankings block for every tracked hero; the captured seed (what the tests model) covers one hero (122) and its three items, and the Rone enrichment keys (`combos`, `skillOrder`) are still absent from `skills.json` after the `detail` stage failed in run #302 ([`data.md` §8](data.md#8-seed-vs-bundled-generation-coverage)).
 - Charts use a fixed 40–60 % window; outliers clamp at the edge.
 - The overlay's guide schema is documented in `GuideModel.kt` and `Guides.kt`; `guides/<lane>/meta.json` carries `meta.objective_timers`, blessings, objectives and battle-spell tables per lane.

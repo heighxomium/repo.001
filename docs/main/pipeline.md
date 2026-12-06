@@ -76,7 +76,7 @@ Offline, deterministic, run on laptop, in `update_assets`, `ci`, `sync_cdn` and 
 - `heroes/ranking.json` tier snapshot or `rankings` rows that do not resolve against the hero catalogue;
 - when present: Rone enrichment keys that are not measured (`winRateDelta` must come from a measured sample, `combos`, `skillOrder` well-formed).
 
-Warnings (do not fail) — the two on the current seed are: two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), and one Academy build item id (3007) that resolves to neither the Academy equipment table nor the catalogue (it renders as a bare name).
+Warnings (do not fail) — the two on the current bundled generation are: six recommended talent names with no Academy talent entry (`Impure Rage`, `Inspiration`, `Seasoned Hunter`, `Swift`, `Weapon Master`, `Wilderness Blessing`), and 22 Academy build item ids that resolve to neither the equipment table nor the catalogue (they render as bare names).
 
 ## 4. CDN mirror
 

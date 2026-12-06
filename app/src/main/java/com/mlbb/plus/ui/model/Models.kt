@@ -232,7 +232,13 @@ data class AcademyEquipment(
     val typeName: String = "",
     val stats: List<String> = emptyList(),
     val passives: List<String> = emptyList(),
-    val buildsFromId: Int = 0
+    val buildsFromId: Int = 0,
+    /** Every component this item upgrades from (the derived reverse edge of `targetequipid`). */
+    val buildsFromIds: List<Int> = emptyList(),
+    /** Every item this one builds into (the published `targetequipid` list). */
+    val buildsIntoIds: List<Int> = emptyList(),
+    /** The app's catalogue item id this row name-joins to; 0 when unresolved. */
+    val catalogId: Int = 0
 ) {
     val hasDetails: Boolean get() = stats.isNotEmpty() || passives.isNotEmpty()
 }
@@ -612,11 +618,28 @@ private fun JSONObject.optStrNonBlank(key: String, def: String): String =
 object JsonLoader {
 
     /**
+     * The catalogs' `latest` flags, captured while [mergedRecords] parses the catalog the first
+     * time. `GameData.load` used to re-parse each whole catalog JSON just for these booleans
+     * (≈160 KB of heroes.json read twice per load).
+     */
+    @Volatile
+    var heroesCatalogLatest: Boolean = false
+        private set
+
+    @Volatile
+    var itemsCatalogLatest: Boolean = false
+        private set
+
+    /**
      * Overlay concern sidecars (ranking/lore/skills/…) onto the catalog records by id so the
      * parse loop below keeps reading one flat hero object per entry.
      */
     private fun mergedRecords(context: Context, catalogPath: String, sidecarPaths: List<String>, container: String): JSONArray {
         val catalog = JSONObject(DatasetStore.open(context, catalogPath).bufferedReader().use { it.readText() })
+        when (catalogPath) {
+            "catalog/heroes.json" -> heroesCatalogLatest = catalog.optBoolean("latest", false)
+            "catalog/items.json" -> itemsCatalogLatest = catalog.optBoolean("latest", false)
+        }
         val merged = LinkedHashMap<Int, JSONObject>()
         val arr = catalog.getJSONArray(container)
         for (i in 0 until arr.length()) {
@@ -625,6 +648,20 @@ object JsonLoader {
         }
         for (path in sidecarPaths) {
             val sidecar = JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() })
+            // Schema v2 (canvas.12062026.md): row-level provenance moved into document-level
+            // `*Meta` blocks. Copy the blocks' keys onto rows as defaults (a row's own key wins),
+            // so the row-level reads below keep working unchanged; `{id}` templates in values
+            // resolve to the row's hero id (matchupDataSourceUrl is written as a template).
+            val metaDefaults = JSONObject()
+            val metaNames = sidecar.keys().asSequence().filter { it.endsWith("Meta") }.toList()
+            for (metaName in metaNames) {
+                val block = sidecar.optJSONObject(metaName) ?: continue
+                val blockKeys = block.keys()
+                while (blockKeys.hasNext()) {
+                    val key = blockKeys.next()
+                    if (!metaDefaults.has(key)) metaDefaults.put(key, block.get(key))
+                }
+            }
             val records = sidecar.optJSONArray(container) ?: JSONArray()
             for (i in 0 until records.length()) {
                 val record = records.getJSONObject(i)
@@ -640,6 +677,19 @@ object JsonLoader {
                 while (keys.hasNext()) {
                     val key = keys.next()
                     if (key != "id") target.put(key, record.get(key))
+                }
+                if (metaDefaults.length() > 0) {
+                    val rowId = target.optInt("id", -1)
+                    val metaKeys = metaDefaults.keys()
+                    while (metaKeys.hasNext()) {
+                        val key = metaKeys.next()
+                        if (target.has(key)) continue
+                        val value = metaDefaults.get(key)
+                        target.put(
+                            key,
+                            if (value is String && value.contains("{id}")) value.replace("{id}", rowId.toString()) else value
+                        )
+                    }
                 }
             }
         }
@@ -775,7 +825,7 @@ object JsonLoader {
                             synergies = if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             countersReason = o.optStr("countersReason"),
                             // Parsed as IDs. Legacy name strings are dropped, since synergies covers that case.
-                            bestPartners = if (o.has("bestPartners")) o.optJSONArray("bestPartners").toIntList() else emptyList(),
+                            bestPartners = if (o.has("bestPartners")) o.optJSONArray("bestPartners").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             matchupDataSource = o.optStr("matchupDataSource"),
                             matchupDataUpdated = o.optStr("matchupDataUpdated"),
                             matchupDataWindow = o.optStr("matchupDataWindow"),
@@ -978,7 +1028,10 @@ object JsonLoader {
                         typeName = e.optStr("typeName"),
                         stats = e.optJSONArray("stats").toStringList(),
                         passives = e.optJSONArray("passives").toStringList(),
-                        buildsFromId = e.optInt("buildsFromId", 0)
+                        buildsFromId = e.optInt("buildsFromId", 0),
+                        buildsFromIds = e.optJSONArray("buildsFromIds").toIntList(),
+                        buildsIntoIds = e.optJSONArray("buildsIntoIds").toIntList(),
+                        catalogId = e.optInt("catalogId", 0)
                     ).takeIf { it.id > 0 }
                 }
             )
@@ -1138,12 +1191,8 @@ object GameData {
         }
         items = it
         patchNotes = p
-        heroesLatest = runCatching {
-            JSONObject(DatasetStore.open(appContext, "catalog/heroes.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
-        }.getOrDefault(false)
-        itemsLatest = runCatching {
-            JSONObject(DatasetStore.open(appContext, "catalog/items.json").bufferedReader().use { r -> r.readText() }).optBoolean("latest", false)
-        }.getOrDefault(false)
+        heroesLatest = JsonLoader.heroesCatalogLatest
+        itemsLatest = JsonLoader.itemsCatalogLatest
         cachedHeroesById = heroes.associateBy { hero -> hero.id }
         cachedItemsById = items.associateBy { item -> item.id }
         guides = GuideLoader.loadAll(appContext, heroes)

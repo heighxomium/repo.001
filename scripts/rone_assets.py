@@ -68,6 +68,20 @@ def iso_utc(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+# Published rates are rounded to this many decimals (0.01 pp precision) before
+# they reach an asset: 6-decimal fractions were ~10% of some sidecars for
+# precision nothing displays (canvas.12062026.md Part 4). Trend *series* points
+# use one extra decimal because patchTrend is their first-to-last difference:
+# at 4 dp every difference below 0.02 pp collapses to zero.
+RATE_DECIMALS = 4
+TREND_RATE_DECIMALS = 5
+
+
+def rounded(value: float, decimals: int = RATE_DECIMALS) -> float:
+    """Round a published rate/delta to [decimals] decimals."""
+    return round(float(value), decimals)
+
+
 def atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
     """Serialize deterministically and replace the target file atomically."""
     path.parent.mkdir(parents=True, exist_ok=True)

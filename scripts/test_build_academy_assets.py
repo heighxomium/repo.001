@@ -268,14 +268,53 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(by_id[10002]["passives"], ["Swift: +10% movement speed"])
         self.assertEqual(by_id[10002]["type"], "5")
         self.assertEqual(by_id[10002]["typeName"], "Roam")
-        self.assertEqual(by_id[10002]["buildsFromId"], 0)
-        self.assertEqual(by_id[3573]["buildsFromId"], 10002)
+        # `targetequipid` is a semicolon-delimited builds-INTO list (checked
+        # against the curated trees): 3573 upgrades into 10002 here, so the
+        # derived reverse edge points 10002 back at 3573.
+        self.assertEqual(by_id[3573]["buildsIntoIds"], [10002])
+        self.assertEqual(by_id[3573]["buildsFromIds"], [])
+        self.assertEqual(by_id[3573]["buildsFromId"], 0)
+        self.assertEqual(by_id[10002]["buildsIntoIds"], [])
+        self.assertEqual(by_id[10002]["buildsFromIds"], [3573])
+        self.assertEqual(by_id[10002]["buildsFromId"], 3573)
         # A catalogue-only entry is still usable as a name lookup.
         self.assertEqual(by_id[1002]["name"], "Leather Jerkin")
         self.assertEqual(by_id[1002]["stats"], [])
         self.assertEqual(by_id[1002]["typeName"], "")
         for entry in equipment:
-            self.assertEqual(set(entry), {"id", "name", "type", "typeName", "stats", "passives", "buildsFromId"})
+            self.assertEqual(set(entry), {"id", "name", "type", "typeName", "stats", "passives",
+                                          "buildsIntoIds", "buildsFromIds", "buildsFromId", "catalogId"})
+            self.assertEqual(entry["catalogId"], 0)
+
+    def test_equipment_splits_multi_target_lists_and_reverses_them(self):
+        equipment = academy.project_equipment(
+            _envelope([]),
+            _envelope([
+                _equipment(1513, "Roaming Boots - Favor", target="3513;3523;3573"),
+                _equipment(3573, "Demon Boots - Favor"),
+                _equipment(3523, "Demon Boots - Encourage"),
+                _equipment(3513, "Demon Boots - Conceal"),
+            ]),
+        )
+        by_id = {entry["id"]: entry for entry in equipment}
+        self.assertEqual(by_id[1513]["buildsIntoIds"], [3513, 3523, 3573])
+        self.assertEqual(by_id[1513]["buildsFromIds"], [])
+        self.assertEqual(by_id[3573]["buildsFromIds"], [1513])
+        self.assertEqual(by_id[3573]["buildsFromId"], 1513)
+
+    def test_equipment_joins_the_item_catalogue_by_name(self):
+        equipment = academy.project_equipment(
+            _envelope([]),
+            _envelope([
+                _equipment(3015, "Athena's Shield"),
+                _equipment(3573, "Demon Boots - Favor"),
+            ]),
+            # A stale join entry must lose against the verified override.
+            catalog_item_ids={"athenashield": 9999},
+        )
+        by_id = {entry["id"]: entry for entry in equipment}
+        self.assertEqual(by_id[3015]["catalogId"], 3015)
+        self.assertEqual(by_id[3573]["catalogId"], 0)
 
     def test_equipment_rejects_nameless_entries(self):
         with self.assertRaises(RoneError):
@@ -285,6 +324,7 @@ class ProjectionTests(unittest.TestCase):
 
     def test_equipment_non_digit_target_is_ignored(self):
         equipment = academy.project_equipment(_envelope([]), _envelope([_equipment(3573, "Boots", target="abc")]))
+        self.assertEqual(equipment[0]["buildsIntoIds"], [])
         self.assertEqual(equipment[0]["buildsFromId"], 0)
 
     def test_hero_lanes_map_road_ids_and_skip_blanks(self):

@@ -60,6 +60,7 @@ try:  # package import (scripts.build_academy_assets) used by the unit tests
         load_sidecar,
         overlay_by_id,
         positive_int,
+        rounded,
     )
     from .build_hero_rankings import load_roster
 except ImportError:  # direct script execution: python3 scripts/build_academy_assets.py
@@ -73,12 +74,14 @@ except ImportError:  # direct script execution: python3 scripts/build_academy_as
         load_sidecar,
         overlay_by_id,
         positive_int,
+        rounded,
     )
     from build_hero_rankings import load_roster
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app/src/main/assets"
 DEFAULT_ROSTER = ASSETS / "catalog/heroes.json"
+CATALOG_ITEMS_PATH = ASSETS / "catalog/items.json"
 REFERENCE_PATH = ASSETS / "academy/reference.json"
 EQUIPMENT_PATH = ASSETS / "academy/equipment.json"
 ACADEMY_PATH = ASSETS / "heroes/academy.json"
@@ -262,9 +265,49 @@ def split_stat_tips(value: Any) -> list[str]:
     return parts or [text]
 
 
+def normalize_academy_name(value: str) -> str:
+    """Case-, punctuation- and article-insensitive name key.
+
+    Python port of the Kotlin `normalizeAcademyName` join: fold case, drop a
+    possessive `'s` suffix and a standalone "the", and glue the remaining
+    words together ("Haas's Claws" == "Haas' Claws" == "haasclaws"). The two
+    sides of the join must keep matching rules or items silently stop resolving.
+    """
+    text = value.strip().lower()
+    text = re.sub(r"'s(?![\w])", "", text)
+    parts = re.split(r"[^\w]+", text)
+    return "".join(part for part in parts if part and part != "the")
+
+
+# Renames the pure name-join cannot see: published name key -> catalogue item
+# id. Verified against catalog/items.json `patchChanges` (Athena's Shield was
+# renamed Valkyrie's Shield 3015); do not guess entries here.
+EQUIPMENT_CATALOG_OVERRIDES: dict[str, int] = {
+    "athenashield": 3015,
+}
+
+
+def _catalog_item_ids(catalog_items_path: Path) -> dict[str, int]:
+    """`{normalize_academy_name(name): id}` for the app's item catalogue."""
+    document = load_json_document(catalog_items_path, "item catalogue")
+    items = document.get("items")
+    if not isinstance(items, list) or not items:
+        raise RoneError(f"{catalog_items_path} must contain a non-empty items array")
+    mapping: dict[str, int] = {}
+    for index, item in enumerate(items, start=1):
+        if not isinstance(item, dict):
+            raise RoneError(f"{catalog_items_path} items[{index}] must be an object")
+        name = _text(item.get("name"))
+        item_id = positive_int(item.get("id"), f"{catalog_items_path} items[{index}].id")
+        mapping[normalize_academy_name(name)] = item_id
+    return mapping
+
+
 def project_equipment(
     catalogue_payload: Mapping[str, Any],
     expanded_payload: Mapping[str, Any],
+    *,
+    catalog_item_ids: Mapping[str, int] | None = None,
 ) -> list[dict[str, Any]]:
     """Project `/equipment` and `/equipment/expanded` into one equipment list.
 
@@ -273,6 +316,16 @@ def project_equipment(
     with the expanded fields winning. Entries only present in the plain feed
     (name only) are kept: a build's item ids are resolved through this table by
     id, so a name-only record still lets the app label the item.
+
+    Schema v2 (canvas.12062026.md Part 3, T1): `targetequipid` is a
+    semicolon-delimited list of the items this one **builds into** (checked
+    against the curated build trees) — it used to be stored as a scalar
+    `buildsFromId`, semantically inverted, and every `;`-bearing value parsed
+    to 0, so the "Upgrade of …" badge could never render. Now the row carries
+    `buildsIntoIds` (published targets), `buildsFromIds` (derived reverse
+    edges) and the legacy scalar `buildsFromId` = its first component;
+    `catalogId` is the catalogue item this row name-joins to (with the override
+    table for renames), or 0 when unresolved.
     """
     catalogue_endpoint = "/api/academy/equipment"
     expanded_endpoint = "/api/academy/equipment/expanded"
@@ -298,11 +351,22 @@ def project_equipment(
             skill for position in range(1, 8)
             if (skill := _text(data.get(f"equipskill{position}"))).strip(":").strip()
         ]
-        target = _text(data.get("targetequipid"))
-        entry["buildsFromId"] = _positive_number(int(target), f"{expanded_endpoint}: targetequipid") if target.isdigit() else 0
+        # "2207;3212" / "3206;" → [2207, 3212] / [3206]; junk and zeros dropped.
+        targets: list[int] = []
+        for piece in _text(data.get("targetequipid")).split(";"):
+            piece = piece.strip()
+            if piece.isdigit() and int(piece) > 0 and int(piece) not in targets:
+                targets.append(int(piece))
+        entry["buildsIntoIds"] = targets
 
     if not merged:
         raise RoneError("equipment endpoints returned no records")
+    # Reverse edges: row R lists T in buildsIntoIds, so T builds from R.
+    reverse: dict[int, list[int]] = {equip_id: [] for equip_id in merged}
+    for equip_id, entry in merged.items():
+        for target in entry.get("buildsIntoIds", []):
+            if target in reverse and equip_id not in reverse[target]:
+                reverse[target].append(equip_id)
     for entry in merged.values():
         if not entry["name"]:
             raise RoneError(f"equipment id {entry['id']} has no name in either feed")
@@ -310,7 +374,15 @@ def project_equipment(
         entry.setdefault("typeName", "")
         entry.setdefault("stats", [])
         entry.setdefault("passives", [])
-        entry.setdefault("buildsFromId", 0)
+        entry.setdefault("buildsIntoIds", [])
+        entry["buildsFromIds"] = sorted(reverse.get(entry["id"], []))
+        # Legacy scalar retained for old loaders: the primary component, or 0.
+        entry["buildsFromId"] = entry["buildsFromIds"][0] if entry["buildsFromIds"] else 0
+        key = normalize_academy_name(entry["name"])
+        catalog_id = EQUIPMENT_CATALOG_OVERRIDES.get(key)
+        if catalog_id is None and catalog_item_ids is not None:
+            catalog_id = catalog_item_ids.get(key)
+        entry["catalogId"] = catalog_id if catalog_id else 0
     return [merged[key] for key in sorted(merged)]
 
 
@@ -384,9 +456,9 @@ def project_builds(payload: Mapping[str, Any], lane: str) -> list[dict[str, Any]
             "spellId": positive_int(build.get("skillid"), f"{endpoint}: build[{index}].skillid")
             if type(build.get("skillid")) is int else 0,
             "spellName": _text(spell_inner.get("skillname")) if isinstance(spell_inner, dict) else "",
-            "pickRate": fraction(build.get("build_pick_rate"), f"{endpoint}: build[{index}].build_pick_rate")
+            "pickRate": rounded(fraction(build.get("build_pick_rate"), f"{endpoint}: build[{index}].build_pick_rate"))
             if build.get("build_pick_rate") is not None else 0.0,
-            "winRate": fraction(build.get("build_win_rate"), f"{endpoint}: build[{index}].build_win_rate")
+            "winRate": rounded(fraction(build.get("build_win_rate"), f"{endpoint}: build[{index}].build_win_rate"))
             if build.get("build_win_rate") is not None else 0.0,
         })
     builds.sort(key=lambda build: (-build["pickRate"], build["winRate"]))
@@ -418,12 +490,12 @@ def project_duration_win_rate(payload: Mapping[str, Any]) -> dict[str, Any] | No
         points.append({
             "minutesFrom": minutes_from,
             "minutesTo": minutes_to if type(minutes_to) is int else None,
-            "winRate": fraction(point.get("win_rate"), f"{endpoint}: time_win_rate[{index}].win_rate"),
+            "winRate": rounded(fraction(point.get("win_rate"), f"{endpoint}: time_win_rate[{index}].win_rate")),
         })
     points.sort(key=lambda point: point["minutesFrom"])
     return {
         "durationWinRate": points,
-        "durationTotalWinRate": fraction(data.get("total_win_rate"), f"{endpoint}: total_win_rate")
+        "durationTotalWinRate": rounded(fraction(data.get("total_win_rate"), f"{endpoint}: total_win_rate"))
         if data.get("total_win_rate") is not None else None,
     }
 
@@ -545,56 +617,69 @@ class LiveSource:
 class CapturedSource:
     """Reads captured responses from a directory, for offline builds.
 
-    Collection endpoints are `<name>.json`; per-hero endpoints are
-    `<name>-<hero id>[-<lane>].json`, matching how they are captured. A missing
-    per-hero capture yields `None`, so a partial capture set still builds the
-    heroes it covers; a missing collection capture is an error.
+    Two layouts are accepted (S4 — `test/` as the fixture source): the flat
+    capture layout (`<name>-<hero id>[-<lane>].json`), and the `test/` route
+    layout where the path *is* the route (`meta/version.json`,
+    `heroes/126/builds__lane_jungle.json`, …). A missing per-hero capture
+    yields `None`, so a partial capture set still builds the heroes it covers;
+    a missing collection capture is an error.
     """
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
 
-    def _read(self, name: str) -> Mapping[str, Any]:
-        payload = self._read_optional(name)
+    def _read(self, *names: str) -> Mapping[str, Any]:
+        payload = self._read_optional(*names)
         if payload is None:
-            raise RoneError(f"no captured response for {name} in {self.directory}")
+            raise RoneError(f"no captured response for {' or '.join(names)} in {self.directory}")
         return payload
 
-    def _read_optional(self, name: str) -> Mapping[str, Any] | None:
-        path = self.directory / name
-        if not path.is_file():
-            return None
-        return load_json_document(path, "captured response")
+    def _read_optional(self, *names: str) -> Mapping[str, Any] | None:
+        for name in names:
+            path = self.directory / name
+            if path.is_file():
+                return load_json_document(path, "captured response")
+        return None
 
     def spells(self) -> Mapping[str, Any]:
-        return self._read("spells.json")
+        return self._read("spells.json", "academy/spells.json")
 
     def emblems(self) -> Mapping[str, Any]:
-        return self._read("emblems.json")
+        return self._read("emblems.json", "academy/emblems.json")
 
     def roles(self) -> Mapping[str, Any]:
-        return self._read("roles.json")
+        return self._read("roles.json", "academy/roles.json")
 
     def meta_version(self) -> Mapping[str, Any]:
-        return self._read("meta-version.json")
+        return self._read("meta-version.json", "meta/version.json", "academy/meta/version.json")
 
     def equipment(self) -> Mapping[str, Any]:
-        return self._read("equipment.json")
+        return self._read("equipment.json", "academy/equipment.json")
 
     def equipment_expanded(self) -> Mapping[str, Any]:
-        return self._read("equipment-expanded.json")
+        return self._read("equipment-expanded.json", "equipment/expanded.json", "academy/equipment/expanded.json")
 
     def hero_catalog(self) -> Mapping[str, Any]:
-        return self._read("hero-catalog.json")
+        return self._read("hero-catalog.json", "heroes/catalog.json", "academy/heroes/catalog.json")
 
     def hero_lane(self, hero_id: int) -> Mapping[str, Any] | None:
-        return self._read_optional(f"hero-lane-{hero_id}.json")
+        return self._read_optional(
+            f"hero-lane-{hero_id}.json", f"heroes/{hero_id}/lane.json", f"academy/heroes/{hero_id}/lane.json"
+        )
 
     def hero_builds(self, hero_id: int, lane: str) -> Mapping[str, Any] | None:
-        return self._read_optional(f"hero-builds-{hero_id}-{lane}.json")
+        return self._read_optional(
+            f"hero-builds-{hero_id}-{lane}.json",
+            f"heroes/{hero_id}/builds__lane_{lane}.json",
+            f"academy/heroes/{hero_id}/builds__lane_{lane}.json",
+        )
 
     def hero_timeline(self, hero_id: int, lane: str) -> Mapping[str, Any] | None:
-        return self._read_optional(f"hero-timeline-{hero_id}-{lane}.json")
+        return self._read_optional(
+            f"hero-timeline-{hero_id}-{lane}.json",
+            f"heroes/{hero_id}/win-rate/timeline__days{TIMELINE_DAYS}_lane_{lane}.json",
+            f"academy/heroes/{hero_id}/win-rate/timeline__days{TIMELINE_DAYS}_lane_{lane}.json",
+        )
 
 
 # --------------------------------------------------------------------------- #
@@ -655,10 +740,19 @@ def _validate_reference(document: Mapping[str, Any]) -> None:
         raise RoneError("academy/reference.json: gameVersion is required")
 
 
-def stage_equipment(source: Any, *, equipment_path: Path = EQUIPMENT_PATH, dry_run: bool = False) -> int:
+def stage_equipment(
+    source: Any,
+    *,
+    equipment_path: Path = EQUIPMENT_PATH,
+    catalog_items_path: Path = CATALOG_ITEMS_PATH,
+    dry_run: bool = False,
+) -> int:
     """academy/equipment.json: the full published equipment catalogue."""
     generated_at = iso_utc(datetime.now(timezone.utc))
-    equipment = project_equipment(source.equipment(), source.equipment_expanded())
+    catalog_item_ids = _catalog_item_ids(catalog_items_path)
+    equipment = project_equipment(
+        source.equipment(), source.equipment_expanded(), catalog_item_ids=catalog_item_ids
+    )
     document = _envelope(
         generated_at,
         "https://arena.rone.dev/api/academy/equipment",
@@ -748,6 +842,43 @@ def stage_heroes(
     return _write_sidecar(academy_path, document, records, updates, label="heroes", generated_at=generated_at, dry_run=dry_run)
 
 
+def _normalize_academy_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Round every published rate on one academy row to RATE_DECIMALS."""
+    row = dict(record)
+    builds = row.get("builds")
+    if isinstance(builds, list):
+        row["builds"] = [
+            {
+                **build,
+                **{
+                    key: rounded(build[key])
+                    for key in ("pickRate", "winRate")
+                    if isinstance(build.get(key), (int, float)) and not isinstance(build.get(key), bool)
+                },
+            }
+            if isinstance(build, dict) else build
+            for build in builds
+        ]
+    buckets = row.get("durationWinRate")
+    if isinstance(buckets, list):
+        row["durationWinRate"] = [
+            {
+                **bucket,
+                **{
+                    "winRate": rounded(bucket["winRate"])
+                    for _ in (0,)
+                    if isinstance(bucket.get("winRate"), (int, float)) and not isinstance(bucket.get("winRate"), bool)
+                },
+            }
+            if isinstance(bucket, dict) else bucket
+            for bucket in buckets
+        ]
+    total = row.get("durationTotalWinRate")
+    if isinstance(total, (int, float)) and not isinstance(total, bool):
+        row["durationTotalWinRate"] = rounded(total)
+    return row
+
+
 def _write_sidecar(
     path: Path,
     document: Mapping[str, Any],
@@ -758,15 +889,15 @@ def _write_sidecar(
     generated_at: str,
     dry_run: bool,
 ) -> int:
-    if not updates:
+    original = [dict(record) for record in records]
+    merged, _ = overlay_by_id(list(records), updates, what=str(path))
+    normalized = [_normalize_academy_record(record) for record in merged]
+    changed = sum(1 for before, after in zip(original, normalized, strict=True) if before != after)
+    if not changed:
         LOGGER.info("%s: nothing to write; %s left untouched", label, path.name)
         return 0
-    merged, changed = overlay_by_id(list(records), updates, what=str(path))
-    if not changed:
-        LOGGER.info("%s: no records changed; %s left untouched", label, path.name)
-        return 0
     payload = dict(bump_updated(document, generated_at, changed))
-    payload["heroes"] = merged
+    payload["heroes"] = normalized
     if dry_run:
         LOGGER.info("%s: dry run, %d records would change in %s", label, changed, path.name)
         return changed

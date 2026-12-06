@@ -13,6 +13,7 @@ Everything under `temp/` is **dated or optional by design**: it records what hap
 | `academy-api-maximization-plan.md` | plan / record (2026-12-05) | Consume 10 of the 17 Rone Academy endpoints (spells, talents, roles, equipment, per-hero builds, win rate by match length); the `ranks` removal |
 | `hero-item-settings-remediation-plan.md` | plan / record (2026-12-06) | Collapsible hero and settings cards, popular-build mapping and icons, and item recipe trees; implemented the same day — the record documents the two id-space root causes, the 184-row equipment rebuild, the tree data repair and the test matrix |
 | `todo.md` | backlog + change record (2026-12-04) | Proposed feature backlog and the Android Release Build #148 change record |
+| `canvas.12062026.md` | canvas collection (2026-12-06) | The session's canvases merged as Parts 1–4: `test/` study plan (ideas A–H, 9-step plan), Heroes API usage maximization (applied / applicable / revamp, R1–R8 ladder), Items API usage maximization (T1–T3 convergence, dead "Upgrade of" badge), Efficiency canvas (app + sourcing: 160 KB removable asset weight, ≈1,200-call budget, T1–T3). Former files `test-api-study-canvas.md`, `heroes-api-usage-maximization.md`, `items-api-usage-maximization.md` are redirect stubs |
 
 Rules for this folder:
 

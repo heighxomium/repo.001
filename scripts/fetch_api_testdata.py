@@ -33,6 +33,14 @@ rone_assets.atomic_write_json, so a failed run never leaves a half-written
 file. Every required endpoint must succeed or the crawl exits non-zero;
 timeline fetches are best-effort and are reported as warnings instead.
 
+Diagnostics: the log is the only evidence a failed CI step leaves behind, so
+it is verbose by default -- one numbered line per request with its path,
+query parameters and target file, a line per section, a page count for
+paginated endpoints, and totals at the end. A failing request is logged with
+``FAILED`` where it happens, and ``crawl failed:`` repeats the reason as the
+last line of the run. ``--verbose`` adds the absolute path of every write;
+``--quiet`` keeps warnings and errors only.
+
 Study data is generated -- do not hand-edit files under test/; re-run the
 crawl (or dispatch the "API study crawl" workflow) instead. See
 test/README.md for provenance and provider terms.
@@ -42,6 +50,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -109,9 +118,29 @@ def parse_hero_ids(raw: str) -> tuple[int, ...]:
     return tuple(ids)
 
 
+def _log_params(params: Mapping[str, Any]) -> str:
+    """Render query parameters for a log line: ``?a=1&b=2`` or an empty string."""
+    if not params:
+        return ""
+    return "?" + "&".join(f"{key}={params[key]}" for key in sorted(params))
+
+
+def _describe(exc: BaseException) -> str:
+    """One-line failure description for logs: the message, or the type if blank."""
+    text = str(exc).strip()
+    return text or type(exc).__name__
+
+
 def default_fetch(path: str, params: Mapping[str, Any]) -> Mapping[str, Any]:
     """Fetch every page of an endpoint and return one merged envelope."""
-    pages = fetch_pages(path, dict(params), base_url=API_BASES[0])
+    requested = dict(params)
+    pages = fetch_pages(path, requested, base_url=API_BASES[0])
+    if len(pages) > 1:
+        # Only worth a line when the endpoint paginated; the per-page detail
+        # would double the log for the 130-row feeds.
+        LOGGER.info(
+            "    %s%s: %d pages fetched, records merged", path, _log_params(requested), len(pages)
+        )
     return merge_pages(pages, path)
 
 
@@ -121,8 +150,12 @@ def crawl(
     sections: Sequence[str],
     fetch: Fetcher,
     write: Writer = atomic_write_json,
-) -> list[str]:
-    """Fetch the selected sections into ``out_root``; return warning lines.
+) -> tuple[list[str], int]:
+    """Fetch the selected sections into ``out_root``.
+
+    Returns the warning lines and the number of files written. Every request
+    is logged with its sequence number, path, parameters and target file, and a
+    failure is logged where it happens, so a failed CI run names the request.
 
     Raises RoneError when a required endpoint fails. The Academy win-rate
     timeline is the only best-effort fetch: a failure is returned as a warning
@@ -131,17 +164,40 @@ def crawl(
     warnings: list[str] = []
     selected = set(sections)
 
+    # Request counter for the one-line-per-request log and the run summary.
+    # ``sequence`` is only for the log prefix, so it stays stable per run.
+    stats = {"requests": 0, "written": 0}
+    started = time.monotonic()
+
     def required(rel: str, api_path: str, params: Mapping[str, Any]) -> Mapping[str, Any]:
-        payload = fetch(api_path, params)
-        write(out_root / rel, payload)
+        stats["requests"] += 1
+        sequence = stats["requests"]
+        LOGGER.debug("[%d] GET %s%s", sequence, api_path, _log_params(params))
+        try:
+            payload = fetch(api_path, params)
+        except RoneError as exc:
+            # Logged here, at the moment it happens: the traceback that CI shows
+            # for a failed step carries no request context of its own.
+            LOGGER.error("[%d] FAILED %s%s: %s", sequence, api_path, _log_params(params), exc)
+            raise
+        target = out_root / rel
+        write(target, payload)
+        LOGGER.debug("[%d] wrote %s", sequence, target)
+        stats["written"] += 1
+        LOGGER.info("[%d] OK %s%s -> %s", sequence, api_path, _log_params(params), rel)
         return payload
 
+    def section(name: str) -> None:
+        LOGGER.info("section %s: start", name)
+
     if "roster" in selected:
+        section("roster")
         required("api/heroes/roster.json", "/api/heroes", {})
         required("api/heroes/positions.json", "/api/heroes/positions", {})
         required("api/heroes/rank.json", "/api/heroes/rank", {"lang": "en"})
 
     if "heroes" in selected:
+        section("heroes")
         for hero_id in hero_ids:
             required(f"api/heroes/{hero_id}.json", f"/api/heroes/{hero_id}", {"lang": "en"})
             for endpoint in HERO_ENDPOINTS:
@@ -152,6 +208,7 @@ def crawl(
                 )
 
     if "academy" in selected:
+        section("academy")
         for collection in ACADEMY_COLLECTIONS:
             required(f"api/academy/{collection}.json", f"/api/academy/{collection}", {})
         for hero_id in hero_ids:
@@ -196,7 +253,14 @@ def crawl(
                 warnings.append(f"{timeline_rel}: {exc}")
                 LOGGER.warning("timeline fetch failed (best-effort): %s", exc)
 
-    return warnings
+    LOGGER.info(
+        "crawl done: %d requests, %d files written, %d warnings, %.1fs elapsed",
+        stats["requests"],
+        stats["written"],
+        len(warnings),
+        time.monotonic() - started,
+    )
+    return warnings, stats["written"]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -220,27 +284,67 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="fetch a single section (roster, heroes or academy); default: all",
     )
+    verbosity = parser.add_mutually_exclusive_group()
+    verbosity.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="debug logging: adds the absolute path of every file written",
+    )
+    verbosity.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="warnings and errors only (no per-request lines)",
+    )
     args = parser.parse_args(argv)
 
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    # Per-request logging is the default: a failed CI run must say which request
+    # failed, with which parameters, against which host. --quiet trims it back
+    # to warnings and errors; --verbose adds the absolute target of each write.
+    if args.verbose:
+        level = logging.DEBUG
+    elif args.quiet:
+        level = logging.WARNING
+    else:
+        level = logging.INFO
+    logging.basicConfig(level=level, format="%(levelname)s %(message)s", force=True)
     out_root = Path(args.out)
     if not out_root.is_absolute():
         out_root = ROOT / out_root
     sections = (args.only,) if args.only else SECTIONS
 
+    LOGGER.info(
+        "crawl start: sections=%s heroes=%s out=%s hosts=%s log_level=%s",
+        ",".join(sections),
+        ",".join(str(hero_id) for hero_id in args.heroes),
+        out_root,
+        ",".join(API_BASES),
+        logging.getLevelName(level),
+    )
+
     try:
-        warnings = crawl(out_root, args.heroes, sections, default_fetch)
+        warnings, written_files = crawl(out_root, args.heroes, sections, default_fetch)
     except RoneError as exc:
-        LOGGER.error("crawl failed: %s", exc)
+        # The failing request was already logged with its path and parameters
+        # by crawl(); repeat the reason here so the last line of the job log is
+        # the cause, not just "Process completed with exit code 1".
+        LOGGER.error("crawl failed: %s", _describe(exc))
         return 1
+    except Exception as exc:  # noqa: BLE001 - a crash must still name itself
+        # Unexpected failures (a bug, a disk error) deserve the same treatment:
+        # log the type and message, then re-raise so the traceback survives.
+        LOGGER.error("crawl aborted: %s: %s", type(exc).__name__, _describe(exc))
+        raise
 
     section_label = args.only or "roster+heroes+academy"
     LOGGER.info(
-        "crawl complete: section=%s heroes=%s out=%s warnings=%d",
+        "crawl complete: section=%s heroes=%s out=%s warnings=%d files=%d",
         section_label,
         ",".join(str(hero_id) for hero_id in args.heroes),
         out_root,
         len(warnings),
+        written_files,
     )
     for warning in warnings:
         LOGGER.warning("%s", warning)

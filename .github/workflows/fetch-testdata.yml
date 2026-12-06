@@ -6,7 +6,8 @@
 # Academy win-rate timeline is best-effort inside the script itself. The
 # error names the endpoint ("Rone API returned HTTP 404 for <path>"), so a
 # 404 is fixed by correcting the route in scripts/fetch_api_testdata.py —
-# the public endpoints take no authentication.
+# the public endpoints take no authentication. The script logs one numbered
+# line per request by default, so the failing endpoint is in this run's log.
 name: API study crawl
 on:
   workflow_dispatch: {}

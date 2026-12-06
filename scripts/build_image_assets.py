@@ -6,7 +6,7 @@ The text datasets already carry the identity key of every icon family
 `id`), so the app derives icon paths from them — `icons/skills/{id}.webp` and
 siblings (docs/main/data.md, "Media datasets"). This producer owns the bytes
 behind those paths as its own task with its own manifest, independent of the
-text producers (docs/temp/dataset-task-split-canvas.md §3 and §6): a failing
+text producers (docs/main/data.md "Media datasets"): a failing
 image host never touches a text refresh, and every file it writes is
 content-hash-stable (never re-written for identical bytes).
 

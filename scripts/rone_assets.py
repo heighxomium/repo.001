@@ -71,7 +71,7 @@ def iso_utc(moment: datetime) -> str:
 
 # Published rates are rounded to this many decimals (0.01 pp precision) before
 # they reach an asset: 6-decimal fractions were ~10% of some sidecars for
-# precision nothing displays (canvas.12062026.md Part 4). Trend *series* points
+# precision nothing displays (docs/main/data.md). Trend *series* points
 # use one extra decimal because patchTrend is their first-to-last difference:
 # at 4 dp every difference below 0.02 pp collapses to zero.
 RATE_DECIMALS = 4

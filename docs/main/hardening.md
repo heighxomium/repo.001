@@ -9,19 +9,19 @@ What stands between a shipped MLBB Plus APK and the commonest attack on a fan ap
 | Status | Meaning |
 |---|---|
 | Applied | enabled by the committed build and shipped in every release |
-| Optional | not declared in the build; a runbook exists for when a release needs it ([`../temp/hardening-options.md`](../temp/hardening-options.md)) |
+| Optional | not declared in the build; see §5 for why it is not, and what to do if a release ever needs it |
 | Deferred | deliberately not implemented; prerequisites are recorded here |
 | Not applicable | pointless for this codebase in its current shape |
 
 | Lane | Tool | Stage | Status | Reference |
 |---|---|---|---|---|
 | `r8` | R8 / ProGuard | build | Applied | `app/build.gradle.kts` (`release` block), `app/proguard-rules.pro` |
-| `andresguard` | AndResGuard | build (opt-in) | Optional | Opt-in steps in `docs/temp/hardening-options.md` (nothing declared in the build) |
-| `obfuscapk` | Obfuscapk | post-build | Optional | Runbook in `docs/temp/hardening-options.md` |
+| `andresguard` | AndResGuard | build (opt-in) | Optional | Nothing declared in the build; rationale and guardrails in §5 |
+| `obfuscapk` | Obfuscapk | post-build | Optional | Not recommended for this app — §5 |
 | `rootbeer` | RootBeer | runtime | Applied | `app/src/main/java/com/mlbb/plus/security/RootDetector.kt` |
 | `rasp` | In-app RASP checks | runtime | Applied | `app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt`, `app/src/main/cpp/sentinel.cpp` |
 | `play-integrity` | Play Integrity API | server | Deferred | `app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt`, prerequisites in §6 |
-| `native` | O-MVLL / dProtect | native build | Not applicable | `app/src/main/cpp/sentinel.cpp` is too small to obfuscate; guidance in `docs/temp/hardening-options.md` |
+| `native` | O-MVLL / dProtect | native build | Not applicable | `app/src/main/cpp/sentinel.cpp` is too small to obfuscate — §5 |
 
 Settings shows the three lanes a tester can read off a device — **Play Integrity API** (deferred), **Native .so obfuscation (O-MVLL / dProtect)** (not applicable) and **Resource & asset names** (optional, nothing declared in the build) — next to the live verdicts for signer, root indicators and RASP signals.
 
@@ -81,7 +81,19 @@ Limits: the sentinel is code inside the APK. Someone who patches `classes.dex` n
 
 ## 5. Resource and native obfuscation — not in the build
 
-AndResGuard (resource renaming), Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), and O-MVLL / dProtect are **not declared anywhere in the build**. The research, opt-in steps and the "is a packer needed at all?" answer live in [`../temp/hardening-options.md`](../temp/hardening-options.md); nothing there is required for a release.
+AndResGuard (resource renaming), Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), and O-MVLL / dProtect are **not declared anywhere in the build**. Nothing in this section is required for a release.
+
+**Should a packer be added? No.** It buys a few hours of an attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and XOP defaults to killing rooted devices — which contradicts the report-don't-punish design of §2/§3. What a packer cannot do is make an offline dataset private; only not shipping the data can do that (move it behind a server, with auth).
+
+The honest ceiling: R8 renames internals and strips unused code, but `strings` on `classes.dex` still finds every user-facing literal, preference key, asset path and dataset URL. The bundled JSON is *supposed* to be read, and AndResGuard renames resource *file names* without making their contents private. Nothing here is designed to keep its data secret, and nothing in it is worth stealing: no API key, no token, no licence check, no purchase flow, no server.
+
+What actually protects the release, in order of value:
+
+1. **The signing key.** `applicationId = "com.mlbb.plus"` cannot be installed over your copy by anything else. The pinned signer (§1) extends this into a visible verdict and, on a pinned build, a launch crash instead of a running modified copy.
+2. **Everything is client-side.** An attacker who edits `classes.dex` keeps their edits; there is no server to disagree. The Play Integrity verdict (§4) is the only check that cannot be patched out, because the decision is made off-device — and it is deferred until a backend exists.
+3. **R8 + the verify gate.** Not a wall, but a speed bump that removes context, and it fails releases loudly when someone turns minification off.
+
+If an optional lane is ever enabled, its opt-in steps belong here rather than in a separate temp file, and step 4 of §6 (archive the mapping, re-run `verify-apk` on the **final signed** artifact) becomes mandatory.
 
 ## 6. Release checklist
 

@@ -1057,7 +1057,7 @@ for index, row in enumerate(equipment_rows, start=1):
     if isinstance(builds_from, int) and builds_from > 0:
         check(builds_from in academy_equipment_ids or any(r.get("id") == builds_from for r in equipment_rows),
               f"academy/equipment.json: equipment[{index}].buildsFromId {builds_from} is not in the table")
-    # Schema v2 (canvas.12062026.md Part 3, T1): upgrade-graph lists + catalogue
+    # Schema v2 (docs/main/data.md): upgrade-graph lists + catalogue
     # join. Optional so a pre-v2 generation still validates.
     for key in ("buildsIntoIds", "buildsFromIds"):
         values = row.get(key)
@@ -1279,7 +1279,7 @@ for key, stem in LANE_EMBLEMS.items():
             )
 print(f"lane emblems: {len(LANE_EMBLEMS)} checked against assets/lanes/")
 
-# Image datasets (canvas docs/temp/dataset-task-split-canvas.md §6; produced by
+# Image datasets (docs/main/data.md "Media datasets"; produced by
 # scripts/build_image_assets.py). icons/manifest.json exists only after the image
 # task first runs; until then every derived icon path falls back to the app's
 # tinted tile and there is nothing to verify. Once the manifest exists its

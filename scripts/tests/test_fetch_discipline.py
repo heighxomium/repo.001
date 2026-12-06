@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch-discipline rules (canvas.12062026.md Part 4, S5).
+"""Fetch-discipline rules (docs/main/pipeline.md §6).
 
 The producers must fetch neither `/relations` (the roster's `relation` block is
 byte-identical — verified in the `test/` study) nor `/compatibility` (an alias

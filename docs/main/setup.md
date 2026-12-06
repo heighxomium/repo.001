@@ -82,7 +82,7 @@ Autostart and battery-optimisation screens differ per OEM; **Home** (hint card) 
 
 ## 6. Dataset updates without a new release
 
-Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--datasetstore)).
+Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater-datasetstore)).
 
 ## 7. Troubleshooting
 

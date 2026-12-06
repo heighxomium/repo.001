@@ -196,7 +196,7 @@ object JsonLoader {
         }
         for (path in sidecarPaths) {
             val sidecar = JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() })
-            // Schema v2 (canvas.12062026.md): row-level provenance moved into document-level
+            // Schema v2 (docs/main/data.md "Provenance blocks"): row-level provenance moved into document-level
             // `*Meta` blocks. Copy the blocks' keys onto rows as defaults (a row's own key wins),
             // so the row-level reads below keep working unchanged; `{id}` templates in values
             // resolve to the row's hero id (matchupDataSourceUrl is written as a template).

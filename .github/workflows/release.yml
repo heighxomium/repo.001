@@ -2,8 +2,7 @@ name: Worker (Main)
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes four tasks (canvas docs/temp/dataset-task-split-canvas.md
-# §7): update datasets (Python tests + text AND image datasets, committed to
+# Manual dispatch exposes four tasks (docs/main/pipeline.md): update datasets (Python tests + text AND image datasets, committed to
 # main — default off), CI + sync CDN (tests/lint/debug build, then mirror
 # validated JSON datasets to public heighxomium/repo.cdn — default off), the
 # release build (signed APK + AAB with the date-based version — default ON), and
@@ -73,8 +72,8 @@ jobs:
   update-datasets:
     # Manual dataset refresh only; contacts Rone and pushes the validated result
     # to main (two commits: image datasets first, text datasets second — so every
-    # pushed state validates). One task covers both dataset families (canvas
-    # docs/temp/dataset-task-split-canvas.md §7): the Python suite gates, then the
+    # pushed state validates). One task covers both dataset families (docs/main/
+    # pipeline.md): the Python suite gates, then the
     # text stages (rankings, per-hero enrichment, Academy) and the image stage
     # (scripts/build_image_assets.py), each per-stage left-untouched on failure.
     # Kept self-contained (its own test + validation gates) so it does not depend

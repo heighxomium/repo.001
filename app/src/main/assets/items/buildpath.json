@@ -1,10 +1,10 @@
 {
-  "version": "2.2.23-buildtree-2026-11-23",
-  "updated": "2026-11-26",
+  "version": "2.2.23-buildtree-2026-12-06",
+  "updated": "2026-12-06",
   "buildTreeMetadata": {
     "patch": "2.2.23",
     "updated": "2026-11-23",
-    "method": "buildsInto is the reverse of buildPathIds; component links resolve by stable item ID."
+    "method": "buildsInto is the reverse of buildPathIds; component links resolve by stable item ID. The shipped copy additionally repairs the tier-1 Dagger row, whose upstream scrape recorded a self-reference (Dagger builds from Dagger)."
   },
   "items": [
     {
@@ -503,12 +503,8 @@
       "id": 1018
     },
     {
-      "buildPath": [
-        "Dagger"
-      ],
-      "buildPathIds": [
-        1101
-      ],
+      "buildPath": [],
+      "buildPathIds": [],
       "buildsInto": [
         1002,
         1005,
@@ -517,7 +513,6 @@
         1011,
         1012,
         1015,
-        1101,
         1106,
         1107,
         1108,

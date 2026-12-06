@@ -4,9 +4,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -30,12 +33,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.R
@@ -108,6 +115,16 @@ private fun SettingsContent(
     val ext = AppTheme.colors
     // Resume-reactive read for the background-start indicator's status badge.
     val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
+    // Each section is one card collapsed by default, matching the SECURITY & INTEGRITY
+    // card's interaction; rememberSaveable restores the choice across a state restore.
+    var floatingGuideExpanded by rememberSaveable { mutableStateOf(false) }
+    var startupPermissionsExpanded by rememberSaveable { mutableStateOf(false) }
+    // Declared outside the collapsed bodies: the activity-result launcher must stay
+    // registered while the card is closed, exactly as it was when the cards were flat.
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { onBackgroundStartReturned() }
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -121,177 +138,204 @@ private fun SettingsContent(
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {
             SectionLabel("FLOATING GUIDE")
-            AppCard {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-                ) {
-                    val statusTint = if (overlayGranted) ext.success else ext.warning
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(AppShapes.Card)
-                            .background(statusTint.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center
+            CollapsibleSettingsCard(
+                title = "Floating Guide",
+                subtitle = if (overlayGranted) {
+                    "Permission is enabled — the guide can appear over other apps."
+                } else {
+                    "Permission is needed — Android must allow the guide over other apps."
+                },
+                icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation,
+                tint = if (overlayGranted) ext.success else ext.warning,
+                expanded = floatingGuideExpanded,
+                onToggle = { floatingGuideExpanded = !floatingGuideExpanded },
+                testTag = "settings_floating_guide_card",
+                toggleTestTag = "settings_floating_guide_toggle"
+            ) {
+                AppCard {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
                     ) {
-                        AppIcon(
-                            icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation,
-                            contentDescription = null,
-                            tint = statusTint
+                        val statusTint = if (overlayGranted) ext.success else ext.warning
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(AppShapes.Card)
+                                .background(statusTint.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AppIcon(
+                                icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation,
+                                contentDescription = null,
+                                tint = statusTint
+                            )
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                            Text(
+                                text = if (overlayGranted) "Permission is enabled" else "Permission is needed",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (overlayGranted) {
+                                    "The floating guide is allowed to appear over other apps."
+                                } else {
+                                    "Android needs your permission before the guide can appear over Mobile Legends."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    AppButton(
+                        onClick = { onOverlayGrantedChange(true) },
+                        modifier = Modifier.testTag("settings_overlay_permission_button")
+                    ) {
+                        Text(
+                            text = if (overlayGranted) "Manage Android permission" else "Open Android settings",
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                        Text(
-                            text = if (overlayGranted) "Permission is enabled" else "Permission is needed",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (overlayGranted) {
-                                "The floating guide is allowed to appear over other apps."
-                            } else {
-                                "Android needs your permission before the guide can appear over Mobile Legends."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                AppButton(
-                    onClick = { onOverlayGrantedChange(true) },
-                    modifier = Modifier.testTag("settings_overlay_permission_button")
-                ) {
                     Text(
-                        text = if (overlayGranted) "Manage Android permission" else "Open Android settings",
-                        style = MaterialTheme.typography.labelLarge
+                        text = "On the next screen, find MLBB Plus and enable ‘Display over other apps’. Return here afterward.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = "On the next screen, find MLBB Plus and enable ‘Display over other apps’. Return here afterward.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                WidgetDisplayModeCard()
             }
-            WidgetDisplayModeCard()
 
             SectionLabel("STARTUP PERMISSIONS")
-            // Same card design as the overlay permission card above: icon tile + title +
-            // subtitle, a full-width action button, then the instruction line. These are
-            // indicators, not switches: the toggles that govern background execution live
-            // in the phone's settings (MIUI Autostart, HyperOS Background autostart, EMUI
-            // App launch, battery optimization...), and no public API can read or flip
-            // them — so the cards hand the player to the owning screen. The return fires
-            // the shared "back from settings" snackbar.
-            val context = LocalContext.current
-            val permissionLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
-            ) { onBackgroundStartReturned() }
-            AppCard(modifier = Modifier.testTag("settings_autostart_card")) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(AppShapes.Card)
-                            .background(ext.info.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center
+            CollapsibleSettingsCard(
+                title = "Startup Permissions",
+                subtitle = if (batteryUnrestricted) {
+                    "Background start is allowed on this phone; autostart still needs a manual check."
+                } else {
+                    "Background start may be blocked by your phone's battery manager."
+                },
+                icon = AppIcons.Rocket,
+                tint = ext.info,
+                expanded = startupPermissionsExpanded,
+                onToggle = { startupPermissionsExpanded = !startupPermissionsExpanded },
+                testTag = "settings_startup_permissions_card",
+                toggleTestTag = "settings_startup_permissions_toggle"
+            ) {
+                // Same card design as the overlay permission card above: icon tile + title +
+                // subtitle, a full-width action button, then the instruction line. These are
+                // indicators, not switches: the toggles that govern background execution live
+                // in the phone's settings (MIUI Autostart, HyperOS Background autostart, EMUI
+                // App launch, battery optimization...), and no public API can read or flip
+                // them — so the cards hand the player to the owning screen. The return fires
+                // the shared "back from settings" snackbar. (context/launcher are declared at
+                // the top of SettingsContent so they stay composed while the card is closed.)
+                AppCard(modifier = Modifier.testTag("settings_autostart_card")) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
                     ) {
-                        AppIcon(
-                            icon = AppIcons.Rocket,
-                            contentDescription = null,
-                            tint = ext.info
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(AppShapes.Card)
+                                .background(ext.info.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AppIcon(
+                                icon = AppIcons.Rocket,
+                                contentDescription = null,
+                                tint = ext.info
+                            )
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                            Text(
+                                text = "Autostart / Auto launch",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Your phone's security app owns the auto-launch switch (MIUI: Autostart). Apps cannot read or flip it, so it needs a manual check.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    AppButton(
+                        onClick = {
+                            val screen = BackgroundStartSettings.resolveAutostart(context)
+                            runCatching { permissionLauncher.launch(screen.intent) }
+                                .onFailure {
+                                    // Exotic OEM builds can throw on start; the app-info page
+                                    // is a system, always-exported screen and never fails.
+                                    runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
+                                }
+                        },
+                        modifier = Modifier.testTag("settings_autostart_open_button")
+                    ) {
+                        Text(
+                            text = "Open autostart settings",
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                        Text(
-                            text = "Autostart / Auto launch",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Your phone's security app owns the auto-launch switch (MIUI: Autostart). Apps cannot read or flip it, so it needs a manual check.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                AppButton(
-                    onClick = {
-                        val screen = BackgroundStartSettings.resolveAutostart(context)
-                        runCatching { permissionLauncher.launch(screen.intent) }
-                            .onFailure {
-                                // Exotic OEM builds can throw on start; the app-info page
-                                // is a system, always-exported screen and never fails.
-                                runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
-                            }
-                    },
-                    modifier = Modifier.testTag("settings_autostart_open_button")
-                ) {
                     Text(
-                        text = "Open autostart settings",
-                        style = MaterialTheme.typography.labelLarge
+                        text = "On the next screen, find MLBB Plus and enable ‘Autostart’ / ‘Auto-launch’, then return to this app.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = "On the next screen, find MLBB Plus and enable ‘Autostart’ / ‘Auto-launch’, then return to this app.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            AppCard(modifier = Modifier.testTag("settings_background_start_card")) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-                ) {
-                    val statusTint = if (batteryUnrestricted) ext.success else ext.warning
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(AppShapes.Card)
-                            .background(statusTint.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center
+                AppCard(modifier = Modifier.testTag("settings_background_start_card")) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
                     ) {
-                        AppIcon(
-                            icon = if (batteryUnrestricted) AppIcons.CircleCheck else AppIcons.Bolt,
-                            contentDescription = null,
-                            tint = statusTint
+                        val statusTint = if (batteryUnrestricted) ext.success else ext.warning
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(AppShapes.Card)
+                                .background(statusTint.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AppIcon(
+                                icon = if (batteryUnrestricted) AppIcons.CircleCheck else AppIcons.Bolt,
+                                contentDescription = null,
+                                tint = statusTint
+                            )
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                            Text(
+                                text = if (batteryUnrestricted) "Background start is allowed" else "Background start may be blocked",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Your phone's battery manager (MIUI: Background autostart) may stop the guide while you are in-game unless background activity is allowed.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    AppButton(
+                        onClick = {
+                            val screen = BackgroundStartSettings.resolveBackgroundStart(context)
+                            runCatching { permissionLauncher.launch(screen.intent) }
+                                .onFailure {
+                                    runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
+                                }
+                        },
+                        modifier = Modifier.testTag("settings_background_start_open_button")
+                    ) {
+                        Text(
+                            text = "Open background settings",
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                        Text(
-                            text = if (batteryUnrestricted) "Background start is allowed" else "Background start may be blocked",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Your phone's battery manager (MIUI: Background autostart) may stop the guide while you are in-game unless background activity is allowed.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                AppButton(
-                    onClick = {
-                        val screen = BackgroundStartSettings.resolveBackgroundStart(context)
-                        runCatching { permissionLauncher.launch(screen.intent) }
-                            .onFailure {
-                                runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
-                            }
-                    },
-                    modifier = Modifier.testTag("settings_background_start_open_button")
-                ) {
                     Text(
-                        text = "Open background settings",
-                        style = MaterialTheme.typography.labelLarge
+                        text = "On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = "On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             SecuritySection(
@@ -595,6 +639,75 @@ private fun DataRow(name: String, detail: String, status: String, color: Color) 
                 )
             }
             AppStatusBadge(text = status, color = color)
+        }
+    }
+}
+
+/**
+ * One expandable settings section in the shape of the SECURITY & INTEGRITY card: a
+ * header row with an icon tile, title and one-line status summary, and a chevron that
+ * rotates with the state. The section's controls live in [body] and render only while
+ * expanded — collapsed by default, with the choice saved across a state restore — so
+ * the whole section costs one row until the player opens it. Every control inside the
+ * original cards keeps its tag and behaviour.
+ */
+@Composable
+private fun CollapsibleSettingsCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    tint: Color,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    testTag: String,
+    toggleTestTag: String,
+    body: @Composable ColumnScope.() -> Unit
+) {
+    AppCard(modifier = Modifier.testTag(testTag)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .clip(AppShapes.Card)
+                .semantics { role = Role.Button }
+                .clickable(onClick = onToggle)
+                .testTag(toggleTestTag),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(AppShapes.Card)
+                    .background(tint.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                AppIcon(icon = icon, contentDescription = null, tint = tint)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+            )
+        }
+        if (expanded) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(content = body)
         }
     }
 }

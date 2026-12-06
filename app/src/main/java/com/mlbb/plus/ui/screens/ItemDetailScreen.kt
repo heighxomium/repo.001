@@ -3,8 +3,8 @@ package com.mlbb.plus.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -54,7 +55,9 @@ import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.components.tierSemanticColor
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.BuildTreeNode
 import com.mlbb.plus.ui.model.HeroBuildUse
+import com.mlbb.plus.ui.model.ItemBuildTree
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -78,10 +81,11 @@ fun ItemDetailScreen(
 ) {
     var selectedTab by rememberSaveable(item.id) { mutableStateOf(ItemDetailTab.OVERVIEW) }
 
-    val buildPathItems = remember(item.id) {
-        val byIds = item.buildPathIds.mapNotNull { GameData.itemsById[it] }
-        if (byIds.isNotEmpty()) byIds else item.buildPath.mapNotNull { comp ->
-            GameData.items.firstOrNull { it.name.equals(comp.trim(), ignoreCase = true) }
+    // The recipe tree walks component names through the catalogue (quantities live in the
+    // repeated names of buildPath); name-only components and cycles stay leaves.
+    val componentTree = remember(item.id, item.buildPath) {
+        ItemBuildTree.of(item) { name ->
+            GameData.items.firstOrNull { it.name.equals(name, ignoreCase = true) }
         }
     }
     val buildsIntoItems = remember(item.id) {
@@ -347,41 +351,30 @@ fun ItemDetailScreen(
                 }
 
                 ItemDetailTab.BUILD_PATH -> {
-                    if (buildPathItems.isEmpty() && buildsIntoItems.isEmpty()) {
+                    if (componentTree.isEmpty() && buildsIntoItems.isEmpty()) {
                         EmptyState(
                             icon = AppIcons.LayerGroup,
                             titleRes = R.string.state_empty_title,
                             messageRes = R.string.state_empty_message
                         )
                     } else {
-                        AppCard {
-                            SectionHeader(title = "BUILD PATH")
-                            if (buildPathItems.isEmpty()) {
+                        AppCard(modifier = Modifier.testTag("item_build_path_card")) {
+                            SectionHeader(
+                                title = "BUILD PATH",
+                                subtitle = "Components combine into this item; tap one to open it"
+                            )
+                            if (componentTree.isEmpty()) {
                                 Text(
                                     text = "Base tier item — no component prerequisites.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             } else {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    buildPathItems.forEachIndexed { index, comp ->
-                                        LinkedItemTile(item = comp, onClick = { onItemClick(comp) })
-                                        if (index < buildPathItems.lastIndex) {
-                                            AppIcon(
-                                                icon = AppIcons.ArrowRight,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                size = AppDimens.IconSizeSmall
-                                            )
-                                        }
-                                    }
-                                }
+                                BuildTreeRows(
+                                    nodes = componentTree,
+                                    depth = 0,
+                                    onItemClick = onItemClick
+                                )
                             }
                         }
 
@@ -597,5 +590,97 @@ private fun LinkedItemTile(item: Item, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
+    }
+}
+
+/**
+ * The Build Path tab's recipe tree: one indented row per component with its quantity,
+ * nested rows for what that component is built from. A component that resolves to a
+ * catalogue item carries the bundled icon and opens Item Detail; one the catalogue has
+ * no record for keeps the upstream name with no icon and no navigation (TalkBack hears
+ * why); a component already on this path — malformed upstream data — renders as a leaf
+ * instead of recursing, so the tree always terminates.
+ */
+@Composable
+private fun BuildTreeRows(
+    nodes: List<BuildTreeNode>,
+    depth: Int,
+    onItemClick: (Item) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+        nodes.forEach { node ->
+            val item = node.item
+            val rowModifier = Modifier
+                .fillMaxWidth()
+                .padding(start = (depth * 18).dp)
+                .heightIn(min = AppDimens.TouchTargetMin)
+            Row(
+                modifier = if (item != null) {
+                    rowModifier
+                        .clip(AppShapes.Card)
+                        .semantics { role = Role.Button }
+                        .clickable { onItemClick(item) }
+                } else {
+                    rowModifier.padding(vertical = AppDimens.Space2)
+                },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+            ) {
+                Surface(
+                    modifier = Modifier.size(36.dp),
+                    shape = AppShapes.Chip,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    if (item != null) {
+                        AssetImage(
+                            item = item,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            contentDescription = item.name
+                        )
+                    } else {
+                        // Deliberately blank: no verified icon exists for this component name.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        )
+                    }
+                }
+                Text(
+                    text = node.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (item != null) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (item == null) {
+                                Modifier.semantics {
+                                    contentDescription = "${node.name}, not in the item catalogue"
+                                }
+                            } else {
+                                Modifier
+                            }
+                        )
+                )
+                if (node.quantity > 1) {
+                    AppStatusBadge(text = "×${node.quantity}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (item != null) {
+                    AppIcon(
+                        icon = AppIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        size = AppDimens.IconSizeSmall
+                    )
+                }
+            }
+        }
     }
 }

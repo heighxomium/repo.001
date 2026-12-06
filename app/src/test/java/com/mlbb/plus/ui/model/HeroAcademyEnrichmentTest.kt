@@ -98,20 +98,65 @@ class HeroAcademyEnrichmentTest {
     }
 
     @Test
-    fun `build items resolve by the academy name first and by id only when the table lacks the id`() {
+    fun `build items resolve by the academy name only and never by a colliding catalogue id`() {
         val data = AcademyData(reference, catalogue, items)
 
         // 3009 is in the Academy table, so only its published name may match: nothing in the
         // catalogue is called "Chastise Pauldron", so it stays unresolved (never "Unrelated Thing").
         assertNull(data.catalogItemFor(3009))
         assertEquals("Chastise Pauldron", data.itemNameFor(3009))
-        // 3001 is absent from the table: regular shop items share the game's numbering, so the id matches.
-        assertEquals("Blade Armor", data.catalogItemFor(3001)?.name)
-        assertEquals("Blade Armor", data.itemNameFor(3001))
+        // 3001 is absent from the table. The id spaces are separate (academy 3001 is Malefic
+        // Roar, catalogue 3001 is Blade Armor), so the number alone must resolve to nothing —
+        // the old id fallback is what put Ice Queen Wand on Hanabi and a tank build on Bruno.
+        assertNull(data.catalogItemFor(3001))
+        assertNull(data.itemNameFor(3001))
         // Roam variants are named but never catalogue items.
         assertNull(data.catalogItemFor(3573))
         assertEquals("Demon Boots - Favor", data.itemNameFor(3573))
         assertNull(data.itemNameFor(424242))
+    }
+
+    @Test
+    fun `an academy id that collides with a catalogue id resolves to the table's published item`() {
+        // The reported failure shape: academy 2008 is Corrosion Scythe (a marksman item),
+        // catalogue 2008 is Ice Queen Wand. The name join must win over the shared number.
+        val academy = AcademyCatalogue(
+            equipment = listOf(AcademyEquipment(id = 2008, name = "Corrosion Scythe"))
+        )
+        val items = listOf(
+            Item(id = 1011, name = "Corrosion Scythe"),
+            Item(id = 2008, name = "Ice Queen Wand")
+        )
+        val data = AcademyData(reference, academy, items)
+
+        assertEquals(1011, data.catalogItemFor(2008)?.id)
+        assertEquals("Corrosion Scythe", data.itemNameFor(2008))
+        // A colliding catalogue row that no table publishes stays out of the resolution entirely.
+        assertNull(AcademyData(reference, AcademyCatalogue(), items).catalogItemFor(2008))
+    }
+
+    @Test
+    fun `name matching folds possessives and a standalone the`() {
+        // Verified upstream spellings: the API publishes "Haas' Claws" where the wiki catalogue
+        // has "Haas's Claws", and "Blade of the Heptaseas" vs "Blade of Heptaseas".
+        val academy = AcademyCatalogue(
+            equipment = listOf(
+                AcademyEquipment(id = 3002, name = "Haas' Claws"),
+                AcademyEquipment(id = 3007, name = "Blade of the Heptaseas")
+            )
+        )
+        val items = listOf(
+            Item(id = 1013, name = "Haas's Claws"),
+            Item(id = 1006, name = "Blade of Heptaseas"),
+            // Distinct items must not collapse into each other through the looser key.
+            Item(id = 3010, name = "Queen's Wings")
+        )
+        val data = AcademyData(reference, academy, items)
+
+        assertEquals(1013, data.catalogItemFor(3002)?.id)
+        assertEquals(1006, data.catalogItemFor(3007)?.id)
+        assertEquals("queenswings", normalizeAcademyName("Queen's Wings"))
+        assertNull(data.catalogItemFor(3010))
     }
 
     @Test

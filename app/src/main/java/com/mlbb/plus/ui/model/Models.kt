@@ -274,9 +274,21 @@ class AcademyCatalogue(
     fun named(name: String): AcademyEquipment? = byName[normalizeAcademyName(name)]
 }
 
-/** Names are matched case- and punctuation-insensitively: "Rapid Boots- Conceal" vs "Rapid Boots - Conceal". */
+/**
+ * Case-, punctuation- and article-insensitive name key for the Academy ↔ catalogue join.
+ *
+ * Beyond folding case and dropping punctuation ("Rapid Boots- Conceal" vs "Rapid Boots - Conceal"),
+ * two upstream spelling habits are normalised because they describe the same published item:
+ * a possessive suffix ("Haas's Claws" vs the API's "Haas' Claws") and a standalone "the"
+ * ("Blade of Heptaseas" vs "Blade of the Heptaseas"). Everything else must match verbatim —
+ * a looser key would start joining items that only look alike.
+ */
 internal fun normalizeAcademyName(value: String): String =
-    value.trim().lowercase().filter(Char::isLetterOrDigit)
+    value.trim().lowercase()
+        .replace(Regex("'s(?![\\p{L}\\p{N}])"), "")
+        .split(Regex("[^\\p{L}\\p{N}]+"))
+        .filter { it.isNotEmpty() && it != "the" }
+        .joinToString("")
 
 // ---------- ACADEMY (per hero) ----------
 
@@ -315,9 +327,13 @@ data class HeroBuildUse(val hero: Hero, val build: HeroAcademyBuild)
 /**
  * Everything the Academy datasets publish, assembled once in [GameData.load].
  *
- * Build item ids are Academy equipment ids. They resolve to a catalogue item by the equipment
- * table's name, or — only when the table has no entry for that id — by id, because regular shop
- * items share the game's own numbering. Unresolved ids still render as a named chip.
+ * Build item ids are Academy equipment ids — a different id space from the
+ * catalogue's, overlapping numerically but meaning different items (Academy
+ * `2008` is Corrosion Scythe, catalogue `2008` is Ice Queen Wand). They resolve
+ * ONLY through the equipment table's published name joined to the catalogue by
+ * [normalizeAcademyName]; an id the table lacks stays unresolved and renders as
+ * an unknown-item chip, never as whichever catalogue row shares its number.
+ * Nothing here falls back to `itemsById`.
  */
 class AcademyData(
     val reference: AcademyReference = AcademyReference(),
@@ -328,10 +344,10 @@ class AcademyData(
     private val itemsById = items.associateBy { it.id }
     private val itemsByName = items.associateBy { normalizeAcademyName(it.name) }
 
-    /** The catalogue item an Academy equipment id refers to, or null when it is not a catalogue item. */
+    /** The catalogue item the equipment table's published name matches, or null when it does not. */
     fun catalogItemFor(academyItemId: Int): Item? {
-        val published = catalogue[academyItemId]
-        return if (published != null) itemsByName[normalizeAcademyName(published.name)] else itemsById[academyItemId]
+        val published = catalogue[academyItemId]?.name?.takeIf { it.isNotBlank() } ?: return null
+        return itemsByName[normalizeAcademyName(published)]
     }
 
     /** Display name for an Academy equipment id: the table's name, else the catalogue item's, else null. */

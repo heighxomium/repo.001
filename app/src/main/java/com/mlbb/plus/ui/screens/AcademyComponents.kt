@@ -56,9 +56,25 @@ internal fun percentText(fraction: Float): String = "%.1f".format(fraction * 100
 private data class BuildItemSlot(val academyId: Int, val item: Item?, val fallbackName: String)
 
 /**
+ * Resolve a measured build's Academy equipment ids for display: the catalogue
+ * item when the equipment table's published name joins one (icon + navigation),
+ * otherwise the honest label — the table's own name for a verified item the
+ * catalogue lacks (roam/jungle variants, new items), or an unknown-item chip for
+ * an id no table publishes. Never a bare id, never a guessed catalogue row.
+ */
+private fun buildItemSlots(build: HeroAcademyBuild): List<BuildItemSlot> = build.itemIds.map { id ->
+    BuildItemSlot(
+        academyId = id,
+        item = GameData.academy.catalogItemFor(id),
+        fallbackName = GameData.academy.itemNameFor(id) ?: "Unknown item (#$id)"
+    )
+}
+
+/**
  * A measured recommended build (Academy builds endpoint): lane, pick/win rates, the items as
- * tiles when they resolve to catalogue items and as name chips otherwise (roam/jungle variants
- * the catalogue does not carry), plus the emblem with its attributes and the battle spell.
+ * tiles when they resolve to catalogue items and as name chips otherwise (equipment the
+ * catalogue does not carry, or an honest unknown chip), plus the emblem with its attributes
+ * and the battle spell.
  */
 @Composable
 internal fun AcademyBuildCard(
@@ -67,9 +83,7 @@ internal fun AcademyBuildCard(
     modifier: Modifier = Modifier,
     onItemClick: (Item) -> Unit = {}
 ) {
-    val slots = build.itemIds.map { id ->
-        BuildItemSlot(id, GameData.academy.catalogItemFor(id), GameData.academy.itemNameFor(id) ?: "#$id")
-    }
+    val slots = buildItemSlots(build)
     AppCard(
         modifier = modifier.testTag("academy_build_$rank"),
         contentPadding = PaddingValues(AppDimens.Space12)
@@ -106,7 +120,8 @@ internal fun AcademyBuildCard(
                     if (item != null) {
                         BuildItemTile(item = item, onClick = { onItemClick(item) })
                     } else {
-                        // Not a catalogue item (a roam/jungle variant): still named, never a bare id.
+                        // No catalogue item: a verified equipment name the catalogue lacks
+                        // (variant or newer item), or the unknown-item label — never a bare id.
                         Surface(
                             shape = AppShapes.Chip,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -419,9 +434,7 @@ internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
  */
 @Composable
 internal fun CompactBuildRow(build: HeroAcademyBuild, rank: Int, onExpand: () -> Unit) {
-    val slots = build.itemIds.map { id ->
-        BuildItemSlot(id, GameData.academy.catalogItemFor(id), GameData.academy.itemNameFor(id) ?: "#$id")
-    }
+    val slots = buildItemSlots(build)
     AppCard(
         modifier = Modifier
             .clip(AppShapes.CardLarge)
@@ -452,7 +465,8 @@ internal fun CompactBuildRow(build: HeroAcademyBuild, rank: Int, onExpand: () ->
                     if (item != null) {
                         BuildItemIcon(item = item)
                     } else {
-                        // Not a catalogue item (a roam/jungle variant): still named, never a bare id.
+                        // No catalogue item: a verified equipment name the catalogue lacks
+                        // (variant or newer item), or the unknown-item label — never a bare id.
                         Surface(
                             shape = AppShapes.Chip,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,

@@ -530,6 +530,45 @@ class SourceTests(unittest.TestCase):
         for slept in sleeps:
             self.assertAlmostEqual(slept, academy.MIN_REQUEST_INTERVAL_SECONDS - 0.15)
 
+    def test_live_source_merges_every_page_of_a_paginated_collection(self):
+        """Pages 2+ must not be dropped: the equipment feed is 184 rows over ~10 pages.
+
+        Taking only the first page is what shipped a 24-row equipment table and a
+        20-talent reference table, which left most build item ids unresolved.
+        """
+        pages = (
+            {"code": 0, "data": {"total": 5, "records": [{"data": {"equipid": 1}}]}},
+            {"code": 0, "data": {"total": 5, "records": [{"data": {"equipid": 2}}, {"data": {"equipid": 3}}]}},
+            {"code": 0, "data": {"total": 5, "records": [{"data": {"equipid": 4}}, {"data": {"equipid": 5}}]}},
+        )
+
+        def fetcher(path, params, *, base_url):
+            self.assertEqual(path, "/api/academy/equipment")
+            return pages
+
+        source = academy.LiveSource("https://example.test", clock=lambda: 0.0,
+                                    sleeper=lambda _s: None, fetcher=fetcher)
+        merged = source.equipment()
+
+        self.assertEqual(
+            [row["data"]["equipid"] for row in merged["data"]["records"]],
+            [1, 2, 3, 4, 5],
+        )
+        self.assertEqual(merged["data"]["total"], 5)
+        self.assertEqual(merged["code"], 0)
+
+    def test_merge_pages_passes_a_single_page_through_unchanged(self):
+        only = {"code": 0, "data": {"total": 1, "records": [{"data": {"equipid": 7}}]}}
+        self.assertIs(academy.merge_pages((only,), "/api/academy/equipment"), only)
+
+    def test_merge_pages_rejects_a_page_without_records(self):
+        pages = (
+            {"code": 0, "data": {"total": 2, "records": [{"data": {"equipid": 1}}]}},
+            {"code": 0, "data": {"total": 2}},
+        )
+        with self.assertRaises(RoneError):
+            academy.merge_pages(pages, "/api/academy/equipment")
+
     def test_captured_source_reads_named_files_and_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)

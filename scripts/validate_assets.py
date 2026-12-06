@@ -848,7 +848,11 @@ for index, record in enumerate(academy_sidecar, start=1):
             check(all(is_positive_json_int(x) for x in build.get("talentIds", []) if not isinstance(build.get("talentIds"), str)),
                   f"{label}.talentIds must be an array of positive integers")
             for value in item_ids if isinstance(item_ids, list) else []:
-                if value not in academy_equipment_ids and value not in item_id_set:
+                # The app resolves build items ONLY through the Academy equipment table's
+                # published name (AcademyData.catalogItemFor): the two id spaces overlap
+                # numerically but mean different items (academy 2008 is Corrosion Scythe,
+                # catalogue 2008 is Ice Queen Wand), so a catalogue-only id is unresolved.
+                if value not in academy_equipment_ids:
                     unknown_build_items.add(value)
             spell_id = build.get("spellId")
             if is_positive_json_int(spell_id):
@@ -885,8 +889,9 @@ for index, record in enumerate(academy_sidecar, start=1):
               f"heroes/academy.json: hero {hero_id} durationLane is required alongside durationWinRate")
 if unknown_build_items:
     warnings.append(
-        f"heroes/academy.json: {len(unknown_build_items)} build item ids resolve to neither the Academy equipment "
-        f"table nor the catalogue (shown as a bare name once the table is complete): {sorted(unknown_build_items)[:8]}"
+        f"heroes/academy.json: {len(unknown_build_items)} build item ids are not in the Academy equipment "
+        f"table (the app resolves build items by the table's published name, never by catalogue id; "
+        f"they render as an unknown-item chip): {sorted(unknown_build_items)[:8]}"
     )
 print(f"academy heroes: {heroes_with_builds} with measured builds, {heroes_with_duration} with duration series")
 

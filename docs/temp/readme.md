@@ -1,4 +1,5 @@
 # Temporary documentation — history, plans, audits, options
+| `dataset-task-split-canvas.md` | canvas (2026-12-06) | Separate update tasks for image datasets vs text/description datasets when updating from the API: the two families measured (≈2.5 MB media with no producer vs ≈2 MB JSON with three), split shapes A–F, recommendation (manifest + split commit + content-hash skip), and the image source/licence [DECIDE]. |
 
 Everything under `temp/` is **dated or optional by design**: it records what happened, what was planned, what was audited, or what could be done. It may describe superseded states and is not kept in lock-step with the code. What the app is *now* lives in [`../main/`](../main/readme.md); when the two disagree, `main/` wins and the entry here is history.
 

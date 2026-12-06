@@ -5,6 +5,7 @@ Everything under `temp/` is **dated or optional by design**: it records what hap
 
 | File | Kind | Contents |
 |---|---|---|
+| `worker-main-386-failure-canvas.md` | failure analysis (2026-12-06) | Worker (Main) #386 Kotlin compilation failure, schema-v2 install-validation risk, and proposed regression and verification plan. |
 | `history.md` | chronology | What changed and when (matchups, tiers, item catalogue, Home simplification, data defects fixed, Rone integration, hardening, docs rebuild), "worth noting" items, the open roadmap with status, older audits kept for reference |
 | `hardening-options.md` | option research + runbooks | AndResGuard, Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), O-MVLL / dProtect, and "is this hard enough without a packer?" — nothing here is in the build |
 | `hero-ranking-implementation-canvas.md` | working record | Hero-ranking data integration: the Python Rone importer/calculator, offline tests and the manual repository-update workflow |

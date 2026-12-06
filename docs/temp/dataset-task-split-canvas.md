@@ -116,11 +116,11 @@ wins. Against: doesn't actually answer "updating from the API" for images.*
    so a text PR never contains unreviewable binary noise.
 
 **The one open decision this cannot be planned past:** the image **source and licence posture**.
-The repo LICENSE explicitly excludes visual assets (Moonton IP; the source audit documents the
-boundary), the API hands out proxied third-party URLs (`wsrv.nl/?url=…`), and MLBBDex's lane
-art was already ruled out of its MIT grant earlier this year. Automatically pulling art is a
-different act from curating it once — that is a policy call, not a code call. Everything else
-above is mechanical.
+→ **RESOLVED (2026-12-06, owner decision):** source = the API's own proxied image URLs
+(`wsrv.nl/?url=akmweb.youngjoygame.com/…`, Moonton's CDN); posture = the existing non-commercial
+fan use with the LICENSE's visual-asset carve-out maintained and a Moonton attribution added;
+collab skin art (third-party IP layered on Moonton's, e.g. crossover skins) is excluded.
+Everything below §6 is now mechanical.
 
 ---
 
@@ -145,9 +145,9 @@ above is mechanical.
 
 ## 5. Decisions
 
-- [DECIDE: **image source + licence** — fetch from the API's proxied URLs, keep manual
-  curation with manifest-only tooling (F as the source policy), or a named third source? The
-  LICENSE excludes visual assets; automation must not quietly widen the exposure.]
+- [RESOLVED: image source + licence — API-proxied URLs (Moonton CDN), non-commercial fan
+  posture kept, LICENSE carve-out + attribution, collab art excluded. Owner decision
+  2026-12-06; see §6.]
 - [DECIDE: motivation ranking — which of §1's five motivations is primary for you: partial
   runs, review cleanliness, failure isolation, bandwidth, or CDN delivery? It decides whether
   A or B leads, and whether E is phase 2 or never.]
@@ -164,3 +164,97 @@ above is mechanical.
 independent, separately runnable tasks, with the image half built as a proper dataset? And
 which way do you want the source/licence decision to go, since that is the only thing blocking
 a concrete plan?
+
+---
+
+## 6. Resolution + `test/` visual inventory + concrete implementation plan (2026-12-06)
+
+*Follows the owner's go-ahead ("analyze the /test directory … see how we can implement the
+visual updates … using the assets from API") and the source/licence resolution above. This
+section supersedes §4 where they differ.*
+
+### 6.1 Complete visual inventory of the capture set (62 files, `test/api/**`)
+
+Every `http(s)` value in the captures, bucketed by field (counts = occurrences / unique URLs;
+every real image resolves to `akmweb.youngjoygame.com`, Moonton's CDN, reached through the
+`wsrv.nl/?url=…` proxy):
+
+| Field | Occ / uniq | What it is | Identity key | Target in app assets |
+|---|---|---|---|---|
+| `head` | 1168 / 266 | hero square portrait (2 variants per hero) | hero `file` (slug) | `heroes/portraits/{file}.webp` — **exists (133); refresh option** |
+| `head_big` | 138 / 133 | hero portrait, large | hero `file` | phase 2 (HQ portraits) |
+| `smallmap` | 271 / 133 | hero splash/minimap art | hero `file` | phase 2: `heroes/splashes/{file}.webp` |
+| `painting` | 21 / 18 | hero full art / skin paintings | (skin id) | phase 2, **collab skins excluded** |
+| `equipicon` | 333 / 178 | equipment icons (full catalogue) | `equipid` | `items/portraits/{equipid}.webp` — **exists (99) → extend to 178 + refresh** |
+| `skillicon` | 135 / 67 | skill icons (hero skills + spells + talents) | `skillid` / `battleskillid` / `giftid` | `icons/skills/{skillid}.webp`, `icons/spells/{battleskillid}.webp`, `icons/talents/{giftid}.webp` — **new** |
+| `emblem_icon` | 7 / 7 | emblem set icons (`emblem_id` 20001–20012: All/Tank/Assassin/Mage/Fighter/Support/Marksman) | `emblem_id` | `icons/emblems/{emblem_id}.webp` — **new** |
+| `sort_icon` | 175 / 6 | hero class icons (6 classes) | class id | `icons/classes/{class}.webp` — **new** |
+| `road_sort_icon`, `roadsorticon1/2` | 347 / 7 | lane icons (5 lanes + variants) | lane id | `icons/lanes/{lane}.webp`; could refresh `assets/lanes/` (letter-fallback set) |
+| `attriicon` | 28 / 7 | attribute/stat icons (7) | attr id | `icons/attrs/{attr}.webp` — **new** |
+| `sorticon1/2`, `squarehead*` | 8 | alternate-class + square portrait variants | — | skip (duplicates) |
+| `url` (play.mobilelegends.com) | 2 | share links, not images | — | skip |
+| `skillvideo` | — | skill demo videos (mostly empty) | — | out of scope (bundle size) |
+
+Structural facts the pipeline keys on: skill rows carry `skillid` + `skillicon` + `skillname`
+(`heroskilllist[].skilllist[]`); spells carry `battleskillid` + `skillicon`; emblem talent rows
+carry `giftid` + `skillicon`; `roles.json` carries `emblem_id` + `emblem_icon`; equipment
+carries `equipid` + `equipicon`. **Full-catalogue projection** (10-hero sample extrapolated to
+133 heroes + full equipment/spell/talent sets): phase 1 ≈ 1,050–1,400 unique icons (≈600–900
+skills, 178 equipment, ~12 spells, ~60 talents, 7 emblems, 6 classes, 5 lanes, 7 attrs);
+phase 2 adds ~285 hero-art images. At 48–96-px webp (2–6 KB each) phase 1 ≈ **3–6 MB** — the
+same size class as today's 2.5 MB portrait set; phase 2 splashes are the heavy ones (~13–30 KB
+each).
+
+### 6.2 Implementation plan (concrete)
+
+**A. Data contract (text producers own the paths — no art URLs in datasets, rule preserved).**
+Optional icon-path fields, written at merge time from the ids above, all default-null with the
+same letter/missing fallback portraits use:
+`HeroSkill.icon` → `icons/skills/{skillid}.webp`; `AcademySpell.icon` →
+`icons/spells/{battleskillid}.webp`; `AcademyTalent.icon` → `icons/talents/{giftid}.webp`;
+`EmblemInfo.icon` → `icons/emblems/{emblem_id}.webp`; equipment reuses the existing
+`items/portraits/{equipid}.webp` lookup. Models.kt (`HeroSkill` :40, `EmblemInfo` :66,
+`BuildItem` :196, `AcademySpell` :205, `AcademyTalent` :213) parse the fields in the tolerant
+base pass (`if (has("icon"))`), so pre-icon generations keep loading — the schema-v2 legacy
+overlay discipline. `build_hero_enrichment.py` / `build_academy_assets.py` fill the paths where
+their detail payloads carry the ids.
+
+**B. Producer — `scripts/build_image_assets.py` (new).** Consumes an API capture dir
+(`--input-dir test/api` replay, same discipline as the text producers); extracts the URL
+manifest from the fields above (unproxying `wsrv.nl` for provenance records); fetches through
+the injectable transport with `rone_client`-style throttle/retries; **policy = passthrough**
+(bytes stored as-is when already webp/png within max-dimension policy — hash-stable by
+construction; optional Pillow extra for downscale only when needed); **content-hash skip**
+(never rewrite a byte-identical file); atomic writes; per-family `manifest.json` records
+`path, sourceUrl, fetchedAt, sha256, bytes, width, height`. One stage per family
+(`--stage skills|spells|talents|emblems|classes|lanes|attrs|items|all`) with per-file
+left-untouched semantics. Naming keys exactly as §6.1's table.
+
+**C. Validation + tests.** `validate_assets.py` gains a media section: every manifest entry
+resolves on disk, every icon on disk is in its manifest (orphans fail), sha256 matches,
+dimensions within policy, and every dataset icon path (`HeroSkill.icon` …) resolves — the same
+cross-reference rigor as portraits. `scripts/test_build_image_assets.py`: fake transport +
+tiny webp fixture bytes (no network, no Pillow), hash-skip determinism, manifest stability,
+orphan detection, per-stage isolation. Suite grows past 235.
+
+**D. Workflow — the split tasks (this canvas's whole point).** `release.yml` gains an
+independent `update_images` checkbox running the producer after the text tasks, committing
+**separately** ("Update image datasets (icons)") so text PRs stay line-reviewable; text tasks
+stay byte-identical. `sync_cdn_assets.py` stays JSON-only (media lane = phase 3).
+
+**E. App wiring.** `AssetImage` already loads any `assets/` path — reuse unchanged.
+`HeroDetailScreen` skill rows render `HeroSkill.icon` beside the skill name; `AcademyComponents`
+renders spell/talent/emblem icons in their rows/cards; `ItemsScreen`/`ItemDetailScreen`
+automatically gain the 79 missing equipment icons via the existing id lookup; `GuideModel`/
+`Guides.kt` spell chips resolve via name → academy `battleskillid` (phase 2 nicety). Lane and
+class icons optionally replace the mini-tracker letter fallback and adorn role filters.
+
+**F. Environment caveat (honesty).** This sandbox's network allowlist does not include
+`akmweb.youngjoygame.com`/`wsrv.nl`, so the first real image pull cannot run here — the
+producer ships with fake-transport tests, and the first live fetch runs where the network is
+open (the `update_images` CI task or the owner's machine). This matches how the text pipeline
+is developed (captures replayed locally, live runs in CI).
+
+**Phasing:** phase 1 = A–D + E's detail/academy/items wiring (icons — the ask); phase 2 =
+hero art (`smallmap`/`head_big`/`painting`, collab excluded) + guide-spell chips; phase 3 =
+CDN media lane + `DatasetUpdater` media generations. Ready to build phase 1 on the word.

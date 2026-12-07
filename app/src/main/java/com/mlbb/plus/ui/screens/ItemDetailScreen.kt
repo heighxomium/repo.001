@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -65,11 +66,11 @@ import com.mlbb.plus.ui.model.groupBuildUsesByLane
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 
-private enum class ItemDetailTab(val label: String) {
-    OVERVIEW("Overview"),
-    BUILD_PATH("Build Path"),
-    USAGE("Usage"),
-    HERO_LINKS("Hero Links")
+private enum class ItemDetailTab(@StringRes val labelRes: Int) {
+    OVERVIEW(R.string.item_tab_overview),
+    BUILD_PATH(R.string.item_tab_build_path),
+    USAGE(R.string.item_tab_usage),
+    HERO_LINKS(R.string.item_tab_hero_links)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -209,7 +210,7 @@ fun ItemDetailScreen(
                         onClick = { selectedTab = tab },
                         text = {
                             Text(
-                                text = tab.label,
+                                text = stringResource(tab.labelRes),
                                 style = MaterialTheme.typography.labelLarge,
                                 maxLines = 1
                             )

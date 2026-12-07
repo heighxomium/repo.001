@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -183,6 +184,89 @@ fun HomeScreen(
     }
 }
 
+// Below this available card width, stacked selectors keep long playstyle labels readable.
+private val HOME_ROLE_SELECTOR_STACK_BREAKPOINT = 340.dp
+
+@Composable
+internal fun HomeRoleSelectors(
+    selectedRole: String,
+    selectedRoleType: String,
+    roles: List<String>,
+    typeIds: List<String>,
+    onRoleChange: (String) -> Unit,
+    onRoleTypeChange: (String) -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < HOME_ROLE_SELECTOR_STACK_BREAKPOINT) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                HomeRoleDropdown(
+                    labelRes = R.string.label_position,
+                    selectedOption = selectedRole,
+                    options = roles,
+                    displayFor = { it },
+                    onSelect = onRoleChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "home_role_dropdown"
+                )
+                HomeRoleDropdown(
+                    labelRes = R.string.label_playstyle,
+                    selectedOption = selectedRoleType,
+                    options = typeIds,
+                    displayFor = { RoleTypes.labelFor(selectedRole, it) },
+                    onSelect = onRoleTypeChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "home_playstyle_dropdown"
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
+            ) {
+                HomeRoleDropdown(
+                    labelRes = R.string.label_position,
+                    selectedOption = selectedRole,
+                    options = roles,
+                    displayFor = { it },
+                    onSelect = onRoleChange,
+                    modifier = Modifier.weight(1f),
+                    testTag = "home_role_dropdown"
+                )
+                HomeRoleDropdown(
+                    labelRes = R.string.label_playstyle,
+                    selectedOption = selectedRoleType,
+                    options = typeIds,
+                    displayFor = { RoleTypes.labelFor(selectedRole, it) },
+                    onSelect = onRoleTypeChange,
+                    modifier = Modifier.weight(1f),
+                    testTag = "home_playstyle_dropdown"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeRoleDropdown(
+    labelRes: Int,
+    selectedOption: String,
+    options: List<String>,
+    displayFor: (String) -> String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier,
+    testTag: String
+) {
+    AppExposedDropdown(
+        label = stringResource(labelRes),
+        selectedOption = selectedOption,
+        options = options,
+        displayFor = displayFor,
+        onSelect = onSelect,
+        modifier = modifier,
+        fieldModifier = Modifier.testTag(testTag)
+    )
+}
+
 @Composable
 private fun RolePanel(
     selectedRole: String,
@@ -295,29 +379,14 @@ private fun RolePanel(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
-                ) {
-                    AppExposedDropdown(
-                        label = stringResource(R.string.label_position),
-                        selectedOption = selectedRole,
-                        options = roles,
-                        displayFor = { it },
-                        onSelect = onRoleChange,
-                        modifier = Modifier.weight(1f),
-                        fieldModifier = Modifier.testTag("home_role_dropdown")
-                    )
-                    AppExposedDropdown(
-                        label = stringResource(R.string.label_playstyle),
-                        selectedOption = selectedRoleType,
-                        options = typeIds,
-                        displayFor = { RoleTypes.labelFor(selectedRole, it) },
-                        onSelect = onRoleTypeChange,
-                        modifier = Modifier.weight(1f),
-                        fieldModifier = Modifier.testTag("home_playstyle_dropdown")
-                    )
-                }
+                HomeRoleSelectors(
+                    selectedRole = selectedRole,
+                    selectedRoleType = selectedRoleType,
+                    roles = roles,
+                    typeIds = typeIds,
+                    onRoleChange = onRoleChange,
+                    onRoleTypeChange = onRoleTypeChange
+                )
 
                 if (guideType != null) {
                     if (guideType.blurb.isNotBlank()) {

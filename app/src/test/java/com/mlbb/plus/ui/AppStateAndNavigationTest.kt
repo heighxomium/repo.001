@@ -94,6 +94,14 @@ class AppStateAndNavigationTest {
     }
 
     @Test
+    fun `top level navigation labels resolve from string resources`() {
+        assertEquals(
+            listOf("Home", "Heroes", "Items", "Patch", "Settings"),
+            AppTab.entries.map { context.getString(it.labelRes) }
+        )
+    }
+
+    @Test
     fun `type safe navigation routes round trip through kotlinx serialization`() {
         val json = Json
         assertEquals(

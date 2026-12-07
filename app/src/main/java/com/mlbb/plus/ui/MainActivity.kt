@@ -255,7 +255,7 @@ private fun MLBBPlusApp(
                                 icon = { AppIcon(tab.icon, contentDescription = null) },
                                 label = {
                                     Text(
-                                        text = tab.label,
+                                        text = stringResource(tab.labelRes),
                                         style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1
                                     )
@@ -298,7 +298,7 @@ private fun MLBBPlusApp(
                                         icon = { AppIcon(tab.icon, contentDescription = null) },
                                         label = {
                                             Text(
-                                                text = tab.label,
+                                                text = stringResource(tab.labelRes),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                                 maxLines = 1

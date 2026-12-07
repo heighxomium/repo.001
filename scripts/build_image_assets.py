@@ -389,16 +389,37 @@ def collect_targets(
     if "items" in wanted and catalog_item_ids is None:
         catalog_item_ids = _catalog_item_ids(ASSETS / "catalog" / "items.json")
     collected: list[IconTarget] = []
-    fetches: dict[str, Callable[[], list[Mapping[str, Any]]]] = {
-        "skills": lambda: [page for hero_id in source.hero_ids() for page in source.hero_detail(hero_id)],
-        "spells": source.spells,
-        "talents": source.emblems,
-        "emblems": source.roles,
-        "equipment": source.equipment,
-        "items": source.equipment,
+    # family -> (upstream source name, extractor input). `equipment` and `items` read
+    # the same `/academy/equipment` response through two different projections, so a
+    # `--stage all` run used to ask for that page twice. Keying on a source *name*
+    # (not on the bound method's identity) keeps the sharing explicit.
+    sources: dict[str, str] = {
+        "skills": "heroes",
+        "spells": "spells",
+        "talents": "emblems",
+        "emblems": "roles",
+        "equipment": "equipment",
+        "items": "equipment",
     }
+    fetches: dict[str, Callable[[], list[Mapping[str, Any]]]] = {
+        "heroes": lambda: [page for hero_id in source.hero_ids() for page in source.hero_detail(hero_id)],
+        "spells": source.spells,
+        "emblems": source.emblems,
+        "roles": source.roles,
+        "equipment": source.equipment,
+    }
+    # One fetch per source name; the manifest is written with sort_keys, so caching
+    # cannot change file order or output bytes.
+    memo: dict[str, list[Mapping[str, Any]]] = {}
+
+    def pages_for(family: str) -> list[Mapping[str, Any]]:
+        name = sources[family]
+        if name not in memo:
+            memo[name] = fetches[name]()
+        return memo[name]
+
     for family in wanted:
-        pages = fetches[family]()
+        pages = pages_for(family)
         if family == "items":
             family_targets = extract_items(pages, catalog_item_ids or {})
         else:

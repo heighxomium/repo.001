@@ -8,6 +8,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "app" / "src" / "main" / "assets"
@@ -60,16 +61,21 @@ ITEM_TOP_CATALOG = [
 ITEM_TOP_BUILDPATH = ["buildTreeMetadata"]
 
 
-def load(p: Path):
+def load(p: Path) -> Any:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def dump(p: Path, data):
+def dump(p: Path, data: Any) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def split_records(records, fields, headers, extra_top=None):
+def split_records(
+    records: list[dict[str, Any]],
+    fields: list[str],
+    headers: dict[str, Any],
+    extra_top: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """One concern file: headers + heroes/items array carrying only `fields` + id."""
     out = dict(headers)
     if extra_top:
@@ -81,7 +87,12 @@ def split_records(records, fields, headers, extra_top=None):
     return out
 
 
-def split_items(records, fields, headers, extra_top=None):
+def split_items(
+    records: list[dict[str, Any]],
+    fields: list[str],
+    headers: dict[str, Any],
+    extra_top: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     out = dict(headers)
     if extra_top:
         out.update(extra_top)
@@ -89,7 +100,12 @@ def split_items(records, fields, headers, extra_top=None):
     return out
 
 
-def split_heroes(records, fields, headers, extra_top=None):
+def split_heroes(
+    records: list[dict[str, Any]],
+    fields: list[str],
+    headers: dict[str, Any],
+    extra_top: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     out = dict(headers)
     if extra_top:
         out.update(extra_top)
@@ -97,13 +113,13 @@ def split_heroes(records, fields, headers, extra_top=None):
     return out
 
 
-def guide_paths(role: str, types):
+def guide_paths(role: str, types: list[str]) -> list[str]:
     return [f"guides/{role}/meta.json"] + [
         f"guides/{role}/{t}/{part}" for t in types for part in ("profile.json", "steps.json")
     ]
 
 
-def main():
+def main() -> None:
     # ---------- guard: refuse double-run ----------
     if (A / "heroes" / "lore.json").exists():
         sys.exit("targets already exist — migration already ran?")

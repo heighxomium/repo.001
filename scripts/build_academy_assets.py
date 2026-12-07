@@ -56,6 +56,8 @@ try:  # package import (scripts.build_academy_assets) used by the unit tests
     from .rone_assets import (
         atomic_write_json,
         bump_updated,
+        envelope_record_data,
+        envelope_records,
         fraction,
         iso_utc,
         load_json_document,
@@ -72,6 +74,8 @@ except ImportError:  # direct script execution: python3 scripts/build_academy_as
     from rone_assets import (
         atomic_write_json,
         bump_updated,
+        envelope_record_data,
+        envelope_records,
         fraction,
         iso_utc,
         load_json_document,
@@ -112,20 +116,11 @@ LOGGER = logging.getLogger("build_academy_assets")
 
 def _records(payload: Mapping[str, Any], endpoint: str) -> list[Mapping[str, Any]]:
     """Return `data.records`, rejecting a malformed envelope."""
-    data = payload.get("data")
-    if not isinstance(data, dict):
-        raise RoneError(f"{endpoint}: response has no data object")
-    records = data.get("records")
-    if not isinstance(records, list):
-        raise RoneError(f"{endpoint}: data.records must be an array")
-    return [record for record in records if isinstance(record, dict)]
+    return envelope_records(payload, endpoint)
 
 
 def _data_of(record: Mapping[str, Any], endpoint: str, index: int) -> Mapping[str, Any]:
-    data = record.get("data")
-    if not isinstance(data, dict):
-        raise RoneError(f"{endpoint}: records[{index}].data must be an object")
-    return data
+    return envelope_record_data(record, f"{endpoint}: records[{index}]")
 
 
 _TAG = re.compile(r"<[^>]+>")
@@ -146,15 +141,6 @@ def _text(value: Any) -> str:
         return ""
     without_tags = _TAG.sub("", _BR.sub(" ", value))
     return " ".join(html.unescape(without_tags).split())
-
-
-def _positive_number(value: Any, field: str) -> int:
-    """Positive int from an int or a digit string; upstream mixes both shapes."""
-    if type(value) is int:
-        return positive_int(value, field)
-    if isinstance(value, str) and value.strip().isdigit():
-        return positive_int(int(value.strip()), field)
-    raise RoneError(f"{field} must be a positive integer")
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,171 @@
+# Rone Arena API
+
+> Free, unofficial REST API for Mobile Legends: Bang Bang game data: heroes, win rates, builds, counters, academy guides, player records, pro league results and team rosters, returned as JSON, with interactive web docs.
+
+Rone Arena is a community-maintained project. It is not affiliated with or endorsed by Moonton; the game is named only to describe the data. Data comes from publicly accessible game services and is provided for informational and educational use. Esports data: the official public sites of MPL Indonesia, MPL Philippines, MPL Malaysia and MPL Cambodia. Game data: Moonton's publicly available game services. Current version: 1.9.7.
+
+- Base URL: `https://arena.fastapicloud.dev/api` (primary, the default). The same app is also served at `https://arena.rone.dev/api` (mirror). Every endpoint is a GET or POST under `/api/` and answers JSON.
+- No API key. Public endpoints need no sign-in; `user` endpoints need `Authorization: Bearer <jwt>`, obtained by `POST /api/user/auth/send-vc` (a code sent to the player's in-game mail) then `POST /api/user/auth/login`.
+- Heroes are addressed by numeric ID or by name (`hero_identifier`, for example `1` or `miya`).
+- Image URLs in responses go through the wsrv.nl image proxy.
+- A 503 response means maintenance or high traffic; read `alternative_endpoint` in the body for a fallback host.
+- `arena.rone.dev` allows 50 requests every 10 seconds per IP on `/api/` paths; over that it answers a plain 429 and blocks the address for 10 seconds, so wait and send requests one at a time.
+- Send a User-Agent that names your app and a contact, for example `MyApp/1.0 (+https://example.com; me@example.com)`. Patch-only reference data (items, emblems, spells, roles, ranks, the hero list, positions) is cached for 6 hours: cache it on your side too.
+- A 429 `UPSTREAM_RATE_LIMITED` means the game service is throttling; back off for a few minutes instead of retrying in parallel.
+- Use is free and not for profit: personal projects, community tools and an individual's own stream are fine; selling, ads in apps or sites, paid tournaments, sponsored or company shows and trading need written permission from RoneAI (hello@rone.dev) until paid plans open in 2027. Show a visible credit: "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton." Full rules: HOSTED_API_TERMS.md in the repository.
+- Hero and academy answers are cached on the server for about 10 minutes. While the game service refuses requests, the last good answer (up to a day old) is returned with the header `X-Rone-Upstream-Cache: STALE`.
+- If one host answers 5xx or times out, call the other: both run the same code and data.
+- The full machine-readable schema is the OpenAPI document at `https://arena.rone.dev/api/openapi.json`.
+- Any page of the website also answers markdown at its own URL when asked with `Accept: text/markdown`.
+
+Every page listed below is markdown. Each page of the website has the same markdown twin: add `.md` to its URL (the home page is `/index.md`).
+
+## Docs
+
+- [Overview](https://arena.rone.dev/index.md): what the API covers, how to call it, and every endpoint by group
+- [OpenAPI schema](https://arena.rone.dev/api/openapi.json): the machine-readable definition of every endpoint, parameter and response
+- [Swagger UI](https://arena.rone.dev/api/docs): interactive API docs
+- [Docs pages](https://arena.rone.dev/docs.md): every endpoint with a request form
+- [What's new](https://arena.rone.dev/whats-new.md): what changed in each release, in plain words
+- [Showcase](https://arena.rone.dev/showcase.md): projects built on the API and the endpoints each page calls
+- [Permissions](https://arena.rone.dev/permissions.md): every written permission to use the API commercially (also https://arena.rone.dev/permissions.json)
+- [Support](https://arena.rone.dev/buckme.md): sponsorship, donations and crypto wallets
+- [Esports](https://arena.rone.dev/esports.md): league standings and matches
+- [Standings simulator](https://arena.rone.dev/esports/simulator.md): change match results and re-rank a pro league table, or a custom league
+
+## Guides
+
+- [Use the docs pages](https://arena.rone.dev/guides/use-the-docs-pages.md): Find an endpoint, fill in its form, send it and read the answer, all in the browser.
+- [Use Swagger UI](https://arena.rone.dev/guides/use-swagger-ui.md): Try any endpoint in Swagger UI, read its answer and authorize with your sign-in token.
+- [Make your first request](https://arena.rone.dev/guides/first-request.md): Call the hero list from the browser, from a terminal and from code. No key and no sign-up.
+- [Primary or Mirror: which host to use](https://arena.rone.dev/guides/choose-a-host.md): Both hosts serve the same API. When to switch, and how to fall back in your code.
+- [Find the counters for a hero](https://arena.rone.dev/guides/hero-counters.md): Who beats Miya in Mythic this week, with names and win rate gains.
+- [Show recommended builds by lane](https://arena.rone.dev/guides/builds-by-lane.md): Turn the item numbers of a build into names and pictures for a build card.
+- [Put a league table on your site](https://arena.rone.dev/guides/league-table.md): Standings for MPL Indonesia, Philippines, Malaysia or Cambodia, refreshed every five minutes.
+- [Simulate the rest of a season](https://arena.rone.dev/guides/simulate-a-season.md): Choose results on the simulator, or send them to the API and get the projected table back.
+- [Sign in with an in-game code](https://arena.rone.dev/guides/sign-in.md): Send yourself a code in the game, sign in and keep the token safe.
+- [Give an AI agent the whole API](https://arena.rone.dev/guides/ai-agents.md): Point an assistant at llms.txt and the Markdown pages so it calls the API correctly.
+
+## Heroes endpoints
+
+Hero list, rank statistics, counters, compatibility, skill combos and wallpapers. Group page: https://arena.rone.dev/docs/heroes.md
+
+- [GET /api/heroes](https://arena.rone.dev/docs/heroes/heroes.md): List heroes. Retrieve a paginated list of all heroes with basic information.
+- [GET /api/heroes/rank](https://arena.rone.dev/docs/heroes/heroes/rank.md): Hero rank statistics. Fetch rank statistics for heroes over a specified time window.
+- [GET /api/heroes/positions](https://arena.rone.dev/docs/heroes/heroes/positions.md): Heroes by role and lane. Filter heroes by their position on the map using role and lane criteria.
+- [GET /api/heroes/wallpapers](https://arena.rone.dev/docs/heroes/heroes/wallpapers.md): Wallpaper gallery. Browse the full official wallpaper gallery across all heroes, newest first, for desktop or mobile screens.
+- [GET /api/heroes/{hero_identifier}](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}.md): Hero detail. Get detailed information for a specific hero by ID or name.
+- [GET /api/heroes/{hero_identifier}/stats](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/stats.md): Hero statistics. Get detailed statistics for a specific hero by ID or name.
+- [GET /api/heroes/{hero_identifier}/skill-combos](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/skill-combos.md): Hero skill combos. Get the most effective skill combos for a specific hero by ID or name.
+- [GET /api/heroes/{hero_identifier}/wallpapers](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/wallpapers.md): Hero wallpapers. Get official wallpapers for a specific hero by ID or name, for desktop or mobile screens.
+- [GET /api/heroes/{hero_identifier}/trends](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/trends.md): Hero performance trends. Get rate trends for a specific hero by ID or name over a specified time window.
+- [GET /api/heroes/{hero_identifier}/relations](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/relations.md): Hero relations. Get information about the relations of a specific hero by ID or name.
+- [GET /api/heroes/{hero_identifier}/counters](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/counters.md): Hero counters. Get information about heroes that counter a specific hero by ID or name.
+- [GET /api/heroes/{hero_identifier}/compatibility](https://arena.rone.dev/docs/heroes/heroes/{hero_identifier}/compatibility.md): Hero compatibility. Get compatibility information for a specific hero by ID or name.
+
+## Academy endpoints
+
+Items, emblems, spells, ranks, recommended builds and community guides. Group page: https://arena.rone.dev/docs/academy.md
+
+- [GET /api/academy/meta/version](https://arena.rone.dev/docs/academy/meta/version.md): Game version. Fetch a list of game versions with their release dates.
+- [GET /api/academy/heroes/catalog](https://arena.rone.dev/docs/academy/heroes/catalog.md): Hero catalog. Supports query parameters for pagination and localization.
+- [GET /api/academy/roles](https://arena.rone.dev/docs/academy/roles.md): Roles. List all hero roles available in the game (Tank, Fighter, Assassin, Mage, Marksman, Support).
+- [GET /api/academy/equipment](https://arena.rone.dev/docs/academy/equipment.md): Items. List all equipment (items).
+- [GET /api/academy/equipment/expanded](https://arena.rone.dev/docs/academy/equipment/expanded.md): Items, expanded. Get detailed information about a specific equipment item.
+- [GET /api/academy/spells](https://arena.rone.dev/docs/academy/spells.md): Battle spells. List all battle spells with details.
+- [GET /api/academy/emblems](https://arena.rone.dev/docs/academy/emblems.md): Emblems. List all emblems with details.
+- [GET /api/academy/ranks](https://arena.rone.dev/docs/academy/ranks.md): Ranks. Retrieve all rank information for Mobile Legends: Bang Bang.
+- [GET /api/academy/ranks/{rank_id}](https://arena.rone.dev/docs/academy/ranks/{rank_id}.md): Rank detail. Retrieve details for a specific rank in Mobile Legends: Bang Bang by rank ID.
+- [GET /api/academy/recommended](https://arena.rone.dev/docs/academy/recommended.md): Recommended content. List recommended content for players.
+- [GET /api/academy/recommended/{recommended_id}](https://arena.rone.dev/docs/academy/recommended/{recommended_id}.md): Recommended post. Get details for a specific recommended content item by its identifier.
+- [GET /api/academy/heroes](https://arena.rone.dev/docs/academy/heroes.md): Hero filters. Retrieve a list of heroes with filtering options for role and lane.
+- [GET /api/academy/heroes/{hero_identifier}/stats](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/stats.md): Hero statistics. Retrieve performance statistics for a specific hero by rank.
+- [GET /api/academy/heroes/{hero_identifier}/lane](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/lane.md): Hero lane distribution. Retrieve lane distribution information for a specific hero.
+- [GET /api/academy/heroes/{hero_identifier}/win-rate/timeline](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/win-rate/timeline.md): Hero win rate over match time. Retrieve time-based win rate statistics for a specific hero in a given lane.
+- [GET /api/academy/heroes/{hero_identifier}/builds](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/builds.md): Hero recommended builds. Hero recommended builds
+- [GET /api/academy/heroes/{hero_identifier}/counters](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/counters.md): Hero counters. Retrieve counter information for a specific hero.
+- [GET /api/academy/heroes/{hero_identifier}/teammates](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/teammates.md): Hero teammates. Retrieve teammate information for a specific hero.
+- [GET /api/academy/heroes/{hero_identifier}/trends](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/trends.md): Hero performance trends. Retrieve trend information for a specific hero over a selected time window.
+- [GET /api/academy/heroes/{hero_identifier}/recommended](https://arena.rone.dev/docs/academy/heroes/{hero_identifier}/recommended.md): Hero recommended content. Retrieve recommended content for a specific hero.
+- [GET /api/academy/heroes/ratings](https://arena.rone.dev/docs/academy/heroes/ratings.md): Hero ratings index (deprecated). Retrieve a list of all hero ratings and community polls.
+- [GET /api/academy/heroes/ratings/{subject}](https://arena.rone.dev/docs/academy/heroes/ratings/{subject}.md): Hero ratings by subject (deprecated). Retrieve hero ratings for a specific subject from the ratings index.
+
+## Esports endpoints
+
+Schedules, standings, playoffs, teams and season statistics for MPL ID, PH, MY and KH. Group page: https://arena.rone.dev/docs/esports.md
+
+- [GET /api/esports/id/schedule](https://arena.rone.dev/docs/esports/id/schedule.md): Indonesia regular season schedule. Regular-season schedule of the Indonesian professional league, grouped by week and day.
+- [GET /api/esports/id/playoffs](https://arena.rone.dev/docs/esports/id/playoffs.md): Indonesia playoffs. Playoffs of the Indonesian professional league: the bracket image, the playoff seeds and every playoff match, grouped by day.
+- [GET /api/esports/id/standings](https://arena.rone.dev/docs/esports/id/standings.md): Indonesia regular season standings. Regular-season standings of the Indonesian professional league: rank, team, match point, match win-lose, net game win and game win-lose.
+- [GET /api/esports/id/matches/{match_id}](https://arena.rone.dev/docs/esports/id/matches/{match_id}.md): Indonesia match details. Full match history of one match of the Indonesian professional league: every game with both teams and all players (hero, KDA, items, emblem, talents, gold, damage dealt, damage taken and tower damage).
+- [GET /api/esports/id/teams](https://arena.rone.dev/docs/esports/id/teams.md): Indonesia teams. Teams of the Indonesian professional league this season: **team_id** (for the team endpoint), short **name** as the schedule and standings write it, **full_name** and **logo**.
+- [GET /api/esports/id/teams/{team_id}](https://arena.rone.dev/docs/esports/id/teams/{team_id}.md): Indonesia team details. An unknown **team_id** returns 404 `TEAM_NOT_FOUND` with the league's ids.
+- [GET /api/esports/ph/schedule](https://arena.rone.dev/docs/esports/ph/schedule.md): Philippines regular season schedule. Regular-season schedule of the Philippine professional league, grouped by week and day.
+- [GET /api/esports/ph/playoffs](https://arena.rone.dev/docs/esports/ph/playoffs.md): Philippines playoffs. Playoffs of the Philippine professional league: the bracket image, the playoff seeds and every playoff match, grouped by day.
+- [GET /api/esports/ph/standings](https://arena.rone.dev/docs/esports/ph/standings.md): Philippines regular season standings. Regular-season standings of the Philippine professional league: rank, team, match point, match win-lose, net game win and game win-lose.
+- [GET /api/esports/ph/matches/{match_slug}](https://arena.rone.dev/docs/esports/ph/matches/{match_slug}.md): Philippines match details. Full match history of one match of the Philippine professional league: every game with both teams and all players (hero, KDA, items, emblem, talents, gold, damage dealt, damage taken and tower damage).
+- [GET /api/esports/ph/teams](https://arena.rone.dev/docs/esports/ph/teams.md): Philippines teams. Teams of the Philippine professional league this season: **team_id** (for the team endpoint), short **name** as the schedule and standings write it, **full_name** and **logo**.
+- [GET /api/esports/ph/teams/{team_id}](https://arena.rone.dev/docs/esports/ph/teams/{team_id}.md): Philippines team details. An unknown **team_id** returns 404 `TEAM_NOT_FOUND` with the league's ids.
+- [GET /api/esports/my/schedule](https://arena.rone.dev/docs/esports/my/schedule.md): Malaysia regular season schedule. Regular-season schedule of the Malaysian professional league, grouped by week and day.
+- [GET /api/esports/my/playoffs](https://arena.rone.dev/docs/esports/my/playoffs.md): Malaysia playoffs. Playoffs of the Malaysian professional league: the bracket image, the playoff seeds and every playoff match, grouped by day.
+- [GET /api/esports/my/standings](https://arena.rone.dev/docs/esports/my/standings.md): Malaysia regular season standings. Regular-season standings of the Malaysian professional league: rank, team, match point, match win-lose, net game win and game win-lose.
+- [GET /api/esports/my/matches/{match_id}](https://arena.rone.dev/docs/esports/my/matches/{match_id}.md): Malaysia match details. Full match history of one match of the Malaysian professional league: every game with both teams and all players (hero, KDA, items, emblem, talents, gold, damage dealt, damage taken and tower damage).
+- [GET /api/esports/my/teams](https://arena.rone.dev/docs/esports/my/teams.md): Malaysia teams. Teams of the Malaysian professional league this season: **team_id** (for the team endpoint), short **name** as the schedule and standings write it, **full_name** and **logo**.
+- [GET /api/esports/my/teams/{team_id}](https://arena.rone.dev/docs/esports/my/teams/{team_id}.md): Malaysia team details. An unknown **team_id** returns 404 `TEAM_NOT_FOUND` with the league's ids.
+- [GET /api/esports/kh/schedule](https://arena.rone.dev/docs/esports/kh/schedule.md): Cambodia regular season schedule. Regular-season schedule of the Cambodian professional league, grouped by week and day.
+- [GET /api/esports/kh/playoffs](https://arena.rone.dev/docs/esports/kh/playoffs.md): Cambodia playoffs. Playoffs of the Cambodian professional league: the bracket image, the playoff seeds and every playoff match, grouped by day.
+- [GET /api/esports/kh/standings](https://arena.rone.dev/docs/esports/kh/standings.md): Cambodia regular season standings. Regular-season standings of the Cambodian professional league: rank, team, match point, match win-lose, net game win and game win-lose.
+- [GET /api/esports/kh/teams](https://arena.rone.dev/docs/esports/kh/teams.md): Cambodia teams. Teams of the Cambodian professional league this season: **team_id** (for the team endpoint), short **name** as the schedule and standings write it, **full_name** and **logo**.
+- [GET /api/esports/kh/teams/{team_id}](https://arena.rone.dev/docs/esports/kh/teams/{team_id}.md): Cambodia team details. An unknown **team_id** returns 404 `TEAM_NOT_FOUND` with the league's ids.
+- [GET /api/esports/kh/players/{player_id}](https://arena.rone.dev/docs/esports/kh/players/{player_id}.md): Cambodia player details. One player of the Cambodian professional league: **name**, **role**, **photo**, current **team**, **profile** (`full_name`, `based`...), **team_history** (team and period) and **stats**, the season and career totals (heroes played, MVP points, matches and games played, kills, assists, gold, gold per minute, damage dealt, damage taken and tower damage).
+- [GET /api/esports/id/statistics/teams](https://arena.rone.dev/docs/esports/id/statistics/teams.md): Indonesia team statistics. Season totals of every team of the Indonesian professional league: kills, deaths, assists, gold, damage, lords, turtles (**tortoise**) and towers destroyed.
+- [GET /api/esports/id/statistics/players](https://arena.rone.dev/docs/esports/id/statistics/players.md): Indonesia player statistics. Season statistics of every player of the Indonesian professional league: games, total and average kills, deaths and assists, KDA and kill participation (percent), with the player's team, and the league's **leaderboards** (each entry's **value** is the figure the board ranks).
+- [GET /api/esports/id/statistics/heroes](https://arena.rone.dev/docs/esports/id/statistics/heroes.md): Indonesia hero statistics. Picks, bans, wins and win rate (percent) of every hero in the Indonesian professional league this season.
+- [GET /api/esports/ph/statistics/teams](https://arena.rone.dev/docs/esports/ph/statistics/teams.md): Philippines team statistics. Season totals of every team of the Philippine professional league: kills, deaths, assists, gold, damage, lords, turtles (**tortoise**) and towers destroyed.
+- [GET /api/esports/ph/statistics/players](https://arena.rone.dev/docs/esports/ph/statistics/players.md): Philippines player statistics. Season statistics of every player of the Philippine professional league: games, total and average kills, deaths and assists, KDA and kill participation (percent), with the player's team, and the league's **leaderboards** (each entry's **value** is the figure the board ranks).
+- [GET /api/esports/ph/statistics/heroes](https://arena.rone.dev/docs/esports/ph/statistics/heroes.md): Philippines hero statistics. Picks, bans, wins and win rate (percent) of every hero in the Philippine professional league this season.
+- [GET /api/esports/my/statistics/teams](https://arena.rone.dev/docs/esports/my/statistics/teams.md): Malaysia team statistics. Season totals of every team of the Malaysian professional league: kills, deaths, assists, gold, damage, lords, turtles (**tortoise**) and towers destroyed.
+- [GET /api/esports/my/statistics/players](https://arena.rone.dev/docs/esports/my/statistics/players.md): Malaysia player statistics. Season statistics of every player of the Malaysian professional league: games, total and average kills, deaths and assists, KDA and kill participation (percent), with the player's team, and the league's **leaderboards** (each entry's **value** is the figure the board ranks).
+- [GET /api/esports/my/statistics/heroes](https://arena.rone.dev/docs/esports/my/statistics/heroes.md): Malaysia hero statistics. Picks, bans, wins and win rate (percent) of every hero in the Malaysian professional league this season.
+- [GET /api/esports/kh/statistics/teams](https://arena.rone.dev/docs/esports/kh/statistics/teams.md): Cambodia team statistics. Season totals of every team of the Cambodian professional league: kills, deaths, assists, gold, damage, lords, turtles (**tortoise**) and towers destroyed.
+- [GET /api/esports/kh/statistics/players](https://arena.rone.dev/docs/esports/kh/statistics/players.md): Cambodia player statistics. Season statistics of every player of the Cambodian professional league: games, total and average kills, deaths and assists, KDA and kill participation (percent), with the player's team, and the league's **leaderboards** (each entry's **value** is the figure the board ranks).
+- [GET /api/esports/kh/statistics/heroes](https://arena.rone.dev/docs/esports/kh/statistics/heroes.md): Cambodia hero statistics. Picks, bans, wins and win rate (percent) of every hero in the Cambodian professional league this season.
+- [GET /api/esports/id/statistics/hero-pools](https://arena.rone.dev/docs/esports/id/statistics/hero-pools.md): Indonesia hero pools. Every hero each player of the Indonesian professional league has played this season: the player, team and **role**, **total** different heroes, and per hero the **picks** and **win_rate** (percent).
+- [GET /api/esports/id/statistics/player-pools](https://arena.rone.dev/docs/esports/id/statistics/player-pools.md): Indonesia player pools. For every hero, the players of the Indonesian professional league who have played it this season: **total** different players, and per player the team, **photo** (served through this API), **picks** and **win_rate** (percent).
+- [GET /api/esports/id/statistics/mvp](https://arena.rone.dev/docs/esports/id/statistics/mvp.md): Indonesia MVP standings. The MVP race of the Indonesian professional league: rank, player, team, **photo** and **points**.
+- [GET /api/esports/kh/statistics/hero-pools](https://arena.rone.dev/docs/esports/kh/statistics/hero-pools.md): Cambodia hero pools. Every hero each player of the Cambodian professional league has played this season: the player, team and **role**, **total** different heroes, and per hero the **picks** and **win_rate** (percent).
+- [GET /api/esports/kh/statistics/player-pools](https://arena.rone.dev/docs/esports/kh/statistics/player-pools.md): Cambodia player pools. For every hero, the players of the Cambodian professional league who have played it this season: **total** different players, and per player the team, **photo** (served through this API), **picks** and **win_rate** (percent).
+- [GET /api/esports/kh/statistics/mvp](https://arena.rone.dev/docs/esports/kh/statistics/mvp.md): Cambodia MVP standings. The MVP race of the Cambodian professional league: rank, player, team, **photo** and **points**.
+- [GET /api/esports/my/statistics/savage-maniac](https://arena.rone.dev/docs/esports/my/statistics/savage-maniac.md): Malaysia savage and maniac. How many savages and maniacs each player of the Malaysian professional league has this season, with the team.
+- [POST /api/esports/{league}/standings/simulate](https://arena.rone.dev/docs/esports/{league}/standings/simulate.md): Simulate league standings. Re-rank a professional league's regular season after changing match results, to see what a different result would do to the table and the playoff line.
+- [POST /api/esports/standings/calculate](https://arena.rone.dev/docs/esports/standings/calculate.md): Calculate custom league standings. The same calculator for any league: give the team names (or just a count) and enter match results.
+
+## Player endpoints
+
+Sign in with an in-game code, then read your profile and match records. Group page: https://arena.rone.dev/docs/user.md
+
+- [POST /api/user/auth/send-vc](https://arena.rone.dev/docs/user/auth/send-vc.md): Send a sign-in code. Send an in-game verification code to the player's account, valid for 5 mins.
+- [POST /api/user/auth/login](https://arena.rone.dev/docs/user/auth/login.md): Sign in with the code. Authenticate the player using a verification code to obtain a JWT and session token.
+- [POST /api/user/auth/logout](https://arena.rone.dev/docs/user/auth/logout.md): Sign out (sign-in required). Invalidate the player's session using the JWT obtained from `/api/user/auth/login`.
+- [GET /api/user/info](https://arena.rone.dev/docs/user/info.md): Your profile (sign-in required). Retrieve the authenticated player's base profile information using a valid JWT.
+- [GET /api/user/stats](https://arena.rone.dev/docs/user/stats.md): Your statistics (sign-in required, deprecated). Retrieve the authenticated player's overall statistics using a valid JWT.
+- [GET /api/user/privacy/settings](https://arena.rone.dev/docs/user/privacy/settings.md): Your privacy settings (sign-in required, deprecated). Retrieve the authenticated player's privacy settings using a valid JWT.
+- [POST /api/user/privacy/settings](https://arena.rone.dev/docs/user/privacy/settings.md): Update your privacy settings (sign-in required, deprecated). Update the authenticated player's privacy settings using a valid JWT.
+- [GET /api/user/season](https://arena.rone.dev/docs/user/season.md): Your season list (sign-in required, deprecated). Retrieve the authenticated player's season information using a valid JWT.
+- [GET /api/user/matches](https://arena.rone.dev/docs/user/matches.md): Your matches (sign-in required, deprecated). Retrieve the authenticated player's recent matches information using a valid JWT.
+- [GET /api/user/matches/{match_id}](https://arena.rone.dev/docs/user/matches/{match_id}.md): Your match details (sign-in required, deprecated). Retrieve the authenticated player's detailed match information using a valid JWT.
+- [GET /api/user/heroes/frequent](https://arena.rone.dev/docs/user/heroes/frequent.md): Your frequent heroes (sign-in required, deprecated). Retrieve the authenticated player's frequent heroes information using a valid JWT.
+- [GET /api/user/matches/hero/{hero_identifier}](https://arena.rone.dev/docs/user/matches/hero/{hero_identifier}.md): Your matches by hero (sign-in required, deprecated). Retrieve the authenticated player's recent matches filtered by a specific hero using a valid JWT.
+- [GET /api/user/friends](https://arena.rone.dev/docs/user/friends.md): Your friends (sign-in required, deprecated). Retrieve the authenticated player's friends information using a valid JWT.
+
+## Tools endpoints
+
+Wins needed for a target win rate, and an IP location lookup. Group page: https://arena.rone.dev/docs/addon.md
+
+- [GET /api/addon/win-rate-calculator](https://arena.rone.dev/docs/addon/win-rate-calculator.md): Wins needed for a target win rate. Calculate the number of consecutive wins required to reach a target win rate based on current matches and current win rate.
+- [GET /api/addon/ip](https://arena.rone.dev/docs/addon/ip.md): Look up your IP location. Retrieves geographic information associated with a given IP address.
+
+## Optional
+
+- [Full text](https://arena.rone.dev/llms-full.txt): every page above in one file
+- [Guides index](https://arena.rone.dev/guides.md): all guides by topic

@@ -230,3 +230,41 @@ Consequences worth recording:
 - Retention went 1 → **7** days for the same reason (the skill's figure for build output).
 - `build_release` still gates the job, so "build_release false skips both" needs no extra
   condition — it is enforced one level up.
+
+## 8. `[SUPERSEDED]` — the polish pass: publish only, nested path, APK only
+
+The owner removed the `release_mode` choice entirely and tightened what reaches the CDN.
+`publish release` is no longer an *option*; it is simply what a release build does.
+
+**Inputs** — back to three booleans (`update_datasets`, `ci_and_sync_cdn`, `build_release`).
+No `release_mode`, no `upload_release`. The artifact upload step is **deleted**, not gated: there
+is no artifact-only path, so a release build can no longer produce a downloadable bundle
+instead of a release.
+
+**Layout** — `releases/latest` becomes a container of *projects*, matching how the rest of
+`repo.cdn` is organised (`repo.001/datasets/…`). The mirror writes `releases/latest/repo.001/`.
+A flat layout from the first live release (`releases/latest/app-release.apk`, an `.aab`, a
+`manifest.json`) is pruned by the next run, because `latest/` must hold project directories and
+nothing else.
+
+**Contents** — exactly two files:
+
+| File | Why |
+|---|---|
+| `app-release.apk` | the side-loadable build |
+| `changelog.md` | generated record: version, publish time, commit, APK size + sha256 |
+
+The `manifest.json` is gone; `changelog.md` carries the same provenance in a form a human
+reads, which is what the owner asked for. **The `.aab` never touches the CDN** — it is a store
+package, and it lives only on the `repo.001` release page, which continues to carry all three
+assets (APK, AAB, hardening report).
+
+**Consequences recorded rather than discovered later:**
+
+- Determinism still holds — the changelog is a pure function of version/commit/timestamp/APK
+  bytes, so a re-dispatch with identical inputs produces no spurious CDN commit.
+- The refusal rules are unchanged and still tested: no APK in the source → error *before* the
+  wipe; prefix escaping the checkout → refused.
+- Rule 4 is pinned by three tests (APK-only mirror, "the aab is never mirrored" end-to-end,
+  and a legacy-layout migration test), and was verified live by letting `.aab` back into
+  `RELEASE_SUFFIXES`, which fails all three.

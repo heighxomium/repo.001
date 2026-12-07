@@ -74,7 +74,7 @@ private const val NOT_USED = -1
  * take the overlay down. Bad rows are dropped instead — losing a tracked spell is far
  * cheaper than losing the widget, and the screen simply offers the picker again.
  */
-internal fun restoreTrackedSpells(values: List<Any>): List<TrackedLaneSpell> =
+internal fun restoreTrackedSpells(values: List<Any?>): List<TrackedLaneSpell> =
     values.chunked(SAVED_LANE_ROW).mapNotNull { row ->
         val lane = row.getOrNull(0) as? String ?: return@mapNotNull null
         val name = row.getOrNull(1) as? String ?: return@mapNotNull null
@@ -84,8 +84,16 @@ internal fun restoreTrackedSpells(values: List<Any>): List<TrackedLaneSpell> =
     }
 
 internal val trackedSpellsSaver = listSaver<List<TrackedLaneSpell>, Any>(
-    save = { lanes -> lanes.flatMap { listOf(it.lane, it.spell.name, it.spell.cooldownSeconds, it.usedAtSeconds ?: NOT_USED) } },
-    restore = ::restoreTrackedSpells
+    // The saved row is heterogeneous but never null: `?: NOT_USED` folds the absent
+    // timestamp into an Int, so listOf<Any> is exact and flatMap infers List<Any>.
+    save = { lanes ->
+        lanes.flatMap {
+            listOf<Any>(it.lane, it.spell.name, it.spell.cooldownSeconds, it.usedAtSeconds ?: NOT_USED)
+        }
+    },
+    // Explicit lambda, not `::restoreTrackedSpells`: the decoder accepts List<Any?>
+    // for its null-row case, and an explicit parameter keeps the conversion visible.
+    restore = { values -> restoreTrackedSpells(values) }
 )
 
 // FALLBACK only: used when a guide file has no battle_spells block. The live values come from

@@ -282,12 +282,14 @@ class CrossLayerContractTests(unittest.TestCase):
             _write_text(cdn_root / "readme.md", "\n")
             _write_text(cdn_root / "repo.001" / ".gitkeep", "\n")
 
-            # Snapshot of every bundled *.json (71 before the Academy datasets added
-            # academy/reference.json, academy/equipment.json and heroes/academy.json).
-            # Bump deliberately when a dataset is added; a *removal* also needs the
-            # DatasetStore.kt manifest and validate_assets.py updated in the same change.
+            # Snapshot of every bundled *.json. 71 -> 74 when the Academy datasets
+            # (academy/reference.json, academy/equipment.json, heroes/academy.json)
+            # were added; 74 -> 75 when the image stage first succeeded and shipped
+            # icons/manifest.json. Bump deliberately when a dataset is added; a
+            # *removal* also needs the DatasetStore.kt manifest and validate_assets.py
+            # updated in the same change.
             bundled_json = len(list(DEFAULT_SOURCE.rglob("*.json")))
-            self.assertEqual(bundled_json, 74)
+            self.assertEqual(bundled_json, 75)
             report = sync_json_assets(DEFAULT_SOURCE, cdn_root)
             self.assertEqual(report.total_source, bundled_json)
             self.assertEqual(len(report.added), bundled_json)

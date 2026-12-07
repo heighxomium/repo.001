@@ -675,12 +675,21 @@ class ValidateAssetsImageManifestTests(_ValidatorHarness):
         return path
 
     def test_manifest_alone_passes(self):
+        # The harness copies the real bundled assets, which since the image stage
+        # first succeeded include icons/*.webp. A manifest that claims nothing is
+        # therefore only valid on a tree with no icons yet, so clear them first:
+        # this test is about the manifest envelope, not about orphan detection.
+        shutil.rmtree(self.assets_dir / "icons", ignore_errors=True)
         self._write_manifest()
         self.assert_passes(self.run_validator())
 
     def test_manifest_with_claimed_icons_passes(self):
         import hashlib
 
+        # Start from an empty icons/ so the only icon present is the one this test
+        # writes and claims. Without this the shipped 816 icons would all count as
+        # unclaimed and the test would fail for a reason it is not asserting.
+        shutil.rmtree(self.assets_dir / "icons", ignore_errors=True)
         icon = self.assets_dir / "icons" / "skills" / "901.webp"
         icon.parent.mkdir(parents=True, exist_ok=True)
         blob = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 40

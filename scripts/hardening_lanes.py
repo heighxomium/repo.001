@@ -102,12 +102,15 @@ STATUS_LABELS = {
 
 # The native sentinel is part of the launch gate (docs/main/hardening.md §5): a release
 # without it is either broken or deliberately stripped of its checks, and both must fail
-# the gate rather than ship.
+# the gate rather than ship. The release is universal (arm64-v8a + armeabi-v7a), so the
+# sentinel must exist under both ABIs — an artifact that dropped one of them is not the
+# build this gate accepts.
 APK_REQUIRED_ENTRIES = (
     "AndroidManifest.xml",
     "classes.dex",
     "resources.arsc",
     "lib/arm64-v8a/libsentinel.so",
+    "lib/armeabi-v7a/libsentinel.so",
 )
 # `EXPECTED_CERT_SHA256` is baked into BuildConfig from this build environment variable. Its
 # default ("UNPINNED") means the installed app cannot tell a re-signed copy from the real

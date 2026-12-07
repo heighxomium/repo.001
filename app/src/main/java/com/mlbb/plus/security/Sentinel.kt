@@ -12,7 +12,8 @@ package com.mlbb.plus.security
  * binary, where a smali editor cannot reach.
  *
  * A build that cannot load its own sentinel is incomplete or modified:
- * deleting `lib/arm64-v8a/libsentinel.so` is the cheapest possible patch, so
+ * deleting `lib/arm64-v8a/libsentinel.so` (or its `armeabi-v7a` twin) is the
+ * cheapest possible patch, so
  * load failure refuses to run rather than falling back to the Kotlin checks.
  *
  * Debug builds do not arm the sentinel: developers must be able to run their

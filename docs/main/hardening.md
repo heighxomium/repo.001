@@ -27,11 +27,11 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 
 ## 1. R8 / ProGuard — applied
 
-`app/build.gradle.kts` (`release`): `isMinifyEnabled = true`, `isShrinkResources = true`, `isDebuggable = false`, `isCrunchPngs = false`, `proguard-android-optimize.txt` + `app/proguard-rules.pro`, CMake receives the sentinel defines (`SENTINEL_PIN_HEX`, `SENTINEL_TEST_KEY_HEX`, `SENTINEL_HAS_PIN`, `SENTINEL_SALT`, `SENTINEL_APP_PACKAGE`), ABI filter `arm64-v8a`, `signingConfig = release`. The debug variant is unminified, builds every ABI and uses the `.debug` suffix, so a debug install never collides with a release.
+`app/build.gradle.kts` (`release`): `isMinifyEnabled = true`, `isShrinkResources = true`, `isDebuggable = false`, `isCrunchPngs = false`, `proguard-android-optimize.txt` + `app/proguard-rules.pro`, CMake receives the sentinel defines (`SENTINEL_PIN_HEX`, `SENTINEL_TEST_KEY_HEX`, `SENTINEL_HAS_PIN`, `SENTINEL_SALT`, `SENTINEL_APP_PACKAGE`), ABI filters `arm64-v8a` + `armeabi-v7a` (one universal release APK for both 64-bit and 32-bit ARM), `signingConfig = release`. The debug variant is unminified, builds every ABI and uses the `.debug` suffix, so a debug install never collides with a release.
 
 `app/proguard-rules.pro` keeps the reflection entry points only: `MainActivity`, `WidgetOverlayService`, `ui.widgets.**` (the overlay is created from a Service, not referenced from the manifest), the `@Serializable` navigation routes and their `Companion`/`$serializer` members (Navigation Compose `hasRoute`/`toRoute` under R8), `kotlin.Metadata`, `Signature`, and RootBeer's native `RootBeerNative`; `-dontwarn` for optional compression/ASM libraries that ship inside Coil. `org.json` needs no rules.
 
-`verify-apk` (`scripts/hardening_lanes.py`) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc` or `lib/arm64-v8a/libsentinel.so`, and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
+`verify-apk` (`scripts/hardening_lanes.py`) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so` or `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal), and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
 
 ### Pinning the expected signer
 
@@ -69,7 +69,7 @@ Verdict precedence (`IntegrityPolicy`): `REPACKAGED_BUILD` → `RESIGNED_BUILD` 
 - It parses the APK Signing Block (v2/v3) of the running `base.apk` itself (EOCD → signing block → first certificate) and hashes it against the pin; no `PackageManager`.
 - `/proc/self/cmdline` must equal the application id CMake compiled in (`-DSENTINEL_APP_PACKAGE`, `com.mlbb.plus` for release, `com.mlbb.plus.debug` for debug; a `:process` suffix is accepted), so a renamed package dies even unpinned.
 - The pin is XOR-masked with a keystream seeded from `versionName`/`versionCode`, so the bytes a patcher would overwrite differ every release.
-- `Sentinel.arm()` refuses to run a build that cannot load its own sentinel, and `verify-apk` requires the `.so` entry in the APK — deleting the library is not a bypass.
+- `Sentinel.arm()` refuses to run a build that cannot load its own sentinel, and `verify-apk` requires the `.so` entry under **both** ARM ABIs (`lib/arm64-v8a/` and `lib/armeabi-v7a/`) — deleting the library, or shipping it for one ABI only, is not a bypass.
 - Failure policy mirrors Kotlin: fail open on anything ambiguous (no signing block, unreadable file, unpinned build), fail closed only when a check ran cleanly and disagreed; the committed test certificate is report-only here too.
 - The parser compiles for the host (`-DSENTINEL_HOST_TEST`) and `scripts/tests/test_sentinel_compiles.py` tests it against synthetic APKs with a real signing-block layout.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror the newest release APK (and its changelog) into the public CDN repo.
+"""Mirror the newest release APK (and its release notes) into the public CDN repo.
 
 The private ``heighxomium/repo.001`` repository meters its Actions artifact storage
 against the account quota, which eventually fails ``upload-artifact`` outright. The
@@ -9,7 +9,7 @@ stays reachable without parking binaries in a quota-metered repository.
 
 What belongs where is deliberately narrow:
 
-* ``repo.cdn/releases/latest/repo.001/`` gets **only** the APK and ``changelog.md``.
+* ``repo.cdn/releases/latest/repo.001/`` gets **only** the APK and ``release-notes.md``.
   The AAB is a store package, not a side-loadable build, so it lives solely on the
   ``repo.001`` release page.
 * "latest" means exactly one version, so every run **empties** the target directory
@@ -42,7 +42,7 @@ DEFAULT_REPO_REF = "main"
 # The APK is the only binary that belongs on the CDN. The AAB ships on the GitHub
 # release page only, so it is excluded here on purpose rather than by omission.
 RELEASE_SUFFIXES: tuple[str, ...] = (".apk",)
-CHANGELOG_NAME = "changelog.md"
+RELEASE_NOTES_NAME = "release-notes.md"
 
 LOGGER = logging.getLogger(__name__)
 
@@ -147,14 +147,14 @@ def _clear(destination: Path) -> list[str]:
     return removed
 
 
-def build_changelog(
+def build_release_notes(
     *,
     version: str,
     published_at: str,
     commit: str,
     assets: dict[str, Path],
 ) -> str:
-    """The ``changelog.md`` published beside the APK.
+    """The ``release-notes.md`` published beside the APK.
 
     A release record rather than a project history: the owner asked for one file that
     says what this build is. Deterministic for identical inputs so a re-run does not
@@ -185,6 +185,25 @@ def build_changelog(
     return "\n".join(lines) + "\n"
 
 
+# Files this prefix used to publish and no longer does. The first live release wrote
+# ``changelog.md``; it was renamed to ``release-notes.md``. The wipe below would remove
+# either, but an early return (nothing to do) must not leave the retired name behind,
+# and naming it here documents that the deletion is intentional rather than stray.
+RETIRED_NAMES: tuple[str, ...] = ("changelog.md",)
+
+
+def _drop_retired_files(destination: Path) -> list[str]:
+    """Remove superseded file names from [destination], returning what was removed."""
+    dropped: list[str] = []
+    for name in RETIRED_NAMES:
+        candidate = destination / name
+        if candidate.is_file():
+            candidate.unlink()
+            dropped.append(name)
+            LOGGER.info("removed retired file: %s", name)
+    return dropped
+
+
 def mirror_release(
     source: Path,
     target_repo: Path,
@@ -195,13 +214,15 @@ def mirror_release(
     published_at: str = "",
     dry_run: bool = False,
 ) -> MirrorReport:
-    """Wipe [prefix] under [target_repo] and copy the APK plus changelog into it."""
+    """Wipe [prefix] under [target_repo] and copy the APK plus release notes into it."""
     assets = _release_assets(source)
     if not assets:
         # Refuse before clearing: an empty source must not destroy the published set.
         suffixes = ", ".join(RELEASE_SUFFIXES)
         raise ReleaseMirrorError(f"source has no release assets ({suffixes}): {source}")
     destination = _resolve_within(target_repo, prefix)
+    if not dry_run:
+        _drop_retired_files(destination)
 
     removed: list[str] = [] if dry_run else _clear(destination)
     if dry_run and destination.is_dir():
@@ -212,8 +233,8 @@ def mirror_release(
         for name, path in sorted(assets.items()):
             shutil.copy2(path, destination / name)
         _atomic_write_text(
-            destination / CHANGELOG_NAME,
-            build_changelog(
+            destination / RELEASE_NOTES_NAME,
+            build_release_notes(
                 version=version,
                 published_at=published_at,
                 commit=commit,
@@ -225,7 +246,7 @@ def mirror_release(
         # releases/latest/<repo>/. Scoped to prefix.parent, never above it.
         _prune_latest_parent(destination.parent)
     total_bytes = sum(path.stat().st_size for path in assets.values())
-    published = (*sorted(assets), CHANGELOG_NAME)
+    published = (*sorted(assets), RELEASE_NOTES_NAME)
     return MirrorReport(
         prefix=prefix,
         version=version,
@@ -257,7 +278,7 @@ def _prune_latest_parent(latest: Path) -> None:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Mirror the newest release APK and its changelog into the public CDN "
+            "Mirror the newest release APK and its release notes into the public CDN "
             "repo's releases/latest/repo.001."
         )
     )
@@ -286,12 +307,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--commit",
         default="",
-        help="Commit the APK was built from (recorded in changelog.md).",
+        help="Commit the APK was built from (recorded in release-notes.md).",
     )
     parser.add_argument(
         "--published-at",
         default="",
-        help="ISO-8601 UTC timestamp for changelog.md (recorded verbatim).",
+        help="ISO-8601 UTC timestamp for release-notes.md (recorded verbatim).",
     )
     parser.add_argument(
         "--dry-run",

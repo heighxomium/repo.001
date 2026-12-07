@@ -8,7 +8,7 @@ name: Worker (Main)
 # public heighxomium/repo.cdn — default off) and the release build (signed APK +
 # AAB with the date-based version — default ON). A successful release build always
 # publishes: the GitHub release page in this repository carries the APK, the AAB and
-# the hardening report, and the APK plus changelog.md are mirrored to
+# the hardening report, and the APK plus release-notes.md are mirrored to
 # heighxomium/repo.cdn/releases/latest/repo.001/. There is no artifact-only path —
 # this repository is private, so metered artifact storage is not used for releases at
 # all. Selected stages run in order —
@@ -690,7 +690,7 @@ jobs:
             --generate-notes \
             "${assets[@]}"
 
-      # ---- Public mirror: newest APK + changelog into repo.cdn/releases/latest/repo.001 ----
+      # ---- Public mirror: newest APK + release-notes into repo.cdn/releases/latest/repo.001 ----
       # The private repository meters artifact storage, the public CDN repository does
       # not, so the side-loadable APK is published there. The AAB stays on the release
       # page above: it is a store package, not something a user installs by hand.

@@ -307,6 +307,17 @@ prunes stray entries from `latest/` on the next run; that migration is covered b
 APK-only rule is pinned by three tests and was verified live by letting `.aab` back into
 `RELEASE_SUFFIXES`, which fails all three.
 
+**Correction (same day) — the file is `release-notes.md`.** The instruction above said
+`changelog.md`; the owner corrected it to **`release-notes.md`**. The constant and builder
+became `RELEASE_NOTES_NAME` / `build_release_notes`. Because #63 had already merged and the
+first CDN run had written a `changelog.md`, a plain rename would have left **two** files
+describing the same build, so `changelog.md` went on a `RETIRED_NAMES` retire list applied on
+every non-dry run. Worth noting the test history: the first version of that migration test
+passed even with the retire list emptied, because the directory wipe below it removed the file
+anyway — so the test now calls the retire step directly, and emptying the list fails it.
+Writing that test also caught a real bug: the retire step ran before the `dry_run` guard and
+deleted files during a dry run.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

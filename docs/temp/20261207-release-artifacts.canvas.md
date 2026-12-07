@@ -268,3 +268,18 @@ assets (APK, AAB, hardening report).
 - Rule 4 is pinned by three tests (APK-only mirror, "the aab is never mirrored" end-to-end,
   and a legacy-layout migration test), and was verified live by letting `.aab` back into
   `RELEASE_SUFFIXES`, which fails all three.
+
+## 9. `[CORRECTION]` — the file is `release-notes.md`, not `changelog.md`
+
+The owner's §8 instruction said `changelog.md`; that was a slip and was corrected to
+**`release-notes.md`**. Everything else in §8 stands.
+
+Two consequences worth recording, because §8 already shipped and merged (#63):
+
+- `CHANGELOG_NAME` / `build_changelog` are renamed to `RELEASE_NOTES_NAME` /
+  `build_release_notes`, and the published file is `release-notes.md`.
+- The CDN already carries a `changelog.md` from the run that merged #63. Renaming alone
+  would leave **both** files describing the same build, so `changelog.md` goes on a
+  `RETIRED_NAMES` retire list that `mirror_release()` applies on every non-dry run. The
+  retire step is tested directly (not through the wipe, which would mask a missing entry):
+  emptying `RETIRED_NAMES` makes that test fail.

@@ -5,7 +5,7 @@ The mirror is destructive by design (it empties the directory before copying), s
 these tests care most about the two ways that can go wrong: deleting a set that a
 failed run then fails to replace, and leaving a previous version's APK behind.
 
-They also pin the *scope* of what is published: only the APK and ``changelog.md``.
+They also pin the *scope* of what is published: only the APK and ``release-notes.md``.
 The AAB is a store package and belongs on the ``repo.001`` release page alone, so a
 regression that starts copying it here must fail a test rather than ship quietly.
 """
@@ -21,9 +21,9 @@ if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.mirror_release_assets import (
-    CHANGELOG_NAME,
+    RELEASE_NOTES_NAME,
     ReleaseMirrorError,
-    build_changelog,
+    build_release_notes,
     mirror_release,
 )
 
@@ -55,14 +55,14 @@ class MirrorHarness(unittest.TestCase):
 
 
 class FirstMirrorTests(MirrorHarness):
-    def test_publishes_only_the_apk_and_a_changelog(self) -> None:
+    def test_publishes_only_the_apk_and_release_notes(self) -> None:
         self.write_asset("app-release.apk", b"apk")
         self.write_asset("app-release.aab", b"aab")
 
         report = self.mirror(commit="deadbeef")
 
-        self.assertEqual(self.names(), ["app-release.apk", CHANGELOG_NAME])
-        self.assertEqual(report.files, ("app-release.apk", CHANGELOG_NAME))
+        self.assertEqual(self.names(), ["app-release.apk", RELEASE_NOTES_NAME])
+        self.assertEqual(report.files, ("app-release.apk", RELEASE_NOTES_NAME))
 
     def test_the_aab_is_never_mirrored(self) -> None:
         self.write_asset("app-release.apk")
@@ -89,7 +89,7 @@ class FirstMirrorTests(MirrorHarness):
 
         self.mirror()
 
-        self.assertEqual(self.names(), ["app-release.apk", CHANGELOG_NAME])
+        self.assertEqual(self.names(), ["app-release.apk", RELEASE_NOTES_NAME])
 
 
 class ReMirrorTests(MirrorHarness):
@@ -103,9 +103,9 @@ class ReMirrorTests(MirrorHarness):
         report = self.mirror("v.2")
 
         self.assertIn("app-release.apk", report.removed)
-        self.assertEqual(self.names(), ["app-release.apk", CHANGELOG_NAME])
+        self.assertEqual(self.names(), ["app-release.apk", RELEASE_NOTES_NAME])
         self.assertEqual(self.project.joinpath("app-release.apk").read_bytes(), b"v2-apk")
-        self.assertIn("# v.2", self.project.joinpath(CHANGELOG_NAME).read_text())
+        self.assertIn("# v.2", self.project.joinpath(RELEASE_NOTES_NAME).read_text())
 
     def test_nothing_else_in_the_repo_is_touched(self) -> None:
         datasets = self.repo / "repo.001" / "datasets" / "heroes"
@@ -140,8 +140,60 @@ class LegacyLayoutTests(MirrorHarness):
         self.mirror("v.9")
 
         self.assertEqual(self.names(self.latest), ["repo.001"])
-        self.assertEqual(self.names(), ["app-release.apk", CHANGELOG_NAME])
+        self.assertEqual(self.names(), ["app-release.apk", RELEASE_NOTES_NAME])
         self.assertEqual(self.project.joinpath("app-release.apk").read_bytes(), b"fresh-apk")
+
+
+class RenamedFileMigrationTests(MirrorHarness):
+    """``changelog.md`` was renamed to ``release-notes.md`` after the first live release.
+
+    Both would otherwise sit in the published directory, leaving two files that claim to
+    describe the same build. The retire list must remove the old name on every run.
+    """
+
+    def test_the_old_changelog_name_is_removed(self) -> None:
+        self.project.mkdir(parents=True)
+        self.project.joinpath("changelog.md").write_text("# old", encoding="utf-8")
+        self.project.joinpath("app-release.apk").write_bytes(b"old-apk")
+        self.write_asset("app-release.apk", b"new-apk")
+
+        self.mirror("v.2")
+
+        self.assertEqual(self.names(), ["app-release.apk", RELEASE_NOTES_NAME])
+
+    def test_the_retire_list_is_what_removes_it_not_the_wipe(self) -> None:
+        # Call the retire step directly: the wipe below it would hide a missing entry in
+        # RETIRED_NAMES, which is exactly the regression that must not slip through.
+        from scripts.mirror_release_assets import _drop_retired_files
+
+        self.project.mkdir(parents=True)
+        self.project.joinpath("changelog.md").write_text("# old", encoding="utf-8")
+
+        dropped = _drop_retired_files(self.project)
+
+        self.assertEqual(dropped, ["changelog.md"])
+        self.assertFalse(self.project.joinpath("changelog.md").exists())
+
+    def test_a_stale_changelog_is_removed_even_when_nothing_else_changes(self) -> None:
+        # Publish, then re-add the retired name: the next run must still clear it.
+        self.write_asset("app-release.apk", b"apk")
+        self.mirror("v.3")
+        self.project.joinpath("changelog.md").write_text("# old", encoding="utf-8")
+
+        self.mirror("v.3")
+
+        self.assertFalse(self.project.joinpath("changelog.md").exists())
+        self.assertEqual(self.names(), ["app-release.apk", RELEASE_NOTES_NAME])
+
+    def test_dry_run_leaves_the_retired_name_alone(self) -> None:
+        self.project.mkdir(parents=True)
+        retired = self.project / "changelog.md"
+        retired.write_text("# old", encoding="utf-8")
+        self.write_asset("app-release.apk")
+
+        self.mirror(dry_run=True)
+
+        self.assertTrue(retired.exists(), "a dry run must not delete anything")
 
 
 class RefusalTests(MirrorHarness):
@@ -189,46 +241,46 @@ class DryRunTests(MirrorHarness):
         report = self.mirror(dry_run=True)
 
         self.assertEqual(published.read_bytes(), b"old")
-        self.assertNotIn(CHANGELOG_NAME, [p.name for p in self.project.iterdir()])
+        self.assertNotIn(RELEASE_NOTES_NAME, [p.name for p in self.project.iterdir()])
         self.assertTrue(report.dry_run)
         self.assertEqual(report.removed, ("old.apk",))
 
 
-class ChangelogTests(MirrorHarness):
-    def test_changelog_is_deterministic_for_identical_inputs(self) -> None:
+class ReleaseNotesTests(MirrorHarness):
+    def test_release_notes_are_deterministic_for_identical_inputs(self) -> None:
         self.write_asset("app-release.apk", b"apk")
 
         self.mirror("v.9")
-        one = self.project.joinpath(CHANGELOG_NAME).read_bytes()
+        one = self.project.joinpath(RELEASE_NOTES_NAME).read_bytes()
         self.mirror("v.9")
-        two = self.project.joinpath(CHANGELOG_NAME).read_bytes()
+        two = self.project.joinpath(RELEASE_NOTES_NAME).read_bytes()
 
         self.assertEqual(one, two)
 
-    def test_changelog_records_version_commit_and_the_apk_hash(self) -> None:
+    def test_release_notes_record_version_commit_and_the_apk_hash(self) -> None:
         self.write_asset("app-release.apk", b"apk-bytes")
 
         self.mirror("v.7", commit="cafebabe", published_at="2026-12-07T10:00:00Z")
 
-        text = self.project.joinpath(CHANGELOG_NAME).read_text(encoding="utf-8")
+        text = self.project.joinpath(RELEASE_NOTES_NAME).read_text(encoding="utf-8")
         self.assertIn("# v.7", text)
         self.assertIn("cafebabe", text)
         self.assertIn("2026-12-07T10:00:00Z", text)
         self.assertIn(hashlib.sha256(b"apk-bytes").hexdigest(), text)
         self.assertIn("app-release.apk", text)
 
-    def test_changelog_says_the_aab_lives_on_the_release_page(self) -> None:
+    def test_release_notes_say_the_aab_lives_on_the_release_page(self) -> None:
         self.write_asset("app-release.apk")
 
         self.mirror()
 
-        text = self.project.joinpath(CHANGELOG_NAME).read_text(encoding="utf-8")
+        text = self.project.joinpath(RELEASE_NOTES_NAME).read_text(encoding="utf-8")
         self.assertIn(".aab", text)
         self.assertIn("release page", text)
 
-    def test_build_changelog_rejects_an_empty_version(self) -> None:
+    def test_build_release_notes_rejects_an_empty_version(self) -> None:
         with self.assertRaises(ReleaseMirrorError):
-            build_changelog(
+            build_release_notes(
                 version="", published_at="", commit="",
                 assets={"a.apk": self.write_asset("a.apk")},
             )

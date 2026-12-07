@@ -34,7 +34,7 @@ app/
   src/main/
     AndroidManifest.xml         application, MainActivity, WidgetOverlayService, WidgetBootReceiver, backup rules
     cpp/                        sentinel.cpp + CMakeLists.txt → libsentinel.so (signer/package re-check at load)
-    assets/                     311 files: 74 JSON datasets + 237 WebP images (see data.md)
+    assets/                     1,130 files: 75 JSON datasets + 1,055 WebP images (see data.md)
     java/com/mlbb/plus/
       MLBBPlusApplication.kt    first gate: Sentinel.arm() + IntegrityGuard.assertUntampered()
       security/                 IntegrityPolicy, IntegrityGuard, IntegrityChecks, IntegritySignals, Sentinel,
@@ -58,10 +58,12 @@ app/
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
   src/test/                     26 JVM test files, 220 tests (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
-                                release-asset mirror, hardening gate; 13 test modules (312 tests) — see pipeline.md
-.github/workflows/              release.yml (CI + data refresh + CDN + release), extract.yml, delete-branches.yml
+                                release-asset mirror, hardening gate; 13 test modules (323 tests) — see pipeline.md
+.github/workflows/              release.yml (CI + data refresh + CDN + release), plus cleanup-artifacts,
+                                delete-branches and delete-workflow-runs maintenance dispatch jobs
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
-skills/                         agent skills router + codebase-quality-review
+rs/                             repo-skill.md, the /rs trigger that fetches the skill picker and routes a
+                                task to one skill in heighxomium/repo.cdn
 ```
 
 ## 3. Startup and data loading

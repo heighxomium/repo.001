@@ -63,8 +63,8 @@ The bubble drags anywhere, docks to remembered positions per orientation, and is
 | Hero catalogue + lore, skills, stats, build, synergies | 133 | curated catalogue; matchups from the MLBB Meta Analyser snapshot with MLBBHub fallback | bundled; refreshed by the producers |
 | Tier snapshot | 133 (S+ 18, S 16, A 32, B 46, C 21) | MLBBDex tier list, 2026-11-23 | per patch |
 | Measured rates + rankings block | 133 tracked heroes | Rone Arena API, all ranks, trailing 7 days | `update_datasets` |
-| Rone enrichment (skill cooldowns/tags/priority, combos, matchup deltas, 7-day trend) | in the bundled generation since the 2026-12-05 refresh, except combos/skill priority (the `detail` stage failed in run #302 — see [`data.md`](data.md) §8) | Rone Arena API | `update_datasets` |
-| Academy tables | 12 spells, 20 talents, 7 roles, 184 equipment entries | Rone Academy API | `update_datasets` |
+| Rone enrichment (skill cooldowns/tags/priority, combos, matchup deltas, 7-day trend) | in the bundled generation since the 2026-12-05 refresh, including combos (132 of 133 heroes) and skill order (126 of 133) | Rone Arena API | `update_datasets` |
+| Academy tables | 12 spells, 26 talents, 7 roles, 184 equipment entries | Rone Academy API | `update_datasets` |
 | Academy per-hero builds and duration series | 133 rows, all populated in the bundled generation (hero 122 only in the captured seed) | Rone Academy API | `update_datasets` |
 | Item catalogue + price, stats, description, build path, matchups | 99 | Fandom Equipment wiki snapshot (2026-11-26) | bundled |
 | Patch notes | 2.2.23 | curated | per patch |
@@ -96,7 +96,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
 | Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
 | Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, CDN mirror and release |
-| Tests | 162 JVM unit tests in 17 files (JUnit 4, Robolectric), 196 Python tests |
+| Tests | 220 JVM unit tests in 26 files (JUnit 4, Robolectric), 323 Python tests in 13 modules |
 
 ## 8. Quality gates
 

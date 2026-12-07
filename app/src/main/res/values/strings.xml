@@ -111,6 +111,7 @@
     <string name="settings_autostart_steps">On the next screen, find MLBB Plus and enable ‘Autostart’ / ‘Auto-launch’, then return to this app.</string>
     <string name="settings_battery_detail">Your phone\'s battery manager (MIUI: Background autostart) may stop the guide while you are in-game unless background activity is allowed.</string>
     <string name="settings_open_background">Open background settings</string>
+    <string name="home_open_autostart_settings">Open autostart / battery settings</string>
     <string name="settings_battery_steps">On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.</string>
     <string name="settings_kb_title">Help &amp; Knowledge Base</string>
     <string name="settings_kb_subtitle">Meta, hero tiers, rotation, CC matrix, battle spell CDs &amp; objective timers</string>

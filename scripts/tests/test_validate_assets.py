@@ -651,3 +651,69 @@ class ValidateAssetsTierVocabularyIsPinnedTests(unittest.TestCase):
         thresholds = _module_constant(producer_path, "TIER_THRESHOLDS")
         self.assertEqual(tuple(name for name, _ in thresholds), tuple(order[:-1]))
         self.assertEqual(order[-1], "C")
+
+
+class ValidateAssetsImageManifestTests(_ValidatorHarness):
+    """The image stage's provenance file must not break the dataset-manifest sync.
+
+    Regression for the first live `update_datasets` run (Worker (Main) #47693006311):
+    pre-flight passed on a checkout with no `icons/`, then `build_image_assets.py`
+    wrote `icons/manifest.json`, and the post-build validation failed with "on disk
+    but not in Kotlin: ['icons/manifest.json']" — because DatasetStore.allPaths lists
+    only downloadable datasets, and this file is build-time provenance the app never
+    reads. The failure was invisible until the image stage first succeeded.
+    """
+
+    def _write_manifest(self, families=None):
+        path = self.assets_dir / "icons" / "manifest.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps({"schemaVersion": 1, "updated": "2026-12-07",
+                        "families": families or {}}),
+            encoding="utf-8",
+        )
+        return path
+
+    def test_manifest_alone_passes(self):
+        self._write_manifest()
+        self.assert_passes(self.run_validator())
+
+    def test_manifest_with_claimed_icons_passes(self):
+        import hashlib
+
+        icon = self.assets_dir / "icons" / "skills" / "901.webp"
+        icon.parent.mkdir(parents=True, exist_ok=True)
+        blob = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 40
+        icon.write_bytes(blob)
+        self._write_manifest({"skills": {"icons/skills/901.webp": {
+            "sha256": hashlib.sha256(blob).hexdigest(),
+            "bytes": len(blob),
+            "source": "https://example.invalid/skills/901.webp",
+            "fetchedAt": "2026-12-07",
+        }}})
+        self.assert_passes(self.run_validator())
+
+    def test_other_json_under_icons_still_fails(self):
+        # The exemption is for one provenance file, not for the whole directory:
+        # a forgotten dataset there would otherwise slip into the updater unchecked.
+        self._write_manifest()
+        (self.assets_dir / "icons" / "skills-index.json").write_text("{}", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("unexpected JSON under assets/icons/", result.stdout)
+
+    def test_manifest_integrity_drift_still_fails(self):
+        import hashlib
+
+        icon = self.assets_dir / "icons" / "spells" / "902.webp"
+        icon.parent.mkdir(parents=True, exist_ok=True)
+        icon.write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x01" * 40)
+        self._write_manifest({"spells": {"icons/spells/902.webp": {
+            "sha256": hashlib.sha256(b"different").hexdigest(),
+            "bytes": 48,
+            "source": "https://example.invalid/spells/902.webp",
+            "fetchedAt": "2026-12-07",
+        }}})
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("sha256 drifted", result.stdout)

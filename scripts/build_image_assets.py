@@ -708,13 +708,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         catalog_ids = _catalog_item_ids(assets_dir / "catalog" / "items.json") if "items" in families else None
         targets = collect_targets(source, families, catalog_item_ids=catalog_ids)
         LOGGER.info("image targets: %d (%s)", len(targets), ", ".join(families))
-        build(
+        document = build(
             targets,
             assets_dir,
             transport=image_http_get,
             dry_run=args.dry_run,
             manifest=manifest,
         )
+        if args.dry_run:
+            return 0
+        # Self-check before the post-build validator runs: a manifest that disagrees
+        # with the bytes on disk, or a leftover file no entry claims, used to surface
+        # only after every stage had already finished (Worker (Main) #47693006311).
+        problems = verify_manifest(assets_dir, document)
+        orphans = manifest_orphans(assets_dir, document, families=families)
+        # items/portraits/ holds a curated legacy set that predates the manifest, so an
+        # unclaimed file there is a warning; every other family is fully producer-owned,
+        # and an unclaimed file is a stale leftover that breaks the post-build validator.
+        hard_orphans = [o for o in orphans if not o.startswith("items/")]
+        for soft in (o for o in orphans if o.startswith("items/")):
+            LOGGER.warning("%s is not in the manifest (curated legacy file?)", soft)
+        if problems or hard_orphans:
+            for problem in problems[:5]:
+                LOGGER.error("%s", problem)
+            for orphan in hard_orphans[:5]:
+                LOGGER.error("unclaimed file under a family directory: %s", orphan)
+            raise RoneError(
+                f"image output failed its own check: {len(problems)} manifest problem(s), "
+                f"{len(hard_orphans)} unclaimed file(s)"
+            )
         return 0
 
     try:

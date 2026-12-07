@@ -786,9 +786,26 @@ else:
         for type_id in type_ids:
             kt_paths.add(f"guides/{role}/{type_id}/profile.json")
             kt_paths.add(f"guides/{role}/{type_id}/steps.json")
-    disk_paths = {p.relative_to(ASSETS).as_posix() for p in ASSETS.rglob("*.json")}
+    # Build-time provenance, not a downloadable dataset file: icons/manifest.json is
+    # written by build_image_assets.py and recorded here, and the app never reads it
+    # (the .webp bytes it describes are bundled, not downloaded). It is therefore not
+    # part of DatasetStore.allPaths, so it must not count as an unlisted dataset.
+    BUILD_ONLY_ASSET_JSON = {"icons/manifest.json"}
+    disk_paths = {
+        p.relative_to(ASSETS).as_posix()
+        for p in ASSETS.rglob("*.json")
+        if p.relative_to(ASSETS).as_posix() not in BUILD_ONLY_ASSET_JSON
+    }
     only_disk = sorted(disk_paths - kt_paths)
     only_kotlin = sorted(kt_paths - disk_paths)
+    # Only the exact provenance file is exempt; any *other* JSON under icons/ is a
+    # dataset the updater would try to download, so it must still be declared.
+    stray_icons_json = sorted(
+        p for p in disk_paths if p.startswith("icons/") and p.endswith(".json")
+    )
+    check(not stray_icons_json,
+          f"unexpected JSON under assets/icons/ (only {sorted(BUILD_ONLY_ASSET_JSON)} may live there): "
+          f"{stray_icons_json[:5]}")
     check(
         not only_disk and not only_kotlin,
         "DatasetStore.kt manifest does not match the files on disk "

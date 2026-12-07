@@ -22,6 +22,11 @@
     <string name="guide_mini_return">Return to the floating bubble</string>
 
     <!-- Shared component & screen labels -->
+    <string name="nav_home">Home</string>
+    <string name="nav_heroes">Heroes</string>
+    <string name="nav_items">Items</string>
+    <string name="nav_patch">Patch</string>
+    <string name="nav_settings">Settings</string>
     <string name="action_back">Back</string>
     <string name="action_clear">Clear</string>
     <string name="action_clear_filters">Clear filters</string>
@@ -46,6 +51,10 @@
     <string name="hero_tab_stats">Stats</string>
     <string name="hero_tab_builds">Builds</string>
     <string name="hero_tab_matchups">Matchups</string>
+    <string name="item_tab_overview">Overview</string>
+    <string name="item_tab_build_path">Build Path</string>
+    <string name="item_tab_usage">Usage</string>
+    <string name="item_tab_hero_links">Hero Links</string>
 
     <!-- Hero detail: Matchups tab — the three relation groups of the official API (assist / strong / weak) -->
     <string name="matchups_good_with">GOOD WITH</string>

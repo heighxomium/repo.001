@@ -27,7 +27,7 @@ State: `AppViewModel` exposes `AppUiState` (data readiness, hero/item counts, pa
 
 ## 3. Home
 
-`HomeScreen` — the role guide panel and the overlay launcher. Two exposed dropdowns — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — drive everything below:
+`HomeScreen` — the role guide panel and the overlay launcher. Two exposed dropdowns — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — drive everything below. They sit side by side when the card has room and stack below 340 dp of available card width so longer playstyle labels stay readable.
 
 - `AppTopBar` ("$role guide • Patch …") and a **launch card**: `AppButton` **Launch Widget** (`home_launch_button`; **Enable Widget** while the overlay permission is missing — it then opens the Android permission screen and explains "Display over other apps"), a status line "Overlay is currently running" / "Overlay is idle — ready to launch", the permission state, and — when the OEM has a separate autostart/battery switch — a battery/autostart line with "Open autostart / battery settings" (`BackgroundStartSettings.resolveBackgroundStart`). Launching runs the launch gate, checks `Settings.canDrawOverlays` and starts `WidgetOverlayService` with the selected role and type (`MainActivity.launchWidget`).
 - The **guide card** ("{Role} Guide", badge **PERMISSION ON** / **SETUP NEEDED**): when the role's guide file is missing, a notice that the overlay still gives the timer, Turtle / Lord tracker and spell cooldowns; otherwise badges "PATCH …" or "GUIDE <patch> • OLDER THAN <live patch>", "{n} TYPES", "{m} STEPS", "UPDATED <date>", then the two `AppExposedDropdown`s — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — and the selected type's blurb and playstyle line.
@@ -40,7 +40,7 @@ Data: `GameData.guides[role]` (`guides/<lane>/meta.json` + `<type>/profile.json`
 
 ### 4.1 Heroes list (`HeroesScreen`)
 
-Top to bottom: `AppTopBar` ("Hero Explorer", "Patch … • N heroes") → search (`heroes_search_input`) → **one chip row**: a leading **Filters** `AssistChip` (`heroes_filters_chip`, "Filters • n" when tier or lane is active) followed by role chips (`hero_role_chip_<role>`) → count / Clear (`heroes_clear_filters`) / layout toggle (`heroes_layout_toggle`) / sort (`heroes_sort_button`) → content.
+Top to bottom: `AppTopBar` ("Hero Explorer", "Patch … • N heroes") → search (`heroes_search_input`, matches hero name, title, primary role, or secondary role; the keyboard Search action dismisses the IME) → **one chip row**: a leading **Filters** `AssistChip` (`heroes_filters_chip`, "Filters • n" when tier or lane is active) followed by role chips (`hero_role_chip_<role>`) → count / Clear (`heroes_clear_filters`) / layout toggle (`heroes_layout_toggle`) / sort (`heroes_sort_button`) → content.
 
 - **Filters sheet** (`ModalBottomSheet`): TIER chips with band sizes ("S+ • 18", `hero_tier_chip_<tier>`), LANE chips (`hero_lane_chip_<lane>`), Clear (`heroes_filters_clear`), "Show N heroes" (`heroes_filters_show`).
 - **Sorts:** Recommended (tier, then win rate), Meta rank (`compositeRank`, untracked last), Win rate, Pick rate, Ban rate (live stats first), Name.
@@ -69,7 +69,7 @@ Sorts (`ItemSort`): Recommended, Price: low to high (button shows "Price ↑"), 
 
 ### 5.2 Item Detail
 
-Header: icon, name, price, category, tier. Four tabs (`item_tab_<name>`):
+Header: icon, name, price, category, tier. Four localized tabs (`item_tab_overview`, `item_tab_build_path`, `item_tab_usage`, `item_tab_hero_links`):
 
 | Tab | Content |
 |---|---|

@@ -90,6 +90,15 @@ private val LANE_ORDER = listOf("EXP Lane", "Mid Lane", "Roam", "Jungle", "Gold 
 
 private fun laneOrder(lane: String): Int = LANE_ORDER.indexOf(lane).let { if (it < 0) LANE_ORDER.size else it }
 
+/** Matches the explorer query against every user-facing hero identity field. */
+internal fun heroMatchesQuery(hero: Hero, query: String): Boolean {
+    val term = query.trim()
+    return term.isEmpty() || hero.name.contains(term, ignoreCase = true) ||
+        hero.title.contains(term, ignoreCase = true) ||
+        hero.role.contains(term, ignoreCase = true) ||
+        hero.secondaryRole?.contains(term, ignoreCase = true) == true
+}
+
 /** One row of the grouped list layout: a tier band header, or a hero under it. */
 private sealed interface HeroListEntry {
     data class Section(val tier: String, val count: Int) : HeroListEntry
@@ -172,12 +181,8 @@ fun HeroesScreen(
     val tierCounts = remember(allHeroes) { allHeroes.groupingBy { normalizedHeroTier(it.tier) }.eachCount() }
 
     val filtered = remember(query, selectedRole, selectedLane, selectedTier, sort, allHeroes) {
-        val q = query.trim().lowercase()
         val base = allHeroes.filter { hero ->
-            val matchesQuery = q.isBlank() ||
-                hero.name.lowercase().contains(q) ||
-                hero.title.lowercase().contains(q) ||
-                hero.role.lowercase().contains(q)
+            val matchesQuery = heroMatchesQuery(hero, query)
             val matchesRole = selectedRole == "All" ||
                 hero.role.equals(selectedRole, ignoreCase = true) ||
                 hero.secondaryRole?.equals(selectedRole, ignoreCase = true) == true

@@ -1,7 +1,7 @@
 {
   "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
   "gameVersion": "2.1.18",
-  "generatedAt": "2026-12-06T14:37:52Z",
+  "generatedAt": "2026-12-07T06:31:38Z",
   "provider": "Rone Arena API",
   "roles": [
     {
@@ -331,6 +331,6 @@
       "tier": 1
     }
   ],
-  "updated": "2026-12-06",
-  "version": "academy-2026-12-06"
+  "updated": "2026-12-07",
+  "version": "academy-2026-12-07"
 }

@@ -15,31 +15,31 @@ Everything the app displays comes from JSON and WebP files bundled under `app/sr
 
 ## 2. File map
 
-Sizes are the bundled generation on 2026-12-05, refreshed by `update_assets` (the captured seed the tests model is smaller — see §8). "Group" is the install-manifest group the file belongs to.
+Sizes and `version` strings are the bundled generation at this commit (refreshed by `update_assets` on 2026-12-07; the captured seed the tests model is smaller — see §8). "Group" is the install-manifest group the file belongs to.
 
 | Path | Size | `version` | Records | Read by |
 |---|---|---|---|---|
-| `catalog/heroes.json` | 108.7 KB | `2.2.23-tier-2026-11-23` | 133 heroes (+ `patchChanges`, `equipmentPatchChanges`) | `JsonLoader.loadHeroes` (base record), `loadPatchNotes` (patch manifest: `patchChanges`, `equipmentPatchChanges`, `patchDate`, `patchName`, `season`) |
-| `heroes/ranking.json` | 245.2 KB | updated 2026-12-05 | 133 rows + `tierSnapshot` + `rankings` block | merged into heroes; `rankings` read separately for the META STANDING card |
+| `catalog/heroes.json` | 108.9 KB | `2.2.23-tier-2026-11-23` | 133 heroes (+ `patchChanges`, `equipmentPatchChanges`) | `JsonLoader.loadHeroes` (base record), `loadPatchNotes` (patch manifest: `patchChanges`, `equipmentPatchChanges`, `patchDate`, `patchName`, `season`) |
+| `heroes/ranking.json` | 179.1 KB | `2.2.23-tier-2026-11-23` (updated 2026-12-07) | 133 rows + `tierSnapshot` + `rankings` block | merged into heroes; `rankings` read separately for the META STANDING card |
 | `heroes/lore.json` | 129.0 KB | — | 133 | merged (`lore`, `loreSource`, `loreSourceUrl`) |
-| `heroes/skills.json` | 143.0 KB | updated 2026-12-06 | 133 | merged (`skills[]`, `recommendedSpells`, `recommendedEmblem`) |
+| `heroes/skills.json` | 326.8 KB | `2.2.23-tier-2026-11-23` (updated 2026-12-06) | 133 | merged (`skills[]`, `recommendedSpells`, `recommendedEmblem`) |
 | `heroes/stats.json` | 33.6 KB | — | 133 | merged into `Hero.stats` (`HeroStats`: hp, hpGrowth, attack, attackGrowth, defense, magicDefense, movementSpeed, attackSpeed) — parsed, **not rendered** in the current UI |
 | `heroes/build.json` | 25.8 KB | — | 133 | merged (`coreBuild`, `coreItems`) |
-| `heroes/synergies.json` | 294.2 KB | — | 133 | merged (`counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst`, reasons, provenance) |
-| `heroes/academy.json` | 408.6 KB | updated 2026-12-05 | 133 full rows | merged (`builds[]`, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes`) |
+| `heroes/synergies.json` | 92.8 KB | `2.2.23-tier-2026-11-23` (updated 2026-12-07) | 133 | merged (`counters`, `counteredBy`, `synergies`, `bestPartners`, `goodWith`, `goodAgainst`, `badAgainst`, reasons, provenance) |
+| `heroes/academy.json` | 386.1 KB | `2.2.23-academy-2026-12-05` (updated 2026-12-07) | 133 full rows | merged (`builds[]`, `durationWinRate[]`, `durationLane`, `durationTotalWinRate`, `academyLanes`) |
 | `catalog/items.json` | 51.7 KB | `2.2.23-livegraph-2026-12-06` (updated 2026-12-06) | 101 items — 94 `active` + 7 `retired` blessings (+ `patchChanges`, 7 `notes`) | `JsonLoader.loadItems` (base record) |
 | `items/price.json` | 13.2 KB | — | 101 | merged (`price`, `sellPrice`, `priceType`, `priceNote`) |
 | `items/buildpath.json` | 43.7 KB | `2.2.23-livegraph-2026-12-06` (`buildTreeMetadata` 2026-12-06) | 101 | merged (`buildComponents[]`, `buildPath`, `buildPathIds`, `buildsInto`, `recipeTier`); **generated** by `build_academy_assets.py --stage buildpath` from the live Academy `targetequipid` graph joined by `catalogId`; `buildsInto` is the exact reverse edge, `quantityVerified` gates every `×N` badge |
 | `items/stats.json` | 31.3 KB | — | 101 | merged (`stats[]`, `statsDetailed[]`); numeric `value` scalars coerce to text instead of dropping the row |
 | `items/description.json` | 41.8 KB | — | 101 | merged (`description`, `passive`, `active`, `lore`) |
 | `items/matchup.json` | 44.8 KB | — | 101 | merged (`goodWith(Heroes)`, `goodAgainst(Heroes)`, `badAgainst(Heroes)`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `counters`, `counteredBy`) |
-| `academy/reference.json` | 9.5 KB | `academy-2026-12-05` (gameVersion 2.1.18) | `spells` 12, `talents` 20, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
-| `academy/equipment.json` | 90.5 KB | `academy-2026-12-06` | 184 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card; build-item ids join the catalogue by published name only |
-| `patches/latest.json` | 6.4 KB | `2.2.23` (`latest: true`) | 10 hero changes | `JsonLoader.loadPatchNotes` |
+| `academy/reference.json` | 10.9 KB | `academy-2026-12-07` (gameVersion 2.1.18) | `spells` 12, `talents` 26, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
+| `academy/equipment.json` | 112.0 KB | `academy-2026-12-07` | 184 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card; build-item ids join the catalogue by published name only |
+| `patches/latest.json` | 6.5 KB | `2.2.23` (`latest: true`) | 10 hero changes | `JsonLoader.loadPatchNotes` |
 | `guides/<lane>/meta.json` × 5 | — | per lane (`version`, `patch`, `updated`) | `types` index | `GuideLoader`, overlay `GuideModel` |
 | `guides/<lane>/<type>/profile.json` | — | — | 1 per type | `GuideLoader` |
 | `guides/<lane>/<type>/steps.json` | — | — | steps per type (286 total) | `GuideLoader` |
-| `heroes/portraits/<slug or id>.webp` (133), `items/portraits/<id>.webp` (99), `lanes/<lane>.webp` (5) | 2.2 MB + 0.9 MB + 88 KB | — | 224 px portraits (one 128 px), ~100 px item icons, 200 px emblems | `AssetImage` via Coil (`file:///android_asset/…`); hero portrait path = `heroes/portraits/<slug, else id>.webp`, item = `items/portraits/<id>.webp`; [`icons.md` §5](icons.md#5-lane-emblems-raster-art) |
+| `heroes/portraits/<slug or id>.webp` (133), `items/portraits/<id>.webp` (101), `lanes/<lane>.webp` (5), `icons/{skills,spells,talents,emblems,equipment}/` (816) | 1.3 MB + 470 KB + 78 KB + 3.2 MB | — | 224 px hero portraits (one 128 px), 128 px item icons (seven legacy 100 px), 200 px emblems, 96 px skill art, 128 px equipment art | `AssetImage` via Coil (`file:///android_asset/…`); hero portrait path = `heroes/portraits/<slug, else id>.webp`, item = `items/portraits/<id>.webp`; [`icons.md` §5](icons.md#5-lane-emblems-raster-art) |
 
 Sidecar files (`heroes/*`, `items/*`) are the unit of refresh: a producer rewrites one sidecar, the catalogue stays the spine.
 
@@ -120,19 +120,19 @@ The overlay adds `meta.objective_timers` (Turtle / Lord schedule, overriding the
 
 ## 8. Seed vs bundled generation coverage
 
-The captured seed (the generation the Python tests model) is a snapshot, not a full extraction. The bundled generation was refreshed by `update_assets` on 2026-12-05 and carries the full enrichment for every hero:
+The captured seed (the generation the Python tests model) is a snapshot, not a full extraction. The bundled generation was refreshed by `update_assets` on 2026-12-07 and carries the full enrichment for every hero:
 
-| Surface | Captured seed | Bundled generation (2026-12-05) |
+| Surface | Captured seed | Bundled generation (2026-12-07) |
 |---|---|---|
 | META STANDING (`rankings.heroes[]`) | every tracked hero (133) | every tracked hero (133) |
 | Tier / win / pick / ban columns | every hero | every hero |
 | Academy builds, duration chart, item usage | hero 122 and its three build items only | every hero (133) |
 | Rone enrichment (`winRateDelta`, `trendDays`) | **absent** — the keys default, the cards degrade (see §9) | every hero (133) |
-| Rone enrichment (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`) | **absent** | **still absent** — the `detail` stage failed in run #302 and left `skills.json` untouched |
+| Rone enrichment (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`) | **absent** | **present** — `combos` on 132 of 133 heroes, `skillOrder` on 126, `skillId` on 509 of 537 skills (written by the 2026-12-06 enrichment run) |
 | Lore, base stats, core build, synergies | every hero | every hero |
 | Guides | all five lanes, 26 types | all five lanes, 26 types |
 
-A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS and trend charts for every hero, but no COMBOS card and no skill cooldown chips until a dataset update produced with the `update_datasets` task of `release.yml` ([`pipeline.md`](pipeline.md)).
+A fresh install therefore shows the full list, tiers, META STANDING, POPULAR BUILDS, COMBOS and trend charts for every hero; one hero has no recorded combos, seven no recorded skill order, and 28 individual skills carry no `skillId`, so those cells fall back to the absent-safe rendering below rather than an empty card. The captured seed still lacks all of it, which is why the producer tests assert on the seed and the bundled generation is checked by `validate_assets.py` ([`pipeline.md`](pipeline.md)).
 
 ## 9. Known limits
 

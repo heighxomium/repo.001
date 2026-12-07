@@ -79,7 +79,7 @@ Offline, deterministic, run on laptop, in `update_assets`, `ci`, `sync_cdn` and 
 - `heroes/ranking.json` tier snapshot or `rankings` rows that do not resolve against the hero catalogue;
 - when present: Rone enrichment keys that are not measured (`winRateDelta` must come from a measured sample, `combos`, `skillOrder` well-formed).
 
-Warnings (do not fail) — the one on the current bundled generation is: six recommended talent names with no Academy talent entry (`Impure Rage`, `Inspiration`, `Seasoned Hunter`, `Swift`, `Weapon Master`, `Wilderness Blessing`). The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
+Warnings (do not fail) — on the current bundled generation there are two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the UI renders the tinted-tile fallback). The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
 
 ## 4. CDN mirror
 

@@ -14,7 +14,7 @@
 
 Android Studio (any release that supports AGP 9.1) or the command line both work. `local.properties` must point at the SDK (`sdk.dir=…`); it is git-ignored. `gradle.properties` sets `-Xmx4g`, parallel execution, configuration cache and 4 workers — lower them on a small machine.
 
-Device: Android 10+ (`minSdk 29`). Release APKs ship **arm64-v8a only**; debug APKs include every ABI so x86 emulators work.
+Device: Android 10+ (`minSdk 29`). Release APKs ship **arm64-v8a + armeabi-v7a** — one universal APK that installs on both 64-bit and 32-bit ARM devices; debug APKs include every ABI so x86 emulators work.
 
 ## 2. Build
 
@@ -29,7 +29,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 |---|---|---|
 | Application id | `com.mlbb.plus.debug` (`-debug` version suffix) | `com.mlbb.plus` |
 | R8 / resource shrinking | off | on (`proguard-android-optimize.txt` + `app/proguard-rules.pro`) |
-| ABIs | all | `arm64-v8a` |
+| ABIs | all | `arm64-v8a` + `armeabi-v7a` (universal) |
 | Native sentinel | built, **not armed** | built and armed at `Application.onCreate` |
 | Signing | AGP's auto-generated debug key | upload key from env, else the committed test key |
 | Installable next to the other variant | yes (different id) | yes |

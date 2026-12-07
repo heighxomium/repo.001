@@ -109,10 +109,12 @@ android {
           arguments += sentinelArgs("com.mlbb.plus")
         }
       }
-      // Native code for 64-bit ARM only (about 90 MB smaller than four ABIs). Debug builds keep
-      // every ABI so x86 emulators still run them. Add armeabi-v7a here if 32-bit phones matter.
+      // Universal release: one APK carries both ARM ABIs, so arm64 flagships and 32-bit
+      // armv7 phones install the same artifact (the hardening gate requires the sentinel
+      // under lib/arm64-v8a/ and lib/armeabi-v7a/). x86 / x86_64 stay debug-only, where
+      // every ABI is kept so emulators still run.
       ndk {
-        abiFilters += listOf("arm64-v8a")
+        abiFilters += listOf("arm64-v8a", "armeabi-v7a")
       }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
@@ -206,7 +208,7 @@ dependencies {
 
   // Runtime hardening lane (docs/main/hardening.md): root indication for the Settings
   // security card. Apache-2.0; ships arm64-v8a plus the other three ABIs, like the app's
-  // other dependencies (the release APK keeps arm64-v8a only).
+  // other dependencies (the release APK keeps arm64-v8a and armeabi-v7a).
   implementation(libs.rootbeer)
 
   testImplementation(libs.junit)

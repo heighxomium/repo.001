@@ -49,7 +49,13 @@ com.mlbb.plus.security.RootDetector -> com.mlbb.plus.security.RootDetector:
 
 def make_apk(
     path: Path,
-    entries=("AndroidManifest.xml", "classes.dex", "resources.arsc", "lib/arm64-v8a/libsentinel.so"),
+    entries=(
+        "AndroidManifest.xml",
+        "classes.dex",
+        "resources.arsc",
+        "lib/arm64-v8a/libsentinel.so",
+        "lib/armeabi-v7a/libsentinel.so",
+    ),
 ) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
         for entry in entries:
@@ -201,6 +207,22 @@ class VerifyApkTests(unittest.TestCase):
         checks, failures = hardening.verify_apk(apk, None, None)
         self.assertEqual(checks[1].status, "fail")
         self.assertIn("libsentinel.so", failures[0])
+
+    def test_arm64_only_apk_fails_the_universal_gate(self):
+        # The release output is universal (arm64-v8a + armeabi-v7a); an artifact that
+        # carries the sentinel under one ABI only is not the build this gate accepts.
+        apk = make_apk(
+            self.root / "app.apk",
+            entries=(
+                "AndroidManifest.xml",
+                "classes.dex",
+                "resources.arsc",
+                "lib/arm64-v8a/libsentinel.so",
+            ),
+        )
+        checks, failures = hardening.verify_apk(apk, None, None)
+        self.assertEqual(checks[1].status, "fail")
+        self.assertIn("lib/armeabi-v7a/libsentinel.so", failures[0])
 
     def test_renamed_classes_pass_and_kept_classes_do_not_count(self):
         apk = make_apk(self.root / "app.apk")

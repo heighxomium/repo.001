@@ -94,7 +94,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 | Data | Bundled JSON under `app/src/main/assets/`, parsed with `org.json` into immutable models; a generated dataset is downloaded as a pinned generation and overlaid on the bundled one |
 | Images | Bundled WebP via Coil 3 |
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
-| Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, `arm64-v8a` release packaging |
+| Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
 | Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, CDN mirror and release |
 | Tests | 162 JVM unit tests in 17 files (JUnit 4, Robolectric), 196 Python tests |
 

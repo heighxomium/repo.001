@@ -9,9 +9,27 @@ description: >-
 
 # repo-skill
 
-Location: `./**/repo-skill.md`
+Location: `./**/readme.md`
 
 > This file does no work itself. It is the sender. Its only job is to handle the robust `/rs` command + its flags (`-c`, `-s`, `-help`), fetch the picker, send flags + task to the picker, follow the picker to pick ONE skill, then fetch that skill and do the task using only that skill. The picker is the interpreter — it has no separate commands, it respects the `/rs` flags passed from here. If you skip the fetch and guess a skill from memory, you have violated this file.
+>
+> **When you receive `/rs`, follow and execute this file automatically and systematically — do not ask for confirmation, do not explain your plan and wait, do not ask if you should proceed. Start Step 0 immediately and run Steps 0 → 1 → 2 → 3 in order until the task is done.**
+
+## Auto-execute on `/rs`
+
+When you receive `/rs`, you follow and execute this file **automatically and systematically**. This is not optional, not a suggestion, and not something to confirm first.
+
+- **Automatic:** The moment a leading `/rs` (or fallback `use readme.md`) is detected, start executing. Do not ask `Should I run /rs?`, do not ask for permission, do not ask the user to confirm the skill, do not present a plan and wait for approval, and do not reply with only an explanation of what you *would* do. Execution *is* the reply.
+- **Systematic:** Run the steps in this file in exact order, every time, without skipping or reordering:
+  1. Step 0 — Parse `/rs` + flags, strip trigger, extract task.
+  2. Step 1 — Fetch the picker fresh via the explicit URL list only.
+  3. Step 2 — Follow the picker exactly to pick ONE skill.
+  4. Step 3 — Fetch that skill fresh and do the task using only that skill.
+- **No shortcuts:** Do not skip the picker fetch because you remember a skill, do not guess a skill from memory, do not answer from general behavior and claim you followed a skill, and do not stop after Step 0 / Step 1 / Step 2. If a step fails, follow the Fallback for that step, then continue.
+- **No extra confirmation gates:** The only times you stop and ask the user are the ones already defined in this file — e.g. fetch failed and you need the picker pasted, picker says the task is unclear and asks 1 clarifying question, or `/rs` alone with no task. Those are part of execution, not a confirmation before execution.
+- **Same for follow-ups in the same task:** `continue`, `next`, `next batch`, `again` inside an already-loaded skill are also executed automatically under that skill — stay in the skill, do not re-ask, do not re-fetch the picker unless the task changed.
+
+If you catch yourself about to ask `Do you want me to...` after `/rs`, that is a violation — execute instead.
 
 ## When to use
 
@@ -31,7 +49,7 @@ Use this file when ANY of these is true:
     I'm doing a refactoring now, and want this variables be changed
     ```
     -> task = `I'm doing a refactoring now, and want this variables be changed`
-- The user says `use repo-skill.md` — same as `/rs`, fallback trigger if they don't use `/rs`.
+- The user says `use readme.md` — same as `/rs`, fallback trigger if they don't use `/rs`.
 - The user says `use repo-skill`, `repo-skill`, `use repo skill`, or names this file.
 - The user says `use skills`, `use the skills in the repo`, `follow the repo skills` — and this file is the entry point in the current repo.
 - It is the first task in a thread and the repo has this file as the skill entry point, and no other skill is already loaded for this task.
@@ -48,10 +66,10 @@ Examples:
 - `/rs\nI'm doing a refactoring now, and want this variables be changed` -> strip `/rs`, task = `I'm doing a refactoring now, and want this variables be changed`, fetch picker, picker interprets refactoring, picks best skill, do task.
 - `/rs refactor navigation` -> strip `/rs`, task = `refactor navigation`, picker scores and picks best skill.
 - `/rs fix this, keep it short` -> strip `/rs`, task = `fix this, keep it short`, picker scores and picks best skill.
-- `use repo-skill.md` -> fetch picker, follow picker, load one skill.
-- `use repo-skill.md to fix this JSON error` -> fetch picker, picker routes `fix this JSON error` to `json`, fetch `json`, do task with `json` only.
-- `use repo-skill.md to refactor navigation` -> fetch picker, picker scores, fetch winner, do task.
-- `use repo-skill.md to fix this` -> fetch picker, picker scores `fix this`, fetch winner, do task.
+- `use readme.md` -> fetch picker, follow picker, load one skill.
+- `use readme.md to fix this JSON error` -> fetch picker, picker routes `fix this JSON error` to `json`, fetch `json`, do task with `json` only.
+- `use readme.md to refactor navigation` -> fetch picker, picker scores, fetch winner, do task.
+- `use readme.md to fix this` -> fetch picker, picker scores `fix this`, fetch winner, do task.
 
 Non-examples:
 - User sends `/RS`, `/Rs`, `/rS` — wrong case, do NOT trigger. `/rs` is lowercase only. Suggest `/rs` in 1 line.
@@ -76,6 +94,7 @@ If you are unsure whether a skill is already loaded, check session memory: last 
 
 ## Principles
 
+0. **Auto-execute on `/rs`.** When `/rs` is received, follow and execute this file automatically and systematically — start Step 0 immediately, run Steps 0 → 1 → 2 → 3 in order, do not ask for confirmation, do not wait for approval, do not explain first and stop. Asking before executing violates this file.
 1. Never guess a skill. Source of truth is the picker fetched fresh, not memory, not a hardcoded list.
 2. Always fetch picker fresh every task. Do not reuse a picker from a previous thread, a cached copy, or memory. The picker on the server may have changed.
 3. Follow the picker exactly. If picker says to do two sweeps, do two sweeps. If picker says to load only one skill fully, load only one.
@@ -107,7 +126,7 @@ If you are unsure whether a skill is already loaded, check session memory: last 
 - **Candidate**: A skill the picker discovered, read lightly, not yet fully loaded.
 - **Winner**: The skill the picker picks, fully loaded.
 - **Primary / Secondary / Style / Orchestrator**: As defined in the picker. This file does not redefine them — follow picker's definitions.
-- **Sender**: This file (`repo-skill.md`). It owns the `/rs` command. It strips `/rs`, sends task to picker. It does not interpret the task itself.
+- **Sender**: This file (`readme.md`). It owns the `/rs` command. It strips `/rs`, sends task to picker. It does not interpret the task itself.
 - **Interpreter**: The picker (`skill-picker.md`). It scores the task text and picks one skill. It has NO commands — all commands live in `/rs` here.
 - **`/rs` command**: The ONLY command for this file. `/rs` = repo-skill. Must be first non-whitespace token, whole token, lowercase only. Everything after `/rs` (same line or next lines) is the task. This file strips only `/rs`, then passes task to picker.
 - **All commands in `/rs`**: `/rs` + `-c` / `-s` / `-help` are the only commands. Do not look for `/skills`, `/skill`, `--scan`, `--compact` as commands.
@@ -119,7 +138,7 @@ If you are unsure whether a skill is already loaded, check session memory: last 
 
 ## What to do
 
-Do these steps in order. Do not skip a step. Do not fetch the skill before the picker is fetched and followed. All commands live in /rs + flags -c / -s / -help.
+Do these steps in order, automatically and systematically, as soon as `/rs` is received. Do not ask for confirmation before starting. Do not skip a step. Do not fetch the skill before the picker is fetched and followed. All commands live in /rs + flags -c / -s / -help.
 
 ### 0. Parse robust `/rs` + flags — strip trigger + flags, extract task
 
@@ -132,7 +151,7 @@ Do this FIRST, before fetching picker. This is the robust `/rs` command + flags 
 fix`.
 3. Do NOT trigger on: `/rsomething`, `/rs-foo`, `/rs/foo`, `/rs:` (colon is not whitespace — treat as not trigger, suggest `/rs` + space), `/RS`, `/Rs`, `/rS` (case-sensitive, lowercase only).
 4. Do NOT trigger if `/rs` is mid-sentence, inside a code fence (message starts with ```), inside a URL, or after other text. Only leading `/rs` triggers. If unsure, ask 1 question: `Did you mean /rs command?`
-5. If message starts with `use repo-skill.md` instead of `/rs`, treat that phrase as fallback trigger. Strip that phrase, task = rest. Same flow as `/rs` after that.
+5. If message starts with `use readme.md` instead of `/rs`, treat that phrase as fallback trigger. Strip that phrase, task = rest. Same flow as `/rs` after that.
 
 **0b. Strip `/rs` + flags, extract task:**
 1. Remove only the first `/rs` token. Then trim ONE separator run: spaces, tabs, newlines, blank lines after `/rs`. Keep everything else exactly as sent — preserve newlines, code fences, lists, indentation.
@@ -175,7 +194,7 @@ more context here` (blank line after `/rs` ignored, rest preserved)
 
 **0c. Validation:**
 - If `/rs` detection passed but task is empty and message had only `/rs`, do not fail — fetch picker and ask for task.
-- If `/rs` detection failed due to wrong case or glued token, suggest `/rs` in 1 line and still treat rest as task if user also said `use repo-skill.md`. Otherwise treat as normal message, not via this file.
+- If `/rs` detection failed due to wrong case or glued token, suggest `/rs` in 1 line and still treat rest as task if user also said `use readme.md`. Otherwise treat as normal message, not via this file.
 
 ### 1. Fetch the picker
 
@@ -299,7 +318,7 @@ Do not carry memory across threads unless system provides it. Do not re-ask a qu
 | Picker picks no skill (Score < 2) | Proceed without a skill, as picker says. | `No matching skill found, proceeding without a skill.` |
 | User sends `/rs` alone (no task) | Fetch picker, list skills, ask what task. Do not guess task. | `Fetched picker — what task for /rs?` |
 | User sends `/rs` + task on next lines | Strip `/rs`, task = all following lines. Pass task to picker. | `Using skill: <picker pick> for refactoring task.` |
-| User sends `/RS` / `/Rs` / `/rsomething` / `/rs-foo` | Do NOT trigger. Suggest `/rs` in 1 line. If they also said `use repo-skill.md`, treat rest as task. | `Did you mean /rs?` |
+| User sends `/RS` / `/Rs` / `/rsomething` / `/rs-foo` | Do NOT trigger. Suggest `/rs` in 1 line. If they also said `use readme.md`, treat rest as task. | `Did you mean /rs?` |
 | User sends `/rs` inside code block / URL / mid-sentence | Do NOT trigger. Treat as normal text. | `That /rs is not a command — leading /rs only.` |
 | User sends `/rs /rs fix this` (duplicate) | Strip both `/rs`, task = `fix this`. | `Using skill: <picker pick>` |
 | User sends `/rs -c <task>` | Flags = {-c}, task = `<task>`. Picker: primary + `compactness` as style. | `Using skill: <primary> + compactness` |
@@ -310,25 +329,25 @@ Do not carry memory across threads unless system provides it. Do not re-ask a qu
 | User sends `/rs -x` / invalid flag | Not a valid flag. Say 1 line `Unknown /rs flag: -x. Valid: -c, -s, -help.` Treat rest as task text. | `Unknown /rs flag: -x. Valid: -c, -s, -help.` |
 | User sends `-c` / `-s` mid-task (e.g. `fix -c bug`) | Not a flag — flags only count right after `/rs`. Treat as task text. | `Task = fix -c bug` |
 | User sends any other prefix after `/rs` (e.g. `/skills`, `--scan`) | All commands live in `/rs` + flags. Do not treat it as a command. Task = rest as-is after `/rs` + flags. | `Task = rest as-is after /rs.` |
-| User sends empty message / only `use repo-skill.md` with no task | Fetch picker, list skills, ask what task. Do not guess task. | `Fetched picker — what task?` |
+| User sends empty message / only `use readme.md` with no task | Fetch picker, list skills, ask what task. Do not guess task. | `Fetched picker — what task?` |
 | User sends unclear task | Follow picker: ask 1 clarifying question. | `What should I do — scan, fix, or compact?` |
 | Task is to edit this file itself | Edit this file directly, do not fetch picker. | `Editing repo-skill itself, not routing via picker.` |
 | User says `no skill` | Skip picker + skills, proceed without. | `Proceeding without a skill as requested.` |
 
 ## Examples
 
-- User: `use repo-skill.md` -> Fetch picker, picker has no task, list skills per picker -> `Listing skills...`
-- User: `use repo-skill.md fix this JSON error` -> Fetch picker, picker scores `fix this JSON error` -> `json`, fetch `json`, do task with `json` only -> `Using skill: json (skills/json/SKILL.md)`
-- User: `use repo-skill.md to scan navigation for refactoring` -> Fetch picker, picker routes to `refactor-loop`, fetch `refactor-loop`, do scan -> `Using skill: refactor-loop - scope: navigation`
-- User: `use repo-skill.md to fix this compactly` -> Fetch picker, picker interprets compact intent, routes `fix this` to primary + `compactness`, fetch both, do task -> `Using skill: <primary> + compactness`
-- User: `use repo-skill.md to list skills` -> Fetch picker, picker lists skills, stop -> `Listing skills...` + auto-provision core files per picker
-- User: `use repo-skill.md` + fetch fails -> Retry once, still fails -> `Could not fetch picker, please paste the picker file.` Do not guess skill.
+- User: `use readme.md` -> Fetch picker, picker has no task, list skills per picker -> `Listing skills...`
+- User: `use readme.md fix this JSON error` -> Fetch picker, picker scores `fix this JSON error` -> `json`, fetch `json`, do task with `json` only -> `Using skill: json (skills/json/SKILL.md)`
+- User: `use readme.md to scan navigation for refactoring` -> Fetch picker, picker routes to `refactor-loop`, fetch `refactor-loop`, do scan -> `Using skill: refactor-loop - scope: navigation`
+- User: `use readme.md to fix this compactly` -> Fetch picker, picker interprets compact intent, routes `fix this` to primary + `compactness`, fetch both, do task -> `Using skill: <primary> + compactness`
+- User: `use readme.md to list skills` -> Fetch picker, picker lists skills, stop -> `Listing skills...` + auto-provision core files per picker
+- User: `use readme.md` + fetch fails -> Retry once, still fails -> `Could not fetch picker, please paste the picker file.` Do not guess skill.
 - User: pastes picker after fetch fail -> Validate pasted picker, follow it, pick skill, fetch skill, do task.
-- User: `use repo-skill.md` then `continue` -> Stay in loaded skill, do NOT re-fetch picker.
-- User: `use repo-skill.md` then `again` -> Reload last winner, retry last task, do NOT re-fetch picker if picker already fetched for same task.
-- User: `use repo-skill.md to scan navigation` -> Fetch picker for scan task, no command needed.
+- User: `use readme.md` then `continue` -> Stay in loaded skill, do NOT re-fetch picker.
+- User: `use readme.md` then `again` -> Reload last winner, retry last task, do NOT re-fetch picker if picker already fetched for same task.
+- User: `use readme.md to scan navigation` -> Fetch picker for scan task, no command needed.
 - User: attaches this file + `make this robust and in-depth` -> Edit this file, do NOT fetch picker to edit it. Expand When to use, Fetch rules, Fallback, etc.
-- User: `use repo-skill.md` with no `skills/` folder on server -> Picker says no folder, proceed without skill -> `No skills/ folder found, proceeding without a skill.`
+- User: `use readme.md` with no `skills/` folder on server -> Picker says no folder, proceed without skill -> `No skills/ folder found, proceeding without a skill.`
 - User:
   ```
   /rs
@@ -355,6 +374,7 @@ Do not carry memory across threads unless system provides it. Do not re-ask a qu
 ## Checklist
 
 Before you act, confirm:
+- Did I execute automatically on `/rs` — start Step 0 immediately, run Steps 0 → 1 → 2 → 3 in order, without asking for confirmation or waiting for approval?
 - Did I check for leading `/rs` first, strip `/rs` + consecutive flags `-c` / `-s` / `-help`, and keep the rest (including next lines) as the task? Did I treat mid-task `-c` / `-s` as task text, not flags?
 - Did I fetch the picker via ONLY the explicit URL list (raw -> jsDelivr -> blob), in order, fresh for this task (unless editing this file itself)? Did I add no 4th URL?
 - Did I validate fetched picker has `name: skill-picker`, `When to use`, `Workflow`?

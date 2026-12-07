@@ -18,6 +18,7 @@ if str(Path(__file__).resolve().parents[2]) not in sys.path:
 
 from scripts.rone_client import (
     API_BASES,
+    MAX_ATTEMPTS,
     MAX_RESPONSE_BYTES,
     MIN_REQUEST_INTERVAL_SECONDS,
     AllowlistedRedirectHandler,
@@ -158,19 +159,65 @@ class RetryTests(unittest.TestCase):
         request_json("/api/heroes/122", transport=transport, sleeper=lambda _: None)
         self.assertTrue(all(url.startswith("https://arena.fastapicloud.dev/") for url in requested))
 
-    def test_transport_failure_gives_up_after_bounded_attempts(self) -> None:
+    def test_transport_failure_fails_over_then_gives_up_at_the_ceiling(self) -> None:
+        # A transport failure means no response arrived, so there is no 503 body to
+        # read a failover hint from: the documented mirror hosts are tried instead of
+        # backing off against the same unreachable host.
+        requested: list[str] = []
         slept: list[float] = []
-        attempts = 0
 
         def transport(url: str, timeout: float) -> bytes:
-            nonlocal attempts
-            attempts += 1
+            requested.append(url)
             raise urllib.error.URLError("no route to host")
 
         with self.assertRaisesRegex(RoneError, "request failed"):
             request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
-        self.assertEqual(attempts, 3)
-        self.assertEqual(len(slept), 2)
+
+        # MAX_ATTEMPTS is a ceiling on network calls: with two documented hosts the
+        # second attempt fails over to the mirror, the third reuses it, then it stops.
+        self.assertEqual(len(requested), MAX_ATTEMPTS)
+        self.assertTrue(requested[0].startswith(API_BASES[0] + "/"))
+        self.assertTrue(requested[1].startswith(API_BASES[1] + "/"))
+        self.assertTrue(requested[2].startswith(API_BASES[1] + "/"))
+        # Failover itself must not sleep; only a retry against the same host backs off.
+        self.assertEqual(len(slept), 1)
+
+    def test_transport_failure_fails_over_to_the_mirror_and_succeeds(self) -> None:
+        # The exact CI shape: the primary's TLS handshake fails. The mirror serves the
+        # same code and data (docs/main/links.md), so the fetch must not abort.
+        requested: list[str] = []
+
+        def transport(url: str, timeout: float) -> bytes:
+            requested.append(url)
+            if url.startswith(API_BASES[0] + "/"):
+                raise urllib.error.URLError("TLS/SSL connection has been closed (EOF)")
+            return json.dumps(envelope([])).encode("utf-8")
+
+        payload = request_json("/api/heroes/122", transport=transport, sleeper=lambda _: None)
+
+        self.assertEqual(payload["code"], 0)
+        self.assertEqual(len(requested), 2)
+        self.assertTrue(requested[0].startswith(API_BASES[0] + "/"))
+        self.assertTrue(requested[1].startswith(API_BASES[1] + "/"))
+
+    def test_failover_host_is_the_one_kept_for_the_next_page(self) -> None:
+        # Pagination must continue on whichever host answered, not fall back to the
+        # primary for page 2 and fail again.
+        requested: list[str] = []
+        pages = [
+            {"code": 0, "data": {"total": 2, "records": [{"data": {"hero_id": 1}}]}},
+            {"code": 0, "data": {"total": 2, "records": [{"data": {"hero_id": 2}}]}},
+        ]
+
+        def transport(url: str, timeout: float) -> bytes:
+            requested.append(url)
+            if url.startswith(API_BASES[0] + "/"):
+                raise urllib.error.URLError("connection reset")
+            return json.dumps(pages[min(len(requested) - 2, 1)]).encode("utf-8")
+
+        fetch_pages("/api/heroes/rank", {}, transport=transport, sleeper=lambda _: None)
+
+        self.assertTrue(requested[-1].startswith(API_BASES[1] + "/"), requested)
 
 
 class PaginationTests(unittest.TestCase):

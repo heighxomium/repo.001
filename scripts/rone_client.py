@@ -139,6 +139,21 @@ def _alternative_base(exc: HTTPError) -> str | None:
         return None
 
 
+def _failover_base(base: str) -> str | None:
+    """The next documented host to try, or None when [base] is already the last one.
+
+    The two hosts are documented as mirrors serving the same code and data
+    (docs/main/links.md), so a connection-level failure on one is the case the
+    mirror exists for. Without this a TLS/connection error on the primary was
+    retried three times against the *same* dead host and aborted the run.
+    """
+    try:
+        index = API_BASES.index(base)
+    except ValueError:
+        return None
+    return API_BASES[index + 1] if index + 1 < len(API_BASES) else None
+
+
 def _get_with_retries(
     base: str,
     path: str,
@@ -149,10 +164,18 @@ def _get_with_retries(
 ) -> tuple[bytes, str]:
     """GET one URL, retrying transient failures and following a 503 failover hint.
 
+    A transport failure (DNS, TLS, connection reset, timeout) is different from an
+    HTTP error status: no response arrived at all, so there is nothing to read a
+    failover hint from. In that case the next documented mirror host is tried, because
+    the two hosts serve the same code and data; retrying a dead host only burns the
+    backoff budget. MAX_ATTEMPTS remains the ceiling on network calls either way.
+
     Returns the response body together with the base that produced it, so a
     paginating caller can keep using the host that answered.
     """
     body: bytes | None = None
+    # Every transport call consumes one attempt. A failover just changes the base for
+    # the *next* attempt, so MAX_ATTEMPTS stays the hard ceiling on network calls.
     for attempt in range(MAX_ATTEMPTS):
         url = build_url(base, path, params)
         try:
@@ -177,6 +200,15 @@ def _get_with_retries(
             )
             sleeper(delay)
         except (URLError, TimeoutError) as exc:
+            # No response arrived, so there is no 503 body to read a failover hint
+            # from. Move to an untried documented mirror instead of spending the
+            # remaining attempts against the same dead host; once every host has
+            # been tried, fall back to the ordinary backoff retry.
+            mirror = _failover_base(base)
+            if mirror is not None and attempt + 1 < MAX_ATTEMPTS:
+                LOGGER.warning("Rone API request failed (%s); failing over to %s", exc, mirror)
+                base = mirror
+                continue
             if attempt + 1 >= MAX_ATTEMPTS:
                 raise RoneError(f"Rone API request failed: {exc}") from exc
             delay = min(float(2 ** attempt), MAX_RETRY_AFTER_SECONDS)

@@ -221,6 +221,36 @@ the SHA `ci` tested: after a selected update the workflow checks out `main`, whi
 was superseded by later runs and the canvas was removed on 2026-12-06 without a post-fix
 verification recorded against it.
 
+### 2026-12-07 — second `update_datasets` run failed: no mirror failover on transport errors
+
+Worker (Main) #47752009351 got further than the last one — pre-flight passed and the
+image-manifest fix held — then **`Fetch Rone all-ranks / 7-day data`** failed after
+3 seconds, aborting the job before any other stage ran.
+
+- **Cause.** `rone_client._get_with_retries` retried a *transport* failure three times
+  against the **same host**. `API_BASES` documents two hosts as mirrors serving the same
+  code and data, and the code already fails over on an HTTP 503 that names
+  `alternative_endpoint` — but a TLS/connection failure produces no response, so there
+  is no body to read a hint from, and the mirror was never tried. Three near-instant
+  TLS failures plus 1s + 2s of backoff is exactly the 3 seconds the step took.
+- **Fix.** A transport failure now moves the next attempt to the next documented mirror
+  host; `MAX_ATTEMPTS` remains the hard ceiling on network calls (3), and a paginating
+  caller keeps whichever host answered. Reproduced the CI shape locally (primary
+  TLS-dead, mirror healthy): the fetch now succeeds in two calls.
+- **Also.** The rankings step was the only Rone-dependent stage **without**
+  `continue-on-error`, so an unreachable upstream aborted the entire refresh. It now
+  matches the enrichment and Academy stages: the exit code is still emitted as
+  `::error::` and still fails the step, but the post-build validator remains the real
+  gate. Safe because an untouched `ranking.json` still validates and the commit step
+  only commits when bytes changed.
+- **Why it was not visible earlier:** this is the first run since 2026-12-05 whose
+  rankings stage actually reached the network — the job used to die at the image
+  manifest first, and before that the image stage never shipped.
+
+Tests: `test_rone_client` grew two failover cases (mirror switch, and the answered host
+being kept for page 2) and the bounded-attempts test now asserts the ceiling *and* that
+failover does not sleep; all 19 pass, and 3 of them fail against the previous code.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

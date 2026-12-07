@@ -109,7 +109,21 @@ jobs:
         run: python3 scripts/validate_assets.py
 
       - name: Fetch Rone all-ranks / 7-day data and build the asset
-        run: python3 scripts/build_hero_rankings.py --fetch
+        # Bounded, verified failure: the step keeps its own exit code visible in the
+        # log and in the annotations, but one unreachable upstream must not abort the
+        # whole refresh (both Rone hosts are external and have failed independently).
+        # The producers below are also continue-on-error; the post-build validator is
+        # the real gate, and a stage whose file was left untouched still validates.
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if python3 scripts/build_hero_rankings.py --fetch; then
+            echo "rankings stage: ok"
+          else
+            status=$?
+            echo "::error::rankings stage failed with exit code $status; ranking.json left untouched"
+            exit "$status"
+          fi
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
         continue-on-error: true

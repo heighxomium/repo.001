@@ -212,12 +212,55 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         head = job[: job.index("\n    steps:\n")]
         self.assertIn("contents: write", head)
 
-    def test_artifact_upload_cannot_fail_the_release_build(self) -> None:
+    def test_artifact_upload_is_gated_to_artifact_mode(self) -> None:
+        # release_mode replaced the upload_release boolean: the two destinations are
+        # mutually exclusive, so the artifact step must not run when publishing.
         marker = "- name: Upload release APK & AAB artifacts"
         start = self.text.index(marker)
         step = self.text[start : self.text.index("uses: actions/upload-artifact", start)]
-        self.assertIn("continue-on-error: true", step)
-        self.assertIn("retention-days: 1", self.text[start : start + 900])
+        self.assertIn("inputs.release_mode == 'artifact'", step)
+        self.assertNotIn("continue-on-error: true", step)
+        # Measure to the next step, not a guessed offset: the comment block grows.
+        end = self.text.index("\n      - name:", start)
+        self.assertIn("retention-days: 7", self.text[start:end])
+
+    def test_publish_and_mirror_steps_are_gated_to_publish_mode(self) -> None:
+        # Scope to build-release: sync_cdn has steps with identical names.
+        job = self.text[self.text.index("\n  build-release:\n") :]
+        for name in (
+            "Create the GitHub release",
+            "Require CDN_SYNC_TOKEN secret",
+            "Check out public CDN repository",
+            "Mirror release binaries into releases/latest",
+            "Commit and push releases/latest",
+        ):
+            start = job.index(f"- name: {name}")
+            step = job[start : start + 1200]
+            self.assertIn(
+                "inputs.release_mode == 'publish release'",
+                step,
+                f"{name} must only run in publish mode",
+            )
+
+    def test_release_mode_input_contract(self) -> None:
+        start = self.text.index("      release_mode:")
+        block = self.text[start : self.text.index("\npermissions:", start)]
+        self.assertIn("type: choice", block)
+        self.assertIn("default: artifact", block)
+        self.assertIn("description: 'Release as'", block)
+        # Order matters: the choice sits directly after build_release.
+        self.assertIn("build_release:", self.text)
+        self.assertLess(
+            self.text.index("      build_release:"), start
+        )
+        # Options exactly, in order.
+        options = [line.strip("- ") for line in block.splitlines() if line.strip().startswith("- ")]
+        self.assertEqual(options, ["artifact", "publish release"])
+
+    def test_upload_release_input_is_gone_everywhere(self) -> None:
+        # Task contract: no upload_release input and no reference to one.
+        self.assertNotIn("upload_release", self.text)
+        self.assertNotIn("github.event.inputs", self.text)
 
     def test_mirror_targets_public_cdn_releases_latest(self) -> None:
         self.assertIn("releases/latest", self.text)

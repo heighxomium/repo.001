@@ -116,8 +116,9 @@ from `app/build/outputs` — the very binaries that gate just verified:
 - `publish-release` as a job is **deleted**; nothing downloads an artifact any more.
 - `build-release` gains `permissions: contents: write` (the deleted job had carried it; the
   workflow default is `contents: read`).
-- The release steps are gated on `github.event_name == 'workflow_dispatch' && inputs.upload_release`,
-  matching the old job's `if:`.
+- The release steps are gated on `github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'`.
+  (`[SUPERSEDED]` this first read `inputs.upload_release`; that boolean was replaced by the
+  `release_mode` choice — see §7.)
 - `gh release view` short-circuits if the tag exists, so the step is idempotent on re-dispatch.
 - Zero artifact dependency: if `upload-artifact` fails, the release still publishes.
 
@@ -207,3 +208,25 @@ Stop routing release binaries through private, quota-metered artifact storage: k
 residual artifact upload as a 1-day diagnostic that cannot fail the build, create the GitHub
 release in the same job straight from `app/build/outputs`, and mirror the newest APK/AAB into
 the public `repo.cdn/releases/latest` after wiping that directory and writing a manifest.
+
+## 7. `[SUPERSEDED]` — `upload_release` became the `release_mode` choice
+
+The owner replaced the `upload_release` boolean with a `release_mode` choice
+(`artifact` | `publish release`, default `artifact`) sitting directly after `build_release`:
+
+| `build_release` | `release_mode` | artifact upload | publish + mirror |
+|---|---|---|---|
+| true | `artifact` | **runs** | skipped |
+| true | `publish release` | skipped | **runs** |
+| false | either | never (job skipped) | never (job skipped) |
+
+Consequences worth recording:
+
+- The two destinations are **mutually exclusive**, which is the point: artifact mode is the
+  only mode that spends metered private-repo storage, and publish mode spends none.
+- `continue-on-error` came **off** the artifact step. In §3.1 it was a diagnostic; now that
+  `artifact` is a real destination it is the deliverable, and a green build with no downloadable
+  APK is worse than a red one. A full quota now points the user at `publish release`.
+- Retention went 1 → **7** days for the same reason (the skill's figure for build output).
+- `build_release` still gates the job, so "build_release false skips both" needs no extra
+  condition — it is enforced one level up.

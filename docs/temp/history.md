@@ -280,6 +280,19 @@ has **no GitHub releases at all**, and why its artifact list was empty.
 17 new tests (12 mirror, 5 workflow contract). The contract tests were proven live by
 reintroducing a `download-artifact` step, which fails them.
 
+**Follow-up (same day) — `release_mode` replaced the `upload_release` checkbox.** The owner
+folded the separate "upload to the release page" boolean into a `release_mode` choice directly
+after `build_release`: `artifact` (default) uploads the APK/AAB as an Actions artifact, and
+`publish release` skips that upload and goes straight to the release + mirror steps. The two
+destinations are mutually exclusive, so the metered upload only happens in the mode that wants
+it; `build_release` unchecked still skips both because it gates the whole job. Two deliberate
+consequences: `continue-on-error` came **off** the artifact step (in artifact mode it is now
+the deliverable, and a green build with no downloadable APK is worse than a red one), and its
+retention went 1 → **7** days. Three workflow contract tests were added — no `upload_release`
+anywhere, the choice input's shape and position, and the per-mode gating of all five
+publish/mirror steps — and two of them were proven live by reintroducing the old input and by
+un-gating the artifact step.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

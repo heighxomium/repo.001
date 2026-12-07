@@ -57,9 +57,11 @@ Behaviour that follows from these: a build signed with the test key reads **Test
 | `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials |
 | `CDN_SYNC_TOKEN` | `sync_cdn`, and the `releases/latest` mirror | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
 
-`upload_release` fails loudly rather than silently skipping the mirror when `CDN_SYNC_TOKEN` is
-missing, because a release that exists only on the private repository is the state this design
-set out to remove ([`pipeline.md` §4.1](pipeline.md#41-release-binaries-releaseslatest)).
+The `publish release` mode of `release_mode` fails loudly rather than silently skipping the
+mirror when `CDN_SYNC_TOKEN` is missing, because a release that exists only on the private
+repository is the state this design set out to remove
+([`pipeline.md` §4.1](pipeline.md#41-release-binaries-releaseslatest)). The `artifact` mode
+never touches the token.
 
 > **Test-signed means testing only.** The test key's password is in the repository, so anybody can produce an APK that installs over a test-signed build. Never publish it; see [`hardening.md` §6](hardening.md#6-release-checklist).
 >

@@ -1,44 +1,48 @@
 # Skill: refactor-loop
 
 ## Description
-Activated by the `/scan` command. Scan, plan, fix, and apply refactoring to the whole repository in a closed, auditable loop. Uses recommended refactoring only. After applying, runs two separate, independent safety codebase sweeps. Both sweeps must find zero issues. If either sweep finds an issue, or CI fails, restart the loop from Plan. Only report a summary when both sweeps are clean and CI is green. This skill is an orchestrator. It maximizes use of all other skills. It does not replace them.
+Activated by the `/skill --scan` command. Scan, plan, fix, and apply refactoring to the whole repository in a closed, auditable loop. Uses recommended refactoring only. After applying, runs two separate, independent safety codebase sweeps. Both sweeps must find zero issues. If either sweep finds an issue, or CI fails, restart the loop from Plan. Only report a summary when both sweeps are clean and CI is green. This skill is an orchestrator. It maximizes use of all other skills. It does not replace them.
 
-## Activation - /scan command
+## Activation - /skill --scan command
 
-This skill activates ONLY when the user sends the `/scan` command.
+This skill activates ONLY when the user sends `/skill --scan`. No other command triggers this skill.
 
 Trigger:
-- User message starts with `/scan`
-- Examples: `/scan`, `/scan knowledge base`, `/scan --full`, `/scan navigation`
+- User message starts with `/skill --scan`
+    - Examples: `/skill --scan`, `/skill --scan knowledge base`, `/skill --scan --full`, `/skill --scan navigation`, `/skill --scan help`
 
-Do NOT activate this skill for normal chat, for a single bug fix, or for a new feature unless the user explicitly sends `/scan`.
+Do NOT activate this skill for normal chat, for a single bug fix, or for a new feature unless the user explicitly sends `/skill --scan`.
 
 ### Command syntax
 
-- `/scan` - Scan the whole repository, then run the full loop for the first PR-sized batch. Report remaining batches as follow-up.
-- `/scan <scope>` - Scan only that scope, then run the full loop for that scope. Scope can be a feature, folder, or area. Examples: `/scan knowledge base`, `/scan navigation`, `/scan data layer`, `/scan UI`.
-- `/scan --full` - Scan the whole repository and run loops for all batches, one PR per batch, until all batches are clean. Stop and report if max attempts are hit.
-- `/scan --plan-only` - Run Scan and Plan only. Do not Fix, Apply, or open a PR. Report the plan and wait for confirmation.
-- `/scan --sweeps-only` - Skip Fix and Apply. Run Sweep One and Sweep Two on current branch state, then report. Useful to check a branch before opening a PR.
+- `/skill --scan` - Scan the whole repository, then run the full loop for the first PR-sized batch. Report remaining batches as follow-up.
+- `/skill --scan <scope>` - Scan only that scope, then run the full loop for that scope. Scope can be a feature, folder, or area. Examples: `/skill --scan knowledge base`, `/skill --scan navigation`, `/skill --scan data layer`, `/skill --scan UI`.
+- `/skill --scan --full` - Scan the whole repository and run loops for all batches, one PR per batch, until all batches are clean. Stop and report if max attempts are hit.
+- `/skill --scan --plan-only` - Run Scan and Plan only. Do not Fix, Apply, or open a PR. Report the plan and wait for confirmation.
+- `/skill --scan --sweeps-only` - Skip Fix and Apply. Run Sweep One and Sweep Two on current branch state, then report. Useful to check a branch before opening a PR.
+- `/skill --scan help` - Same as `/skill --scan --help`. Reply with the command syntax below and do not start a loop.
+- `/skill --scan --help` - Reply with the command syntax below and do not start a loop.
 
 ### How to parse the command
 
-1. Check if the message starts with `/scan`. If not, do not activate.
-2. Extract the rest of the message as arguments. Trim whitespace.
-3. If no arguments, treat as `/scan` for the whole repo, first batch only.
-4. If arguments contain `--plan-only`, run Scan + Plan only.
-5. If arguments contain `--sweeps-only`, run Sweep One + Sweep Two only.
-6. If arguments contain `--full`, run loops for all batches, one by one.
-7. Otherwise, treat the remaining text as scope. Scan that scope first. If scope is unclear, ask one short clarifying question and wait, do not guess scope.
-8. Acknowledge activation immediately with: `Scan started for: <scope>. Running: scan -> plan -> fix -> apply -> sweep one -> sweep two -> PR -> CI -> report.`
-9. Then run the loop exactly as defined below. Do not skip phases unless the flag says so.
+1. Check if the message starts with `/skill --scan`. If not, do not activate. Do not activate on any other command.
+2. Strip the `/skill --scan` prefix. Extract the rest of the message as arguments. Trim whitespace.
+3. If no arguments, treat as `/skill --scan` for the whole repo, first batch only.
+4. If arguments trimmed are exactly `help` or `--help` (i.e. `/skill --scan help` or `/skill --scan --help`), reply with the command syntax below and do not start a loop. Do NOT treat `help` as a scope.
+5. If arguments contain `--plan-only`, run Scan + Plan only.
+6. If arguments contain `--sweeps-only`, run Sweep One + Sweep Two only.
+7. If arguments contain `--full`, run loops for all batches, one by one.
+8. Otherwise, treat the remaining text as scope. Scan that scope first. If scope is unclear, ask one short clarifying question and wait, do not guess scope.
+9. Acknowledge activation immediately with: `Scan started for: <scope>. Running: scan -> plan -> fix -> apply -> sweep one -> sweep two -> PR -> CI -> report.`
+10. Then run the loop exactly as defined below. Do not skip phases unless the flag says so.
 
 ### Activation rules
 
-- `/scan` always starts on a feature branch, never on main.
-- `/scan` always requires two clean safety sweeps and green CI before reporting success.
-- If the user sends `/scan` while another loop is running, ask whether to cancel the previous loop or queue the new one. Do not run two loops on the same branch at once.
-- If the user sends `/scan --help`, reply with the command syntax above and do not start a loop.
+- `/skill --scan` always starts on a feature branch, never on main.
+- `/skill --scan` always requires two clean safety sweeps and green CI before reporting success.
+- If the user sends `/skill --scan` while another loop is running, ask whether to cancel the previous loop or queue the new one. Do not run two loops on the same branch at once.
+- If the user sends `/skill --scan --help` or `/skill --scan help`, reply with the command syntax above and do not start a loop.
+- `/skill --scan` is the ONLY trigger. Do not treat `/scan`, `/skill --full`, `/skill --plan`, `/skill --sweeps`, or any other `/skill ...` variant as a trigger for this skill.
 
 ## When to use
 Use when the user asks to refactor, clean up, modernize, fix tech debt, improve structure, harden security, improve quality, or sweep the codebase.

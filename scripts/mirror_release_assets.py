@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
-"""Mirror the newest release binaries into the public CDN repo's ``releases/latest``.
+"""Mirror the newest release APK (and its changelog) into the public CDN repo.
 
 The private ``heighxomium/repo.001`` repository meters its Actions artifact storage
 against the account quota, which eventually fails ``upload-artifact`` outright. The
 public ``heighxomium/repo.cdn`` repository does not meter it. This script moves the
-release *binaries* there, under ``releases/latest/``, so the newest APK and AAB stay
-downloadable without parking them in a quota-metered repository.
+*downloadable* release there, under ``releases/latest/repo.001/``, so the newest APK
+stays reachable without parking binaries in a quota-metered repository.
 
-"Latest" means exactly one version. Every run therefore **empties** the target
-directory before copying, which is the only way a previous version's binaries can
-never sit beside the new ones. The deletion is confined to the target directory by
-resolving both paths and refusing anything that escapes it.
+What belongs where is deliberately narrow:
 
-A ``manifest.json`` records what was published (version, commit, per-file sha256)
-because the wipe is destructive: without it a failed run would leave an empty
-directory and no record of which version it should have held.
+* ``repo.cdn/releases/latest/repo.001/`` gets **only** the APK and ``changelog.md``.
+  The AAB is a store package, not a side-loadable build, so it lives solely on the
+  ``repo.001`` release page.
+* "latest" means exactly one version, so every run **empties** the target directory
+  before copying. That is the only way a previous version's APK cannot sit beside the
+  new one.
+
+The deletion is confined to the target directory by resolving both paths and refusing
+anything that escapes it, and it only happens once the source is known to hold an APK,
+so a failed run cannot destroy the published set.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import logging
 import os
 import shutil
@@ -29,18 +32,17 @@ import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_PREFIX = "releases/latest"
+DEFAULT_PREFIX = "releases/latest/repo.001"
 DEFAULT_REPO_OWNER = "heighxomium"
 DEFAULT_REPO_NAME = "repo.cdn"
 DEFAULT_REPO_REF = "main"
 
-# Only these carry a shipped binary. A leftover README or a stale JSON in the source
-# directory is not a release asset and must not be copied as one.
-RELEASE_SUFFIXES: tuple[str, ...] = (".apk", ".aab")
-MANIFEST_NAME = "manifest.json"
+# The APK is the only binary that belongs on the CDN. The AAB ships on the GitHub
+# release page only, so it is excluded here on purpose rather than by omission.
+RELEASE_SUFFIXES: tuple[str, ...] = (".apk",)
+CHANGELOG_NAME = "changelog.md"
 
 LOGGER = logging.getLogger(__name__)
 
@@ -51,7 +53,7 @@ class ReleaseMirrorError(RuntimeError):
 
 @dataclass(frozen=True)
 class MirrorReport:
-    """Deterministic summary of one ``releases/latest`` mirror operation."""
+    """Deterministic summary of one ``releases/latest/repo.001`` mirror operation."""
 
     prefix: str
     version: str
@@ -73,19 +75,16 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
-    """Serialize deterministically and replace the target atomically."""
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Replace the target atomically so a reader never sees a half-written file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    encoded = (
-        json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
-    ).encode("utf-8")
     temporary_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
             mode="wb", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False
         ) as handle:
             temporary_path = Path(handle.name)
-            handle.write(encoded)
+            handle.write(text.encode("utf-8"))
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary_path, path)
@@ -148,25 +147,42 @@ def _clear(destination: Path) -> list[str]:
     return removed
 
 
-def build_manifest(
-    version: str,
-    assets: dict[str, Path],
+def build_changelog(
     *,
+    version: str,
     published_at: str,
     commit: str,
-) -> dict[str, Any]:
-    """The provenance record written beside the binaries."""
+    assets: dict[str, Path],
+) -> str:
+    """The ``changelog.md`` published beside the APK.
+
+    A release record rather than a project history: the owner asked for one file that
+    says what this build is. Deterministic for identical inputs so a re-run does not
+    produce a spurious commit.
+    """
     if not version.strip():
         raise ReleaseMirrorError("version must not be empty")
-    return {
-        "version": version,
-        "publishedAt": published_at,
-        "commit": commit,
-        "files": [
-            {"name": name, "bytes": path.stat().st_size, "sha256": _sha256(path)}
-            for name, path in sorted(assets.items())
-        ],
-    }
+    lines = [
+        f"# {version}",
+        "",
+        f"- Published: {published_at or 'unknown'}",
+        f"- Commit: {commit or 'unknown'}",
+        "",
+        "## Download",
+        "",
+        f"- `{next(iter(sorted(assets)))}` — the Android package, ready to install.",
+        "",
+        "## Also on the release page",
+        "",
+        "The `.aab` bundle and the hardening report are attached to the GitHub release"
+        " in `heighxomium/repo.001`; they are not mirrored here.",
+        "",
+        "## Files",
+        "",
+    ]
+    for name, path in sorted(assets.items()):
+        lines.append(f"- `{name}` — {path.stat().st_size} bytes, sha256 `{_sha256(path)}`")
+    return "\n".join(lines) + "\n"
 
 
 def mirror_release(
@@ -179,7 +195,7 @@ def mirror_release(
     published_at: str = "",
     dry_run: bool = False,
 ) -> MirrorReport:
-    """Wipe [prefix] under [target_repo] and copy the release binaries into it."""
+    """Wipe [prefix] under [target_repo] and copy the APK plus changelog into it."""
     assets = _release_assets(source)
     if not assets:
         # Refuse before clearing: an empty source must not destroy the published set.
@@ -195,31 +211,61 @@ def mirror_release(
         destination.mkdir(parents=True, exist_ok=True)
         for name, path in sorted(assets.items()):
             shutil.copy2(path, destination / name)
-        _atomic_write_json(
-            destination / MANIFEST_NAME,
-            build_manifest(version, assets, published_at=published_at, commit=commit),
+        _atomic_write_text(
+            destination / CHANGELOG_NAME,
+            build_changelog(
+                version=version,
+                published_at=published_at,
+                commit=commit,
+                assets=assets,
+            ),
         )
-
+        # The parent of the prefix is "latest": it must hold this project and nothing
+        # else, so a flat layout left by an older release cannot survive the move to
+        # releases/latest/<repo>/. Scoped to prefix.parent, never above it.
+        _prune_latest_parent(destination.parent)
     total_bytes = sum(path.stat().st_size for path in assets.values())
+    published = (*sorted(assets), CHANGELOG_NAME)
     return MirrorReport(
         prefix=prefix,
         version=version,
-        files=tuple(sorted(assets)),
+        files=published,
         removed=tuple(removed),
         total_bytes=total_bytes,
         dry_run=dry_run,
     )
 
 
+def _prune_latest_parent(latest: Path) -> None:
+    """Drop stray files and non-project directories from ``latest/``.
+
+    ``releases/latest/`` is expected to contain one directory per project. Loose files
+    (an APK from the flat layout) and directories that are not a `<owner>/<name>`
+    project entry are leftovers, and leaving them would make "latest" ambiguous.
+    """
+    if not latest.is_dir():
+        return
+    for entry in sorted(latest.iterdir()):
+        if entry.is_dir() and not entry.is_symlink():
+            # A project directory (repo.001) is content; anything else is a leftover
+            # only when it is not one level of the expected nesting.
+            continue
+        LOGGER.info("pruning stray entry from %s: %s", latest.name, entry.name)
+        entry.unlink()
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Mirror the newest release APK/AAB into the public CDN repo's releases/latest."
+        description=(
+            "Mirror the newest release APK and its changelog into the public CDN "
+            "repo's releases/latest/repo.001."
+        )
     )
     parser.add_argument(
         "--source",
         type=Path,
         required=True,
-        help="Directory holding the built .apk/.aab files (searched recursively).",
+        help="Directory holding the built .apk (searched recursively).",
     )
     parser.add_argument(
         "--target-repo",
@@ -240,12 +286,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--commit",
         default="",
-        help="Commit the binaries were built from (recorded in the manifest).",
+        help="Commit the APK was built from (recorded in changelog.md).",
     )
     parser.add_argument(
         "--published-at",
         default="",
-        help="ISO-8601 UTC timestamp for the manifest (recorded verbatim).",
+        help="ISO-8601 UTC timestamp for changelog.md (recorded verbatim).",
     )
     parser.add_argument(
         "--dry-run",

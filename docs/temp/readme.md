@@ -7,7 +7,7 @@ Everything under `temp/` is **dated or optional by design**: it records what hap
 | `history.md` | chronology | What changed and when, "worth noting" items, the open roadmap with status, and older audits kept for reference |
 | `todo.md` | backlog + change record | Proposed feature backlog (Mobalytics-inspired companion) and the Android Release Build #148 change record |
 | `12072026.canvas.md` | plan (2026-12-07), **live** | Change-detection pre-flight: measured that data freshness is bimodal (live stats change daily; hero skills/combos are 15–20 months stale), the 1,232-request-per-run budget, nine options, and a plan to cut the daily run by 32% without ever reporting "unchanged" when data moved. Open `[DECIDE]`s in §7 |
-| `20261207-release-artifacts.canvas.md` | plan (2026-12-07), **live** | Release artifacts: measured that the private repo's metered artifact storage was failing `upload-artifact` and skipping publishing entirely; the fix (publish inside `build-release`, a `release_mode` choice between an artifact and a published release, `releases/latest` mirror in the public CDN). One open `[DECIDE]` in §5 |
+| `20261207-release-artifacts.canvas.md` | plan (2026-12-07), **live** | Release artifacts: measured that the private repo's metered artifact storage was failing `upload-artifact` and skipping publishing entirely; the fix (publish inside `build-release`, publish-always release with an APK-only `releases/latest/repo.001` mirror (APK + `changelog.md`; the AAB stays on the release page)). One open `[DECIDE]` in §5 |
 | `readme.md` | this index | — |
 
 Rules for this folder:

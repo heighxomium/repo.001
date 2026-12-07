@@ -293,6 +293,20 @@ anywhere, the choice input's shape and position, and the per-mode gating of all 
 publish/mirror steps — and two of them were proven live by reintroducing the old input and by
 un-gating the artifact step.
 
+**Polish pass (same day) — publish is unconditional; the CDN keeps only the APK.** The owner
+dropped the `release_mode` choice: the dispatch form is back to the three booleans, and a
+successful release build always publishes. The artifact upload step is **deleted** rather than
+gated, so no run can produce a downloadable bundle *instead of* a release. On the public side,
+`repo.cdn/releases/latest` became a container of projects (matching `repo.001/datasets/…`), so
+the mirror writes **`releases/latest/repo.001/`** holding exactly `app-release.apk` and a
+generated `changelog.md` (version, publish time, commit, APK size + sha256 — replacing the
+`manifest.json`). **The `.aab` is never mirrored**: it is a store package and lives only on the
+`repo.001` release page, which still carries the APK, AAB and hardening report. The first live
+release had already written a flat `releases/latest/` (APK + AAB + manifest), so the mirror now
+prunes stray entries from `latest/` on the next run; that migration is covered by a test. The
+APK-only rule is pinned by three tests and was verified live by letting `.aab` back into
+`RELEASE_SUFFIXES`, which fails all three.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

@@ -6,11 +6,13 @@ name: Worker (Main)
 # (Python tests + text AND image datasets, committed to main — default off),
 # CI + sync CDN (tests/lint/debug build, then mirror validated JSON datasets to
 # public heighxomium/repo.cdn — default off) and the release build (signed APK +
-# AAB with the date-based version — default ON). `release_mode` decides what a
-# successful build does next: `artifact` (default) keeps it as a downloadable
-# Actions artifact, `publish release` creates the GitHub release and mirrors the
-# binaries to heighxomium/repo.cdn/releases/latest. Selected stages run in order —
-#   update datasets → CI + sync CDN → release build → (artifact | publish release)
+# AAB with the date-based version — default ON). A successful release build always
+# publishes: the GitHub release page in this repository carries the APK, the AAB and
+# the hardening report, and the APK plus changelog.md are mirrored to
+# heighxomium/repo.cdn/releases/latest/repo.001/. There is no artifact-only path —
+# this repository is private, so metered artifact storage is not used for releases at
+# all. Selected stages run in order —
+#   update datasets → CI + sync CDN → release build → publish release
 # — and a later stage runs only if every earlier selected stage succeeded (or
 # was unchecked and therefore skipped).
 
@@ -34,13 +36,6 @@ on:
         type: boolean
         required: true
         default: true
-      release_mode:
-        description: 'Release as'
-        type: choice
-        default: artifact
-        options:
-          - artifact
-          - publish release
 
 permissions:
   contents: read
@@ -663,43 +658,15 @@ jobs:
           fi
           python3 scripts/hardening_lanes.py "$@"
 
-      - name: Upload release APK & AAB artifacts
-        # release_mode decides which of the two mutually exclusive destinations a
-        # successful build goes to: 'artifact' keeps it here, 'publish release' creates
-        # the GitHub release and mirrors to repo.cdn instead. Skipping this step in
-        # publish mode is the point of the choice — the binaries are already in
-        # app/build/outputs, and this repository is private, so every byte here is
-        # metered storage.
-        #
-        # continue-on-error is deliberately NOT used here. This step is now optional to
-        # the *flow* (the job survives it either way), but in artifact mode it is the
-        # deliverable, so a silent failure would report a green release build with no
-        # APK to download — the failure mode the ci job tolerates for logs is not
-        # acceptable for the product. A full quota surfaces as a red step, and the fix is
-        # `release_mode: publish release`, which needs no artifact storage at all.
-        if: always() && inputs.release_mode == 'artifact'
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-apk-and-aab
-          # In artifact mode this is the deliverable, so it must outlive a long
-          # weekend of testing; the skill's figure for build output is 7 days. In
-          # publish mode this step does not run at all (the release reads
-          # app/build/outputs), so the metered cost is only paid when it is earned.
-          retention-days: 7
-          path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
-            build/hardening/report.json
-          if-no-files-found: warn
-
       # ---- Release to the GitHub page -------------------------------------------
-      # Publishing happens HERE, from the binaries this job just built and verified,
-      # not in a follow-up job that downloads an artifact bundle. The private repo's
-      # metered artifact storage was failing upload-artifact outright, which skipped the
-      # needs:-gated publish job and left every release unpublished — the chain below has
-      # no artifact hop to break.
+      # Publishing happens HERE, from the binaries this job just built and verified, not
+      # in a follow-up job that downloads an artifact bundle — and this job uploads no
+      # artifact at all. The private repo's metered artifact storage used to fail
+      # upload-artifact outright, which skipped the needs:-gated publish job and left
+      # every release unpublished; with no artifact hop there is nothing left to break.
+      # The release page carries the AAB (a store package) as well as the APK.
       - name: Create the GitHub release
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -723,11 +690,12 @@ jobs:
             --generate-notes \
             "${assets[@]}"
 
-      # ---- Public mirror: newest APK/AAB into heighxomium/repo.cdn/releases/latest ----
-      # The private repository meters artifact storage; the public CDN repository does
-      # not. Mirroring keeps the newest binaries downloadable without spending quota.
+      # ---- Public mirror: newest APK + changelog into repo.cdn/releases/latest/repo.001 ----
+      # The private repository meters artifact storage, the public CDN repository does
+      # not, so the side-loadable APK is published there. The AAB stays on the release
+      # page above: it is a store package, not something a user installs by hand.
       - name: Require CDN_SYNC_TOKEN secret
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        if: github.event_name == 'workflow_dispatch'
         env:
           CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
         run: |
@@ -737,7 +705,7 @@ jobs:
           fi
 
       - name: Check out public CDN repository
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v7
         with:
           repository: heighxomium/repo.cdn
@@ -747,8 +715,8 @@ jobs:
           fetch-depth: 1
           persist-credentials: true
 
-      - name: Mirror release binaries into releases/latest
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+      - name: Mirror release APK into releases/latest/repo.001
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           python3 scripts/mirror_release_assets.py \
@@ -761,8 +729,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           BUILT_SHA: ${{ steps.version.outputs.built_sha }}
 
-      - name: Commit and push releases/latest
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+      - name: Commit and push releases/latest/repo.001
+        if: github.event_name == 'workflow_dispatch'
         working-directory: cdn
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -772,9 +740,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A -- releases/latest
           if git diff --cached --quiet; then
-            echo "releases/latest already holds this release; nothing to commit."
+            echo "releases/latest/repo.001 already holds this release; nothing to commit."
             exit 0
           fi
           git diff --cached --stat
-          git commit -m "Publish release ${VERSION} to releases/latest"
+          git commit -m "Publish release ${VERSION} to releases/latest/repo.001"
           git push origin HEAD:refs/heads/main

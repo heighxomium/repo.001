@@ -53,6 +53,7 @@ import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.ExplorerToolbar
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Item
@@ -258,100 +259,82 @@ fun ItemsScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${filtered.size} of ${activeItems.size} items",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-                ) {
-                    if (hasFilters) {
-                        AppTextButton(
-                            onClick = ::clearFilters,
-                            modifier = Modifier.testTag("items_clear_filters")
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_clear),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-
+            ExplorerToolbar(resultCount = "${filtered.size} of ${activeItems.size} items") {
+                if (hasFilters) {
                     AppTextButton(
-                        onClick = { layout = if (layout == ItemLayout.GRID) ItemLayout.LIST else ItemLayout.GRID },
-                        modifier = Modifier.testTag("items_layout_toggle")
+                        onClick = ::clearFilters,
+                        modifier = Modifier.testTag("items_clear_filters")
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_clear),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                AppTextButton(
+                    onClick = { layout = if (layout == ItemLayout.GRID) ItemLayout.LIST else ItemLayout.GRID },
+                    modifier = Modifier.testTag("items_layout_toggle")
+                ) {
+                    AppIcon(
+                        icon = if (layout == ItemLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
+                        contentDescription = "Switch to ${if (layout == ItemLayout.GRID) ItemLayout.LIST.label else ItemLayout.GRID.label} view",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        size = AppDimens.IconSizeSmall
+                    )
+                    Text(
+                        text = " ${layout.label}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Box {
+                    AppTextButton(
+                        onClick = { sortMenuExpanded = true },
+                        modifier = Modifier.testTag("items_sort_button")
                     ) {
                         AppIcon(
-                            icon = if (layout == ItemLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
-                            contentDescription = "Switch to ${if (layout == ItemLayout.GRID) ItemLayout.LIST.label else ItemLayout.GRID.label} view",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            icon = AppIcons.ArrowDownWideShort,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
                             size = AppDimens.IconSizeSmall
                         )
                         Text(
-                            text = " ${layout.label}",
+                            text = " ${sort.shortLabel}",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-
-                    Box {
-                        AppTextButton(
-                            onClick = { sortMenuExpanded = true },
-                            modifier = Modifier.testTag("items_sort_button")
-                        ) {
-                            AppIcon(
-                                icon = AppIcons.ArrowDownWideShort,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                size = AppDimens.IconSizeSmall
-                            )
-                            Text(
-                                text = " ${sort.shortLabel}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = sortMenuExpanded,
-                            onDismissRequest = { sortMenuExpanded = false }
-                        ) {
-                            ItemSort.entries.forEach { option ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = option.label,
-                                            fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (sort == option) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.onSurface
+                    DropdownMenu(
+                        expanded = sortMenuExpanded,
+                        onDismissRequest = { sortMenuExpanded = false }
+                    ) {
+                        ItemSort.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = option.label,
+                                        fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (sort == option) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
+                                trailingIcon = {
+                                    if (sort == option) {
+                                        AppIcon(
+                                            icon = AppIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            size = AppDimens.IconSizeSmall
                                         )
-                                    },
-                                    trailingIcon = {
-                                        if (sort == option) {
-                                            AppIcon(
-                                                icon = AppIcons.Check,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                size = AppDimens.IconSizeSmall
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        sort = option
-                                        sortMenuExpanded = false
                                     }
-                                )
-                            }
+                                },
+                                onClick = {
+                                    sort = option
+                                    sortMenuExpanded = false
+                                }
+                            )
                         }
                     }
                 }

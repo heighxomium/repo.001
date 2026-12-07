@@ -2,12 +2,15 @@ name: Worker (Main)
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes four tasks (docs/main/pipeline.md): update datasets (Python tests + text AND image datasets, committed to
-# main — default off), CI + sync CDN (tests/lint/debug build, then mirror
-# validated JSON datasets to public heighxomium/repo.cdn — default off), the
-# release build (signed APK + AAB with the date-based version — default ON), and
-# upload to the GitHub release page (default off). Selected stages run in order —
-#   update datasets → CI + sync CDN → release build → release upload
+# Manual dispatch exposes three tasks (docs/main/pipeline.md): update datasets
+# (Python tests + text AND image datasets, committed to main — default off),
+# CI + sync CDN (tests/lint/debug build, then mirror validated JSON datasets to
+# public heighxomium/repo.cdn — default off) and the release build (signed APK +
+# AAB with the date-based version — default ON). `release_mode` decides what a
+# successful build does next: `artifact` (default) keeps it as a downloadable
+# Actions artifact, `publish release` creates the GitHub release and mirrors the
+# binaries to heighxomium/repo.cdn/releases/latest. Selected stages run in order —
+#   update datasets → CI + sync CDN → release build → (artifact | publish release)
 # — and a later stage runs only if every earlier selected stage succeeded (or
 # was unchecked and therefore skipped).
 
@@ -31,11 +34,13 @@ on:
         type: boolean
         required: true
         default: true
-      upload_release:
-        description: Upload the built artifacts to the GitHub release page
-        type: boolean
-        required: true
-        default: false
+      release_mode:
+        description: 'Release as'
+        type: choice
+        default: artifact
+        options:
+          - artifact
+          - publish release
 
 permissions:
   contents: read
@@ -311,6 +316,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: debug-and-reports
+          # Diagnostics only; the default 90 days spent private-repo quota on logs
+          # nobody reads once the run is green.
+          retention-days: 7
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/reports/lint-results-debug.html
@@ -476,7 +484,11 @@ jobs:
       )
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # The computed version and the exact built commit, shared with publish-release
+    # Needed because this job now creates the GitHub release itself; publishing used to
+    # be a separate publish-release job that carried its own contents: write.
+    permissions:
+      contents: write
+    # The computed version and the exact built commit, shared with the release steps
     # so the GitHub tag can never disagree with the APK's versionName.
     outputs:
       release_version: ${{ steps.version.outputs.version }}
@@ -652,48 +664,57 @@ jobs:
           python3 scripts/hardening_lanes.py "$@"
 
       - name: Upload release APK & AAB artifacts
+        # release_mode decides which of the two mutually exclusive destinations a
+        # successful build goes to: 'artifact' keeps it here, 'publish release' creates
+        # the GitHub release and mirrors to repo.cdn instead. Skipping this step in
+        # publish mode is the point of the choice — the binaries are already in
+        # app/build/outputs, and this repository is private, so every byte here is
+        # metered storage.
+        #
+        # continue-on-error is deliberately NOT used here. This step is now optional to
+        # the *flow* (the job survives it either way), but in artifact mode it is the
+        # deliverable, so a silent failure would report a green release build with no
+        # APK to download — the failure mode the ci job tolerates for logs is not
+        # acceptable for the product. A full quota surfaces as a red step, and the fix is
+        # `release_mode: publish release`, which needs no artifact storage at all.
+        if: always() && inputs.release_mode == 'artifact'
         uses: actions/upload-artifact@v7
         with:
           name: release-apk-and-aab
+          # In artifact mode this is the deliverable, so it must outlive a long
+          # weekend of testing; the skill's figure for build output is 7 days. In
+          # publish mode this step does not run at all (the release reads
+          # app/build/outputs), so the metered cost is only paid when it is earned.
+          retention-days: 7
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
             build/hardening/report.json
           if-no-files-found: warn
 
-  publish-release:
-    # Task 4 (canvas §7): create the GitHub release at the exact commit the APK
-    # was built from, titled with the computed version, and attach the artifacts.
-    needs: build-release
-    if: >-
-      always() &&
-      github.event_name == 'workflow_dispatch' &&
-      inputs.upload_release &&
-      needs.build-release.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-
-    steps:
-      - name: Download release artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: release-apk-and-aab
-          path: release-assets
-
+      # ---- Release to the GitHub page -------------------------------------------
+      # Publishing happens HERE, from the binaries this job just built and verified,
+      # not in a follow-up job that downloads an artifact bundle. The private repo's
+      # metered artifact storage was failing upload-artifact outright, which skipped the
+      # needs:-gated publish job and left every release unpublished — the chain below has
+      # no artifact hop to break.
       - name: Create the GitHub release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build-release.outputs.release_version }}
-          BUILT_SHA: ${{ needs.build-release.outputs.built_sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILT_SHA: ${{ steps.version.outputs.built_sha }}
         run: |
           set -euo pipefail
           shopt -s nullglob globstar
-          assets=(release-assets/**/*.apk release-assets/**/*.aab release-assets/**/report.json)
+          assets=(app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab build/hardening/report.json)
           if [ "${#assets[@]}" -eq 0 ]; then
-            echo "::error::No release artifacts found to upload."
+            echo "::error::No release binaries were produced; refusing to create an empty release."
             exit 1
+          fi
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::Release $VERSION already exists; leaving it untouched."
+            exit 0
           fi
           gh release create "$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
@@ -701,3 +722,59 @@ jobs:
             --title "$VERSION" \
             --generate-notes \
             "${assets[@]}"
+
+      # ---- Public mirror: newest APK/AAB into heighxomium/repo.cdn/releases/latest ----
+      # The private repository meters artifact storage; the public CDN repository does
+      # not. Mirroring keeps the newest binaries downloadable without spending quota.
+      - name: Require CDN_SYNC_TOKEN secret
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        env:
+          CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
+        run: |
+          if [ -z "$CDN_SYNC_TOKEN" ]; then
+            echo "::error::Secret CDN_SYNC_TOKEN is not configured, so the release mirror cannot push. Add a fine-grained PAT scoped only to heighxomium/repo.cdn (Contents: Read and write)."
+            exit 1
+          fi
+
+      - name: Check out public CDN repository
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        uses: actions/checkout@v7
+        with:
+          repository: heighxomium/repo.cdn
+          ref: main
+          token: ${{ secrets.CDN_SYNC_TOKEN }}
+          path: cdn
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Mirror release binaries into releases/latest
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        run: |
+          set -euo pipefail
+          python3 scripts/mirror_release_assets.py \
+            --source app/build/outputs \
+            --target-repo cdn \
+            --version "$VERSION" \
+            --commit "$BUILT_SHA" \
+            --published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILT_SHA: ${{ steps.version.outputs.built_sha }}
+
+      - name: Commit and push releases/latest
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'publish release'
+        working-directory: cdn
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- releases/latest
+          if git diff --cached --quiet; then
+            echo "releases/latest already holds this release; nothing to commit."
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "Publish release ${VERSION} to releases/latest"
+          git push origin HEAD:refs/heads/main

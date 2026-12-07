@@ -49,6 +49,20 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 
 Behaviour that follows from these: a build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. CI (`release.yml` → `build-release`) sets all four from secrets when `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD` are present and then runs the hardening gate with `--require-signer-pin`. Details: [`hardening.md`](hardening.md).
 
+### Release secrets
+
+| Secret | Used by | Notes |
+|---|---|---|
+| `RELEASE_KEYSTORE_BASE64` | `build-release` signing | base64 of the upload keystore; absent → the committed test key |
+| `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials |
+| `CDN_SYNC_TOKEN` | `sync_cdn`, and the `releases/latest` mirror | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
+
+The `publish release` mode of `release_mode` fails loudly rather than silently skipping the
+mirror when `CDN_SYNC_TOKEN` is missing, because a release that exists only on the private
+repository is the state this design set out to remove
+([`pipeline.md` §4.1](pipeline.md#41-release-binaries-releaseslatest)). The `artifact` mode
+never touches the token.
+
 > **Test-signed means testing only.** The test key's password is in the repository, so anybody can produce an APK that installs over a test-signed build. Never publish it; see [`hardening.md` §6](hardening.md#6-release-checklist).
 >
 > **Only the test key should be tracked.** `app/keystore/` also contains `default.p12` and `secrets.txt` (a base64 keystore plus passwords). Neither is read by the build or by CI. If either holds a real upload key, treat it as published: rotate the key, delete both files, and keep the new key in CI secrets only.
@@ -82,7 +96,7 @@ Autostart and battery-optimisation screens differ per OEM; **Home** (hint card) 
 
 ## 6. Dataset updates without a new release
 
-Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater-datasetstore)).
+Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--datasetstore)).
 
 ## 7. Troubleshooting
 

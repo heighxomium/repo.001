@@ -153,7 +153,7 @@ The canvas's three measured defects land together, each with the regression test
 
 Also fixed while landing the above: `JSONObject.optStr` threw on numeric `statsDetailed[].value`, silently dropping 138 stat rows; `Item.priceLabel()` no longer prints "0 Gold" for unpriced rows. Live verification (`build_* --fetch` + the first icon download) still has to run in `update_datasets` — this sandbox has no route to Rone or wsrv.nl.
 
-### 2026-12-06 (final) — whole-codebase quality sweep, two passes
+### 2026-12-06 — whole-codebase quality sweep, two passes
 
 A repo-wide audit followed by two targeted fix passes, with `app/keystore/` excluded on
 instruction. Findings were recorded in a running canvas that was removed on completion, since this
@@ -184,6 +184,31 @@ folder now keeps only this chronology, `todo.md` and the index.
 - **Known gap.** `abortOnError` should be flipped once `app/build/reports/lint-results-debug.xml`
   has been read from a CI run. Artifact storage is over quota, so reports are not currently
   retrievable — that is the blocking step.
+
+### 2026-12-06 (later) — first live `update_datasets` run failed; image manifest fix
+
+Worker (Main) #47693006311 was the first `update_datasets` dispatch after the image stage
+started working. Pre-flight validation passed, every producer ran, then **post-build
+validation failed** in `DatasetStore.kt manifest does not match the files on disk`.
+
+- **Cause.** `build_image_assets.py` writes `icons/manifest.json`, but `DatasetStore.allPaths`
+  lists only *downloadable* datasets, and the app never reads that manifest — the `.webp`
+  files it describes are bundled, not downloaded. The validator's sync check treats every
+  `*.json` on disk as a dataset the updater owns, so the freshly written manifest looked like
+  an undeclared dataset. It could not surface earlier because the image stage had never
+  succeeded (the `data.id`/`hero_id` bug above blocked it), and pre-flight runs on a clean
+  checkout with no `icons/`, printing "manifest absent".
+- **Fix.** `icons/manifest.json` is exempted from the sync check as build-time provenance, with
+  a guard that still rejects any *other* JSON under `assets/icons/` so a genuinely forgotten
+  dataset cannot hide there. The producer's own `verify_manifest`/`manifest_orphans` helpers
+  (previously defined but never called — dead code) now run at the end of `main()`, so a
+  drifted manifest or an unclaimed file in a producer-owned family fails inside the stage
+  that caused it instead of after every stage has finished. Unclaimed `items/portraits/`
+  files warn, matching `validate_assets.py`, since that set predates the manifest.
+- **Verified** by reproducing the failure with one added file, and by replaying the full
+  CI sequence (clean checkout → producers → image manifest → post-build validation) locally
+  from `test/api` captures. Tests: `ValidateAssetsImageManifestTests` (4) and
+  `ProducerSelfCheckTests` (3); the four validator tests fail against the previous code.
 
 ### 2026-12-06 — Worker (Main) #386 Kotlin compilation failure
 

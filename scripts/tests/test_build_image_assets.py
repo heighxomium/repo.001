@@ -349,3 +349,62 @@ class UrlPolicyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProducerSelfCheckTests(unittest.TestCase):
+    """main() must verify its own output instead of leaving it to the post-build gate.
+
+    Regression for Worker (Main) #47693006311: every stage finished, then the
+    validator rejected the tree. Failing inside the producer names the bad file and
+    the run that caused it.
+    """
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="image-selfcheck-")
+        self.addCleanup(self.temp.cleanup)
+        self.assets = Path(self.temp.name)
+
+    def _manifest(self, families):
+        (self.assets / "icons").mkdir(parents=True, exist_ok=True)
+        (self.assets / "icons" / "manifest.json").write_text(
+            json.dumps({"schemaVersion": 1, "updated": "2026-12-07", "families": families}),
+            encoding="utf-8",
+        )
+
+    def _stale_skill(self):
+        path = self.assets / "icons" / "skills" / "777.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(WEBP_1PX)
+        return path
+
+    def test_unclaimed_file_in_a_producer_owned_family_is_hard(self):
+        self._manifest({})
+        self._stale_skill()
+        document = images.load_manifest(images.manifest_path(self.assets))
+        orphans = images.manifest_orphans(self.assets, document, families=("skills",))
+        hard = [o for o in orphans if not o.startswith("items/")]
+        self.assertEqual(hard, ["icons/skills/777.webp"])
+
+    def test_unclaimed_legacy_item_portrait_only_warns(self):
+        # items/portraits/ predates the manifest, so the producer must not abort on it.
+        self._manifest({})
+        portrait = self.assets / "items" / "portraits" / "6001.webp"
+        portrait.parent.mkdir(parents=True, exist_ok=True)
+        portrait.write_bytes(WEBP_1PX)
+        document = images.load_manifest(images.manifest_path(self.assets))
+        orphans = images.manifest_orphans(self.assets, document, families=("items",))
+        self.assertEqual(orphans, ["items/portraits/6001.webp"])
+        self.assertEqual([o for o in orphans if not o.startswith("items/")], [])
+
+    def test_manifest_drift_is_reported_before_validation(self):
+        self._manifest({"skills": {"icons/skills/901.webp": {
+            "sha256": "0" * 64, "bytes": 1, "source": "https://example.invalid/a.webp",
+            "fetchedAt": "2026-12-07",
+        }}})
+        icon = self.assets / "icons" / "skills" / "901.webp"
+        icon.parent.mkdir(parents=True, exist_ok=True)
+        icon.write_bytes(WEBP_1PX)
+        document = images.load_manifest(images.manifest_path(self.assets))
+        problems = images.verify_manifest(self.assets, document)
+        self.assertTrue(problems, "a drifted sha256/byte count must be reported")
+        self.assertTrue(any("drifted" in p for p in problems))

@@ -20,6 +20,8 @@ from scripts.rone_assets import (
     RoneError,
     atomic_write_json,
     bump_updated,
+    envelope_record_data,
+    envelope_records,
     fraction,
     iso_utc,
     load_sidecar,
@@ -57,6 +59,53 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(iso_utc(datetime(2026, 12, 5, 21, 5, 19, tzinfo=timezone.utc)), "2026-12-05T21:05:19Z")
         with self.assertRaisesRegex(RoneError, "timezone"):
             iso_utc(datetime(2026, 12, 5, 21, 5, 19))
+
+
+class EnvelopeTests(unittest.TestCase):
+    """The `{code, data, message, traceID}` wrapper every Rone endpoint shares."""
+
+    def test_returns_only_object_records(self) -> None:
+        payload = {"data": {"records": [{"data": {"id": 1}}, {"data": {"id": 2}}, "junk", None]}}
+
+        self.assertEqual([{"data": {"id": 1}}, {"data": {"id": 2}}], envelope_records(payload, "/api/x"))
+
+    def test_empty_records_is_valid(self) -> None:
+        self.assertEqual([], envelope_records({"data": {"records": []}}, "/api/x"))
+
+    def test_rejects_a_missing_or_non_object_data_block(self) -> None:
+        for payload in ({}, {"data": []}, {"data": "records"}, {"data": None}):
+            with self.assertRaises(RoneError):
+                envelope_records(payload, "/api/heroes/1")
+
+    def test_rejects_records_that_are_not_an_array(self) -> None:
+        for payload in ({"data": {}}, {"data": {"records": {}}}, {"data": {"records": "x"}}):
+            with self.assertRaises(RoneError):
+                envelope_records(payload, "/api/heroes/1")
+
+    def test_error_names_the_endpoint_so_a_failure_is_locatable(self) -> None:
+        with self.assertRaises(RoneError) as caught:
+            envelope_records({}, "/api/academy/equipment")
+
+        self.assertIn("/api/academy/equipment", str(caught.exception))
+
+    def test_record_data_returns_the_inner_object(self) -> None:
+        self.assertEqual({"id": 7}, envelope_record_data({"data": {"id": 7}}, "records[0]"))
+
+    def test_record_data_rejects_a_malformed_record(self) -> None:
+        for record in ({"data": []}, {"data": None}, {}):
+            with self.assertRaises(RoneError):
+                envelope_record_data(record, "records[0]")
+
+    def test_record_data_error_keeps_the_supplied_position(self) -> None:
+        # The message must stay in the producers' original form so a CI log still
+        # reads `<endpoint>: records[3].data must be an object`.
+        with self.assertRaises(RoneError) as caught:
+            envelope_record_data({}, "/api/academy/builds: records[3]")
+
+        self.assertEqual(
+            "/api/academy/builds: records[3].data must be an object",
+            str(caught.exception),
+        )
 
 
 class AtomicWriteTests(unittest.TestCase):

@@ -55,11 +55,34 @@ def signed_fraction(value: Any, field: str) -> float:
     return result
 
 
-def non_empty_str(value: Any, field: str) -> str:
-    """Return a stripped non-empty string."""
-    if not isinstance(value, str) or not value.strip():
-        raise RoneError(f"{field} must be a non-empty string")
-    return value.strip()
+def envelope_records(payload: Mapping[str, Any], endpoint: str) -> list[Mapping[str, Any]]:
+    """Return `data.records`, rejecting a malformed envelope.
+
+    Every Rone endpoint wraps its rows in the same `{code, data, message, traceID}`
+    envelope, so the shape check lives here once instead of being re-typed per
+    producer. Non-object rows are dropped rather than raising: an endpoint is
+    allowed to publish a null placeholder and the producers already tolerate it.
+    """
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise RoneError(f"{endpoint}: response has no data object")
+    records = data.get("records")
+    if not isinstance(records, list):
+        raise RoneError(f"{endpoint}: data.records must be an array")
+    return [record for record in records if isinstance(record, dict)]
+
+
+def envelope_record_data(record: Mapping[str, Any], where: str) -> dict[str, Any]:
+    """Return one record's `data` object, rejecting a malformed record.
+
+    [where] names the position that failed, e.g. `/api/x: records[2]`, so the
+    message reads the same as the per-record checks the producers used to inline
+    (`<endpoint>: records[2].data must be an object`).
+    """
+    data = record.get("data")
+    if not isinstance(data, dict):
+        raise RoneError(f"{where}.data must be an object")
+    return data
 
 
 def iso_utc(moment: datetime) -> str:

@@ -56,9 +56,9 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     17 JVM test files, 162 tests (JUnit 4 + Robolectric)
+  src/test/                     26 JVM test files, 220 tests (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
-                                hardening gate; 9 test modules (196 tests) — see pipeline.md
+                                hardening gate; 12 test modules (295 tests) — see pipeline.md
 .github/workflows/              release.yml (CI + data refresh + CDN + release), extract.yml, delete-branches.yml
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 skills/                         agent skills router + codebase-quality-review
@@ -97,7 +97,7 @@ skills/                         agent skills router + codebase-quality-review
 | Suite | Command | Covers |
 |---|---|---|
 | Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, CDN sync, hardening gate |
-| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 17 files, 162 tests: `security/IntegrityPolicyTest` (28) + `SentinelTest` (3) — signer kinds, verdict precedence, sentinel arming policy; `ui/model/DatasetStoreTest` (11) — manifest, version and install safety; `HeroRoneEnrichmentTest` (9), `HeroAcademyEnrichmentTest` (8), `HeroLaneTest` (2) — absent-safe parsing of the enrichment and Academy keys, lane tags; `ui/widgets/LaneRingTest` (30), `FloatingGuideTest` (9), `GuideCardLayoutTest` (9), `WidgetDisplayModeTest` (8), `WidgetModeLayoutTest` (14), `ScreenProfilesTest` (8) — overlay shapes, mode layouts, bubble position memory; `ui/AppStateAndNavigationTest` (5), `FloatingGuideSettingsTest` (7), `BackgroundStartSettingsTest` (8), `RememberBatteryStateTest` (2), `ui/screens/SecuritySectionTest` (1) — state, preferences, OEM deep links, the Settings card |
+| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 26 files, 220 tests: `security/IntegrityPolicyTest` (28) + `SentinelTest` (3) — signer kinds, verdict precedence, sentinel arming policy; `ui/model/DatasetStoreTest` (15) — manifest, version and install safety; `HeroRoneEnrichmentTest` (9), `HeroAcademyEnrichmentTest` (11), `HeroLaneTest` (2) — absent-safe parsing of the enrichment and Academy keys, lane tags; `ui/widgets/LaneRingTest` (30), `FloatingGuideTest` (9), `GuideCardLayoutTest` (9), `WidgetDisplayModeTest` (8), `WidgetModeLayoutTest` (14), `ScreenProfilesTest` (8) — overlay shapes, mode layouts, bubble position memory; `EnemySpellTrackerSaveTest` (6) — Bundle restore of tracked spells; `ui/AppStateAndNavigationTest` (5), `FloatingGuideSettingsTest` (7), `BackgroundStartSettingsTest` (8), `RememberBatteryStateTest` (2), `ui/screens/SecuritySectionTest` (1) — state, preferences, OEM deep links, the Settings card; `ItemBuildTreeTest` (13), `ItemUsageSummaryTest` (7), `ItemUsageTabTest` (3), `ItemBuildPathTest` (5), `MediaIconConventionTest` (4), `HeroDetailCardsTest` (5), `HeroMatchupsTest` (4), `SettingsCardsTest` (4) — item recipes, icon paths, card content |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
 

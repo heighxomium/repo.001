@@ -52,6 +52,7 @@ try:  # package import (scripts.build_hero_enrichment) used by the unit tests
         TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
+        envelope_records,
         fraction,
         iso_utc,
         load_json_document,
@@ -81,6 +82,7 @@ except ImportError:  # direct script execution: python3 scripts/build_hero_enric
         TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
+        envelope_records,
         fraction,
         iso_utc,
         load_json_document,
@@ -117,13 +119,7 @@ SKILL_SLOT_ORDER = {"Passive": 0, "Skill 1": 1, "Skill 2": 2, "Ultimate": 3}
 
 def _records(payload: Mapping[str, Any], endpoint: str) -> list[Mapping[str, Any]]:
     """Return `data.records`, rejecting a malformed envelope."""
-    data = payload.get("data")
-    if not isinstance(data, dict):
-        raise RoneError(f"{endpoint}: response has no data object")
-    records = data.get("records")
-    if not isinstance(records, list):
-        raise RoneError(f"{endpoint}: data.records must be an array")
-    return [record for record in records if isinstance(record, dict)]
+    return envelope_records(payload, endpoint)
 
 
 def _single_record(payload: Mapping[str, Any], endpoint: str) -> Mapping[str, Any] | None:

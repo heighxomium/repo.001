@@ -203,7 +203,14 @@ object JetOverlay {
             Log.w(TAG, "overlay permission missing, overlay not shown")
             return
         }
-        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        // getSystemService is annotated @Nullable and returns Object; an unchecked cast here
+        // would throw inside the service's start path. WINDOW_SERVICE always resolves on a
+        // real device, so a null is a platform-level fault worth reporting, not crashing on.
+        val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+        if (wm == null) {
+            Log.e(TAG, "WINDOW_SERVICE unavailable, overlay not shown")
+            return
+        }
         windowManager = wm
 
         // Real LifecycleOwner, not null.

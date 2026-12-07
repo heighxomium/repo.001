@@ -61,12 +61,39 @@ internal data class TrackedLaneSpell(
 )
 
 // Save only Bundle-compatible primitives; the lane and spell data classes are not Parcelable.
+// Each row is [lane, spellName, cooldownSeconds, usedAtSeconds]; -1 encodes "not used yet".
+private const val SAVED_LANE_ROW = 4
+private const val NOT_USED = -1
+
+/**
+ * Decode the flat row list written by [trackedSpellsSaver].
+ *
+ * Restoring from a Bundle is the one place in this file that reads values back from
+ * storage, so it is the only place a cast can fail: a row saved by an older build, or a
+ * Bundle mangled by the system, would throw `ClassCastException` inside composition and
+ * take the overlay down. Bad rows are dropped instead — losing a tracked spell is far
+ * cheaper than losing the widget, and the screen simply offers the picker again.
+ */
+internal fun restoreTrackedSpells(values: List<Any?>): List<TrackedLaneSpell> =
+    values.chunked(SAVED_LANE_ROW).mapNotNull { row ->
+        val lane = row.getOrNull(0) as? String ?: return@mapNotNull null
+        val name = row.getOrNull(1) as? String ?: return@mapNotNull null
+        val cooldown = row.getOrNull(2) as? Int ?: return@mapNotNull null
+        val usedAt = (row.getOrNull(3) as? Int)?.takeIf { it >= 0 }
+        TrackedLaneSpell(lane, TrackedSpell(name, cooldown), usedAt)
+    }
+
 internal val trackedSpellsSaver = listSaver<List<TrackedLaneSpell>, Any>(
-    save = { lanes -> lanes.flatMap { listOf(it.lane, it.spell.name, it.spell.cooldownSeconds, it.usedAtSeconds ?: -1) } },
-    restore = { values -> values.chunked(4).map { lane ->
-        TrackedLaneSpell(lane[0] as String, TrackedSpell(lane[1] as String, lane[2] as Int),
-            (lane[3] as Int).takeIf { it >= 0 })
-    } }
+    // The saved row is heterogeneous but never null: `?: NOT_USED` folds the absent
+    // timestamp into an Int, so listOf<Any> is exact and flatMap infers List<Any>.
+    save = { lanes ->
+        lanes.flatMap {
+            listOf<Any>(it.lane, it.spell.name, it.spell.cooldownSeconds, it.usedAtSeconds ?: NOT_USED)
+        }
+    },
+    // Explicit lambda, not `::restoreTrackedSpells`: the decoder accepts List<Any?>
+    // for its null-row case, and an explicit parameter keeps the conversion visible.
+    restore = { values -> restoreTrackedSpells(values) }
 )
 
 // FALLBACK only: used when a guide file has no battle_spells block. The live values come from

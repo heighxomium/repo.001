@@ -108,6 +108,60 @@ class ExtractionFromCapturesTests(unittest.TestCase):
         self.assertEqual({target.family for target in targets}, {"emblems"})
 
 
+class SharedFetchTests(unittest.TestCase):
+    """`equipment` and `items` project the same `/academy/equipment` response.
+
+    `--stage all` runs both families in one `collect_targets` call, so before the
+    memo they asked the API for the same page twice.
+    """
+
+    def test_equipment_and_items_share_one_upstream_fetch(self) -> None:
+        source = images.CapturedSource(TEST_API)
+        calls: list[str] = []
+        original = source.equipment
+
+        def counting_equipment():
+            calls.append("equipment")
+            return original()
+
+        source.equipment = counting_equipment  # type: ignore[method-assign]
+
+        targets = images.collect_targets(source, ("equipment", "items"))
+
+        self.assertEqual(["equipment"], calls)
+        self.assertTrue(targets)
+
+    def test_a_single_family_still_fetches_once(self) -> None:
+        source = images.CapturedSource(TEST_API)
+        calls: list[str] = []
+        original = source.equipment
+
+        def counting_equipment():
+            calls.append("equipment")
+            return original()
+
+        source.equipment = counting_equipment  # type: ignore[method-assign]
+
+        images.collect_targets(source, ("equipment",))
+
+        self.assertEqual(["equipment"], calls)
+
+    def test_unrelated_families_do_not_trigger_equipment(self) -> None:
+        source = images.CapturedSource(TEST_API)
+        calls: list[str] = []
+        original = source.equipment
+
+        def counting_equipment():
+            calls.append("equipment")
+            return original()
+
+        source.equipment = counting_equipment  # type: ignore[method-assign]
+
+        images.collect_targets(source, ("emblems",))
+
+        self.assertEqual([], calls)
+
+
 class BuildTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

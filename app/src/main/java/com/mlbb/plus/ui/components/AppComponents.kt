@@ -3,6 +3,10 @@ package com.mlbb.plus.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +56,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -93,7 +99,7 @@ fun AppButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AppDimens.TouchTargetMin)
-            .background(primaryActionBrush(), AppShapes.CardLarge),
+            .then(if (enabled && !loading) Modifier.background(primaryActionBrush(), AppShapes.CardLarge) else Modifier),
         shape = AppShapes.CardLarge,
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
@@ -212,13 +218,14 @@ fun AppSearchBar(
     leadingIcon: ImageVector = AppIcons.MagnifyingGlass,
     onClear: (() -> Unit)? = null
 ) {
+    val keyboard = LocalSoftwareKeyboardController.current
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AppDimens.TouchTargetMin),
-        placeholder = {
+        label = {
             Text(
                 text = stringResource(placeholderRes),
                 maxLines = 1,
@@ -243,6 +250,8 @@ fun AppSearchBar(
             }
         },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
         shape = AppShapes.Input,
         textStyle = MaterialTheme.typography.bodyMedium,
         colors = OutlinedTextFieldDefaults.colors(
@@ -252,6 +261,27 @@ fun AppSearchBar(
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     )
+}
+
+/** Keeps result counts readable and actions reachable on narrow screens and at large font sizes. */
+@Composable
+fun ExplorerToolbar(
+    resultCount: String,
+    actions: @Composable RowScope.() -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = resultCount,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4),
+            content = actions
+        )
+    }
 }
 
 /**

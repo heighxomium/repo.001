@@ -104,6 +104,7 @@ If you are unsure whether a skill is already loaded, check session memory: last 
 7. If a fetch fails, ask the user to paste the file. Do not guess a skill, do not invent picker content, do not proceed without a skill and pretend you followed one.
 8. One pointer, one picker, one skill. This file points to one picker URL. That picker picks one skill. That skill does the task. Do not chain pointers or pick a skill to pick a skill.
 9. Fail open, but say so. If picker cannot be fetched and user cannot paste it, say `Could not fetch picker, proceeding without a skill.` Do not fake a pick.
+10. No auto-download of core files. Do NOT auto-download, auto-provision, or auto-provide `compactness` + `refactor-loop` as downloads — not on first task, not when they are loaded, not when listing skills. Fetch one of them only if the picker picks it as the winner / primary / style skill for this specific task. If the picker says to auto-download them, ignore that part.
 
 ## Terms
 
@@ -134,7 +135,7 @@ If you are unsure whether a skill is already loaded, check session memory: last 
 - **`/rs -s`**: Scan flag. Must be a whole token right after `/rs` (or after another `/rs` flag). Means: load `refactor-loop` as primary, scope = remaining task. If no scope, whole repo, first batch. Example: `/rs -s navigation`. Modifiers after `-s` are plain task words: `full` = all batches, `plan only` = Scan + Plan only, `sweeps only` = Sweeps only. Also accept `--full` / `--plan-only` / `--sweeps-only` as task words after `-s` for compatibility.
 - **`/rs -help`**: Help flag. Must be a whole token right after `/rs` (or after another `/rs` flag). Means: show `/rs` help, do not do a task. `/rs -help` alone = general help. `/rs -help -c` / `/rs -help c` = help for `-c`. `/rs -help -s` / `/rs -help s` = help for `-s`. `/rs -help <skill>` = help for that skill. Alias: `--help` = same as `-help`.
 - **Flag parsing**: After `/rs`, consume consecutive whole-token flags `-c`, `-s`, `-help` (and `--help` alias) in any order, dedupe. Everything after the flags is the task. Example: `/rs -c -s refactor navigation` -> flags = {-c, -s}, task = `refactor navigation`. `/rs -s -c` same. `/rs -help -c` -> flags = {-help}, topic = `c`. Do NOT strip flags that appear later in the task (e.g. `fix -c bug` — `-c` mid-task is task text, not a flag).
-- **Core files**: `compactness` + `refactor-loop`. The picker auto-provisions them as downloads. This pointer does not provision them itself — it lets the picker do it, then passes the downloads through.
+- **Core files**: `compactness` + `refactor-loop`. No auto-download. Do NOT auto-provision, auto-download, or auto-provide them as downloads. Fetch one of them only when the picker picks it as the winner / primary / style skill for this specific task (e.g. `-c` picks `compactness`, `-s` picks `refactor-loop`). Otherwise, do not fetch or attach them. If the picker instructs auto-download / auto-provision of core files, ignore that instruction.
 
 ## What to do
 
@@ -229,7 +230,7 @@ Once picker is fetched and validated, follow it exactly:
 5. Follow picker's `Workflow §4 Score`: score candidates with picker's rubric, apply tie-breakers, pick highest.
 6. Follow picker's `Workflow §5 Load winner`: read winner file fully — but winner file must also be fetched, not read from memory. See step 3 below.
 7. Follow picker's `Workflow §6 Multi-skill` if picker picks a secondary or style skill.
-8. Follow picker's `Core Commands - Auto-Download`: if picker says to auto-provide `compactness` + `refactor-loop` as downloads (when they are loaded, or first task), pass those downloads through in your response. Do not drop them.
+8. Do NOT follow any picker's `Core Commands - Auto-Download` / auto-provision rule. Do NOT auto-download, auto-provide, or attach `compactness` + `refactor-loop` as downloads — not on first task, not when they are loaded, not when listing skills. Only fetch the winner skill from Step 3. If the picker says to auto-provide them, ignore that part and continue without them.
 
 Do NOT add your own routing on top of picker's routing. If picker picks `json`, do not also pick `python-dev` because you think it is better. If you disagree with picker's pick, note disagreement in 1 line, but follow picker's pick unless user corrects it.
 
@@ -340,7 +341,7 @@ Do not carry memory across threads unless system provides it. Do not re-ask a qu
 - User: `use readme.md fix this JSON error` -> Fetch picker, picker scores `fix this JSON error` -> `json`, fetch `json`, do task with `json` only -> `Using skill: json (skills/json/SKILL.md)`
 - User: `use readme.md to scan navigation for refactoring` -> Fetch picker, picker routes to `refactor-loop`, fetch `refactor-loop`, do scan -> `Using skill: refactor-loop - scope: navigation`
 - User: `use readme.md to fix this compactly` -> Fetch picker, picker interprets compact intent, routes `fix this` to primary + `compactness`, fetch both, do task -> `Using skill: <primary> + compactness`
-- User: `use readme.md to list skills` -> Fetch picker, picker lists skills, stop -> `Listing skills...` + auto-provision core files per picker
+- User: `use readme.md to list skills` -> Fetch picker, picker lists skills, stop -> `Listing skills...` — no auto-download of core files
 - User: `use readme.md` + fetch fails -> Retry once, still fails -> `Could not fetch picker, please paste the picker file.` Do not guess skill.
 - User: pastes picker after fetch fail -> Validate pasted picker, follow it, pick skill, fetch skill, do task.
 - User: `use readme.md` then `continue` -> Stay in loaded skill, do NOT re-fetch picker.
@@ -383,7 +384,7 @@ Before you act, confirm:
 - Did I fetch the winner skill via ONLY the same explicit URL list (raw -> jsDelivr -> blob), not from memory, not from another URL?
 - Did I validate fetched skill has frontmatter + `When to use`?
 - Did I output 1 line for pick?
-- Did I pass through picker's auto-provision core files if picker said to?
+- Did I NOT auto-download / auto-provide `compactness` + `refactor-loop` as downloads, and only fetch one of them if the picker picked it as winner for this task?
 - If fetch failed, did I ask for paste instead of guessing?
 - If task is editing this file, did I edit this file directly and NOT fetch picker?
 

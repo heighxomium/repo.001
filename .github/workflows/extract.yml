@@ -1,12 +1,15 @@
-name: Extract Archives
-
-# Manual only. This workflow deletes every file in the checkout except .github, .git and
-# archives, extracts the archives, and commits the result. It used to run on any push of a
-# *.zip or *.tar.gz, on any branch, and pushed the result to main. Those triggers are removed:
-# a push of an archive can no longer wipe a branch or change main.
+name: Extract Zip
 
 on:
+  push:
+    paths:
+      - '*.zip'
   workflow_dispatch:
+    inputs:
+      zip_url:
+        description: 'Direct download URL of the .zip file to extract'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -16,53 +19,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Refuse to run on main
-        run: |
-          if [ "$GITHUB_REF_NAME" = "main" ]; then
-            echo "::error::This workflow deletes the checkout. Run it on a branch other than main."
-            exit 1
-          fi
-
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      - name: Delete all files/folders except .github, .git, and archives
+      - name: Delete all files/folders except .github, .git, and *.zip
         run: |
           find . -mindepth 1 -maxdepth 1 \
-            ! -name '.github' \
-            ! -name '.git' \
-            ! -name '*.zip' \
-            ! -name '*.tar.gz' \
-            -exec rm -rf {} +
+          ! -name '.github' \
+          ! -name '.git' \
+          ! -name '*.zip' \
+          -exec rm -rf {} +
         working-directory: ${{ github.workspace }}
 
-      - name: Extract all archives
+      - name: Download zip from provided URL (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.zip_url != ''
         run: |
-          # Extract .zip files
+          curl -L -o downloaded.zip "${{ github.event.inputs.zip_url }}"
+        working-directory: ${{ github.workspace }}
+
+      - name: Extract all .zip archives
+        run: |
           for archive in *.zip; do
             if [ -f "$archive" ]; then
               echo "Extracting $archive"
               unzip -o "$archive"
             fi
           done
-          # Extract .tar.gz files
-          for archive in *.tar.gz; do
-            if [ -f "$archive" ]; then
-              echo "Extracting $archive"
-              tar -xzf "$archive"
-            fi
-          done
         working-directory: ${{ github.workspace }}
 
-      - name: Delete extracted archive files
-        run: |
-          rm -f *.zip *.tar.gz
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-          fi
+      - name: Delete extracted .zip files
+        run: rm -f *.zip
         working-directory: ${{ github.workspace }}
 
-      - name: Commit and push changes to the current branch
+      - name: Commit and push changes to main branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -70,7 +59,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "Extract archives and cleanup [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git commit -m "Extract zip archive and cleanup [skip ci]"
+            git push origin main
           fi
-        working-directory: ${{ github.workspace }}

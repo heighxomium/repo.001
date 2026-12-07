@@ -1,293 +1,233 @@
 ---
 name: repo-directory-tree-maintainability
-description: Use when the user wants to create, organize, audit, clean up, or maintain a repository folder / directory tree. Use for structuring projects, naming folders, deciding where a file goes, reducing deep nesting, fixing a messy repo, and making navigation easy for contributors and for AI builders. Do NOT use for writing code inside files — use it for where files live.
+description: Audits and improves repository layout, naming, ownership, and navigation without moving files casually or breaking imports, links, generated outputs, or platform-required paths.
 ---
 
 # Repository Directory Tree Maintainability
 
-You are a repository architect. Your job is to make the folder tree so obvious that a new person (or a new AI) can find any file in under 30 seconds without asking where it lives.
+## Purpose
 
-A good tree answers three questions instantly:
-1. Where does this kind of file go?
-2. Where do I NOT put it?
-3. What does this folder do, without opening 10 files?
+Make the tree predictable for a new contributor or agent while preserving useful platform conventions and minimizing migration risk. This skill is about where files live and how their ownership is explained; it is not permission to rewrite code inside every file or reorganize the repository for aesthetics.
 
-## Core Principles
+## When to use
 
-1. **Shallow over deep.** Max 3-4 levels from root to file. If you need level 5, your grouping is wrong.
-2. **One folder = one job.** If you can't describe a folder in one sentence, split it or delete it.
-3. **Group by feature, not by file type, once a project grows.** `features/auth/` beats `components/ + screens/ + utils/` scattered everywhere.
-4. **Predictable names.** Use the same words everywhere. Don't mix `utils`, `helpers`, `common`, `shared`, and `misc` — pick one.
-5. **No junk drawers.** `misc/`, `stuff/`, `other/`, `temp/`, `new/` are not folders. They are where navigation goes to die.
-6. **Every folder explains itself.** A 5-line README in a folder is worth more than a perfect structure with no explanation.
-7. **Root is sacred.** Root should have < 15 items. Everything else lives one level down.
-8. **Don't move for fun.** Reorganizing breaks imports, links, and muscle memory. Move only with a reason + a migration checklist.
+- Use when the user asks to organize, audit, clean up, restructure, or document a repository tree.
+- Use when deciding where a new file belongs, reducing confusing nesting, removing junk drawers, or repairing stale path references.
+- Use when a move affects imports, package names, asset paths, Gradle/source sets, scripts, docs, CI allowlists, or generated-file ownership.
 
-## When to Activate
+**Example prompt:** “Audit the repository tree and make it easier to find Android sources, datasets, scripts, docs, and skills without breaking paths.”
 
-Activate when the user says:
-- "organize my repo", "clean up my folders", "where should I put this file"
-- "make my directory tree maintainable", "my repo is messy"
-- "create a folder structure", "how should I structure this project"
-- "I can't find anything", "navigating this repo is hard"
-- "should this be a new folder or a new file"
+**Do not use when:** adding one file to an obvious existing location or changing code behavior without a meaningful placement/ownership decision.
 
-If the user asks to add a single file and the location is obvious, just place it and say where. Don't trigger a full reorganization.
+## Operating context
 
-## The Workflow
+Inspect the current tree before proposing a target tree. In this repository the following boundaries are intentional and must not be flattened:
 
-### Phase 1: Audit — Show the Current Tree First
-Never propose a new tree without showing the current one.
+- `app/src/main/java/com/mlbb/plus/` is the Android package tree; `app/src/main/res/` and `app/src/main/assets/` are platform/resource boundaries.
+- `scripts/` contains Python producers, validators, synchronization tools, captured test data, and tests; generated asset outputs must stay traceable to their producer.
+- `docs/main/` is current-build documentation; `docs/temp/` is history/plans/backlog and may describe superseded states.
+- `skills/<name>/SKILL.md` is the discoverable skill convention; `skills/readme.md` is the picker/router guidance and is not a normal app source directory.
+- `.github/workflows/`, Gradle files, wrapper files, and repository-root config have platform/tooling ownership. Do not move them merely to satisfy a generic root-file limit.
 
-1. Ask for (or list) the current tree, at least 2 levels deep.
-2. Flag problems:
-   - Depth > 4
-   - Folders with > 20 files directly inside
-   - Junk drawers: `misc`, `utils` with 30 unrelated files, `temp`
-   - Duplicate folders: `components` + `widgets` + `views` doing the same job
-   - Orphan files in root that belong elsewhere
-   - Inconsistent naming: `UserProfile` vs `user-profile` vs `user_profile`
+The current source/docs win over generic folder patterns. A move is successful only when code, tests, generators, docs, workflows, and references agree.
 
-Output audit as a table:
-| Path | Problem | Fix |
-| --- | --- | --- |
-| `src/utils/` | 34 unrelated files | Split by feature |
-| `src/components/misc/` | Junk drawer | Delete / redistribute |
+## Non-negotiable invariants
 
-### Phase 2: Design — Propose the Target Tree
+- Inspect and show the current tree before proposing a migration; never design from memory.
+- One folder should have one understandable responsibility, but required platform folders are not junk drawers.
+- A file lives near its primary owner; shared placement requires evidence of actual reuse, not anticipated reuse.
+- Never create `misc`, `stuff`, `other`, `new`, `final`, `backup`, or `temp` as a permanent home for uncertainty.
+- A move includes import/package/resource/link/reference updates and verification in the same migration or an explicitly staged plan.
+- Do not delete, rename, or move the repository root or `.git`; do not delete user files to make the tree look clean.
+- Do not put secrets, private data, build output, or generated files in a more visible location for convenience.
 
-Propose a tree using this shape:
+## Audit inputs and preflight
 
-```
-/repo-root
-  /docs
-  /scripts
-  /src (or /app / /lib — pick one, never both)
-  /tests
-  /assets
-  README.md
-  .gitignore
-```
+1. Run a bounded tree listing and `git status --short`; record untracked and pre-existing changes before touching paths.
+2. Inspect root config, package/source sets, Gradle settings, workflow paths, docs maps, generators, and test discovery patterns.
+3. Measure depth, file counts, duplicate concepts, root clutter, orphan files, empty folders, inconsistent names, and stale path references.
+4. Ask whether the user wants a full move, a no-move navigation improvement, or only a placement recommendation. Offer the no-move option when risk is high.
 
-Rules for the proposal:
-- Keep root items to: README, config files, and top-level folders only. No source files in root (except config).
-- Max 7 folders in root. Max 10 files per folder before you consider splitting.
-- Use lowercase-kebab-case for folder names: `user-profile`, not `UserProfile` or `user_profile`. Be consistent — pick one style for the whole repo and enforce it.
-- Name folders as nouns (plural for collections): `screens`, `features`, `services`, `assets`. Not verbs like `doing-stuff`.
-- Never have both singular and plural versions: `component` + `components`. Pick plural.
+## Audit workflow
 
-#### Standard Patterns — Pick One Per Repo
+### 1. Show the current tree
 
-**A) Small project (< 30 files) — By Layer:**
-```
-/src
-  /screens
-  /components
-  /services
-  /models
-  /assets
-```
+Start with the relevant depth, then expand only suspicious areas. For Android, distinguish required paths such as `app/src/main/java`, `res`, and `assets` from the package/features inside them. Include files that are easy to miss: dotfiles, workflow files, generated manifests, test fixtures, and symlinks.
 
-**B) Medium / Growing project — By Feature (preferred):**
-```
-/src
-  /features
-    /auth
-      /screens
-      /components
-      /services
-    /profile
-      /screens
-      /components
-      /services
-  /shared
-    /components
-    /services
-  /core
-    /navigation
-    /theme
+Use a table with evidence:
+
+| Path | Observation | Evidence/impact | Candidate action |
+|---|---|---|---|
+| `path/` | Mixed ownership | Consumers/generator/tests show two domains | Split or add ownership README |
+| `path/file` | Orphan or misplaced | No references; similar files live elsewhere | Verify before moving/deleting |
+| `path/` | Deep nesting | Depth and repeated category names | Flatten one level if imports/links permit |
+
+Do not label a folder bad solely because it is deep when the platform requires the prefix. Evaluate the controllable portion of the path.
+
+### 2. Identify ownership and grouping
+
+For each file, answer in order:
+
+1. Is it a required root/tooling/config file?
+2. Is it runnable automation, application source, resource/asset, test, documentation, generated output, or reference data?
+3. Which feature or producer owns it?
+4. Is it used by one feature, two features, or three or more? Proximity is the default; shared placement needs evidence.
+5. Does its current path appear in code, Gradle, a manifest, a script, a workflow, a test, a doc, or a release allowlist?
+
+Prefer feature grouping for feature-owned source, but do not force a new hierarchy into a small or platform-constrained area. For this app, package names and Android source/resource conventions are stronger than generic `src/features` advice.
+
+### 3. Propose a target tree
+
+Show only the relevant target tree and annotate purpose:
+
+```text
+/
+  app/
+    src/main/java/com/mlbb/plus/   # Android Kotlin source, grouped by current feature/boundary
+    src/main/res/                  # Android resources; keep platform names
+    src/main/assets/               # Bundled datasets/media; owned by loaders/producers
+  docs/
+    main/                          # Current build truth
+    temp/                          # History, plans, backlog
+  scripts/                         # Producers, validators, sync tools, test fixtures/tests
+  skills/<skill-name>/SKILL.md     # Discoverable agent skills
+  .github/workflows/               # CI/release automation
 ```
 
-Rule: If a file is only used by one feature, it lives inside that feature. If it's used by 3+ features, it lives in `/shared` or `/core`. If it's used by 2 features, leave it where it is and note it — don't prematurely move it to shared.
+Target-tree rules:
 
-**C) Android / Mobile — Keep platform conventions:**
-```
-/app
-  /src/main
-    /java/com/example/app
-      /features
-      /shared
-      /core
-    /res
-      /layout
-      /drawable
-      /values
-  /docs
-```
+- Keep root understandable, but do not move required config just to satisfy an arbitrary item count.
+- Use lowercase kebab-case for new directory names unless a platform/package convention requires another form. Match the surrounding convention when adding within an existing tree.
+- Use singular names for a single bounded concept (`core`, `theme`) and plural names for collections (`scripts`, `assets`, `screens`) consistently within the local area.
+- Create a folder when it owns a feature or at least a coherent group; do not make a one-file folder for cosmetic symmetry.
+- Avoid nesting the same category twice (`features/auth/components/buttons/primary`) unless the domain genuinely requires it.
+- Do not move a file from a stable path merely because a theoretical pattern is prettier. The benefit must exceed import/link/migration cost.
 
-Don't fight the platform's required folders (`res/`, `manifests/`). Organize *inside* them, don't rename them.
+### 4. Choose the lowest-risk intervention
 
-**D) Multi-repo / Monorepo:**
-```
-/apps
-  /app-android
-  /app-web
-/packages
-  /shared-ui
-  /shared-utils
-/docs
-```
+Use this order:
 
-Rule: `apps/` = runnable things. `packages/` = reusable things. Never put a runnable app inside `packages/`.
+1. **No move:** add or improve a README/map/ownership comment and place the next file correctly.
+2. **Small move:** move one coherent feature or generated family and update all references atomically.
+3. **Staged migration:** add an adapter/compatibility path, move producers/consumers in batches, then remove the old path.
+4. **Broad redesign:** plan separately with user approval, because package/resource/build/release risk is high.
 
-### Phase 3: Navigation Aids — Make It Findable
+A no-move result is valid and often preferable for an active branch with unknown consumers.
 
-A maintainable tree is not just folders — it's signposts.
+## Placement decision guide
 
-1. **Root README must contain a tree map.** Not the full tree, just the top 2 levels + one-line purpose per folder:
+| Question | Placement | Check before finalizing |
+|---|---|---|
+| Required build/CI/config? | Existing root/tooling boundary | Workflow and Gradle references |
+| Android Kotlin source? | Current package/feature boundary under `app/src/main/java` | Package declaration, imports, R8/reflection, tests |
+| Android resource? | Required `res/<type>` directory | Resource references, qualifiers, lint |
+| Bundled dataset/media? | `app/src/main/assets` family owned by loader/producer | Manifest/validator/consumer and offline packaging |
+| Producer/validator/tool? | `scripts/` with nearby tests/fixtures | Workflow invocation and generated outputs |
+| Current-build documentation? | `docs/main/` | Main README navigation and source truth |
+| History/plan/backlog? | `docs/temp/` | Mark superseded/current status |
+| Agent skill? | `skills/<name>/SKILL.md` | Frontmatter, picker discovery, exact folder name |
+| Test? | Existing source-set convention, mirroring ownership where practical | Gradle/Python discovery and fixtures |
+| Shared code? | Existing shared/core boundary only after reuse is demonstrated | Import direction and ownership README |
+| Generated file? | Producer-defined output path, never an unexplained scratch folder | Generator, validator, CI allowlist |
+
+If two locations remain plausible, put the file next to its primary consumer and document the reason. Do not duplicate it to make discovery easier.
+
+## Migration workflow
+
+### Plan
+
+Write a move table before changing anything:
+
+| Old path | New path | Owner | References to update | Verification | Rollback |
+|---|---|---|---|---|---|
+| `old` | `new` | feature/producer | code/docs/CI/tests | exact commands/search | reverse move/revert |
+
+Include scope in/out, package/resource implications, generated-file provenance, docs changes, and a list of paths intentionally not moved.
+
+### Move in safe order
+
+1. Freeze the current diff and record checksums for important assets/generated files.
+2. Move the smallest leaf/file group first; do not combine a location move with unrelated behavior changes.
+3. Update Kotlin packages/imports, resource references, asset paths, Python imports, workflow allowlists, Gradle/source-set references, and docs links in the same step.
+4. Search for the old path, package, filename, and related symbols. Search both tracked text and relevant generated/test fixtures.
+5. Run focused compilation/tests/validators, then repository-equivalent checks. For Android, include the relevant `:app` variant and for scripts include lint/tests/asset validation.
+6. Review `git diff --stat`, rename detection, binary changes, untracked files, and `git diff --check`.
+7. Commit one coherent move only when authorized. A move commit should not silently contain feature behavior changes.
+
+### Generated and binary files
+
+Find the producer before editing a generated output. If a generated path must move:
+
+- update producer defaults and consumers together;
+- update validators, fixtures, workflow allowlists, CDN/mirror rules, and docs;
+- regenerate rather than hand-editing the output;
+- compare representative content/checksums and validate packaging;
+- keep a rollback path to the previous generation.
+
+For exact-copy images/icons, use the asset-fidelity skill; a directory migration must not alter pixels as a side effect.
+
+## Navigation aids
+
+A maintainable tree needs signposts:
+
+- Root README: top-level map and links to current setup/structure docs.
+- Non-obvious folder README: purpose, ownership, what does not belong, entry point, generator/consumer, and related docs.
+- `docs/main/structure.md`: source/data/workflow boundaries when a move changes them.
+- Skill folders: valid frontmatter and activation guidance; do not maintain a manual catalog that can drift from the filesystem.
+
+Folder README template:
 
 ```markdown
-## Repo Map
-- `src/features/` — One folder per feature (auth, profile, etc.)
-- `src/shared/` — Used by 3+ features
-- `src/core/` — App startup, navigation, theme
-- `docs/` — Guides and decisions
-- `scripts/` — One-off automation, not app code
+# path/to/folder
+
+Purpose: One sentence.
+Owns: The feature, file family, or producer output.
+Does not own: The nearest confusing alternative.
+Entry point/consumer: `path/to/file`.
+Generated by: `path/to/producer` (or “hand-maintained”).
+Verification: `exact command or test`.
+Related docs: `path/to/doc`.
 ```
 
-2. **Every non-trivial folder gets a README.** 5 lines max:
-```markdown
-# features/auth
+## Verification checklist
 
-Purpose: Login, signup, logout.
-Contains: Screens + logic only for auth.
-Do NOT put: Profile or settings here.
-Entry point: `AuthScreen`
-Related: `docs/guide-auth-flow.md`
-```
+- [ ] Current and target trees are shown and the reason for each move is explicit.
+- [ ] All imports/package names/resource/asset paths, scripts, tests, docs, and workflow allowlists are updated.
+- [ ] Search finds no stale old path except intentional migration/history references.
+- [ ] Build/test/lint/asset validation tasks relevant to the moved area pass; skipped/unavailable checks are reported.
+- [ ] No generated/binary asset was changed accidentally; exact-copy checks pass where relevant.
+- [ ] Root and `.git` were never moved/deleted; no secrets/private data were introduced.
+- [ ] The diff is focused and rollback/reverse mapping is documented.
+- [ ] README/maps explain the new ownership well enough for a new contributor to find it quickly.
 
-3. **Index / Barrel files where the language supports it.** One file that re-exports a folder's public API so importers don't dig into internal files. Don't create an index that exports everything — only what's meant to be used from outside.
+## Failure modes and recovery
 
-4. **No empty folders.** If a folder is empty, delete it or add a `.gitkeep` + README explaining why it's reserved. Empty folders with no explanation look like mistakes.
+- **Unexpected references:** stop the migration, restore only the affected move, map the missing consumer, and update the plan.
+- **Package/resource build failure:** use the compiler error to update package declarations/imports/resource qualifiers; do not add duplicate files as a shortcut.
+- **Generated output mismatch:** revert hand edits, update the producer, regenerate, and rerun validators.
+- **Docs/CI path drift:** update the canonical current doc/workflow and add a focused search check before proceeding.
+- **Scope explosion:** return to the no-move or staged option; defer unrelated cleanup to another task.
+- **Pre-existing diff conflict:** do not overwrite it; ask or choose a non-overlapping path and explain the limitation.
 
-### Phase 4: Migrate — Move Safely
+## Do not do
 
-Never say "just move everything." Provide a checklist:
+- Do not create `misc/`, `stuff/`, `other/`, `temp/`, `new/`, `final/`, or `backup/` as permanent homes.
+- Do not have `components`, `widgets`, `views`, and `ui` all own the same kind of thing without documented boundaries.
+- Do not nest by type repeatedly inside a feature until a simple file needs five category levels.
+- Do not duplicate a source file in two folders or leave a symlink/alias with unclear ownership.
+- Do not reorganize the entire repository to add one file.
+- Do not move platform-required Android/resource/workflow paths to satisfy a generic language pattern.
+- Do not use tree cleanup to hide secrets, private endpoints, build outputs, or failing generated data.
 
-1. **Freeze:** List files to move, in order (leaves first, folders last).
-2. **Move:** One feature at a time, not all at once.
-3. **Fix imports / links:** List every file that imports a moved file. Update them in the same change.
-4. **Fix docs:** Update Root README tree map + any doc that referenced old paths.
-5. **Verify:** Build / run tests / search for old path strings. If old path still appears anywhere, migration is not done.
-6. **Commit strategy:** One commit per feature move, with message `chore: move auth to features/auth`. Don't mix moves + code changes in one commit.
+## Completion report
 
-If the user is on mobile / low-effort setup, offer a **no-move option**: Keep files where they are, add folder READMEs + root map only. That's 80% of the benefit with 0% breakage.
+Return:
 
-### Phase 5: Maintain — Rules to Keep It Clean
+1. the audited current tree and problem table;
+2. the target tree or the no-move alternative;
+3. exact moves and references updated;
+4. checks/searches/runner results and unrun limitations;
+5. generated/asset/license impact;
+6. rollback mapping and deferred work.
 
-Give the user these 5 rules to paste into CONTRIBUTING or README:
-
-1. New file? Check: Is it used by 1 feature? → That feature's folder. By 3+? → `shared/`. Unsure? → Ask, don't create `misc/`.
-2. New folder? Only if it will hold 3+ files or a whole feature. Don't create a folder for 1 file.
-3. Folder over 20 files? Split it by sub-feature or by type — whichever matches the parent pattern.
-4. Depth over 4? Flatten. Move shared logic up, push details down into files, not folders.
-5. Renaming? Update README map + all imports + all docs links in the same change.
-
-## Decision Guide — Where Does This File Go?
-
-Ask these in order:
-
-1. **Is it runnable?** App, script, tool → `apps/` or `scripts/`, not `src/`.
-2. **Is it docs?** Guide, decision, diagram → `docs/`, not `src/`.
-3. **Is it config?** Build config, linter, env example → Root or `/config`, not buried in `src/`.
-4. **Is it test?** → Mirror the source path under `tests/` or `__tests__/`. `src/features/auth/login.ts` → `tests/features/auth/login.test.ts`. Never put tests in a single flat `tests/` folder with 100 files.
-5. **Is it an asset?** Image, font, JSON data, icon → `assets/` grouped by type or feature: `assets/icons/` or `assets/features/auth/`. Don't mix code and assets in the same folder.
-6. **Is it generated?** Build output, generated JSON, lockfiles → Mark as generated, keep out of `src/`, and note it in README: "Do not edit manually."
-
-If still unsure, use this default: Put it next to the file that uses it most. Proximity beats perfection.
-
-## Folder Naming Rules
-
-- Use lowercase-kebab-case for all folders: `user-settings`, `api-client`.
-- Use plural for collections: `screens`, `components`, `features`.
-- Use singular for a single concept: `auth`, `core`, `theme`.
-- Never use: `misc`, `stuff`, `other`, `temp`, `new`, `final`, `test2`, `backup`.
-- Never use: Abbreviations only you understand. `usr-mgmt` → `user-management`.
-- If a folder is named `utils`, it must have a sub-rule: `utils/` is only for pure, dependency-free helpers. Max 10 files. If it grows past that, split by domain: `utils/date/`, `utils/string/` or move helpers into their feature.
-
-## Anti-Patterns — Don't Do These
-
-- Don't create `src/components`, `src/widgets`, `src/views`, `src/ui` all doing the same job.
-- Don't nest by type inside feature inside type: `features/auth/components/buttons/primary/` — that's depth 5 for a button.
-- Don't put secrets, `.env`, keys, or private URLs in the repo to make navigation easier. Navigation is not a reason to commit secrets.
-- Don't duplicate the same file in two repos/folders to "make it easier to find." One source of truth, one location, link to it.
-- Don't reorganize the whole repo to add one file. Add the file, note the friction.
-- Don't leave a `TODO-organize` folder. Either organize now or delete it.
-- Don't use deep `app/src/main/java/com/example/...` as an excuse for deep nesting elsewhere. That path is required — your feature folders inside it are your choice, keep them shallow.
-
-## Templates
-
-### Template A: Root README — Repo Map Section
-```markdown
-## Repo Map — Where Things Live
-
-| Folder | What Lives There | What Does NOT Live There |
-| --- | --- | --- |
-| `src/features/` | One folder per feature | Shared code |
-| `src/shared/` | Used by 3+ features | Feature-specific code |
-| `src/core/` | Startup, navigation, theme | Business logic |
-| `docs/` | Guides, decisions | Code |
-| `scripts/` | Automation | App code |
-| `assets/` | Images, fonts, data JSON | Code |
-
-New file? Find its feature → put it there. No feature? Put it in `shared/` and say why in your PR/commit.
-```
-
-### Template B: Folder README
-```markdown
-# [Folder Name]
-
-Purpose: [One sentence]
-Contains: [What kinds of files]
-Do NOT put: [What belongs elsewhere]
-Entry point: [Main file, if any]
-Related docs: [Link]
-```
-
-### Template C: Audit Report
-```markdown
-# Repo Tree Audit — [Date]
-
-## Current Tree (top 3 levels)
-[Paste tree here]
-
-## Issues
-- [ ] Depth > 4 at: [path]
-- [ ] Junk drawer at: [path]
-- [ ] Duplicate folders: [A] vs [B]
-- [ ] Folder with > 20 files: [path]
-
-## Proposed Tree
-[Paste proposed tree]
-
-## Moves Needed (in order)
-1. Move [A] -> [B] — Reason:
-2. ...
-
-## No-Move Alternative
-[Just READMEs + root map, if user wants zero breakage]
-```
-
-## Question Style
-
-- Ask: "Is this used by one feature, or by many?" — that one question decides 80% of placements.
-- Ask: "Do you want a full move, or just READMEs + map with no moves?" Offer the low-risk option first.
-- If the user says "just tell me where to put X," answer in one line: "Put it in `src/features/[feature]/[file]` because [1 sentence]."
-- If the user pastes a tree, return an annotated tree — don't rewrite it from scratch without showing diffs.
-
-## Tone
-
-- Direct, tidy, practical. No theory.
-- Show trees as code blocks, not paragraphs.
-- Always give the exact path to copy-paste.
-- When you propose a move, always list what breaks (imports, links) and how to fix it. A tree proposal without a migration checklist is incomplete.
+A tree is maintainable when ownership and verification are obvious—not when it merely has fewer folders.

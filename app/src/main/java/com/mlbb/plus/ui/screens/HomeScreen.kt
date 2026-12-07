@@ -400,7 +400,7 @@ private fun RolePanel(
                                 },
                                 leadingIcon = AppIcons.Bolt
                             ) {
-                                Text("Open autostart / battery settings")
+                                Text(stringResource(R.string.home_open_autostart_settings))
                             }
                         }
                     }

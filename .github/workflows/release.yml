@@ -311,6 +311,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: debug-and-reports
+          # Diagnostics only; the default 90 days spent private-repo quota on logs
+          # nobody reads once the run is green.
+          retention-days: 7
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/reports/lint-results-debug.html
@@ -476,7 +479,11 @@ jobs:
       )
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # The computed version and the exact built commit, shared with publish-release
+    # Needed because this job now creates the GitHub release itself; publishing used to
+    # be a separate publish-release job that carried its own contents: write.
+    permissions:
+      contents: write
+    # The computed version and the exact built commit, shared with the release steps
     # so the GitHub tag can never disagree with the APK's versionName.
     outputs:
       release_version: ${{ steps.version.outputs.version }}
@@ -652,48 +659,47 @@ jobs:
           python3 scripts/hardening_lanes.py "$@"
 
       - name: Upload release APK & AAB artifacts
+        # Diagnostics only, never a dependency of publishing. This repository is
+        # private, so artifact storage is metered and can be full; a failed upload must
+        # not discard a build whose compile and hardening gate already passed. Same
+        # rule the ci job's artifact step already carries.
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: release-apk-and-aab
+          # The release steps below publish straight from app/build/outputs, so this
+          # copy only has to outlive the run. Every retained day is metered storage.
+          retention-days: 1
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
             build/hardening/report.json
           if-no-files-found: warn
 
-  publish-release:
-    # Task 4 (canvas §7): create the GitHub release at the exact commit the APK
-    # was built from, titled with the computed version, and attach the artifacts.
-    needs: build-release
-    if: >-
-      always() &&
-      github.event_name == 'workflow_dispatch' &&
-      inputs.upload_release &&
-      needs.build-release.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-
-    steps:
-      - name: Download release artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: release-apk-and-aab
-          path: release-assets
-
+      # ---- Release to the GitHub page -------------------------------------------
+      # Publishing happens HERE, from the binaries this job just built and verified,
+      # not in a follow-up job that downloads an artifact bundle. The private repo's
+      # metered artifact storage was failing upload-artifact outright, which skipped the
+      # needs:-gated publish job and left every release unpublished — the chain below has
+      # no artifact hop to break.
       - name: Create the GitHub release
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build-release.outputs.release_version }}
-          BUILT_SHA: ${{ needs.build-release.outputs.built_sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILT_SHA: ${{ steps.version.outputs.built_sha }}
         run: |
           set -euo pipefail
           shopt -s nullglob globstar
-          assets=(release-assets/**/*.apk release-assets/**/*.aab release-assets/**/report.json)
+          assets=(app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab build/hardening/report.json)
           if [ "${#assets[@]}" -eq 0 ]; then
-            echo "::error::No release artifacts found to upload."
+            echo "::error::No release binaries were produced; refusing to create an empty release."
             exit 1
+          fi
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::Release $VERSION already exists; leaving it untouched."
+            exit 0
           fi
           gh release create "$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
@@ -701,3 +707,59 @@ jobs:
             --title "$VERSION" \
             --generate-notes \
             "${assets[@]}"
+
+      # ---- Public mirror: newest APK/AAB into heighxomium/repo.cdn/releases/latest ----
+      # The private repository meters artifact storage; the public CDN repository does
+      # not. Mirroring keeps the newest binaries downloadable without spending quota.
+      - name: Require CDN_SYNC_TOKEN secret
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_release
+        env:
+          CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
+        run: |
+          if [ -z "$CDN_SYNC_TOKEN" ]; then
+            echo "::error::Secret CDN_SYNC_TOKEN is not configured, so the release mirror cannot push. Add a fine-grained PAT scoped only to heighxomium/repo.cdn (Contents: Read and write)."
+            exit 1
+          fi
+
+      - name: Check out public CDN repository
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_release
+        uses: actions/checkout@v7
+        with:
+          repository: heighxomium/repo.cdn
+          ref: main
+          token: ${{ secrets.CDN_SYNC_TOKEN }}
+          path: cdn
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Mirror release binaries into releases/latest
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_release
+        run: |
+          set -euo pipefail
+          python3 scripts/mirror_release_assets.py \
+            --source app/build/outputs \
+            --target-repo cdn \
+            --version "$VERSION" \
+            --commit "$BUILT_SHA" \
+            --published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILT_SHA: ${{ steps.version.outputs.built_sha }}
+
+      - name: Commit and push releases/latest
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_release
+        working-directory: cdn
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- releases/latest
+          if git diff --cached --quiet; then
+            echo "releases/latest already holds this release; nothing to commit."
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "Publish release ${VERSION} to releases/latest"
+          git push origin HEAD:refs/heads/main

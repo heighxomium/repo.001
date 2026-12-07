@@ -58,7 +58,7 @@ app/
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
   src/test/                     26 JVM test files, 220 tests (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
-                                hardening gate; 12 test modules (295 tests) — see pipeline.md
+                                release-asset mirror, hardening gate; 13 test modules (312 tests) — see pipeline.md
 .github/workflows/              release.yml (CI + data refresh + CDN + release), extract.yml, delete-branches.yml
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 skills/                         agent skills router + codebase-quality-review

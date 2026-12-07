@@ -251,6 +251,35 @@ Tests: `test_rone_client` grew two failover cases (mirror switch, and the answer
 being kept for page 2) and the bounded-attempts test now asserts the ceiling *and* that
 failover does not sleep; all 19 pass, and 3 of them fail against the previous code.
 
+### 2026-12-07 (later) — releases never published: private-repo artifact quota
+
+Every `build-release` dispatch failed at one step: **`Upload release APK & AAB artifacts`**,
+with `Failed to CreateArtifact: Artifact storage quota has been hit`. Compile, signing and the
+hardening gate had all passed. Because that step failed, `publish-release` (`needs:
+build-release`, requiring `success`) was skipped on every run — which is why the repository
+has **no GitHub releases at all**, and why its artifact list was empty.
+
+- **Cause.** `repo.001` is **private**, so Actions artifact storage is metered; `repo.cdn` is
+  **public**, where it is not. Releases were being parked in the metered repository, and the
+  publish job could only run when that parking succeeded. The `ci` job had already been
+  defused for exactly this (`continue-on-error` + a comment naming the quota); the release
+  step never got the same treatment.
+- **Fix.** Publishing moved **into `build-release`**, straight from `app/build/outputs` — the
+  binaries the gate had just verified — so there is no artifact hop and no rebuild. The
+  residual artifact upload stays as a diagnostic (`retention-days: 1`,
+  `continue-on-error: true`). `publish-release` as a job is gone;
+  `permissions: contents: write` moved onto `build-release`.
+- **Mirror.** `mirror_release_assets.py` copies the newest APK/AAB into the public
+  `repo.cdn/releases/latest`, **emptying that directory first** (a literal reading of "delete
+  the contents first, or the directory fills with packages that are not latest"), then writes
+  a `manifest.json` with version, commit and per-file sha256. The wipe is refused unless the
+  source actually holds a binary, so a failed run cannot destroy the published set.
+- **Retention.** `ci` diagnostics 90 → 7 days (the default had been spending private-repo
+  quota on logs nobody reads); the release bundle 1 day.
+
+17 new tests (12 mirror, 5 workflow contract). The contract tests were proven live by
+reintroducing a `download-artifact` step, which fails them.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

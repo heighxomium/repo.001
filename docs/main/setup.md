@@ -47,14 +47,14 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 | `KEY_ALIAS` | defaults to `upload` |
 | `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. Derive it with `keytool -list -v -keystore <jks> -alias <alias> \| awk -F': ' '/SHA256:/{print $2}' \| tr -d ':' \| tr -d ' '` |
 
-Behaviour that follows from these: a build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. CI (`release.yml` → `build-release`) sets all four from secrets when `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD` are present and then runs the hardening gate with `--require-signer-pin`. Details: [`hardening.md`](hardening.md).
+Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. CI (`release.yml` → `build-release`) requires `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD` and `KEY_PASSWORD`, loads the upload key from `RUNNER_TEMP`, sets the signer pin, and runs the hardening gate with `--require-signer-pin`. A missing secret fails before the release build. Details: [`hardening.md`](hardening.md).
 
 ### Release secrets
 
 | Secret | Used by | Notes |
 |---|---|---|
-| `RELEASE_KEYSTORE_BASE64` | `build-release` signing | base64 of the upload keystore; absent → the committed test key |
-| `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials |
+| `RELEASE_KEYSTORE_BASE64` | `build-release` signing | base64 of the upload keystore; required for workflow releases |
+| `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials; alias may be derived when omitted |
 | `CDN_SYNC_TOKEN` | `sync_cdn`, and the `releases/latest/repo.001` mirror | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
 
 Every release build publishes, so the mirror step fails loudly rather than silently skipping
@@ -63,9 +63,9 @@ state this design set out to remove
 ([`pipeline.md` §4.1](pipeline.md#41-release-apk-releaseslatestrepo001)). There is no
 artifact-only mode that avoids the token.
 
-> **Test-signed means testing only.** The test key's password is in the repository, so anybody can produce an APK that installs over a test-signed build. Never publish it; see [`hardening.md` §6](hardening.md#6-release-checklist).
+> **Test-signed means local testing only.** The public test key remains available for local `assembleRelease` builds, but the release workflow now fails closed unless the upload-keystore and its passwords are configured. It will not publish an APK/AAB signed by the public test key. See [`hardening.md` §6](hardening.md#6-release-checklist).
 >
-> **Only the test key should be tracked.** `app/keystore/` also contains `default.p12` and `secrets.txt` (a base64 keystore plus passwords). Neither is read by the build or by CI. If either holds a real upload key, treat it as published: rotate the key, delete both files, and keep the new key in CI secrets only.
+> **Signing-material hygiene.** The unused tracked `default.p12` and `secrets.txt` have been removed; only the documented public test keystore remains. Their contents are part of the repository's existing Git history, so removal from the current tree does not revoke them. If either file ever contained a real upload key or live credential, rotate/revoke it and keep replacement signing material in CI secrets only.
 
 ## 4. Verify
 

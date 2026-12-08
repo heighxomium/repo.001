@@ -558,9 +558,9 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      # Release signing: with the upload-key secrets the release is signed with that key.
-      # Without them it is signed with the committed TEST key (app/keystore/), whose password
-      # is public. Such an APK is for testing and sideloading only, never for publishing.
+      # Publication is release-only: unlike local builds, it must never fall back to the
+      # committed public test key. Fail before building if any required upload-key secret is
+      # absent, so a misconfigured dispatch cannot publish a test-signed APK or AAB.
       - name: Load release signing key from secrets
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -568,9 +568,10 @@ jobs:
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
+          set -euo pipefail
           if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
-            echo "::notice::Upload-key secrets are not set; the release is signed with the TEST key (testing only)."
-            exit 0
+            echo "::error::Release signing secrets are required; refusing to build or publish with the public TEST key."
+            exit 1
           fi
           # Kept under RUNNER_TEMP, outside the checkout, so it never lands in the workspace.
           KEYSTORE_FILE="$RUNNER_TEMP/upload-key.jks"
@@ -609,9 +610,9 @@ jobs:
         run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
 
       # Release hardening gate (docs/main/hardening.md): proves R8 actually renamed app
-      # code, the APK has its required entries, and android:debuggable is false. A
-      # test-key release still passes (the gate checks the build, not the key), but the
-      # in-app Security card will label it "Test-signed build".
+      # code, the APK has its required entries, and android:debuggable is false. The
+      # workflow's required upload-key gate above ensures this published artifact is not
+      # signed with the public test key.
       - name: Install cmdline-tools (apkanalyzer for the hardening gate)
         run: |
           # The image's sdkmanager sits at cmdline-tools/<version>/bin, one level deeper

@@ -1,0 +1,43 @@
+# Engineering audit
+
+**Audit status:** preliminary baseline, not a production-release sign-off. The full Kotlin architecture migration and Android artifact verification are still outstanding.
+
+## Scope reviewed
+
+- Top-level source tree, Android module and package layout.
+- Runtime asset families, dataset documentation, producer/validator scripts, and current bundled generation.
+- Gradle configuration/version catalog, Android manifest, security and native-sentinel layout.
+- Existing Python and Kotlin test file coverage, and GitHub Actions workflow definitions.
+- Tracked signing-looking paths by name and their source references; secret/key file contents were not opened or copied.
+
+## Findings and dispositions
+
+| Finding | Severity | Disposition |
+|---|---:|---|
+| Release workflow could continue without upload-key secrets and produce a public-test-key-signed artifact despite test-only policy. | High | Fixed here: missing signing secrets now fail the manual release step before building/publishing. Regression test added. |
+| Unused tracked `app/keystore/default.p12` and `app/keystore/secrets.txt` did not match the documented policy. | High | Removed from the current tree; a regression test permits only the documented public test JKS. Historical blobs are not rewritten; rotate credentials if any were live. |
+| `GameData` is a process-wide mutable singleton and parsing/update responsibilities live under `ui.model`. | Medium | Target boundaries and an incremental migration plan documented. Not changed without Android compile/test capability. |
+| `MainActivity` and several feature screens remain large orchestration/rendering units. | Medium | Migration target documented; broad file splitting deferred until a successful Android test/build baseline is available. |
+| Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
+| Local Android checks cannot run: Java/JDK missing. | Blocking for full sign-off | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. CI must provide the build verification. |
+| Ruff was initially unavailable in the base environment. | Resolved | Installed Ruff 0.17.6 into a temporary virtual environment; `ruff check scripts` passed. |
+
+## Verification run
+
+- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -q`: **326 tests passed**, including the new signing-hygiene tests.
+- `python3 scripts/validate_assets.py`: **passed**, with nine existing warnings: two recommended talent labels are absent in the Academy table, seven legacy item portrait files are not in the icon manifest, and three optional equipment icons are unavailable.
+- `ruff check scripts` using Ruff 0.17.6: **passed**.
+- `./gradlew testDebugUnitTest`: **not run**; Java/JDK unavailable.
+- Android debug/release assemble, lint, and bundle: **not run locally**; require JDK 17 and the pinned SDK/NDK/CMake components.
+
+## Security notes
+
+- Do not expose or reuse contents from removed signing-looking files. If they contained any production/upload credential, treat it as compromised and rotate/revoke it out of band. The deletion in this branch only removes current-tree copies; it does not erase reachable Git history.
+- The tracked `mlbb-test-release.jks` is a documented public test signer, not a production signing credential. The release workflow now refuses to publish unless a separate upload keystore and passwords are configured.
+- No external factual game data was changed as part of this architecture/security slice.
+
+## Remaining audit gates
+
+1. Inspect GitHub Actions PR checks, especially Android debug/unit tests, lint, and release compile/hardening checks.
+2. Complete the data repository and feature-boundary migrations in separately verifiable changes, preserving current JSON and overlay behavior.
+3. Re-run the full Android test/debug/release build matrix and inspect artifact signatures before calling the reconstruction complete.

@@ -19,8 +19,8 @@
 | `GameData` is a process-wide mutable singleton and parsing/update responsibilities live under `ui.model`. | Medium | Target boundaries and an incremental migration plan documented. Not changed without Android compile/test capability. |
 | `MainActivity` and several feature screens remain large orchestration/rendering units. | Medium | Migration target documented; broad file splitting deferred until a successful Android test/build baseline is available. |
 | Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
-| Local Android checks cannot run: Java/JDK missing. | Blocking for full sign-off | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. CI must provide the build verification. |
-| First PR CI run exposed a wide-selector layout test constrained by Robolectric's narrower default window. | Fixed; CI rerun pending | The test fixture now uses `requiredWidth` so the 400dp case actually reaches the wide-layout branch. |
+| Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. The PR CI debug/unit/lint job passed. |
+| First PR CI run exposed a wide-selector layout test constrained by Robolectric's narrower default window. | Fixed and verified | The test fixture now uses `requiredWidth` so the 400dp case reaches the wide-layout branch; the subsequent CI job passed. |
 | Ruff was initially unavailable in the base environment. | Resolved | Installed Ruff 0.17.6 into a temporary virtual environment; `ruff check scripts` passed. |
 
 ## Verification run
@@ -28,8 +28,9 @@
 - `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -q`: **326 tests passed**, including the new signing-hygiene tests.
 - `python3 scripts/validate_assets.py`: **passed**, with nine existing warnings: two recommended talent labels are absent in the Academy table, seven legacy item portrait files are not in the icon manifest, and three optional equipment icons are unavailable.
 - `ruff check scripts` using Ruff 0.17.6: **passed**.
-- `./gradlew testDebugUnitTest`: **not run**; Java/JDK unavailable.
-- Android debug/release assemble, lint, and bundle: **not run locally**; require JDK 17 and the pinned SDK/NDK/CMake components.
+- `./gradlew testDebugUnitTest`: **not run locally**; Java/JDK unavailable.
+- GitHub Actions PR `ci` job: **passed** (7m43s), including `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` on the updated selector test.
+- Android release assemble/bundle and artifact signer verification: **not run**; the release workflow is manual-dispatch-only and these tasks require configured release secrets.
 
 ## Security notes
 
@@ -39,6 +40,5 @@
 
 ## Remaining audit gates
 
-1. Inspect GitHub Actions PR checks, especially Android debug/unit tests, lint, and release compile/hardening checks.
-2. Complete the data repository and feature-boundary migrations in separately verifiable changes, preserving current JSON and overlay behavior.
-3. Re-run the full Android test/debug/release build matrix and inspect artifact signatures before calling the reconstruction complete.
+1. Complete the data repository and feature-boundary migrations in separately verifiable changes, preserving current JSON and overlay behavior.
+2. Run the manual release compile/bundle/hardening flow with configured signing secrets and inspect artifact signatures before calling the reconstruction complete.

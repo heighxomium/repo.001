@@ -71,7 +71,7 @@ This plan turns the repository assessment into verifiable work. The first safe s
 
 ## Phase 6 — Build and CI verification
 
-**Status: local Android validation blocked; CI must establish results.**
+**Status: PR CI debug/unit/lint gate passed; local Android validation is blocked. Manual release builds remain outstanding.**
 
 - Run `:app:testDebugUnitTest`, `:app:assembleDebug`, `:app:lintDebug`, `:app:assembleRelease`, and `:app:bundleRelease` using the pinned Gradle/JDK/Android SDK/NDK/CMake toolchain.
 - Keep release hardening checks and require the signer pin in automated release jobs.

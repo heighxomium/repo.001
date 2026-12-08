@@ -1,0 +1,113 @@
+package com.mlbb.plus.ui.model
+
+import android.content.Context
+
+/** Owns loading and the current immutable dataset view. Implementations publish complete snapshots. */
+internal interface GameDataRepository {
+    val snapshot: GameDataSnapshot
+
+    fun load(context: Context)
+}
+
+/** Default repository backed by the bundled/installed-generation readers. */
+internal class AssetGameDataRepository : GameDataRepository {
+    @Volatile
+    private var current = GameDataSnapshot()
+
+    override val snapshot: GameDataSnapshot get() = current
+
+    // Build every record and index before publication. Retaining a snapshot gives callers a
+    // consistent view even if a future repository implementation supports refreshes.
+    @Synchronized
+    override fun load(context: Context) {
+        if (current.isLoaded) return
+
+        val appContext = context.applicationContext
+        val parsedHeroes = JsonLoader.loadHeroes(appContext)
+        val loadedItems = JsonLoader.loadItems(appContext)
+        val itemsById = loadedItems.associateBy { item -> item.id }
+        val loadedHeroes = parsedHeroes.map { hero ->
+            hero.copy(
+                coreItems = hero.coreItems.map { buildItem ->
+                    buildItem.copy(name = itemsById[buildItem.itemId]?.name ?: buildItem.name)
+                }
+            )
+        }
+        val loadedPatchNotes = JsonLoader.loadPatchNotes(appContext)
+        val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes)
+        val heroGuideIndex = buildHeroGuideIndex(loadedGuides)
+        val itemGuideIndex = buildItemGuideIndex(loadedGuides)
+        val heroesByCoreItem = buildHeroesByCoreItem(loadedHeroes)
+
+        val academyTables = AcademyData(
+            JsonLoader.loadAcademyReference(appContext),
+            JsonLoader.loadAcademyEquipment(appContext),
+            loadedItems
+        )
+        val loadedAcademy = academyTables.withBuildUsage(indexBuildUsage(loadedHeroes, academyTables))
+
+        current = GameDataSnapshot(
+            heroes = loadedHeroes,
+            items = loadedItems,
+            patchNotes = loadedPatchNotes,
+            guides = loadedGuides,
+            academy = loadedAcademy,
+            heroesLatest = JsonLoader.heroesCatalogLatest,
+            itemsLatest = JsonLoader.itemsCatalogLatest,
+            isLoaded = loadedHeroes.isNotEmpty() || loadedItems.isNotEmpty(),
+            heroesById = loadedHeroes.associateBy { hero -> hero.id },
+            itemsById = itemsById,
+            heroGuideIndex = heroGuideIndex,
+            itemGuideIndex = itemGuideIndex,
+            heroesByCoreItem = heroesByCoreItem
+        )
+    }
+
+    private fun buildHeroGuideIndex(guides: Map<String, GuideFile>): Map<Int, List<HeroGuideRef>> {
+        val index = HashMap<Int, MutableList<HeroGuideRef>>()
+        for ((role, guide) in guides) {
+            for (type in guide.types) {
+                for (pick in type.heroes) {
+                    val id = pick.heroId ?: continue
+                    index.getOrPut(id) { mutableListOf() }
+                        .add(HeroGuideRef(role, type.id, type.shortLabel, pick.note))
+                }
+            }
+        }
+        return index.mapValues { (_, refs) -> refs.toList() }
+    }
+
+    private fun buildItemGuideIndex(guides: Map<String, GuideFile>): Map<String, List<ItemGuideRef>> {
+        val index = HashMap<String, MutableList<ItemGuideRef>>()
+        for ((role, guide) in guides) {
+            for (type in guide.types) {
+                for (itemName in type.coreItems) {
+                    index.getOrPut(itemName.trim().lowercase()) { mutableListOf() }
+                        .add(ItemGuideRef(role, type.id, type.shortLabel))
+                }
+            }
+        }
+        return index.mapValues { (_, refs) -> refs.toList() }
+    }
+
+    private fun buildHeroesByCoreItem(heroes: List<Hero>): Map<Int, List<Hero>> {
+        val index = HashMap<Int, MutableList<Hero>>()
+        for (hero in heroes) {
+            for (buildItem in hero.coreItems) {
+                index.getOrPut(buildItem.itemId) { mutableListOf() }.add(hero)
+            }
+        }
+        return index.mapValues { (_, items) -> items.toList() }
+    }
+
+    /** Key every measured build by the catalogue item it contains; an item may sit in several builds. */
+    private fun indexBuildUsage(heroes: List<Hero>, tables: AcademyData): Map<Int, List<HeroBuildUse>> {
+        val usage = HashMap<Int, MutableList<HeroBuildUse>>()
+        for (hero in heroes) for (build in hero.academyBuilds) {
+            build.itemIds.mapNotNull { tables.catalogItemFor(it)?.id }.distinct().forEach { catalogId ->
+                usage.getOrPut(catalogId) { mutableListOf() }.add(HeroBuildUse(hero, build))
+            }
+        }
+        return usage.mapValues { (_, uses) -> uses.sortedByDescending { it.build.pickRate } }
+    }
+}

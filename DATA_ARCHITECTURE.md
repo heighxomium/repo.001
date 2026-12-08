@@ -26,7 +26,7 @@ JsonLoader / GuideLoader (org.json-compatible tolerant mapping)
         ├── default optional fields and reject unusable entries
         └── resolve catalogue relationships
         ▼
-GameData process-wide snapshot + cached indexes
+GameData compatibility facade → AssetGameDataRepository snapshot + cached indexes
         │
         ├── hero/item by-id maps
         ├── guide reference indexes
@@ -68,7 +68,7 @@ GameDataRepository → immutable DatasetSnapshot + prebuilt indexes
 feature ViewModels → immutable UI state → Compose
 ```
 
-A repository is warranted here because the current `GameData` facade still combines loading, indexing, and global reads. The first migration step now constructs the full value and its indexes locally, then publishes one immutable `GameDataSnapshot` through a volatile reference; existing read-only properties delegate to that snapshot for compatibility. The next step is a single injectable repository API and incremental consumer migration. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
+A repository is warranted here because the former `GameData` singleton combined loading, indexing, and global reads. Loading and index construction now live in `AssetGameDataRepository`, which implements the narrow `GameDataRepository` contract and publishes one immutable `GameDataSnapshot` through a volatile reference. The `GameData` object remains as a compatibility facade, so existing screen and platform callers are unchanged; migrating those consumers to constructor-injected repository access and moving Android asset access behind a dedicated source are the next steps. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
 
 ## Model and validation guidance
 

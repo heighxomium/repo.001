@@ -36,14 +36,15 @@ This plan turns the repository assessment into verifiable work. The first safe s
 
 ## Phase 3 — Data ownership extraction
 
-**Status: first snapshot-publication step implemented and verified; injectable repository migration remains planned.**
+**Status: snapshot and repository ownership seam implemented; consumer/source migration remains in progress.**
 
-1. **Complete snapshot publication:** implemented `GameDataSnapshot` and changed the compatibility facade to build records/indexes locally before one volatile publication; existing read-only property callers remain intact.
-2. **Verification:** `GameDataSnapshotTest` and the full Android debug unit-test/lint/debug-build CI job passed on the updated PR head.
-3. Add parity fixtures for current bundled datasets and legacy optional fields before parser changes.
-4. Define one injectable repository API for read/update operations and move Android asset/file access behind it.
-5. Replace `GameData` static readers feature-by-feature; build indexes once per snapshot and preserve the compatibility facade until all consumers migrate.
-6. Add repository tests for bundled-source fallback, successful generation update, rollback on invalid generation, and cross-reference failure.
+1. **Complete snapshot publication:** implemented `GameDataSnapshot`; the compatibility facade delegates read-only properties to the repository snapshot.
+2. **Repository ownership:** introduced `GameDataRepository` and `AssetGameDataRepository`; the implementation owns loading, index construction, idempotence, and atomic snapshot publication. Existing facade callers remain behavior-compatible.
+3. **Compatibility fixtures:** added snapshot consistency/idempotence/isolation tests and a legacy Academy optional-field test; broaden parity fixtures before any parser replacement.
+4. **Verification:** the full Android debug unit-test/lint/debug-build CI gate passed on the previous PR head; rerun it for the current repository extraction.
+5. Migrate feature/ViewModel consumers to constructor-injected repository reads and add a small application composition point; retain the compatibility facade until migration is complete.
+6. Move asset and installed-generation reads behind an explicit data source only where this provides a useful test seam; preserve the current `DatasetStore` validation and fallback rules.
+7. Add repository tests for bundled-source fallback, successful generation update, rollback on invalid generation, and cross-reference failure.
 
 **Exit gate:** existing screen behavior remains; both old/new read paths compare equal during migration; no feature imports raw JSON APIs.
 

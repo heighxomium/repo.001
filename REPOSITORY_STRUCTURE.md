@@ -78,7 +78,7 @@ This repository has one installable app, one data pipeline, and no independent f
 | `com.mlbb.plus.ui.model.Models.kt` | `core.model` | Move only after callers/tests are migrated together; keep wire models separate if schema semantics differ from UI/domain values. |
 | `ui.model.JsonLoader.kt` | `data.assets` | Preserve current tolerant defaults and alias behavior with fixtures before changing the parser. |
 | `ui.model.DatasetStore.kt`, `DatasetUpdater.kt` | `data.datasets` | Retain strict allow-list, validation, staging/atomic activation, stale cleanup, and update log behavior. |
-| `ui.model.GameData.kt` | `data.repository` + immutable snapshot | Replace global mutable access incrementally; build indexes once and expose stable reads. |
+| `ui.model.GameData.kt`, `GameDataRepository.kt` | `data.repository` + immutable snapshot | Repository contract/asset-backed implementation now own loading and indexes; migrate global facade readers incrementally and preserve one snapshot per read flow. |
 | `ui.model.Guides.kt` | `data.guides` | Keep guide parsing/data separate from overlay rendering and shared UI components. |
 | `ui.MainActivity.kt` | `app` + `core.navigation` | Reduce activity to Android lifecycle and app composition; move navigation graph to its own file. |
 | `ui.screens.*` | `feature.<name>` | Split by feature and stable responsibility, keeping state and side effects outside composables. |

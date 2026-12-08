@@ -1,7 +1,7 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -43,7 +43,9 @@ class HomeRoleSelectorsTest {
     private fun setSelectors(width: Dp) {
         composeRule.setContent {
             MLBBPlusTheme {
-                Box(Modifier.width(width)) {
+                // The default Robolectric window is narrower than 400dp; width() is
+                // clamped by its parent constraints and would never exercise the wide case.
+                Box(Modifier.requiredWidth(width)) {
                     HomeRoleSelectors(
                         selectedRole = "Roam",
                         selectedRoleType = "initiator",

@@ -20,6 +20,7 @@
 | `MainActivity` and several feature screens remain large orchestration/rendering units. | Medium | Migration target documented; broad file splitting deferred until a successful Android test/build baseline is available. |
 | Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
 | Local Android checks cannot run: Java/JDK missing. | Blocking for full sign-off | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. CI must provide the build verification. |
+| First PR CI run exposed a wide-selector layout test constrained by Robolectric's narrower default window. | Fixed; CI rerun pending | The test fixture now uses `requiredWidth` so the 400dp case actually reaches the wide-layout branch. |
 | Ruff was initially unavailable in the base environment. | Resolved | Installed Ruff 0.17.6 into a temporary virtual environment; `ruff check scripts` passed. |
 
 ## Verification run

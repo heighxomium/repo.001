@@ -68,7 +68,7 @@ GameDataRepository → immutable DatasetSnapshot + prebuilt indexes
 feature ViewModels → immutable UI state → Compose
 ```
 
-A repository is warranted here because the current `GameData` singleton is both loader output, cache, index builder, and global read API. Start with a single repository and immutable snapshot; do not introduce a database, mapper framework, or multiple repository interfaces per JSON file without a specific use case.
+A repository is warranted here because the current `GameData` facade still combines loading, indexing, and global reads. The first migration step now constructs the full value and its indexes locally, then publishes one immutable `GameDataSnapshot` through a volatile reference; existing read-only properties delegate to that snapshot for compatibility. The next step is a single injectable repository API and incremental consumer migration. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
 
 ## Model and validation guidance
 

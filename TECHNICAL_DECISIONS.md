@@ -22,8 +22,8 @@ Decision records below distinguish currently implemented choices from recommende
 
 ## TD-003 — Introduce a single explicit data repository before broader DI
 
-- **Status:** Target; current `GameData` singleton remains a migration risk.
-- **Decision:** Replace global read ownership incrementally with one repository exposing an immutable dataset snapshot and explicit update operations. Use constructor injection and a small app composition point; do not add Hilt/Koin yet.
+- **Status:** Partially implemented; repository adoption remains target.
+- **Decision:** `GameData` now builds records and derived indexes locally and atomically publishes one immutable snapshot. Keep its read-only property facade during migration; next, replace global read ownership incrementally with one repository exposing snapshot and update operations. Use constructor injection and a small app composition point; do not add Hilt/Koin yet.
 - **Why:** Data ownership and test seams are the central boundary problem; a DI framework would not by itself fix the singleton.
 - **Alternatives:** Keep `GameData` indefinitely; introduce per-file repositories and a DI container immediately.
 - **Prevents:** More screens acquiring direct dependencies on static mutable state, Android `Context`, or parsers.

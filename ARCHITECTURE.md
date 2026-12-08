@@ -45,7 +45,7 @@ A small repository interface is the only intended owner of application data read
 4. derived lookup indexes built once per immutable snapshot;
 5. user-triggered update and generation installation.
 
-The UI depends on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. This is a **target boundary**; the current implementation still exposes `GameData` as a process-wide singleton and stores these classes under `ui.model`.
+The UI depends on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. This is a **target boundary**. The current implementation retains `GameData` as a process-wide compatibility facade in `ui.model`; it now publishes one complete read-only snapshot atomically, but is not yet an injectable repository.
 
 ### Android platform integrations
 
@@ -88,7 +88,7 @@ The existing update code already stages and validates complete generations befor
 | Multi-module Clean Architecture (`:domain`, `:data`, each feature as a Gradle module) | Defer | It creates more Gradle/build/API overhead than the current one-app product needs. Package boundaries and tests can establish direction first; modules can be introduced only if independent build ownership or team scale requires them. |
 | Hilt/Koin dependency injection | Defer | There are few runtime dependencies and no existing module graph that justifies a DI runtime. Constructor-inject pure collaborators and use a small app-level composition point/factory; revisit if object graph complexity grows. |
 | Room database for bundled and downloaded reference data | Reject for current requirements | The shipped data is read-mostly, small enough to load as a validated snapshot, and updates are whole generations. A database would duplicate representations and migration work without a demonstrated query or write need. |
-| `GameData` mutable singleton as long-term owner | Retain temporarily, not target | It provides a single process snapshot and cached indexes but hides ownership and makes tests depend on global state. Migrate to an explicit immutable repository snapshot while preserving all readers and behavior. |
+| `GameData` global facade as long-term owner | Retain temporarily, not target | It now publishes one immutable snapshot and cached indexes atomically, but still hides ownership and makes tests depend on global state. Migrate readers to an explicit repository API while preserving the compatibility facade until adoption is complete. |
 | Replace all JSON parsing in one pass with generated serialization | Reject as one-shot change | The existing tolerant reader handles legacy aliases, numeric/string variation, and optional malformed records. A parser replacement must first establish complete compatibility fixtures and measured startup behavior. |
 | Keep Python validation separate from Android runtime validation | Retain | Python can check whole-tree and media invariants cheaply before commit; runtime install validation is still required because downloaded data is untrusted. The validators serve different boundaries. |
 

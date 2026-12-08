@@ -16,7 +16,7 @@
 |---|---:|---|
 | Release workflow could continue without upload-key secrets and produce a public-test-key-signed artifact despite test-only policy. | High | Fixed here: missing signing secrets now fail the manual release step before building/publishing. Regression test added. |
 | Unused tracked `app/keystore/default.p12` and `app/keystore/secrets.txt` did not match the documented policy. | High | Removed from the current tree; a regression test permits only the documented public test JKS. Historical blobs are not rewritten; rotate credentials if any were live. |
-| `GameData` is process-wide and parsing/update responsibilities live under `ui.model`. | Medium | This batch atomically publishes an immutable `GameDataSnapshot` while preserving read-only compatibility properties; injectable repository and consumer migration remain follow-up. CI verification pending for this batch. |
+| `GameData` is process-wide and parsing/update responsibilities live under `ui.model`. | Medium | This batch atomically publishes a read-only `GameDataSnapshot` while preserving read-only compatibility properties; injectable repository and consumer migration remain follow-up. The new snapshot tests and PR CI passed. |
 | `MainActivity` and several feature screens remain large orchestration/rendering units. | Medium | Migration target documented; broad file splitting deferred until a successful Android test/build baseline is available. |
 | Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
 | Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. The PR CI debug/unit/lint job passed. |
@@ -29,7 +29,8 @@
 - `python3 scripts/validate_assets.py`: **passed**, with nine existing warnings: two recommended talent labels are absent in the Academy table, seven legacy item portrait files are not in the icon manifest, and three optional equipment icons are unavailable.
 - `ruff check scripts` using Ruff 0.17.6: **passed**.
 - `./gradlew testDebugUnitTest`: **not run locally**; Java/JDK unavailable.
-- GitHub Actions PR `ci` job: **passed** (7m43s), including `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` on the updated selector test.
+- GitHub Actions PR `ci` job on the latest code commit: **passed** (8m04s), including the new `GameDataSnapshotTest`, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`.
+- The push workflow Python tests and asset validation also passed on that commit.
 - Android release assemble/bundle and artifact signer verification: **not run**; the release workflow is manual-dispatch-only and these tasks require configured release secrets.
 
 ## Security notes

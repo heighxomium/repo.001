@@ -36,10 +36,10 @@ This plan turns the repository assessment into verifiable work. The first safe s
 
 ## Phase 3 — Data ownership extraction
 
-**Status: first snapshot-publication step implemented; repository migration still requires an Android build/test gate.**
+**Status: first snapshot-publication step implemented and verified; injectable repository migration remains planned.**
 
 1. **Complete snapshot publication:** implemented `GameDataSnapshot` and changed the compatibility facade to build records/indexes locally before one volatile publication; existing read-only property callers remain intact.
-2. Run the new snapshot consistency/idempotence tests and verify debug/test/lint in CI.
+2. **Verification:** `GameDataSnapshotTest` and the full Android debug unit-test/lint/debug-build CI job passed on the updated PR head.
 3. Add parity fixtures for current bundled datasets and legacy optional fields before parser changes.
 4. Define one injectable repository API for read/update operations and move Android asset/file access behind it.
 5. Replace `GameData` static readers feature-by-feature; build indexes once per snapshot and preserve the compatibility facade until all consumers migrate.

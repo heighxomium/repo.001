@@ -6,6 +6,8 @@ import com.mlbb.plus.R
 import com.mlbb.plus.security.IntegritySignal
 import com.mlbb.plus.security.SignerKind
 import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSummary
+import com.mlbb.plus.ui.model.GameDataSummaryProvider
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
@@ -53,6 +55,34 @@ class AppStateAndNavigationTest {
                 RoleTypes.typesFor(role).isNotEmpty()
             )
         }
+    }
+
+    @Test
+    fun `viewModel reads and refreshes its data summary through an injected provider`() {
+        var summary = GameDataSummary(
+            isLoaded = false,
+            heroCount = 0,
+            itemCount = 0,
+            patchVersion = ""
+        )
+        val provider = GameDataSummaryProvider { summary }
+        val viewModel = AppViewModel(gameDataSummaryProvider = provider)
+
+        assertFalse(viewModel.uiState.value.isDataReady)
+        assertEquals(0, viewModel.uiState.value.heroCount)
+
+        summary = GameDataSummary(
+            isLoaded = true,
+            heroCount = 133,
+            itemCount = 101,
+            patchVersion = "2.2.23"
+        )
+        viewModel.refreshDataState()
+
+        assertTrue(viewModel.uiState.value.isDataReady)
+        assertEquals(133, viewModel.uiState.value.heroCount)
+        assertEquals(101, viewModel.uiState.value.itemCount)
+        assertEquals("2.2.23", viewModel.uiState.value.patchVersion)
     }
 
     @Test

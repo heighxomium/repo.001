@@ -9,8 +9,11 @@ import android.content.Context
  * needs related values. The default repository preserves the current bundled/installed data
  * behavior while the app migrates away from global reads incrementally.
  */
-object GameData {
-    private val repository: GameDataRepository = AssetGameDataRepository()
+object GameData : GameDataSummaryProvider {
+    internal val defaultRepository: GameDataRepository = AssetGameDataRepository()
+    private val repository: GameDataRepository get() = defaultRepository
+
+    override fun currentSummary(): GameDataSummary = repository.currentSummary()
 
     /** A consistent read view. Capture once when several related collections are needed. */
     internal val snapshot: GameDataSnapshot get() = repository.snapshot

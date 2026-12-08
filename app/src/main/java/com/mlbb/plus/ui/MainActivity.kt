@@ -83,13 +83,16 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
+import com.mlbb.plus.ui.viewmodel.AppViewModelFactory
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val appViewModel: AppViewModel by viewModels()
+    private val appViewModel: AppViewModel by viewModels {
+        AppViewModelFactory(GameData.defaultRepository)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()

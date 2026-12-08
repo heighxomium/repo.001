@@ -68,7 +68,7 @@ GameDataRepository → immutable DatasetSnapshot + prebuilt indexes
 feature ViewModels → immutable UI state → Compose
 ```
 
-A repository is warranted here because the former `GameData` singleton combined loading, indexing, and global reads. Loading and index construction now live in `AssetGameDataRepository`, which implements the narrow `GameDataRepository` contract and publishes one immutable `GameDataSnapshot` through a volatile reference. The `GameData` object remains as a compatibility facade, so existing screen and platform callers are unchanged; migrating those consumers to constructor-injected repository access and moving Android asset access behind a dedicated source are the next steps. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
+A repository is warranted here because the former `GameData` singleton combined loading, indexing, and global reads. Loading and index construction now live in `AssetGameDataRepository`, which implements the narrow `GameDataRepository` contract and publishes one immutable `GameDataSnapshot` through a volatile reference. The `GameData` object remains as a compatibility facade, so existing screen and platform callers are unchanged. `AppViewModel` is the first production consumer moved to an injected summary-provider contract via the Activity composition factory; remaining screen/platform readers and the dedicated Android asset-source boundary are the next migrations. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
 
 ## Model and validation guidance
 

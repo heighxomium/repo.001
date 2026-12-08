@@ -2,8 +2,21 @@ package com.mlbb.plus.ui.model
 
 import android.content.Context
 
+/** Minimal data summary consumed by the app-level state owner. */
+data class GameDataSummary(
+    val isLoaded: Boolean,
+    val heroCount: Int,
+    val itemCount: Int,
+    val patchVersion: String
+)
+
+/** Narrow read contract so ViewModels do not depend on the global compatibility facade. */
+fun interface GameDataSummaryProvider {
+    fun currentSummary(): GameDataSummary
+}
+
 /** Owns loading and the current immutable dataset view. Implementations publish complete snapshots. */
-internal interface GameDataRepository {
+internal interface GameDataRepository : GameDataSummaryProvider {
     val snapshot: GameDataSnapshot
 
     fun load(context: Context)
@@ -15,6 +28,15 @@ internal class AssetGameDataRepository : GameDataRepository {
     private var current = GameDataSnapshot()
 
     override val snapshot: GameDataSnapshot get() = current
+
+    override fun currentSummary(): GameDataSummary = current.let { data ->
+        GameDataSummary(
+            isLoaded = data.isLoaded,
+            heroCount = data.heroes.size,
+            itemCount = data.items.size,
+            patchVersion = data.patchNotes.shortVersion
+        )
+    }
 
     // Build every record and index before publication. Retaining a snapshot gives callers a
     // consistent view even if a future repository implementation supports refreshes.

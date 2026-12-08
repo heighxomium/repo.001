@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.mlbb.plus.security.IntegrityChecks
 import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSummary
+import com.mlbb.plus.ui.model.GameDataSummaryProvider
 import com.mlbb.plus.ui.model.RoleTypes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -18,10 +20,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class AppUiState(
-    val isDataReady: Boolean = GameData.isLoaded,
-    val heroCount: Int = GameData.heroes.size,
-    val itemCount: Int = GameData.items.size,
-    val patchVersion: String = GameData.patchNotes.shortVersion,
+    val isDataReady: Boolean = false,
+    val heroCount: Int = 0,
+    val itemCount: Int = 0,
+    val patchVersion: String = "",
     val selectedRole: String = "Roam",
     val selectedRoleType: String = RoleTypes.defaultTypeFor("Roam"),
     val autoStartLastRole: Boolean = false,
@@ -34,14 +36,23 @@ data class AppUiState(
     val integrityRunning: Boolean = false
 )
 
+private fun AppUiState.withDataSummary(summary: GameDataSummary): AppUiState =
+    copy(
+        isDataReady = summary.isLoaded,
+        heroCount = summary.heroCount,
+        itemCount = summary.itemCount,
+        patchVersion = summary.patchVersion
+    )
+
 class AppViewModel(
-    // Injectable so unit tests can run the probes deterministically on the calling
-    // thread; production uses Dispatchers.IO. All-default parameters keep the
-    // parameterless constructor that the ViewModel factory instantiates.
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    // Injectable so unit tests can run probes deterministically and production can
+    // receive the composed data summary provider. Default parameters retain convenient
+    // construction for tests and Android's fallback ViewModel factory.
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val gameDataSummaryProvider: GameDataSummaryProvider = GameData
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AppUiState())
+    private val _uiState = MutableStateFlow(AppUiState().withDataSummary(gameDataSummaryProvider.currentSummary()))
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
     /** Kept so the Settings "Run again" button can re-check the current install. */
@@ -150,16 +161,8 @@ class AppViewModel(
     }
 
     fun refreshDataState() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isDataReady = GameData.isLoaded,
-                    heroCount = GameData.heroes.size,
-                    itemCount = GameData.items.size,
-                    patchVersion = GameData.patchNotes.shortVersion
-                )
-            }
-        }
+        val summary = gameDataSummaryProvider.currentSummary()
+        _uiState.update { it.withDataSummary(summary) }
     }
 
     private fun persistRole(context: Context, role: String, roleType: String) {

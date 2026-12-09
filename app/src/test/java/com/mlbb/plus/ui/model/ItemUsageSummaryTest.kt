@@ -24,9 +24,11 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class ItemUsageSummaryTest {
 
+    private lateinit var dataSnapshot: GameDataSnapshot
+
     @Before
     fun loadBundle() {
-        GameData.load(ApplicationProvider.getApplicationContext<Context>())
+        dataSnapshot = loadBundledSnapshot(ApplicationProvider.getApplicationContext<Context>())
     }
 
     private fun hero(id: Int, name: String = "Hero $id") = Hero(id = id, name = name)
@@ -80,10 +82,10 @@ class ItemUsageSummaryTest {
         val itemsWithRepeats = mutableListOf<Int>()
         val duplicateKeys = mutableListOf<Pair<String, Int>>()
         val lostUses = mutableListOf<Pair<String, Int>>()
-        GameData.items
+        dataSnapshot.items
             .filter { it.status == "active" }
             .forEach { item ->
-                val uses = GameData.academy.buildsUsing(item.id)
+                val uses = dataSnapshot.academy.buildsUsing(item.id)
                 if (uses.isEmpty()) return@forEach
                 if (uses.size > uses.map { usageLaneLabel(it.build.lane) to it.hero.id }.distinct().size) {
                     itemsWithRepeats += item.id

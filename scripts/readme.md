@@ -15,7 +15,7 @@ nothing here is imported by the Android app.
 | `validate_assets.py` | The gate: fails on any contract violation in `app/src/main/assets` |
 | `sync_cdn_assets.py` | Mirrors the JSON datasets into the public CDN repo |
 | `hardening_lanes.py` | Release-hardening lane registry and APK verification |
-| `tests/` | The suite: 323 offline tests in 13 modules, one per producer/module above |
+| `tests/` | The suite: 327 offline tests in 14 modules, one per producer/module above |
 | `testdata/` | Small fixtures (JNI stub header) used by the sentinel compile test |
 
 **Do not put here:** app assets (they live in `app/src/main/assets`), captured API

@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.mlbb.plus.ui.widgets.defaultPlanId
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -42,6 +43,27 @@ class GameDataSnapshotTest {
     }
 
     @Test
+    fun guideSnapshotIncludesOverlayTimelineObjectivesTimersAndSpellDefaults() {
+        val repository: GameDataRepository = AssetGameDataRepository()
+        repository.load(context)
+        val roam = repository.snapshot.guides.getValue("Roam")
+        val initiator = roam.type("initiator") ?: error("Roam initiator type missing")
+
+        assertEquals("initiator", defaultPlanId(roam, "initiator"))
+        assertEquals("initiator", defaultPlanId(roam, "Initiator"))
+        assertTrue(initiator.steps.isNotEmpty())
+        assertEquals(0, initiator.steps.first().startSeconds)
+        assertTrue(initiator.steps.first().description.isNotBlank())
+        assertTrue(initiator.steps.first().objectiveContest.isNotBlank())
+        assertTrue(initiator.objectiveTemplates.turtleContest.isNotBlank())
+        assertTrue(initiator.objectiveTemplates.lordTrade.isNotBlank())
+        assertEquals(4, roam.objectiveTimers.turtleMax)
+        assertEquals(480, roam.objectiveTimers.convertAt)
+        assertEquals("Flicker", roam.spellDefaults["ROAM"])
+        assertTrue(roam.spells.any { it.name == "Flicker" && it.cooldownSeconds > 0 })
+    }
+
+    @Test
     fun loadIsIdempotentAfterPublishingACompleteSnapshot() {
         val repository = AssetGameDataRepository()
         repository.load(context)
@@ -71,5 +93,6 @@ class GameDataSnapshotTest {
         assertTrue(snapshot.isLoaded)
         assertSame(snapshot.heroes, GameData.heroes)
         assertSame(snapshot.items, GameData.items)
+        assertSame(snapshot.guides, GameData.currentGuides())
     }
 }

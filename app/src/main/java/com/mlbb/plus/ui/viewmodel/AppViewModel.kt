@@ -6,9 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mlbb.plus.security.IntegrityChecks
 import com.mlbb.plus.security.IntegrityReport
-import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.GameDataSummary
-import com.mlbb.plus.ui.model.GameDataSummaryProvider
+import com.mlbb.plus.ui.model.GameDataAppStateProvider
 import com.mlbb.plus.ui.model.RoleTypes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +24,7 @@ data class AppUiState(
     val itemCount: Int = 0,
     val patchVersion: String = "",
     val selectedRole: String = "Roam",
-    val selectedRoleType: String = RoleTypes.defaultTypeFor("Roam"),
+    val selectedRoleType: String = "",
     val autoStartLastRole: Boolean = false,
     val autoStartFromBackground: Boolean = false,
     val preferencesLoaded: Boolean = false,
@@ -46,13 +45,16 @@ private fun AppUiState.withDataSummary(summary: GameDataSummary): AppUiState =
 
 class AppViewModel(
     // Injectable so unit tests can run probes deterministically and production can
-    // receive the composed data summary provider. Default parameters retain convenient
-    // construction for tests and Android's fallback ViewModel factory.
+    // receive the repository-backed summary/guide provider from the Activity factory.
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val gameDataSummaryProvider: GameDataSummaryProvider = GameData
+    private val appStateDataProvider: GameDataAppStateProvider
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AppUiState().withDataSummary(gameDataSummaryProvider.currentSummary()))
+    private val _uiState = MutableStateFlow(
+        AppUiState(
+            selectedRoleType = RoleTypes.defaultTypeFor("Roam", appStateDataProvider.currentGuides())
+        ).withDataSummary(appStateDataProvider.currentSummary())
+    )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
     /** Kept so the Settings "Run again" button can re-check the current install. */
@@ -99,9 +101,10 @@ class AppViewModel(
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedRole = prefs.getString(KEY_LAST_ROLE, "Roam") ?: "Roam"
         val validRole = savedRole.takeIf { it in RoleTypes.roles } ?: "Roam"
-        val validTypes = RoleTypes.typesFor(validRole)
-        val savedType = prefs.getString(KEY_LAST_ROLE_TYPE, RoleTypes.defaultTypeFor(validRole))
-            ?: RoleTypes.defaultTypeFor(validRole)
+        val guides = appStateDataProvider.currentGuides()
+        val validTypes = RoleTypes.typesFor(validRole, guides)
+        val defaultType = RoleTypes.defaultTypeFor(validRole, guides)
+        val savedType = prefs.getString(KEY_LAST_ROLE_TYPE, defaultType) ?: defaultType
         val validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()
         val autoStart = prefs.getBoolean(KEY_AUTO_START, false)
         val autoStartFromBackground = prefs.getBoolean(KEY_AUTO_START_FROM_BACKGROUND, false)
@@ -118,7 +121,7 @@ class AppViewModel(
 
     fun selectRole(role: String, context: Context? = null) {
         val validRole = role.takeIf { it in RoleTypes.roles } ?: "Roam"
-        val validTypes = RoleTypes.typesFor(validRole)
+        val validTypes = RoleTypes.typesFor(validRole, appStateDataProvider.currentGuides())
         val currentType = _uiState.value.selectedRoleType
         val nextType = if (currentType in validTypes) currentType else validTypes.firstOrNull().orEmpty()
         _uiState.update {
@@ -129,7 +132,7 @@ class AppViewModel(
 
     fun selectRoleType(roleType: String, context: Context? = null) {
         val currentRole = _uiState.value.selectedRole
-        val validTypes = RoleTypes.typesFor(currentRole)
+        val validTypes = RoleTypes.typesFor(currentRole, appStateDataProvider.currentGuides())
         val nextType = roleType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()
         _uiState.update { it.copy(selectedRoleType = nextType) }
         context?.let { persistRole(it, currentRole, nextType) }
@@ -161,7 +164,7 @@ class AppViewModel(
     }
 
     fun refreshDataState() {
-        val summary = gameDataSummaryProvider.currentSummary()
+        val summary = appStateDataProvider.currentSummary()
         _uiState.update { it.withDataSummary(summary) }
     }
 

@@ -43,7 +43,7 @@ import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.HeroAcademyBuild
 import com.mlbb.plus.ui.model.HeroDurationBucket
 import com.mlbb.plus.ui.model.HeroTrendDay
@@ -64,13 +64,14 @@ private data class BuildItemSlot(val academyId: Int, val item: Item?, val fallba
  * catalogue lacks (roam/jungle variants, new items), or an unknown-item chip for
  * an id no table publishes. Never a bare id, never a guessed catalogue row.
  */
-private fun buildItemSlots(build: HeroAcademyBuild): List<BuildItemSlot> = build.itemIds.map { id ->
-    BuildItemSlot(
-        academyId = id,
-        item = GameData.academy.catalogItemFor(id),
-        fallbackName = GameData.academy.itemNameFor(id) ?: "Unknown item (#$id)"
-    )
-}
+private fun buildItemSlots(build: HeroAcademyBuild, academy: AcademyData): List<BuildItemSlot> =
+    build.itemIds.map { id ->
+        BuildItemSlot(
+            academyId = id,
+            item = academy.catalogItemFor(id),
+            fallbackName = academy.itemNameFor(id) ?: "Unknown item (#$id)"
+        )
+    }
 
 /**
  * A measured recommended build (Academy builds endpoint): lane, pick/win rates, the items as
@@ -81,11 +82,12 @@ private fun buildItemSlots(build: HeroAcademyBuild): List<BuildItemSlot> = build
 @Composable
 internal fun AcademyBuildCard(
     build: HeroAcademyBuild,
+    academy: AcademyData,
     rank: Int,
     modifier: Modifier = Modifier,
     onItemClick: (Item) -> Unit = {}
 ) {
-    val slots = buildItemSlots(build)
+    val slots = buildItemSlots(build, academy)
     AppCard(
         modifier = modifier.testTag("academy_build_$rank"),
         contentPadding = PaddingValues(AppDimens.Space12)
@@ -449,8 +451,13 @@ internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
  * as icons and the win rate. Tapping the row expands the full card in place on the Builds tab.
  */
 @Composable
-internal fun CompactBuildRow(build: HeroAcademyBuild, rank: Int, onExpand: () -> Unit) {
-    val slots = buildItemSlots(build)
+internal fun CompactBuildRow(
+    academy: AcademyData,
+    build: HeroAcademyBuild,
+    rank: Int,
+    onExpand: () -> Unit
+) {
+    val slots = buildItemSlots(build, academy)
     AppCard(
         modifier = Modifier
             .clip(AppShapes.CardLarge)

@@ -2,6 +2,9 @@ package com.mlbb.plus.security
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.mlbb.plus.ui.model.GameDataSummary
+import com.mlbb.plus.ui.model.GameDataAppStateProvider
+import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,6 +27,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class IntegrityPolicyTest {
+
+    private val emptyDataProvider = object : GameDataAppStateProvider {
+        override fun currentSummary() = GameDataSummary(false, 0, 0, "")
+        override fun currentGuides() = emptyMap<String, GuideFile>()
+    }
 
     // The real SHA-256 of the committed test certificate, as embedded by
     // app/build.gradle.kts. Lower-case input must still match (hex compare is case-insensitive).
@@ -268,7 +276,10 @@ class IntegrityChecksTest {
     fun `viewModel publishes the report and clears the running flag`() {
         // Unconfined test dispatcher: the probes run inline, so the assertions cannot
         // race Dispatchers.IO the way a real thread pool would.
-        val viewModel = AppViewModel(ioDispatcher = UnconfinedTestDispatcher())
+        val viewModel = AppViewModel(
+            ioDispatcher = UnconfinedTestDispatcher(),
+            appStateDataProvider = emptyDataProvider
+        )
         viewModel.refreshIntegrity(context)
         val state = viewModel.uiState.value
         assertFalse("the spinner must stop when the run finishes", state.integrityRunning)
@@ -278,7 +289,10 @@ class IntegrityChecksTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `viewModel keeps an existing report unless forced`() {
-        val viewModel = AppViewModel(ioDispatcher = UnconfinedTestDispatcher())
+        val viewModel = AppViewModel(
+            ioDispatcher = UnconfinedTestDispatcher(),
+            appStateDataProvider = emptyDataProvider
+        )
         viewModel.refreshIntegrity(context)
         val first = viewModel.uiState.value.integrityReport
         assertTrue("the first run must publish a report", first != null)

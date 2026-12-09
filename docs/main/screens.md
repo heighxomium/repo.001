@@ -34,7 +34,7 @@ State: `AppViewModel` exposes `AppUiState` (data readiness, hero/item counts, pa
 - `GuideTypeBriefing` for the selected type: **WIN** / **AVOID** lines (`winCondition`, `loseCondition`), **RECOMMENDED PICKS** (`PickChip` `home_pick_<id>`: portrait, name, note, "Tier X" when the hero resolves to a catalogue id; tap opens Hero Detail), and a loadout grid (Blessing, Emblem, Spells, Core items — only the entries the profile has).
 - `MechanicsCard` "{ROLE} MECHANICS • PATCH …" (`home_mechanics_toggle`): a 56 dp header row that expands the lane notes and **RULES OF THUMB**; it **starts collapsed** (state saved per role, `rememberSaveable(guide.role)`), with a subtitle counting notes and rules.
 
-Data: `GameData.guides[role]` (`guides/<lane>/meta.json` + `<type>/profile.json` + `steps.json`; the timed steps themselves are shown in the overlay, not on Home), `GameData.heroesById`, `GameData.patchNotes.shortVersion`, the last selected role/type persisted in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot).
+Data: `MainActivity` passes the selected guide, hero index, and patch version from one `GameDataSnapshot`; `AppViewModel` owns the selected role/type and persists it in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot). The timed guide steps themselves are shown in the overlay, not on Home.
 
 ## 4. Heroes
 
@@ -110,13 +110,13 @@ Header "Patch Notes" with the version and server summary; badges for Original / 
 | `EnemySpellTrackerWidget` | `ui/widgets/EnemySpellTracker.kt` | Five enemy lanes, each with its battle-spell cooldown; `LaneSpellPickerMenu` assigns spells; lane cooldowns tick with `laneCooldownRemaining` |
 | `MiniSpellCluster` | `ui/widgets/MiniSpellCluster.kt` | Mini mode opened: the five lanes as 44 dp circles on a 43 dp-circumradius pentagon with the bundled lane emblems; the centre control folds back to the bubble |
 | `LaneRing` | `ui/widgets/LaneRing.kt` | The five lanes as clock-position sectors (EXP at 12, then clockwise), used by both the ring and the pentagon so they read the same |
-| `GuideModel` | `ui/widgets/GuideModel.kt` | `GuidePlan` / `GuideStep` / `ObjectiveTimers`: next Turtle or Lord from game time and the player's recorded slays (`guides/<lane>/meta.json` → `meta.objective_timers`), blessings, step progress |
+| `GuideModel` | `ui/widgets/GuideModel.kt` | Overlay-specific objective calculation from the shared `GuideFile` snapshot (`guides/<lane>/meta.json` → `meta.objective_timers`) and step-progress/display helpers; guide parsing lives in `ui/model/Guides.kt` |
 | `ScreenProfiles` | `ui/widgets/ScreenProfiles.kt` | Remembers the screen size and bubble position per orientation as fractions |
 | `GuideControls` | `ui/widgets/GuideControls.kt` | Small controls shared by the widgets |
 | `WidgetLayout` | `ui/widgets/WidgetLayout.kt` | Pure layout rules: the landscape width cap (`landscapeWidgetWidthDp`) and which rows a display mode shows (`widgetModeLayout`), unit-tested in `WidgetModeLayoutTest` |
 | `BackgroundStartSettings` | `ui/BackgroundStartSettings.kt` | OEM-specific deep links for autostart / battery optimisation |
 
-The overlay never loads anything from the network; it reads `GameData` (the active generation) and the bundled lane emblems.
+The overlay never loads anything from the network. `WidgetOverlayService` loads the shared repository snapshot for launch-time role/type validation; the visible guide is parsed from the active guide assets and uses bundled lane emblems.
 
 ## 10. Design tokens
 

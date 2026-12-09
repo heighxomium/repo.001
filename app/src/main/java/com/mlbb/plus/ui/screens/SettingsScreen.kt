@@ -55,7 +55,7 @@ import com.mlbb.plus.ui.BackgroundStartSettings
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.security.IntegrityReport
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -64,7 +64,8 @@ import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
+    dataSnapshot: GameDataSnapshot,
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit = {},
@@ -84,6 +85,7 @@ fun SettingsScreen(
             leadingIcon = AppIcons.Gear
         )
         SettingsContent(
+            dataSnapshot = dataSnapshot,
             overlayGranted = overlayGranted,
             onOverlayGrantedChange = onOverlayGrantedChange,
             onOpenKnowledgeBase = onOpenKnowledgeBase,
@@ -100,6 +102,7 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsContent(
+    dataSnapshot: GameDataSnapshot,
     overlayGranted: Boolean,
     onOverlayGrantedChange: (Boolean) -> Unit,
     onOpenKnowledgeBase: () -> Unit,
@@ -380,7 +383,7 @@ private fun SettingsContent(
                 }
             }
 
-            DataFilesSection()
+            DataFilesSection(dataSnapshot)
 
             Text(
                 text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
@@ -455,9 +458,9 @@ private fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
 }
 
 @Composable
-private fun DataFilesSection() {
+private fun DataFilesSection(dataSnapshot: GameDataSnapshot) {
     val ext = AppTheme.colors
-    val notes = GameData.patchNotes
+    val notes = dataSnapshot.patchNotes
     val livePatch = notes.shortVersion
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -495,23 +498,25 @@ private fun DataFilesSection() {
         // like the platform Settings apps.
         if (expanded) {
             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
-                val fullProfiles = GameData.heroes.count { it.hasFullProfile }
+                val fullProfiles = dataSnapshot.heroes.count { it.hasFullProfile }
+                val liveHeroes = dataSnapshot.heroes.count { it.isLive }
+                val advancedHeroes = dataSnapshot.heroes.size - liveHeroes
                 DataRow(
                     name = "heroes.json",
-                    detail = "${GameData.liveHeroes.size} live • ${GameData.advancedHeroes.size} advanced • $fullProfiles with full profile",
-                    status = if (GameData.heroes.isEmpty()) "MISSING"
-                    else if (GameData.heroesLatest) "LATEST"
-                    else if (fullProfiles < GameData.heroes.size) "PARTIAL"
+                    detail = "$liveHeroes live • $advancedHeroes advanced • $fullProfiles with full profile",
+                    status = if (dataSnapshot.heroes.isEmpty()) "MISSING"
+                    else if (dataSnapshot.heroesLatest) "LATEST"
+                    else if (fullProfiles < dataSnapshot.heroes.size) "PARTIAL"
                     else "OK",
-                    color = if (GameData.heroes.isEmpty()) MaterialTheme.colorScheme.error
-                    else if (!GameData.heroesLatest && fullProfiles < GameData.heroes.size) ext.warning
+                    color = if (dataSnapshot.heroes.isEmpty()) MaterialTheme.colorScheme.error
+                    else if (!dataSnapshot.heroesLatest && fullProfiles < dataSnapshot.heroes.size) ext.warning
                     else ext.success
                 )
                 DataRow(
                     name = "items.json",
-                    detail = "${GameData.items.size} items",
-                    status = if (GameData.items.isEmpty()) "MISSING" else if (GameData.itemsLatest) "LATEST" else "OK",
-                    color = if (GameData.items.isEmpty()) MaterialTheme.colorScheme.error else ext.success
+                    detail = "${dataSnapshot.items.size} items",
+                    status = if (dataSnapshot.items.isEmpty()) "MISSING" else if (dataSnapshot.itemsLatest) "LATEST" else "OK",
+                    color = if (dataSnapshot.items.isEmpty()) MaterialTheme.colorScheme.error else ext.success
                 )
                 val adv = if (notes.advancedServer.hasContent) " • Advanced ${notes.advancedDisplayVersion}"
                 else " • no Advanced / Nov 01 data in file"
@@ -522,7 +527,7 @@ private fun DataFilesSection() {
                     color = if (notes.originalServer.hasContent) ext.success else MaterialTheme.colorScheme.error
                 )
                 RoleTypes.roles.forEach { role ->
-                    val g = GameData.guides[role]
+                    val g = dataSnapshot.guides[role]
                     if (g == null) {
                         DataRow(
                             name = "${role.lowercase()}_guide.json",
@@ -547,8 +552,20 @@ private fun DataFilesSection() {
                         )
                     }
                 }
-                val missingPicks = GameData.unlinkedGuidePicks
-                val missingItems = GameData.unlinkedGuideItems
+                val missingPicks = dataSnapshot.guides.values
+                    .flatMap { guide ->
+                        guide.types.flatMap { type ->
+                            type.heroes.filter { it.heroId == null }.map { it.name }
+                        }
+                    }
+                    .distinct()
+                    .sorted()
+                val knownItemNames = dataSnapshot.items.map { it.name.trim().lowercase() }.toSet()
+                val missingItems = dataSnapshot.guides.values
+                    .flatMap { guide -> guide.types.flatMap { it.coreItems } }
+                    .filter { it.trim().lowercase() !in knownItemNames }
+                    .distinct()
+                    .sorted()
                 if (missingPicks.isNotEmpty()) {
                     Text(
                         text = stringResource(R.string.settings_missing_hero_picks, missingPicks.joinToString(", ")),

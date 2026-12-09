@@ -66,7 +66,7 @@ import androidx.navigation.toRoute
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.LoadingState
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataRepositories
 import com.mlbb.plus.ui.model.GameDataRepository
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
@@ -92,7 +92,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val gameDataRepository: GameDataRepository = GameData.defaultRepository
+    private val gameDataRepository: GameDataRepository = GameDataRepositories.default
     private val appViewModel: AppViewModel by viewModels {
         AppViewModelFactory(gameDataRepository)
     }
@@ -446,6 +446,10 @@ private fun MLBBPlusApp(
                                 if (item != null) {
                                     ItemDetailScreen(
                                         item = item,
+                                        items = dataSnapshot.items,
+                                        itemsById = dataSnapshot.itemsById,
+                                        heroesById = dataSnapshot.heroesById,
+                                        academy = dataSnapshot.academy,
                                         onBack = { navController.popBackStack() },
                                         onItemClick = { target ->
                                             navController.navigate(AppRoute.ItemDetailRoute(target.id))
@@ -489,6 +493,7 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.SettingsRoute> {
                                 SettingsScreen(
+                                    dataSnapshot = dataSnapshot,
                                     overlayGranted = uiState.overlayGranted,
                                     integrityReport = uiState.integrityReport,
                                     integrityRunning = uiState.integrityRunning,

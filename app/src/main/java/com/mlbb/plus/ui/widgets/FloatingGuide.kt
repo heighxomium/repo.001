@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.FloatingGuideSettings
+import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
@@ -55,7 +56,8 @@ import com.mlbb.plus.ui.icons.AppIcons
 fun FloatingGuide(
     role: String,
     roleType: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    guideFiles: Map<String, GuideFile> = emptyMap()
 ) {
     val landscape = JetOverlay.isLandscape
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -117,7 +119,8 @@ fun FloatingGuide(
                 roleType = roleType,
                 spellsOpen = spellsOpen,
                 onSpellsOpenChange = { spellsOpen = it },
-                onCollapseToBubble = { expanded = false }
+                onCollapseToBubble = { expanded = false },
+                guideFiles = guideFiles
             )
         }
 

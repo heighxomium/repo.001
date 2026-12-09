@@ -96,7 +96,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
 | Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
 | Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, CDN mirror and release |
-| Tests | 220 JVM unit tests in 26 files (JUnit 4, Robolectric), 323 Python tests in 13 modules |
+| Tests | 248 JVM test methods in 39 files (JUnit 4, Robolectric), 327 Python tests in 14 modules |
 
 ## 8. Quality gates
 

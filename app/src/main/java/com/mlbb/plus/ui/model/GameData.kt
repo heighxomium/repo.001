@@ -3,17 +3,18 @@ package com.mlbb.plus.ui.model
 import android.content.Context
 
 /**
- * Process-wide compatibility facade for existing screens and platform entry points.
+ * Process-wide compatibility facade retained for older callers and tests.
  *
- * New code should depend on [GameDataRepository] and capture its [GameDataSnapshot] once when it
- * needs related values. The default repository preserves the current bundled/installed data
- * behavior while the app migrates away from global reads incrementally.
+ * Production screens and platform entry points should depend on [GameDataRepository] and capture
+ * its [GameDataSnapshot] once when they need related values. The facade delegates to the same
+ * default repository so compatibility reads cannot drift from the app's current dataset.
  */
-object GameData : GameDataSummaryProvider {
-    internal val defaultRepository: GameDataRepository = AssetGameDataRepository()
-    private val repository: GameDataRepository get() = defaultRepository
+object GameData : GameDataAppStateProvider {
+    private val repository: GameDataRepository get() = GameDataRepositories.default
 
     override fun currentSummary(): GameDataSummary = repository.currentSummary()
+
+    override fun currentGuides(): Map<String, GuideFile> = repository.currentGuides()
 
     /** A consistent read view. Capture once when several related collections are needed. */
     internal val snapshot: GameDataSnapshot get() = repository.snapshot

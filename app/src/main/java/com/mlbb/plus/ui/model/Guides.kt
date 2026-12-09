@@ -7,17 +7,10 @@ import org.json.JSONObject
 // ============================================================
 // plus/ui/model/Guides.kt  ->  NEW
 // ------------------------------------------------------------
-// Screen-side model of roam_guide.json / jungle_guide.json / mid_guide.json /
-// gold_guide.json / exp_guide.json. The overlay widget keeps its own parser for
-// the per-minute steps (it needs them every second); this file covers everything
-// the SCREENS need: role types, picks, loadout, mechanics, spells, patch version.
-//
-// Loaded once from GameData.load() AFTER heroes, so pick names can be linked to
-// heroes.json ids (HeroPick.heroId) and the screens can open Hero Detail.
-//
-// Naming: everything here is Guide*/HeroPick/... on purpose. OverlayWidgets.kt
-// declares private GuideData/GuidePlan/GuideStep/GuideBlessing in another package;
-// do not reuse those names here.
+// Shared typed model for the guides consumed by screens and the in-game overlay.
+// Loaded once by AssetGameDataRepository AFTER heroes, so picks link to heroes.json
+// ids while the timeline, objective rules and spell data remain in the same snapshot.
+// HeroPick/GuideType names are shared by every consumer; do not add a parallel widget parser.
 // ============================================================
 
 data class GuideSpell(val name: String, val cooldownSeconds: Int, val note: String = "")
@@ -43,6 +36,42 @@ data class HeroPick(
     val heroId: Int? = null
 )
 
+data class GuideTimelineStep(
+    val startSeconds: Int = 0,
+    val endSeconds: Int = 0,
+    val description: String = "",
+    val timeLabel: String = "",
+    val phase: String = "",
+    val callout: String = "",
+    val checklist: List<String> = emptyList(),
+    val vision: String = "",
+    val decision: String = "",
+    val dont: String = "",
+    val compact: String = "",
+    val objectiveContest: String = "",
+    val objectiveTrade: String = ""
+)
+
+data class GuideObjectiveTemplates(
+    val turtleContest: String = "",
+    val turtleTrade: String = "",
+    val lordContest: String = "",
+    val lordTrade: String = ""
+)
+
+data class GuideObjectiveTimers(
+    val turtleFirst: Int = 120,
+    val turtleRespawn: Int = 120,
+    val turtleMax: Int = 3,
+    val noNewTurtleAfter: Int = 360,
+    val convertAt: Int = 480,
+    val convertDelay: Int = 5,
+    val lordAfterTurtle: Int = 120,
+    val lordRespawnEarly: Int = 180,
+    val lordRespawnLate: Int = 120,
+    val lordEvolveAt: Int = 1080
+)
+
 data class GuideType(
     val id: String,
     val label: String,
@@ -56,10 +85,14 @@ data class GuideType(
     val winCondition: String = "",
     val loseCondition: String = "",
     val blessing: String = "",
-    val stepCount: Int = 0,
+    val blessingId: String = "",
+    val blessingAlt: String = "",
+    val steps: List<GuideTimelineStep> = emptyList(),
+    val objectiveTemplates: GuideObjectiveTemplates = GuideObjectiveTemplates(),
     /** One-line archetype blurb from <role>_types_verified.mapping (may be blank). */
     val blurb: String = ""
 ) {
+    val stepCount: Int get() = steps.size
     /** "Initiator - Start Fight" -> "Initiator" (what the widget header and dropdowns show). */
     val shortLabel: String get() = label.substringBefore(" - ").trim().ifBlank { id }
 }
@@ -82,6 +115,7 @@ data class GuideFile(
     val emblemGuide: List<GuideBuff> = emptyList(),
     val spells: List<GuideSpell> = emptyList(),
     val spellDefaults: Map<String, String> = emptyMap(),
+    val objectiveTimers: GuideObjectiveTimers = GuideObjectiveTimers(),
     val types: List<GuideType> = emptyList()
 ) {
     val stepCount: Int get() = types.sumOf { it.stepCount }
@@ -162,6 +196,25 @@ object GuideLoader {
         return (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { parseBuff(it) } }
     }
 
+    private fun parseObjectiveTimers(meta: JSONObject): GuideObjectiveTimers {
+        val defaults = GuideObjectiveTimers()
+        val timers = meta.optJSONObject("objective_timers") ?: return defaults
+        val turtle = timers.optJSONObject("turtle")
+        val lord = timers.optJSONObject("lord")
+        return GuideObjectiveTimers(
+            turtleFirst = turtle?.optInt("first_spawn_seconds", defaults.turtleFirst) ?: defaults.turtleFirst,
+            turtleRespawn = turtle?.optInt("respawn_seconds", defaults.turtleRespawn) ?: defaults.turtleRespawn,
+            turtleMax = turtle?.optInt("max_per_game", defaults.turtleMax) ?: defaults.turtleMax,
+            noNewTurtleAfter = turtle?.optInt("no_new_turtle_if_last_slain_after_seconds", defaults.noNewTurtleAfter) ?: defaults.noNewTurtleAfter,
+            convertAt = turtle?.optInt("auto_convert_to_lord_at_seconds", defaults.convertAt) ?: defaults.convertAt,
+            convertDelay = turtle?.optInt("auto_convert_delay_if_no_damage_seconds", defaults.convertDelay) ?: defaults.convertDelay,
+            lordAfterTurtle = defaults.lordAfterTurtle,
+            lordRespawnEarly = lord?.optInt("respawn_seconds_before_18min", defaults.lordRespawnEarly) ?: defaults.lordRespawnEarly,
+            lordRespawnLate = lord?.optInt("respawn_seconds_after_18min", defaults.lordRespawnLate) ?: defaults.lordRespawnLate,
+            lordEvolveAt = lord?.optInt("evolves_at_seconds", defaults.lordEvolveAt) ?: defaults.lordEvolveAt
+        )
+    }
+
     private fun load(context: Context, role: String, heroesByName: Map<String, Hero>): GuideFile? = runCatching {
         val assetName = assetNameFor(role)
         val root = loadGuideRoot(context, role)
@@ -199,9 +252,34 @@ object GuideLoader {
         val types = buildList {
             for (i in 0 until rolesArr.length()) {
                 val o = rolesArr.optJSONObject(i) ?: continue
-                val steps = o.optJSONArray("steps")?.length() ?: 0
-                if (steps == 0) continue // the widget skips types without steps too
+                val stepArray = o.optJSONArray("steps")
+                val steps = buildList {
+                    if (stepArray != null) {
+                        for (j in 0 until stepArray.length()) {
+                            val step = stepArray.optJSONObject(j) ?: continue
+                            add(
+                                GuideTimelineStep(
+                                    startSeconds = step.optInt("startSeconds").coerceAtLeast(0),
+                                    endSeconds = step.optInt("endSeconds").coerceAtLeast(0),
+                                    description = step.str("instruction").ifBlank { step.str("description") },
+                                    timeLabel = step.str("timeLabel"),
+                                    phase = step.str("phase"),
+                                    callout = step.str("callout").ifBlank { step.str("objective") },
+                                    checklist = step.optJSONArray("checklist").toStrings(),
+                                    vision = step.str("vision"),
+                                    decision = step.str("decision"),
+                                    dont = step.str("dont"),
+                                    compact = step.str("compact"),
+                                    objectiveContest = step.str("objective_contest"),
+                                    objectiveTrade = step.str("objective_trade")
+                                )
+                            )
+                        }
+                    }
+                }.sortedBy { it.startSeconds }
+                if (steps.isEmpty()) continue // the widget skips types without steps too
                 val id = o.str("id")
+                val templates = o.optJSONObject("objective_templates")
                 val heroArr = o.optJSONArray("heroes")
                 val picks = buildList {
                     if (heroArr != null) {
@@ -244,7 +322,15 @@ object GuideLoader {
                         winCondition = o.str("win_condition"),
                         loseCondition = o.str("lose_condition"),
                         blessing = o.str("blessing"),
-                        stepCount = steps,
+                        blessingId = o.str("blessing_id"),
+                        blessingAlt = o.str("blessing_alt"),
+                        steps = steps,
+                        objectiveTemplates = GuideObjectiveTemplates(
+                            turtleContest = templates?.str("turtle_contest").orEmpty(),
+                            turtleTrade = templates?.str("turtle_trade").orEmpty(),
+                            lordContest = templates?.str("lord_contest").orEmpty(),
+                            lordTrade = templates?.str("lord_trade").orEmpty()
+                        ),
                         blurb = blurbFor(id)
                     )
                 )
@@ -270,10 +356,11 @@ object GuideLoader {
                 val iter = d.keys()
                 while (iter.hasNext()) {
                     val k = iter.next()
-                    put(k, d.str(k))
+                    put(k.uppercase(), d.str(k))
                 }
             }
         }
+        val timers = parseObjectiveTimers(meta)
         val blessings = parseBuffs(root.optJSONArray("blessings"))
         val retributions = parseBuffs(root.optJSONArray("retribution_types"))
 
@@ -294,6 +381,7 @@ object GuideLoader {
             emblemGuide = parseBuffs(root.optJSONArray("emblem_guide")),
             spells = spells,
             spellDefaults = defaults,
+            objectiveTimers = timers,
             types = types
         )
     }.getOrNull()

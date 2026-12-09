@@ -4,7 +4,8 @@ package com.mlbb.plus.ui.model
  * Data model for the bundled JSON assets: heroes, items, patch notes and the Academy tables.
  *
  * Split on the 2026-12-06 quality sweep, which found this file at 1,366 lines. The tolerant
- * parser now lives in `JsonLoader.kt`; the process-wide store lives in `GameData.kt`.
+ * parser now lives in `JsonLoader.kt`; `GameData.kt` is a compatibility facade over the
+ * repository-backed `GameDataSnapshot` store.
  *
  * Parsing is tolerant by design: one malformed entry is skipped, never the whole list, and
  * a missing key or JSON `null` falls back to the documented default.
@@ -18,19 +19,20 @@ const val FALLBACK_ADVANCED_PATCH_VERSION = "2.2.32"
 // "crit", "tank_exp"). Before this was a hardcoded list ("Tank"/"Support" for Roam,
 // "Marksman"/"Mage" for Gold, ...) that did not match the guide ids, so the launcher
 // could only ever start the widget on the first type of most roles.
-// The launcher stores / passes the type ID; use labelFor() to show it.
+// The launcher stores / passes the type ID; callers pass one loaded guide map to these pure helpers.
 object RoleTypes {
     val roles = listOf("Roam", "Jungle", "Mid", "Gold", "EXP")
 
     /** Type ids for a role, in guide-file order. Empty when the role has no guide file. */
-    fun typesFor(role: String): List<String> =
-        GameData.guides[role]?.types?.map { it.id }.orEmpty()
+    fun typesFor(role: String, guides: Map<String, GuideFile>): List<String> =
+        guides[role]?.types?.map { it.id }.orEmpty()
 
     /** Short display label ("Initiator") for a type id; falls back to the id itself. */
-    fun labelFor(role: String, typeId: String): String =
-        GameData.guides[role]?.type(typeId)?.shortLabel ?: typeId
+    fun labelFor(role: String, typeId: String, guides: Map<String, GuideFile>): String =
+        guides[role]?.type(typeId)?.shortLabel ?: typeId
 
-    fun defaultTypeFor(role: String): String = typesFor(role).firstOrNull().orEmpty()
+    fun defaultTypeFor(role: String, guides: Map<String, GuideFile>): String =
+        typesFor(role, guides).firstOrNull().orEmpty()
 }
 
 // ---------- HERO ----------
@@ -351,7 +353,7 @@ data class HeroDurationBucket(
 data class HeroBuildUse(val hero: Hero, val build: HeroAcademyBuild)
 
 /**
- * Everything the Academy datasets publish, assembled once in [GameData.load].
+ * Everything the Academy datasets publish, assembled once by [AssetGameDataRepository.load].
  *
  * Build item ids are Academy equipment ids — a different id space from the
  * catalogue's, overlapping numerically but meaning different items (Academy
@@ -402,7 +404,7 @@ class AcademyData(
         return if (rated.isEmpty()) null else rated.map { it.build.winRate }.average().toFloat()
     }
 
-    /** The same tables with the build-usage index attached; called once during [GameData.load]. */
+    /** The same tables with the build-usage index attached; called once during repository loading. */
     fun withBuildUsage(usage: Map<Int, List<HeroBuildUse>>): AcademyData =
         AcademyData(reference, catalogue, itemsById.values.toList(), usage)
 }

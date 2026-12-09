@@ -45,11 +45,11 @@ A small repository interface is the only intended owner of application data read
 4. derived lookup indexes built once per immutable snapshot;
 5. user-triggered update and generation installation.
 
-The UI should depend on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. The implementation now has a `GameDataRepository` contract and `AssetGameDataRepository`, with `GameData` retained as a process-wide compatibility facade. Production consumers still use that facade; migrating them to injected repository reads and moving asset access behind a source boundary remain in progress.
+The UI should depend on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. The implementation has a `GameDataRepository` contract and `AssetGameDataRepository`, with `GameData` retained as a compatibility facade. Production screens receive a captured `GameDataSnapshot` or explicit inputs, and platform role validation uses repository guide data; the remaining data-source boundary work is separate from eliminating facade reads.
 
 ### Android platform integrations
 
-The overlay foreground service and boot receiver remain in the Android app module because they use Android process/service lifecycle and permission APIs. They consume the same application data and guide contracts as the main app; they do not fetch data or parse JSON independently.
+The overlay foreground service and boot receiver remain in the Android app module because they use Android process/service lifecycle and permission APIs. The service uses the shared repository snapshot for role/type validation and does not fetch network data. The visible guide widget still parses guide assets through `GuideLoader`; consolidating that reader with the repository is a separate follow-up, not an accomplished boundary.
 
 Integrity detection remains an isolated platform/security concern. It does not decide game data or navigation. The policy must continue to fail open on ambiguous device signals and apply its current narrowly defined refusal rules to confirmed build identity/signature findings.
 
@@ -88,7 +88,7 @@ The existing update code already stages and validates complete generations befor
 | Multi-module Clean Architecture (`:domain`, `:data`, each feature as a Gradle module) | Defer | It creates more Gradle/build/API overhead than the current one-app product needs. Package boundaries and tests can establish direction first; modules can be introduced only if independent build ownership or team scale requires them. |
 | Hilt/Koin dependency injection | Defer | There are few runtime dependencies and no existing module graph that justifies a DI runtime. Constructor-inject pure collaborators and use a small app-level composition point/factory; revisit if object graph complexity grows. |
 | Room database for bundled and downloaded reference data | Reject for current requirements | The shipped data is read-mostly, small enough to load as a validated snapshot, and updates are whole generations. A database would duplicate representations and migration work without a demonstrated query or write need. |
-| `GameData` global facade as long-term owner | Retain temporarily, not target | Loading and indexes now belong to `AssetGameDataRepository`, and the facade delegates to its atomic immutable snapshot. Existing feature readers still depend on global access; migrate them to injected repository APIs before removing the compatibility facade. |
+| `GameData` global facade as long-term owner | Retain temporarily, not target | Loading and indexes belong to `AssetGameDataRepository`, and the facade delegates to its atomic immutable snapshot. Current production screens and services no longer read facade data; retain it for compatibility/tests until a separate contract-cleanup step. |
 | Replace all JSON parsing in one pass with generated serialization | Reject as one-shot change | The existing tolerant reader handles legacy aliases, numeric/string variation, and optional malformed records. A parser replacement must first establish complete compatibility fixtures and measured startup behavior. |
 | Keep Python validation separate from Android runtime validation | Retain | Python can check whole-tree and media invariants cheaply before commit; runtime install validation is still required because downloaded data is untrusted. The validators serve different boundaries. |
 

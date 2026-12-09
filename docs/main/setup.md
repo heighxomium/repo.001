@@ -55,6 +55,7 @@ Behaviour that follows from these: a local build signed with the test key reads 
 |---|---|---|
 | `RELEASE_KEYSTORE_BASE64` | `build-release` signing | base64 of the upload keystore; required for workflow releases |
 | `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials; alias may be derived when omitted |
+| `EXPECTED_CERT_SHA256` | `build-release` signer pin | optional; defaults to the upload-key fingerprint. Set to the Play app-signing certificate fingerprint when Play App Signing is enabled. |
 | `CDN_SYNC_TOKEN` | `sync_cdn`, and the `releases/latest/repo.001` mirror | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
 
 Every release build publishes, so the mirror step fails loudly rather than silently skipping
@@ -65,14 +66,14 @@ artifact-only mode that avoids the token.
 
 > **Test-signed means local testing only.** The public test key remains available for local `assembleRelease` builds, but the release workflow now fails closed unless the upload-keystore and its passwords are configured. It will not publish an APK/AAB signed by the public test key. See [`hardening.md` §6](hardening.md#6-release-checklist).
 >
-> **Signing-material hygiene.** The unused tracked `default.p12` and `secrets.txt` have been removed; only the documented public test keystore remains. Their contents are part of the repository's existing Git history, so removal from the current tree does not revoke them. If either file ever contained a real upload key or live credential, rotate/revoke it and keep replacement signing material in CI secrets only.
+> **Signing-material hygiene.** The unused tracked `default.p12` and `secrets.txt` have been removed; only the documented public test keystore remains. `secrets.txt` contained encoded keystore material and password entries, so treat its associated key as compromised and do not reuse it. Rotate/revoke it if it was used for signing, and keep replacement signing material in CI secrets only. Removal from the current tree does not erase the blobs from Git history.
 
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 323 tests in 13 modules: client, producers, validator, CDN sync, hardening gate, sentinel host build
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 327 tests in 14 modules: client, producers, validator, CDN sync, hardening gate, sentinel host build
 python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
-./gradlew :app:testDebugUnitTest                         # 220 JVM tests in 26 files (JUnit 4 + Robolectric)
+./gradlew :app:testDebugUnitTest                         # 248 JVM test methods in 39 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
 python3 scripts/hardening_lanes.py list                  # lane table
 python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk> \

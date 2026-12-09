@@ -22,8 +22,8 @@ Decision records below distinguish currently implemented choices from recommende
 
 ## TD-003 — Introduce a single explicit data repository before broader DI
 
-- **Status:** Repository seam implemented; consumer adoption remains in progress.
-- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected `GameDataSummaryProvider`; `MainActivity` loads/passes the snapshot to Compose, and `HeroesScreen`, `ItemsScreen`, `HomeScreen`, `PatchNotesScreen`, and `HeroDetailScreen` accept data inputs rather than reading the global facade. Keep `GameData` during migration; move remaining feature readers incrementally. Do not add Hilt/Koin yet.
+- **Status:** Repository seam implemented; current production consumers have migrated, with the compatibility facade retained for existing callers/tests.
+- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected app-state provider for summary and guide metadata; `MainActivity` loads/passes the snapshot to Compose, and every production screen accepts snapshot inputs rather than reading the global facade. `WidgetOverlayService` loads the same repository, captures guide metadata, and enters foreground before asset loading. Keep `GameData` as a compatibility facade for older callers/tests until a separate contract-cleanup step. Do not add Hilt/Koin yet.
 - **Why:** Data ownership and test seams are the central boundary problem; a DI framework would not by itself fix the singleton.
 - **Alternatives:** Keep `GameData` indefinitely; introduce per-file repositories and a DI container immediately.
 - **Prevents:** More screens acquiring direct dependencies on static mutable state, Android `Context`, or parsers.
@@ -72,7 +72,7 @@ Decision records below distinguish currently implemented choices from recommende
 - **Why:** Existing workflow could publish a test-key-signed artifact when secrets were absent, contradicting its own test-only warning.
 - **Alternatives:** Continue with a test key and rely on a notice; fail only in a post-build verifier.
 - **Prevents:** Accidental publication of a publicly reproducible test-signed artifact.
-- **Future:** Keep release verification requiring a signer pin; rotate upload credentials via GitHub secrets only.
+- **Future:** Keep release verification requiring a signer pin; default to the upload-key fingerprint, but configure optional `EXPECTED_CERT_SHA256` to the Play app-signing fingerprint when Play App Signing is enabled. Rotate upload credentials via GitHub secrets only.
 
 ## TD-009 — Remove unused tracked signing-looking files, retain explicitly public test key
 
@@ -81,7 +81,7 @@ Decision records below distinguish currently implemented choices from recommende
 - **Why:** The removed files were not referenced by build or CI, and their presence contradicted the documented key policy. The test JKS is intentionally public and is not a production credential.
 - **Alternatives:** Leave unused material tracked; delete every keystore including the explicit test signer.
 - **Prevents:** Future accidental reuse of unused signing artifacts and confusion about the allowed tracked key.
-- **Future:** If the removed files contained live credentials, rotate/revoke them. Deleting a file in a new commit does not erase Git history.
+- **Future:** Treat the key material in the removed `secrets.txt` as compromised and rotate/revoke it if it was used. Deleting a file in a new commit does not erase Git history.
 
 ## TD-010 — Verify cheaply and report unavailable checks honestly
 

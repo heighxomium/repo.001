@@ -62,6 +62,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import com.mlbb.plus.ui.model.GuideFile
+import com.mlbb.plus.ui.model.GuideObjectiveTimers
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -123,7 +125,8 @@ fun RoamGuideWidget(
     onSpellsOpenChange: (Boolean) -> Unit = {},
     // Collapse the whole guide back to the floating bubble. Handled by FloatingGuide
     // (it flips its own `expanded` flag); defaults to doing nothing for other callers.
-    onCollapseToBubble: () -> Unit = {}
+    onCollapseToBubble: () -> Unit = {},
+    guideFiles: Map<String, GuideFile> = emptyMap()
 ) {
     val context = LocalContext.current
     // The bubble reads the ring through LaneRing, so it must not outlive the widget that feeds it.
@@ -137,11 +140,9 @@ fun RoamGuideWidget(
     val displayMode = remember(settingsRevision, context) { FloatingGuideSettings.widgetDisplayMode(context) }
     val layout = remember(displayMode) { widgetModeLayout(displayMode) }
 
-    // Dynamic roles: each role's JSON is parsed once and cached for the overlay's lifetime.
-    val guideCache = remember { HashMap<String, GuideData>() }
-    val guideFor: (String) -> GuideData = { r -> guideCache.getOrPut(r) { loadGuide(context, r) } }
-    // Which guide role directories exist under assets/guides/ (menu marks the missing ones).
-    val guideAssets = remember(context) { runCatching { context.assets.list("guides")?.toSet() }.getOrNull().orEmpty() }
+    // GuideFile values are from the service's captured repository snapshot; no widget asset reads.
+    val guideFor: (String) -> GuideFile? = { r -> guideFiles.entries.firstOrNull { it.key.equals(r, ignoreCase = true) }?.value }
+    val guideAssets = remember(guideFiles) { guideFiles.keys.map { it.lowercase() }.toSet() }
     // The launcher's role/type is only the START state; the in-widget selector changes it afterwards.
     val startRole = if (role in RoleTypes.roles) role else "Roam"
     var activeRole by remember { mutableStateOf(startRole) }
@@ -152,7 +153,7 @@ fun RoamGuideWidget(
         selectedPlanId = defaultPlanId(guideFor(startRole), roleType)
     }
     val guide = guideFor(activeRole)
-    val plans = guide.plans
+    val plans = guide?.types.orEmpty()
     var elapsedSeconds by rememberSaveable { mutableIntStateOf(0) }
     var isRunning by rememberSaveable { mutableStateOf(false) }
     // Selector menu: 0 = closed, 1 = role list, 2 = type list for pendingRole.
@@ -167,9 +168,11 @@ fun RoamGuideWidget(
     // Enemy battle-spell cooldowns. The list lives here, not inside the tracker, so the card's
     // tracker and mini's lane cluster share one set of taps, and so switching display mode in
     // mid-game keeps every cooldown already running.
-    val availableSpells = if (guide.spells.isEmpty()) fallbackSpells else guide.spells
+    val availableSpells = guide?.spells
+        ?.map { TrackedSpell(it.name, it.cooldownSeconds) }
+        ?.takeIf { it.isNotEmpty() } ?: fallbackSpells
     var trackedSpells by rememberSaveable(stateSaver = trackedSpellsSaver) {
-        mutableStateOf(initialTrackedSpells(availableSpells, guide.spellDefaults))
+        mutableStateOf(initialTrackedSpells(availableSpells, guide?.spellDefaults.orEmpty()))
     }
     var turtleSlain by rememberSaveable { mutableIntStateOf(0) }
     var lordSlain by rememberSaveable { mutableIntStateOf(0) }
@@ -237,7 +240,7 @@ fun RoamGuideWidget(
     val currentStep = selectedPlan?.steps?.getOrNull(currentStepIndex)
     val hasGuide = selectedPlan != null && currentStep != null
 
-    val objective = computeObjective(elapsedSeconds, turtleSlain, lordSlain, lastSlainAt, lastSlainWasLord, guide.timers)
+    val objective = computeObjective(elapsedSeconds, turtleSlain, lordSlain, lastSlainAt, lastSlainWasLord, guide?.objectiveTimers ?: GuideObjectiveTimers())
     val isTurtle = objective.type == ObjectiveType.TURTLE
     // "T 00:23" counts down to the turtle; "T UP" while it is alive (tap to mark it slain).
     val objectiveLetter = if (isTurtle) "T" else "L"
@@ -261,10 +264,11 @@ fun RoamGuideWidget(
     // so prefer it when the step is about the objective that is up. Otherwise use the role template.
     val stepAboutObjective = currentStep != null && currentStep.phase.contains(objective.label, ignoreCase = true)
     val contestText = (if (stepAboutObjective) currentStep.objectiveContest else null).takeUnless { it.isNullOrBlank() }
-        ?: if (isTurtle) selectedPlan?.turtleContest.orEmpty() else selectedPlan?.lordContest.orEmpty()
+        ?: if (isTurtle) selectedPlan?.objectiveTemplates?.turtleContest.orEmpty()
+        else selectedPlan?.objectiveTemplates?.lordContest.orEmpty()
     // The slain label names the LAST slain objective, not the next one.
     val objectiveDescription = if (!hasGuide) {
-        "No guide data for $activeRole (${guideAssetFor(activeRole)} missing or invalid). " +
+        "No guide data for $activeRole (${guideAssetFor(activeRole)} unavailable in the loaded dataset). " +
             "Timer, objective and spells still work."
     } else when {
         objective.isAlive -> contestText
@@ -440,7 +444,7 @@ fun RoamGuideWidget(
                                         }
                                     },
                                     onClick = {
-                                        if (guideFor(r).plans.isEmpty()) {
+                                        if (guideFor(r)?.types.isNullOrEmpty()) {
                                             activeRole = r
                                             selectedPlanId = ""
                                             menuStage = 0
@@ -463,7 +467,7 @@ fun RoamGuideWidget(
                                 },
                                 onClick = { menuStage = 1 }
                             )
-                            guideFor(pendingRole).plans.forEach { plan ->
+                            guideFor(pendingRole)?.types.orEmpty().forEach { plan ->
                                 val isCurrent = pendingRole == activeRole && plan.id == selectedPlan?.id
                                 DropdownMenuItem(
                                     text = {

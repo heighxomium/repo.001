@@ -26,13 +26,13 @@ JsonLoader / GuideLoader (org.json-compatible tolerant mapping)
         ├── default optional fields and reject unusable entries
         └── resolve catalogue relationships
         ▼
-GameData compatibility facade → AssetGameDataRepository snapshot + cached indexes
+AssetGameDataRepository → immutable GameDataSnapshot + indexes
         │
         ├── hero/item by-id maps
         ├── guide reference indexes
         └── measured build usage index
-        ▼
-Compose screens / overlay widgets
+        ├── GameData compatibility facade (legacy callers/tests)
+        └── Compose screens / overlay widgets (snapshot or explicit inputs)
 ```
 
 For updates, `DatasetUpdater` resolves the CDN generation and downloads declared files. `DatasetStore` checks file and cross-reference contracts, stages a complete generation under app-private storage, and flips the active-generation marker only after validation. The prior generation remains available for recovery. The UI is not permitted to bypass this path or read unvalidated temporary files.
@@ -68,7 +68,7 @@ GameDataRepository → immutable DatasetSnapshot + prebuilt indexes
 feature ViewModels → immutable UI state → Compose
 ```
 
-A repository is warranted here because the former `GameData` singleton combined loading, indexing, and global reads. Loading and index construction now live in `AssetGameDataRepository`, which implements the narrow `GameDataRepository` contract and publishes one immutable `GameDataSnapshot` through a volatile reference. The `GameData` object remains as a compatibility facade while screen and platform callers migrate incrementally. `AppViewModel` consumes an injected summary-provider contract, and `MainActivity` loads/passes one immutable repository snapshot into the app composition. `HeroesScreen` and `ItemsScreen` now receive explicit catalogue and patch inputs; the item explorer also receives its Academy data. `HomeScreen` receives its role guide, patch version, and hero index; `PatchNotesScreen` receives patch data, lookup indexes, live heroes, and guides; `HeroDetailScreen` receives the Academy data, item catalogue/index, hero index, and live-hero list. These screens no longer read `GameData` directly. Remaining screen/platform readers and the dedicated Android asset-source boundary are the next migrations. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
+A repository is warranted here because the former `GameData` singleton combined loading, indexing, and global reads. Loading and index construction now live in `AssetGameDataRepository`, which implements the narrow `GameDataRepository` contract and publishes one immutable `GameDataSnapshot` through a volatile reference. The `GameData` object remains as a compatibility facade; current production screens and service role validation have migrated to snapshot or explicit inputs. `AppViewModel` consumes an injected app-state provider for summary and guide metadata, and `MainActivity` loads/passes one immutable repository snapshot into the app composition. `HeroesScreen` and `ItemsScreen` receive explicit catalogue and patch inputs; the item explorer also receives its Academy data. `HomeScreen` receives its role guide, patch version, and hero index; `PatchNotesScreen` receives patch data, lookup indexes, live heroes, and guides; `HeroDetailScreen` receives the Academy data, item catalogue/index, hero index, and live-hero list; its Academy build components receive `AcademyData` explicitly; `ItemDetailScreen` receives the item/hero indexes, item list, and Academy data; Settings diagnostics receive the same captured `GameDataSnapshot`. `WidgetOverlayService` loads through the same repository, captures a guide snapshot for role/type validation, and starts foreground before loading; the visible guide widget still parses its guide assets through `GuideLoader`. Keep future consumers on the repository/input path, and remove the facade only as a separate contract-cleanup step. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
 
 ## Model and validation guidance
 
@@ -112,5 +112,5 @@ No background service, boot receiver, overlay, or screen should independently fe
 At the time this baseline was recorded:
 
 - `python3 scripts/validate_assets.py`: passed, with nine existing warnings (two recommended talent labels, seven legacy portrait files, and three missing optional equipment icons).
-- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v`: 323 tests passed.
+- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v`: 327 tests passed in the current worktree.
 - Android/Gradle validation was not available in the local environment because no Java runtime/JDK is installed. The missing Android build is explicitly not reported as passing.

@@ -10,19 +10,26 @@ data class GameDataSummary(
     val patchVersion: String
 )
 
-/** Narrow read contract so ViewModels do not depend on the global compatibility facade. */
-fun interface GameDataSummaryProvider {
+/** App-state data contract so ViewModels do not depend on the global compatibility facade. */
+interface GameDataAppStateProvider {
     fun currentSummary(): GameDataSummary
+
+    /** Guide metadata needed to validate/persist a role type without reading the compatibility facade. */
+    fun currentGuides(): Map<String, GuideFile>
 }
 
 /** Owns loading and the current immutable dataset view. Implementations publish complete snapshots. */
-internal interface GameDataRepository : GameDataSummaryProvider {
+internal interface GameDataRepository : GameDataAppStateProvider {
     val snapshot: GameDataSnapshot
 
     fun load(context: Context)
 }
 
 /** Default repository backed by the bundled/installed-generation readers. */
+internal object GameDataRepositories {
+    val default: GameDataRepository = AssetGameDataRepository()
+}
+
 internal class AssetGameDataRepository : GameDataRepository {
     @Volatile
     private var current = GameDataSnapshot()
@@ -37,6 +44,8 @@ internal class AssetGameDataRepository : GameDataRepository {
             patchVersion = data.patchNotes.shortVersion
         )
     }
+
+    override fun currentGuides(): Map<String, GuideFile> = current.guides
 
     // Build every record and index before publication. Retaining a snapshot gives callers a
     // consistent view even if a future repository implementation supports refreshes.

@@ -434,12 +434,14 @@ fun HeroDetailScreen(
                                     val buildKey = "$lane:${build.itemIds.joinToString("-")}"
                                     if (index == 0 || buildKey in expandedBuilds.value) {
                                         AcademyBuildCard(
+                                            academy = academy,
                                             build = build,
                                             rank = index + 1,
                                             onItemClick = onItemClick
                                         )
                                     } else {
                                         CompactBuildRow(
+                                            academy = academy,
                                             build = build,
                                             rank = index + 1,
                                             onExpand = { expandedBuilds.value = expandedBuilds.value + buildKey }

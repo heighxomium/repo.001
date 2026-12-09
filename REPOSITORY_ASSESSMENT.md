@@ -24,7 +24,7 @@ The repository already contains extensive structured data and media. This work i
 
 - **Android:** one `:app` module; Kotlin, Jetpack Compose, Navigation Compose, a ViewModel with `StateFlow`, and Android lifecycle/platform components.
 - **Presentation:** screens and reusable UI live under `com.mlbb.plus.ui`; the activity currently owns the navigation host and initial orchestration.
-- **Data:** immutable domain-like records, JSON readers, guide loading, dataset installation, and the process-wide `GameData` snapshot currently live together under `ui.model`.
+- **Data:** immutable records, JSON readers, guide loading, repository snapshots, and dataset installation live under `ui.model`; `GameData` delegates to the repository as a compatibility facade.
 - **Update path:** user-triggered updater resolves a pinned CDN generation, validates files and cross references, stages a complete generation, then switches an active-generation marker.
 - **Platform services:** overlay service/receiver and settings helpers bridge Android APIs to UI.
 - **Security:** app integrity checks and a small native sentinel are isolated under `security/` and `src/main/cpp/`.
@@ -35,21 +35,21 @@ The repository already contains extensive structured data and media. This work i
 
 - One Android module is appropriate for this app's current size and deployment model; there is no evidence that separate Gradle modules would pay for their build and dependency overhead yet.
 - The app has a strong offline-first asset story and a validated, staged update mechanism rather than ad hoc partial file replacement.
-- Asset producers are replayable and extensively tested; the Python suite now has 326 tests, including new signing-hygiene regression coverage.
+- Asset producers are replayable and extensively tested; the Python suite now has 327 tests, including signing-hygiene regression coverage.
 - The JSON contract includes source metadata, ids, versions, optional fields, and cross-reference validation.
 - Existing UI has broad behavioral tests, including navigation, search, data model relationships, overlay widgets, and security policy.
-- The public test signing key is explicitly treated as test-only in the app. The unused tracked `default.p12` and `secrets.txt` were removed from the working tree in this change; if either ever contained a real credential, Git history alone means removal is not revocation.
+- The public test signing key is explicitly treated as test-only in the app. The unused tracked `default.p12` and `secrets.txt` were removed from the working tree. `secrets.txt` included encoded keystore material and password entries; treat the associated key as compromised, rotate/revoke it if it was used, and remember that removal does not erase Git history.
 
 ## Weaknesses and risks identified
 
 1. **Presentation/data package coupling:** `ui.model` is a mixed-responsibility package. Screen-facing models, JSON mapping, dataset staging, guide parsing, and shared data state are not represented as distinct architectural boundaries.
-2. **Global data ownership:** `GameData` remains a process-wide compatibility facade, while `GameDataRepository` and `AssetGameDataRepository` now own loading and atomic snapshot publication. `AppViewModel` and the Heroes screen are beginning to consume explicit repository-derived inputs, but most feature consumers still use the facade and Android asset access is not yet behind its own source seam.
+2. **Global data ownership:** `GameData` remains a process-wide compatibility facade, while `GameDataRepository` and `AssetGameDataRepository` own loading and atomic snapshot publication. All current production screens and the overlay service now use repository snapshots or explicit data inputs; `GameData` remains only for compatibility and dedicated facade coverage. Android asset access still shares the existing `DatasetStore`/`JsonLoader` boundary.
 3. **UI orchestration concentration:** `MainActivity` contains navigation and app-level side effects, while some screens are large. Future feature work should move screen-specific state and actions behind small presentation boundaries before splitting files mechanically.
 4. **Parsing compatibility surface:** assets use custom `org.json` mapping, while Kotlin serialization is used for other contracts such as routes and the updater. Keep the data wire-format behavior explicit; do not migrate parsers without parity fixtures for defaults, aliases, and malformed optional rows.
 5. **Data freshness:** the app ships a snapshot and does not independently verify whether game data represents the latest live patch. It must show provenance and date, and must not invent a current meta.
 6. **Build verification environment:** the local execution environment has no Java runtime/JDK, so Gradle tests and debug/release builds cannot be run here. This is an environment limitation, not evidence that the build passes.
 7. **Release signing safety:** previously, a manual release workflow could fall back to the public test key despite documentation saying test-signed artifacts must not be published. This change makes the workflow fail closed when upload-key secrets are missing.
-8. **Repository history:** removed signing-looking files are still present in prior Git history. If they contained live credentials, owners must rotate/revoke them; this PR does not rewrite history.
+8. **Repository history:** removed signing material remains in prior Git history. Treat the associated key as compromised and rotate/revoke it if it was used; this change does not rewrite history.
 
 ## Dependency assessment
 
@@ -59,7 +59,7 @@ The application uses AndroidX, Compose/Material 3, Navigation Compose, Kotlin se
 
 - Assets are large and intentionally structured: catalogue JSON, per-entity sidecars, guides, image collections, and icon manifests.
 - `scripts/validate_assets.py` checks JSON, IDs, cross references, image paths, guide coverage, dataset contracts, and manifest integrity. It passed in this environment with nine documented warnings.
-- Python producer tests passed: 326 tests.
+- Python producer tests passed: 327 tests.
 - `ruff check scripts` passed using Ruff 0.17.6 installed in a temporary local virtual environment.
 - `./gradlew testDebugUnitTest` could not start because neither `JAVA_HOME` nor a `java` executable is available.
 - Debug and release Android builds therefore remain unverified locally and must be verified in CI or a JDK/Android-SDK-equipped environment.

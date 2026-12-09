@@ -49,6 +49,7 @@ from typing import Any
 try:  # package import (scripts.build_hero_enrichment) used by the unit tests
     from .build_hero_rankings import load_roster
     from .rone_assets import (
+        RONE_ATTRIBUTION,
         TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
@@ -79,6 +80,7 @@ except ImportError:  # direct script execution: python3 scripts/build_hero_enric
     )
 
     from rone_assets import (
+        RONE_ATTRIBUTION,
         TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
@@ -103,7 +105,8 @@ RANKING_PATH = ASSETS / "heroes/ranking.json"
 STAGES = ("detail", "matchups", "trends", "audit", "all")
 MATCHUP_LIST_SIZE = 5
 TREND_WINDOW_DAYS = 7
-ATTRIBUTION = "Statistics provided by Rone Arena API (arena.rone.dev)."
+# Taken from rone_assets rather than restated (see validate_assets.py's credit check).
+ATTRIBUTION = RONE_ATTRIBUTION
 
 LOGGER = logging.getLogger("build_hero_enrichment")
 

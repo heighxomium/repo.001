@@ -54,6 +54,7 @@ from typing import Any
 try:  # package import (scripts.build_academy_assets) used by the unit tests
     from .build_hero_rankings import load_roster
     from .rone_assets import (
+        RONE_ATTRIBUTION,
         atomic_write_json,
         bump_updated,
         envelope_record_data,
@@ -72,6 +73,7 @@ except ImportError:  # direct script execution: python3 scripts/build_academy_as
     from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
 
     from rone_assets import (
+        RONE_ATTRIBUTION,
         atomic_write_json,
         bump_updated,
         envelope_record_data,
@@ -95,7 +97,9 @@ REFERENCE_PATH = ASSETS / "academy/reference.json"
 EQUIPMENT_PATH = ASSETS / "academy/equipment.json"
 ACADEMY_PATH = ASSETS / "heroes/academy.json"
 STAGES = ("reference", "equipment", "buildpath", "heroes", "audit")
-ATTRIBUTION = "Statistics provided by Rone Arena API (arena.rone.dev)."
+# Taken from rone_assets rather than restated: the terms prescribe the sentence, and
+# validate_assets.py fails when a producer, an asset or the app's string drifts from it.
+ATTRIBUTION = RONE_ATTRIBUTION
 SCHEMA_VERSION = 1
 # The timeline endpoint is lane- and window-scoped and rejects a request without
 # both parameters; 7 days matches the canonical ranking slice.

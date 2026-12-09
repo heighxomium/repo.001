@@ -339,12 +339,25 @@ internal fun GuideTypeBriefing(
         }
 
         if (guideType.heroes.isNotEmpty()) {
+            // A chip whose guide note is blank falls back to the hero's tier, and the tier
+            // list is Rone data — so the credit its terms require appears exactly when that
+            // fallback is on screen, and not when every chip carries guide-authored text
+            // (docs/main/links.md §4).
+            val showsATier = guideType.heroes.any { pick ->
+                pick.note.isBlank() && pick.heroId?.let { id -> heroesById[id] } != null
+            }
             SectionHeader(title = "RECOMMENDED PICKS")
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
             ) {
                 guideType.heroes.forEach { pick -> PickChip(pick, heroesById, onHeroClick) }
+            }
+            if (showsATier) {
+                ProvenanceLine(
+                    text = stringResource(R.string.home_tier_provenance),
+                    modifier = Modifier.testTag("home_tier_provenance")
+                )
             }
         }
 

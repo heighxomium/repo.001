@@ -726,3 +726,51 @@ class ValidateAssetsImageManifestTests(_ValidatorHarness):
         result = self.run_validator()
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("sha256 drifted", result.stdout)
+
+
+class ValidateAssetsProviderCreditTests(_ValidatorHarness):
+    """The credit Rone's terms require is single-source: rone_assets -> producers -> assets."""
+
+    def test_current_assets_pass_and_report_the_credit_check(self):
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("provider credit:", result.stdout)
+
+    def test_a_superseded_credit_in_a_generated_field_fails(self):
+        from scripts.rone_assets import LEGACY_RONE_ATTRIBUTIONS
+
+        self.edit_json("academy/reference.json", lambda data: data.update(attribution=LEGACY_RONE_ATTRIBUTIONS[0]))
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("academy/reference.json :: attribution names Rone but is not the required credit sentence",
+                      result.stdout)
+
+    def test_an_invented_rone_credit_fails(self):
+        self.edit_json("academy/reference.json", lambda data: data.update(attribution="Rone Arena API provided this"))
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("is not the required credit sentence", result.stdout)
+
+    def test_a_superseded_sentence_under_any_key_fails(self):
+        """The CDN mirror republishes whole files, so a stale sentence anywhere is shipped."""
+        from scripts.rone_assets import LEGACY_RONE_ATTRIBUTIONS
+
+        self.edit_json(
+            "heroes/synergies.json",
+            lambda data: data.setdefault("matchupMeta", {}).setdefault("notes", []).append(LEGACY_RONE_ATTRIBUTIONS[0]),
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("superseded provider credit(s) remain", result.stdout)
+
+    def test_another_providers_credit_in_an_attribution_field_is_left_alone(self):
+        """Only a field that names Rone is held to Rone's sentence: the wiki credit is a
+        different obligation (docs/main/links.md §4) and must not be overwritten."""
+        self.edit_json(
+            "catalog/heroes.json",
+            lambda data: data.update(wikiAttribution="Source: Mobile Legends Wiki (Fandom), CC BY-SA"),
+        )
+        self.assert_passes(self.run_validator())
+
+    def test_a_non_attribution_field_is_not_read_as_a_credit(self):
+        self.edit_json("academy/reference.json", lambda data: data.update(source="Rone Arena API /api/academy/spells"))
+        self.assert_passes(self.run_validator())

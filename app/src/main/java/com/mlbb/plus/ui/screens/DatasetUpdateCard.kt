@@ -206,6 +206,15 @@ internal fun DatasetUpdateCard() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                // This card is where the app shows which dataset generation is installed,
+                // so the provider credit Rone's terms require belongs here too — every
+                // bundled or downloaded JSON file carries the same sentence in its own
+                // attribution field (scripts/sync_attribution.py keeps them in step).
+                ProvenanceLine(
+                    text = stringResource(R.string.dataset_card_attribution),
+                    modifier = Modifier.testTag("dataset_card_attribution")
+                )
             }
         }
     }

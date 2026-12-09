@@ -21,17 +21,22 @@ Checks (offline, no network):
     (a wrong ID makes the Patch screen link to the wrong entity)
   - heroes/items/patch versions agree on the patch number
   - the five lane emblems both widget shapes render are present, readable and large enough
+  - Provider credit: the sentence Rone's terms require is defined once
+    (scripts/rone_assets.py), taken from there by every producer, carried by every
+    generated attribution field, and printed verbatim by the app's string resource
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
 Run: python3 scripts/validate_assets.py [--assets-dir PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
 import argparse
+import ast
 import hashlib
 import json
 import math
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1388,6 +1393,119 @@ if manifest_file.is_file():
           f"{len(icon_refs)} derived icon paths ({len(missing_icons)} unfetched)")
 else:
     print("image datasets: manifest absent (image generation not built yet)")
+
+# ---- Provider credit (docs/main/links.md §4) ---------------------------------------
+# Rone's hosted-API terms require a visible credit wherever its data is shown — in the
+# app, the overlay or a published dataset — and prescribe the sentence. It is therefore
+# defined exactly once, in scripts/rone_assets.py, and this check is what keeps it that
+# way: producers must take it from there instead of restating it, every generated credit
+# field in the assets must carry it, no superseded wording may survive anywhere in them,
+# and the app's own string resource must print the same words. The constant is read with
+# `ast` rather than imported so the validator stays dependency-free and runnable against
+# any asset tree.
+def read_module_constant(source: Path, name: str):
+    """Return a module-level constant's literal value, or None if absent/unliteral."""
+    if not source.is_file():
+        return None
+    try:
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError) as e:
+        check(False, f"{source.name}: cannot parse for the provider credit ({e})")
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == name:
+                    try:
+                        return ast.literal_eval(node.value)
+                    except ValueError:
+                        return None
+    return None
+
+
+SCRIPTS_DIR = ROOT / "scripts"
+rone_credit = read_module_constant(SCRIPTS_DIR / "rone_assets.py", "RONE_ATTRIBUTION")
+legacy_credits = tuple(read_module_constant(SCRIPTS_DIR / "rone_assets.py", "LEGACY_RONE_ATTRIBUTIONS") or ())
+if not isinstance(rone_credit, str) or not rone_credit.strip():
+    check(False, "scripts/rone_assets.py must define RONE_ATTRIBUTION as a non-empty string")
+    rone_credit = ""
+else:
+    # The three elements the terms prescribe: the provider, its domain, and Moonton's
+    # copyright in the game data. Dropping any of them silently would break compliance
+    # while every other check stayed green.
+    for element in ("Rone Arena API", "arena.rone.dev", "Game data \u00a9 Moonton."):
+        check(element in rone_credit, f"RONE_ATTRIBUTION lost a required element: {element!r}")
+for producer in ("build_academy_assets.py", "build_hero_enrichment.py", "build_hero_rankings.py"):
+    source = SCRIPTS_DIR / producer
+    text = source.read_text(encoding="utf-8") if source.is_file() else ""
+    check(bool(text), f"{producer} is missing; it stamps the provider credit into its datasets")
+    check("RONE_ATTRIBUTION" in text,
+          f"{producer} must take the provider credit from rone_assets.RONE_ATTRIBUTION")
+    for restated in (rone_credit, *legacy_credits):
+        check(restated not in text,
+              f"{producer} restates the provider credit literally instead of importing it")
+credit_fields = []
+superseded = []
+for path in sorted(ASSETS.rglob("*.json")):
+    rel = path.relative_to(ASSETS).as_posix()
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        continue  # the JSON-syntax checks above already report this file
+    stack = [(document, "")]
+    while stack:
+        node, node_path = stack.pop()
+        if isinstance(node, dict):
+            for key, value in node.items():
+                child = f"{node_path}.{key}" if node_path else str(key)
+                if isinstance(value, str):
+                    if key.lower().endswith("attribution"):
+                        credit_fields.append((rel, child, value.strip()))
+                    if value.strip() in legacy_credits:
+                        superseded.append(f"{rel} :: {child}")
+                else:
+                    stack.append((value, child))
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                child = f"{node_path}[{index}]"
+                # A string inside a list is a leaf here, not a node to descend into:
+                # pushing it would drop it silently and let a superseded credit survive
+                # in, say, a changelog or notes array.
+                if isinstance(value, str):
+                    if value.strip() in legacy_credits:
+                        superseded.append(f"{rel} :: {child}")
+                else:
+                    stack.append((value, child))
+if rone_credit:
+    for rel, field_path, value in credit_fields:
+        # Only a field that names the provider is held to the prescribed sentence: an
+        # attribution field crediting another source (the wiki, MLBBDex) is a different
+        # obligation and must not be overwritten with Rone's wording.
+        if "rone" in value.lower():
+            check(value == rone_credit,
+                  f"{rel} :: {field_path} names Rone but is not the required credit sentence "
+                  f"(run scripts/sync_attribution.py)")
+check(not superseded, f"{len(superseded)} superseded provider credit(s) remain: {superseded[:3]}")
+strings_xml = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
+if rone_credit and strings_xml.is_file():
+    string_resources = {
+        node.get("name"): (node.text or "").strip()
+        for node in ET.parse(strings_xml).getroot().iter("string")
+    }
+    check(string_resources.get("provenance_statistics") == rone_credit,
+          "strings.xml provenance_statistics must print the required provider credit verbatim "
+          "(docs/main/links.md §4)")
+    # The credit has to be visible where the data is, not only defined: the Heroes list
+    # (tier list + measured rates) and the Settings dataset card each render one. Those
+    # two may scope the sentence to what they show, but must still carry all three of its
+    # required elements rather than a bare provider name.
+    for name in ("heroes_provenance_credit", "dataset_card_attribution", "home_tier_provenance"):
+        scoped = string_resources.get(name)
+        check(bool(scoped), f"strings.xml is missing {name}, the provider credit resource")
+        for element in ("Rone Arena API", "arena.rone.dev", "Game data \u00a9 Moonton."):
+            check(bool(scoped) and element in scoped,
+                  f"strings.xml {name} lost a required element of the provider credit: {element!r}")
+print(f"provider credit: {len(credit_fields)} generated field(s), 3 producers and strings.xml checked")
 
 for w in warnings:
     print(f"WARN: {w}")

@@ -28,6 +28,23 @@ except ImportError:  # direct script execution: python3 scripts/<producer>.py
     from rone_client import RoneError
 
 
+# The credit Rone's hosted-API terms require wherever its data is shown: in the app, in
+# the overlay, or in a published dataset (docs/main/links.md §4, terms re-read
+# 2026-12-05). The prescribed wording is "Data from [Rone Arena API](https://arena.rone.dev).
+# Game data © Moonton."; the app renders plain text, so the domain is named inline instead
+# of hyperlinked, which the terms accept. Every producer takes the sentence from here
+# rather than restating it, and validate_assets.py fails the build when a generated
+# attribution field — or the app's `provenance_statistics` string — drifts from it.
+RONE_ATTRIBUTION = "Data from Rone Arena API (arena.rone.dev). Game data © Moonton."
+
+# Credits that shipped before the terms were re-read. sync_attribution.py rewrites them in
+# already-generated assets (the sentence is baked into six fields across five files); the
+# validator treats any of them as stale wherever it finds one.
+LEGACY_RONE_ATTRIBUTIONS = (
+    "Statistics provided by Rone Arena API (arena.rone.dev).",
+)
+
+
 def positive_int(value: Any, field: str) -> int:
     """Return a positive int; bools are rejected because they are ints in Python."""
     if type(value) is not int or value <= 0:

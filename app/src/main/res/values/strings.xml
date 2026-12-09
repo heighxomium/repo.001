@@ -88,7 +88,15 @@
     <string name="source_fandom">Source: Mobile Legends Wiki (Fandom)</string>
     <string name="source_rone">Source: Rone Arena API (arena.rone.dev)</string>
     <string name="provenance_measured_rates">Measured rates: Rone Arena API (arena.rone.dev) • all ranks • trailing 7 days</string>
-    <string name="provenance_statistics">Statistics provided by Rone Arena API (arena.rone.dev)</string>
+    <!-- The credit Rone's hosted-API terms prescribe (docs/main/links.md §4). The app
+         renders plain text, so the domain is named inline instead of hyperlinked, which
+         the terms accept. validate_assets.py fails if this drifts from
+         scripts/rone_assets.py's RONE_ATTRIBUTION, which the producers stamp into the
+         datasets' own attribution fields. -->
+    <string name="provenance_statistics">Data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
+    <string name="heroes_provenance_credit">Tier list and measured rates: data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
+    <string name="home_tier_provenance">Hero tiers: data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
+    <string name="dataset_card_attribution">Dataset contents: data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
     <string name="badge_talent_tier">TIER %1$d</string>
     <string name="provenance_skill_text">Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)</string>
     <string name="rate_label_win">WR</string>

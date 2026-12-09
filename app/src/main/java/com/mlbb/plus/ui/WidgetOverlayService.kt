@@ -16,7 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataRepositories
+import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import com.mlbb.plus.ui.widgets.JetOverlay
@@ -32,6 +33,7 @@ import com.mlbb.plus.ui.widgets.FloatingGuide
 class WidgetOverlayService : Service() {
 
     private var overlayInitialized = false
+    private lateinit var dataSnapshot: GameDataSnapshot
 
     override fun onCreate() {
         super.onCreate()
@@ -41,13 +43,8 @@ class WidgetOverlayService : Service() {
             stopSelf()
             throw IllegalStateException(reason)
         }
-        // Service can start without MainActivity - load JSONs here too
-        GameData.load(this)
-        if (currentRoleType !in RoleTypes.typesFor(currentRole)) {
-            updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole))
-        }
         createChannel()
-        // Must reach startForeground promptly, so it happens here rather than after the overlay is built.
+        // Enter foreground before loading/indexing assets: service startup must not wait on data IO.
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
@@ -59,6 +56,17 @@ class WidgetOverlayService : Service() {
                 0
             }
         )
+
+        // Service can start without MainActivity; load through the shared repository and
+        // retain one consistent guide snapshot for role/type validation during this service run.
+        val repository = GameDataRepositories.default
+        repository.load(this)
+        dataSnapshot = repository.snapshot
+        if (currentRoleType !in RoleTypes.typesFor(currentRole, dataSnapshot.guides)) {
+            updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole, dataSnapshot.guides))
+            getSystemService(NotificationManager::class.java)
+                ?.notify(NOTIFICATION_ID, buildNotification(currentRole, currentRoleType))
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -74,9 +82,9 @@ class WidgetOverlayService : Service() {
         val requestedRole = intent?.getStringExtra(EXTRA_ROLE) ?: currentRole
         val role = requestedRole.takeIf { it in RoleTypes.roles } ?: "Roam"
         val requestedType = intent?.getStringExtra(EXTRA_ROLE_TYPE) ?: currentRoleType
-        val validTypes = RoleTypes.typesFor(role)
+        val validTypes = RoleTypes.typesFor(role, dataSnapshot.guides)
         val roleType = requestedType.takeIf { it in validTypes }
-            ?: RoleTypes.defaultTypeFor(role)
+            ?: RoleTypes.defaultTypeFor(role, dataSnapshot.guides)
         updateRole(role, roleType)
         markRunning(true)
 
@@ -90,7 +98,8 @@ class WidgetOverlayService : Service() {
                         FloatingGuide(
                             role = currentRole,
                             roleType = currentRoleType,
-                            onBack = { stopSelf() }
+                            onBack = { stopSelf() },
+                            guideFiles = dataSnapshot.guides
                         )
                     }
                 }

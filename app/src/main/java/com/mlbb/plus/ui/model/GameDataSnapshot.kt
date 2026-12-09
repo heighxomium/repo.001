@@ -1,0 +1,25 @@
+package com.mlbb.plus.ui.model
+
+/**
+ * One fully constructed, read-only view of the application data and its derived indexes.
+ *
+ * A [GameDataRepository] publishes this value in one volatile write after loading and indexing
+ * finish. A reader that captures its snapshot therefore sees records and indexes from the same
+ * load, instead of observing the former sequence of independently assigned fields.
+ */
+internal data class GameDataSnapshot(
+    val heroes: List<Hero> = emptyList(),
+    val items: List<Item> = emptyList(),
+    val patchNotes: PatchNotesFile = PatchNotesFile(),
+    val guides: Map<String, GuideFile> = emptyMap(),
+    /** Academy reference + equipment tables and the build-usage index. */
+    val academy: AcademyData = AcademyData(),
+    val heroesLatest: Boolean = false,
+    val itemsLatest: Boolean = false,
+    val isLoaded: Boolean = false,
+    val heroesById: Map<Int, Hero> = emptyMap(),
+    val itemsById: Map<Int, Item> = emptyMap(),
+    val heroGuideIndex: Map<Int, List<HeroGuideRef>> = emptyMap(),
+    val itemGuideIndex: Map<String, List<ItemGuideRef>> = emptyMap(),
+    val heroesByCoreItem: Map<Int, List<Hero>> = emptyMap()
+)

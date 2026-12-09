@@ -12,7 +12,8 @@ upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (ap
                                                                       (active generation, else bundled)
                                                                                  │
                                                                                  ▼
-                                                                        GameData (immutable models)
+                                                               AssetGameDataRepository
+                                                                      (immutable snapshot)
                                                                                  │
                                              ┌───────────────────────────┼───────────────────────────┐
                                              ▼                           ▼                           ▼
@@ -22,7 +23,7 @@ upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (ap
 Two hard boundaries:
 
 - **Producers never run on the device, and the device never calls a third-party API.** The only runtime network client is `DatasetUpdater`, which talks to the project's own CDN mirror (GitHub branch-ref lookup → jsDelivr at a pinned commit; `raw.githubusercontent.com` as fallback host).
-- **All data is immutable after load.** `GameData` holds `val`s populated once by `load()`; screens derive with `remember`, the overlay reads the same objects.
+- **All data is immutable after load.** `AssetGameDataRepository` publishes one `GameDataSnapshot`; the activity passes that captured snapshot into screens and the service uses the shared repository for launch-time guide validation. `GameData` remains a compatibility facade, not a production screen/service data source.
 
 ## 2. Repository map
 
@@ -40,12 +41,13 @@ app/
       security/                 IntegrityPolicy, IntegrityGuard, IntegrityChecks, IntegritySignals, Sentinel,
                                 RootDetector, PlayIntegrity (deferred), IntegrityConfig
       ui/
-        MainActivity.kt         NavHost, bottom navigation, GameData.load(this), overlay permission handling
+        MainActivity.kt         NavHost, bottom navigation, repository snapshot setup, overlay permission handling
         BackgroundStartSettings.kt, FloatingGuideSettings.kt, WidgetBootReceiver.kt, WidgetOverlayService.kt
         navigation/AppRoute.kt  sealed routes + AppTab
         viewmodel/AppViewModel.kt
         model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader),
-                                GameData.kt (process-wide store), DatasetStore.kt (manifest, generations,
+                                GameData.kt (compatibility facade), GameDataRepository.kt (loading, immutable snapshot),
+                                DatasetStore.kt (manifest, generations,
                                 install validation), DatasetUpdater.kt, Guides.kt, KnowledgeBase.kt,
                                 ItemBuildTree.kt, ItemUsageSummary.kt
         screens/                Home, Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
@@ -56,9 +58,9 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     26 JVM test files, 220 tests (JUnit 4 + Robolectric)
+  src/test/                     39 JVM test files, 248 test methods (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
-                                release-asset mirror, hardening gate; 13 test modules (323 tests) — see pipeline.md
+                                release-asset mirror, hardening gate; 14 test modules (327 tests) — see pipeline.md
 .github/workflows/              release.yml (CI + data refresh + CDN + release), plus cleanup-artifacts,
                                 delete-branches and delete-workflow-runs maintenance dispatch jobs
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
@@ -69,9 +71,9 @@ rs/                             repo-skill.md, the /rs trigger that fetches the 
 ## 3. Startup and data loading
 
 1. `MLBBPlusApplication.onCreate` arms the native sentinel (`System.loadLibrary` → `JNI_OnLoad` re-checks signer and package and aborts on mismatch) and runs `IntegrityGuard.assertUntampered`, the Kotlin gate that repeats the decision (a renamed package, or a re-sign when `EXPECTED_CERT_SHA256` is pinned). Debug builds and Robolectric are exempt from the native part.
-2. `MainActivity.onCreate` calls `GameData.load(this)` **before** `setContent`, so the first frame already has data.
+2. `MainActivity.onCreate` loads the shared `GameDataRepository` **before** `setContent`, then passes one `GameDataSnapshot` through the Compose navigation tree so the first frame and detail lookups use one consistent dataset.
 3. `JsonLoader` reads every dataset through `DatasetStore.open(context, path)`, which serves the file from the **active downloaded generation** when one is installed and the path is usable, otherwise from the bundled `assets/`. Each file is parsed with `org.json` inside `runCatching`; a missing or malformed optional file yields the model's defaults instead of a crash.
-4. `loadHeroes` joins the catalogue with the hero sidecars by id (`ranking` tier snapshot + `rankings` block, `lore`, `skills`, `stats`, `build`, `synergies`, `academy`); `loadItems` joins the item catalogue with its five sidecars; `loadPatchNotes`, `GuideLoader` (per lane `meta.json`, per type `profile.json`/`steps.json`) and the Academy tables load the same way. `GameData.academy` indexes every measured build by catalogue item id (`indexBuildUsage`).
+4. `loadHeroes` joins the catalogue with the hero sidecars by id (`ranking` tier snapshot + `rankings` block, `lore`, `skills`, `stats`, `build`, `synergies`, `academy`); `loadItems` joins the item catalogue with its five sidecars; `loadPatchNotes`, `GuideLoader` (per lane `meta.json`, per type `profile.json`/`steps.json`) and the Academy tables load the same way. `GameDataSnapshot.academy` indexes every measured build by catalogue item id (`indexBuildUsage`).
 5. `AppViewModel` publishes `AppUiState` (data readiness, counts, patch, selected role/type, overlay and integrity flags).
 
 ## 4. Dataset generations
@@ -92,14 +94,14 @@ rs/                             repo-skill.md, the /rs trigger that fetches the 
 | Background work | `WidgetOverlayService` (foreground), `WidgetBootReceiver` | only the overlay |
 | Native code | `security/Sentinel` ↔ `libsentinel.so` | tamper check only; no business logic |
 | Images | bundled WebP via Coil | no remote image loads |
-| Overlay ↔ app | `GameData` + `FloatingGuideSettings` | the overlay reads the same immutable data the screens do |
+| Overlay ↔ app | shared `GameDataRepository` + `FloatingGuideSettings` | service loads/validates against the shared snapshot; screens receive captured data inputs |
 
 ## 6. Tests
 
 | Suite | Command | Covers |
 |---|---|---|
 | Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, CDN sync, hardening gate |
-| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 26 files, 220 tests: `security/IntegrityPolicyTest` (28) + `SentinelTest` (3) — signer kinds, verdict precedence, sentinel arming policy; `ui/model/DatasetStoreTest` (15) — manifest, version and install safety; `HeroRoneEnrichmentTest` (9), `HeroAcademyEnrichmentTest` (11), `HeroLaneTest` (2) — absent-safe parsing of the enrichment and Academy keys, lane tags; `ui/widgets/LaneRingTest` (30), `FloatingGuideTest` (9), `GuideCardLayoutTest` (9), `WidgetDisplayModeTest` (8), `WidgetModeLayoutTest` (14), `ScreenProfilesTest` (8) — overlay shapes, mode layouts, bubble position memory; `EnemySpellTrackerSaveTest` (6) — Bundle restore of tracked spells; `ui/AppStateAndNavigationTest` (5), `FloatingGuideSettingsTest` (7), `BackgroundStartSettingsTest` (8), `RememberBatteryStateTest` (2), `ui/screens/SecuritySectionTest` (1) — state, preferences, OEM deep links, the Settings card; `ItemBuildTreeTest` (13), `ItemUsageSummaryTest` (7), `ItemUsageTabTest` (3), `ItemBuildPathTest` (5), `MediaIconConventionTest` (4), `HeroDetailCardsTest` (5), `HeroMatchupsTest` (4), `SettingsCardsTest` (4) — item recipes, icon paths, card content |
+| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 39 files, 248 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable. |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
 
@@ -118,7 +120,7 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 ## 8. Known implementation boundaries
 
 - Datasets are parsed with `org.json` throughout `JsonLoader`; `kotlinx.serialization` is used only for the typed navigation routes (`@Serializable` in `AppRoute.kt`) and the GitHub ref lookup in `DatasetStore`. A new dataset file follows the `org.json` + defaults + `runCatching` pattern.
-- `GameData` is a singleton object with `@Volatile var` fields written once by `load()`; there is no DI container. `AppViewModel` holds app-wide state (`AppUiState`); screen-local state (query, filters, sort, layout, tab) is `rememberSaveable` inside the composable.
+- `GameDataRepositories.default` owns the shared asset-backed repository and its immutable snapshot; `GameData` is a read-only compatibility facade, and production consumers use injected provider/snapshot inputs. There is no DI container. `AppViewModel` holds app-wide state (`AppUiState`); screen-local state (query, filters, sort, layout, tab) is `rememberSaveable` inside the composable.
 - The bundled generation exercises every *Academy* surface for all 133 heroes and the rankings block for every tracked hero; the captured seed (what the tests model) covers one hero (122) and its three items, and the Rone enrichment keys (`combos`, `skillOrder`) are still absent from `skills.json` after the `detail` stage failed in run #302 ([`data.md` §8](data.md#8-seed-vs-bundled-generation-coverage)).
 - Charts use a fixed 40–60 % window; outliers clamp at the edge.
-- The overlay's guide schema is documented in `GuideModel.kt` and `Guides.kt`; `guides/<lane>/meta.json` carries `meta.objective_timers`, blessings, objectives and battle-spell tables per lane.
+- `GuideLoader` in `Guides.kt` parses each guide once into the repository snapshot. Screens and the overlay share the same typed role/type, timeline, objective-template, timer and battle-spell models; `GuideModel.kt` contains only overlay-specific objective calculation and display helpers.

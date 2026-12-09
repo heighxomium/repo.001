@@ -6,7 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mlbb.plus.security.IntegrityChecks
 import com.mlbb.plus.security.IntegrityReport
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSummary
+import com.mlbb.plus.ui.model.GameDataAppStateProvider
 import com.mlbb.plus.ui.model.RoleTypes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -18,12 +19,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class AppUiState(
-    val isDataReady: Boolean = GameData.isLoaded,
-    val heroCount: Int = GameData.heroes.size,
-    val itemCount: Int = GameData.items.size,
-    val patchVersion: String = GameData.patchNotes.shortVersion,
+    val isDataReady: Boolean = false,
+    val heroCount: Int = 0,
+    val itemCount: Int = 0,
+    val patchVersion: String = "",
     val selectedRole: String = "Roam",
-    val selectedRoleType: String = RoleTypes.defaultTypeFor("Roam"),
+    val selectedRoleType: String = "",
     val autoStartLastRole: Boolean = false,
     val autoStartFromBackground: Boolean = false,
     val preferencesLoaded: Boolean = false,
@@ -34,14 +35,26 @@ data class AppUiState(
     val integrityRunning: Boolean = false
 )
 
+private fun AppUiState.withDataSummary(summary: GameDataSummary): AppUiState =
+    copy(
+        isDataReady = summary.isLoaded,
+        heroCount = summary.heroCount,
+        itemCount = summary.itemCount,
+        patchVersion = summary.patchVersion
+    )
+
 class AppViewModel(
-    // Injectable so unit tests can run the probes deterministically on the calling
-    // thread; production uses Dispatchers.IO. All-default parameters keep the
-    // parameterless constructor that the ViewModel factory instantiates.
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    // Injectable so unit tests can run probes deterministically and production can
+    // receive the repository-backed summary/guide provider from the Activity factory.
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val appStateDataProvider: GameDataAppStateProvider
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AppUiState())
+    private val _uiState = MutableStateFlow(
+        AppUiState(
+            selectedRoleType = RoleTypes.defaultTypeFor("Roam", appStateDataProvider.currentGuides())
+        ).withDataSummary(appStateDataProvider.currentSummary())
+    )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
     /** Kept so the Settings "Run again" button can re-check the current install. */
@@ -88,9 +101,10 @@ class AppViewModel(
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedRole = prefs.getString(KEY_LAST_ROLE, "Roam") ?: "Roam"
         val validRole = savedRole.takeIf { it in RoleTypes.roles } ?: "Roam"
-        val validTypes = RoleTypes.typesFor(validRole)
-        val savedType = prefs.getString(KEY_LAST_ROLE_TYPE, RoleTypes.defaultTypeFor(validRole))
-            ?: RoleTypes.defaultTypeFor(validRole)
+        val guides = appStateDataProvider.currentGuides()
+        val validTypes = RoleTypes.typesFor(validRole, guides)
+        val defaultType = RoleTypes.defaultTypeFor(validRole, guides)
+        val savedType = prefs.getString(KEY_LAST_ROLE_TYPE, defaultType) ?: defaultType
         val validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()
         val autoStart = prefs.getBoolean(KEY_AUTO_START, false)
         val autoStartFromBackground = prefs.getBoolean(KEY_AUTO_START_FROM_BACKGROUND, false)
@@ -107,7 +121,7 @@ class AppViewModel(
 
     fun selectRole(role: String, context: Context? = null) {
         val validRole = role.takeIf { it in RoleTypes.roles } ?: "Roam"
-        val validTypes = RoleTypes.typesFor(validRole)
+        val validTypes = RoleTypes.typesFor(validRole, appStateDataProvider.currentGuides())
         val currentType = _uiState.value.selectedRoleType
         val nextType = if (currentType in validTypes) currentType else validTypes.firstOrNull().orEmpty()
         _uiState.update {
@@ -118,7 +132,7 @@ class AppViewModel(
 
     fun selectRoleType(roleType: String, context: Context? = null) {
         val currentRole = _uiState.value.selectedRole
-        val validTypes = RoleTypes.typesFor(currentRole)
+        val validTypes = RoleTypes.typesFor(currentRole, appStateDataProvider.currentGuides())
         val nextType = roleType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()
         _uiState.update { it.copy(selectedRoleType = nextType) }
         context?.let { persistRole(it, currentRole, nextType) }
@@ -150,16 +164,8 @@ class AppViewModel(
     }
 
     fun refreshDataState() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isDataReady = GameData.isLoaded,
-                    heroCount = GameData.heroes.size,
-                    itemCount = GameData.items.size,
-                    patchVersion = GameData.patchNotes.shortVersion
-                )
-            }
-        }
+        val summary = appStateDataProvider.currentSummary()
+        _uiState.update { it.withDataSummary(summary) }
     }
 
     private fun persistRole(context: Context, role: String, roleType: String) {

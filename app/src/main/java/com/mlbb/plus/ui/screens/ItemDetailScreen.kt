@@ -57,7 +57,7 @@ import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyEquipment
 import com.mlbb.plus.ui.model.BuildTreeNode
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroLaneBuildSummary
 import com.mlbb.plus.ui.model.Item
@@ -77,6 +77,10 @@ private enum class ItemDetailTab(@StringRes val labelRes: Int) {
 @Composable
 fun ItemDetailScreen(
     item: Item,
+    items: List<Item>,
+    itemsById: Map<Int, Item>,
+    heroesById: Map<Int, Hero>,
+    academy: AcademyData,
     onBack: () -> Unit = {},
     onItemClick: (Item) -> Unit = {},
     onHeroClick: (Hero) -> Unit = {}
@@ -85,33 +89,35 @@ fun ItemDetailScreen(
 
     // Live recipes walk catalogue component IDs (buildComponents); older generations fall back
     // to repeated buildPath names. Retired records and cycles stay non-navigable leaves.
-    val componentTree = remember(item.id, item.buildComponents, item.buildPath) {
+    val componentTree = remember(item.id, item.buildComponents, item.buildPath, itemsById, items) {
         ItemBuildTree.of(
             item = item,
-            byId = { id -> GameData.itemsById[id]?.takeIf { it.status == "active" } },
+            byId = { id -> itemsById[id]?.takeIf { it.status == "active" } },
             byName = { name ->
-                GameData.items.firstOrNull { it.status == "active" && it.name.equals(name, ignoreCase = true) }
+                items.firstOrNull { it.status == "active" && it.name.equals(name, ignoreCase = true) }
             }
         )
     }
-    val buildsIntoItems = remember(item.id) {
-        item.buildsInto.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
+    val buildsIntoItems = remember(item.id, itemsById) {
+        item.buildsInto.mapNotNull { itemsById[it] }.filter { it.status == "active" }
     }
-    val goodAgainstItems = remember(item.id) {
-        item.goodAgainstItemIds.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
+    val goodAgainstItems = remember(item.id, itemsById) {
+        item.goodAgainstItemIds.mapNotNull { itemsById[it] }.filter { it.status == "active" }
     }
-    val badAgainstItems = remember(item.id) {
-        item.badAgainstItemIds.mapNotNull { GameData.itemsById[it] }.filter { it.status == "active" }
+    val badAgainstItems = remember(item.id, itemsById) {
+        item.badAgainstItemIds.mapNotNull { itemsById[it] }.filter { it.status == "active" }
     }
-    val relatedItems = remember(item.id) { (goodAgainstItems + badAgainstItems).distinctBy { it.id } }
-    val synergyHeroes = remember(item.id) { item.goodWithHeroes.mapNotNull { GameData.heroesById[it] } }
-    val matchupHeroes = remember(item.id) { item.goodAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
-    val badMatchupHeroes = remember(item.id) { item.badAgainstHeroes.mapNotNull { GameData.heroesById[it] } }
+    val relatedItems = remember(goodAgainstItems, badAgainstItems) {
+        (goodAgainstItems + badAgainstItems).distinctBy { it.id }
+    }
+    val synergyHeroes = remember(item.id, heroesById) { item.goodWithHeroes.mapNotNull { heroesById[it] } }
+    val matchupHeroes = remember(item.id, heroesById) { item.goodAgainstHeroes.mapNotNull { heroesById[it] } }
+    val badMatchupHeroes = remember(item.id, heroesById) { item.badAgainstHeroes.mapNotNull { heroesById[it] } }
     // Academy equipment row for this item (joined by name; ids differ between the two tables) and
     // the measured hero builds that contain it. Both are absent on older generations.
-    val academyEntry = remember(item.id, item.name) { GameData.academy.equipmentFor(item) }
-    val buildUses = remember(item.id) { GameData.academy.buildsUsing(item.id) }
-    val buildWinRate = remember(item.id) { GameData.academy.buildWinRate(item.id) }
+    val academyEntry = remember(item.id, item.name, academy) { academy.equipmentFor(item) }
+    val buildUses = remember(item.id, academy) { academy.buildsUsing(item.id) }
+    val buildWinRate = remember(item.id, academy) { academy.buildWinRate(item.id) }
     // One tile per hero per lane: a hero's 3 same-lane builds group together so LazyRow keys
     // ("<lane>:<hero.id>") are unique by construction.
     val buildsByLane = remember(item.id, buildUses) { groupBuildUsesByLane(buildUses) }
@@ -316,7 +322,7 @@ fun ItemDetailScreen(
                             AppCard {
                                 SectionHeader(
                                     title = "EQUIPMENT DATA",
-                                    subtitle = GameData.academy.catalogue.attribution.takeIf { it.isNotBlank() }
+                                    subtitle = academy.catalogue.attribution.takeIf { it.isNotBlank() }
                                 )
                                 academyType?.let { type ->
                                     FlowRow(
@@ -327,7 +333,7 @@ fun ItemDetailScreen(
                                         AppStatusBadge(text = type, color = MaterialTheme.colorScheme.secondary)
                                         academyEntry.buildsFromIds
                                             .ifEmpty { listOf(academyEntry.buildsFromId).filter { it > 0 } }
-                                            .mapNotNull { GameData.academy.catalogue[it]?.name }
+                                            .mapNotNull { academy.catalogue[it]?.name }
                                             .joinToString(", ")
                                             .takeIf { it.isNotBlank() }
                                             ?.let { base ->
@@ -365,7 +371,7 @@ fun ItemDetailScreen(
                         }
 
                         if (item.category.equals("Movement", ignoreCase = true)) {
-                            BootEnchantmentsCard()
+                            BootEnchantmentsCard(academy = academy, items = items)
                         }
 
                         if (relatedItems.isNotEmpty()) {
@@ -484,7 +490,7 @@ fun ItemDetailScreen(
                                 }
                             }
                         }
-                        ProvenanceLine(text = GameData.academy.reference.attribution)
+                        ProvenanceLine(text = academy.reference.attribution)
                     }
                 }
 
@@ -647,8 +653,8 @@ private fun enchantmentLabel(entry: AcademyEquipment): String =
  * ("Passive - Favor:").
  */
 @Composable
-private fun BootEnchantmentsCard() {
-    val catalogue = GameData.academy.catalogue
+private fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
+    val catalogue = academy.catalogue
     val groups = listOfNotNull(
         ROAM_ENCHANTMENT_IDS.mapNotNull { catalogue[it] }
             .takeIf { it.isNotEmpty() }?.let { BootEnchantmentGroup("ROAM BLESSINGS", it) },
@@ -671,7 +677,7 @@ private fun BootEnchantmentsCard() {
             group.rows.forEach { entry ->
                 val label = enchantmentLabel(entry)
                 val published = entry.passives.firstOrNull { line -> line.substringAfter(':').isNotBlank() }
-                val fallback = GameData.items.firstOrNull { candidate ->
+                val fallback = items.firstOrNull { candidate ->
                     candidate.name.equals(label, ignoreCase = true) ||
                         candidate.name.equals("Blessing: $label", ignoreCase = true)
                 }?.let { candidate -> candidate.activeDescription ?: candidate.passiveDescription }

@@ -35,7 +35,7 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 
 ### Pinning the expected signer
 
-- `BuildConfig.EXPECTED_CERT_SHA256` is the SHA-256 of the certificate the app expects to be **installed** with; it comes from the `EXPECTED_CERT_SHA256` environment variable at build time and defaults to `UNPINNED`. CI derives it with `keytool` from the keystore that signs the run, so the pin cannot drift from the key.
+- `BuildConfig.EXPECTED_CERT_SHA256` is the SHA-256 of the certificate the app expects to be **installed** with; it comes from the `EXPECTED_CERT_SHA256` environment variable at build time and defaults to `UNPINNED`. CI derives it with `keytool` from the upload keystore unless the optional `EXPECTED_CERT_SHA256` secret is set. With Play App Signing, set that secret to Google's app-signing certificate fingerprint because the upload key is not the installed signer.
 - `BuildConfig.INTERNAL_TEST_CERT_SHA256` is derived from the committed `app/keystore/mlbb-test-release.jks`, so a build signed with that key is labelled instead of trusted.
 - Installed certificate ≠ pin → `SignerKind.SIGNING_KEY_MISMATCH` → `IntegrityVerdict.RESIGNED_BUILD` ("Modified copy") and the launch gate (§5) crashes the app before the first frame. Test key → `TEST_SIGNED` ("Test-signed build"). Unpinned → `UPLOAD_KEY` (no claim; `verify-apk --require-signer-pin` fails such a release when signing secrets exist).
 - **The pin is the installed certificate, not the upload key.** With Play App Signing, Google re-signs with the app-signing certificate; pin that fingerprint (Play Console → Setup → App integrity → App signing certificate) or every legitimate install reads *Modified copy*.

@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.screens
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,7 +10,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.loadBundledSnapshot
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroSkill
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
@@ -36,22 +38,35 @@ class HeroDetailCardsTest {
     val composeRule = createComposeRule()
 
     private lateinit var hero: Hero
+    private lateinit var dataSnapshot: GameDataSnapshot
 
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        GameData.load(context)
-        hero = GameData.heroes.first { candidate ->
+        dataSnapshot = loadBundledSnapshot(context)
+        hero = dataSnapshot.heroes.first { candidate ->
             candidate.skills.isNotEmpty() &&
                 (candidate.loreFirstParagraph.isNotBlank() || candidate.lore.isNotBlank())
         }
+    }
+
+    @Composable
+    private fun HeroDetailFixtureScreen(hero: Hero) {
+        HeroDetailScreen(
+            hero = hero,
+            liveHeroes = dataSnapshot.heroes.filter { it.isLive },
+            academy = dataSnapshot.academy,
+            items = dataSnapshot.items,
+            itemsById = dataSnapshot.itemsById,
+            heroesById = dataSnapshot.heroesById
+        )
     }
 
     @Test
     fun skillsAndLoreStartCollapsedAndToggleIndependently() {
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailFixtureScreen(hero)
             }
         }
 
@@ -86,7 +101,7 @@ class HeroDetailCardsTest {
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailFixtureScreen(hero)
             }
         }
 
@@ -113,7 +128,7 @@ class HeroDetailCardsTest {
     fun collapsedSkillsKeepThePrioritySummaryVisible() {
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailFixtureScreen(hero)
             }
         }
 
@@ -134,7 +149,7 @@ class HeroDetailCardsTest {
         // Regression for the 4-active-ability heroes (Fredrinn, Yu Zhong, Sun,
         // Zhask, Popol and Kupa): the kit carries a Skill 3 between Skill 2 and
         // the Ultimate, and every entry must reach the Skills card.
-        val fourAbilityHero = GameData.heroes.first { candidate -> candidate.name == "Fredrinn" }
+        val fourAbilityHero = dataSnapshot.heroes.first { candidate -> candidate.name == "Fredrinn" }
         assertEquals(
             listOf("Passive", "Skill 1", "Skill 2", "Skill 3", "Ultimate"),
             fourAbilityHero.skills.map { skill -> skill.type },
@@ -142,7 +157,7 @@ class HeroDetailCardsTest {
 
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = fourAbilityHero)
+                HeroDetailFixtureScreen(fourAbilityHero)
             }
         }
 
@@ -159,12 +174,12 @@ class HeroDetailCardsTest {
         // the producer crashed before downloading anything. Pin both halves of the contract:
         // a published skillId composes an AssetIcon for icons/skills/<id>.webp, and an
         // unpublished one composes a labelled tinted tile instead of a broken image.
-        val enriched = GameData.heroes.first { candidate ->
+        val enriched = dataSnapshot.heroes.first { candidate ->
             candidate.skills.any { it.skillId > 0 } && candidate.skills.first().skillId > 0
         }
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = enriched)
+                HeroDetailFixtureScreen(enriched)
             }
         }
         composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()

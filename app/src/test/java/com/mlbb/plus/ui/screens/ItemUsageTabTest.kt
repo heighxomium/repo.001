@@ -7,7 +7,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.loadBundledSnapshot
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertTrue
@@ -33,18 +34,25 @@ class ItemUsageTabTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+    private lateinit var dataSnapshot: GameDataSnapshot
 
     @Before
     fun setUp() {
-        GameData.load(ApplicationProvider.getApplicationContext<Context>())
+        dataSnapshot = loadBundledSnapshot(ApplicationProvider.getApplicationContext<Context>())
     }
 
-    private fun itemNamed(name: String): Item = GameData.items.first { it.name == name }
+    private fun itemNamed(name: String): Item = dataSnapshot.items.first { it.name == name }
 
     private fun openUsage(item: Item) {
         composeRule.setContent {
             MLBBPlusTheme {
-                ItemDetailScreen(item = item)
+                ItemDetailScreen(
+                    item = item,
+                    items = dataSnapshot.items,
+                    itemsById = dataSnapshot.itemsById,
+                    heroesById = dataSnapshot.heroesById,
+                    academy = dataSnapshot.academy
+                )
             }
         }
         composeRule.onNodeWithTag("item_tab_usage").performClick()
@@ -66,7 +74,7 @@ class ItemUsageTabTest {
         composeRule.onNodeWithText("BUILT BY • MID LANE", useUnmergedTree = true).assertExists()
 
         // One tile per hero per lane: 27 Mid Lane heroes, not 61 duplicate tiles.
-        val midLaneHeroes = GameData.academy
+        val midLaneHeroes = dataSnapshot.academy
             .buildsUsing(itemNamed("Glowing Wand").id)
             .filter { it.build.lane.trim() == "Mid Lane" }
             .map { it.hero.id }
@@ -83,7 +91,7 @@ class ItemUsageTabTest {
     fun usageSummaryCountsBuildsAndHeroesSeparately() {
         openUsage(itemNamed("Glowing Wand"))
 
-        val uses = GameData.academy.buildsUsing(itemNamed("Glowing Wand").id)
+        val uses = dataSnapshot.academy.buildsUsing(itemNamed("Glowing Wand").id)
         val heroCount = uses.map { it.hero.id }.distinct().size
         // Both counts are labelled explicitly: "Builds" counts measured builds, "Heroes"
         // counts the grouped tiles. They differ whenever a hero runs several builds.
@@ -99,11 +107,17 @@ class ItemUsageTabTest {
         val dagger = itemNamed("Dagger")
         assertTrue(
             "fixture assumption: Dagger has no measured builds",
-            GameData.academy.buildsUsing(dagger.id).isEmpty()
+            dataSnapshot.academy.buildsUsing(dagger.id).isEmpty()
         )
         composeRule.setContent {
             MLBBPlusTheme {
-                ItemDetailScreen(item = dagger)
+                ItemDetailScreen(
+                    item = dagger,
+                    items = dataSnapshot.items,
+                    itemsById = dataSnapshot.itemsById,
+                    heroesById = dataSnapshot.heroesById,
+                    academy = dataSnapshot.academy
+                )
             }
         }
         composeRule.onNodeWithTag("item_tab_usage").performClick()

@@ -36,7 +36,7 @@ Sizes and `version` strings are the bundled generation at this commit (refreshed
 | `academy/reference.json` | 10.9 KB | `academy-2026-12-07` (gameVersion 2.1.18) | `spells` 12, `talents` 26, `roles` 7 | `AcademyData` — spell/talent descriptions, role attributes |
 | `academy/equipment.json` | 112.0 KB | `academy-2026-12-07` | 184 | `AcademyData.indexEquipment` — type, builds-from, stats, passives for the EQUIPMENT DATA card; build-item ids join the catalogue by published name only |
 | `patches/latest.json` | 6.5 KB | `2.2.23` (`latest: true`) | 10 hero changes | `JsonLoader.loadPatchNotes` |
-| `guides/<lane>/meta.json` × 5 | — | per lane (`version`, `patch`, `updated`) | `types` index | `GuideLoader`, overlay `GuideModel` |
+| `guides/<lane>/meta.json` × 5 | — | per lane (`version`, `patch`, `updated`) | `types` index, objective timers, spell data/defaults | `GuideLoader` builds the shared `GuideFile` snapshot |
 | `guides/<lane>/<type>/profile.json` | — | — | 1 per type | `GuideLoader` |
 | `guides/<lane>/<type>/steps.json` | — | — | steps per type (286 total) | `GuideLoader` |
 | `heroes/portraits/<slug or id>.webp` (133), `items/portraits/<id>.webp` (101), `lanes/<lane>.webp` (5), `icons/{skills,spells,talents,emblems,equipment}/` (816) | 1.3 MB + 470 KB + 78 KB + 3.2 MB | — | 224 px hero portraits (one 128 px), 128 px item icons (seven legacy 100 px), 200 px emblems, 96 px skill art, 128 px equipment art | `AssetImage` via Coil (`file:///android_asset/…`); hero portrait path = `heroes/portraits/<slug, else id>.webp`, item = `items/portraits/<id>.webp`; [`icons.md` §5](icons.md#5-lane-emblems-raster-art) |
@@ -79,7 +79,7 @@ After the merge, `JsonLoader.loadHeroes` reads these keys from each `heroes[]` r
 | `stats[]`, `statsDetailed[]` {`stat`, `value`} | `stats.json` | Overview tab |
 | `description`, `passive`, `active`, `lore` | `description.json` | Overview tab |
 | `goodWithHeroes`, `goodAgainstHeroes`, `badAgainstHeroes`, `worksAgainstHeroes`, `synergiesHeroes`, `recommendedFor`, `goodWith`, `goodAgainst`, `badAgainst`, `counters`, `counteredBy` | `matchup.json` | Hero Links tab, item counters |
-| derived: build count, average win rate, lanes | `GameData.academy.indexBuildUsage` (from `heroes/academy.json` builds) | "In builds" toggle, Usage tab, Most built / Build win rate sorts |
+| derived: build count, average win rate, lanes | `GameDataSnapshot.academy.indexBuildUsage` (from `heroes/academy.json` builds) | "In builds" toggle, Usage tab, Most built / Build win rate sorts |
 
 The catalogue `patchChanges` and `notes` blocks are kept for the data card and provenance; the Patch screen reads item changes from `patches/latest.json`.
 
@@ -116,7 +116,7 @@ guides/<lane>/<type>/steps.json    timed steps for that type
 
 Lane types in the seed: **exp** bruiser, control_mage_exp, duelist, tank_exp, teamfight · **gold** burst_gold, crit, dps, early_fighter_gold, utility_gold · **jungle** assassin, fighter, mage_burst, marksman, tank · **mid** assassin_mid, burst, control, poke, sustain_push · **roam** charge, control, crowd_control, heal, initiator, support — 26 types, 286 steps.
 
-The overlay adds `meta.objective_timers` (Turtle / Lord schedule, overriding the patch-2.2.23 defaults in `GuideModel`) and the player's recorded slays. A role whose file is missing or invalid still gets the timer, objective tracker and spell tracker.
+`GuideLoader` parses the timeline, objective templates, `meta.objective_timers` (Turtle / Lord schedule, overriding the patch-2.2.23 defaults) and battle-spell data into the same immutable `GuideFile` values used by the screens and overlay. The overlay adds the player's recorded slays. A role absent from the loaded snapshot still gets the timer, objective tracker and fallback spell tracker.
 
 ## 8. Seed vs bundled generation coverage
 

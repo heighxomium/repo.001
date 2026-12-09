@@ -66,7 +66,9 @@ import androidx.navigation.toRoute
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.LoadingState
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataRepositories
+import com.mlbb.plus.ui.model.GameDataRepository
+import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
@@ -83,13 +85,17 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
+import com.mlbb.plus.ui.viewmodel.AppViewModelFactory
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val appViewModel: AppViewModel by viewModels()
+    private val gameDataRepository: GameDataRepository = GameDataRepositories.default
+    private val appViewModel: AppViewModel by viewModels {
+        AppViewModelFactory(gameDataRepository)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -98,11 +104,12 @@ class MainActivity : ComponentActivity() {
         // IntegrityGuard). The exception is the point — the app crashes before the
         // first frame instead of showing someone else's rebrand of MLBB Plus.
         com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
-        GameData.load(this)
+        gameDataRepository.load(this)
         appViewModel.refreshDataState()
         appViewModel.loadPreferences(this)
         setContent {
             MLBBPlusApp(
+                dataSnapshot = gameDataRepository.snapshot,
                 viewModel = appViewModel,
                 onLaunchWidget = { role, roleType -> launchWidget(role, roleType) }
             )
@@ -131,10 +138,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MLBBPlusApp(
+    dataSnapshot: GameDataSnapshot,
     viewModel: AppViewModel,
     onLaunchWidget: (String, String) -> Boolean
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val navController = rememberNavController()
@@ -319,7 +328,7 @@ private fun MLBBPlusApp(
                         }
                     }
                 ) { padding ->
-                    // GameData.load() runs before setContent, so this branch normally never
+                    // The repository loads before setContent, so this branch normally never
                     // composes. It exists so a generation that failed to load (or a future
                     // async load) shows one honest loading state instead of five different
                     // empty states — and so AppUiState.isDataReady is actually consumed.
@@ -346,6 +355,9 @@ private fun MLBBPlusApp(
                             composable<AppRoute.HomeRoute> {
                                 HomeScreen(
                                     selectedRole = uiState.selectedRole,
+                                    guide = dataSnapshot.guides[uiState.selectedRole],
+                                    patchVersion = dataSnapshot.patchNotes.shortVersion,
+                                    heroesById = dataSnapshot.heroesById,
                                     onRoleChange = { viewModel.selectRole(it, ctx) },
                                     selectedRoleType = uiState.selectedRoleType,
                                     onRoleTypeChange = { viewModel.selectRoleType(it, ctx) },
@@ -368,7 +380,7 @@ private fun MLBBPlusApp(
                                         }
                                     },
                                     onHeroClick = { heroId ->
-                                        if (GameData.heroesById.containsKey(heroId)) {
+                                        if (dataSnapshot.heroesById.containsKey(heroId)) {
                                             navController.navigate(AppRoute.HeroDetailRoute(heroId))
                                         }
                                     }
@@ -377,6 +389,8 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.HeroesRoute> {
                                 HeroesScreen(
+                                    heroes = liveHeroes,
+                                    patchVersion = dataSnapshot.patchNotes.shortVersion,
                                     onHeroClick = { hero ->
                                         navController.navigate(AppRoute.HeroDetailRoute(hero.id))
                                     }
@@ -385,10 +399,15 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.HeroDetailRoute> { entry ->
                                 val route = entry.toRoute<AppRoute.HeroDetailRoute>()
-                                val hero = GameData.heroesById[route.heroId]
+                                val hero = dataSnapshot.heroesById[route.heroId]
                                 if (hero != null) {
                                     HeroDetailScreen(
                                         hero = hero,
+                                        liveHeroes = liveHeroes,
+                                        academy = dataSnapshot.academy,
+                                        items = dataSnapshot.items,
+                                        itemsById = dataSnapshot.itemsById,
+                                        heroesById = dataSnapshot.heroesById,
                                         onBack = { navController.popBackStack() },
                                         onHeroClick = { target ->
                                             navController.navigate(AppRoute.HeroDetailRoute(target.id))
@@ -412,6 +431,9 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.ItemsRoute> {
                                 ItemsScreen(
+                                    items = dataSnapshot.items,
+                                    academy = dataSnapshot.academy,
+                                    patchVersion = dataSnapshot.patchNotes.shortVersion,
                                     onItemClick = { item ->
                                         navController.navigate(AppRoute.ItemDetailRoute(item.id))
                                     }
@@ -420,10 +442,14 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.ItemDetailRoute> { entry ->
                                 val route = entry.toRoute<AppRoute.ItemDetailRoute>()
-                                val item = GameData.itemsById[route.itemId]
+                                val item = dataSnapshot.itemsById[route.itemId]
                                 if (item != null) {
                                     ItemDetailScreen(
                                         item = item,
+                                        items = dataSnapshot.items,
+                                        itemsById = dataSnapshot.itemsById,
+                                        heroesById = dataSnapshot.heroesById,
+                                        academy = dataSnapshot.academy,
                                         onBack = { navController.popBackStack() },
                                         onItemClick = { target ->
                                             navController.navigate(AppRoute.ItemDetailRoute(target.id))
@@ -447,13 +473,18 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.PatchRoute> {
                                 PatchNotesScreen(
+                                    notes = dataSnapshot.patchNotes,
+                                    heroesById = dataSnapshot.heroesById,
+                                    itemsById = dataSnapshot.itemsById,
+                                    liveHeroes = liveHeroes,
+                                    guides = dataSnapshot.guides,
                                     onHeroClick = { heroId ->
-                                        if (GameData.heroesById.containsKey(heroId)) {
+                                        if (dataSnapshot.heroesById.containsKey(heroId)) {
                                             navController.navigate(AppRoute.HeroDetailRoute(heroId))
                                         }
                                     },
                                     onItemClick = { itemId ->
-                                        if (GameData.itemsById.containsKey(itemId)) {
+                                        if (dataSnapshot.itemsById.containsKey(itemId)) {
                                             navController.navigate(AppRoute.ItemDetailRoute(itemId))
                                         }
                                     }
@@ -462,6 +493,7 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.SettingsRoute> {
                                 SettingsScreen(
+                                    dataSnapshot = dataSnapshot,
                                     overlayGranted = uiState.overlayGranted,
                                     integrityReport = uiState.integrityReport,
                                     integrityRunning = uiState.integrityRunning,

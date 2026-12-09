@@ -1,15 +1,12 @@
 package com.mlbb.plus.ui.screens
 
-import android.content.Context
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.core.app.ApplicationProvider
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,16 +27,14 @@ class SettingsCardsTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Before
-    fun setUp() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        GameData.load(context)
-    }
-
     private fun setSettings() {
         composeRule.setContent {
             MLBBPlusTheme {
-                SettingsScreen(overlayGranted = false, onOverlayGrantedChange = {})
+                SettingsScreen(
+                    dataSnapshot = GameDataSnapshot(),
+                    overlayGranted = false,
+                    onOverlayGrantedChange = {}
+                )
             }
         }
     }
@@ -85,7 +80,11 @@ class SettingsCardsTest {
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent {
             MLBBPlusTheme {
-                SettingsScreen(overlayGranted = false, onOverlayGrantedChange = {})
+                SettingsScreen(
+                    dataSnapshot = GameDataSnapshot(),
+                    overlayGranted = false,
+                    onOverlayGrantedChange = {}
+                )
             }
         }
 

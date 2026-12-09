@@ -21,9 +21,11 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class MediaIconConventionTest {
 
+    private lateinit var dataSnapshot: GameDataSnapshot
+
     @Before
     fun loadBundle() {
-        GameData.load(ApplicationProvider.getApplicationContext<Context>())
+        dataSnapshot = loadBundledSnapshot(ApplicationProvider.getApplicationContext<Context>())
     }
 
     @Test
@@ -59,8 +61,7 @@ class MediaIconConventionTest {
         // /api/heroes (it publishes `hero_id`), so `build_image_assets.py` crashed before
         // downloading anything and no icons/ directory shipped. The dataset itself was
         // already wired — this guards that the wiring stays in place.
-        GameData.load(ApplicationProvider.getApplicationContext<Context>())
-        val skills = GameData.heroes.flatMap { it.skills }
+        val skills = dataSnapshot.heroes.flatMap { it.skills }
         assertTrue("expected the bundled roster to carry skills", skills.isNotEmpty())
 
         val wired = skills.filter { it.skillId > 0 }

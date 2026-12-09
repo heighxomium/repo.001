@@ -9,7 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.loadBundledSnapshot
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
@@ -36,21 +37,29 @@ class ItemBuildPathTest {
     val composeRule = createComposeRule()
 
     private var openedItem: Item? = null
+    private lateinit var dataSnapshot: GameDataSnapshot
 
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        GameData.load(context)
+        dataSnapshot = loadBundledSnapshot(context)
         openedItem = null
     }
 
     private fun itemNamed(name: String): Item =
-        GameData.items.first { it.name == name }
+        dataSnapshot.items.first { it.name == name }
 
     private fun openBuildPath(item: Item) {
         composeRule.setContent {
             MLBBPlusTheme {
-                ItemDetailScreen(item = item, onItemClick = { openedItem = it })
+                ItemDetailScreen(
+                    item = item,
+                    items = dataSnapshot.items,
+                    itemsById = dataSnapshot.itemsById,
+                    heroesById = dataSnapshot.heroesById,
+                    academy = dataSnapshot.academy,
+                    onItemClick = { openedItem = it }
+                )
             }
         }
         // Click through the tab's tag (the same node shape the passing settings/hero

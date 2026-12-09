@@ -1,14 +1,7 @@
 package com.mlbb.plus.ui.widgets
 
-import com.mlbb.plus.ui.model.DatasetStore
-
-/* Guide JSON model, parsing, objective timers and the step-to-speech mapping. See OverlayWidgets.kt for the file map. */
-
-import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import org.json.JSONArray
-import org.json.JSONObject
+import com.mlbb.plus.ui.model.GuideFile
+import com.mlbb.plus.ui.model.GuideObjectiveTimers
 
 // Low-distraction knobs: tweak these first.
 internal const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
@@ -17,75 +10,14 @@ internal const val IDLE_ALPHA = 0.35f          // idle alpha for the card chrome
 internal const val URGENT_SECONDS = 10         // objective turns gold/red + wakes at <= this
 internal const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
 
-internal data class GuideStep(
-    val startSeconds: Int,
-    val endSeconds: Int,
-    val description: String,
-    val timeLabel: String,
-    val phase: String,
-    val callout: String,
-    val checklist: List<String>,
-    val vision: String,
-    val decision: String,
-    val dont: String,
-    // per-step text the widget used to ignore.
-    val compact: String = "",
-    val objectiveContest: String = "",
-    val objectiveTrade: String = ""
-)
+// Role -> display/log label only; guide data itself comes from the repository snapshot.
+internal fun guideAssetFor(role: String): String = "${role.lowercase()}_guide.json"
 
-internal data class GuideBlessing(
-    val id: String,
-    val name: String,
-    val effect: String,
-    val cooldown: String = "",
-    val unlock: String = ""
-)
-
-// Turtle / Lord rules. Defaults = patch 2.2.23 values; every guide's meta.objective_timers overrides them.
-internal data class ObjectiveTimers(
-    val turtleFirst: Int = 120,
-    val turtleRespawn: Int = 120,
-    val turtleMax: Int = 3,
-    val noNewTurtleAfter: Int = 360,
-    val convertAt: Int = 480,
-    val convertDelay: Int = 5,
-    val lordAfterTurtle: Int = 120,
-    val lordRespawnEarly: Int = 180,
-    val lordRespawnLate: Int = 120,
-    val lordEvolveAt: Int = 1080
-)
-
-internal data class GuidePlan(
-    val id: String,
-    val label: String,
-    val blessing: String,
-    val blessingId: String,
-    val heroes: List<String>,
-    val emblem: String,
-    val steps: List<GuideStep>,
-    val turtleContest: String,
-    val turtleTrade: String,
-    val lordContest: String,
-    val lordTrade: String,
-    // role-level fields the widget used to ignore.
-    val winCondition: String = "",
-    val loseCondition: String = "",
-    val battleSpells: List<String> = emptyList(),
-    val coreItems: List<String> = emptyList(),
-    val blessingAlt: String = ""
-)
-
-internal data class GuideData(
-    val patch: String = "",
-    val blessings: List<GuideBlessing> = emptyList(),
-    val plans: List<GuidePlan> = emptyList(),
-    val retributions: List<GuideBlessing> = emptyList(),
-    val globalRules: List<String> = emptyList(),
-    val timers: ObjectiveTimers = ObjectiveTimers(),
-    val spells: List<TrackedSpell> = emptyList(),
-    val spellDefaults: Map<String, String> = emptyMap()
-)
+// Launcher passes the guide TYPE ID; older launches may still carry the visible short label.
+internal fun defaultPlanId(guide: GuideFile?, roleType: String): String =
+    guide?.types?.firstOrNull { it.id.equals(roleType, ignoreCase = true) }?.id
+        ?: guide?.types?.firstOrNull { it.shortLabel.equals(roleType, ignoreCase = true) }?.id
+        ?: guide?.types?.firstOrNull()?.id.orEmpty()
 
 internal enum class ObjectiveType { TURTLE, LORD }
 
@@ -105,177 +37,6 @@ internal data class ObjectiveSnapshot(
     val lastSlainWasLord: Boolean
 )
 
-private fun JSONObject.stringList(key: String): List<String> {
-    val values = optJSONArray(key) ?: return emptyList()
-    return buildList {
-        for (index in 0 until values.length()) {
-            values.optString(index).takeIf(String::isNotBlank)?.let(::add)
-        }
-    }
-}
-
-private fun parseStep(json: JSONObject): GuideStep {
-    val description = json.optString("instruction").takeIf(String::isNotBlank)
-        ?: json.optString("description")
-    return GuideStep(
-        startSeconds = json.optInt("startSeconds").coerceAtLeast(0),
-        endSeconds = json.optInt("endSeconds").coerceAtLeast(0),
-        description = description,
-        timeLabel = json.optString("timeLabel"),
-        phase = json.optString("phase"),
-        callout = json.optString("callout").ifBlank { json.optString("objective") },
-        checklist = json.stringList("checklist"),
-        vision = json.optString("vision"),
-        decision = json.optString("decision"),
-        dont = json.optString("dont"),
-        compact = json.optString("compact"),
-        objectiveContest = json.optString("objective_contest"),
-        objectiveTrade = json.optString("objective_trade")
-    )
-}
-
-private fun parsePlan(json: JSONObject): GuidePlan {
-    val stepArray = json.optJSONArray("steps") ?: JSONArray()
-    val steps = buildList {
-        for (index in 0 until stepArray.length()) {
-            val step = stepArray.optJSONObject(index) ?: continue
-            add(parseStep(step))
-        }
-    }.sortedBy(GuideStep::startSeconds)
-    val templates = json.optJSONObject("objective_templates")
-    val heroesArray = json.optJSONArray("heroes")
-    val heroes = if (heroesArray != null) {
-        buildList {
-            for (index in 0 until heroesArray.length()) {
-                val entry = heroesArray.optJSONObject(index)
-                if (entry != null) entry.optString("name").takeIf(String::isNotBlank)?.let(::add)
-                else heroesArray.optString(index).takeIf(String::isNotBlank)?.let(::add)
-            }
-        }
-    } else {
-        json.optString("heroes").split(',').map(String::trim).filter(String::isNotEmpty)
-    }
-
-    return GuidePlan(
-        id = json.optString("id"),
-        label = json.optString("label").ifBlank { json.optString("id") },
-        blessing = json.optString("blessing"),
-        blessingId = json.optString("blessing_id"),
-        heroes = heroes,
-        emblem = json.optString("emblem"),
-        steps = steps,
-        turtleContest = templates?.optString("turtle_contest").orEmpty(),
-        turtleTrade = templates?.optString("turtle_trade").orEmpty(),
-        lordContest = templates?.optString("lord_contest").orEmpty(),
-        lordTrade = templates?.optString("lord_trade").orEmpty(),
-        winCondition = json.optString("win_condition"),
-        loseCondition = json.optString("lose_condition"),
-        battleSpells = json.stringList("battle_spells"),
-        coreItems = json.stringList("core_items"),
-        blessingAlt = json.optString("blessing_alt")
-    )
-}
-
-// Role -> asset file: Roam -> roam_guide.json, Jungle -> jungle_guide.json, EXP -> exp_guide.json ...
-// Display/log label only; the data lives under guides/<role>/ (see GuideLoader.loadGuideRoot).
-internal fun guideAssetFor(role: String): String = "${role.lowercase()}_guide.json"
-
-// Starting type for a role. The launcher passes the guide TYPE ID ("initiator", "crit", "tank_exp").
-// Older launches / saved state may still carry a label ("Support", "Tank"), so fall back to the
-// short label, then to the first type.
-internal fun defaultPlanId(guide: GuideData, roleType: String): String =
-    guide.plans.firstOrNull { it.id.equals(roleType, ignoreCase = true) }?.id
-        ?: guide.plans.firstOrNull { it.label.substringBefore(" - ").trim().equals(roleType, ignoreCase = true) }?.id
-        ?: guide.plans.firstOrNull()?.id.orEmpty()
-
-private fun parseTimers(meta: JSONObject?): ObjectiveTimers {
-    val d = ObjectiveTimers()
-    val t = meta?.optJSONObject("objective_timers") ?: return d
-    val turtle = t.optJSONObject("turtle")
-    val lord = t.optJSONObject("lord")
-    return ObjectiveTimers(
-        turtleFirst = turtle?.optInt("first_spawn_seconds", d.turtleFirst) ?: d.turtleFirst,
-        turtleRespawn = turtle?.optInt("respawn_seconds", d.turtleRespawn) ?: d.turtleRespawn,
-        turtleMax = turtle?.optInt("max_per_game", d.turtleMax) ?: d.turtleMax,
-        noNewTurtleAfter = turtle?.optInt("no_new_turtle_if_last_slain_after_seconds", d.noNewTurtleAfter) ?: d.noNewTurtleAfter,
-        convertAt = turtle?.optInt("auto_convert_to_lord_at_seconds", d.convertAt) ?: d.convertAt,
-        convertDelay = turtle?.optInt("auto_convert_delay_if_no_damage_seconds", d.convertDelay) ?: d.convertDelay,
-        // The "120s after the last Turtle" rule is prose in the JSON (lord.first_spawn_rule), so it stays a constant.
-        lordAfterTurtle = d.lordAfterTurtle,
-        lordRespawnEarly = lord?.optInt("respawn_seconds_before_18min", d.lordRespawnEarly) ?: d.lordRespawnEarly,
-        lordRespawnLate = lord?.optInt("respawn_seconds_after_18min", d.lordRespawnLate) ?: d.lordRespawnLate,
-        lordEvolveAt = lord?.optInt("evolves_at_seconds", d.lordEvolveAt) ?: d.lordEvolveAt
-    )
-}
-
-private fun parseBuffList(array: JSONArray?): List<GuideBlessing> {
-    if (array == null) return emptyList()
-    return buildList {
-        for (index in 0 until array.length()) {
-            val o = array.optJSONObject(index) ?: continue
-            add(
-                GuideBlessing(
-                    id = o.optString("id"),
-                    name = o.optString("name"),
-                    effect = o.optString("effect"),
-                    cooldown = o.optString("cooldown"),
-                    unlock = o.optString("unlock")
-                )
-            )
-        }
-    }
-}
-
-internal fun loadGuide(context: Context, role: String): GuideData = runCatching {
-    val root = com.mlbb.plus.ui.model.GuideLoader.loadGuideRoot(context, role)
-    val roles = root.optJSONArray("roles") ?: root.optJSONArray("plans") ?: root.optJSONArray("types") ?: JSONArray()
-    val plans = buildList {
-        for (index in 0 until roles.length()) {
-            val entry = roles.optJSONObject(index) ?: continue
-            parsePlan(entry).takeIf { it.steps.isNotEmpty() }?.let(::add)
-        }
-    }
-    val meta = root.optJSONObject("meta")
-    val battleSpells = root.optJSONObject("battle_spells")
-    val spellArray = battleSpells?.optJSONArray("spells")
-    val spells = buildList {
-        if (spellArray != null) {
-            for (index in 0 until spellArray.length()) {
-                val o = spellArray.optJSONObject(index) ?: continue
-                val name = o.optString("name")
-                val cooldown = o.optInt("cooldown_seconds", 0)
-                if (name.isNotBlank() && cooldown > 0) add(TrackedSpell(name, cooldown))
-            }
-        }
-    }
-    val defaults = buildMap<String, String> {
-        val d = battleSpells?.optJSONObject("defaults")
-        if (d != null) {
-            val keys = d.keys()
-            while (keys.hasNext()) {
-                val k = keys.next()
-                put(k.uppercase(), d.optString(k))
-            }
-        }
-    }
-    GuideData(
-        patch = meta?.optString("patch").orEmpty(),
-        blessings = parseBuffList(root.optJSONArray("blessings")),
-        plans = plans,
-        retributions = parseBuffList(root.optJSONArray("retribution_types")),
-        globalRules = meta?.let { m ->
-            val a = m.optJSONArray("global_rules")
-            if (a == null) emptyList() else buildList { for (i in 0 until a.length()) a.optString(i).takeIf(String::isNotBlank)?.let(::add) }
-        }.orEmpty(),
-        timers = parseTimers(meta),
-        spells = spells,
-        spellDefaults = defaults
-    )
-}.getOrElse { e ->
-    android.util.Log.w("RoamGuideWidget", "Could not load ${guideAssetFor(role)}: ${e.message}")
-    GuideData()
-}
-
 internal fun formatGameTime(seconds: Int): String {
     val safeSeconds = seconds.coerceAtLeast(0)
     return "%02d:%02d".format(safeSeconds / 60, safeSeconds % 60)
@@ -285,7 +46,7 @@ internal fun formatGameTime(seconds: Int): String {
  * Computes the next objective using game time and manually recorded slain events.
  * Before the first Turtle kill, the known schedule is used; subsequent objective
  * respawns are based on the time the player marked the last objective slain.
- * All numbers come from the guide's meta.objective_timers (see [ObjectiveTimers]).
+ * All numbers come from the guide's meta.objective_timers (see [GuideObjectiveTimers]).
  */
 internal fun computeObjective(
     elapsedSeconds: Int,
@@ -301,7 +62,7 @@ internal fun computeObjective(
     // invariant.
     @Suppress("UnusedParameter")
     lastSlainWasLord: Boolean = false,
-    timers: ObjectiveTimers = ObjectiveTimers()
+    timers: GuideObjectiveTimers = GuideObjectiveTimers()
 ): ObjectiveStatus {
     // Wiki: "First Lord will appear exactly 2 min after last Turtle slain.
     // E.g. last Turtle 7:45 -> Lord 9:45." + "Turtle not slain after 8:00

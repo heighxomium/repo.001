@@ -558,19 +558,24 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      # Release signing: with the upload-key secrets the release is signed with that key.
-      # Without them it is signed with the committed TEST key (app/keystore/), whose password
-      # is public. Such an APK is for testing and sideloading only, never for publishing.
+      # Publication is release-only: unlike local builds, it must never fall back to the
+      # committed public test key. Fail before building if any required upload-key secret is
+      # absent, so a misconfigured dispatch cannot publish a test-signed APK or AAB.
       - name: Load release signing key from secrets
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
         run: |
-          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
-            echo "::notice::Upload-key secrets are not set; the release is signed with the TEST key (testing only)."
-            exit 0
+          set -euo pipefail
+          umask 077
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] \
+            || [ -z "$SECRET_STORE_PASSWORD" ] \
+            || [ -z "$SECRET_KEY_PASSWORD" ]; then
+            echo "::error::Missing signing secrets; refusing to publish a test-signed artifact."
+            exit 1
           fi
           # Kept under RUNNER_TEMP, outside the checkout, so it never lands in the workspace.
           KEYSTORE_FILE="$RUNNER_TEMP/upload-key.jks"
@@ -580,8 +585,8 @@ jobs:
           # "modified copy" (docs/main/hardening.md §1). Derived from the key that actually
           # signs this run, so the two can never drift apart. Under Play App Signing the
           # installed certificate is Google's app-signing cert, not this upload key: set the
-          # EXPECTED_CERT_SHA256 secret to that fingerprint (see docs) instead of relying on
-          # the value derived here.
+          # optional EXPECTED_CERT_SHA256 secret to that fingerprint to override the derived
+          # value (see docs).
           ALIAS="${SECRET_KEY_ALIAS:-$(keytool -list -keystore "$KEYSTORE_FILE" \
             -storepass "$SECRET_STORE_PASSWORD" 2>/dev/null | awk -F, '/PrivateKeyEntry/{print $1; exit}')}"
           ALIAS="$(echo "$ALIAS" | sed 's/^ *//; s/ *$//')"
@@ -589,11 +594,19 @@ jobs:
             echo "::error::Could not determine the upload key alias (set the KEY_ALIAS secret)."
             exit 1
           fi
-          EXPECTED_CERT_SHA256=$(keytool -list -v -keystore "$KEYSTORE_FILE" -alias "$ALIAS" \
-            -storepass "$SECRET_STORE_PASSWORD" \
-            | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr -d ' ')
+          EXPECTED_CERT_SHA256="${RELEASE_EXPECTED_CERT_SHA256:-}"
           if [ -z "$EXPECTED_CERT_SHA256" ]; then
-            echo "::error::Could not read the upload certificate fingerprint from the keystore."
+            EXPECTED_CERT_SHA256=$(keytool -list -v -keystore "$KEYSTORE_FILE" -alias "$ALIAS" \
+              -storepass "$SECRET_STORE_PASSWORD" \
+              | awk -F': ' '/SHA256:/{print $2; exit}')
+          fi
+          EXPECTED_CERT_SHA256=$(
+            printf '%s' "$EXPECTED_CERT_SHA256" |
+              tr -d '[:space:]:' |
+              tr '[:lower:]' '[:upper:]'
+          )
+          if [[ ! "$EXPECTED_CERT_SHA256" =~ ^[0-9A-F]{64}$ ]]; then
+            echo "::error::Expected signer pin must be a 64-character SHA-256 hex digest."
             exit 1
           fi
           echo "Pinned expected signer SHA-256: $EXPECTED_CERT_SHA256"
@@ -608,10 +621,22 @@ jobs:
       - name: Build release APK & AAB
         run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
 
+      - name: Remove upload key material
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/upload-key.jks"
+          {
+            echo "KEYSTORE_PATH="
+            echo "STORE_PASSWORD="
+            echo "KEY_PASSWORD="
+            echo "KEY_ALIAS="
+          } >> "$GITHUB_ENV"
+
       # Release hardening gate (docs/main/hardening.md): proves R8 actually renamed app
-      # code, the APK has its required entries, and android:debuggable is false. A
-      # test-key release still passes (the gate checks the build, not the key), but the
-      # in-app Security card will label it "Test-signed build".
+      # code, the APK has its required entries, and android:debuggable is false. The
+      # workflow's required upload-key gate above ensures this published artifact is not
+      # signed with the public test key.
       - name: Install cmdline-tools (apkanalyzer for the hardening gate)
         run: |
           # The image's sdkmanager sits at cmdline-tools/<version>/bin, one level deeper
@@ -644,18 +669,16 @@ jobs:
             exit 1
           fi
           MAPPING_PATH=$(find app/build/outputs/mapping -name mapping.txt | head -n 1)
-          # A release signed with the upload key must also pin that certificate; otherwise a
-          # re-signed copy would report itself as the real build. A test-key release has
-          # nothing to pin, so the check is only required when the secrets were present.
-          # Args go through "$@" rather than a shell variable: an unquoted expansion could
-          # glue a flag to its value, and this keeps "--mapping <path>" one argument each.
+          # Every workflow release must pin the installed signer; the required signing
+          # setup above derives this pin from the upload key or uses the configured Play
+          # app-signing fingerprint. Args go through "$@" rather than a shell variable: an
+          # unquoted expansion could glue a flag to its value, and this keeps "--mapping <path>"
+          # one argument each.
           set -- verify-apk "$APK_PATH" \
             --mapping "${MAPPING_PATH:-app/build/outputs/mapping/release/mapping.txt}" \
             --apkanalyzer "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" \
             --report build/hardening/report.json
-          if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
-            set -- "$@" --require-signer-pin
-          fi
+          set -- "$@" --require-signer-pin
           python3 scripts/hardening_lanes.py "$@"
 
       # ---- Release to the GitHub page -------------------------------------------

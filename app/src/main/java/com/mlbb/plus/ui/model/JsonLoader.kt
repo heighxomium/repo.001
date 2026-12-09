@@ -9,7 +9,8 @@ import org.json.JSONObject
  * whole list, and a missing key or JSON `null` falls back to the documented default.
  *
  * Split out of `Models.kt` on the 2026-12-06 quality sweep (the file had reached 1,366
- * lines). The data classes are in `Models.kt`; the process-wide store is in `GameData.kt`.
+ * lines). The data classes are in `Models.kt`; the repository assembles immutable snapshots,
+ * while `GameData.kt` remains a compatibility facade for older callers.
  */
 
 // ---------- LOADER ----------
@@ -156,6 +157,7 @@ private fun JSONObject.optStr(key: String, def: String = ""): String {
     return when (val value = opt(key)) {
         is String -> value
         is Number, is Boolean -> value.toString()
+        null -> def
         else -> def
     }
 }

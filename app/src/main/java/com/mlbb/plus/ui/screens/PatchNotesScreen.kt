@@ -40,8 +40,11 @@ import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GuideFile
+import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.model.PatchData
+import com.mlbb.plus.ui.model.PatchNotesFile
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
@@ -74,8 +77,15 @@ private fun patchBadgeIcon(type: String): ImageVector = when (type.trim().lowerc
 }
 
 @Composable
-fun PatchNotesScreen(onHeroClick: (Int) -> Unit = {}, onItemClick: (Int) -> Unit = {}) {
-    val notes = GameData.patchNotes
+fun PatchNotesScreen(
+    notes: PatchNotesFile,
+    heroesById: Map<Int, Hero>,
+    itemsById: Map<Int, Item>,
+    liveHeroes: List<Hero>,
+    guides: Map<String, GuideFile>,
+    onHeroClick: (Int) -> Unit = {},
+    onItemClick: (Int) -> Unit = {}
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -91,6 +101,11 @@ fun PatchNotesScreen(onHeroClick: (Int) -> Unit = {}, onItemClick: (Int) -> Unit
             leadingIcon = AppIcons.ClockRotateLeft
         )
         PatchNotesContent(
+            notes = notes,
+            heroesById = heroesById,
+            itemsById = itemsById,
+            liveHeroes = liveHeroes,
+            guides = guides,
             onHeroClick = onHeroClick,
             onItemClick = onItemClick,
             modifier = Modifier
@@ -103,11 +118,15 @@ fun PatchNotesScreen(onHeroClick: (Int) -> Unit = {}, onItemClick: (Int) -> Unit
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PatchNotesContent(
+    notes: PatchNotesFile,
+    heroesById: Map<Int, Hero>,
+    itemsById: Map<Int, Item>,
+    liveHeroes: List<Hero>,
+    guides: Map<String, GuideFile>,
     onHeroClick: (Int) -> Unit,
     onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val notes = GameData.patchNotes
     val tabs = remember(notes) {
         buildList {
             add(PatchTab.CURRENT)
@@ -201,7 +220,7 @@ private fun PatchNotesContent(
                 SectionHeader(title = "HERO CHANGES (${data.heroChanges.size})")
                 data.heroChanges.forEach { ch ->
                     val typeLabel = ch.type.trim().uppercase().ifBlank { "CHANGE" }
-                    val known = GameData.heroesById[ch.heroId]
+                    val known = heroesById[ch.heroId]
                     val body = buildString {
                         if (ch.title.isNotBlank() && !ch.title.trim().equals(ch.type.trim(), ignoreCase = true)) {
                             append("${ch.title}\n")
@@ -240,7 +259,7 @@ private fun PatchNotesContent(
                 SectionHeader(title = "ITEM CHANGES (${data.itemChanges.size})")
                 data.itemChanges.forEach { ic ->
                     val typeLabel = ic.type.trim().uppercase().ifBlank { "CHANGE" }
-                    val known = GameData.itemsById[ic.itemId]
+                    val known = itemsById[ic.itemId]
                     val body = if (ic.changes.isNotEmpty()) {
                         ic.changes.joinToString("\n• ", prefix = "• ")
                     } else {
@@ -282,7 +301,7 @@ private fun PatchNotesContent(
             }
 
             if (tab == PatchTab.CURRENT) {
-                val metaByLane = GameData.liveHeroes.filter { it.isMeta }.groupBy { it.lane }
+                val metaByLane = liveHeroes.filter { it.isMeta }.groupBy { it.lane }
                 if (metaByLane.isNotEmpty()) {
                     val body = metaByLane.entries.joinToString("\n") { (lane, heroes) ->
                         "$lane: " + heroes.sortedByDescending { it.winRate }.joinToString(", ") { h ->
@@ -292,7 +311,7 @@ private fun PatchNotesContent(
                     PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = body)
                 }
 
-                val coverage = GameData.guides.values
+                val coverage = guides.values
                 if (coverage.isNotEmpty()) {
                     AppCard {
                         Text(

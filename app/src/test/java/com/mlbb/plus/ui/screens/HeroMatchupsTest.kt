@@ -7,7 +7,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.loadBundledSnapshot
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertTrue
@@ -31,17 +32,25 @@ class HeroMatchupsTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+    private lateinit var dataSnapshot: GameDataSnapshot
 
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        GameData.load(context)
+        dataSnapshot = loadBundledSnapshot(context)
     }
 
     private fun setHero(hero: Hero) {
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailScreen(
+                    hero = hero,
+                    liveHeroes = dataSnapshot.heroes.filter { it.isLive },
+                    academy = dataSnapshot.academy,
+                    items = dataSnapshot.items,
+                    itemsById = dataSnapshot.itemsById,
+                    heroesById = dataSnapshot.heroesById
+                )
             }
         }
     }
@@ -52,7 +61,7 @@ class HeroMatchupsTest {
 
     @Test
     fun tabRowIsFourTabsWithMatchupsReplacingCountersAndSynergies() {
-        val hero = GameData.heroes.first()
+        val hero = dataSnapshot.heroes.first()
         setHero(hero)
 
         composeRule.onNodeWithTag("hero_tab_overview").assertExists()
@@ -65,7 +74,7 @@ class HeroMatchupsTest {
 
     @Test
     fun matchupsTabRendersAllThreeRelationGroups() {
-        val hero = GameData.heroes.first { candidate -> candidate.id == 95 }
+        val hero = dataSnapshot.heroes.first { candidate -> candidate.id == 95 }
         assertTrue(
             "fixture: Yu Zhong ships every relation group",
             hero.goodWith.isNotEmpty() && hero.goodAgainst.isNotEmpty() && hero.badAgainst.isNotEmpty()
@@ -94,7 +103,7 @@ class HeroMatchupsTest {
         }
 
         // Tiles come from the bundle: the first partner of each group is on screen.
-        val firstPartner = GameData.heroesById[hero.goodWith.first()]
+        val firstPartner = dataSnapshot.heroesById[hero.goodWith.first()]
         if (firstPartner != null) {
             composeRule.onNodeWithText(firstPartner.name, useUnmergedTree = true).assertExists()
         }
@@ -102,7 +111,7 @@ class HeroMatchupsTest {
 
     @Test
     fun countersReasonIsShownUnderTheCountersGroup() {
-        val hero = GameData.heroes.first { candidate -> candidate.countersReason.isNotBlank() }
+        val hero = dataSnapshot.heroes.first { candidate -> candidate.countersReason.isNotBlank() }
         setHero(hero)
         openMatchups()
 

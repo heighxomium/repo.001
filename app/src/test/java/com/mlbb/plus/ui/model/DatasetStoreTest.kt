@@ -302,6 +302,33 @@ class DatasetStoreTest {
     }
 
     @Test
+    fun legacyAcademySidecarWithoutOptionalEnrichmentParsesWithDocumentedDefaults() {
+        val datasets = bundledDatasetBytes().toMutableMap()
+        val path = "heroes/academy.json"
+        val academy = org.json.JSONObject(datasets.getValue(path).toString(Charsets.UTF_8))
+        val hero = academy.getJSONArray("heroes").let { rows ->
+            (0 until rows.length()).map { rows.getJSONObject(it) }.first { it.getInt("id") == 1 }
+        }
+        // Older generations predate these enrichment keys; null appears in partially generated
+        // legacy rows. Both forms must stay absent-safe at the model boundary.
+        listOf("academyLanes", "builds", "durationWinRate").forEach { key -> hero.remove(key) }
+        hero.put("durationTotalWinRate", org.json.JSONObject.NULL)
+        hero.put("durationLane", org.json.JSONObject.NULL)
+        datasets[path] = academy.toString().toByteArray(Charsets.UTF_8)
+
+        DatasetStore.installGeneration(app, datasets)
+        val loadedHeroes = JsonLoader.loadHeroes(app)
+        val loaded = loadedHeroes.single { it.id == 1 }
+
+        assertTrue(loadedHeroes.size >= 100)
+        assertTrue(loaded.academyLanes.isEmpty())
+        assertTrue(loaded.academyBuilds.isEmpty())
+        assertTrue(loaded.durationWinRate.isEmpty())
+        assertEquals(null, loaded.durationTotalWinRate)
+        assertEquals("", loaded.durationLane)
+    }
+
+    @Test
     fun activeGenerationPointerFallsBackToBundledFilesWhenAbsent() {
         val statuses = DatasetStore.versionStatuses(app)
         assertFalse(statuses.any { it.isDownloadedOverride })

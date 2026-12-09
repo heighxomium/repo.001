@@ -5,7 +5,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.R
 import com.mlbb.plus.security.IntegritySignal
 import com.mlbb.plus.security.SignerKind
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.GameDataSummary
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.GuideFile
+import com.mlbb.plus.ui.model.GuideType
+import com.mlbb.plus.ui.model.GameDataAppStateProvider
+import com.mlbb.plus.ui.model.asAppStateProvider
+import com.mlbb.plus.ui.model.loadBundledSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
@@ -30,6 +36,7 @@ import org.robolectric.annotation.Config
 class AppStateAndNavigationTest {
 
     private lateinit var context: Context
+    private lateinit var dataSnapshot: GameDataSnapshot
 
     @Before
     fun setUp() {
@@ -38,37 +45,106 @@ class AppStateAndNavigationTest {
             .edit()
             .clear()
             .commit()
-        GameData.load(context)
+        dataSnapshot = loadBundledSnapshot(context)
     }
 
     @Test
     fun `app resources and bundled game data load cleanly`() {
         assertEquals("MLBB Plus", context.getString(R.string.app_name))
-        assertTrue("Expected bundled heroes", GameData.heroes.isNotEmpty())
-        assertTrue("Expected bundled items", GameData.items.isNotEmpty())
-        assertTrue("Expected patch version", GameData.patchNotes.shortVersion.isNotBlank())
+        assertTrue("Expected bundled heroes", dataSnapshot.heroes.isNotEmpty())
+        assertTrue("Expected bundled items", dataSnapshot.items.isNotEmpty())
+        assertTrue("Expected patch version", dataSnapshot.patchNotes.shortVersion.isNotBlank())
         RoleTypes.roles.forEach { role ->
             assertTrue(
                 "Expected guide types for $role",
-                RoleTypes.typesFor(role).isNotEmpty()
+                RoleTypes.typesFor(role, dataSnapshot.guides).isNotEmpty()
             )
         }
     }
 
     @Test
+    fun `role type helpers use the supplied guide data`() {
+        val guides = mapOf(
+            "Roam" to GuideFile(
+                role = "Roam",
+                assetName = "test_roam_guide.json",
+                types = listOf(GuideType(id = "test_type", label = "Test Type - Details"))
+            )
+        )
+
+        assertEquals(listOf("test_type"), RoleTypes.typesFor("Roam", guides))
+        assertEquals("Test Type", RoleTypes.labelFor("Roam", "test_type", guides))
+        assertEquals("test_type", RoleTypes.defaultTypeFor("Roam", guides))
+        assertTrue(RoleTypes.typesFor("Jungle", guides).isEmpty())
+    }
+
+    @Test
+    fun `viewModel validates role selections against its injected guide data`() {
+        val guides = mapOf(
+            "Roam" to GuideFile(
+                role = "Roam",
+                assetName = "test_roam_guide.json",
+                types = listOf(GuideType(id = "injected_type", label = "Injected Type"))
+            )
+        )
+        val provider = object : GameDataAppStateProvider {
+            override fun currentSummary() = GameDataSummary(false, 0, 0, "")
+            override fun currentGuides() = guides
+        }
+        val viewModel = AppViewModel(appStateDataProvider = provider)
+
+        assertEquals("injected_type", viewModel.uiState.value.selectedRoleType)
+        viewModel.selectRoleType("invalid_type")
+        assertEquals("injected_type", viewModel.uiState.value.selectedRoleType)
+        viewModel.selectRole("Jungle")
+        assertEquals("", viewModel.uiState.value.selectedRoleType)
+    }
+
+    @Test
+    fun `viewModel reads and refreshes its data summary through an injected provider`() {
+        var summary = GameDataSummary(
+            isLoaded = false,
+            heroCount = 0,
+            itemCount = 0,
+            patchVersion = ""
+        )
+        val provider = object : GameDataAppStateProvider {
+            override fun currentSummary() = summary
+            override fun currentGuides() = dataSnapshot.guides
+        }
+        val viewModel = AppViewModel(appStateDataProvider = provider)
+
+        assertFalse(viewModel.uiState.value.isDataReady)
+        assertEquals(0, viewModel.uiState.value.heroCount)
+
+        summary = GameDataSummary(
+            isLoaded = true,
+            heroCount = 133,
+            itemCount = 101,
+            patchVersion = "2.2.23"
+        )
+        viewModel.refreshDataState()
+
+        assertTrue(viewModel.uiState.value.isDataReady)
+        assertEquals(133, viewModel.uiState.value.heroCount)
+        assertEquals(101, viewModel.uiState.value.itemCount)
+        assertEquals("2.2.23", viewModel.uiState.value.patchVersion)
+    }
+
+    @Test
     fun `viewModel persists role playstyle and auto start preference`() {
-        val viewModel = AppViewModel()
+        val viewModel = AppViewModel(appStateDataProvider = dataSnapshot.asAppStateProvider())
         viewModel.loadPreferences(context)
         assertEquals("Roam", viewModel.uiState.value.selectedRole)
         assertFalse(viewModel.uiState.value.autoStartLastRole)
 
-        val jungleTypes = RoleTypes.typesFor("Jungle")
+        val jungleTypes = RoleTypes.typesFor("Jungle", dataSnapshot.guides)
         val targetType = jungleTypes.last()
         viewModel.selectRole("Jungle", context)
         viewModel.selectRoleType(targetType, context)
         viewModel.setAutoStartLastRole(true, context)
 
-        val restored = AppViewModel()
+        val restored = AppViewModel(appStateDataProvider = dataSnapshot.asAppStateProvider())
         restored.loadPreferences(context)
         assertEquals("Jungle", restored.uiState.value.selectedRole)
         assertEquals(targetType, restored.uiState.value.selectedRoleType)
@@ -83,14 +159,17 @@ class AppStateAndNavigationTest {
             .putString(AppViewModel.KEY_LAST_ROLE_TYPE, "InvalidType")
             .commit()
 
-        val viewModel = AppViewModel()
+        val viewModel = AppViewModel(appStateDataProvider = dataSnapshot.asAppStateProvider())
         viewModel.loadPreferences(context)
         assertEquals("Roam", viewModel.uiState.value.selectedRole)
-        assertEquals(RoleTypes.defaultTypeFor("Roam"), viewModel.uiState.value.selectedRoleType)
+        assertEquals(
+            RoleTypes.defaultTypeFor("Roam", dataSnapshot.guides),
+            viewModel.uiState.value.selectedRoleType
+        )
 
         viewModel.selectRole("Mid", context)
         assertEquals("Mid", viewModel.uiState.value.selectedRole)
-        assertTrue(viewModel.uiState.value.selectedRoleType in RoleTypes.typesFor("Mid"))
+        assertTrue(viewModel.uiState.value.selectedRoleType in RoleTypes.typesFor("Mid", dataSnapshot.guides))
     }
 
     @Test

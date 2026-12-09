@@ -58,7 +58,7 @@ import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.TierBadge
 import com.mlbb.plus.ui.components.tierSemanticColor
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
@@ -77,6 +77,11 @@ private enum class HeroDetailTab(@StringRes val labelRes: Int) {
 @Composable
 fun HeroDetailScreen(
     hero: Hero,
+    liveHeroes: List<Hero>,
+    academy: AcademyData,
+    items: List<Item>,
+    itemsById: Map<Int, Item>,
+    heroesById: Map<Int, Hero>,
     onBack: () -> Unit = {},
     onHeroClick: (Hero) -> Unit = {},
     onItemClick: (Item) -> Unit = {}
@@ -87,7 +92,7 @@ fun HeroDetailScreen(
         hero.coreItems.filter { it.itemId != 0 }
     }
     // Composite and win-rate ranks are positions within the tracked roster, so labels need its size.
-    val trackedCount = remember { GameData.liveHeroes.count { it.hasTrackedData } }
+    val trackedCount = remember(liveHeroes) { liveHeroes.count { it.hasTrackedData } }
 
     Column(
         modifier = Modifier
@@ -411,7 +416,6 @@ fun HeroDetailScreen(
                 }
 
                 HeroDetailTab.BUILDS -> {
-                    val academy = GameData.academy
                     val reference = academy.reference
 
                     if (hero.academyBuilds.isNotEmpty()) {
@@ -430,12 +434,14 @@ fun HeroDetailScreen(
                                     val buildKey = "$lane:${build.itemIds.joinToString("-")}"
                                     if (index == 0 || buildKey in expandedBuilds.value) {
                                         AcademyBuildCard(
+                                            academy = academy,
                                             build = build,
                                             rank = index + 1,
                                             onItemClick = onItemClick
                                         )
                                     } else {
                                         CompactBuildRow(
+                                            academy = academy,
                                             build = build,
                                             rank = index + 1,
                                             onExpand = { expandedBuilds.value = expandedBuilds.value + buildKey }
@@ -606,8 +612,8 @@ fun HeroDetailScreen(
                         SectionHeader(title = "CORE BUILD")
                         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                             coreBuild.forEach { build ->
-                                val item = GameData.itemsById[build.itemId]
-                                    ?: GameData.items.firstOrNull { it.name.equals(build.name.trim(), ignoreCase = true) }
+                                val item = itemsById[build.itemId]
+                                    ?: items.firstOrNull { it.name.equals(build.name.trim(), ignoreCase = true) }
                                 if (item != null) {
                                     AppCard(
                                         onClick = { onItemClick(item) },
@@ -666,7 +672,7 @@ fun HeroDetailScreen(
                 }
 
                 HeroDetailTab.MATCHUPS -> {
-                    MatchupsBody(hero = hero, onHeroClick = onHeroClick)
+                    MatchupsBody(hero = hero, heroesById = heroesById, onHeroClick = onHeroClick)
                 }
             }
         }
@@ -681,12 +687,12 @@ fun HeroDetailScreen(
  * with no measured pairings gets the shared empty state.
  */
 @Composable
-private fun MatchupsBody(hero: Hero, onHeroClick: (Hero) -> Unit) {
-    val goodWith = remember(hero.id) {
-        hero.goodWith.ifEmpty { hero.bestPartners }.mapNotNull { GameData.heroesById[it] }
+private fun MatchupsBody(hero: Hero, heroesById: Map<Int, Hero>, onHeroClick: (Hero) -> Unit) {
+    val goodWith = remember(hero.id, heroesById) {
+        hero.goodWith.ifEmpty { hero.bestPartners }.mapNotNull { heroesById[it] }
     }
-    val strong = remember(hero.id) { hero.goodAgainst.mapNotNull { GameData.heroesById[it] } }
-    val weak = remember(hero.id) { hero.badAgainst.mapNotNull { GameData.heroesById[it] } }
+    val strong = remember(hero.id, heroesById) { hero.goodAgainst.mapNotNull { heroesById[it] } }
+    val weak = remember(hero.id, heroesById) { hero.badAgainst.mapNotNull { heroesById[it] } }
 
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
         // One source line for all three groups: provider, rank scope, window, updated date.

@@ -64,7 +64,6 @@ import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.ExplorerToolbar
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.components.TierBadge
-import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -147,6 +146,8 @@ private fun tierRank(tier: String): Int = when (normalizedHeroTier(tier)) {
 
 @Composable
 fun HeroesScreen(
+    heroes: List<Hero>,
+    patchVersion: String,
     onHeroClick: (Hero) -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -158,7 +159,7 @@ fun HeroesScreen(
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var filtersSheetVisible by rememberSaveable { mutableStateOf(false) }
 
-    val allHeroes = remember { GameData.liveHeroes }
+    val allHeroes = heroes
 
     val roles = remember(allHeroes) {
         val heroRoles = allHeroes.flatMap { listOfNotNull(it.role, it.secondaryRole) }
@@ -218,7 +219,7 @@ fun HeroesScreen(
         sort = HeroSort.RECOMMENDED
     }
 
-    val shortPatch = GameData.patchNotes.shortVersion
+    val shortPatch = patchVersion
 
     Column(
         modifier = Modifier

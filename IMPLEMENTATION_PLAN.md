@@ -42,7 +42,7 @@ This plan turns the repository assessment into verifiable work. The first safe s
 2. **Repository ownership:** introduced `GameDataRepository` and `AssetGameDataRepository`; the implementation owns loading, index construction, idempotence, and atomic snapshot publication. Existing facade callers remain behavior-compatible.
 3. **Compatibility fixtures:** added snapshot consistency/idempotence/isolation tests and a legacy Academy optional-field test; broaden parity fixtures before any parser replacement.
 4. **Verification:** the full Android debug unit-test/lint/debug-build CI gate passed on the previous PR head; rerun it for the current repository extraction.
-5. **First consumer migration:** `AppViewModel` now receives a `GameDataSummaryProvider`; `MainActivity` composes it with the app's asset repository through `AppViewModelFactory`. Migrate remaining feature readers incrementally, keeping the compatibility facade until adoption is complete.
+5. **Consumer migration in progress:** `AppViewModel` receives an injected `GameDataSummaryProvider`; `MainActivity` loads and passes one `GameDataSnapshot` into the Compose tree, and `HeroesScreen` now accepts the hero list and patch version as inputs. Migrate remaining feature/platform readers incrementally, keeping the compatibility facade until adoption is complete.
 6. Move asset and installed-generation reads behind an explicit data source only where this provides a useful test seam; preserve the current `DatasetStore` validation and fallback rules.
 7. Add repository tests for bundled-source fallback, successful generation update, rollback on invalid generation, and cross-reference failure.
 

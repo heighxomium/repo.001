@@ -1,6 +1,9 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -11,6 +14,7 @@ import com.mlbb.plus.ui.model.TierBand
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,28 +88,47 @@ class HeroesListSectionsTest {
 
     @Test
     fun aSectionHeaderShowsTheBandLabelAndItsSize() {
-        composeRule.setContent {
-            MLBBPlusTheme {
-                HeroSectionHeader(HeroListEntry.Section(HeroTier.parse("S+"), 3))
-            }
-        }
+        setHeader(HeroTier.parse("S+"), count = 3)
 
-        composeRule.onNodeWithTag("heroes_section_s+").assertExists()
-        composeRule.onNodeWithText("S+").assertExists()
-        composeRule.onNodeWithText("3 heroes").assertExists()
+        // JUnit assertions rather than the Compose ones: their message is one line, so a CI
+        // annotation carries what was actually rendered instead of "Failed: assertExists."
+        val tags = renderedTestTags()
+        val texts = renderedTexts()
+        assertTrue("expected the S+ band tag, rendered tags=$tags", "heroes_section_s+" in tags)
+        assertTrue("expected the S+ badge label, rendered texts=$texts", "S+" in texts)
+        assertTrue("expected the band size, rendered texts=$texts", "3 heroes" in texts)
     }
 
     @Test
     fun aSectionHeaderSingularisesOneHero() {
-        composeRule.setContent {
-            MLBBPlusTheme {
-                HeroSectionHeader(HeroListEntry.Section(HeroTier.parse("C"), 1))
-            }
-        }
+        setHeader(HeroTier.parse("C"), count = 1)
 
         composeRule.onNodeWithTag("heroes_section_c").assertExists()
         composeRule.onNodeWithText("1 hero").assertExists()
     }
+
+    private fun setHeader(tier: HeroTier, count: Int) {
+        composeRule.setContent {
+            MLBBPlusTheme {
+                HeroSectionHeader(HeroListEntry.Section(tier, count))
+            }
+        }
+        composeRule.waitForIdle()
+    }
+
+    /** Every test tag in the rendered tree, for a failure message that says what was there. */
+    private fun renderedTestTags(): List<String?> =
+        composeRule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.TestTag), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .map { it.config.getOrNull(SemanticsProperties.TestTag) }
+
+    /** Every text string in the rendered tree, for a failure message that says what was there. */
+    private fun renderedTexts(): List<String> =
+        composeRule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }
 
     @Test
     fun aListRowRendersTheInjectedHeroAndEmitsItOnClick() {

@@ -1,0 +1,74 @@
+package com.mlbb.plus.ui.navigation
+
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.Item
+
+/**
+ * Resolves the ids screens emit into a detail route, or into nothing when the loaded snapshot has
+ * no such record.
+ *
+ * Screens emit whatever id their data carries; only the shell knows which ids the current snapshot
+ * actually contains. Keeping the guard here means a stale id (a guide pick from an older
+ * generation, a patch-notes row for a hero that was retired) cannot push a destination that would
+ * immediately render its empty state.
+ */
+internal class DetailRouteResolver(heroIds: Collection<Int>, itemIds: Collection<Int>) {
+    private val knownHeroes = heroIds.toSet()
+    private val knownItems = itemIds.toSet()
+
+    fun heroRoute(heroId: Int): AppRoute.HeroDetailRoute? =
+        AppRoute.HeroDetailRoute(heroId).takeIf { heroId in knownHeroes }
+
+    fun itemRoute(itemId: Int): AppRoute.ItemDetailRoute? =
+        AppRoute.ItemDetailRoute(itemId).takeIf { itemId in knownItems }
+
+    fun knowsHero(heroId: Int): Boolean = heroId in knownHeroes
+
+    fun knowsItem(itemId: Int): Boolean = itemId in knownItems
+}
+
+/**
+ * Every navigation the app performs, in one place instead of inline in the Activity.
+ *
+ * Destinations are constructed from [AppRoute] only; the NavController never leaves this class, so
+ * a screen cannot pop, replace or re-parent the back stack on its own.
+ */
+internal class AppNavigator(
+    private val navController: NavHostController,
+    private val detailRoutes: DetailRouteResolver
+) {
+    /** Hero Detail for an id the snapshot contains; no-op for an id it does not. */
+    fun openHeroDetail(heroId: Int) {
+        detailRoutes.heroRoute(heroId)?.let { navController.navigate(it) }
+    }
+
+    fun openHero(hero: Hero) = openHeroDetail(hero.id)
+
+    /** Item Detail for an id the snapshot contains; no-op for an id it does not. */
+    fun openItemDetail(itemId: Int) {
+        detailRoutes.itemRoute(itemId)?.let { navController.navigate(it) }
+    }
+
+    fun openItem(item: Item) = openItemDetail(item.id)
+
+    fun openKnowledgeBase() {
+        navController.navigate(AppRoute.KnowledgeBaseRoute)
+    }
+
+    /** Tab navigation: keep each tab's saved state, never stack a second copy of it. */
+    fun selectTab(tab: AppTab) {
+        navController.navigate(tab.toRoute()) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    fun back() {
+        navController.popBackStack()
+    }
+}

@@ -73,7 +73,7 @@ artifact-only mode that avoids the token.
 ```bash
 python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 327 tests in 14 modules: client, producers, validator, CDN sync, hardening gate, sentinel host build
 python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
-./gradlew :app:testDebugUnitTest                         # 248 JVM test methods in 39 files (JUnit 4 + Robolectric)
+./gradlew :app:testDebugUnitTest                         # 292 JVM test methods in 46 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
 python3 scripts/hardening_lanes.py list                  # lane table
 python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk> \

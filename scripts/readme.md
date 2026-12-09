@@ -14,8 +14,10 @@ nothing here is imported by the Android app.
 | `build_image_assets.py` | Icon/portrait WebP datasets and `icons/manifest.json` |
 | `validate_assets.py` | The gate: fails on any contract violation in `app/src/main/assets` |
 | `sync_cdn_assets.py` | Mirrors the JSON datasets into the public CDN repo |
+| `mirror_release_assets.py` | Mirrors the newest release APK + `release-notes.md` into `releases/latest/repo.001/` in the public CDN repo (emptying it first); the AAB stays on the release page |
 | `hardening_lanes.py` | Release-hardening lane registry and APK verification |
-| `tests/` | The suite: 327 offline tests in 14 modules, one per producer/module above |
+| `_migrate_split.py` | One-off migration that decomposed the flat catalogues into the current concern-based sidecars; refuses to run when the targets already exist. Kept as the record of that split, not part of any refresh |
+| `tests/` | The suite: 327 offline tests in 14 modules — one per producer/module above plus the fetch discipline, release-signing hygiene, release mirror and sentinel-compile contracts |
 | `testdata/` | Small fixtures (JNI stub header) used by the sentinel compile test |
 
 **Do not put here:** app assets (they live in `app/src/main/assets`), captured API

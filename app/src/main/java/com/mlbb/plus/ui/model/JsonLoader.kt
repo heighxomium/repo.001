@@ -11,6 +11,12 @@ import org.json.JSONObject
  * Split out of `Models.kt` on the 2026-12-06 quality sweep (the file had reached 1,366
  * lines). The data classes are in `Models.kt`; the repository assembles immutable snapshots,
  * while `GameData.kt` remains a compatibility facade for older callers.
+ *
+ * Every reader takes an optional [DatasetDiagnosticsCollector]. Toleration is unchanged — a
+ * malformed record is still skipped and an optional enrichment key still falls back to its
+ * documented default — but a skip now names the file, the record and the contract that failed,
+ * so "the list is short" is a reported fact instead of a silent one. Callers that only want
+ * records pass nothing and get [DatasetDiagnosticsCollector.DISCARD].
  */
 
 // ---------- LOADER ----------
@@ -165,7 +171,28 @@ private fun JSONObject.optStr(key: String, def: String = ""): String {
 private fun JSONObject.optStrNonBlank(key: String, def: String): String =
     optStr(key, def).ifBlank { def }
 
-object JsonLoader {
+internal object JsonLoader {
+
+    /** Asset paths reported in diagnostics, so an issue names the file it came from. */
+    private const val HEROES_CATALOG = "catalog/heroes.json"
+    private const val ITEMS_CATALOG = "catalog/items.json"
+    private const val PATCH_NOTES_FILE = "patches/latest.json"
+    private const val HERO_RANKINGS = "heroes/ranking.json"
+    private const val ACADEMY_REFERENCE = "academy/reference.json"
+    private const val ACADEMY_EQUIPMENT = "academy/equipment.json"
+
+    /**
+     * Report a dropped table row and return null, so `mapNotNull` keeps its existing contract.
+     */
+    private fun skipRow(
+        diagnostics: DatasetDiagnosticsCollector,
+        source: String,
+        id: Int,
+        name: String
+    ): Nothing? {
+        diagnostics.recordSkippedRecord(source, id, name)
+        return null
+    }
 
     /**
      * The catalogs' `latest` flags, captured while [mergedRecords] parses the catalog the first
@@ -184,11 +211,17 @@ object JsonLoader {
      * Overlay concern sidecars (ranking/lore/skills/…) onto the catalog records by id so the
      * parse loop below keeps reading one flat hero object per entry.
      */
-    private fun mergedRecords(context: Context, catalogPath: String, sidecarPaths: List<String>, container: String): JSONArray {
+    private fun mergedRecords(
+        context: Context,
+        catalogPath: String,
+        sidecarPaths: List<String>,
+        container: String,
+        diagnostics: DatasetDiagnosticsCollector
+    ): JSONArray {
         val catalog = JSONObject(DatasetStore.open(context, catalogPath).bufferedReader().use { it.readText() })
         when (catalogPath) {
-            "catalog/heroes.json" -> heroesCatalogLatest = catalog.optBoolean("latest", false)
-            "catalog/items.json" -> itemsCatalogLatest = catalog.optBoolean("latest", false)
+            HEROES_CATALOG -> heroesCatalogLatest = catalog.optBoolean("latest", false)
+            ITEMS_CATALOG -> itemsCatalogLatest = catalog.optBoolean("latest", false)
         }
         val merged = LinkedHashMap<Int, JSONObject>()
         val arr = catalog.getJSONArray(container)
@@ -221,6 +254,7 @@ object JsonLoader {
                     // mixed read (stale override beside a newer bundle). Skip it — one missing
                     // overlay must not blank the whole list the way `error(...)` would.
                     android.util.Log.w("GameData", "$path: skipping unknown $container id ${record.optInt("id")}")
+                    diagnostics.recordUnmatchedSidecarRow(path, container, record.optInt("id"))
                     continue
                 }
                 val keys = record.keys()
@@ -264,10 +298,10 @@ object JsonLoader {
      * the block's rows into the snapshot's `heroes[]`, so a block with `generatedAt` but no
      * `heroes` array is the normal merged shape (rank fields already parsed from the rows).
      */
-    private fun loadRoneRankings(context: Context): RoneRankings {
+    private fun loadRoneRankings(context: Context, diagnostics: DatasetDiagnosticsCollector): RoneRankings {
         val root = runCatching {
-            JSONObject(DatasetStore.open(context, "heroes/ranking.json").bufferedReader().use { it.readText() })
-        }.getOrNull() ?: return RoneRankings()
+            JSONObject(DatasetStore.open(context, HERO_RANKINGS).bufferedReader().use { it.readText() })
+        }.onFailure { diagnostics.recordFileFailure(HERO_RANKINGS, it) }.getOrNull() ?: return RoneRankings()
         val rankings = root.optJSONObject("rankings") ?: return RoneRankings()
         val rows = rankings.optJSONArray("heroes")
             ?: return RoneRankings(generatedAt = rankings.optString("generatedAt"))
@@ -286,10 +320,12 @@ object JsonLoader {
      * need no changes; `isMeta` keeps the snapshot's documented rule (true exactly when S+).
      */
     private fun applyRoneRanking(hero: Hero, row: JSONObject, rankings: RoneRankings): Hero {
-        val tier = row.optString("tier").trim().uppercase()
-        if (tier.isBlank()) return hero
+        // Typed at the boundary: the band drives `isMeta` (its documented rule is "exactly S+"),
+        // while the normalised source label stays what the hero carries.
+        val publishedTier = HeroTier.parse(row.optString("tier"))
+        if (publishedTier.sourceLabel.isBlank()) return hero
         return hero.copy(
-            tier = tier,
+            tier = publishedTier.sourceLabel,
             winRate = row.optDouble("winRate", hero.winRate.toDouble()).toFloat(),
             pickRate = row.optDouble("pickRate", hero.pickRate.toDouble()).toFloat(),
             banRate = row.optDouble("banRate", hero.banRate.toDouble()).toFloat(),
@@ -298,7 +334,7 @@ object JsonLoader {
             compositeRank = row.optInt("compositeRank", 0),
             winRateRank = row.optInt("winRateRank", 0),
             lowSample = row.optBoolean("lowSample", false),
-            isMeta = tier == "S+",
+            isMeta = publishedTier.isMeta,
             tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
             tierSource = RONE_RANKING_TIER_SOURCE,
             hasTrackedData = true
@@ -308,9 +344,12 @@ object JsonLoader {
     private val heroSidecars: List<String> = DatasetStore.heroSidecarPaths
     private val itemSidecars: List<String> = DatasetStore.itemSidecarPaths
 
-    fun loadHeroes(context: Context): List<Hero> {
+    fun loadHeroes(
+        context: Context,
+        diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
+    ): List<Hero> {
         return try {
-            val arr = mergedRecords(context, "catalog/heroes.json", heroSidecars, "heroes")
+            val arr = mergedRecords(context, HEROES_CATALOG, heroSidecars, "heroes", diagnostics)
             val out = mutableListOf<Hero>()
             for (i in 0 until arr.length()) {
                 // Per-item catch: one bad hero does not drop the other 132.
@@ -318,7 +357,11 @@ object JsonLoader {
                     val o = arr.getJSONObject(i)
                     val id = o.optInt("id", 0)
                     val name = o.optStr("name")
-                    if (id == 0 || name.isBlank()) return@runCatching
+                    val identityIssue = RequiredFields.identityIssue(HEROES_CATALOG, id, name)
+                    if (identityIssue != null) {
+                        diagnostics.record(identityIssue)
+                        return@runCatching
+                    }
                     val coreArr = if (o.has("coreBuild")) o.optJSONArray("coreBuild") ?: JSONArray() else JSONArray()
                     // heroes.json 2.2.23 stores coreBuild as item-ID numbers (not objects).
                     // Accept both formats so older exports remain backward-compatible.
@@ -425,13 +468,13 @@ object JsonLoader {
                             durationLane = o.optStr("durationLane")
                         )
                     )
-                }
+                }.onFailure { diagnostics.recordRecordFailure(HEROES_CATALOG, "index $i", it) }
             }
             // heroes/ranking.json also carries the generated Rone `rankings` block (produced by
             // scripts/build_hero_rankings.py). Overlay it by id: it is fresher than the bundled
             // tier snapshot and adds the composite score/rank the snapshot does not have. When it
             // is absent — a generation downloaded before that producer ran — the snapshot stands.
-            val rankings = loadRoneRankings(context)
+            val rankings = loadRoneRankings(context, diagnostics)
             when {
                 rankings.rows.isNotEmpty() -> out.map { hero ->
                     rankings.rows[hero.id]?.let { row -> applyRoneRanking(hero, row, rankings) } ?: hero
@@ -442,7 +485,7 @@ object JsonLoader {
                     if (hero.compositeRank > 0) hero.copy(
                         tierUpdated = rankings.generatedAt.take(10).ifBlank { hero.tierUpdated },
                         tierSource = RONE_RANKING_TIER_SOURCE,
-                        isMeta = hero.tier.trim().uppercase() == "S+",
+                        isMeta = hero.tierValue.isMeta,
                         hasTrackedData = true
                     ) else hero
                 }
@@ -455,20 +498,28 @@ object JsonLoader {
             // surface as ClassCastException / IndexOutOfBounds) — flagged by detekt
             // SwallowedException / TooGenericExceptionCaught, 2026-11-27 lint scan.
             android.util.Log.e("GameData", "heroes.json parse failed", e)
+            diagnostics.recordFileFailure(HEROES_CATALOG, e)
             emptyList()
         }
     }
 
-    fun loadItems(context: Context): List<Item> {
+    fun loadItems(
+        context: Context,
+        diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
+    ): List<Item> {
         return try {
-            val arr = mergedRecords(context, "catalog/items.json", itemSidecars, "items")
+            val arr = mergedRecords(context, ITEMS_CATALOG, itemSidecars, "items", diagnostics)
             val out = mutableListOf<Item>()
             for (i in 0 until arr.length()) {
                 runCatching {
                     val o = arr.getJSONObject(i)
                     val id = o.optInt("id", 0)
                     val name = o.optStr("name")
-                    if (id == 0 || name.isBlank()) return@runCatching
+                    val identityIssue = RequiredFields.identityIssue(ITEMS_CATALOG, id, name)
+                    if (identityIssue != null) {
+                        diagnostics.record(identityIssue)
+                        return@runCatching
+                    }
                     val passive = if (o.has("passive") && !o.isNull("passive")) o.getJSONObject("passive") else null
                     val active = if (o.has("active") && !o.isNull("active")) o.getJSONObject("active") else null
                     val sdArr = o.optJSONArray("statsDetailed") ?: JSONArray()
@@ -508,7 +559,7 @@ object JsonLoader {
                             recipeTier = o.optInt("recipeTier", -1)
                         )
                     )
-                }
+                }.onFailure { diagnostics.recordRecordFailure(ITEMS_CATALOG, "index $i", it) }
             }
             out
         } catch (e: Exception) {
@@ -518,6 +569,7 @@ object JsonLoader {
             // surface as ClassCastException / IndexOutOfBounds) — flagged by detekt
             // SwallowedException / TooGenericExceptionCaught, 2026-11-27 lint scan.
             android.util.Log.e("GameData", "items.json parse failed", e)
+            diagnostics.recordFileFailure(ITEMS_CATALOG, e)
             emptyList()
         }
     }
@@ -559,49 +611,61 @@ object JsonLoader {
      * [AcademyReference] when the file is missing or malformed, so every consumer degrades to the
      * catalogue's own data instead of crashing (the file is bundled, so this is a corrupt-file path).
      */
-    fun loadAcademyReference(context: Context): AcademyReference {
-        return readAcademyJson(context, "academy/reference.json") { root ->
+    fun loadAcademyReference(
+        context: Context,
+        diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
+    ): AcademyReference {
+        return readAcademyJson(context, ACADEMY_REFERENCE, diagnostics) { root ->
             AcademyReference(
                 version = root.optStr("version"),
                 updated = root.optStr("updated"),
                 gameVersion = root.optStr("gameVersion"),
                 attribution = root.optStr("attribution"),
                 spells = root.optJSONArray("spells").toObjects().mapNotNull { s ->
-                    AcademySpell(
+                    val spell = AcademySpell(
                         id = s.optInt("id", 0),
                         name = s.optStr("name"),
                         shortDescription = s.optStr("shortDescription"),
                         description = s.optStr("description")
-                    ).takeIf { it.id > 0 && it.name.isNotBlank() }
+                    )
+                    if (spell.id > 0 && spell.name.isNotBlank()) spell
+                    else skipRow(diagnostics, ACADEMY_REFERENCE, spell.id, spell.name)
                 },
                 talents = root.optJSONArray("talents").toObjects().mapNotNull { t ->
-                    AcademyTalent(
+                    val talent = AcademyTalent(
                         id = t.optInt("id", 0),
                         name = t.optStr("name"),
                         description = t.optStr("description"),
                         tier = t.optInt("tier", 0)
-                    ).takeIf { it.id > 0 && it.name.isNotBlank() }
+                    )
+                    if (talent.id > 0 && talent.name.isNotBlank()) talent
+                    else skipRow(diagnostics, ACADEMY_REFERENCE, talent.id, talent.name)
                 },
                 roles = root.optJSONArray("roles").toObjects().mapNotNull { r ->
-                    AcademyRole(
+                    val role = AcademyRole(
                         id = r.optInt("id", 0),
                         name = r.optStr("name"),
                         attributes = r.optJSONArray("attributes").toStringList()
-                    ).takeIf { it.id > 0 && it.name.isNotBlank() }
+                    )
+                    if (role.id > 0 && role.name.isNotBlank()) role
+                    else skipRow(diagnostics, ACADEMY_REFERENCE, role.id, role.name)
                 }
             )
         } ?: AcademyReference()
     }
 
     /** academy/equipment.json -> the published equipment table (ids are the API's numbering). */
-    fun loadAcademyEquipment(context: Context): AcademyCatalogue {
-        return readAcademyJson(context, "academy/equipment.json") { root ->
+    fun loadAcademyEquipment(
+        context: Context,
+        diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
+    ): AcademyCatalogue {
+        return readAcademyJson(context, ACADEMY_EQUIPMENT, diagnostics) { root ->
             AcademyCatalogue(
                 version = root.optStr("version"),
                 updated = root.optStr("updated"),
                 attribution = root.optStr("attribution"),
                 equipment = root.optJSONArray("equipment").toObjects().mapNotNull { e ->
-                    AcademyEquipment(
+                    val entry = AcademyEquipment(
                         id = e.optInt("id", 0),
                         name = e.optStr("name"),
                         type = e.optStr("type"),
@@ -612,22 +676,36 @@ object JsonLoader {
                         buildsFromIds = e.optJSONArray("buildsFromIds").toIntList(),
                         buildsIntoIds = e.optJSONArray("buildsIntoIds").toIntList(),
                         catalogId = e.optInt("catalogId", 0)
-                    ).takeIf { it.id > 0 }
+                    )
+                    // An equipment row is keyed by id alone: a blank published name is allowed
+                    // (it simply never name-joins), a non-positive id is not a row at all.
+                    if (entry.id > 0) entry else skipRow(diagnostics, ACADEMY_EQUIPMENT, entry.id, entry.name)
                 }
             )
         } ?: AcademyCatalogue()
     }
 
     /** Parse one Academy file, logging and returning null on any failure (never crash on bundled JSON). */
-    private fun <T> readAcademyJson(context: Context, path: String, parse: (JSONObject) -> T): T? {
+    private fun <T> readAcademyJson(
+        context: Context,
+        path: String,
+        diagnostics: DatasetDiagnosticsCollector,
+        parse: (JSONObject) -> T
+    ): T? {
         return runCatching {
             parse(JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() }))
-        }.onFailure { android.util.Log.e("GameData", "$path parse failed", it) }.getOrNull()
+        }.onFailure {
+            android.util.Log.e("GameData", "$path parse failed", it)
+            diagnostics.recordFileFailure(path, it)
+        }.getOrNull()
     }
 
-    fun loadPatchNotes(context: Context): PatchNotesFile {
+    fun loadPatchNotes(
+        context: Context,
+        diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
+    ): PatchNotesFile {
         return try {
-            val text = DatasetStore.open(context, "patches/latest.json").bufferedReader().use { it.readText() }
+            val text = DatasetStore.open(context, PATCH_NOTES_FILE).bufferedReader().use { it.readText() }
             val root = JSONObject(text)
             // Flat layout (the shipped patch_notes.json): the root IS the Original Server block.
             // Falling back to the root keeps every hero change, item change, highlight and note.
@@ -646,8 +724,8 @@ object JsonLoader {
             // The catalogue manifest is the authoritative patch manifest for hero changes.
             // Merge its compact {hero,id,type,detail} entries into the richer legacy patch model.
             val heroRoot = runCatching {
-                JSONObject(DatasetStore.open(context, "catalog/heroes.json").bufferedReader().use { it.readText() })
-            }.getOrNull() ?: return fileNotes
+                JSONObject(DatasetStore.open(context, HEROES_CATALOG).bufferedReader().use { it.readText() })
+            }.onFailure { diagnostics.recordFileFailure(HEROES_CATALOG, it) }.getOrNull() ?: return fileNotes
             val manifestChanges = heroRoot.optJSONArray("patchChanges") ?: JSONArray()
             val manifestHeroes = (0 until manifestChanges.length()).mapNotNull { index ->
                 runCatching {
@@ -689,6 +767,7 @@ object JsonLoader {
             // surface as ClassCastException / IndexOutOfBounds) — flagged by detekt
             // SwallowedException / TooGenericExceptionCaught, 2026-11-27 lint scan.
             android.util.Log.e("GameData", "patch_notes.json parse failed", e)
+            diagnostics.recordFileFailure(PATCH_NOTES_FILE, e)
             PatchNotesFile()
         }
     }

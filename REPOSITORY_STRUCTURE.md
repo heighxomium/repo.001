@@ -78,11 +78,11 @@ This repository has one installable app, one data pipeline, and no independent f
 | `com.mlbb.plus.ui.model.Models.kt` | `core.model` | Move only after callers/tests are migrated together; keep wire models separate if schema semantics differ from UI/domain values. |
 | `ui.model.JsonLoader.kt` | `data.assets` | Preserve current tolerant defaults and alias behavior with fixtures before changing the parser. |
 | `ui.model.DatasetStore.kt`, `DatasetUpdater.kt` | `data.datasets` | Retain strict allow-list, validation, staging/atomic activation, stale cleanup, and update log behavior. |
-| `ui.model.GameData.kt`, `GameDataRepository.kt` | `data.repository` + immutable snapshot | Repository contract/asset-backed implementation own loading and indexes; production consumers now use snapshot/provider inputs, while the facade remains for older callers/tests. |
+| `ui.model.GameData.kt`, `GameDataRepository.kt` | `data.repository` + immutable snapshot | Repository contract/asset-backed implementation own loading and indexes; production consumers now use snapshot/provider inputs, while the facade remains for older callers/tests. Typed tier/status/recipe values (`HeroTier.kt`, `CatalogStatus.kt`) and the load report (`DatasetDiagnostics.kt`) live beside them. |
 | `ui.model.Guides.kt` | `data.guides` | Keep guide parsing/data separate from overlay rendering and shared UI components. |
-| `ui.MainActivity.kt` | `app` + `core.navigation` | Reduce activity to Android lifecycle and app composition; move navigation graph to its own file. |
-| `ui.screens.*` | `feature.<name>` | Split by feature and stable responsibility, keeping state and side effects outside composables. |
-| `ui.components`, `ui.theme`, `ui.icons` | `core.ui` | Keep truly reusable, domain-neutral controls here; feature-specific cards belong to their feature. |
+| `ui.MainActivity.kt` | `app` + `core.navigation` | Done at the file level, not the package level: the activity is Android lifecycle and platform wiring only; `ui/AppRoot.kt` is the composition root and `ui/navigation/` holds the routes, shell, graph, navigator and route-matching rules. |
+| `ui.screens.*` | `feature.<name>` | Split by feature and stable responsibility, keeping state and side effects outside composables. The six largest screens now have a `<Feature>Sections.kt` sibling of `internal` section composables; the package move itself is still open. |
+| `ui.components`, `ui.theme`, `ui.icons` | `core.ui` | Keep truly reusable, domain-neutral controls here; feature-specific cards belong to their feature. The hero tier chip moved out to `ui/screens/HeroTierBadge.kt` on that rule. |
 | `ui.widgets`, `ui.WidgetOverlayService.kt`, `WidgetBootReceiver.kt` | `guide.overlay` / `guide.widgets` | Preserve Android service lifecycle and overlay permission behavior. |
 | `security/*`, `src/main/cpp/*` | `security` | Keep integrity policy independent; avoid copying key material into the repository. |
 

@@ -1,0 +1,209 @@
+package com.mlbb.plus.ui
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.LoadingState
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.navigation.AppNavHost
+import com.mlbb.plus.ui.navigation.AppNavigator
+import com.mlbb.plus.ui.navigation.AppScreenCallbacks
+import com.mlbb.plus.ui.navigation.AppShell
+import com.mlbb.plus.ui.navigation.DetailRouteResolver
+import com.mlbb.plus.ui.navigation.activeRoutes
+import com.mlbb.plus.ui.navigation.hierarchyRoutes
+import com.mlbb.plus.ui.navigation.isTopLevelDestination
+import com.mlbb.plus.ui.navigation.owns
+import com.mlbb.plus.ui.theme.AppUiTheme
+import com.mlbb.plus.ui.viewmodel.AppViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+
+/**
+ * The app's composition root: theme, shell chrome, destination graph and the app-level effects.
+ *
+ * Split out of `MainActivity` so the Activity is only lifecycle and platform wiring (integrity
+ * gate, repository load, overlay-service intent) and everything compositional lives here, where it
+ * can be rendered by a Compose test rule without an Activity. State flows in from [viewModel] and
+ * one immutable [GameDataSnapshot]; actions flow out through [AppScreenCallbacks] and
+ * [AppNavigator].
+ */
+@Composable
+internal fun MLBBPlusApp(
+    dataSnapshot: GameDataSnapshot,
+    viewModel: AppViewModel,
+    onLaunchWidget: (String, String) -> Boolean
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val navController = rememberNavController()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
+    val overlayRunningMsg = stringResource(R.string.snackbar_overlay_running)
+    val overlayPermissionMsg = stringResource(R.string.snackbar_permission_needed)
+    val backgroundStartReturnedMsg = stringResource(R.string.snackbar_background_start_returned)
+
+    var autoStartTriggeredThisSession by remember { mutableStateOf(false) }
+
+    /** Starts the overlay for the current selection and reports the outcome as one snackbar. */
+    fun launchOverlayForCurrentSelection() {
+        val started = onLaunchWidget(uiState.selectedRole, uiState.selectedRoleType)
+        if (started) {
+            viewModel.refreshOverlayState(granted = true, running = true)
+        }
+        coroutineScope.launch {
+            snackbarHostState.showSnackbar(
+                if (started) overlayRunningMsg else overlayPermissionMsg
+            )
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadPreferences(ctx)
+        snapshotFlow { WidgetOverlayService.isRunning }
+            .distinctUntilChanged()
+            .collect { running ->
+                viewModel.refreshOverlayState(
+                    granted = Settings.canDrawOverlays(ctx),
+                    running = running
+                )
+            }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshOverlayState(
+                    granted = Settings.canDrawOverlays(ctx),
+                    running = WidgetOverlayService.isRunning
+                )
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Integrity checks are cheap after the first run (the verdict is cached), but the
+    // probes touch disk and the PackageManager, so they run once on IO after the first
+    // frame instead of inside MainActivity.onCreate.
+    LaunchedEffect(Unit) {
+        viewModel.refreshIntegrity(ctx)
+    }
+
+    LaunchedEffect(
+        uiState.autoStartLastRole,
+        uiState.overlayGranted,
+        uiState.overlayRunning,
+        uiState.selectedRole,
+        uiState.selectedRoleType,
+        uiState.preferencesLoaded
+    ) {
+        if (uiState.preferencesLoaded &&
+            uiState.autoStartLastRole &&
+            uiState.overlayGranted &&
+            !uiState.overlayRunning &&
+            !autoStartTriggeredThisSession
+        ) {
+            autoStartTriggeredThisSession = true
+            val started = onLaunchWidget(uiState.selectedRole, uiState.selectedRoleType)
+            if (started) {
+                viewModel.refreshOverlayState(granted = true, running = true)
+            }
+        }
+    }
+
+    val navigator = remember(dataSnapshot.heroesById, dataSnapshot.itemsById, navController) {
+        AppNavigator(
+            navController = navController,
+            detailRoutes = DetailRouteResolver(
+                heroIds = dataSnapshot.heroesById.keys,
+                itemIds = dataSnapshot.itemsById.keys
+            )
+        )
+    }
+
+    val callbacks = AppScreenCallbacks(
+        onRoleChange = { role -> viewModel.selectRole(role, ctx) },
+        onRoleTypeChange = { roleType -> viewModel.selectRoleType(roleType, ctx) },
+        onLaunchWidget = { launchOverlayForCurrentSelection() },
+        onBackgroundStartReturned = {
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar(backgroundStartReturnedMsg)
+            }
+        },
+        onRunIntegrityChecks = { viewModel.refreshIntegrity(ctx, force = true) },
+        onRequestOverlayPermission = {
+            ctx.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    "package:${ctx.packageName}".toUri()
+                )
+            )
+        }
+    )
+
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+    // Two different questions: does the bottom bar show (this destination), and which tab stays
+    // highlighted (this destination and its parents). See ui/navigation/AppNavigationState.kt.
+    val destinationRoutes = currentDestination.activeRoutes()
+    val tabRoutes = currentDestination.hierarchyRoutes()
+
+    AppUiTheme {
+        AppShell(
+            isTopLevelDestination = isTopLevelDestination(destinationRoutes),
+            selectedTab = { tab -> tab.owns(tabRoutes) },
+            onTabSelected = { tab -> navigator.selectTab(tab) },
+            snackbarHostState = snackbarHostState
+        ) { padding ->
+            // The repository loads before setContent, so this branch normally never
+            // composes. It exists so a generation that failed to load (or a future
+            // async load) shows one honest loading state instead of five different
+            // empty states — and so AppUiState.isDataReady is actually consumed.
+            if (!uiState.isDataReady) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    LoadingState()
+                }
+            } else {
+                AppNavHost(
+                    navController = navController,
+                    navigator = navigator,
+                    dataSnapshot = dataSnapshot,
+                    uiState = uiState,
+                    callbacks = callbacks,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .consumeWindowInsets(padding)
+                )
+            }
+        }
+    }
+}

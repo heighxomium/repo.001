@@ -1,15 +1,11 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -26,7 +22,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,20 +31,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
-import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
@@ -58,7 +46,6 @@ import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
-import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
@@ -81,40 +68,14 @@ private enum class ItemLayout(val label: String) {
     LIST("List")
 }
 
-/** One row of the grouped list layout: a category header, or an item under it. */
-private sealed interface ItemListEntry {
-    data class Section(val category: String, val count: Int) : ItemListEntry
-    data class Row(val item: Item) : ItemListEntry
-}
-
-/** Items without a published category sit in one trailing "Other" band rather than a blank header. */
-private fun itemSectionKey(item: Item): String = item.category.trim().ifBlank { "Other" }
-
-/**
- * Groups a category-ordered list into bands so 99 items read as Attack / Magic / Defense …
- * instead of one run. `groupBy` keeps first-encounter order, so bands follow the sort's order.
- */
-private fun groupedItemEntries(items: List<Item>): List<ItemListEntry> {
-    val entries = mutableListOf<ItemListEntry>()
-    items.groupBy { itemSectionKey(it) }.forEach { (category, group) ->
-        entries += ItemListEntry.Section(category, group.size)
-        group.forEach { item -> entries += ItemListEntry.Row(item) }
-    }
-    return entries
-}
-
 /**
  * Shop recipe tier for the "Recommended" / "Most built" sorts: 1 = base, 2 = intermediate,
- * 3 = finished, and untiered rows (consumables, specials, retired records) last.
- *
- * The old mapping ranked the unmaintained hero-style `S`/`A`/`B` grades and sent every
- * `Tier 1`/`Tier 2`/`Tier 3` string to the same rank, so 1500g potions sorted above 250g
+ * 3 = finished, and untiered rows (consumables, specials, retired records) last. The ladder is
+ * typed ([RecipeTier]), never the unmaintained hero-style `S`/`A`/`B` grades, which once sent
+ * every `Tier 1`/`Tier 2`/`Tier 3` string to the same rank so 1500g potions sorted above 250g
  * Daggers inside a category band.
  */
-private fun itemTierRank(item: Item): Int {
-    val tier = item.resolvedRecipeTier
-    return if (tier in 1..3) tier else 4
-}
+private fun itemTierRank(item: Item): Int = item.recipeTierValue.sortRank
 
 @Composable
 fun ItemsScreen(
@@ -131,7 +92,7 @@ fun ItemsScreen(
     var layout by rememberSaveable { mutableStateOf(ItemLayout.GRID) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
-    val activeItems = remember(items) { items.filter { it.status == "active" } }
+    val activeItems = remember(items) { items.filter { item -> item.isActive } }
     val categories = remember(activeItems) {
         val cats = activeItems.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
         listOf("All") + cats
@@ -407,168 +368,6 @@ fun ItemsScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-/** "Built in 12 builds • 52.1% WR" for items that measured hero builds contain, else null. */
-/** A category band header inside the grouped list: the category on the left, the band size on the right. */
-@Composable
-private fun ItemSectionHeader(section: ItemListEntry.Section) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = AppDimens.Space8, bottom = AppDimens.Space2)
-            .testTag("items_section_${section.category.lowercase()}"),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = section.category.uppercase(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = "${section.count} item${if (section.count == 1) "" else "s"}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-private fun buildUsageLine(item: Item, academy: AcademyData): String? {
-    val uses = academy.buildsUsing(item.id)
-    if (uses.isEmpty()) return null
-    val rate = academy.buildWinRate(item.id)
-    return "Built in ${uses.size} build${if (uses.size == 1) "" else "s"}" +
-        (rate?.let { " • ${percentText(it)} WR" } ?: "")
-}
-
-@Composable
-private fun ItemListRow(item: Item, academy: AcademyData, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.Card)
-            .semantics { role = Role.Button }
-            .clickable(onClick = onClick)
-            .padding(AppDimens.Space8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-    ) {
-        Surface(
-            modifier = Modifier.size(48.dp),
-            shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            AssetImage(
-                item = item,
-                modifier = Modifier.size(48.dp),
-                contentScale = ContentScale.Crop,
-                contentDescription = item.name
-            )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                // Shop chevron (T1/T2/T3), never the unmaintained hero-style S/A grade.
-                item.recipeTierBadge?.let { badge ->
-                    AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
-                }
-            }
-            val usage = buildUsageLine(item, academy)
-            val details = listOfNotNull(
-                item.priceLabel(),
-                item.category.takeIf { it.isNotBlank() },
-                usage
-            )
-            Text(
-                text = details.joinToString("  •  "),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (usage != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            val statLine = item.statsDetailed.takeIf { it.isNotEmpty() }?.joinToString { "${it.stat} ${it.value}".trim() }
-                ?: item.stats.takeIf { it.isNotEmpty() }?.joinToString()
-            if (!statLine.isNullOrBlank()) {
-                Text(
-                    text = statLine,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ItemGridTile(item: Item, academy: AcademyData, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.Card)
-            .semantics { role = Role.Button }
-            .clickable(onClick = onClick)
-            .padding(AppDimens.Space2)
-            .testTag("item_card_${item.id}"),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-            shape = AppShapes.Card,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            AssetImage(
-                item = item,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                contentDescription = item.name
-            )
-        }
-        Text(
-            text = item.name,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = AppDimens.Space4)
-        )
-        Text(
-            text = if (item.priceType == "granted") "Granted" else "${item.price}g",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-        // How many measured hero builds contain this item; absent when none do.
-        val uses = academy.buildsUsing(item.id).size
-        if (uses > 0) {
-            Text(
-                text = "$uses build${if (uses == 1) "" else "s"}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.tertiary,
-                maxLines = 1,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }

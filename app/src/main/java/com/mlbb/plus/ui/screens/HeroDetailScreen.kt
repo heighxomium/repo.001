@@ -2,25 +2,19 @@ package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,8 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -56,8 +48,6 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
-import com.mlbb.plus.ui.components.TierBadge
-import com.mlbb.plus.ui.components.tierSemanticColor
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
@@ -150,7 +140,7 @@ fun HeroDetailScreen(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
-                            TierBadge(hero.tier)
+                            HeroTierBadge(tier = hero.tierValue)
                         }
                         if (hero.title.isNotBlank()) {
                             Text(
@@ -166,7 +156,7 @@ fun HeroDetailScreen(
                             text = "${hero.displayRole} • ${hero.academyLanes.ifEmpty { listOf(hero.lane) }.distinct().joinToString("/")}" +
                                 " • ${"%.1f".format(hero.winRate * 100)}% WR",
                             style = MaterialTheme.typography.labelLarge,
-                            color = tierSemanticColor(hero.tier)
+                            color = heroTierColor(hero.tierValue)
                         )
                         if (hero.tierUpdated.isNotBlank()) {
                             Text(
@@ -675,260 +665,6 @@ fun HeroDetailScreen(
                     MatchupsBody(hero = hero, heroesById = heroesById, onHeroClick = onHeroClick)
                 }
             }
-        }
-    }
-}
-
-/**
- * The Matchups tab: the three relation groups of the official hero API — assist
- * ("works well with"), strong ("counters") and weak ("countered by") — on one screen
- * so the whole matchup story is readable without switching tabs. One provenance line
- * covers every group, groups without data are hidden rather than padded, and a hero
- * with no measured pairings gets the shared empty state.
- */
-@Composable
-private fun MatchupsBody(hero: Hero, heroesById: Map<Int, Hero>, onHeroClick: (Hero) -> Unit) {
-    val goodWith = remember(hero.id, heroesById) {
-        hero.goodWith.ifEmpty { hero.bestPartners }.mapNotNull { heroesById[it] }
-    }
-    val strong = remember(hero.id, heroesById) { hero.goodAgainst.mapNotNull { heroesById[it] } }
-    val weak = remember(hero.id, heroesById) { hero.badAgainst.mapNotNull { heroesById[it] } }
-
-    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
-        // One source line for all three groups: provider, rank scope, window, updated date.
-        if (hero.matchupDataSource.isNotBlank()) {
-            AppCard {
-                Text(
-                    text = listOfNotNull(
-                        hero.matchupDataSource.takeIf { it.isNotBlank() },
-                        hero.matchupDataRank.takeIf { it.isNotBlank() },
-                        hero.matchupDataWindow.takeIf { it.isNotBlank() },
-                        hero.matchupDataUpdated.takeIf { it.isNotBlank() }?.let { "updated $it" }
-                    ).joinToString(" • "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        if (goodWith.isEmpty() && strong.isEmpty() && weak.isEmpty()) {
-            EmptyState(
-                icon = AppIcons.UserGroup,
-                titleRes = R.string.matchups_empty_title,
-                messageRes = R.string.matchups_empty_message
-            )
-        } else {
-            if (goodWith.isNotEmpty()) {
-                MatchupSection(
-                    testTag = "hero_matchups_good_with",
-                    title = stringResource(R.string.matchups_good_with),
-                    targets = goodWith,
-                    hero = hero,
-                    onHeroClick = onHeroClick
-                )
-            }
-            if (strong.isNotEmpty()) {
-                MatchupSection(
-                    testTag = "hero_matchups_counters",
-                    title = stringResource(R.string.matchups_counters),
-                    reason = hero.countersReason.takeIf { it.isNotBlank() },
-                    targets = strong,
-                    hero = hero,
-                    onHeroClick = onHeroClick
-                )
-            }
-            if (weak.isNotEmpty()) {
-                MatchupSection(
-                    testTag = "hero_matchups_countered_by",
-                    title = stringResource(R.string.matchups_countered_by),
-                    targets = weak,
-                    hero = hero,
-                    onHeroClick = onHeroClick
-                )
-            }
-        }
-    }
-}
-
-/** One relation group of the Matchups tab: label, the published reason when the dataset has one, and the target tiles. */
-@Composable
-private fun MatchupSection(
-    testTag: String,
-    title: String,
-    targets: List<Hero>,
-    hero: Hero,
-    onHeroClick: (Hero) -> Unit,
-    reason: String? = null
-) {
-    AppCard(modifier = Modifier.testTag(testTag)) {
-        SectionHeader(title = title)
-        if (reason != null) {
-            Text(
-                text = reason,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-            items(targets, key = { it.id }) { target ->
-                LinkedHeroTile(
-                    hero = target,
-                    onClick = { onHeroClick(target) },
-                    delta = hero.winRateDeltaFor(target.id)
-                )
-            }
-        }
-    }
-}
-
-/**
- * The hero's kit: one block per skill with its type, plus the cooldown/cost text, tags and the
- * level-up priority when the Rone detail pass has enriched the record. Catalogue skill text alone
- * still renders, so the card is useful on generations built before that producer ran.
- *
- * Collapsed by default with a saved toggle (same interaction as the Settings security card),
- * so a first visit to Overview is a header, not a wall of skill text; the priority subtitle
- * stays visible while collapsed because it is the card's summary line.
- */
-@Composable
-private fun SkillsCard(hero: Hero) {
-    if (hero.skills.isEmpty()) return
-    val enriched = hero.skills.any { it.cdCost.isNotBlank() || it.tags.isNotEmpty() } || hero.skillPriorityLabels.isNotEmpty()
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    AppCard(modifier = Modifier.testTag("hero_skills_card")) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = AppDimens.TouchTargetMin)
-                .clip(AppShapes.Card)
-                .semantics { role = Role.Button }
-                .clickable { expanded = !expanded }
-                .testTag("hero_skills_toggle"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-        ) {
-            SectionHeader(
-                title = "SKILLS",
-                subtitle = hero.skillPriorityLabels.takeIf { it.isNotEmpty() }?.joinToString(" › ")?.let { "Priority $it" },
-                modifier = Modifier.weight(1f)
-            )
-            AppIcon(
-                icon = AppIcons.ChevronDown,
-                contentDescription = if (expanded) "Collapse skills" else "Expand skills",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
-            )
-        }
-        if (expanded) {
-            SkillsBody(hero = hero, enriched = enriched)
-        }
-    }
-}
-
-/** Expanded content of the skills card: the per-skill blocks plus the enrichment provenance. */
-@Composable
-private fun SkillsBody(hero: Hero, enriched: Boolean) {
-    Column(
-        modifier = Modifier.testTag("hero_skills_body"),
-        verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-    ) {
-        hero.skills.forEach { skill ->
-            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-                ) {
-                    skill.iconPath?.let { iconPath ->
-                        AssetIcon(
-                            path = iconPath,
-                            initial = skill.name.firstOrNull()?.uppercase() ?: "?",
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(AppDimens.IconSize),
-                            contentDescription = skill.name,
-                            stateKey = skill.skillId
-                        )
-                    }
-                    AppStatusBadge(
-                        text = skill.type,
-                        color = if (skill.type.equals("Ultimate", ignoreCase = true)) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.secondary
-                    )
-                    Text(
-                        text = skill.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                // Upstream separates cooldown and cost with runs of spaces; render them as one chip pair.
-                val cost = skill.cdCost.replace(Regex("\\s{2,}"), " • ").trim()
-                if (cost.isNotBlank() || skill.tags.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
-                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
-                    ) {
-                        if (cost.isNotBlank()) {
-                            AppStatusBadge(text = cost, color = MaterialTheme.colorScheme.tertiary)
-                        }
-                        skill.tags.forEach { tag -> AppStatusBadge(text = tag, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    }
-                }
-                if (skill.description.isNotBlank()) {
-                    Text(
-                        text = skill.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-    if (enriched) {
-        ProvenanceLine(text = stringResource(R.string.provenance_skill_text))
-    }
-}
-
-@Composable
-internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit, delta: Float? = null) {
-    Column(
-        modifier = Modifier
-            .width(68.dp)
-            .heightIn(min = AppDimens.TouchTargetMin)
-            .clip(AppShapes.Card)
-            .semantics { role = Role.Button }
-            .clickable(onClick = onClick)
-            .padding(AppDimens.Space2),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-    ) {
-        Surface(
-            modifier = Modifier.size(56.dp),
-            shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            AssetImage(
-                hero = hero,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                contentDescription = hero.name
-            )
-        }
-        Text(
-            text = hero.name,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-        // Measured win-rate delta for this pairing, when the loaded dataset publishes one.
-        // Absent on generations built before the Rone enrichment ran, so the tile is unchanged.
-        if (delta != null) {
-            Text(
-                text = "${if (delta >= 0f) "+" else ""}${"%.1f".format(delta * 100)}%",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (delta >= 0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                maxLines = 1
-            )
         }
     }
 }

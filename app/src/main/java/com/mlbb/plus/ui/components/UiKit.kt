@@ -2,15 +2,10 @@ package com.mlbb.plus.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,14 +19,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
-import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.icons.AppIcon
 
 /**
@@ -112,43 +104,6 @@ fun Modifier.screenBackground(): Modifier {
     val background = MaterialTheme.colorScheme.background
     val wash = MaterialTheme.colorScheme.primary.copy(alpha = 0.055f)
     return this.background(Brush.verticalGradient(listOf(wash, background, background)))
-}
-
-/** Consistent tier chip for hero cards, including the S+ meta tier. */
-@Composable
-fun TierBadge(tier: String, modifier: Modifier = Modifier) {
-    val normalized = tier.trim().uppercase().ifBlank { "—" }
-    val tint = tierSemanticColor(normalized)
-    Box(
-        modifier
-            .clip(RoundedCornerShape(7.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f))
-            .border(1.dp, tint.copy(alpha = 0.72f), RoundedCornerShape(7.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Text(
-            text = normalized,
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.2.sp),
-            color = tint,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1
-        )
-    }
-}
-
-@Composable
-fun tierSemanticColor(tier: String): Color {
-    val normalized = tier.trim().uppercase()
-    val ext = AppTheme.colors
-    return when {
-        normalized.startsWith("S") -> ext.tierS
-        normalized.startsWith("A") -> ext.tierA
-        normalized.startsWith("B") -> ext.tierB
-        // "C" is a real tier in the ranking data (22 of 133 heroes) and is offered as a
-        // filter chip, so it needs its own tint rather than the "unknown tier" colour.
-        normalized.startsWith("C") -> ext.tierC
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
 }
 
 /** Role-tinted fallback portrait background. */

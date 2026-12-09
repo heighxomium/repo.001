@@ -19,7 +19,7 @@ The target is an evolution of working behavior, not a claim that every proposed 
 
 ### Android application boundary
 
-`MLBBPlusApplication` owns process startup checks. `MainActivity` should be limited to Android entry-point wiring, lifecycle integration, and setting the app content. App navigation maps typed route keys to feature screens. It must not own JSON parsing, gameplay decisions, or dataset-update algorithms.
+`MLBBPlusApplication` owns process startup checks. `MainActivity` is limited to Android entry-point wiring: edge-to-edge, the launch-time integrity gate, the repository load before the first frame, the ViewModel factory, and the overlay-service intent. It owns no JSON parsing, no gameplay decision, no dataset-update algorithm and no navigation. Composition starts in `ui/AppRoot.kt` (`MLBBPlusApp`); `ui/navigation/` maps typed route keys to feature screens — `AppShell.kt` for the chrome, `AppNavHost.kt` for the destination graph, `AppNavigator.kt` for every navigation action (the only holder of the `NavHostController`), and `AppNavigationState.kt` for the pure route-matching rules behind them.
 
 ### Feature presentation
 
@@ -33,7 +33,7 @@ Feature packages own screen composition and feature-specific presentation state:
 - `knowledge`: static explanatory content.
 - `guide`: reusable guide surface and overlay state.
 
-Composable functions render state and emit intents. ViewModels (or smaller state holders where lifecycle/state restoration warrants them) expose immutable `StateFlow` state and accept user actions. Android APIs remain at the platform boundary. Large existing screens should be split by stable UI responsibility and tested behavior—not by line count alone.
+Composable functions render state and emit intents. ViewModels (or smaller state holders where lifecycle/state restoration warrants them) expose immutable `StateFlow` state and accept user actions. Android APIs remain at the platform boundary. Each large screen is split by stable UI responsibility, not by line count: the screen file keeps the header, tab row, state and derived lookups, and a sibling `<Feature>Sections.kt` holds the rows, tiles, cards and sheets as `internal` composables — `internal` rather than `private` so a test in the package can render one section against injected fixtures. Six such splits exist (Home, Heroes, HeroDetail, Items, ItemDetail, Settings).
 
 ### Data boundary
 
@@ -45,7 +45,7 @@ A small repository interface is the only intended owner of application data read
 4. derived lookup indexes built once per immutable snapshot;
 5. user-triggered update and generation installation.
 
-The UI should depend on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. The implementation has a `GameDataRepository` contract and `AssetGameDataRepository`, with `GameData` retained as a compatibility facade. Production screens receive a captured `GameDataSnapshot` or explicit inputs, and platform role validation uses repository guide data; the remaining data-source boundary work is separate from eliminating facade reads.
+The UI should depend on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. Tier, publication status and the shop-recipe ladder are typed at this boundary (`ui/model/HeroTier.kt`, `ui/model/CatalogStatus.kt`) while the raw source strings stay on the records, and every record a reader skips is reported through `ui/model/DatasetDiagnostics.kt` instead of vanishing. The implementation has a `GameDataRepository` contract and `AssetGameDataRepository`, with `GameData` retained as a compatibility facade. Production screens receive a captured `GameDataSnapshot` or explicit inputs, and platform role validation uses repository guide data; the remaining data-source boundary work is separate from eliminating facade reads.
 
 ### Android platform integrations
 
@@ -84,7 +84,7 @@ The existing update code already stages and validates complete generations befor
 
 | Alternative | Decision | Rationale |
 |---|---|---|
-| Keep all application logic inside `MainActivity` and screen composables | Reject as target | It makes behavior and platform side effects hard to test and encourages duplicate parsing/derivation. Existing activity and large screens are migration targets. |
+| Keep all application logic inside `MainActivity` and screen composables | Rejected, and removed | It makes behavior and platform side effects hard to test and encourages duplicate parsing/derivation. The activity is now platform wiring only and the six largest screens are split into feature-owned section files. |
 | Multi-module Clean Architecture (`:domain`, `:data`, each feature as a Gradle module) | Defer | It creates more Gradle/build/API overhead than the current one-app product needs. Package boundaries and tests can establish direction first; modules can be introduced only if independent build ownership or team scale requires them. |
 | Hilt/Koin dependency injection | Defer | There are few runtime dependencies and no existing module graph that justifies a DI runtime. Constructor-inject pure collaborators and use a small app-level composition point/factory; revisit if object graph complexity grows. |
 | Room database for bundled and downloaded reference data | Reject for current requirements | The shipped data is read-mostly, small enough to load as a validated snapshot, and updates are whole generations. A database would duplicate representations and migration work without a demonstrated query or write need. |

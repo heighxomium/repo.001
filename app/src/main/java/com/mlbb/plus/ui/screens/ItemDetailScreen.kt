@@ -2,20 +2,15 @@ package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -39,11 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -53,13 +45,9 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.screenBackground
-import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.model.AcademyEquipment
-import com.mlbb.plus.ui.model.BuildTreeNode
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Hero
-import com.mlbb.plus.ui.model.HeroLaneBuildSummary
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.model.ItemBuildTree
 import com.mlbb.plus.ui.model.groupBuildUsesByLane
@@ -92,20 +80,20 @@ fun ItemDetailScreen(
     val componentTree = remember(item.id, item.buildComponents, item.buildPath, itemsById, items) {
         ItemBuildTree.of(
             item = item,
-            byId = { id -> itemsById[id]?.takeIf { it.status == "active" } },
+            byId = { id -> itemsById[id]?.takeIf { it.isActive } },
             byName = { name ->
-                items.firstOrNull { it.status == "active" && it.name.equals(name, ignoreCase = true) }
+                items.firstOrNull { it.isActive && it.name.equals(name, ignoreCase = true) }
             }
         )
     }
     val buildsIntoItems = remember(item.id, itemsById) {
-        item.buildsInto.mapNotNull { itemsById[it] }.filter { it.status == "active" }
+        item.buildsInto.mapNotNull { itemsById[it] }.filter { it.isActive }
     }
     val goodAgainstItems = remember(item.id, itemsById) {
-        item.goodAgainstItemIds.mapNotNull { itemsById[it] }.filter { it.status == "active" }
+        item.goodAgainstItemIds.mapNotNull { itemsById[it] }.filter { it.isActive }
     }
     val badAgainstItems = remember(item.id, itemsById) {
-        item.badAgainstItemIds.mapNotNull { itemsById[it] }.filter { it.status == "active" }
+        item.badAgainstItemIds.mapNotNull { itemsById[it] }.filter { it.isActive }
     }
     val relatedItems = remember(goodAgainstItems, badAgainstItems) {
         (goodAgainstItems + badAgainstItems).distinctBy { it.id }
@@ -573,281 +561,6 @@ fun ItemDetailScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-/** One hero on one lane: portrait, name, build count and pick-weighted win rate (not a pairing delta). */
-@Composable
-private fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
-    val hero = summary.hero
-    val winRate = summary.weightedWinRate
-    val buildCount = summary.builds.size
-    val spokenRate = winRate?.let { ", weighted win rate ${percentText(it)}" }.orEmpty()
-    Column(
-        modifier = Modifier
-            .width(76.dp)
-            .heightIn(min = AppDimens.TouchTargetMin)
-            .clip(AppShapes.Card)
-            .semantics {
-                role = Role.Button
-                contentDescription = "${hero.name}, $buildCount build${if (buildCount == 1) "" else "s"}$spokenRate"
-            }
-            .clickable(onClick = onClick)
-            .padding(AppDimens.Space2)
-            .testTag("item_usage_hero_${hero.id}"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-    ) {
-        Surface(
-            modifier = Modifier.size(56.dp),
-            shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            AssetImage(
-                hero = hero,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                contentDescription = hero.name
-            )
-        }
-        Text(
-            text = hero.name,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-        if (buildCount > 1) {
-            AppStatusBadge(
-                text = "$buildCount builds",
-                color = MaterialTheme.colorScheme.secondary
-            )
-        }
-        if (winRate != null) {
-            Text(
-                text = stringResource(R.string.badge_win_rate_short, percentText(winRate)),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (winRate >= 0.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-/** Roam and Jungle boot enchantment rows the Academy publishes (1511-1514, 1411-1413). */
-private data class BootEnchantmentGroup(val title: String, val rows: List<AcademyEquipment>)
-
-private val ROAM_ENCHANTMENT_IDS = listOf(1511, 1512, 1513, 1514)
-private val JUNGLE_ENCHANTMENT_IDS = listOf(1411, 1412, 1413)
-
-private fun enchantmentLabel(entry: AcademyEquipment): String =
-    entry.name.removePrefix("Roaming Boots - ").removeSuffix("'s Speed Boots").trim()
-
-/**
- * Blessings are boot enchantments in the current patch, not standalone shop items: read them
- * from the live Academy table (icon + name), preferring the published passive text and falling
- * back to the verified catalogue blessing description when upstream publishes only a stub
- * ("Passive - Favor:").
- */
-@Composable
-private fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
-    val catalogue = academy.catalogue
-    val groups = listOfNotNull(
-        ROAM_ENCHANTMENT_IDS.mapNotNull { catalogue[it] }
-            .takeIf { it.isNotEmpty() }?.let { BootEnchantmentGroup("ROAM BLESSINGS", it) },
-        JUNGLE_ENCHANTMENT_IDS.mapNotNull { catalogue[it] }
-            .takeIf { it.isNotEmpty() }?.let { BootEnchantmentGroup("JUNGLE BLESSINGS", it) }
-    )
-    if (groups.isEmpty()) return
-    AppCard(modifier = Modifier.testTag("item_boot_enchantments_card")) {
-        SectionHeader(
-            title = "BOOT ENCHANTMENTS",
-            subtitle = "Blessings upgrade boots through Roam / Jungle progression — they are not standalone shop items"
-        )
-        groups.forEach { group ->
-            Text(
-                text = group.title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = AppDimens.Space4)
-            )
-            group.rows.forEach { entry ->
-                val label = enchantmentLabel(entry)
-                val published = entry.passives.firstOrNull { line -> line.substringAfter(':').isNotBlank() }
-                val fallback = items.firstOrNull { candidate ->
-                    candidate.name.equals(label, ignoreCase = true) ||
-                        candidate.name.equals("Blessing: $label", ignoreCase = true)
-                }?.let { candidate -> candidate.activeDescription ?: candidate.passiveDescription }
-                val detail = published ?: fallback
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = AppDimens.Space8),
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    entry.iconPath?.let { path ->
-                        // Quietly decorative: the blessing name is read by the Text below, and
-                        // every row in this card uses the same family tint.
-                        AssetIcon(
-                            path = path,
-                            initial = label.firstOrNull()?.uppercase() ?: "?",
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(AppDimens.IconSize),
-                            contentDescription = "",
-                            stateKey = entry.id
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (!detail.isNullOrBlank()) {
-                            Text(
-                                text = detail,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LinkedItemTile(item: Item, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .width(68.dp)
-            .heightIn(min = AppDimens.TouchTargetMin)
-            .clip(AppShapes.Card)
-            .semantics { role = Role.Button }
-            .clickable(onClick = onClick)
-            .padding(AppDimens.Space2),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-    ) {
-        Surface(
-            modifier = Modifier.size(56.dp),
-            shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            AssetImage(
-                item = item,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                contentDescription = item.name
-            )
-        }
-        Text(
-            text = item.name,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-/**
- * The Build Path tab's recipe tree: one indented row per component with its quantity,
- * nested rows for what that component is built from. A component that resolves to a
- * catalogue item carries the bundled icon and opens Item Detail; one the catalogue has
- * no record for keeps the upstream name with no icon and no navigation (TalkBack hears
- * why); a component already on this path — malformed upstream data — renders as a leaf
- * instead of recursing, so the tree always terminates.
- */
-@Composable
-private fun BuildTreeRows(
-    nodes: List<BuildTreeNode>,
-    depth: Int,
-    onItemClick: (Item) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
-        nodes.forEach { node ->
-            val item = node.item
-            val rowModifier = Modifier
-                .fillMaxWidth()
-                .padding(start = (depth * 18).dp)
-                .heightIn(min = AppDimens.TouchTargetMin)
-            Row(
-                modifier = if (item != null) {
-                    rowModifier
-                        .clip(AppShapes.Card)
-                        .semantics { role = Role.Button }
-                        .clickable { onItemClick(item) }
-                } else {
-                    rowModifier.padding(vertical = AppDimens.Space2)
-                },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-            ) {
-                Surface(
-                    modifier = Modifier.size(36.dp),
-                    shape = AppShapes.Chip,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    if (item != null) {
-                        AssetImage(
-                            item = item,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                            contentDescription = item.name
-                        )
-                    } else {
-                        // Deliberately blank: no verified icon exists for this component name.
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        )
-                    }
-                }
-                Text(
-                    text = node.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (item != null) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .then(
-                            if (item == null) {
-                                Modifier.semantics {
-                                    contentDescription = "${node.name}, not in the item catalogue"
-                                }
-                            } else {
-                                Modifier
-                            }
-                        )
-                )
-                if (node.showQuantityBadge) {
-                    AppStatusBadge(text = "×${node.quantity}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (item != null) {
-                    AppIcon(
-                        icon = AppIcons.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        size = AppDimens.IconSizeSmall
-                    )
-                }
-            }
-            // The component's own prerequisites, one deeper — the row above is its parent.
-            if (node.children.isNotEmpty()) {
-                BuildTreeRows(nodes = node.children, depth = depth + 1, onItemClick = onItemClick)
             }
         }
     }

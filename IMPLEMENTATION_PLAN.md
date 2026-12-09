@@ -1,6 +1,6 @@
 # Reconstruction implementation plan
 
-This plan turns the repository assessment into verifiable work. The first safe slice completed in this change is not represented as a finished ground-up rewrite; the Android source migration is deliberately gated on a working JDK/SDK build baseline and will need follow-up implementation.
+This plan turns the repository assessment into verifiable work. It is not a record of a finished ground-up rewrite: phases 0–5 are implemented and CI-verified, while the package-level move, the dependency review, the manual release build and the on-device audit remain open and are marked as such in their own sections.
 
 ## Phase 0 — Discovery and baseline
 
@@ -50,30 +50,31 @@ This plan turns the repository assessment into verifiable work. The first safe s
 
 ## Phase 4 — Feature presentation boundaries
 
-**Status: planned.**
+**Status: implemented (PR #72), verified by CI run `48304761716` on head `6eb19d7`.**
 
-- Move by responsibility, not line count: `Home`, `Heroes`, `Items`, `Patch`, `Settings`, and `Knowledge` packages each own UI state/actions.
-- Extract navigation graph from the Activity and reduce Activity to lifecycle/platform wiring.
-- Split large screens into feature-private sections only where that creates a stable API/test seam.
-- Keep shared design system components generic; move feature-specific cards out of `ui.components`.
-- Preserve overlay service, receiver, permission flow, and role preference state restoration.
+- Extract navigation graph from the Activity and reduce the Activity to lifecycle/platform wiring: `MainActivity` is 68 lines (edge-to-edge, launch gate, repository load, ViewModel factory, overlay intent). Composition is `ui/AppRoot.kt`; chrome is `ui/navigation/AppShell.kt`; the graph is `ui/navigation/AppNavHost.kt`; every navigation action is `ui/navigation/AppNavigator.kt`, the only holder of the `NavHostController`.
+- Split large screens into feature-private sections only where that creates a stable API/test seam: six `<Feature>Sections.kt` files (Home, Heroes, HeroDetail, Items, ItemDetail, Settings) of `internal` section composables, each rendered directly by a new test against injected fixtures.
+- Keep shared design system components generic; move feature-specific cards out of `ui.components`: the hero tier chip is now `ui/screens/HeroTierBadge.kt`, typed on `HeroTier` rather than on a caller-formatted string.
+- Preserve overlay service, receiver, permission flow, and role preference state restoration: unchanged, and now owned by `MLBBPlusApp`'s effects instead of the Activity's.
+- Still open: the package move itself (`feature.<name>` / `core.*`), which is a rename with no new seam and is deliberately not bundled into this change.
 
-**Exit gate:** destination, search/filter/sort, detail, settings, update, and overlay tests pass; no navigation back-stack regressions.
+**Exit gate:** destination, search/filter/sort, detail, settings, update, and overlay tests pass; no navigation back-stack regressions. **Met** — every pre-existing test passes unchanged, and route/tab ownership, the detail-id guard and the shell's bar-vs-rail behaviour gained direct tests (`AppNavigationStateTest`, `AppShellTest`).
 
 ## Phase 5 — Typed data contracts and quality
 
-**Status: planned.**
+**Status: implemented (PR #72) except the dependency review, which stays open.**
 
-- Decide whether to keep `org.json` or move a particular schema to Kotlin serialization only after fixture parity tests.
-- Add typed tier/status values at the domain boundary while preserving source metadata and parsing legacy formats.
-- Add explicit diagnostics for malformed required data; retain documented defaults for optional enrichment.
-- Review long composables and runtime dependencies after behavior is represented by tests; remove only demonstrably unused code/dependencies.
+- Keep `org.json`: no schema moved to Kotlin serialization, because no parity fixture set justifies it yet. The typed work below happened at the domain boundary instead, which is where the ambiguity actually was.
+- Add typed tier/status values at the domain boundary while preserving source metadata and parsing legacy formats: `ui/model/HeroTier.kt` (`TierBand` S+/S/A/B/C plus `UNPUBLISHED`) and `ui/model/CatalogStatus.kt` (`HeroStatus`, `ItemStatus`, `RecipeTier`). The raw strings stay on the records; an unrecognised tier keeps its verbatim text and sorts last; an unrecognised item status is *not* treated as available; an unrecognised hero status stays live and is flagged.
+- Add explicit diagnostics for malformed required data; retain documented defaults for optional enrichment: `ui/model/DatasetDiagnostics.kt` collects every skipped record, unreadable file and unmatched sidecar row during one load and publishes an immutable report with the snapshot; Settings ▸ Data status shows it (`settings_data_issue_summary`). Toleration and defaults are unchanged.
+- Parity: `TypedDataContractTest` asserts the typed values reproduce the previous string rules (labels, band grouping, sort order, the S+ meta rule, `active` availability, the `T1`/`T2`/`T3` badge) for every bundled record and for edge-case labels, so a behaviour change cannot pass silently.
+- Still open: the long-composable and runtime-dependency review. Nothing was removed on a scan; the one dependency question that arose (no DI container) is answered in TD-003.
 
-**Exit gate:** full bundled assets parse to the same meaningful records; no fabricated tier/rate edits; all required field/reference tests pass.
+**Exit gate:** full bundled assets parse to the same meaningful records; no fabricated tier/rate edits; all required field/reference tests pass. **Met** — the bundled generation parses to 133 heroes and 101 items with `DatasetDiagnostics.EMPTY`, no asset byte changed in this PR, and the required-field/reference tests pass in CI.
 
 ## Phase 6 — Build and CI verification
 
-**Status: PR CI debug/unit/lint gate passed; local Android validation is blocked. Manual release builds remain outstanding.**
+**Status: PR CI debug/unit/lint gate passed on head `6eb19d7` (run `48304761716`: `ci` and `python-tests` green); local Android validation is still blocked because this environment has no JDK. Manual release builds remain outstanding.**
 
 - Run `:app:testDebugUnitTest`, `:app:assembleDebug`, `:app:lintDebug`, `:app:assembleRelease`, and `:app:bundleRelease` using the pinned Gradle/JDK/Android SDK/NDK/CMake toolchain.
 - Keep release hardening checks and require the signer pin in automated release jobs.
@@ -84,7 +85,7 @@ This plan turns the repository assessment into verifiable work. The first safe s
 
 ## Phase 7 — Final audit and delivery
 
-**Status: preliminary audit recorded; full app audit pending.**
+**Status: preliminary audit recorded and updated for PR #72; the on-device audit remains pending.**
 
 - Compare feature inventory against shipped routes and overlay workflows.
 - Check data provenance, validation, update atomicity, lifecycle, error handling, security, manifest permissions, and release publication.

@@ -49,6 +49,7 @@ from typing import Any
 try:  # package import (scripts.build_hero_enrichment) used by the unit tests
     from .build_hero_rankings import load_roster
     from .rone_assets import (
+        RONE_ATTRIBUTION,
         TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
@@ -79,6 +80,7 @@ except ImportError:  # direct script execution: python3 scripts/build_hero_enric
     )
 
     from rone_assets import (
+        RONE_ATTRIBUTION,
         TREND_RATE_DECIMALS,
         atomic_write_json,
         bump_updated,
@@ -103,7 +105,8 @@ RANKING_PATH = ASSETS / "heroes/ranking.json"
 STAGES = ("detail", "matchups", "trends", "audit", "all")
 MATCHUP_LIST_SIZE = 5
 TREND_WINDOW_DAYS = 7
-ATTRIBUTION = "Statistics provided by Rone Arena API (arena.rone.dev)."
+# Taken from rone_assets rather than restated (see validate_assets.py's credit check).
+ATTRIBUTION = RONE_ATTRIBUTION
 
 LOGGER = logging.getLogger("build_hero_enrichment")
 
@@ -320,10 +323,12 @@ def project_matchups(
     allies.sort(key=lambda row: (-row[1], row[0]))
     deltas = {str(pair_id): rounded(delta) for pair_id, delta in beaten + loses_to + allies}
 
-    # Schema v2: the three measured lists carry the relationship; the loader
-    # synthesises the alias spellings (goodAgainst/badAgainst/goodWith/
-    # bestPartners) from them, so they are not written twice. Provenance is
-    # hoisted to the document-level `matchupMeta` block by stage_matchups.
+    # Schema v2: the three measured lists are the only spelling written. The alias
+    # names a generation used to carry (goodAgainst/badAgainst/goodWith/bestPartners)
+    # are folded into these three by JsonLoader, which keeps a downloaded older
+    # generation readable without storing one relation twice; validate_assets.py
+    # fails on a record that writes both. Provenance is hoisted to the
+    # document-level `matchupMeta` block by stage_matchups.
     return {
         "id": hero_id,
         "counters": [pair_id for pair_id, _ in beaten[:MATCHUP_LIST_SIZE]],

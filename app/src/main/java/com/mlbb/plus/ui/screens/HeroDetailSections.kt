@@ -64,11 +64,11 @@ import com.mlbb.plus.ui.icons.AppIcons
  */
 @Composable
 internal fun MatchupsBody(hero: Hero, heroesById: Map<Int, Hero>, onHeroClick: (Hero) -> Unit) {
-    val goodWith = remember(hero.id, heroesById) {
-        hero.goodWith.ifEmpty { hero.bestPartners }.mapNotNull { heroesById[it] }
-    }
-    val strong = remember(hero.id, heroesById) { hero.goodAgainst.mapNotNull { heroesById[it] } }
-    val weak = remember(hero.id, heroesById) { hero.badAgainst.mapNotNull { heroesById[it] } }
+    // Canonical spellings only: the loader folds the legacy list names into them, so the
+    // `goodWith.ifEmpty { bestPartners }` chain that used to run here is gone with them.
+    val goodWith = remember(hero.id, heroesById) { hero.synergies.mapNotNull { heroesById[it] } }
+    val strong = remember(hero.id, heroesById) { hero.counters.mapNotNull { heroesById[it] } }
+    val weak = remember(hero.id, heroesById) { hero.counteredBy.mapNotNull { heroesById[it] } }
 
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
         // One source line for all three groups: provider, rank scope, window, updated date.

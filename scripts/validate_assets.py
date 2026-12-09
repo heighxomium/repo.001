@@ -9,6 +9,9 @@ Checks (offline, no network):
   - Item buildPathIds/buildsInto references resolve in the item catalogue
   - Every local image path resolves to a bundled file
   - Matchup arrays: no self-links, no duplicates, all IDs resolve
+  - One spelling per relation: a record storing the same relation under two names
+    fails when the values agree, warns when they disagree; an item relation key
+    whose ids belong to the other catalogue is reported
   - Guide hero picks resolve to the hero catalogue by name; Roam picks and candidate pool match lane labels
   - heroes/ranking.json tier snapshot and rankings block resolve against the hero catalogue
   - Rone enrichment keys when present: measured winRateDelta maps, combos, skillOrder,
@@ -21,17 +24,24 @@ Checks (offline, no network):
     (a wrong ID makes the Patch screen link to the wrong entity)
   - heroes/items/patch versions agree on the patch number
   - the five lane emblems both widget shapes render are present, readable and large enough
+  - Provider credit: the sentence Rone's terms require is defined once
+    (scripts/rone_assets.py), taken from there by every producer, carried by every
+    generated attribution field, and printed verbatim by the app's string resource
+  - Shared guide facts (objectives, objective_timers, battle_spells) identical across the
+    five lanes: the overlay reads them per lane, so a drift changes the tracker by role
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
 Run: python3 scripts/validate_assets.py [--assets-dir PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
 import argparse
+import ast
 import hashlib
 import json
 import math
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -452,6 +462,70 @@ for h in heroes:
             check(x in hero_id_set, f"{h.get('name')}: unresolved ID {x} in {f}")
 print("matchup arrays: no self-links/dups/unresolved (checked)")
 
+# ---- One spelling per relation (docs/main/data.md §3-§4) ----------------------------
+# A relation used to be stored twice under two names: canonical `counters` /
+# `counteredBy` / `synergies` beside the legacy list spellings `goodAgainst` /
+# `badAgainst` / `goodWith` / `bestPartners`, and on the item side `counters` beside
+# `goodAgainst`, `synergiesHeroes` beside `goodWithHeroes`. The app now stores one
+# spelling and folds the other in at load, so a file carrying both is redundancy at best
+# and, when the two disagree, a record whose displayed value depends on which key the
+# loader prefers. Identical pairs fail — delete one. Disagreeing pairs warn and are
+# listed, because choosing between them needs the source rather than a guess.
+RELATION_DUPLICATES = {
+    "hero": (("counters", "goodAgainst"), ("counteredBy", "badAgainst"),
+             ("synergies", "goodWith"), ("synergies", "bestPartners")),
+    "item": (("goodAgainst", "counters"), ("badAgainst", "counteredBy"),
+             ("goodWithHeroes", "synergiesHeroes"), ("goodWithHeroes", "goodWith"),
+             ("goodAgainstHeroes", "worksAgainstHeroes")),
+}
+# An item relation key's name states its id space: item-vs-item keys hold item ids,
+# item-vs-hero keys hold hero ids. Mixing them silently empties the list at load, because
+# an id that resolves in neither catalogue is dropped — which is how 23 items' counter
+# lists went unread while the file looked populated.
+ITEM_ITEM_SCOPED = ("goodAgainst", "badAgainst", "counters", "counteredBy")
+ITEM_HERO_SCOPED = ("goodAgainstHeroes", "badAgainstHeroes", "goodWithHeroes",
+                    "worksAgainstHeroes", "synergiesHeroes", "goodWith")
+
+redundant_relations = []
+disagreeing_relations = []
+for kind, records in (("hero", heroes), ("item", items)):
+    for record in records:
+        for canonical, legacy in RELATION_DUPLICATES[kind]:
+            if canonical not in record or legacy not in record:
+                continue
+            label = (f"{kind} {record.get('id')} ({record.get('name')}): "
+                     f"{canonical} vs {legacy}")
+            if record[canonical] == record[legacy]:
+                redundant_relations.append(label)
+            else:
+                disagreeing_relations.append(f"{label}: {record[canonical]} vs {record[legacy]}")
+check(not redundant_relations,
+      f"{len(redundant_relations)} record(s) store one relation twice under two spellings "
+      f"e.g. {redundant_relations[:3]}")
+for entry in disagreeing_relations:
+    warnings.append(f"relation spellings disagree, resolve against the source - {entry}")
+
+wrong_id_space = []
+for item in items:
+    for key, own, other, other_name in (
+        [(k, item_id_set, hero_id_set, "hero") for k in ITEM_ITEM_SCOPED]
+        + [(k, hero_id_set, item_id_set, "item") for k in ITEM_HERO_SCOPED]
+    ):
+        unresolved = [v for v in (item.get(key) or []) if v not in own]
+        if not unresolved:
+            continue
+        if all(v in other for v in unresolved):
+            wrong_id_space.append(
+                f"item {item.get('id')} ({item.get('name')}): {key} holds {other_name} ids {unresolved}"
+            )
+        else:
+            check(False, f"item {item.get('id')}: {key} has ids in neither catalogue: {unresolved}")
+for entry in wrong_id_space:
+    warnings.append(f"relation key id space - {entry}")
+print(f"relation spellings: one per relation across {len(heroes)} heroes and {len(items)} items "
+      f"({len(redundant_relations)} redundant, {len(disagreeing_relations)} disagreeing, "
+      f"{len(wrong_id_space)} wrong id space)")
+
 # Rone enrichment keys. These are produced by scripts/build_hero_enrichment.py
 # and are optional: a generation built before that producer ran must still
 # validate, so every check below is conditional on the key being present.
@@ -602,8 +676,10 @@ guide_roles = (
 )
 check(guide_roles, "guides/ has no role directories")
 meta_types_by_role = {}
+guide_docs_by_role = {}
 for role in guide_roles:
     name, doc = load_guide_doc(role)
+    guide_docs_by_role[role] = doc
     raw_types = doc.get("types")
     meta_types_by_role[role] = list(raw_types) if isinstance(raw_types, list) else []
     meta = doc.get("meta", {})
@@ -760,6 +836,59 @@ for role in guide_roles:
     if meta.get("latest") and gpatch and gpatch != live:
         warnings.append(f"{name}: meta.latest=true but patch={gpatch} != live patch {live}")
 print(f"guides total: {total_types} types, {total_steps} steps")
+
+# ---- Shared objective facts must agree across lanes --------------------------------
+# Turtle and Lord timers, the Turtle cap and the battle-spell table are properties of the
+# map and the game, not of a lane — and the overlay reads them per lane
+# (Guides.kt parseObjectiveTimers -> GuideModel), so one lane drifting means the tracker
+# counts a different number of Turtles depending on which role the player picked. That is
+# what happened when the Roam guide's 2026-12-04 source audit corrected the Turtle maximum
+# to four and retracted two universal claims: the four lanes derived from Roam before the
+# audit carried the retracted text until 2026-12-09. Lane-specific blocks (types, steps,
+# mechanics, global rules, provenance) are deliberately not compared.
+SHARED_GUIDE_BLOCKS = (
+    ("objectives", lambda doc: doc.get("objectives")),
+    ("meta.objective_timers", lambda doc: (doc.get("meta") or {}).get("objective_timers")),
+    ("battle_spells", lambda doc: doc.get("battle_spells")),
+    # Lane-agnostic prose about the step schema ("Each role has steps aligned to real
+    # objective spawns..."): it drifted in all four re-aligned lanes before 2026-12-09.
+    ("meta.how_to_use", lambda doc: (doc.get("meta") or {}).get("how_to_use")),
+)
+
+
+def leaf_diff(first, second, limit=4):
+    """Up to `limit` leaf paths where two JSON values differ, for an actionable message."""
+    def flatten(value, prefix=""):
+        out = {}
+        if isinstance(value, dict):
+            for key, item in value.items():
+                out.update(flatten(item, f"{prefix}.{key}" if prefix else str(key)))
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                out.update(flatten(item, f"{prefix}[{index}]"))
+        else:
+            out[prefix] = value
+        return out
+
+    left, right = flatten(first), flatten(second)
+    paths = [k for k in sorted(set(left) | set(right)) if left.get(k) != right.get(k)]
+    return paths[:limit]
+
+
+if len(guide_roles) > 1:
+    for label, pick in SHARED_GUIDE_BLOCKS:
+        variants = {}
+        for role in sorted(guide_roles):
+            variants.setdefault(json.dumps(pick(guide_docs_by_role[role]), sort_keys=True), []).append(role)
+        if len(variants) > 1:
+            groups = list(variants.values())
+            differing = leaf_diff(
+                pick(guide_docs_by_role[groups[0][0]]), pick(guide_docs_by_role[groups[1][0]])
+            )
+            check(False,
+                  f"guide {label} disagrees across lanes ({' vs '.join('+'.join(g) for g in groups)}); "
+                  f"differing fields: {differing}")
+    print(f"guide shared facts: {len(SHARED_GUIDE_BLOCKS)} block(s) identical across {len(guide_roles)} lanes")
 
 # Download-manifest sync: DatasetStore.files is both the updater's download list and
 # (via validateDataset's 1 + 2*types size rule) coupled to each meta.json "types" index.
@@ -1388,6 +1517,119 @@ if manifest_file.is_file():
           f"{len(icon_refs)} derived icon paths ({len(missing_icons)} unfetched)")
 else:
     print("image datasets: manifest absent (image generation not built yet)")
+
+# ---- Provider credit (docs/main/links.md §4) ---------------------------------------
+# Rone's hosted-API terms require a visible credit wherever its data is shown — in the
+# app, the overlay or a published dataset — and prescribe the sentence. It is therefore
+# defined exactly once, in scripts/rone_assets.py, and this check is what keeps it that
+# way: producers must take it from there instead of restating it, every generated credit
+# field in the assets must carry it, no superseded wording may survive anywhere in them,
+# and the app's own string resource must print the same words. The constant is read with
+# `ast` rather than imported so the validator stays dependency-free and runnable against
+# any asset tree.
+def read_module_constant(source: Path, name: str):
+    """Return a module-level constant's literal value, or None if absent/unliteral."""
+    if not source.is_file():
+        return None
+    try:
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError) as e:
+        check(False, f"{source.name}: cannot parse for the provider credit ({e})")
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == name:
+                    try:
+                        return ast.literal_eval(node.value)
+                    except ValueError:
+                        return None
+    return None
+
+
+SCRIPTS_DIR = ROOT / "scripts"
+rone_credit = read_module_constant(SCRIPTS_DIR / "rone_assets.py", "RONE_ATTRIBUTION")
+legacy_credits = tuple(read_module_constant(SCRIPTS_DIR / "rone_assets.py", "LEGACY_RONE_ATTRIBUTIONS") or ())
+if not isinstance(rone_credit, str) or not rone_credit.strip():
+    check(False, "scripts/rone_assets.py must define RONE_ATTRIBUTION as a non-empty string")
+    rone_credit = ""
+else:
+    # The three elements the terms prescribe: the provider, its domain, and Moonton's
+    # copyright in the game data. Dropping any of them silently would break compliance
+    # while every other check stayed green.
+    for element in ("Rone Arena API", "arena.rone.dev", "Game data \u00a9 Moonton."):
+        check(element in rone_credit, f"RONE_ATTRIBUTION lost a required element: {element!r}")
+for producer in ("build_academy_assets.py", "build_hero_enrichment.py", "build_hero_rankings.py"):
+    source = SCRIPTS_DIR / producer
+    text = source.read_text(encoding="utf-8") if source.is_file() else ""
+    check(bool(text), f"{producer} is missing; it stamps the provider credit into its datasets")
+    check("RONE_ATTRIBUTION" in text,
+          f"{producer} must take the provider credit from rone_assets.RONE_ATTRIBUTION")
+    for restated in (rone_credit, *legacy_credits):
+        check(restated not in text,
+              f"{producer} restates the provider credit literally instead of importing it")
+credit_fields = []
+superseded = []
+for path in sorted(ASSETS.rglob("*.json")):
+    rel = path.relative_to(ASSETS).as_posix()
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        continue  # the JSON-syntax checks above already report this file
+    stack = [(document, "")]
+    while stack:
+        node, node_path = stack.pop()
+        if isinstance(node, dict):
+            for key, value in node.items():
+                child = f"{node_path}.{key}" if node_path else str(key)
+                if isinstance(value, str):
+                    if key.lower().endswith("attribution"):
+                        credit_fields.append((rel, child, value.strip()))
+                    if value.strip() in legacy_credits:
+                        superseded.append(f"{rel} :: {child}")
+                else:
+                    stack.append((value, child))
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                child = f"{node_path}[{index}]"
+                # A string inside a list is a leaf here, not a node to descend into:
+                # pushing it would drop it silently and let a superseded credit survive
+                # in, say, a changelog or notes array.
+                if isinstance(value, str):
+                    if value.strip() in legacy_credits:
+                        superseded.append(f"{rel} :: {child}")
+                else:
+                    stack.append((value, child))
+if rone_credit:
+    for rel, field_path, value in credit_fields:
+        # Only a field that names the provider is held to the prescribed sentence: an
+        # attribution field crediting another source (the wiki, MLBBDex) is a different
+        # obligation and must not be overwritten with Rone's wording.
+        if "rone" in value.lower():
+            check(value == rone_credit,
+                  f"{rel} :: {field_path} names Rone but is not the required credit sentence "
+                  f"(run scripts/sync_attribution.py)")
+check(not superseded, f"{len(superseded)} superseded provider credit(s) remain: {superseded[:3]}")
+strings_xml = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
+if rone_credit and strings_xml.is_file():
+    string_resources = {
+        node.get("name"): (node.text or "").strip()
+        for node in ET.parse(strings_xml).getroot().iter("string")
+    }
+    check(string_resources.get("provenance_statistics") == rone_credit,
+          "strings.xml provenance_statistics must print the required provider credit verbatim "
+          "(docs/main/links.md §4)")
+    # The credit has to be visible where the data is, not only defined: the Heroes list
+    # (tier list + measured rates) and the Settings dataset card each render one. Those
+    # two may scope the sentence to what they show, but must still carry all three of its
+    # required elements rather than a bare provider name.
+    for name in ("heroes_provenance_credit", "dataset_card_attribution", "home_tier_provenance"):
+        scoped = string_resources.get(name)
+        check(bool(scoped), f"strings.xml is missing {name}, the provider credit resource")
+        for element in ("Rone Arena API", "arena.rone.dev", "Game data \u00a9 Moonton."):
+            check(bool(scoped) and element in scoped,
+                  f"strings.xml {name} lost a required element of the provider credit: {element!r}")
+print(f"provider credit: {len(credit_fields)} generated field(s), 3 producers and strings.xml checked")
 
 for w in warnings:
     print(f"WARN: {w}")

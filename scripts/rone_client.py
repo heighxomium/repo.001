@@ -29,7 +29,10 @@ API_BASES = (
     "https://arena.fastapicloud.dev",
     "https://arena.rone.dev",
 )
-USER_AGENT = "MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact via repository)"
+# The hosted-API terms ask for a User-Agent that names the app *and* carries a contact
+# address (docs/main/links.md §4). "contact via repository" was not one: this repository
+# is private, so the operator could not reach the maintainer through it.
+USER_AGENT = "MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact: heighxomium@users.noreply.github.com)"
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 HTTP_TIMEOUT_SECONDS = 15
 MAX_ATTEMPTS = 3

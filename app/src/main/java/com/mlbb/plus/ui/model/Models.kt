@@ -118,12 +118,14 @@ data class Hero(
     val recommendedSpells: List<String> = emptyList(),
     val recommendedEmblem: EmblemInfo = EmblemInfo(),
     val coreItems: List<BuildItem> = emptyList(),
+    // One canonical spelling per relation (docs/main/data.md §3). A generation that still
+    // uses the legacy list spellings — goodAgainst / badAgainst / goodWith / bestPartners —
+    // is folded into these three at load, so no relation is stored twice and no caller has
+    // to know which spelling a file happened to use.
     val counteredBy: List<Int> = emptyList(),
     val counters: List<Int> = emptyList(),
     val synergies: List<Int> = emptyList(),
     val countersReason: String = "",
-    // bestPartners is a list of hero IDs (heroes.json sends numbers), like counters and synergies.
-    val bestPartners: List<Int> = emptyList(),
     // Provenance for the current matchup snapshot. Empty means no verified matchup data is shown.
     val matchupDataSource: String = "",
     val matchupDataUpdated: String = "",
@@ -131,9 +133,6 @@ data class Hero(
     val matchupDataRank: String = "",
     val lore: String = "",
     val loreFirstParagraph: String = "",
-    val goodAgainst: List<Int> = emptyList(),
-    val badAgainst: List<Int> = emptyList(),
-    val goodWith: List<Int> = emptyList(),
     val tierUpdated: String = "",
     val tierSource: String = "",
     val stats: HeroStats = HeroStats(),
@@ -455,6 +454,10 @@ data class Item(
     val buildPath: List<String> = emptyList(),
     val buildPathIds: List<Int> = emptyList(),
     val buildsInto: List<Int> = emptyList(),
+    // Item-vs-item relations are *ItemIds and item-vs-hero relations are *Heroes, so the
+    // id space is part of the name (docs/main/data.md §4). The legacy spellings a split
+    // generation may still carry — counters / counteredBy for items, synergiesHeroes /
+    // worksAgainstHeroes for heroes — fold into these at load and are not stored twice.
     val goodAgainstItemIds: List<Int> = emptyList(),
     val badAgainstItemIds: List<Int> = emptyList(),
     val goodAgainstHeroes: List<Int> = emptyList(),
@@ -462,10 +465,6 @@ data class Item(
     val goodWithHeroes: List<Int> = emptyList(),
     val priceType: String = "shop",
     val priceNote: String = "",
-    val counteredBy: List<Int> = emptyList(),
-    val counters: List<Int> = emptyList(),
-    val synergiesHeroes: List<Int> = emptyList(),
-    val worksAgainstHeroes: List<Int> = emptyList(),
     val recommendedFor: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
     val image: String = "",

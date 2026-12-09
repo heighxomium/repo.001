@@ -322,6 +322,15 @@ fun HeroesScreen(
                 }
             }
 
+            // Rone's terms require a visible credit wherever its data is shown, and both
+            // layouts below are built from Rone data: the tier list in either layout, the
+            // measured rates in List. It sits above the results rather than at the end of
+            // a scroll the reader may never reach.
+            ProvenanceLine(
+                text = stringResource(R.string.heroes_provenance_credit),
+                modifier = Modifier.testTag("heroes_provenance")
+            )
+
             if (filtersSheetVisible) {
                 HeroFiltersSheet(
                     tiers = tiers,

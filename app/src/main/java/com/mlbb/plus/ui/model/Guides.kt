@@ -62,7 +62,13 @@ data class GuideObjectiveTemplates(
 data class GuideObjectiveTimers(
     val turtleFirst: Int = 120,
     val turtleRespawn: Int = 120,
-    val turtleMax: Int = 3,
+    /**
+     * Maximum Turtles per game, and the count at which the overlay's Turtle tracker stops
+     * (`GuideModel`). Four is what the Roam guide's 2026-12-04 source audit established
+     * from consulted map sources; the fallback has to match the audited guides rather than
+     * the pre-audit three, or a guide that omits the field silently under-counts.
+     */
+    val turtleMax: Int = 4,
     val noNewTurtleAfter: Int = 360,
     val convertAt: Int = 480,
     val convertDelay: Int = 5,

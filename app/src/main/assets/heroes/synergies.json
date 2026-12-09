@@ -5531,7 +5531,7 @@
   },
   "matchupMeta": {
     "counteredBySource": "Rone Arena API /counters",
-    "matchupAttribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+    "matchupAttribution": "Data from Rone Arena API (arena.rone.dev). Game data © Moonton.",
     "matchupDataRank": "All ranks",
     "matchupDataRateUnits": "fraction",
     "matchupDataSource": "Rone Arena API measured win-rate deltas",

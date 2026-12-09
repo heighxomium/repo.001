@@ -17,7 +17,7 @@
     "ADDED 2026-11-21: 66 items — 12 Attack Tier 1/2, 10 Magic Tier 1/2, 11 Defense Tier 1/2, Boots, Expert Gloves, 17 missing Tier 3 (Great Dragon Spear, Rose Gold Meteor, Wishing Lantern, Ice Queen Wand, Concentrated Energy, Clock of Destiny, Enchanted Talisman, Feather of Heaven, Divine Glaive, Queen's Wings, Thunder Belt, Cursed Helmet, Oracle, Brute Force Breastplate, Valkyrie's Shield, Arcane Boots, Demon Shoes), 3 potions, 8 Roam/Jungle blessings + Roam Boots, 3 legacy/alias entries.",
     "Small items: Dagger (1101), Knife, Javelin, Vampire Mallet, Iron Hunting Bow, Legion Sword, Regular Spear, Ogre Tomahawk, Fury Hammer, Rogue Meteor, Swift Crossbow, Magic Blade, Mystery Codex, Power Crystal, Magic Necklace, Book of Sages, Magic Wand, Exotic Veil, Mystic Container, Tome of Evil, Elegant Gem, Azure Blade, Vitality Crystal, Leather Jerkin, Magic Resist Cloak, Healing Necklace, Hero's Ring, Steel Legplates, Ares Belt, Molten Essence (3108), Dreadnaught Armor, Black Ice Shield, Silence Robe, Boots, Expert Gloves.",
     "Broadsword: No item literally named Broadsword exists in MLBB. Legion Sword (1106) is the Tier 2 Physical Attack component players mean by 'broadsword'. No fake Broadsword entry was created.",
-    "Portraits: Added 'portrait' + 'fandomFile' to every item. See items_portraits.md for the flat code-block list.",
+    "Portraits: Added 'portrait' + 'fandomFile' to every item. The WebP files live in assets/items/portraits/<itemId>.webp (fetched by scripts/build_image_assets.py --stage items --fetch); scripts/validate_assets.py fails when a referenced portrait is missing.",
     "Original 41 items kept unchanged (IDs, stats, buildPaths) so heroes.json references still work. New items use IDs 1017-1018, 2007-2013, 3010-3015, 4105-4112, 5006-5007, 5101, 6101, 9101-9103, 1101-1112, 2101-2110, 3101-3111, 9901-9903."
   ],
   "notes": [
@@ -39,8 +39,6 @@
     "statsDetailed": "Structured stats for future filtering / comparison",
     "passive/active": "Passive and Active effects, or null if none",
     "buildPath": "Component item names — shown as Build Path in Detail",
-    "counters/counteredBy": "Item IDs that counter / are countered by this item",
-    "synergiesHeroes/worksAgainstHeroes": "Hero IDs from heroes.json",
     "image": "Relative path in assets/ — assets/items/{id}.webp",
     "patchVersion": "Patch version this entry reflects",
     "status": "active / removed (legacy)",
@@ -53,9 +51,8 @@
     "goodWithHeroes": "Hero IDs that synergize with the item",
     "priceType": "shop for directly purchasable items; granted for blessing upgrades",
     "priceNote": "Explanation when there is no standalone shop price",
-    "goodAgainst": "Item IDs this equipment counters",
-    "badAgainst": "Item IDs that counter this equipment",
-    "goodWith": "Hero IDs with synergy for this equipment"
+    "goodAgainstItemIds/badAgainstItemIds (keys: goodAgainst, badAgainst)": "Item IDs from this file: the equipment this item is strong against / that counters it. Legacy counters / counteredBy spellings fold into these at load and are not stored twice.",
+    "goodAgainstHeroes/badAgainstHeroes/goodWithHeroes": "Hero IDs from heroes.json. Legacy synergiesHeroes / worksAgainstHeroes spellings fold into these at load; an item-vs-hero relation always holds hero IDs, never item IDs."
   },
   "items": [
     {

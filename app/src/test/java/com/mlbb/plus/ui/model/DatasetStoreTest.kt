@@ -334,6 +334,43 @@ class DatasetStoreTest {
         assertFalse(statuses.any { it.isDownloadedOverride })
     }
 
+    /**
+     * A generation written before the collapse to one canonical spelling per relation must
+     * still load: the legacy list names (`goodAgainst` / `badAgainst` / `goodWith` /
+     * `bestPartners`) fold into `counters` / `counteredBy` / `synergies` while parsing, so
+     * an installed override — or an older generation mirrored to the CDN — cannot empty the
+     * Matchups tab. The Hero record no longer has fields for the second spelling, so there
+     * is nothing left to keep in sync (docs/main/data.md §3).
+     */
+    @Test
+    fun aLegacyRelationSpellingGenerationFoldsIntoTheCanonicalFields() {
+        val canonical = JsonLoader.loadHeroes(app).associate { it.id to listOf(it.counters, it.counteredBy, it.synergies) }
+        assertTrue("fixture: the bundled generation carries relations", canonical.values.any { it[0].isNotEmpty() })
+
+        val datasets = bundledDatasetBytes().toMutableMap()
+        val path = "heroes/synergies.json"
+        val synergies = org.json.JSONObject(datasets.getValue(path).toString(Charsets.UTF_8))
+        val rows = synergies.getJSONArray("heroes")
+        var rewritten = 0
+        for (index in 0 until rows.length()) {
+            val row = rows.getJSONObject(index)
+            if (!row.has("counters")) continue
+            row.put("goodAgainst", row.getJSONArray("counters")).remove("counters")
+            row.put("badAgainst", row.getJSONArray("counteredBy")).remove("counteredBy")
+            row.put("goodWith", row.getJSONArray("synergies")).remove("synergies")
+            rewritten++
+        }
+        assertTrue("fixture: the bundled sidecar writes the canonical spellings", rewritten > 0)
+        datasets[path] = synergies.toString().toByteArray(Charsets.UTF_8)
+
+        DatasetStore.installGeneration(app, datasets)
+        // Prove the read below comes from the installed override, not the bundled asset.
+        assertTrue(DatasetStore.versionStatuses(app).all { it.isDownloadedOverride })
+
+        val folded = JsonLoader.loadHeroes(app).associate { it.id to listOf(it.counters, it.counteredBy, it.synergies) }
+        assertEquals(canonical, folded)
+    }
+
     private fun bundledDatasetBytes(): Map<String, ByteArray> = DatasetStore.allPaths.associate { path ->
         path to app.assets.open(path).use { it.readBytes() }
     }

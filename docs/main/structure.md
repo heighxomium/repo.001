@@ -65,9 +65,9 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     46 JVM test files, 292 test methods (JUnit 4 + Robolectric)
+  src/test/                     47 JVM test files, 300 test methods (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
-                                release-asset mirror, hardening gate; 14 test modules (327 tests) — see pipeline.md
+                                release-asset mirror, hardening gate; 16 test modules (398 tests) — see pipeline.md
 .github/workflows/              release.yml (CI + data refresh + CDN + release), plus cleanup-artifacts,
                                 delete-branches and delete-workflow-runs maintenance dispatch jobs
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
@@ -108,7 +108,7 @@ test/                           captured Rone API responses for study — see te
 | Suite | Command | Covers |
 |---|---|---|
 | Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, CDN sync, hardening gate |
-| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 46 files, 292 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
+| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 47 files, 300 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
 

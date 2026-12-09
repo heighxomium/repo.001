@@ -20,9 +20,9 @@ class HomeScreenInputsTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun screenUsesProvidedGuidePatchAndHeroIndex() {
-        val hero = Hero(id = 993, name = "Injected Pick")
+    private val hero = Hero(id = 993, name = "Injected Pick")
+
+    private fun setHome(pick: HeroPick) {
         val guide = GuideFile(
             role = "Roam",
             assetName = "roam_guide.json",
@@ -31,7 +31,7 @@ class HomeScreenInputsTest {
                 GuideType(
                     id = "initiator",
                     label = "Initiator - Start fights",
-                    heroes = listOf(HeroPick(name = hero.name, heroId = hero.id))
+                    heroes = listOf(pick)
                 )
             )
         )
@@ -54,9 +54,49 @@ class HomeScreenInputsTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun screenUsesProvidedGuidePatchAndHeroIndex() {
+        setHome(HeroPick(name = hero.name, heroId = hero.id))
 
         composeRule.onNodeWithText("Roam guide • Patch 9.9.9").assertExists()
         composeRule.onNodeWithTag("home_pick_993").assertExists()
         composeRule.onNodeWithText("Initiator").assertExists()
+    }
+
+    /**
+     * A pick chip with no guide note of its own falls back to the hero's tier, and the tier
+     * list is Rone data — so the credit its hosted-API terms require has to be on screen
+     * with it (docs/main/links.md §4).
+     */
+    @Test
+    fun aPickThatFallsBackToItsTierCreditsTheProvider() {
+        setHome(HeroPick(name = hero.name, heroId = hero.id))
+
+        composeRule.onNodeWithTag("home_tier_provenance").assertExists()
+        composeRule.onNodeWithText(
+            "Hero tiers: data from Rone Arena API (arena.rone.dev). Game data \u00a9 Moonton."
+        ).assertExists()
+    }
+
+    /**
+     * The credit is conditional for a reason: a chip carrying guide-authored text shows no
+     * Rone data, so claiming otherwise would be noise the reader learns to skip.
+     */
+    @Test
+    fun aPickWithItsOwnGuideNoteShowsNoProviderCredit() {
+        setHome(HeroPick(name = hero.name, heroId = hero.id, note = "Still top EXP after the 2.2.23 nerf"))
+
+        composeRule.onNodeWithTag("home_pick_993").assertExists()
+        composeRule.onNodeWithTag("home_tier_provenance").assertDoesNotExist()
+    }
+
+    /** A pick whose name is not in the catalogue renders no tier either, so no credit. */
+    @Test
+    fun anUnmatchedPickShowsNoProviderCredit() {
+        setHome(HeroPick(name = "Unmatched pick"))
+
+        composeRule.onNodeWithTag("home_tier_provenance").assertDoesNotExist()
     }
 }

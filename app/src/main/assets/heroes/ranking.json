@@ -7849,7 +7849,7 @@
     }
   ],
   "rankings": {
-    "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+    "attribution": "Data from Rone Arena API (arena.rone.dev). Game data © Moonton.",
     "calculatorVersion": "1",
     "formulaId": "achedon12-mlbb-tier-list-v1",
     "generatedAt": "2026-12-09T15:15:01Z",
@@ -7903,7 +7903,7 @@
     "url": "https://mlbbdex.com/en/tier-list"
   },
   "trendMeta": {
-    "trendAttribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+    "trendAttribution": "Data from Rone Arena API (arena.rone.dev). Game data © Moonton.",
     "trendUpdated": "2026-12-09",
     "trendWindow": "7d"
   },

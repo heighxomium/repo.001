@@ -420,21 +420,21 @@ internal object JsonLoader {
                                 talents = if (emblemObj.has("talents")) emblemObj.optJSONArray("talents").toStringList() else emptyList()
                             ),
                             coreItems = finalCore,
-                            counteredBy = if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else emptyList(),
-                            counters = if (o.has("counters")) o.optJSONArray("counters").toIntList() else emptyList(),
-                            synergies = if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
+                            // Canonical spelling first, legacy list spelling as a fallback: a
+                            // generation that still writes goodAgainst / badAgainst / goodWith /
+                            // bestPartners lands in the same three fields instead of being
+                            // stored a second time under a second name (docs/main/data.md §3).
+                            // Legacy name strings are dropped, since synergies covers that case.
+                            counteredBy = if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else if (o.has("badAgainst")) o.optJSONArray("badAgainst").toIntList() else emptyList(),
+                            counters = if (o.has("counters")) o.optJSONArray("counters").toIntList() else if (o.has("goodAgainst")) o.optJSONArray("goodAgainst").toIntList() else emptyList(),
+                            synergies = if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else if (o.has("goodWith")) o.optJSONArray("goodWith").toIntList() else if (o.has("bestPartners")) o.optJSONArray("bestPartners").toIntList() else emptyList(),
                             countersReason = o.optStr("countersReason"),
-                            // Parsed as IDs. Legacy name strings are dropped, since synergies covers that case.
-                            bestPartners = if (o.has("bestPartners")) o.optJSONArray("bestPartners").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             matchupDataSource = o.optStr("matchupDataSource"),
                             matchupDataUpdated = o.optStr("matchupDataUpdated"),
                             matchupDataWindow = o.optStr("matchupDataWindow"),
                             matchupDataRank = o.optStr("matchupDataRank"),
                             lore = o.optStr("lore"),
                             loreFirstParagraph = o.optStrNonBlank("loreFirstParagraph", o.optStr("lore")),
-                            goodAgainst = if (o.has("goodAgainst")) o.optJSONArray("goodAgainst").toIntList() else if (o.has("counters")) o.optJSONArray("counters").toIntList() else emptyList(),
-                            badAgainst = if (o.has("badAgainst")) o.optJSONArray("badAgainst").toIntList() else if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else emptyList(),
-                            goodWith = if (o.has("goodWith")) o.optJSONArray("goodWith").toIntList() else if (o.has("synergies")) o.optJSONArray("synergies").toIntList() else emptyList(),
                             tierUpdated = o.optStr("tierUpdated"), tierSource = o.optStr("tierSource"),
                             // Schema v2 ranking rows: scripts/build_hero_rankings.py folds the
                             // Rone `rankings` block's rows into the tier snapshot, so the rank
@@ -547,10 +547,6 @@ internal object JsonLoader {
                             badAgainstHeroes = if (o.has("badAgainstHeroes")) o.optJSONArray("badAgainstHeroes").toIntList() else emptyList(),
                             goodWithHeroes = if (o.has("goodWithHeroes")) o.optJSONArray("goodWithHeroes").toIntList() else if (o.has("synergiesHeroes")) o.optJSONArray("synergiesHeroes").toIntList() else emptyList(),
                             priceType = o.optStrNonBlank("priceType", "shop"), priceNote = o.optStr("priceNote"),
-                            counteredBy = if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else emptyList(),
-                            counters = if (o.has("counters")) o.optJSONArray("counters").toIntList() else emptyList(),
-                            synergiesHeroes = if (o.has("synergiesHeroes")) o.optJSONArray("synergiesHeroes").toIntList() else emptyList(),
-                            worksAgainstHeroes = if (o.has("worksAgainstHeroes")) o.optJSONArray("worksAgainstHeroes").toIntList() else emptyList(),
                             recommendedFor = if (o.has("recommendedFor")) o.optJSONArray("recommendedFor").toStringList() else emptyList(),
                             tags = if (o.has("tags")) o.optJSONArray("tags").toStringList() else emptyList(),
                             image = o.optStr("image"), portrait = o.optStr("portrait"),

@@ -34,13 +34,14 @@ from typing import Any
 
 try:  # package import (scripts.build_hero_rankings) used by the unit tests
     from .rone_assets import (
+        RONE_ATTRIBUTION,
+        iso_utc,
+    )
+    from .rone_assets import (
         atomic_write_json as _atomic_write_json,
     )
     from .rone_assets import (
         fraction as _fraction,
-    )
-    from .rone_assets import (
-        iso_utc,
     )
     from .rone_assets import (
         positive_int as _positive_int,
@@ -70,13 +71,14 @@ except ImportError:  # direct script execution: python3 scripts/build_hero_ranki
     )
 
     from rone_assets import (
+        RONE_ATTRIBUTION,
+        iso_utc,
+    )
+    from rone_assets import (
         atomic_write_json as _atomic_write_json,
     )
     from rone_assets import (
         fraction as _fraction,
-    )
-    from rone_assets import (
-        iso_utc,
     )
     from rone_assets import (
         positive_int as _positive_int,
@@ -353,7 +355,7 @@ def make_asset(
         "generatedAt": generated_text,
         "provider": "Rone Arena API",
         "sourceEndpoint": f"{source_base.rstrip('/')}{API_PATH}",
-        "attribution": "Statistics provided by Rone Arena API (arena.rone.dev).",
+        "attribution": RONE_ATTRIBUTION,
         "scope": {"rank": "all", "days": 7, "locale": "en"},
         "rateUnits": "fraction",
         "calculatorVersion": CALCULATOR_VERSION,

@@ -112,6 +112,6 @@ No background service, boot receiver, overlay, or screen should independently fe
 At the time this baseline was recorded:
 
 - `python3 scripts/validate_assets.py`: passed, with nine existing warnings (two recommended talent labels, seven legacy portrait files, and three missing optional equipment icons).
-- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v`: 327 tests passed in the current worktree.
+- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v`: 398 tests in 16 modules passed in the current worktree.
 - `GameDataSnapshot` parity for the typed contracts: 133 heroes and 101 items parse from the bundled generation with `DatasetDiagnostics.EMPTY`, and every record's typed tier/status/recipe value reproduces the previous string rule (`TypedDataContractTest`, `DatasetDiagnosticsTest`).
 - Android/Gradle validation was not available in the local environment because no Java runtime/JDK is installed. The missing Android build is explicitly not reported as passing.

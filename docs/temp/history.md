@@ -323,7 +323,7 @@ deleted files during a dry run.
 The two phases `IMPLEMENTATION_PLAN.md` had left open were implemented on one branch, behind the
 existing behaviour: no route changed, no test tag changed, no dataset value changed.
 
-- **`MainActivity` is platform wiring only** (540 → 65 lines): `enableEdgeToEdge`, the launch-time
+- **`MainActivity` is platform wiring only** (540 → 68 lines): `enableEdgeToEdge`, the launch-time
   `IntegrityGuard.assertUntampered`, the repository load before the first frame, the ViewModel
   factory, and the overlay-service intent. The composition root moved to `ui/AppRoot.kt`
   (`MLBBPlusApp`), the chrome (bottom bar / navigation rail / insets / 600 dp breakpoint) to

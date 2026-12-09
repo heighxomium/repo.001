@@ -52,7 +52,7 @@ This plan turns the repository assessment into verifiable work. It is not a reco
 
 **Status: implemented (PR #72), verified by CI run `48304761716` on head `6eb19d7`.**
 
-- Extract navigation graph from the Activity and reduce the Activity to lifecycle/platform wiring: `MainActivity` is 65 lines (edge-to-edge, launch gate, repository load, ViewModel factory, overlay intent). Composition is `ui/AppRoot.kt`; chrome is `ui/navigation/AppShell.kt`; the graph is `ui/navigation/AppNavHost.kt`; every navigation action is `ui/navigation/AppNavigator.kt`, the only holder of the `NavHostController`.
+- Extract navigation graph from the Activity and reduce the Activity to lifecycle/platform wiring: `MainActivity` is 68 lines (edge-to-edge, launch gate, repository load, ViewModel factory, overlay intent). Composition is `ui/AppRoot.kt`; chrome is `ui/navigation/AppShell.kt`; the graph is `ui/navigation/AppNavHost.kt`; every navigation action is `ui/navigation/AppNavigator.kt`, the only holder of the `NavHostController`.
 - Split large screens into feature-private sections only where that creates a stable API/test seam: six `<Feature>Sections.kt` files (Home, Heroes, HeroDetail, Items, ItemDetail, Settings) of `internal` section composables, each rendered directly by a new test against injected fixtures.
 - Keep shared design system components generic; move feature-specific cards out of `ui.components`: the hero tier chip is now `ui/screens/HeroTierBadge.kt`, typed on `HeroTier` rather than on a caller-formatted string.
 - Preserve overlay service, receiver, permission flow, and role preference state restoration: unchanged, and now owned by `MLBBPlusApp`'s effects instead of the Activity's.

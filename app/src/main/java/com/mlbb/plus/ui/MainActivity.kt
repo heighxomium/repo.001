@@ -403,6 +403,11 @@ private fun MLBBPlusApp(
                                 if (hero != null) {
                                     HeroDetailScreen(
                                         hero = hero,
+                                        liveHeroes = liveHeroes,
+                                        academy = dataSnapshot.academy,
+                                        items = dataSnapshot.items,
+                                        itemsById = dataSnapshot.itemsById,
+                                        heroesById = dataSnapshot.heroesById,
                                         onBack = { navController.popBackStack() },
                                         onHeroClick = { target ->
                                             navController.navigate(AppRoute.HeroDetailRoute(target.id))

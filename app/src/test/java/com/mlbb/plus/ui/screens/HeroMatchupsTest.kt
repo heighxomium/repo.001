@@ -41,7 +41,14 @@ class HeroMatchupsTest {
     private fun setHero(hero: Hero) {
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailScreen(
+                    hero = hero,
+                    liveHeroes = GameData.liveHeroes,
+                    academy = GameData.academy,
+                    items = GameData.items,
+                    itemsById = GameData.itemsById,
+                    heroesById = GameData.heroesById
+                )
             }
         }
     }

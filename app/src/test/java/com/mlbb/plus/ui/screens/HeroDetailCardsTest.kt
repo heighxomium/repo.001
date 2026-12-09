@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.screens
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -47,11 +48,23 @@ class HeroDetailCardsTest {
         }
     }
 
+    @Composable
+    private fun HeroDetailFixtureScreen(hero: Hero) {
+        HeroDetailScreen(
+            hero = hero,
+            liveHeroes = GameData.liveHeroes,
+            academy = GameData.academy,
+            items = GameData.items,
+            itemsById = GameData.itemsById,
+            heroesById = GameData.heroesById
+        )
+    }
+
     @Test
     fun skillsAndLoreStartCollapsedAndToggleIndependently() {
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailFixtureScreen(hero)
             }
         }
 
@@ -86,7 +99,7 @@ class HeroDetailCardsTest {
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailFixtureScreen(hero)
             }
         }
 
@@ -113,7 +126,7 @@ class HeroDetailCardsTest {
     fun collapsedSkillsKeepThePrioritySummaryVisible() {
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = hero)
+                HeroDetailFixtureScreen(hero)
             }
         }
 
@@ -142,7 +155,7 @@ class HeroDetailCardsTest {
 
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = fourAbilityHero)
+                HeroDetailFixtureScreen(fourAbilityHero)
             }
         }
 
@@ -164,7 +177,7 @@ class HeroDetailCardsTest {
         }
         composeRule.setContent {
             MLBBPlusTheme {
-                HeroDetailScreen(hero = enriched)
+                HeroDetailFixtureScreen(enriched)
             }
         }
         composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()

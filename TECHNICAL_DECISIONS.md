@@ -23,7 +23,7 @@ Decision records below distinguish currently implemented choices from recommende
 ## TD-003 — Introduce a single explicit data repository before broader DI
 
 - **Status:** Repository seam implemented; consumer adoption remains in progress.
-- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected `GameDataSummaryProvider`; `MainActivity` loads/passes the snapshot to Compose, and `HeroesScreen`, `ItemsScreen`, `HomeScreen`, and `PatchNotesScreen` accept data inputs rather than reading the global facade. Keep `GameData` during migration; move remaining feature readers incrementally. Do not add Hilt/Koin yet.
+- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected `GameDataSummaryProvider`; `MainActivity` loads/passes the snapshot to Compose, and `HeroesScreen`, `ItemsScreen`, `HomeScreen`, `PatchNotesScreen`, and `HeroDetailScreen` accept data inputs rather than reading the global facade. Keep `GameData` during migration; move remaining feature readers incrementally. Do not add Hilt/Koin yet.
 - **Why:** Data ownership and test seams are the central boundary problem; a DI framework would not by itself fix the singleton.
 - **Alternatives:** Keep `GameData` indefinitely; introduce per-file repositories and a DI container immediately.
 - **Prevents:** More screens acquiring direct dependencies on static mutable state, Android `Context`, or parsers.

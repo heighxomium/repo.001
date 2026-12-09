@@ -171,7 +171,7 @@ private fun JSONObject.optStr(key: String, def: String = ""): String {
 private fun JSONObject.optStrNonBlank(key: String, def: String): String =
     optStr(key, def).ifBlank { def }
 
-object JsonLoader {
+internal object JsonLoader {
 
     /** Asset paths reported in diagnostics, so an issue names the file it came from. */
     private const val HEROES_CATALOG = "catalog/heroes.json"

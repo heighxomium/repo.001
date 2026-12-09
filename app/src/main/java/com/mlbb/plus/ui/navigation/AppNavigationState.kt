@@ -16,14 +16,14 @@ import kotlin.reflect.KClass
 
 /** The route types this destination itself matches, as a plain set. */
 internal fun NavDestination?.activeRoutes(): Set<KClass<out AppRoute>> = setOfNotNull(
-    AppRoute.HomeRoute::class.takeIf { hasRoute<AppRoute.HomeRoute>() },
-    AppRoute.HeroesRoute::class.takeIf { hasRoute<AppRoute.HeroesRoute>() },
-    AppRoute.HeroDetailRoute::class.takeIf { hasRoute<AppRoute.HeroDetailRoute>() },
-    AppRoute.ItemsRoute::class.takeIf { hasRoute<AppRoute.ItemsRoute>() },
-    AppRoute.ItemDetailRoute::class.takeIf { hasRoute<AppRoute.ItemDetailRoute>() },
-    AppRoute.PatchRoute::class.takeIf { hasRoute<AppRoute.PatchRoute>() },
-    AppRoute.SettingsRoute::class.takeIf { hasRoute<AppRoute.SettingsRoute>() },
-    AppRoute.KnowledgeBaseRoute::class.takeIf { hasRoute<AppRoute.KnowledgeBaseRoute>() }
+    AppRoute.HomeRoute::class.takeIf { this?.hasRoute<AppRoute.HomeRoute>() == true },
+    AppRoute.HeroesRoute::class.takeIf { this?.hasRoute<AppRoute.HeroesRoute>() == true },
+    AppRoute.HeroDetailRoute::class.takeIf { this?.hasRoute<AppRoute.HeroDetailRoute>() == true },
+    AppRoute.ItemsRoute::class.takeIf { this?.hasRoute<AppRoute.ItemsRoute>() == true },
+    AppRoute.ItemDetailRoute::class.takeIf { this?.hasRoute<AppRoute.ItemDetailRoute>() == true },
+    AppRoute.PatchRoute::class.takeIf { this?.hasRoute<AppRoute.PatchRoute>() == true },
+    AppRoute.SettingsRoute::class.takeIf { this?.hasRoute<AppRoute.SettingsRoute>() == true },
+    AppRoute.KnowledgeBaseRoute::class.takeIf { this?.hasRoute<AppRoute.KnowledgeBaseRoute>() == true }
 )
 
 /** The route types of this destination and its parents, so a detail screen still selects its tab. */

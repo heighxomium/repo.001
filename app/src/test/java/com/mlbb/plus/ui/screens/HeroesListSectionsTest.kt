@@ -43,8 +43,9 @@ class HeroesListSectionsTest {
         val sections = entries.filterIsInstance<HeroListEntry.Section>()
         assertEquals(listOf("S+", "A", "UNPUBLISHED"), sections.map { it.tier.display })
         assertEquals(listOf(2, 1, 1), sections.map { it.count })
+        // Rows follow their band (1 and 3 are both S+), which is what the grouped list renders.
         assertEquals(
-            listOf(1, 2, 3, 4),
+            listOf(1, 3, 2, 4),
             entries.filterIsInstance<HeroListEntry.Row>().map { it.hero.id }
         )
         assertEquals(4 + sections.size, entries.size)

@@ -65,8 +65,8 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.GradientHairline
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
-import com.mlbb.plus.ui.model.GameData
 import com.mlbb.plus.ui.model.GuideFile
+import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.model.HeroPick
 import com.mlbb.plus.ui.model.RoleTypes
@@ -79,6 +79,9 @@ import com.mlbb.plus.ui.icons.AppIcons
 @Composable
 fun HomeScreen(
     selectedRole: String,
+    guide: GuideFile?,
+    patchVersion: String,
+    heroesById: Map<Int, Hero>,
     onRoleChange: (String) -> Unit,
     selectedRoleType: String,
     onRoleTypeChange: (String) -> Unit,
@@ -89,9 +92,8 @@ fun HomeScreen(
     onHeroClick: (Int) -> Unit,
 ) {
     val roles = remember { RoleTypes.roles }
-    val typeIds = remember(selectedRole) { RoleTypes.typesFor(selectedRole) }
-    val shortPatch = GameData.patchNotes.shortVersion
-    val guide = GameData.guides[selectedRole]
+    val typeIds = remember(guide) { guide?.types?.map { it.id }.orEmpty() }
+    val shortPatch = patchVersion
     val guidePatch = guide?.patch?.substringBefore("-")?.ifBlank { shortPatch } ?: shortPatch
     val guideType = guide?.type(selectedRoleType) ?: guide?.types?.firstOrNull()
     val haptics = LocalHapticFeedback.current
@@ -128,6 +130,8 @@ fun HomeScreen(
                     typeIds = typeIds,
                     guide = guide,
                     guideType = guideType,
+                    patchVersion = shortPatch,
+                    heroesById = heroesById,
                     onRoleChange = onRoleChange,
                     onRoleTypeChange = onRoleTypeChange,
                     overlayGranted = overlayGranted,
@@ -193,6 +197,7 @@ internal fun HomeRoleSelectors(
     selectedRoleType: String,
     roles: List<String>,
     typeIds: List<String>,
+    typeLabelFor: (String) -> String,
     onRoleChange: (String) -> Unit,
     onRoleTypeChange: (String) -> Unit
 ) {
@@ -212,7 +217,7 @@ internal fun HomeRoleSelectors(
                     labelRes = R.string.label_playstyle,
                     selectedOption = selectedRoleType,
                     options = typeIds,
-                    displayFor = { RoleTypes.labelFor(selectedRole, it) },
+                    displayFor = typeLabelFor,
                     onSelect = onRoleTypeChange,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "home_playstyle_dropdown"
@@ -236,7 +241,7 @@ internal fun HomeRoleSelectors(
                     labelRes = R.string.label_playstyle,
                     selectedOption = selectedRoleType,
                     options = typeIds,
-                    displayFor = { RoleTypes.labelFor(selectedRole, it) },
+                    displayFor = typeLabelFor,
                     onSelect = onRoleTypeChange,
                     modifier = Modifier.weight(1f),
                     testTag = "home_playstyle_dropdown"
@@ -275,6 +280,8 @@ private fun RolePanel(
     typeIds: List<String>,
     guide: GuideFile?,
     guideType: GuideType?,
+    patchVersion: String,
+    heroesById: Map<Int, Hero>,
     onRoleChange: (String) -> Unit,
     onRoleTypeChange: (String) -> Unit,
     overlayGranted: Boolean,
@@ -291,7 +298,7 @@ private fun RolePanel(
     val backgroundStartLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { onBackgroundStartReturned() }
-    val livePatch = GameData.patchNotes.shortVersion
+    val livePatch = patchVersion
     val guideStale = guide != null && guide.patch.isNotBlank() &&
         guide.patch.substringBefore("-") != livePatch
 
@@ -384,6 +391,7 @@ private fun RolePanel(
                     selectedRoleType = selectedRoleType,
                     roles = roles,
                     typeIds = typeIds,
+                    typeLabelFor = { guide?.type(it)?.shortLabel ?: it },
                     onRoleChange = onRoleChange,
                     onRoleTypeChange = onRoleTypeChange
                 )
@@ -403,7 +411,7 @@ private fun RolePanel(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    GuideTypeBriefing(guideType = guideType, onHeroClick = onHeroClick)
+                    GuideTypeBriefing(guideType = guideType, heroesById = heroesById, onHeroClick = onHeroClick)
                 }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -496,7 +504,11 @@ private fun RolePanel(
 }
 
 @Composable
-private fun GuideTypeBriefing(guideType: GuideType, onHeroClick: (Int) -> Unit) {
+private fun GuideTypeBriefing(
+    guideType: GuideType,
+    heroesById: Map<Int, Hero>,
+    onHeroClick: (Int) -> Unit
+) {
     val ext = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
         if (guideType.winCondition.isNotBlank()) {
@@ -512,7 +524,7 @@ private fun GuideTypeBriefing(guideType: GuideType, onHeroClick: (Int) -> Unit) 
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
             ) {
-                guideType.heroes.forEach { pick -> PickChip(pick, onHeroClick) }
+                guideType.heroes.forEach { pick -> PickChip(pick, heroesById, onHeroClick) }
             }
         }
 
@@ -571,8 +583,12 @@ private fun BriefLine(label: String, text: String, color: Color, icon: ImageVect
 }
 
 @Composable
-private fun PickChip(pick: HeroPick, onHeroClick: (Int) -> Unit) {
-    val hero = pick.heroId?.let { GameData.heroesById[it] }
+private fun PickChip(
+    pick: HeroPick,
+    heroesById: Map<Int, Hero>,
+    onHeroClick: (Int) -> Unit
+) {
+    val hero = pick.heroId?.let { heroesById[it] }
     Surface(
         modifier = Modifier
             .width(if (pick.note.isBlank()) 132.dp else 188.dp)

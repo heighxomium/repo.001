@@ -355,6 +355,9 @@ private fun MLBBPlusApp(
                             composable<AppRoute.HomeRoute> {
                                 HomeScreen(
                                     selectedRole = uiState.selectedRole,
+                                    guide = dataSnapshot.guides[uiState.selectedRole],
+                                    patchVersion = dataSnapshot.patchNotes.shortVersion,
+                                    heroesById = dataSnapshot.heroesById,
                                     onRoleChange = { viewModel.selectRole(it, ctx) },
                                     selectedRoleType = uiState.selectedRoleType,
                                     onRoleTypeChange = { viewModel.selectRoleType(it, ctx) },

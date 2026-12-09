@@ -51,6 +51,7 @@ class HomeRoleSelectorsTest {
                         selectedRoleType = "initiator",
                         roles = listOf("Roam", "Jungle"),
                         typeIds = listOf("initiator", "tank"),
+                        typeLabelFor = { it },
                         onRoleChange = {},
                         onRoleTypeChange = {}
                     )

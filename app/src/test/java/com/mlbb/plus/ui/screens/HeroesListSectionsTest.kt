@@ -3,9 +3,7 @@ package com.mlbb.plus.ui.screens
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToString
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroTier
 import com.mlbb.plus.ui.model.HeroTrendDay
@@ -13,7 +11,6 @@ import com.mlbb.plus.ui.model.TierBand
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,12 +86,9 @@ class HeroesListSectionsTest {
     fun aSectionHeaderShowsTheBandLabelAndItsSize() {
         setHeader(HeroTier.parse("S+"), count = 3)
 
-        // JUnit assertions rather than the Compose ones: their message is one line, so a CI
-        // annotation carries what was actually rendered instead of "Failed: assertExists."
-        val tree = renderedTree()
-        assertTrue("expected the S+ band tag; tree=$tree", tree.contains("heroes_section_s+"))
-        assertTrue("expected the S+ badge label; tree=$tree", tree.contains("S+"))
-        assertTrue("expected the band size; tree=$tree", tree.contains("3 heroes"))
+        composeRule.onNodeWithTag("heroes_section_s+").assertExists()
+        composeRule.onNodeWithText("S+").assertExists()
+        composeRule.onNodeWithText("3 heroes").assertExists()
     }
 
     @Test
@@ -113,20 +107,6 @@ class HeroesListSectionsTest {
         }
         composeRule.waitForIdle()
     }
-
-    /**
-     * The rendered semantics tree on one line, so a failure message says what was actually there:
-     * CI reports only the first line of an assertion message, and the Compose matchers put their
-     * reason on later lines.
-     */
-    private fun renderedTree(): String =
-        composeRule.onRoot()
-            .printToString(maxDepth = 20)
-            .lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .joinToString(" | ")
-            .take(1500)
 
     @Test
     fun aListRowRendersTheInjectedHeroAndEmitsItOnClick() {

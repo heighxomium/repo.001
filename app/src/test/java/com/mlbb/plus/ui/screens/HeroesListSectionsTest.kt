@@ -1,12 +1,11 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroTier
 import com.mlbb.plus.ui.model.HeroTrendDay
@@ -92,11 +91,10 @@ class HeroesListSectionsTest {
 
         // JUnit assertions rather than the Compose ones: their message is one line, so a CI
         // annotation carries what was actually rendered instead of "Failed: assertExists."
-        val tags = renderedTestTags()
-        val texts = renderedTexts()
-        assertTrue("expected the S+ band tag, rendered tags=$tags", "heroes_section_s+" in tags)
-        assertTrue("expected the S+ badge label, rendered texts=$texts", "S+" in texts)
-        assertTrue("expected the band size, rendered texts=$texts", "3 heroes" in texts)
+        val tree = renderedTree()
+        assertTrue("expected the S+ band tag; tree=$tree", tree.contains("heroes_section_s+"))
+        assertTrue("expected the S+ badge label; tree=$tree", tree.contains("S+"))
+        assertTrue("expected the band size; tree=$tree", tree.contains("3 heroes"))
     }
 
     @Test
@@ -116,19 +114,19 @@ class HeroesListSectionsTest {
         composeRule.waitForIdle()
     }
 
-    /** Every test tag in the rendered tree, for a failure message that says what was there. */
-    private fun renderedTestTags(): List<String?> =
-        composeRule
-            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.TestTag), useUnmergedTree = true)
-            .fetchSemanticsNodes()
-            .map { it.config.getOrNull(SemanticsProperties.TestTag) }
-
-    /** Every text string in the rendered tree, for a failure message that says what was there. */
-    private fun renderedTexts(): List<String> =
-        composeRule
-            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
-            .fetchSemanticsNodes()
-            .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }
+    /**
+     * The rendered semantics tree on one line, so a failure message says what was actually there:
+     * CI reports only the first line of an assertion message, and the Compose matchers put their
+     * reason on later lines.
+     */
+    private fun renderedTree(): String =
+        composeRule.onRoot()
+            .printToString(maxDepth = 20)
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" | ")
+            .take(1500)
 
     @Test
     fun aListRowRendersTheInjectedHeroAndEmitsItOnClick() {

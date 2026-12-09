@@ -80,6 +80,10 @@ python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk
     --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json
 ```
 
+The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../../TECHNICAL_DECISIONS.md) records how a check that cannot run is reported instead.
+
+Where the Kotlin side is edited without a JDK, the insurance is to copy an existing test's call shape rather than recall an API. Concretely: `assertExists()` and `assertDoesNotExist()` are **members** of `SemanticsNodeInteraction` and take no import, while `assertIsDisplayed()`, `assertWidthIsEqualTo()` and `assertContentDescriptionContains()` are extensions in `androidx.compose.ui.test` and do. An invented import is a compile error that only CI sees — it took the whole `ci` job down on 2026-12-09 without running a single test.
+
 `release.yml` runs the same commands on every push and PR (`python-tests`, `ci`) and the full chain on manual dispatch ([`pipeline.md` §2](pipeline.md#2-running-a-refresh)).
 
 On the device: **Settings → HARDENING LANES** must read the expected verdict (§3); **Settings → Game datasets** lists the installed dataset versions; **Settings → Data status & troubleshooting** inspects every bundled dataset and guide version. Then **Home → Launch Widget** and confirm the guide bubble appears.

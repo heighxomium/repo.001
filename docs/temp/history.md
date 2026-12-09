@@ -405,11 +405,11 @@ against the source; the real component list now includes `ExplorerToolbar` and
 
 ## 3. Open items (as recorded on the roadmap, 2026-11-27, plus later)
 
-Status was recorded on 27 Nov 2026 unless a later date is given; "done" was re-verified against the code on 2026-12-05.
+Status was recorded on 27 Nov 2026 unless a later date is given; "done" was re-verified against the code on 2026-12-05, and this list was re-verified again on 2026-12-09 during the PR #72 documentation pass.
 
 - [ ] Decide whether the ten `items.json.patchChanges` entries should be surfaced on the Patch screen or stay asset-only (avoid duplicating the hero/equipment manifests); also the dangling `items_portraits.md` pointer inside `patchChanges`.
-- [ ] Collapse the duplicated hero relationship fields (`counters` / `counteredBy` / `synergies` vs `goodAgainst` / `badAgainst` / `goodWith` / `bestPartners`) into one canonical pair.
-- [ ] Consolidate the duplicated guide JSON parsing so screen summaries and overlay execution cannot diverge.
+- [ ] Collapse the duplicated hero relationship fields into one canonical pair — **narrower than first recorded** (re-verified 2026-12-09): the bundled `heroes/synergies.json` rows carry only the canonical keys (`counters`, `counteredBy`, `countersReason`, `winRateDelta`, `synergies`), so the duplication is now in the *model*, not the data. `Models.kt` still declares `bestPartners`, `goodAgainst`, `badAgainst` and `goodWith` as fields the alias spellings are synthesised into at load. Dropping them is a loader + model change with no asset change.
+- [x] Consolidate the duplicated guide JSON parsing so screen summaries and overlay execution cannot diverge — done, re-verified 2026-12-09: `GuideLoader.loadAll` has exactly one caller (`AssetGameDataRepository`), and the overlay reads the typed `GuideFile` from that snapshot. `ui/widgets/` contains no JSON or asset reads at all; `GuideModel.kt` is overlay-specific objective maths over the shared model.
 - [ ] Visible data-freshness / source-details screen and a consistent stale-data warning.
 - [ ] Patch-by-patch review of the Jungle, Mid, Gold and EXP guides (still carrying 2026-11-20 metadata).
 - [x] Versioned data-update pipeline with integrity checks, rollback and offline fallback — done 2026-12-05 (`DatasetStore` generations + `DatasetUpdater`).

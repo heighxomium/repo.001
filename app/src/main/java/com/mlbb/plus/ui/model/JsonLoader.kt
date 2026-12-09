@@ -157,6 +157,7 @@ private fun JSONObject.optStr(key: String, def: String = ""): String {
     return when (val value = opt(key)) {
         is String -> value
         is Number, is Boolean -> value.toString()
+        null -> def
         else -> def
     }
 }

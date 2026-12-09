@@ -24,14 +24,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private val emptyAppStateProvider = object : GameDataAppStateProvider {
+    override fun currentSummary() = GameDataSummary(false, 0, 0, "")
+    override fun currentGuides() = emptyMap<String, GuideFile>()
+}
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class IntegrityPolicyTest {
-
-    private val emptyDataProvider = object : GameDataAppStateProvider {
-        override fun currentSummary() = GameDataSummary(false, 0, 0, "")
-        override fun currentGuides() = emptyMap<String, GuideFile>()
-    }
 
     // The real SHA-256 of the committed test certificate, as embedded by
     // app/build.gradle.kts. Lower-case input must still match (hex compare is case-insensitive).
@@ -278,7 +278,7 @@ class IntegrityChecksTest {
         // race Dispatchers.IO the way a real thread pool would.
         val viewModel = AppViewModel(
             ioDispatcher = UnconfinedTestDispatcher(),
-            appStateDataProvider = emptyDataProvider
+            appStateDataProvider = emptyAppStateProvider
         )
         viewModel.refreshIntegrity(context)
         val state = viewModel.uiState.value
@@ -291,7 +291,7 @@ class IntegrityChecksTest {
     fun `viewModel keeps an existing report unless forced`() {
         val viewModel = AppViewModel(
             ioDispatcher = UnconfinedTestDispatcher(),
-            appStateDataProvider = emptyDataProvider
+            appStateDataProvider = emptyAppStateProvider
         )
         viewModel.refreshIntegrity(context)
         val first = viewModel.uiState.value.integrityReport

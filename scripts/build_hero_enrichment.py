@@ -323,10 +323,12 @@ def project_matchups(
     allies.sort(key=lambda row: (-row[1], row[0]))
     deltas = {str(pair_id): rounded(delta) for pair_id, delta in beaten + loses_to + allies}
 
-    # Schema v2: the three measured lists carry the relationship; the loader
-    # synthesises the alias spellings (goodAgainst/badAgainst/goodWith/
-    # bestPartners) from them, so they are not written twice. Provenance is
-    # hoisted to the document-level `matchupMeta` block by stage_matchups.
+    # Schema v2: the three measured lists are the only spelling written. The alias
+    # names a generation used to carry (goodAgainst/badAgainst/goodWith/bestPartners)
+    # are folded into these three by JsonLoader, which keeps a downloaded older
+    # generation readable without storing one relation twice; validate_assets.py
+    # fails on a record that writes both. Provenance is hoisted to the
+    # document-level `matchupMeta` block by stage_matchups.
     return {
         "id": hero_id,
         "counters": [pair_id for pair_id, _ in beaten[:MATCHUP_LIST_SIZE]],

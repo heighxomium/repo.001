@@ -9,7 +9,7 @@ This plan turns the repository assessment into verifiable work. It is not a reco
 - Inventory current user-facing flows, Android/Kotlin code, data/assets, Python producers, tests, build config, and workflows.
 - Preserve the complete asset/data contract documented in `docs/main/data.md` and source pipeline in `docs/main/pipeline.md`.
 - Record architecture weaknesses and risks in [`REPOSITORY_ASSESSMENT.md`](REPOSITORY_ASSESSMENT.md).
-- Capture local checks: 327 Python tests pass; asset validation passes with nine warnings; Ruff 0.17.6 passes; Android/Gradle tasks blocked by missing Java.
+- Capture local checks: 398 Python tests pass; asset validation passes with nine warnings; Ruff 0.17.6 passes; Android/Gradle tasks blocked by missing Java.
 
 **Exit gate:** assessment describes actual code/data and marks unavailable checks honestly.
 

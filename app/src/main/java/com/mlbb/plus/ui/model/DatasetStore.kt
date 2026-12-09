@@ -341,6 +341,9 @@ object DatasetStore {
             listOf("coreItems", "coreBuild").forEach { key ->
                 requireIdReferences(hero, key, itemIds, "Hero ${hero.optString("name")} -> item")
             }
+            // Canonical spellings plus the legacy ones: a downloaded generation may predate
+            // the collapse to one spelling per relation, and an absent key is skipped, so
+            // validating both costs nothing and still catches a bad id in either.
             listOf("counters", "counteredBy", "synergies", "bestPartners", "goodAgainst", "badAgainst", "goodWith")
                 .forEach { key -> requireIdReferences(hero, key, heroIds, "Hero ${hero.optString("name")} -> hero") }
         }

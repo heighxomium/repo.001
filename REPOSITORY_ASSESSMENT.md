@@ -35,7 +35,7 @@ The repository already contains extensive structured data and media. This work i
 
 - One Android module is appropriate for this app's current size and deployment model; there is no evidence that separate Gradle modules would pay for their build and dependency overhead yet.
 - The app has a strong offline-first asset story and a validated, staged update mechanism rather than ad hoc partial file replacement.
-- Asset producers are replayable and extensively tested; the Python suite now has 327 tests, including signing-hygiene regression coverage.
+- Asset producers are replayable and extensively tested; the Python suite now has 398 tests, including signing-hygiene, CI-summary and attribution-sync regression coverage.
 - The JSON contract includes source metadata, ids, versions, optional fields, and cross-reference validation.
 - Existing UI has broad behavioral tests, including navigation, search, data model relationships, overlay widgets, and security policy.
 - The public test signing key is explicitly treated as test-only in the app. The unused tracked `default.p12` and `secrets.txt` were removed from the working tree. `secrets.txt` included encoded keystore material and password entries; treat the associated key as compromised, rotate/revoke it if it was used, and remember that removal does not erase Git history.

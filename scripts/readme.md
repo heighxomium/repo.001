@@ -19,7 +19,7 @@ nothing here is imported by the Android app.
 | `sync_attribution.py` | Rewrites the provider credit Rone's terms prescribe into already-generated assets; idempotent, and changes nothing else in a file |
 | `ci_summary.py` | Renders the `ci` job's test, lint and APK diagnostics into the GitHub Actions job summary (storage-free; artifact quota is exhausted) |
 | `_migrate_split.py` | One-off migration that decomposed the flat catalogues into the current concern-based sidecars; refuses to run when the targets already exist. Kept as the record of that split, not part of any refresh |
-| `tests/` | The suite: 350 offline tests in 15 modules — one per producer/module above plus the fetch discipline, release-signing hygiene, release mirror, CI summary and sentinel-compile contracts |
+| `tests/` | The suite: 398 offline tests in 16 modules — one per producer/module above plus the fetch discipline, release-signing hygiene, release mirror, CI summary, attribution sync and sentinel-compile contracts |
 | `testdata/` | Small fixtures (JNI stub header) used by the sentinel compile test |
 
 **Do not put here:** app assets (they live in `app/src/main/assets`), captured API

@@ -26,7 +26,7 @@ class HeroDetailInputsTest {
     @Test
     fun matchupsResolveTheProvidedHeroIndexAndEmitTheSelectedHero() {
         val peer = Hero(id = 994, name = "Injected matchup")
-        val hero = Hero(id = 993, name = "Injected subject", goodWith = listOf(peer.id))
+        val hero = Hero(id = 993, name = "Injected subject", synergies = listOf(peer.id))
         var clickedHero: Hero? = null
 
         composeRule.setContent {

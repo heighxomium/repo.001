@@ -395,6 +395,72 @@ screen draws its own back affordance from its `onBack` parameter), and the repos
 against the source; the real component list now includes `ExplorerToolbar` and
 `Modifier.screenBackground`, which the doc had omitted.
 
+### 2026-12-09 (later) — CI step summary, provider credit, and the data/content list
+
+Three lists from the post-merge review, on one branch. Hardware-only and secret-only
+verification was out of scope by instruction; so was the security list (the key material
+in the removed `app/keystore/secrets.txt` is still in history and still needs rotating).
+
+**The always-failing `ci` artifact step.** `upload-artifact` ran on every `ci` job and failed
+every time — GitHub meters artifact storage on private repositories and the account quota was
+exhausted, so the step could only ever add a red ❌ and an annotation to a green build. It is
+now opt-in (`workflow_dispatch` input `upload_ci_artifacts`, default false, `continue-on-error`,
+7-day retention), and the job's real output goes somewhere that always works:
+`scripts/ci_summary.py` parses the JUnit XML, the lint XML and the APK sizes and appends a
+`$GITHUB_STEP_SUMMARY` table (unit-test totals and failed names, lint findings by severity,
+debug APK size, and an explicit line when an artifact was not uploaded). It runs `if: always()`
+and exits 0 even when the build failed, so a red job still produces a readable summary.
+
+**Provider credit (Rone).** The attribution sentence lived in six places as six strings. It is
+now one constant, `RONE_ATTRIBUTION` in `scripts/rone_assets.py`, imported by all three
+producers; `LEGACY_RONE_ATTRIBUTIONS` names the wording it replaced, and `validate_assets.py`
+fails on a producer restating the sentence, on an asset field that names Rone but differs from
+it, on the superseded wording surviving anywhere in the assets (list elements count — the
+walker used to skip strings nested in lists), and on `strings.xml` drift. The six baked
+occurrences were rewritten by `scripts/sync_attribution.py` (exact-match, `atomic_write_json`,
+idempotent, `--dry-run`), not by re-running the producers, which would have needed a live crawl
+and churned unrelated rows. Credit is now visible where the data is read: the Heroes list
+(`heroes_provenance`), the Settings dataset card (`dataset_card_attribution`), Hero Detail
+(`provenance_statistics`) and Home's tier row (`home_tier_provenance`, shown only when a chip
+took the tier fallback). `rone_client.py`'s User-Agent gained a contact address
+(`heighxomium@users.noreply.github.com`), which the provider's terms ask for.
+
+**Four stale lane guides.** `exp`, `gold`, `jungle` and `mid` still carried the 2026-11-20 seed
+metadata while `roam` had been audited against patch 2.2.23 — including the game facts every
+lane repeats: objective timers, the Turtle cap, Lord's spawn rule, turret-shield wording,
+battle-spell notes. The four were re-aligned to roam's audited blocks (24 leaf paths each, exactly the
+shared ones — lane picks, types, steps and playstyle prose were left alone), bumped to
+`version` 1.1 / `updated` 2026-12-09, with a `changelog` entry naming the re-alignment and
+recording that lane content itself is still unaudited. `meta.based_on` says the same, so nobody
+reads the bump as a content review that did not happen. One real bug came out of it: the Turtle
+tracker stopped at 3 because `parseObjectiveTimers` defaulted `max_count` to 3, and the game
+allows 4 — `Guides.kt`'s default now matches the audited block. The guides have no producer and
+no API path, so the only durable guard is the validator, which now diffs the shared blocks
+across all five lanes leaf by leaf and names up to four differing paths.
+
+**Duplicated relationship fields.** `Hero` declared seven relation lists for three relations and
+`Item` eleven keys for three; four hero fields were read by nothing, and 23 items' counter lists
+went unread because the legacy item-scoped `counters` key held *hero* ids while the loader
+preferred the empty canonical `goodAgainst`. Collapsed to one field per relation (TD-013), with
+the legacy spellings folded in at parse time so a pre-collapse generation downloaded from the CDN
+still resolves, and validator rules that fail on a record storing one relation twice, warn on a
+disagreeing pair or a wrong-id-space key, and fail on an id in neither catalogue.
+`items/matchup.json` lost 500 duplicate keys (44.8 → 25.8 KB) and both catalogue glossaries now
+document the canonical spelling. Five items were the one case the collapse could not settle
+mechanically and were dropped rather than merged — the evidence is in `data.md` §4.
+
+**`items.json.patchChanges`.** Decided: it stays asset-only. The ten entries record how each
+sidecar was built and what it replaced, which is provenance for a reader of the JSON; the Patch
+screen reads item changes from `patches/latest.json`, and surfacing the same text there would
+duplicate the hero and equipment manifests `catalog/heroes.json` already publishes. The dangling
+pointer was fixed: entry 8 named a `docs/main/items_portraits.md` that was never written and now
+names the portrait path, the fetch stage and the validator check.
+
+Counts after this round: **398 Python tests in 16 modules**, **300 JVM test methods in 47 files**,
+`validate_assets.py` passing with the same nine warnings as before it (two talent labels, seven
+curated portraits, three unfetched equipment icons). The Kotlin edits are not compiled locally —
+no JDK in this environment — so CI is the gate, as recorded in TD-010.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.
@@ -407,11 +473,11 @@ against the source; the real component list now includes `ExplorerToolbar` and
 
 Status was recorded on 27 Nov 2026 unless a later date is given; "done" was re-verified against the code on 2026-12-05, and this list was re-verified again on 2026-12-09 during the PR #72 documentation pass.
 
-- [ ] Decide whether the ten `items.json.patchChanges` entries should be surfaced on the Patch screen or stay asset-only (avoid duplicating the hero/equipment manifests); also the dangling `items_portraits.md` pointer inside `patchChanges`.
-- [ ] Collapse the duplicated hero relationship fields into one canonical pair — **narrower than first recorded** (re-verified 2026-12-09): the bundled `heroes/synergies.json` rows carry only the canonical keys (`counters`, `counteredBy`, `countersReason`, `winRateDelta`, `synergies`), so the duplication is now in the *model*, not the data. `Models.kt` still declares `bestPartners`, `goodAgainst`, `badAgainst` and `goodWith` as fields the alias spellings are synthesised into at load. Dropping them is a loader + model change with no asset change.
+- [x] Decide whether the ten `items.json.patchChanges` entries should be surfaced on the Patch screen or stay asset-only — **decided 2026-12-09: asset-only.** They record how each sidecar was built and what it replaced; the Patch screen reads item changes from `patches/latest.json`, and rendering the same text there would duplicate the hero and equipment manifests `catalog/heroes.json` already publishes. The dangling pointer is fixed (entry 8 now names `assets/items/portraits/<itemId>.webp`, `build_image_assets.py --stage items --fetch` and `validate_assets.py`). See `data.md` §4.
+- [x] Collapse the duplicated hero relationship fields into one canonical pair — **done 2026-12-09, and wider than the 2026-12-09 re-check suggested**: the hero duplication was in the *model* (`bestPartners`, `goodAgainst`, `badAgainst`, `goodWith` declared but unread), while the item side was duplicated in the *data* too — `items/matchup.json` carried up to eleven relation keys for three relations, and 23 items' `counters` lists held hero ids that nothing read. One field per relation per entity now, legacy spellings folded in at parse time so a downloaded pre-collapse generation still resolves (TD-013), with validator rules for a doubled, disagreeing or wrong-id-space relation.
 - [x] Consolidate the duplicated guide JSON parsing so screen summaries and overlay execution cannot diverge — done, re-verified 2026-12-09: `GuideLoader.loadAll` has exactly one caller (`AssetGameDataRepository`), and the overlay reads the typed `GuideFile` from that snapshot. `ui/widgets/` contains no JSON or asset reads at all; `GuideModel.kt` is overlay-specific objective maths over the shared model.
 - [ ] Visible data-freshness / source-details screen and a consistent stale-data warning.
-- [ ] Patch-by-patch review of the Jungle, Mid, Gold and EXP guides (still carrying 2026-11-20 metadata).
+- [x] Patch-by-patch review of the Jungle, Mid, Gold and EXP guides — **partly closed 2026-12-09**: the four lanes' shared game facts (objective timers, Turtle cap, Lord spawn rule, turret-shield and battle-spell notes) were re-aligned to the audited roam blocks and are now diffed across all five lanes by `validate_assets.py`; the lanes' own picks, types, steps and playstyle prose are still unaudited seed content, and `meta.based_on` says so.
 - [x] Versioned data-update pipeline with integrity checks, rollback and offline fallback — done 2026-12-05 (`DatasetStore` generations + `DatasetUpdater`).
 - [x] ABI filtering for release size — done (`arm64-v8a` only).
 - [ ] Accessibility, large text, landscape and tablet/foldable layouts verified on real devices.

@@ -9,6 +9,9 @@ Checks (offline, no network):
   - Item buildPathIds/buildsInto references resolve in the item catalogue
   - Every local image path resolves to a bundled file
   - Matchup arrays: no self-links, no duplicates, all IDs resolve
+  - One spelling per relation: a record storing the same relation under two names
+    fails when the values agree, warns when they disagree; an item relation key
+    whose ids belong to the other catalogue is reported
   - Guide hero picks resolve to the hero catalogue by name; Roam picks and candidate pool match lane labels
   - heroes/ranking.json tier snapshot and rankings block resolve against the hero catalogue
   - Rone enrichment keys when present: measured winRateDelta maps, combos, skillOrder,
@@ -24,6 +27,8 @@ Checks (offline, no network):
   - Provider credit: the sentence Rone's terms require is defined once
     (scripts/rone_assets.py), taken from there by every producer, carried by every
     generated attribution field, and printed verbatim by the app's string resource
+  - Shared guide facts (objectives, objective_timers, battle_spells) identical across the
+    five lanes: the overlay reads them per lane, so a drift changes the tracker by role
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
 Run: python3 scripts/validate_assets.py [--assets-dir PATH]
@@ -457,6 +462,70 @@ for h in heroes:
             check(x in hero_id_set, f"{h.get('name')}: unresolved ID {x} in {f}")
 print("matchup arrays: no self-links/dups/unresolved (checked)")
 
+# ---- One spelling per relation (docs/main/data.md §3-§4) ----------------------------
+# A relation used to be stored twice under two names: canonical `counters` /
+# `counteredBy` / `synergies` beside the legacy list spellings `goodAgainst` /
+# `badAgainst` / `goodWith` / `bestPartners`, and on the item side `counters` beside
+# `goodAgainst`, `synergiesHeroes` beside `goodWithHeroes`. The app now stores one
+# spelling and folds the other in at load, so a file carrying both is redundancy at best
+# and, when the two disagree, a record whose displayed value depends on which key the
+# loader prefers. Identical pairs fail — delete one. Disagreeing pairs warn and are
+# listed, because choosing between them needs the source rather than a guess.
+RELATION_DUPLICATES = {
+    "hero": (("counters", "goodAgainst"), ("counteredBy", "badAgainst"),
+             ("synergies", "goodWith"), ("synergies", "bestPartners")),
+    "item": (("goodAgainst", "counters"), ("badAgainst", "counteredBy"),
+             ("goodWithHeroes", "synergiesHeroes"), ("goodWithHeroes", "goodWith"),
+             ("goodAgainstHeroes", "worksAgainstHeroes")),
+}
+# An item relation key's name states its id space: item-vs-item keys hold item ids,
+# item-vs-hero keys hold hero ids. Mixing them silently empties the list at load, because
+# an id that resolves in neither catalogue is dropped — which is how 23 items' counter
+# lists went unread while the file looked populated.
+ITEM_ITEM_SCOPED = ("goodAgainst", "badAgainst", "counters", "counteredBy")
+ITEM_HERO_SCOPED = ("goodAgainstHeroes", "badAgainstHeroes", "goodWithHeroes",
+                    "worksAgainstHeroes", "synergiesHeroes", "goodWith")
+
+redundant_relations = []
+disagreeing_relations = []
+for kind, records in (("hero", heroes), ("item", items)):
+    for record in records:
+        for canonical, legacy in RELATION_DUPLICATES[kind]:
+            if canonical not in record or legacy not in record:
+                continue
+            label = (f"{kind} {record.get('id')} ({record.get('name')}): "
+                     f"{canonical} vs {legacy}")
+            if record[canonical] == record[legacy]:
+                redundant_relations.append(label)
+            else:
+                disagreeing_relations.append(f"{label}: {record[canonical]} vs {record[legacy]}")
+check(not redundant_relations,
+      f"{len(redundant_relations)} record(s) store one relation twice under two spellings "
+      f"e.g. {redundant_relations[:3]}")
+for entry in disagreeing_relations:
+    warnings.append(f"relation spellings disagree, resolve against the source - {entry}")
+
+wrong_id_space = []
+for item in items:
+    for key, own, other, other_name in (
+        [(k, item_id_set, hero_id_set, "hero") for k in ITEM_ITEM_SCOPED]
+        + [(k, hero_id_set, item_id_set, "item") for k in ITEM_HERO_SCOPED]
+    ):
+        unresolved = [v for v in (item.get(key) or []) if v not in own]
+        if not unresolved:
+            continue
+        if all(v in other for v in unresolved):
+            wrong_id_space.append(
+                f"item {item.get('id')} ({item.get('name')}): {key} holds {other_name} ids {unresolved}"
+            )
+        else:
+            check(False, f"item {item.get('id')}: {key} has ids in neither catalogue: {unresolved}")
+for entry in wrong_id_space:
+    warnings.append(f"relation key id space - {entry}")
+print(f"relation spellings: one per relation across {len(heroes)} heroes and {len(items)} items "
+      f"({len(redundant_relations)} redundant, {len(disagreeing_relations)} disagreeing, "
+      f"{len(wrong_id_space)} wrong id space)")
+
 # Rone enrichment keys. These are produced by scripts/build_hero_enrichment.py
 # and are optional: a generation built before that producer ran must still
 # validate, so every check below is conditional on the key being present.
@@ -607,8 +676,10 @@ guide_roles = (
 )
 check(guide_roles, "guides/ has no role directories")
 meta_types_by_role = {}
+guide_docs_by_role = {}
 for role in guide_roles:
     name, doc = load_guide_doc(role)
+    guide_docs_by_role[role] = doc
     raw_types = doc.get("types")
     meta_types_by_role[role] = list(raw_types) if isinstance(raw_types, list) else []
     meta = doc.get("meta", {})
@@ -765,6 +836,59 @@ for role in guide_roles:
     if meta.get("latest") and gpatch and gpatch != live:
         warnings.append(f"{name}: meta.latest=true but patch={gpatch} != live patch {live}")
 print(f"guides total: {total_types} types, {total_steps} steps")
+
+# ---- Shared objective facts must agree across lanes --------------------------------
+# Turtle and Lord timers, the Turtle cap and the battle-spell table are properties of the
+# map and the game, not of a lane — and the overlay reads them per lane
+# (Guides.kt parseObjectiveTimers -> GuideModel), so one lane drifting means the tracker
+# counts a different number of Turtles depending on which role the player picked. That is
+# what happened when the Roam guide's 2026-12-04 source audit corrected the Turtle maximum
+# to four and retracted two universal claims: the four lanes derived from Roam before the
+# audit carried the retracted text until 2026-12-09. Lane-specific blocks (types, steps,
+# mechanics, global rules, provenance) are deliberately not compared.
+SHARED_GUIDE_BLOCKS = (
+    ("objectives", lambda doc: doc.get("objectives")),
+    ("meta.objective_timers", lambda doc: (doc.get("meta") or {}).get("objective_timers")),
+    ("battle_spells", lambda doc: doc.get("battle_spells")),
+    # Lane-agnostic prose about the step schema ("Each role has steps aligned to real
+    # objective spawns..."): it drifted in all four re-aligned lanes before 2026-12-09.
+    ("meta.how_to_use", lambda doc: (doc.get("meta") or {}).get("how_to_use")),
+)
+
+
+def leaf_diff(first, second, limit=4):
+    """Up to `limit` leaf paths where two JSON values differ, for an actionable message."""
+    def flatten(value, prefix=""):
+        out = {}
+        if isinstance(value, dict):
+            for key, item in value.items():
+                out.update(flatten(item, f"{prefix}.{key}" if prefix else str(key)))
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                out.update(flatten(item, f"{prefix}[{index}]"))
+        else:
+            out[prefix] = value
+        return out
+
+    left, right = flatten(first), flatten(second)
+    paths = [k for k in sorted(set(left) | set(right)) if left.get(k) != right.get(k)]
+    return paths[:limit]
+
+
+if len(guide_roles) > 1:
+    for label, pick in SHARED_GUIDE_BLOCKS:
+        variants = {}
+        for role in sorted(guide_roles):
+            variants.setdefault(json.dumps(pick(guide_docs_by_role[role]), sort_keys=True), []).append(role)
+        if len(variants) > 1:
+            groups = list(variants.values())
+            differing = leaf_diff(
+                pick(guide_docs_by_role[groups[0][0]]), pick(guide_docs_by_role[groups[1][0]])
+            )
+            check(False,
+                  f"guide {label} disagrees across lanes ({' vs '.join('+'.join(g) for g in groups)}); "
+                  f"differing fields: {differing}")
+    print(f"guide shared facts: {len(SHARED_GUIDE_BLOCKS)} block(s) identical across {len(guide_roles)} lanes")
 
 # Download-manifest sync: DatasetStore.files is both the updater's download list and
 # (via validateDataset's 1 + 2*types size rule) coupled to each meta.json "types" index.

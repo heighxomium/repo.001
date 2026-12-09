@@ -99,7 +99,7 @@
     "lane": "Best lane: Gold Lane / Mid Lane / EXP Lane / Jungle / Roam",
     "tier": "Current Original Server meta tier: S+ / S / A / B / C",
     "coreItems": "List of item IDs from items.json",
-    "counters/counteredBy/synergies": "Lists of hero IDs from this file",
+    "counters/counteredBy/synergies": "Lists of hero IDs from this file. The only spelling the app stores: a generation that still writes the legacy goodAgainst / badAgainst / goodWith / bestPartners lists is folded into these at load (JsonLoader), never kept beside them.",
     "image": "AssetManager path, relative to src/main/assets/. Your webp filenames: lowercase, remove spaces, -, ', . — e.g. popolandkupa.webp, luoyi.webp, yuzhong.webp, change.webp. Load as file:///android_asset/heroes/{clean}.webp",
     "patchVersion": "Patch version this entry reflects",
     "patchNotes": "Patch 2.2.23 change for this hero, if any",
@@ -108,9 +108,6 @@
     "matchupDataUpdated": "Date of the matchup snapshot (YYYY-MM-DD)",
     "matchupDataWindow": "Sampling window used for matchup and ally data",
     "matchupDataRank": "Rank scope used for matchup and ally data",
-    "goodAgainst": "Hero IDs this hero counters",
-    "badAgainst": "Hero IDs that counter this hero",
-    "goodWith": "Hero IDs with positive synergy",
     "tierUpdated": "Date of tier snapshot (YYYY-MM-DD)",
     "tierSource": "Tier-list source and methodology"
   },

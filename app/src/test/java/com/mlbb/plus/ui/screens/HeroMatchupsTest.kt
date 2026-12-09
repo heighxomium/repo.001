@@ -77,7 +77,7 @@ class HeroMatchupsTest {
         val hero = dataSnapshot.heroes.first { candidate -> candidate.id == 95 }
         assertTrue(
             "fixture: Yu Zhong ships every relation group",
-            hero.goodWith.isNotEmpty() && hero.goodAgainst.isNotEmpty() && hero.badAgainst.isNotEmpty()
+            hero.synergies.isNotEmpty() && hero.counters.isNotEmpty() && hero.counteredBy.isNotEmpty()
         )
         setHero(hero)
         openMatchups()
@@ -103,7 +103,7 @@ class HeroMatchupsTest {
         }
 
         // Tiles come from the bundle: the first partner of each group is on screen.
-        val firstPartner = dataSnapshot.heroesById[hero.goodWith.first()]
+        val firstPartner = dataSnapshot.heroesById[hero.synergies.first()]
         if (firstPartner != null) {
             composeRule.onNodeWithText(firstPartner.name, useUnmergedTree = true).assertExists()
         }

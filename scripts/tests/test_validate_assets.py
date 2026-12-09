@@ -32,6 +32,10 @@ class _ValidatorHarness(unittest.TestCase):
         edit(data)
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    def read_json(self, rel):
+        """The copy under test: the bundled bytes unless an `edit_json` changed them."""
+        return json.loads((self.assets_dir / rel).read_text(encoding="utf-8"))
+
     def run_validator(self):
         return subprocess.run(
             [sys.executable, str(VALIDATOR), "--assets-dir", str(self.assets_dir)],
@@ -268,14 +272,13 @@ class ValidateAssetsRoneEnrichmentTests(_ValidatorHarness):
     def enrich_synergies(self, mutate=None):
         def edit(data):
             record = next(h for h in data["heroes"] if h["id"] == self.HERO)
+            # Canonical spellings only, which is what build_hero_enrichment.py writes: the
+            # legacy list spellings are folded into these at load, and a record carrying
+            # both is exactly what ValidateAssetsRelationSpellingTests fails.
             record.update({
                 "counters": [3, 43],
                 "counteredBy": [70],
                 "synergies": [104, 39],
-                "goodAgainst": [3, 43],
-                "badAgainst": [70],
-                "goodWith": [104, 39],
-                "bestPartners": [104, 39],
                 "winRateDelta": {"3": 0.041764, "43": 0.025478, "70": -0.04112, "104": 0.039315, "39": 0.023131},
                 "matchupDataSource": "Rone Arena API measured win-rate deltas",
             })
@@ -774,3 +777,142 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
     def test_a_non_attribution_field_is_not_read_as_a_credit(self):
         self.edit_json("academy/reference.json", lambda data: data.update(source="Rone Arena API /api/academy/spells"))
         self.assert_passes(self.run_validator())
+
+
+class ValidateAssetsGuideSharedFactsTests(_ValidatorHarness):
+    """Objective timers, the Turtle cap and the battle-spell table are map facts, not lane
+    facts: the overlay reads them per lane, so a drift changes the tracker by role. Four
+    lanes carried a pre-audit Turtle cap of 3 against Roam's audited 4 until 2026-12-09."""
+
+    def test_the_bundled_lanes_agree(self):
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("guide shared facts: 4 block(s) identical across 5 lanes", result.stdout)
+
+    def test_drifting_lane_agnostic_prose_fails(self):
+        """`meta.how_to_use` describes the step schema, not the lane: all four re-aligned
+        lanes had their own paraphrase of it until 2026-12-09."""
+        self.edit_json(
+            "guides/mid/meta.json",
+            lambda data: data["meta"].update(how_to_use="Follow the steps and use the timer."),
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("guide meta.how_to_use disagrees across lanes", result.stdout)
+        self.assertIn("mid", result.stdout)
+
+    def test_a_drifting_turtle_cap_fails_and_names_the_fields(self):
+        self.edit_json(
+            "guides/exp/meta.json",
+            lambda data: data["meta"]["objective_timers"]["turtle"].update(max_per_game=3),
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("guide meta.objective_timers disagrees across lanes", result.stdout)
+        self.assertIn("turtle.max_per_game", result.stdout)
+
+    def test_a_drifting_objectives_block_fails(self):
+        self.edit_json("guides/mid/meta.json", lambda data: data["objectives"]["turtle"].update(max_count=3))
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("guide objectives disagrees across lanes", result.stdout)
+
+    def test_a_drifting_spell_cooldown_fails(self):
+        self.edit_json(
+            "guides/gold/meta.json",
+            lambda data: data["battle_spells"]["spells"][0].update(cooldown_seconds=110),
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("guide battle_spells disagrees across lanes", result.stdout)
+
+    def test_a_lane_specific_block_is_not_compared(self):
+        """Global rules and mechanics are per-lane by design; only shared facts are pinned."""
+        self.edit_json(
+            "guides/jungle/meta.json",
+            lambda data: data["meta"]["global_rules"].append("Ward the river entrance on the way to a gank."),
+        )
+        self.assert_passes(self.run_validator())
+
+
+class ValidateAssetsRelationSpellingTests(_ValidatorHarness):
+    """One relation, one spelling. The app folds a legacy spelling into the canonical
+    field at load, so a file that carries both is redundancy at best — and when the two
+    disagree, which one the player sees depends on the loader's key preference."""
+
+    def _hero_row_with_counters(self, data):
+        row = next(r for r in data["heroes"] if r.get("counters"))
+        return row
+
+    def test_an_identical_second_spelling_fails(self):
+        def edit(data):
+            row = self._hero_row_with_counters(data)
+            row["goodAgainst"] = list(row["counters"])
+
+        self.edit_json("heroes/synergies.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("store one relation twice under two spellings", result.stdout)
+
+    def test_disagreeing_spellings_warn_without_failing(self):
+        """Choosing between them needs the source, so the validator reports rather than guesses."""
+        def edit(data):
+            row = self._hero_row_with_counters(data)
+            row["goodAgainst"] = [next(i for i in row["counters"])] if len(row["counters"]) > 1 else []
+
+        self.edit_json("heroes/synergies.json", edit)
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("relation spellings disagree", result.stdout)
+
+    def test_an_item_relation_id_in_neither_catalogue_fails(self):
+        def edit(data):
+            data["items"][0]["goodAgainst"] = [999999]
+
+        self.edit_json("items/matchup.json", edit)
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("has ids in neither catalogue", result.stdout)
+
+    def test_an_item_relation_key_in_the_wrong_id_space_is_reported(self):
+        """This is how 23 items' counter lists went unread: `counters` held hero ids, the
+        loader preferred the empty `goodAgainst`, and every id dropped at resolve time."""
+        def edit(data):
+            row = next(r for r in data["items"] if r.get("goodAgainst"))
+            row["counters"] = [60, 31]  # hero ids under an item-scoped key
+
+        self.edit_json("items/matchup.json", edit)
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("relation key id space", result.stdout)
+        self.assertIn("holds hero ids", result.stdout)
+
+    def test_a_legacy_only_generation_still_validates(self):
+        """The rule is about storing one relation twice, not about which spelling a
+        generation uses: the loader folds a legacy-only file into the canonical fields."""
+        def edit(data):
+            row = self._hero_row_with_counters(data)
+            row["goodAgainst"] = row.pop("counters")
+
+        self.edit_json("heroes/synergies.json", edit)
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("0 redundant", result.stdout)
+
+    def test_the_bundled_generation_carries_no_redundant_spelling(self):
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("0 redundant", result.stdout)
+
+    def test_the_bundled_generation_has_no_wrong_id_space_or_disagreeing_pair(self):
+        """Repo state after the collapse. Five items (1015, 2004, 2006, 4002, 5003) had kept a
+        legacy item-scoped `counters` list of *hero* ids that disagreed with `goodAgainstHeroes`.
+        In the other 18 rows that carried hero ids, `counters` was byte-identical to
+        `goodAgainstHeroes` (and to `worksAgainstHeroes`), which fixes the relation's direction;
+        in all five of these, the two canonical spellings agreed with each other and disagreed
+        with the legacy list, so the legacy list was an earlier vintage of the same relation,
+        not a complementary one — and 5003's listed Tigreal (6), who the same row reports under
+        `goodWithHeroes`. They were dropped rather than merged; the ids stay in git history."""
+        result = self.assert_passes(self.run_validator())
+        self.assertIn("0 redundant, 0 disagreeing, 0 wrong id space", result.stdout)
+
+        rows = {row["id"]: row for row in self.read_json("items/matchup.json")["items"]}
+        for item_id in (1015, 2004, 2006, 4002, 5003):
+            self.assertNotIn("counters", rows[item_id])
+        self.assertNotIn(6, rows[5003]["goodAgainstHeroes"])
+        self.assertIn(6, rows[5003]["goodWithHeroes"])

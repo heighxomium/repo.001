@@ -2,33 +2,33 @@
   "meta": {
     "game": "Mobile Legends: Bang Bang",
     "title": "Jungle Timeframe Table — Enhanced",
-    "version": "1.0 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
+    "version": "1.1 - Enemy spell tracker (EXP/JG/MID/GOLD/ROAM) + battle spells CD",
     "patch": "2.2.23",
     "latest": true,
     "season": "Season 42 — Starward Decade",
-    "updated": "2026-11-20",
-    "based_on": "Same timeframe structure as Roam guide (0:00-18:00, 11 steps) + online verification for Season 42 Patch 2.2.23 live 11 Nov 2026. Patch 2.2.23 supersedes 2.2.16a: Popol and Kupa revamp, Gloo/Masha/Atlas nerfed, Xavier/Lunox/Freya/Aldous/Kaja/Melissa buffed, Sprint 100s->75s, Chastise Pauldron weaker, Antique Cuirass stronger, Concussive Blast 50% less damage to minions.",
-    "how_to_use": "Each role has steps aligned to real objective spawns. Use startSeconds/endSeconds for your in-game timer UI. Check checklist for what to do, decision for fight vs run, dont for most common throw. In solo queue, prioritize checklist over forcing a fight.",
+    "updated": "2026-12-09",
+    "based_on": "Same timeframe structure as Roam guide (0:00-18:00, 11 steps) + online verification for Season 42 Patch 2.2.23 live 11 Nov 2026. Patch 2.2.23 supersedes 2.2.16a: Popol and Kupa revamp, Gloo/Masha/Atlas nerfed, Xavier/Lunox/Freya/Aldous/Kaja/Melissa buffed, Sprint 100s->75s, Chastise Pauldron weaker, Antique Cuirass stronger, Concussive Blast 50% less damage to minions. Shared objective, timer and battle-spell facts were re-aligned on 2026-12-09 to the Roam guide's 2026-12-04 source audit; the lane-specific content described above has not been audited and still dates from this derivation.",
+    "how_to_use": "Each role has steps aligned to real objective spawns. Use startSeconds/endSeconds for your in-game timer UI. Check 'objective' and 'checklist' for what to do, 'decision' for start fight vs run away, and 'dont' for the most common throw in that window. In solo queue, prioritize the checklist over forcing a fight — if your team is not in position, take vision + trade instead.",
     "objective_timers": {
       "turtle": {
         "first_spawn_seconds": 120,
         "respawn_seconds": 120,
-        "max_per_game": 3,
+        "max_per_game": 4,
         "no_new_turtle_if_last_slain_after_seconds": 360,
         "auto_convert_to_lord_at_seconds": 480,
         "auto_convert_delay_if_no_damage_seconds": 5,
         "auto_convert_latest_seconds": 540,
-        "reward": "Gold + large EXP for team. Last-hit: instant heal + self-repairing shield + adaptive damage.",
-        "note": "First Turtle always spawns next to EXP lane. Season 42 Healing Turtle: killing it summons a Turtle that pushes strongest lane + heals instead of shield."
+        "reward": "Rewards depend on the battlefield/map variant. On the Season 42 Healing Turtle map, the Turtle pushes the strongest lane and heals nearby allied heroes; Patch 2.2.23 increased the Gold and EXP for killing an enemy Healing Turtle, shared among nearby allies. Do not assume a shield or last-hit bonus; check the in-game Battlefield Overview.",
+        "note": "The first Turtle is shown at the EXP-side river on the standard map. Spawn countdown and battlefield effects can vary; use the in-game objective timer and map description. Season 42's Healing Turtle pushes the strongest lane and heals nearby allies rather than granting the old Turtle shield."
       },
       "lord": {
-        "first_spawn_rule": "Exactly 120s after last Turtle slain. Example: Turtle slain 7:45 -> Lord 9:45. If Turtle not slain by 8:00 and no damage for 5s, Lord replaces Turtle after 5s, delayed up to 9:00.",
+        "first_spawn_rule": "Exactly 120s after last Turtle slain. Example: Turtle slain 7:45 -> Lord 9:45. If Turtle not slain by 8:00 and no damage for 5s, Lord replaces Turtle position after 5s, delayed up to 9:00.",
         "first_spawn_fallback_seconds": 480,
         "respawn_seconds_before_18min": 180,
         "respawn_seconds_after_18min": 120,
         "evolves_at_seconds": 1080,
-        "reward": "Lord pushes weakest lane, buffs waves, charges turret for 30% Max HP True damage (8-18min).",
-        "note": "Lord is NOT fixed at 8:00 if you tap slain. Widget counts 2 min after last Turtle if you tap."
+        "reward": "Lord joins the slaying team and pushes a lane. Siege and battlefield effects can vary by mode; use the in-game description.",
+        "note": "Lord is NOT fixed at 8:00 if you tap slain. Widget counts 2 min after last Turtle if you tap. If you never tap, widget falls back to 8:00."
       },
       "lithowanderer": {
         "first_spawn_seconds": 45,
@@ -37,7 +37,7 @@
       },
       "outer_turret_shield": {
         "ends_seconds": 300,
-        "note": "Outer turret shields drop at 5:00."
+        "note": "Turret protection and battlefield effects can vary by map and mode. Check the current in-game turret indicator and Battlefield Overview before committing to a push."
       }
     },
     "global_rules": [
@@ -127,13 +127,23 @@
       "Updated patch 2.2.16a -> 2.2.23 (11 Nov 2026) and Sprint CD 100->75",
       "Replaced Roam blessings with lane mechanics + lane archetypes",
       "Hero pools updated for November 2026 rotation"
+    ],
+    "shared_facts_aligned_to_roam_audit_2026_12_09": [
+      "Turtle maximum per game corrected 3 -> 4 in objectives.turtle.max_count and meta.objective_timers.turtle.max_per_game. The Roam guide's 2026-12-04 source audit established four from consulted map sources, and the overlay's Turtle tracker stops at this count, so the four lanes derived from Roam before that audit were counting one Turtle short.",
+      "Lord reward replaced: 'charges turret for 30% Max HP True damage (8-18min)' was a universal siege claim the audit did not support; the audited text sends the reader to the in-game description instead.",
+      "Outer turret shield note replaced: 'Outer turret shields drop at 5:00' was a universal timing claim the audit retracted - turret protection varies by map and mode.",
+      "Turtle note and reward replaced: the first Turtle is shown at the EXP-side river on the standard map rather than 'always' spawning next to EXP, and rewards depend on the battlefield/map variant (Season 42's Healing Turtle pushes the strongest lane and heals nearby allies; no shield or last-hit bonus is assumed).",
+      "Lord first-spawn rule and note replaced with the audited wording, which adds the never-tapped fallback to 8:00.",
+      "Battle-spell notes aligned: Purify 'raised from 75 to 90', Retribution marked as the shortest cooldown, Sprint reduced to the verified '+50% MS 6s, slow immune' (the 100 -> 75 change itself is already recorded in meta.based_on).",
+      "battle_spells.note and meta.how_to_use replaced with the Roam guide's fuller text: the tracker's long-press spell switch and the 'objective' / 'checklist' / 'decision' / 'dont' step keys are the same overlay in every lane.",
+      "Lane-specific content is unchanged and has NOT been through the audit the Roam guide had: types, steps, lane mechanics, global rules and hero pools still date from this lane's 2026-11-20 derivation. meta.based_on records the split."
     ]
   },
   "objectives": {
     "turtle": {
       "first_spawn": 120,
       "respawn_after_slain": 120,
-      "max_count": 3,
+      "max_count": 4,
       "no_new_after_last_slain": 360,
       "auto_convert_at": 480
     },
@@ -146,7 +156,7 @@
   },
   "battle_spells": {
     "source": "Liquipedia Battle Spells ledger, Season 42 Patch 2.2.23 - 12 spells. Sprint updated 100s -> 75s in 2.2.23.",
-    "note": "Defaults: JG = Retribution, EXP/MID/GOLD/ROAM = Flicker. Tap = enemy used spell, bar fills over CD.",
+    "note": "Defaults for enemy tracker: JG = Retribution, EXP/MID/GOLD/ROAM = Flicker. Tap = enemy used spell, bar fills empty->full over CD. Long-press = switch spell.",
     "spells": [
       {
         "name": "Flicker",
@@ -156,17 +166,17 @@
       {
         "name": "Retribution",
         "cooldown_seconds": 35,
-        "note": "Jungle, secures Turtle/Lord"
+        "note": "Jungle, shortest CD, secures Turtle/Lord"
       },
       {
         "name": "Purify",
         "cooldown_seconds": 90,
-        "note": "Cleanse"
+        "note": "Cleanse, raised from 75 to 90"
       },
       {
         "name": "Sprint",
         "cooldown_seconds": 75,
-        "note": "+50% MS, slow immune. CD cut 100->75 in 2.2.23"
+        "note": "+50% MS 6s, slow immune"
       },
       {
         "name": "Execute",

@@ -63,6 +63,37 @@ class GameDataSnapshotTest {
         assertTrue(roam.spells.any { it.name == "Flicker" && it.cooldownSeconds > 0 })
     }
 
+    /**
+     * The Turtle cap, the objective timers and the battle-spell table are facts about the
+     * map and the game, not about a lane — and the overlay reads them per lane, so a drift
+     * changes what the tracker counts depending on the role the player picked. Four lanes
+     * carried the pre-audit cap of 3 against Roam's audited 4 until 2026-12-09. This is the
+     * app-side twin of the guide shared-facts rule in scripts/validate_assets.py.
+     */
+    @Test
+    fun everyLaneGuideAgreesOnTheSharedObjectiveAndSpellFacts() {
+        val repository: GameDataRepository = AssetGameDataRepository()
+        repository.load(context)
+        val guides = repository.snapshot.guides
+        assertEquals(5, guides.size)
+
+        val roam = guides.getValue("Roam")
+        val roamCooldowns = roam.spells.map { it.name to it.cooldownSeconds }
+        guides.forEach { (role, guide) ->
+            assertEquals("$role turtle cap", roam.objectiveTimers.turtleMax, guide.objectiveTimers.turtleMax)
+            assertEquals("$role turtle first spawn", roam.objectiveTimers.turtleFirst, guide.objectiveTimers.turtleFirst)
+            assertEquals("$role turtle respawn", roam.objectiveTimers.turtleRespawn, guide.objectiveTimers.turtleRespawn)
+            assertEquals("$role no new turtle after", roam.objectiveTimers.noNewTurtleAfter, guide.objectiveTimers.noNewTurtleAfter)
+            assertEquals("$role convert at", roam.objectiveTimers.convertAt, guide.objectiveTimers.convertAt)
+            assertEquals("$role lord respawn early", roam.objectiveTimers.lordRespawnEarly, guide.objectiveTimers.lordRespawnEarly)
+            assertEquals("$role lord respawn late", roam.objectiveTimers.lordRespawnLate, guide.objectiveTimers.lordRespawnLate)
+            assertEquals("$role lord evolves at", roam.objectiveTimers.lordEvolveAt, guide.objectiveTimers.lordEvolveAt)
+            assertEquals("$role spell cooldowns", roamCooldowns, guide.spells.map { it.name to it.cooldownSeconds })
+            assertEquals("$role spell defaults", roam.spellDefaults, guide.spellDefaults)
+        }
+        assertEquals(4, roam.objectiveTimers.turtleMax)
+    }
+
     @Test
     fun loadIsIdempotentAfterPublishingACompleteSnapshot() {
         val repository = AssetGameDataRepository()

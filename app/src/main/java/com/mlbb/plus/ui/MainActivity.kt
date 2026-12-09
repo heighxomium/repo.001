@@ -423,6 +423,9 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.ItemsRoute> {
                                 ItemsScreen(
+                                    items = dataSnapshot.items,
+                                    academy = dataSnapshot.academy,
+                                    patchVersion = dataSnapshot.patchNotes.shortVersion,
                                     onItemClick = { item ->
                                         navController.navigate(AppRoute.ItemDetailRoute(item.id))
                                     }

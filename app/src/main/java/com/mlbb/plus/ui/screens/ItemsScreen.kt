@@ -55,7 +55,7 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.ExplorerToolbar
 import com.mlbb.plus.ui.components.screenBackground
-import com.mlbb.plus.ui.model.GameData
+import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -118,6 +118,9 @@ private fun itemTierRank(item: Item): Int {
 
 @Composable
 fun ItemsScreen(
+    items: List<Item>,
+    academy: AcademyData,
+    patchVersion: String,
     onItemClick: (Item) -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -128,8 +131,7 @@ fun ItemsScreen(
     var layout by rememberSaveable { mutableStateOf(ItemLayout.GRID) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
-    val activeItems = remember { GameData.items.filter { it.status == "active" } }
-    val academy = GameData.academy
+    val activeItems = remember(items) { items.filter { it.status == "active" } }
     val categories = remember(activeItems) {
         val cats = activeItems.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
         listOf("All") + cats
@@ -172,7 +174,7 @@ fun ItemsScreen(
         sort = ItemSort.RECOMMENDED
     }
 
-    val shortPatch = GameData.patchNotes.shortVersion
+    val shortPatch = patchVersion
 
     Column(
         modifier = Modifier
@@ -380,13 +382,13 @@ fun ItemsScreen(
                         ) { index ->
                             when (val entry = entries[index]) {
                                 is ItemListEntry.Section -> ItemSectionHeader(section = entry)
-                                is ItemListEntry.Row -> ItemListRow(item = entry.item, onClick = { onItemClick(entry.item) })
+                                is ItemListEntry.Row -> ItemListRow(item = entry.item, academy = academy, onClick = { onItemClick(entry.item) })
                             }
                         }
                     } else {
                         items(filtered.size, key = { filtered[it].id }) { index ->
                             val item = filtered[index]
-                            ItemListRow(item = item, onClick = { onItemClick(item) })
+                            ItemListRow(item = item, academy = academy, onClick = { onItemClick(item) })
                         }
                     }
                 }
@@ -401,7 +403,7 @@ fun ItemsScreen(
                         .weight(1f)
                 ) {
                     items(filtered, key = { it.id }) { item ->
-                        ItemGridTile(item = item, onClick = { onItemClick(item) })
+                        ItemGridTile(item = item, academy = academy, onClick = { onItemClick(item) })
                     }
                 }
             }
@@ -434,16 +436,16 @@ private fun ItemSectionHeader(section: ItemListEntry.Section) {
     }
 }
 
-private fun buildUsageLine(item: Item): String? {
-    val uses = GameData.academy.buildsUsing(item.id)
+private fun buildUsageLine(item: Item, academy: AcademyData): String? {
+    val uses = academy.buildsUsing(item.id)
     if (uses.isEmpty()) return null
-    val rate = GameData.academy.buildWinRate(item.id)
+    val rate = academy.buildWinRate(item.id)
     return "Built in ${uses.size} build${if (uses.size == 1) "" else "s"}" +
         (rate?.let { " • ${percentText(it)} WR" } ?: "")
 }
 
 @Composable
-private fun ItemListRow(item: Item, onClick: () -> Unit) {
+private fun ItemListRow(item: Item, academy: AcademyData, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -484,7 +486,7 @@ private fun ItemListRow(item: Item, onClick: () -> Unit) {
                     AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
                 }
             }
-            val usage = buildUsageLine(item)
+            val usage = buildUsageLine(item, academy)
             val details = listOfNotNull(
                 item.priceLabel(),
                 item.category.takeIf { it.isNotBlank() },
@@ -513,7 +515,7 @@ private fun ItemListRow(item: Item, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ItemGridTile(item: Item, onClick: () -> Unit) {
+private fun ItemGridTile(item: Item, academy: AcademyData, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -558,7 +560,7 @@ private fun ItemGridTile(item: Item, onClick: () -> Unit) {
             textAlign = TextAlign.Center
         )
         // How many measured hero builds contain this item; absent when none do.
-        val uses = GameData.academy.buildsUsing(item.id).size
+        val uses = academy.buildsUsing(item.id).size
         if (uses > 0) {
             Text(
                 text = "$uses build${if (uses == 1) "" else "s"}",

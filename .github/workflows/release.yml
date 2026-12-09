@@ -36,6 +36,16 @@ on:
         type: boolean
         required: true
         default: true
+      # Off by default: this repository's artifact storage quota is exhausted, so an
+      # upload fails with `Failed to CreateArtifact` on every run and annotates a green
+      # job with an error it cannot act on. The diagnostics that step published (test
+      # totals, lint findings, debug APK) go into the job summary instead, which costs
+      # no storage. Tick this only to try an upload anyway, e.g. once quota frees up.
+      upload_ci_artifacts:
+        description: Attempt to upload the CI debug APK, lint report and test reports as an artifact
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -302,11 +312,24 @@ jobs:
           done < "$RUNNER_TEMP/gradle-errors.txt"
           exit "$status"
 
-      - name: Upload test, lint & debug artifacts
-        # Diagnostics only. A missing artifact (including the repository's artifact
-        # storage quota being exhausted) must never fail a job whose compile, tests and
-        # lint already passed — the step is always() and the failure would land after them.
+      # Storage-free diagnostics. The artifact upload below is opt-in because this
+      # repository's artifact storage quota is exhausted (every upload annotated
+      # `Failed to CreateArtifact`), so the facts a reader wants after a run — test
+      # totals and failures, lint findings, the debug APK's size — are rendered into the
+      # job summary instead. It is written from whatever Gradle left behind, says so
+      # when a report is absent, and always exits 0 so it cannot change the job's
+      # conclusion (scripts/ci_summary.py, pinned by scripts/tests/test_ci_summary.py).
+      - name: Summarise tests, lint and the debug APK
         if: always()
+        run: python3 scripts/ci_summary.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test, lint & debug artifacts
+        # Opt-in (see the upload_ci_artifacts input): with the quota exhausted this step
+        # fails on every run and annotates a job whose compile, tests and lint already
+        # passed. It stays always() + continue-on-error so that a ticked box on a red
+        # run still tries to publish what exists, and a quota failure never decides the
+        # outcome.
+        if: always() && inputs.upload_ci_artifacts
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:

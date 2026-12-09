@@ -62,7 +62,7 @@ class TypedDataContractTest {
         // A prefix of a real band still lands in that band, as the old string rules did.
         assertEquals(TierBand.S, HeroTier.parse("SS").band)
         assertEquals(TierBand.A, HeroTier.parse("A+").band)
-        assertEquals(TierBand.DEFAULT, HeroTier.parse("A"))
+        assertEquals(HeroTier.DEFAULT, HeroTier.parse("A"))
     }
 
     @Test

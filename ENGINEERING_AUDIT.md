@@ -1,6 +1,6 @@
 # Engineering audit
 
-**Audit status:** preliminary baseline, not a production-release sign-off. The full Kotlin architecture migration and Android artifact verification are still outstanding.
+**Audit status:** preliminary baseline, not a production-release sign-off. The repository/snapshot and production-consumer migrations are included in this branch; feature-presentation restructuring and Android artifact verification remain outstanding.
 
 ## Scope reviewed
 
@@ -17,22 +17,22 @@
 | Release workflow could continue without upload-key secrets and produce a public-test-key-signed artifact despite test-only policy. | High | Fixed here: missing signing secrets now fail the manual release step before building/publishing. Regression test added. |
 | Play App Signing fingerprint override was documented but not wired into the release workflow, which always derived the pin from the upload key. | High | Fixed here: optional `EXPECTED_CERT_SHA256` secret overrides the derived pin; the value is normalized and validated before build. Static regression assertions and `bash -n` check pass. |
 | Unused tracked `app/keystore/default.p12` and `app/keystore/secrets.txt` did not match the documented policy; `secrets.txt` included encoded keystore material and password entries. | High | Removed from the current tree; a regression test permits only the documented public test JKS. Treat the associated key as compromised; rotate/revoke if it was used. Historical blobs are not rewritten by this change. |
-| Production screen/service reads of the `GameData` facade. | Resolved in the current worktree | `MainActivity` passes one snapshot; every production screen takes snapshot/explicit inputs; `WidgetOverlayService` loads from the shared repository and passes guide data to pure role helpers. A source scan found no production facade reads; focused tests were added but are **not run locally** because Java is absent. Historical PR CI run `48230154134` passed for earlier commit `1b59884`; it does not verify this current uncommitted work. The separate asset-source boundary remains under `ui.model`. |
+| Production screen/service reads of the `GameData` facade. | Resolved in this branch | `MainActivity` passes one snapshot; production screens take snapshot/explicit inputs; `WidgetOverlayService` loads from the shared repository and passes guide data to the overlay. The `GameData` compatibility facade remains for older callers/tests. Current PR CI is the verification gate for the latest branch head. The separate asset-source boundary remains under `ui.model`. |
 | `MainActivity` and several feature screens remain large orchestration/rendering units. | Medium | Migration target documented; broad file splitting deferred until a successful Android test/build baseline is available. |
 | Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
-| Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. The PR CI debug/unit/lint job passed. |
+| Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exited before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. An earlier PR head passed the Android debug/unit/lint job; validation of current head `7d5c277` is still pending. |
 | First PR CI run exposed a wide-selector layout test constrained by Robolectric's narrower default window. | Fixed and verified | The test fixture now uses `requiredWidth` so the 400dp case reaches the wide-layout branch; the subsequent CI job passed. |
 | Ruff was initially unavailable in the base environment. | Resolved | Installed Ruff 0.17.6 into a temporary virtual environment; `ruff check scripts` passed. |
 
 ## Verification run
 
-- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -q`: **327 tests passed**, including the new signing-hygiene tests.
-- `python3 scripts/validate_assets.py`: **passed**, with nine existing warnings: two recommended talent labels are absent in the Academy table, seven legacy item portrait files are not in the icon manifest, and three optional equipment icons are unavailable.
-- `ruff check scripts` using Ruff 0.17.6: **passed**.
-- `./gradlew testDebugUnitTest`: **not run locally**; Java/JDK unavailable.
-- GitHub Actions PR `ci` job on the latest code commit: **passed** (8m04s), including the new `GameDataSnapshotTest`, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`.
-- The push workflow Python tests and asset validation also passed on that commit.
-- Android release assemble/bundle and artifact signer verification: **not run**; the release workflow is manual-dispatch-only and these tasks require configured release secrets.
+- `python3 -m unittest discover -s scripts/tests`: **327 tests passed** against the code prepared for PR head `7d5c277`, including release-signing hygiene coverage.
+- `git diff --check`: **passed** before commit.
+- `python3 scripts/validate_assets.py`: passed with nine warnings in the earlier repository review; not rerun for PR head `7d5c277` (no asset changes were part of that update).
+- Ruff 0.17.6 passed on a prior review; not rerun for PR head `7d5c277`.
+- `./gradlew :app:testDebugUnitTest`: **not run locally**; Java/JDK unavailable.
+- GitHub Actions for PR head `7d5c277`: `python-tests` passed; `ci` was **pending** at the time of this audit update. Check PR #71 for its final result.
+- Android release assemble/bundle and artifact signer verification: **not run**; the release workflow is manual-dispatch-only and requires configured release secrets.
 
 ## Security notes
 
@@ -42,5 +42,6 @@
 
 ## Remaining audit gates
 
-1. Complete the data repository and feature-boundary migrations in separately verifiable changes, preserving current JSON and overlay behavior.
-2. Run the manual release compile/bundle/hardening flow with configured signing secrets and inspect artifact signatures before calling the reconstruction complete.
+1. Inspect the pending PR CI result for head `7d5c277`; address any Android test, lint, or debug-build failures.
+2. Consider the separately scoped presentation-boundary work: extract navigation from `MainActivity` and split feature UI by stable responsibilities after the current behavior has a green Android build/test baseline.
+3. Run the manual release compile/bundle/hardening flow with configured signing secrets and inspect artifact signatures before treating the repository as release-verified.

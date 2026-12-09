@@ -318,6 +318,83 @@ anyway — so the test now calls the retire step directly, and emptying the list
 Writing that test also caught a real bug: the retire step ran before the `dry_run` guard and
 deleted files during a dry run.
 
+### 2026-12-09 — presentation boundaries and typed data contracts (PR #72)
+
+The two phases `IMPLEMENTATION_PLAN.md` had left open were implemented on one branch, behind the
+existing behaviour: no route changed, no test tag changed, no dataset value changed.
+
+- **`MainActivity` is platform wiring only** (540 → 65 lines): `enableEdgeToEdge`, the launch-time
+  `IntegrityGuard.assertUntampered`, the repository load before the first frame, the ViewModel
+  factory, and the overlay-service intent. The composition root moved to `ui/AppRoot.kt`
+  (`MLBBPlusApp`), the chrome (bottom bar / navigation rail / insets / 600 dp breakpoint) to
+  `ui/navigation/AppShell.kt`, the destination graph to `ui/navigation/AppNavHost.kt`, and every
+  navigation action to `ui/navigation/AppNavigator.kt` — the `NavController` no longer leaves that
+  class.
+- **Route questions became pure functions** (`ui/navigation/AppNavigationState.kt`): `activeRoutes()`
+  answers "does the bottom bar show" (current destination only) and `hierarchyRoutes()` answers
+  "which tab stays highlighted" (destination plus parents, so Hero Detail keeps HEROES selected).
+  Both are tested without a NavController. The detail-id guard that used to be an inline
+  `containsKey` at two call sites is now `DetailRouteResolver`, which resolves every hero/item id
+  a screen emits against the loaded snapshot.
+- **The five largest screens split into feature-private section files** — `HeroesListSections`,
+  `HeroDetailSections`, `ItemsListSections`, `ItemDetailSections`, `SettingsSections`,
+  `HomeSections`. The moved composables are `internal`, not `private`: that is the test seam, so a
+  test can render one row, tile, header or card against injected data instead of driving a whole
+  screen. The hero tier chip left the generic design system for the hero features as
+  `ui/screens/HeroTierBadge.kt`.
+- **Tier, publication state and the shop-recipe ladder are typed** (`ui/model/HeroTier.kt`,
+  `CatalogStatus.kt`): `TierBand` (S+/S/A/B/C, plus `UNPUBLISHED` for a label the producer never
+  published), `HeroStatus`, `ItemStatus` and `RecipeTier`. The raw source strings stay on the
+  records, and the old string rules are preserved exactly — labels, band grouping, sort order,
+  "isMeta is exactly S+", `active`-only availability, the `T1`/`T2`/`T3` badge. Parity with the
+  previous rules is asserted per bundled record.
+- **A skipped record is now a reported fact** (`ui/model/DatasetDiagnostics.kt`). Toleration is
+  unchanged — one malformed entry is still skipped instead of dropping the list, and optional
+  enrichment still falls back to its documented default — but every skip, unreadable file and
+  unmatched sidecar row is collected during the load and published with the snapshot. Settings ▸
+  Data status shows it (`settings_data_issue_summary`); the validated bundled generation reports
+  zero issues.
+
+Kotlin JVM tests went 248 → 292 methods in 39 → 46 files (route/tab ownership, shell chrome, the
+typed contracts and their parity, the diagnostics report, and the new section seams). The Python
+suite is unchanged at 327.
+
+**What CI caught (four pushes to get there).** None of this could be compiled locally — the
+sandbox has no JDK — so `ci` was the only gate, and it earned its keep:
+
+1. `NavDestination.hasRoute` is an extension on a *non-null* destination, so the nullable-receiver
+   helpers in `AppNavigationState.kt` needed `this?.hasRoute<T>() == true` (6 errors).
+2. `JsonLoader`'s five loaders take an `internal` `DatasetDiagnosticsCollector`, which a `public`
+   member may not expose; the object became `internal` (3 errors).
+3. `DataIssue.line`'s getter interpolated a bare `$field`, which Kotlin reads as the accessor's
+   backing-field soft keyword — "Property must be initialized" on a computed property. `${this.field}`
+   names the constructor property.
+4. The new section test asserted `"3 heroes"` and the header actually rendered **`3 heros`**: the
+   count line was built as `"hero" + "s"`. Every other surface says "heroes" (the explorer subtitle,
+   the result counter, the `heroes_filter_show_count` plurals, Item Detail's "n heroes"), so the
+   band header was fixed rather than the assertion. This is the one user-visible string the
+   refactor changed, and a test caught it.
+
+Two of those were diagnosed from a single line of CI output, which is all the workflow's
+`::error::` reporter prints per failure — enough for a compiler diagnostic, not enough for an
+assertion. That is why the temporary tree-dump diagnostic existed in push 3 and was removed in
+push 4 once it had named the real defect.
+
+**Docs moved with the code** (the `docs/main/` rule: if code changes, these change in the same
+commit): `structure.md` (repository map, startup, boundaries, tests, change-impact, known
+boundaries), `screens.md` (navigation graph, shared building blocks), plus the phase/decision
+records at the root (`IMPLEMENTATION_PLAN.md` phases 4–6, `TECHNICAL_DECISIONS.md` TD-011/TD-012,
+`ENGINEERING_AUDIT.md`, `ARCHITECTURE.md`, `DATA_ARCHITECTURE.md`, `REPOSITORY_STRUCTURE.md`,
+`REPOSITORY_ASSESSMENT.md`).
+
+**Markdown cleanup in the same pass.** Two claims in `docs/main/` described things that do not
+exist and never did at the base commit: `ui/components` was documented as owning `ErrorState`,
+`SubHeading` and `DetailBackBar` (every empty/error surface uses `EmptyState`, and each detail
+screen draws its own back affordance from its `onBack` parameter), and the repository map listed an
+`rs/` directory (`repo-skill.md`, the `/rs` trigger) that is not in the tree. Both were corrected
+against the source; the real component list now includes `ExplorerToolbar` and
+`Modifier.screenBackground`, which the doc had omitted.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

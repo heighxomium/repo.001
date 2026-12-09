@@ -41,38 +41,44 @@ app/
       security/                 IntegrityPolicy, IntegrityGuard, IntegrityChecks, IntegritySignals, Sentinel,
                                 RootDetector, PlayIntegrity (deferred), IntegrityConfig
       ui/
-        MainActivity.kt         NavHost, bottom navigation, repository snapshot setup, overlay permission handling
+        MainActivity.kt         Android entry point only: edge-to-edge, launch gate, repository load, overlay intent
+        AppRoot.kt              MLBBPlusApp — the composition root: theme, effects, shell + destination graph
         BackgroundStartSettings.kt, FloatingGuideSettings.kt, WidgetBootReceiver.kt, WidgetOverlayService.kt
-        navigation/AppRoute.kt  sealed routes + AppTab
+        navigation/             AppRoute.kt (sealed routes + AppTab), AppNavigationState.kt (pure route matching),
+                                AppNavigator.kt (every navigation + the detail-id guard), AppShell.kt (bottom bar /
+                                rail / insets / breakpoint), AppNavHost.kt (the destination graph)
         viewmodel/AppViewModel.kt
         model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader),
+                                HeroTier.kt + CatalogStatus.kt (typed tier/status/recipe vocabulary),
+                                DatasetDiagnostics.kt (what a load could not use),
                                 GameData.kt (compatibility facade), GameDataRepository.kt (loading, immutable snapshot),
                                 DatasetStore.kt (manifest, generations,
                                 install validation), DatasetUpdater.kt, Guides.kt, KnowledgeBase.kt,
                                 ItemBuildTree.kt, ItemUsageSummary.kt
         screens/                Home, Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
-                                DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents
+                                DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
+                                HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its
+                                feature-private rows, tiles, cards and sheets
         widgets/                FloatingGuide, JetOverlay, OverlayWidgets, EnemySpellTracker, MiniSpellCluster,
                                 LaneRing, GuideModel, GuideControls, ScreenProfiles, WidgetLayout
         components/             AppComponents.kt, UiKit.kt
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     39 JVM test files, 248 test methods (JUnit 4 + Robolectric)
+  src/test/                     46 JVM test files, 292 test methods (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
                                 release-asset mirror, hardening gate; 14 test modules (327 tests) — see pipeline.md
 .github/workflows/              release.yml (CI + data refresh + CDN + release), plus cleanup-artifacts,
                                 delete-branches and delete-workflow-runs maintenance dispatch jobs
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
-rs/                             repo-skill.md, the /rs trigger that fetches the skill picker and routes a
-                                task to one skill in heighxomium/repo.cdn
+test/                           captured Rone API responses for study — see test/README.md
 ```
 
 ## 3. Startup and data loading
 
 1. `MLBBPlusApplication.onCreate` arms the native sentinel (`System.loadLibrary` → `JNI_OnLoad` re-checks signer and package and aborts on mismatch) and runs `IntegrityGuard.assertUntampered`, the Kotlin gate that repeats the decision (a renamed package, or a re-sign when `EXPECTED_CERT_SHA256` is pinned). Debug builds and Robolectric are exempt from the native part.
-2. `MainActivity.onCreate` loads the shared `GameDataRepository` **before** `setContent`, then passes one `GameDataSnapshot` through the Compose navigation tree so the first frame and detail lookups use one consistent dataset.
-3. `JsonLoader` reads every dataset through `DatasetStore.open(context, path)`, which serves the file from the **active downloaded generation** when one is installed and the path is usable, otherwise from the bundled `assets/`. Each file is parsed with `org.json` inside `runCatching`; a missing or malformed optional file yields the model's defaults instead of a crash.
+2. `MainActivity.onCreate` loads the shared `GameDataRepository` **before** `setContent`, then hands one `GameDataSnapshot` to `MLBBPlusApp` (`ui/AppRoot.kt`), which passes it to the shell and to every destination so the first frame and detail lookups use one consistent dataset.
+3. `JsonLoader` reads every dataset through `DatasetStore.open(context, path)`, which serves the file from the **active downloaded generation** when one is installed and the path is usable, otherwise from the bundled `assets/`. Each file is parsed with `org.json` inside `runCatching`; a missing or malformed optional file yields the model's defaults instead of a crash, and every record a reader skips, every file it cannot read and every sidecar row that matches no catalogue id is collected into `DatasetDiagnostics` and published with the snapshot (Settings ▸ Data status shows the summary).
 4. `loadHeroes` joins the catalogue with the hero sidecars by id (`ranking` tier snapshot + `rankings` block, `lore`, `skills`, `stats`, `build`, `synergies`, `academy`); `loadItems` joins the item catalogue with its five sidecars; `loadPatchNotes`, `GuideLoader` (per lane `meta.json`, per type `profile.json`/`steps.json`) and the Academy tables load the same way. `GameDataSnapshot.academy` indexes every measured build by catalogue item id (`indexBuildUsage`).
 5. `AppViewModel` publishes `AppUiState` (data readiness, counts, patch, selected role/type, overlay and integrity flags).
 
@@ -95,13 +101,14 @@ rs/                             repo-skill.md, the /rs trigger that fetches the 
 | Native code | `security/Sentinel` ↔ `libsentinel.so` | tamper check only; no business logic |
 | Images | bundled WebP via Coil | no remote image loads |
 | Overlay ↔ app | shared `GameDataRepository` + `FloatingGuideSettings` | service loads/validates against the shared snapshot; screens receive captured data inputs |
+| Navigation | `ui/navigation/*` | `AppNavigator` is the only holder of the `NavHostController`; destinations receive data and emit ids, and `DetailRouteResolver` drops an id the loaded snapshot does not contain |
 
 ## 6. Tests
 
 | Suite | Command | Covers |
 |---|---|---|
 | Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, CDN sync, hardening gate |
-| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 39 files, 248 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable. |
+| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 46 files, 292 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
 
@@ -111,7 +118,9 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 |---|---|---|
 | A dataset's shape | producer stage in `scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `scripts/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
 | A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, the CDN allow-list in `scripts/sync_cdn_assets.py` if it should mirror, `JsonLoader` | never make it required for the first release |
-| A screen's layout | the screen file, shared components in `components/` or `screens/AcademyComponents.kt` | keep test tags; keep absent-safe rendering |
+| A screen's layout | the screen file and its `<Feature>Sections.kt` sibling, shared components in `components/` or `screens/AcademyComponents.kt` | keep test tags; keep absent-safe rendering |
+| A tier / status / recipe rule | `ui/model/HeroTier.kt` or `CatalogStatus.kt`, the readers in `JsonLoader.kt`, the call sites that read `tierValue` / `statusValue` / `recipeTierValue` | `TypedDataContractTest` parity assertions; never invent a band or an availability the producer did not publish |
+| A destination or a tab | `ui/navigation/AppRoute.kt`, `AppNavHost.kt`, `AppNavigator.kt`, `AppNavigationState.kt`, `AppShell.kt` | `AppStateAndNavigationTest`, `AppNavigationStateTest`, `AppShellTest`; keep the `nav_tab_*` tags |
 | An icon | `ui/icons/AppIcons.kt` | update [`icons.md`](icons.md) |
 | The overlay | `ui/widgets/*`, `WidgetOverlayService`, `FloatingGuideSettings` | `FloatingGuideTest`, `GuideCardLayoutTest`, `WidgetModeLayoutTest` |
 | Hardening | `security/*`, `app/build.gradle.kts`, `scripts/hardening_lanes.py` | [`hardening.md`](hardening.md) lane table |
@@ -120,6 +129,8 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 ## 8. Known implementation boundaries
 
 - Datasets are parsed with `org.json` throughout `JsonLoader`; `kotlinx.serialization` is used only for the typed navigation routes (`@Serializable` in `AppRoute.kt`) and the GitHub ref lookup in `DatasetStore`. A new dataset file follows the `org.json` + defaults + `runCatching` pattern.
+- Tier, publication status and the shop-recipe ladder are typed at the domain boundary (`model/HeroTier.kt`, `model/CatalogStatus.kt`) while the raw source strings stay on the records: screens read `hero.tierValue.band`, `hero.isLive`, `item.isActive` and `item.recipeTierValue` instead of re-parsing strings. A label the producer never published keeps its verbatim text, sorts last and is reported — it is never coerced into a band.
+- A reader that skips a record reports it: `DatasetDiagnosticsCollector` gathers skips, unreadable files and unmatched sidecar rows during one load, and the repository publishes the immutable `DatasetDiagnostics` with the snapshot. Toleration itself is unchanged, and the validated bundled generation reports zero issues.
 - `GameDataRepositories.default` owns the shared asset-backed repository and its immutable snapshot; `GameData` is a read-only compatibility facade, and production consumers use injected provider/snapshot inputs. There is no DI container. `AppViewModel` holds app-wide state (`AppUiState`); screen-local state (query, filters, sort, layout, tab) is `rememberSaveable` inside the composable.
 - The bundled generation exercises every *Academy* surface for all 133 heroes and the rankings block for every tracked hero; the captured seed (what the tests model) covers one hero (122) and its three items, and the Rone enrichment keys (`combos`, `skillOrder`) are still absent from `skills.json` after the `detail` stage failed in run #302 ([`data.md` §8](data.md#8-seed-vs-bundled-generation-coverage)).
 - Charts use a fixed 40–60 % window; outliers clamp at the edge.

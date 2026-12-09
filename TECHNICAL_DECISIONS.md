@@ -18,12 +18,12 @@ Decision records below distinguish currently implemented choices from recommende
 - **Why:** It aligns with Android lifecycle, supports screen-level state tests, and is already used across the app.
 - **Alternatives:** XML/View binding; a custom observable UI framework.
 - **Prevents:** UI business logic and ad hoc state mutation spread across Activity and composables.
-- **Future:** Move feature state out of large screen functions incrementally, retaining test tags and interaction coverage.
+- **Done:** Feature state moved out of the large screen functions — `MainActivity` is platform wiring, `ui/AppRoot.kt` composes, and the six largest screens keep their state while their sections live in `<Feature>Sections.kt`. Test tags and interaction coverage were retained unchanged (see TD-011).
 
 ## TD-003 — Introduce a single explicit data repository before broader DI
 
 - **Status:** Repository seam implemented; current production consumers have migrated, with the compatibility facade retained for existing callers/tests.
-- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected app-state provider for summary and guide metadata; `MainActivity` loads/passes the snapshot to Compose, and every production screen accepts snapshot inputs rather than reading the global facade. `WidgetOverlayService` loads the same repository, captures guide metadata, and enters foreground before asset loading. Keep `GameData` as a compatibility facade for older callers/tests until a separate contract-cleanup step. Do not add Hilt/Koin yet.
+- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected app-state provider for summary and guide metadata; `MainActivity` loads the snapshot and `ui/AppRoot.kt` passes it to Compose, where `ui/navigation/AppNavHost.kt` gives every destination its inputs rather than letting any screen read the global facade. `WidgetOverlayService` loads the same repository, captures guide metadata, and enters foreground before asset loading. Keep `GameData` as a compatibility facade for older callers/tests until a separate contract-cleanup step. Do not add Hilt/Koin yet.
 - **Why:** Data ownership and test seams are the central boundary problem; a DI framework would not by itself fix the singleton.
 - **Alternatives:** Keep `GameData` indefinitely; introduce per-file repositories and a DI container immediately.
 - **Prevents:** More screens acquiring direct dependencies on static mutable state, Android `Context`, or parsers.
@@ -54,7 +54,7 @@ Decision records below distinguish currently implemented choices from recommende
 - **Why:** Current assets contain legacy aliases, optional data, mixed scalar representations, and rows that should degrade gracefully.
 - **Alternatives:** One-shot conversion to generated Kotlin serialization models; broad exception swallowing.
 - **Prevents:** Silent loss of valid catalogue fields or rejection of compatible older CDN generations.
-- **Future:** Add schema fixtures and equivalence checks before consolidating parser implementations.
+- **Future:** Add schema fixtures and equivalence checks before consolidating parser implementations. The equivalence checks now exist for the vocabulary that was typed (`TypedDataContractTest` asserts the typed tier/status/recipe values against the previous string rules for every bundled record), which is the precondition this decision asked for; no parser was replaced.
 
 ## TD-007 — Keep Android integrity and overlay platform code separate from features
 
@@ -91,3 +91,21 @@ Decision records below distinguish currently implemented choices from recommende
 - **Alternatives:** Infer build success from source or suppress the missing tool failure.
 - **Prevents:** Fabricated verification claims and untested architectural moves.
 - **Future:** Add/retain CI tasks for debug compilation, unit tests, release compilation, and hardening verification.
+
+## TD-011 — Split screens by section ownership, and make the sections `internal`
+
+- **Status:** Implemented in PR #72.
+- **Decision:** A large screen keeps its header, tab row, state and derived lookups; its rows, tiles, cards and sheets move to a sibling `<Feature>Sections.kt` as `internal` composables. Navigation moved out of the Activity into `ui/navigation/` — `AppShell.kt` (chrome), `AppNavHost.kt` (graph), `AppNavigator.kt` (the only holder of the `NavHostController`), `AppNavigationState.kt` (pure route matching).
+- **Why:** `private` sections can only be tested by driving the whole screen, which needs the full dataset and cannot isolate one row. `internal` gives package tests a seam without widening the app's public surface. Extracting the navigator means a screen cannot pop, replace or re-parent the back stack on its own, and route questions ("does the bar show", "which tab stays lit") became pure functions.
+- **Alternatives:** Split by line count; keep everything in the screen; introduce a per-feature module; make sections `public`.
+- **Prevents:** 700-line composables, tests that can only assert whole-screen behaviour, and navigation rules duplicated at each call site.
+- **Future:** The package move (`feature.<name>`, `core.*`) is a rename with no new seam and stays separate. Do not turn `internal` sections into a public API.
+
+## TD-012 — Type the data vocabulary, keep the raw string, report every skip
+
+- **Status:** Implemented in PR #72.
+- **Decision:** Tier, publication status and the shop-recipe ladder are typed at the domain boundary (`TierBand`/`HeroTier`, `HeroStatus`, `ItemStatus`, `RecipeTier`) while the raw source strings stay on the records. A value outside the published vocabulary is never coerced: an unrecognised tier keeps its verbatim text and sorts last, an unrecognised item status is not available, an unrecognised hero status stays live and is flagged. Every record a tolerant reader skips, every file it cannot read and every sidecar row that matches no catalogue id is collected into `DatasetDiagnostics` and published with the snapshot.
+- **Why:** The ambiguity was in the vocabulary, not the parser. Before this change four functions re-derived tier meaning from string prefixes (`UiKit.tierSemanticColor`, `HeroesScreen.normalizedHeroTier`, `HeroesScreen.tierRank`, `ItemsScreen.itemTierRank`) and eight call sites compared `status == "active"`; now one `TierBand.of` owns the prefix rule and no site compares the status string. Typing removes the re-derivation without a parser migration, and the report turns "the list is short" from a silent outcome into a stated fact with a reason.
+- **Alternatives:** Migrate the assets to Kotlin serialization; keep string comparisons; coerce unknown values into the nearest band; log skips to logcat only.
+- **Prevents:** Invented tiers or availability, divergent band rules between screens, and silent record loss.
+- **Future:** Extend the same pattern to other published vocabularies only when a second call site needs the rule. Keep `org.json` until fixture parity justifies a parser change (TD-006).

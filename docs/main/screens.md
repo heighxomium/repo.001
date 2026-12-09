@@ -4,7 +4,7 @@ Every surface the user can reach, what it is made of, and the test tags that ins
 
 ## 1. Navigation graph
 
-`ui/navigation/AppRoute.kt` defines a `sealed interface` of routes; `MainActivity` hosts a `NavHost` with a Material 3 bottom `NavigationBar` on phones and a `NavigationRail` on the start edge once the window is ≥ 600 dp wide; both are shown only on the five top-level routes, and detail routes keep the parent tab selected. Content is centred and capped at `MaxContentWidth` (960 dp) on wide screens.
+`ui/navigation/AppRoute.kt` defines a `sealed interface` of routes; `ui/AppRoot.kt` (`MLBBPlusApp`) composes the shell and the graph around them. `navigation/AppShell.kt` draws a Material 3 bottom `NavigationBar` on phones and a `NavigationRail` on the start edge once the window is ≥ `NavigationRailBreakpoint` (600 dp); the bar is shown only on the five top-level routes and detail routes keep the parent tab selected — both answered by the pure route functions in `navigation/AppNavigationState.kt` (`activeRoutes()` for the bar, `hierarchyRoutes()` for the selected tab). `navigation/AppNavHost.kt` maps each route to its screen, and `navigation/AppNavigator.kt` is the only holder of the `NavController`: it resolves a hero/item id against the loaded snapshot (`DetailRouteResolver`) before pushing a detail route, so a stale id cannot open an empty destination. Content is centred and capped at `MaxContentWidth` (960 dp) on wide screens.
 
 | Route | Tab | Tag | Opens |
 |---|---|---|---|
@@ -21,7 +21,9 @@ State: `AppViewModel` exposes `AppUiState` (data readiness, hero/item counts, pa
 
 ## 2. Shared building blocks
 
-`ui/components/AppComponents.kt` and `UiKit.kt`: `AppTopBar`, `AppSearchBar`, `AppCard` (16 dp `CardLarge` shape, optional click), `SectionHeader` (title + optional subtitle), `SectionLabel`, `SubHeading`, `AppStatusBadge`, `TierBadge` + `tierSemanticColor`, `roleColor`, `AppButton` / `AppOutlinedButton` / `AppTextButton`, `AppExposedDropdown`, `EmptyState` / `ErrorState` / `LoadingState`, `IconTile`, `GradientHairline`, `DetailBackBar`. Icons come from the registry in `ui/icons/AppIcons.kt` ([`icons.md`](icons.md)). Images load through `AssetImage` (Coil 3, `file:///android_asset/…` models, letter `FallbackPortrait` when an asset is missing).
+`ui/components/AppComponents.kt` and `UiKit.kt`: `AppTopBar`, `AppSearchBar`, `AppCard` (16 dp `CardLarge` shape, optional click), `ExplorerToolbar` (result count + the sort/layout/clear actions), `SectionHeader` (title + optional subtitle), `SectionLabel`, `AppStatusBadge`, `roleColor`, `AppButton` / `AppOutlinedButton` / `AppTextButton`, `AppExposedDropdown`, `EmptyState` / `LoadingState`, `IconTile`, `GradientHairline`, `Modifier.screenBackground`. Every empty and error surface uses `EmptyState` (icon + title + message + optional action); there is no separate error composable, and each detail screen draws its own back affordance from its `onBack` parameter. These stay domain-neutral: the hero tier chip is not one of them — `ui/screens/HeroTierBadge.kt` owns `HeroTierBadge` + `heroTierColor`, and its vocabulary is the typed `HeroTier` band rather than a caller-formatted string. Icons come from the registry in `ui/icons/AppIcons.kt` ([`icons.md`](icons.md)). Images load through `AssetImage` (Coil 3, `file:///android_asset/…` models, letter `FallbackPortrait` when an asset is missing).
+
+Each large screen keeps its feature-private sections in a sibling file — `HomeSections.kt`, `HeroesListSections.kt`, `HeroDetailSections.kt`, `ItemsListSections.kt`, `ItemDetailSections.kt`, `SettingsSections.kt`. The screen file keeps the header, tab row, state and derived lookups; the sections file keeps the rows, tiles, cards and sheets, and its composables are `internal` so a test can render one of them against injected data.
 
 `ui/screens/AcademyComponents.kt` adds the data cards shared by Hero Detail and Item Detail: `AcademyBuildCard`, `CompactBuildRow`, `DurationWinRateChart`, `MeterRow`, `TrendChart`, `LabelValueRow`, `ProvenanceLine`, `percentText`.
 
@@ -34,7 +36,7 @@ State: `AppViewModel` exposes `AppUiState` (data readiness, hero/item counts, pa
 - `GuideTypeBriefing` for the selected type: **WIN** / **AVOID** lines (`winCondition`, `loseCondition`), **RECOMMENDED PICKS** (`PickChip` `home_pick_<id>`: portrait, name, note, "Tier X" when the hero resolves to a catalogue id; tap opens Hero Detail), and a loadout grid (Blessing, Emblem, Spells, Core items — only the entries the profile has).
 - `MechanicsCard` "{ROLE} MECHANICS • PATCH …" (`home_mechanics_toggle`): a 56 dp header row that expands the lane notes and **RULES OF THUMB**; it **starts collapsed** (state saved per role, `rememberSaveable(guide.role)`), with a subtitle counting notes and rules.
 
-Data: `MainActivity` passes the selected guide, hero index, and patch version from one `GameDataSnapshot`; `AppViewModel` owns the selected role/type and persists it in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot). The timed guide steps themselves are shown in the overlay, not on Home.
+Data: `navigation/AppNavHost.kt` passes the selected guide, hero index, and patch version from the one `GameDataSnapshot` the Activity loaded; `AppViewModel` owns the selected role/type and persists it in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot). The timed guide steps themselves are shown in the overlay, not on Home.
 
 ## 4. Heroes
 

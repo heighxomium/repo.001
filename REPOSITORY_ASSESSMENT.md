@@ -42,9 +42,9 @@ The repository already contains extensive structured data and media. This work i
 
 ## Weaknesses and risks identified
 
-1. **Presentation/data package coupling:** `ui.model` is a mixed-responsibility package. Screen-facing models, JSON mapping, dataset staging, guide parsing, and shared data state are not represented as distinct architectural boundaries.
+1. **Presentation/data package coupling:** `ui.model` is a mixed-responsibility package. Screen-facing models, JSON mapping, dataset staging, guide parsing, and shared data state are not represented as distinct architectural boundaries. The responsibilities are now separate *files* with typed contracts between them (`Models.kt`, `JsonLoader.kt`, `HeroTier.kt`/`CatalogStatus.kt`, `DatasetDiagnostics.kt`, `DatasetStore.kt`, `Guides.kt`); the package split is still open.
 2. **Global data ownership:** `GameData` remains a process-wide compatibility facade, while `GameDataRepository` and `AssetGameDataRepository` own loading and atomic snapshot publication. All current production screens and the overlay service now use repository snapshots or explicit data inputs; `GameData` remains only for compatibility and dedicated facade coverage. Android asset access still shares the existing `DatasetStore`/`JsonLoader` boundary.
-3. **UI orchestration concentration:** `MainActivity` contains navigation and app-level side effects, while some screens are large. Future feature work should move screen-specific state and actions behind small presentation boundaries before splitting files mechanically.
+3. **UI orchestration concentration:** resolved in PR #72. `MainActivity` no longer contains navigation or app-level side effects — it is 65 lines of platform wiring, with composition in `ui/AppRoot.kt` and navigation in `ui/navigation/` — and the six largest screens are split into feature-owned `<Feature>Sections.kt` files. The residual coupling is the package layout itself (`ui.screens`, `ui.model`), which is a rename and still open.
 4. **Parsing compatibility surface:** assets use custom `org.json` mapping, while Kotlin serialization is used for other contracts such as routes and the updater. Keep the data wire-format behavior explicit; do not migrate parsers without parity fixtures for defaults, aliases, and malformed optional rows.
 5. **Data freshness:** the app ships a snapshot and does not independently verify whether game data represents the latest live patch. It must show provenance and date, and must not invent a current meta.
 6. **Build verification environment:** the local execution environment has no Java runtime/JDK, so Gradle tests and debug/release builds cannot be run here. This is an environment limitation, not evidence that the build passes.
@@ -59,7 +59,7 @@ The application uses AndroidX, Compose/Material 3, Navigation Compose, Kotlin se
 
 - Assets are large and intentionally structured: catalogue JSON, per-entity sidecars, guides, image collections, and icon manifests.
 - `scripts/validate_assets.py` checks JSON, IDs, cross references, image paths, guide coverage, dataset contracts, and manifest integrity. It passed in this environment with nine documented warnings.
-- Python producer tests passed: 327 tests.
+- Python producer tests passed: 327 tests (re-run on the PR #72 worktree).
 - `ruff check scripts` passed using Ruff 0.17.6 installed in a temporary local virtual environment.
 - `./gradlew testDebugUnitTest` could not start because neither `JAVA_HOME` nor a `java` executable is available.
 - Debug and release Android builds therefore remain unverified locally and must be verified in CI or a JDK/Android-SDK-equipped environment.

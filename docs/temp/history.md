@@ -461,6 +461,32 @@ Counts after this round: **398 Python tests in 16 modules**, **300 JVM test meth
 curated portraits, three unfetched equipment icons). The Kotlin edits are not compiled locally —
 no JDK in this environment — so CI is the gate, as recorded in TD-010.
 
+### 2026-12-09 — `python-tests` failed on ruff: findings the attribution commit introduced
+
+Both runs for `6492cb6` failed at the *Lint the Python tooling* step, before the unit tests
+ran; the `ci` job failed at the same step, and its new summary step still succeeded and
+reported the stages that never ran — which is what `ci_summary.py` is for. Three findings,
+all from the attribution commit `a66458c`, none of them a logic error:
+
+- `build_hero_rankings.py` (`I001`, both import branches): patching `RONE_ATTRIBUTION` into
+  the producer's dual try/except import block added it as its own statement above the
+  existing `iso_utc` one. Two plain imports from the same module must share a statement;
+  the aliased imports stay separate, which is why the block looked sorted before. Fixed
+  with `ruff check --fix`, which merged `iso_utc` into the `RONE_ATTRIBUTION` statement and
+  left the alias statements and the fallback branch alone.
+- `test_sync_attribution.py` (`RUF001`): the round-trip fixture used a literal RIGHT SINGLE
+  QUOTATION MARK in a hero name, which the rule reads as a typo for a grave accent. The
+  character is the point of the fixture — the assets really do carry it — so it is now
+  written as `\u2019`: the same code point reaches the file through
+  `json.dumps(..., ensure_ascii=False)`, the source has no ambiguous literal, and nothing
+  is suppressed.
+
+The cause was environmental: ruff was not installed in the working environment, so "clean"
+meant "line length and unused imports checked by hand". It is installable after all —
+`python3 -m venv` plus `pip install ruff==0.17.6`, since PEP 668 only blocks system-wide
+installs — and `ruff check scripts` is now part of the local pre-push loop rather than
+something CI discovers.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

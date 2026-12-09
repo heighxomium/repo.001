@@ -182,7 +182,10 @@ class FileFidelityTests(SyncHarness):
         self.assertIn(RONE_ATTRIBUTION, changed[0][1])
 
     def test_everything_else_survives_the_round_trip(self):
-        document = {"version": "2.2.23", "attribution": LEGACY, "rows": [{"id": 7, "name": "Angela’s"}]}
+        # The name carries a real RIGHT SINGLE QUOTATION MARK, the character hero names in the
+        # bundled assets actually use; it is written as an escape so ruff's ambiguous-unicode
+        # rule (RUF001) does not read the fixture as a typographic mistake.
+        document = {"version": "2.2.23", "attribution": LEGACY, "rows": [{"id": 7, "name": "Angela\u2019s"}]}
         path = self.write("heroes/academy.json", document)
         sync_assets(self.assets)
         rewritten = json.loads(path.read_text(encoding="utf-8"))

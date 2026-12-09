@@ -1,0 +1,363 @@
+package com.mlbb.plus.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppExposedDropdown
+import com.mlbb.plus.ui.components.AppStatusBadge
+import com.mlbb.plus.ui.FloatingGuideSettings
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.RoleTypes
+import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppShapes
+import com.mlbb.plus.ui.theme.AppTheme
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
+
+/**
+ * Feature-private sections of the Settings screen, split out of `SettingsScreen.kt`.
+ *
+ * The screen keeps its section order and the state each card needs; these are the cards
+ * themselves: the collapsible section shell, the floating-guide display mode, and the data-health
+ * rows. They are `internal` rather than `private` so tests in this package can render one card
+ * against an injected snapshot instead of opening the whole screen.
+ */
+
+/**
+ * The floating guide's three display modes, as one drop-down in the FLOATING GUIDE section.
+ *
+ * Exactly one mode is ever true and each needs an explanation, so this is a menu rather than a row
+ * of chips: the field names the choice, the line under it says what the choice means.
+ *
+ * Writes go through [FloatingGuideSettings], and its `revision` is read here and inside the
+ * overlay, so a change lands on a running guide immediately — no relaunch, and the game clock,
+ * objective counts and enemy spell cooldowns carry straight across the switch.
+ */
+@Composable
+internal fun WidgetDisplayModeCard() {
+    val context = LocalContext.current
+    val revision = FloatingGuideSettings.revision
+    val selectedMode = remember(revision, context) { FloatingGuideSettings.widgetDisplayMode(context) }
+
+    AppCard(modifier = Modifier.testTag("settings_widget_display_mode_card")) {
+        Text(
+            text = stringResource(R.string.guide_mode_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.guide_mode_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        AppExposedDropdown(
+            label = stringResource(R.string.guide_mode_field_label),
+            selectedOption = selectedMode,
+            options = FloatingGuideSettings.MODES,
+            // displayFor is a plain (String) -> String the menu calls while it composes, not a
+            // composable slot, so its labels come from the context rather than stringResource.
+            displayFor = { mode -> context.getString(modeStrings(mode).first) },
+            onSelect = { FloatingGuideSettings.setWidgetDisplayMode(context, it) },
+            fieldModifier = Modifier.testTag("settings_widget_display_mode_menu")
+        )
+        // A drop-down can only ever show the one value that is true, so the chosen mode's own
+        // explanation stays below it — the row of chips used to carry all three at once.
+        Text(
+            text = stringResource(modeStrings(selectedMode).second),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = stringResource(R.string.guide_mode_applied),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Label + one-line description for a display mode; the menu lists them in `MODES` order. */
+internal fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
+    FloatingGuideSettings.MODE_SIMPLIFIED ->
+        R.string.guide_mode_simplified to R.string.guide_mode_simplified_desc
+
+    FloatingGuideSettings.MODE_MINI ->
+        R.string.guide_mode_mini to R.string.guide_mode_mini_desc
+
+    else -> R.string.guide_mode_full to R.string.guide_mode_full_desc
+}
+
+@Composable
+internal fun DataFilesSection(dataSnapshot: GameDataSnapshot) {
+    val ext = AppTheme.colors
+    val notes = dataSnapshot.patchNotes
+    val livePatch = notes.shortVersion
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
+        AppCard(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.testTag("settings_data_diagnostics_toggle")
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_data_status_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_data_status_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                AppIcon(
+                    icon = AppIcons.ChevronDown,
+                    contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        // Instant disclosure (no expand animation): the row content appears in place,
+        // like the platform Settings apps.
+        if (expanded) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                val fullProfiles = dataSnapshot.heroes.count { it.hasFullProfile }
+                val liveHeroes = dataSnapshot.heroes.count { it.isLive }
+                val advancedHeroes = dataSnapshot.heroes.size - liveHeroes
+                DataRow(
+                    name = "heroes.json",
+                    detail = "$liveHeroes live • $advancedHeroes advanced • $fullProfiles with full profile",
+                    status = if (dataSnapshot.heroes.isEmpty()) "MISSING"
+                    else if (dataSnapshot.heroesLatest) "LATEST"
+                    else if (fullProfiles < dataSnapshot.heroes.size) "PARTIAL"
+                    else "OK",
+                    color = if (dataSnapshot.heroes.isEmpty()) MaterialTheme.colorScheme.error
+                    else if (!dataSnapshot.heroesLatest && fullProfiles < dataSnapshot.heroes.size) ext.warning
+                    else ext.success
+                )
+                DataRow(
+                    name = "items.json",
+                    detail = "${dataSnapshot.items.size} items",
+                    status = if (dataSnapshot.items.isEmpty()) "MISSING" else if (dataSnapshot.itemsLatest) "LATEST" else "OK",
+                    color = if (dataSnapshot.items.isEmpty()) MaterialTheme.colorScheme.error else ext.success
+                )
+                val adv = if (notes.advancedServer.hasContent) " • Advanced ${notes.advancedDisplayVersion}"
+                else " • no Advanced / Nov 01 data in file"
+                DataRow(
+                    name = "patch_notes.json",
+                    detail = "Patch $livePatch • ${notes.originalServer.heroChanges.size} hero / ${notes.originalServer.itemChanges.size} item changes$adv",
+                    status = if (!notes.originalServer.hasContent) "MISSING" else if (notes.latest) "LATEST" else "OK",
+                    color = if (notes.originalServer.hasContent) ext.success else MaterialTheme.colorScheme.error
+                )
+                RoleTypes.roles.forEach { role ->
+                    val g = dataSnapshot.guides[role]
+                    if (g == null) {
+                        DataRow(
+                            name = "${role.lowercase()}_guide.json",
+                            detail = "Not found or invalid — overlay runs without a guide",
+                            status = "MISSING",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    } else {
+                        val guidePatch = g.patch.substringBefore("-")
+                        val older = guidePatch.isNotBlank() && guidePatch != livePatch
+                        DataRow(
+                            name = g.assetName,
+                            detail = "${g.types.size} types • ${g.stepCount} steps • patch ${g.patch.ifBlank { "?" }}" +
+                                (if (g.updated.isNotBlank()) " • ${g.updated}" else "") +
+                                (if (older) " • older than $livePatch" else ""),
+                            status = when {
+                                older -> "OLDER"
+                                g.latest -> "LATEST"
+                                else -> "OK"
+                            },
+                            color = if (older) ext.warning else ext.success
+                        )
+                    }
+                }
+                // What the tolerant readers skipped while building this snapshot. Empty for a
+                // validated generation; anything else is a record the loader could not use and
+                // the reason why, instead of a silently short list.
+                val diagnostics = dataSnapshot.diagnostics
+                DataRow(
+                    name = "loader diagnostics",
+                    detail = if (diagnostics.isEmpty) {
+                        "Every record in this generation parsed"
+                    } else {
+                        diagnostics.issues.take(3).joinToString("; ") { it.line } +
+                            if (diagnostics.issueCount > 3) " • +${diagnostics.issueCount - 3} more" else ""
+                    },
+                    status = if (diagnostics.isEmpty) "OK" else "REVIEW",
+                    color = if (diagnostics.isEmpty) ext.success else ext.warning,
+                    modifier = Modifier.testTag("settings_data_issue_summary")
+                )
+                val missingPicks = dataSnapshot.guides.values
+                    .flatMap { guide ->
+                        guide.types.flatMap { type ->
+                            type.heroes.filter { it.heroId == null }.map { it.name }
+                        }
+                    }
+                    .distinct()
+                    .sorted()
+                val knownItemNames = dataSnapshot.items.map { it.name.trim().lowercase() }.toSet()
+                val missingItems = dataSnapshot.guides.values
+                    .flatMap { guide -> guide.types.flatMap { it.coreItems } }
+                    .filter { it.trim().lowercase() !in knownItemNames }
+                    .distinct()
+                    .sorted()
+                if (missingPicks.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.settings_missing_hero_picks, missingPicks.joinToString(", ")),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ext.warning
+                    )
+                }
+                if (missingItems.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.settings_missing_core_items, missingItems.joinToString(", ")),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ext.warning
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DataRow(
+    name: String,
+    detail: String,
+    status: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    AppCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            AppStatusBadge(text = status, color = color)
+        }
+    }
+}
+
+/**
+ * One expandable settings section in the shape of the SECURITY & INTEGRITY card: a
+ * header row with an icon tile, title and one-line status summary, and a chevron that
+ * rotates with the state. The section's controls live in [body] and render only while
+ * expanded — collapsed by default, with the choice saved across a state restore — so
+ * the whole section costs one row until the player opens it. Every control inside the
+ * original cards keeps its tag and behaviour.
+ */
+@Composable
+internal fun CollapsibleSettingsCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    tint: Color,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    testTag: String,
+    toggleTestTag: String,
+    body: @Composable ColumnScope.() -> Unit
+) {
+    AppCard(modifier = Modifier.testTag(testTag)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .clip(AppShapes.Card)
+                .semantics { role = Role.Button }
+                .clickable(onClick = onToggle)
+                .testTag(toggleTestTag),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(AppShapes.Card)
+                    .background(tint.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                AppIcon(icon = icon, contentDescription = null, tint = tint)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+            )
+        }
+        if (expanded) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(content = body)
+        }
+    }
+}

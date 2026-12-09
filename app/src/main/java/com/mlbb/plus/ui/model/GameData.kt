@@ -30,6 +30,9 @@ object GameData : GameDataAppStateProvider {
     val itemsLatest: Boolean get() = snapshot.itemsLatest
     val isLoaded: Boolean get() = snapshot.isLoaded
 
+    /** Records the tolerant readers skipped for the current snapshot (data health). */
+    val diagnostics: DatasetDiagnostics get() = snapshot.diagnostics
+
     val heroesById: Map<Int, Hero> get() = snapshot.heroesById
     val itemsById: Map<Int, Item> get() = snapshot.itemsById
 

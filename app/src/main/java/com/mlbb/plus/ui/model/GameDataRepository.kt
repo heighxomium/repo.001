@@ -54,8 +54,11 @@ internal class AssetGameDataRepository : GameDataRepository {
         if (current.isLoaded) return
 
         val appContext = context.applicationContext
-        val parsedHeroes = JsonLoader.loadHeroes(appContext)
-        val loadedItems = JsonLoader.loadItems(appContext)
+        // One collector for the whole load: the snapshot publishes the report with the records it
+        // describes, so a reader cannot see issues from a different generation.
+        val diagnostics = DatasetDiagnosticsCollector()
+        val parsedHeroes = JsonLoader.loadHeroes(appContext, diagnostics)
+        val loadedItems = JsonLoader.loadItems(appContext, diagnostics)
         val itemsById = loadedItems.associateBy { item -> item.id }
         val loadedHeroes = parsedHeroes.map { hero ->
             hero.copy(
@@ -64,15 +67,15 @@ internal class AssetGameDataRepository : GameDataRepository {
                 }
             )
         }
-        val loadedPatchNotes = JsonLoader.loadPatchNotes(appContext)
+        val loadedPatchNotes = JsonLoader.loadPatchNotes(appContext, diagnostics)
         val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes)
         val heroGuideIndex = buildHeroGuideIndex(loadedGuides)
         val itemGuideIndex = buildItemGuideIndex(loadedGuides)
         val heroesByCoreItem = buildHeroesByCoreItem(loadedHeroes)
 
         val academyTables = AcademyData(
-            JsonLoader.loadAcademyReference(appContext),
-            JsonLoader.loadAcademyEquipment(appContext),
+            JsonLoader.loadAcademyReference(appContext, diagnostics),
+            JsonLoader.loadAcademyEquipment(appContext, diagnostics),
             loadedItems
         )
         val loadedAcademy = academyTables.withBuildUsage(indexBuildUsage(loadedHeroes, academyTables))
@@ -86,6 +89,7 @@ internal class AssetGameDataRepository : GameDataRepository {
             heroesLatest = JsonLoader.heroesCatalogLatest,
             itemsLatest = JsonLoader.itemsCatalogLatest,
             isLoaded = loadedHeroes.isNotEmpty() || loadedItems.isNotEmpty(),
+            diagnostics = diagnostics.toDiagnostics(),
             heroesById = loadedHeroes.associateBy { hero -> hero.id },
             itemsById = itemsById,
             heroGuideIndex = heroGuideIndex,

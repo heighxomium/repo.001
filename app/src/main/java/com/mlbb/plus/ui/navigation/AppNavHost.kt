@@ -1,0 +1,206 @@
+package com.mlbb.plus.ui.navigation
+
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.KnowledgeActionTarget
+import com.mlbb.plus.ui.screens.HeroDetailScreen
+import com.mlbb.plus.ui.screens.HeroesScreen
+import com.mlbb.plus.ui.screens.HomeScreen
+import com.mlbb.plus.ui.screens.ItemDetailScreen
+import com.mlbb.plus.ui.screens.ItemsScreen
+import com.mlbb.plus.ui.screens.KnowledgeBaseScreen
+import com.mlbb.plus.ui.screens.PatchNotesScreen
+import com.mlbb.plus.ui.screens.SettingsScreen
+import com.mlbb.plus.ui.viewmodel.AppUiState
+
+/**
+ * The app-level actions a destination needs, supplied by the composition root.
+ *
+ * Destinations get data in and actions out; they never reach for the ViewModel, the Context or the
+ * NavController. Grouping the actions keeps [AppNavHost]'s signature to what a destination graph
+ * actually depends on instead of one parameter per screen callback.
+ */
+internal class AppScreenCallbacks(
+    val onRoleChange: (String) -> Unit,
+    val onRoleTypeChange: (String) -> Unit,
+    val onLaunchWidget: () -> Unit,
+    val onBackgroundStartReturned: () -> Unit,
+    val onRunIntegrityChecks: () -> Unit,
+    val onRequestOverlayPermission: () -> Unit
+)
+
+/**
+ * The destination graph, extracted from `MainActivity`.
+ *
+ * One immutable [GameDataSnapshot] feeds every destination, so a screen and the detail screen it
+ * opens always describe the same generation. Navigation goes through [AppNavigator], which is the
+ * only place that knows which hero/item ids the snapshot contains.
+ *
+ * Instant screen changes, no cross-fade: navigation here is a flat list -> detail structure, so a
+ * fade communicates no hierarchy and only adds perceived latency on every screen change.
+ */
+@Composable
+internal fun AppNavHost(
+    navController: NavHostController,
+    navigator: AppNavigator,
+    dataSnapshot: GameDataSnapshot,
+    uiState: AppUiState,
+    callbacks: AppScreenCallbacks,
+    modifier: Modifier = Modifier
+) {
+    val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
+
+    NavHost(
+        navController = navController,
+        startDestination = AppRoute.HomeRoute,
+        modifier = modifier,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None }
+    ) {
+        composable<AppRoute.HomeRoute> {
+            HomeScreen(
+                selectedRole = uiState.selectedRole,
+                guide = dataSnapshot.guides[uiState.selectedRole],
+                patchVersion = dataSnapshot.patchNotes.shortVersion,
+                heroesById = dataSnapshot.heroesById,
+                onRoleChange = callbacks.onRoleChange,
+                selectedRoleType = uiState.selectedRoleType,
+                onRoleTypeChange = callbacks.onRoleTypeChange,
+                overlayGranted = uiState.overlayGranted,
+                overlayRunning = uiState.overlayRunning,
+                onLaunchWidget = callbacks.onLaunchWidget,
+                onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) }
+            )
+        }
+
+        composable<AppRoute.HeroesRoute> {
+            HeroesScreen(
+                heroes = liveHeroes,
+                patchVersion = dataSnapshot.patchNotes.shortVersion,
+                onHeroClick = { hero -> navigator.openHero(hero) }
+            )
+        }
+
+        composable<AppRoute.HeroDetailRoute> { entry ->
+            val route = entry.toRoute<AppRoute.HeroDetailRoute>()
+            val hero = dataSnapshot.heroesById[route.heroId]
+            if (hero != null) {
+                HeroDetailScreen(
+                    hero = hero,
+                    liveHeroes = liveHeroes,
+                    academy = dataSnapshot.academy,
+                    items = dataSnapshot.items,
+                    itemsById = dataSnapshot.itemsById,
+                    heroesById = dataSnapshot.heroesById,
+                    onBack = { navigator.back() },
+                    onHeroClick = { target -> navigator.openHero(target) },
+                    onItemClick = { item -> navigator.openItem(item) }
+                )
+            } else {
+                // Reachable only through a restored back stack whose id the current snapshot no
+                // longer carries: honest empty state plus a way out, never a blank screen.
+                UnknownRecordState(icon = AppIcons.UserGroup, onBack = { navigator.back() })
+            }
+        }
+
+        composable<AppRoute.ItemsRoute> {
+            ItemsScreen(
+                items = dataSnapshot.items,
+                academy = dataSnapshot.academy,
+                patchVersion = dataSnapshot.patchNotes.shortVersion,
+                onItemClick = { item -> navigator.openItem(item) }
+            )
+        }
+
+        composable<AppRoute.ItemDetailRoute> { entry ->
+            val route = entry.toRoute<AppRoute.ItemDetailRoute>()
+            val item = dataSnapshot.itemsById[route.itemId]
+            if (item != null) {
+                ItemDetailScreen(
+                    item = item,
+                    items = dataSnapshot.items,
+                    itemsById = dataSnapshot.itemsById,
+                    heroesById = dataSnapshot.heroesById,
+                    academy = dataSnapshot.academy,
+                    onBack = { navigator.back() },
+                    onItemClick = { target -> navigator.openItem(target) },
+                    onHeroClick = { hero -> navigator.openHero(hero) }
+                )
+            } else {
+                UnknownRecordState(icon = AppIcons.LayerGroup, onBack = { navigator.back() })
+            }
+        }
+
+        composable<AppRoute.PatchRoute> {
+            PatchNotesScreen(
+                notes = dataSnapshot.patchNotes,
+                heroesById = dataSnapshot.heroesById,
+                itemsById = dataSnapshot.itemsById,
+                liveHeroes = liveHeroes,
+                guides = dataSnapshot.guides,
+                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
+                onItemClick = { itemId -> navigator.openItemDetail(itemId) }
+            )
+        }
+
+        composable<AppRoute.SettingsRoute> {
+            SettingsScreen(
+                dataSnapshot = dataSnapshot,
+                overlayGranted = uiState.overlayGranted,
+                integrityReport = uiState.integrityReport,
+                integrityRunning = uiState.integrityRunning,
+                onRunIntegrityChecks = callbacks.onRunIntegrityChecks,
+                onOverlayGrantedChange = { wanted ->
+                    if (wanted) callbacks.onRequestOverlayPermission()
+                },
+                onOpenKnowledgeBase = { navigator.openKnowledgeBase() },
+                onBackgroundStartReturned = callbacks.onBackgroundStartReturned
+            )
+        }
+
+        composable<AppRoute.KnowledgeBaseRoute> {
+            KnowledgeBaseScreen(
+                onBack = { navigator.back() },
+                onNavigate = { target ->
+                    when (target) {
+                        KnowledgeActionTarget.HEROES -> navigator.selectTab(AppTab.HEROES)
+                        KnowledgeActionTarget.ITEMS -> navigator.selectTab(AppTab.ITEMS)
+                        KnowledgeActionTarget.PATCH -> navigator.selectTab(AppTab.PATCH)
+                    }
+                }
+            )
+        }
+    }
+}
+
+/** Both detail destinations share one empty state for an id this snapshot does not contain. */
+@Composable
+private fun UnknownRecordState(icon: ImageVector, onBack: () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyState(
+            icon = icon,
+            titleRes = R.string.state_empty_title,
+            messageRes = R.string.state_empty_message,
+            actionLabelRes = R.string.action_back,
+            onAction = onBack
+        )
+    }
+}

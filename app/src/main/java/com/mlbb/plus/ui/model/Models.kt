@@ -8,7 +8,9 @@ package com.mlbb.plus.ui.model
  * repository-backed `GameDataSnapshot` store.
  *
  * Parsing is tolerant by design: one malformed entry is skipped, never the whole list, and
- * a missing key or JSON `null` falls back to the documented default.
+ * a missing key or JSON `null` falls back to the documented default. A skip is reported through
+ * `DatasetDiagnostics.kt`; the tier/status/recipe vocabulary is typed in `HeroTier.kt` and
+ * `CatalogStatus.kt`, and the raw source strings below are preserved beside them.
  */
 
 const val FALLBACK_PATCH_VERSION = "2.2.23"
@@ -167,7 +169,16 @@ data class Hero(
     /** Lane the duration series was measured on. */
     val durationLane: String = ""
 ) {
-    val isLive: Boolean get() = status != "advanced-server-only"
+    /**
+     * Typed tier for the raw [tier] label: the published band (S+ / S / A / B / C) plus the
+     * source text. Filters, sorting and tinting read the band; nothing re-parses the string.
+     */
+    val tierValue: HeroTier get() = HeroTier.parse(tier)
+
+    /** Typed publication state for the raw [status] text; the text itself is preserved. */
+    val statusValue: HeroStatus get() = HeroStatus.parse(status)
+
+    val isLive: Boolean get() = statusValue.isLive
     fun hasLane(target: String): Boolean =
         (lanes.ifEmpty { listOf(lane) } + academyLanes).any { it.equals(target, ignoreCase = true) }
     // A tracked row from the Rone rankings block is authoritative: the hero has real
@@ -382,10 +393,10 @@ class AcademyData(
     fun catalogItemFor(academyItemId: Int): Item? {
         val entry = catalogue[academyItemId] ?: return null
         if (entry.catalogId > 0) {
-            itemsById[entry.catalogId]?.takeIf { it.status == "active" }?.let { return it }
+            itemsById[entry.catalogId]?.takeIf { item -> item.isActive }?.let { return it }
         }
         val published = entry.name.takeIf { it.isNotBlank() } ?: return null
-        return itemsByName[normalizeAcademyName(published)]?.takeIf { it.status == "active" }
+        return itemsByName[normalizeAcademyName(published)]?.takeIf { item -> item.isActive }
     }
 
     /** The Academy equipment row joined to a catalogue item (by `catalogId`, else name). */
@@ -478,11 +489,20 @@ data class Item(
             else -> Regex("\\d+").find(tier)?.value?.toIntOrNull()?.takeIf { it in 1..3 } ?: 3
         }
 
+    /** Typed availability for the raw [status] text; retired rows stay for id stability. */
+    val statusValue: ItemStatus get() = ItemStatus.parse(status)
+
+    /** True only for an explicitly active row — the filter every list, join and recipe applies. */
+    val isActive: Boolean get() = statusValue.isAvailable
+
+    /** Typed shop-recipe ladder for [resolvedRecipeTier]; carries the badge/label text. */
+    val recipeTierValue: RecipeTier get() = RecipeTier.of(resolvedRecipeTier)
+
     /** Compact shop-chevron badge ("T1"/"T2"/"T3"), or null for untiered items. Never a hero S/A grade. */
-    val recipeTierBadge: String? get() = resolvedRecipeTier.takeIf { it in 1..3 }?.let { "T$it" }
+    val recipeTierBadge: String? get() = recipeTierValue.badge
 
     /** Spoken/header tier label ("Tier 1"), or null for untiered items. */
-    val recipeTierText: String? get() = resolvedRecipeTier.takeIf { it in 1..3 }?.let { "Tier $it" }
+    val recipeTierText: String? get() = recipeTierValue.text
 
     /** Price for list/detail rows; never prints "0 Gold" when upstream publishes no price. */
     fun priceLabel(short: Boolean = false): String = when {

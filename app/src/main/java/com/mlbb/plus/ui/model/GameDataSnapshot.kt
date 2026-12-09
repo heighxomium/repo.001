@@ -17,6 +17,11 @@ internal data class GameDataSnapshot(
     val heroesLatest: Boolean = false,
     val itemsLatest: Boolean = false,
     val isLoaded: Boolean = false,
+    /**
+     * What the tolerant readers skipped while building this snapshot. Empty for a validated
+     * generation; the Settings diagnostics card reports anything else.
+     */
+    val diagnostics: DatasetDiagnostics = DatasetDiagnostics.EMPTY,
     val heroesById: Map<Int, Hero> = emptyMap(),
     val itemsById: Map<Int, Item> = emptyMap(),
     val heroGuideIndex: Map<Int, List<HeroGuideRef>> = emptyMap(),

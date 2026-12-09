@@ -3742,10 +3742,10 @@
       "typeName": ""
     }
   ],
-  "generatedAt": "2026-12-07T10:31:30Z",
+  "generatedAt": "2026-12-09T10:10:51Z",
   "provider": "Rone Arena API",
   "schemaVersion": 1,
   "sourceEndpoint": "https://arena.rone.dev/api/academy/equipment",
-  "updated": "2026-12-07",
-  "version": "academy-2026-12-07"
+  "updated": "2026-12-09",
+  "version": "academy-2026-12-09"
 }

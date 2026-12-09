@@ -19,7 +19,9 @@ data class DataIssue(
     val detail: String
 ) {
     /** `catalog/heroes.json — id 42 (name): missing or blank name; skipped`. */
-    val line: String get() = "$source — $subject ($field): $detail"
+    // `this.field`: a bare `$field` inside a getter resolves to the accessor's backing-field
+    // soft keyword, which would demand an initializer this computed property does not have.
+    val line: String get() = "$source — $subject (${this.field}): $detail"
 }
 
 /**

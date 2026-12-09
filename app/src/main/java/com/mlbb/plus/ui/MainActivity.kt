@@ -464,6 +464,11 @@ private fun MLBBPlusApp(
 
                             composable<AppRoute.PatchRoute> {
                                 PatchNotesScreen(
+                                    notes = dataSnapshot.patchNotes,
+                                    heroesById = dataSnapshot.heroesById,
+                                    itemsById = dataSnapshot.itemsById,
+                                    liveHeroes = liveHeroes,
+                                    guides = dataSnapshot.guides,
                                     onHeroClick = { heroId ->
                                         if (dataSnapshot.heroesById.containsKey(heroId)) {
                                             navController.navigate(AppRoute.HeroDetailRoute(heroId))

@@ -1,0 +1,61 @@
+"""Offline tests for the manual Supabase access check."""
+import unittest
+from unittest.mock import patch
+
+from scripts import test_supabase_storage_access as access
+
+
+class SupabaseAccessTests(unittest.TestCase):
+    def setUp(self):
+        self.config = access.Config(
+            "https://example.supabase.co", "publishable", "a@example.com", "one", "b@example.com", "two"
+        )
+
+    def test_denied_error_responses(self):
+        self.assertTrue(access.clearly_denied(400, b'{"statusCode":"404"}'))
+        self.assertFalse(access.clearly_denied(400, b'{"message":"bad request"}'))
+        self.assertFalse(access.clearly_denied(500, b""))
+
+    def test_positive_and_negative_requests(self):
+        with patch.object(access, "sign_in", side_effect=["approved", "unapproved"]), patch.object(
+            access, "download", side_effect=[(200, b"test"), (404, b""), (401, b"")]
+        ):
+            access.run(self.config)
+
+    def test_unauthorized_success_fails(self):
+        with patch.object(access, "sign_in", side_effect=["approved", "unapproved"]), patch.object(
+            access, "download", side_effect=[(200, b"test"), (200, b"test")]
+        ), self.assertRaises(access.TestFailure):
+            access.run(self.config)
+
+    def test_positive_control_must_succeed_before_denials(self):
+        with patch.object(access, "sign_in", side_effect=["approved", "unapproved"]), patch.object(
+            access, "download", return_value=(404, b"")
+        ) as download:
+            with self.assertRaises(access.TestFailure):
+                access.run(self.config)
+            self.assertEqual(download.call_count, 1)
+
+    def test_only_supabase_origin_and_distinct_users(self):
+        env = {
+            "SUPABASE_URL": "https://example.supabase.co",
+            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "TEST_APPROVED_EMAIL": "a@example.com", "TEST_APPROVED_PASSWORD": "one",
+            "TEST_UNAPPROVED_EMAIL": "b@example.com", "TEST_UNAPPROVED_PASSWORD": "two",
+        }
+        with patch.dict("os.environ", env, clear=True):
+            self.assertEqual(access.Config.from_env().url, env["SUPABASE_URL"])
+            for bad in (
+                "http://example.supabase.co", "https://example.supabase.co.evil.test",
+                "https://example.supabase.co/path", "https://u@example.supabase.co",
+            ):
+                with (self.subTest(url=bad), patch.dict("os.environ", {"SUPABASE_URL": bad}),
+                      self.assertRaises(access.TestFailure)):
+                    access.Config.from_env()
+            with patch.dict("os.environ", {"TEST_UNAPPROVED_EMAIL": "A@example.com"}), \
+                    self.assertRaises(access.TestFailure):
+                access.Config.from_env()
+
+
+if __name__ == "__main__":
+    unittest.main()

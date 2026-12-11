@@ -31,3 +31,7 @@ responses (`test/api/`), or scratch notebooks.
 house style here — do not reformat a file as a side effect of another change; formatting changes
 belong in their own commit if they happen at all.
 **Release gate:** `python3 scripts/validate_assets.py` must exit 0.
+
+### Manual Supabase access test
+
+`scripts/test_supabase_storage_access.py` checks the private `default/test.txt` object using an approved and an unapproved test account plus a request without a user session. It runs through the manually dispatched **Supabase access test** workflow. Create repository variable `SUPABASE_URL` containing the HTTPS project origin, and repository secrets `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_` key only), `TEST_APPROVED_EMAIL` and `TEST_UNAPPROVED_EMAIL`. Enter each test password as a workflow dispatch input when running it. **GitHub dispatch inputs are not secrets or password fields; they may be visible in run metadata and to repository collaborators.** Use only separate disposable accounts with unique passwords, and rotate the passwords immediately after the test. If confidentiality is required, use GitHub Actions secrets instead. Never use a Supabase secret/service-role key. The workflow prints HTTP statuses only and does not upload artifacts. GitHub's workflow-dispatch button appears after the workflow exists on the default branch; then select the desired branch before running. A passing test does not establish app integrity, immediate revocation, cache behavior or confidentiality after download.

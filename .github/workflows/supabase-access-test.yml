@@ -1,0 +1,40 @@
+name: Supabase access test
+
+# workflow_dispatch must exist on the default branch before GitHub shows the Run button.
+on:
+  workflow_dispatch:
+    inputs:
+      approved_password:
+        description: "Approved test password (visible in run metadata; use disposable credentials)"
+        required: true
+        type: string
+      unapproved_password:
+        description: "Unapproved test password (visible in run metadata; use disposable credentials)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test private file access
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          TEST_APPROVED_EMAIL: ${{ secrets.TEST_APPROVED_EMAIL }}
+          TEST_APPROVED_PASSWORD: ${{ inputs.approved_password }}
+          TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
+          TEST_UNAPPROVED_PASSWORD: ${{ inputs.unapproved_password }}
+        run: python3 scripts/test_supabase_storage_access.py

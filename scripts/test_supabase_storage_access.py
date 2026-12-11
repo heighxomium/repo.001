@@ -6,10 +6,12 @@ response bodies or full request URLs are printed. Run against test data only.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
 import sys
+import time
 from dataclasses import dataclass
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
@@ -123,11 +125,65 @@ def clearly_denied(status: int, data: bytes) -> bool:
     return False
 
 
+def token_expiry(token: str) -> float:
+    """Read expiry only to avoid mistaking an expired session for revocation.
+
+    This is diagnostic only; the Storage server verifies the JWT signature.
+    """
+    try:
+        payload = token.split(".")[1]
+        decoded = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+        expiry = json.loads(decoded)["exp"]
+        if isinstance(expiry, bool) or not isinstance(expiry, (int, float)):
+            raise ValueError("invalid expiry")
+        return float(expiry)
+    except (ValueError, IndexError, TypeError, KeyError):
+        raise TestFailure("Could not check session expiration; stopping test.") from None
+
+
+def test_existing_session(config: Config, approved: str) -> None:
+    expiry = token_expiry(approved)
+    if expiry <= time.time() + 60:
+        raise TestFailure("Session expires too soon to test revocation.")
+    status, data = download(config, approved)
+    if status != 200 or not data:
+        raise TestFailure(f"Existing-session baseline failed (HTTP {status}).")
+    print("PASS baseline: approved user downloaded the file.", flush=True)
+    print("READY: Revoke the test user's approval now; this run will retry with the SAME session.", flush=True)
+    started = time.monotonic()
+    deadline = started + 600
+    attempts = 0
+    while time.monotonic() < deadline:
+        time.sleep(5)
+        if time.time() + 10 >= expiry:
+            raise TestFailure("Session is expiring; cannot attribute denial to revocation.")
+        attempts += 1
+        status, body = download(config, approved)
+        if status == 200 and body:
+            if attempts % 6 == 0:
+                elapsed = int(time.monotonic() - started)
+                print(f"Waiting for revocation: still accessible after {elapsed} seconds.", flush=True)
+            continue
+        # An authentication failure is not proof that the file policy revoked access.
+        if status == 401:
+            raise TestFailure("Session authentication failed; revocation result is inconclusive.")
+        if clearly_denied(status, body):
+            elapsed = int(time.monotonic() - started)
+            print(f"PASS same-session download was denied (HTTP {status}) after {elapsed} seconds.", flush=True)
+            print("Confirm test.txt still exists, then restore approval. This cannot recall downloaded copies.")
+            return
+        raise TestFailure(f"Unexpected response during revocation test (HTTP {status}).")
+    raise TestFailure("Timed out waiting for denial. Restore approval; check caching and test-file availability.")
+
+
 def run(config: Config, access_state: str = "approved") -> None:
-    if access_state not in ("approved", "revoked"):
+    if access_state not in ("approved", "revoked", "existing_session"):
         raise TestFailure("Invalid expected access state.")
     # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")
+    if access_state == "existing_session":
+        test_existing_session(config, approved)
+        return
     unapproved = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
     status, content = download(config, approved)
     if access_state == "approved":

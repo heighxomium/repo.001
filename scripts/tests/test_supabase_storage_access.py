@@ -22,6 +22,23 @@ class SupabaseAccessTests(unittest.TestCase):
         ):
             access.run(self.config)
 
+    def test_existing_session_baseline_then_same_token_denied(self):
+        with patch.object(access, "token_expiry", return_value=10_000), patch.object(
+            access.time, "time", return_value=1_000
+        ), patch.object(access.time, "sleep"), patch.object(
+            access, "download", side_effect=[(200, b"test"), (200, b"test"), (404, b"")]
+        ) as download:
+            access.test_existing_session(self.config, "same-token")
+            self.assertEqual([call.args[1] for call in download.call_args_list], ["same-token"] * 3)
+
+    def test_existing_session_auth_failure_is_inconclusive(self):
+        with patch.object(access, "token_expiry", return_value=10_000), patch.object(
+            access.time, "time", return_value=1_000
+        ), patch.object(access.time, "sleep"), patch.object(
+            access, "download", side_effect=[(200, b"test"), (401, b"")]
+        ), self.assertRaises(access.TestFailure):
+            access.test_existing_session(self.config, "same-token")
+
     def test_revoked_user_is_denied(self):
         with patch.object(access, "sign_in", side_effect=["first", "second"]), patch.object(
             access, "download", side_effect=[(404, b""), (404, b""), (401, b"")]

@@ -10,6 +10,7 @@ on:
         options:
           - approved
           - revoked
+          - existing_session
         default: approved
         required: true
       approved_password:
@@ -27,7 +28,7 @@ permissions:
 jobs:
   test-access:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Check out selected branch
         uses: actions/checkout@v7
@@ -39,6 +40,7 @@ jobs:
           python-version: "3.12"
       - name: Test private file access
         env:
+          PYTHONUNBUFFERED: "1"
           TEST_ACCESS_STATE: ${{ inputs.access_state }}
           SUPABASE_URL: https://gtevquouqrbubcimpnmn.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K

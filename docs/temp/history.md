@@ -545,6 +545,23 @@ Counts after this round: **402 Python tests in 16 modules**, **307 JVM test meth
 curated portraits, three unfetched equipment icons). The Kotlin edits are not compiled locally — no
 JDK in this environment — so CI is the gate, as recorded in TD-010.
 
+### 2026-12-11 (later) — `ci` failed on one Compose test: a tap below the fold
+
+Run `48709653205` for `e4b8fd6` failed at *Unit tests, lint and debug build* with exactly one
+test: `HomeScreenInputsTest.aPickThatFallsBackToItsTierLinksToTheConsolidatedCredit`,
+`expected:<1> but was:<0>`. The Kotlin compiled, the other 306 JVM methods passed — including the
+new Hero Detail and Settings ones — and `python-tests` was green in 36 s.
+
+The cause was the test, not the code. `performClick()` injects a tap at the node's coordinates and
+does not scroll, so Home's tier link — several cards down a `verticalScroll` column, in a
+Robolectric window a few hundred dp tall — was clicked in the empty and `onOpenDataStatus` never
+ran. `assertExists()` had passed because existence is a semantics question, not a visibility one;
+the Heroes list's link sits above its results, which is why the same shape worked there. Fixed with
+the house pattern, `performScrollTo().performClick()`, and recorded in `setup.md` §4 next to the
+`assertExists` / `assertDoesNotExist` member-versus-extension note: both are cases where copying an
+existing test's call shape is cheaper than a CI round trip, because there is no JDK here to compile
+against.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

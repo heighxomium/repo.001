@@ -79,10 +79,13 @@ class HomeScreenInputsTest {
     fun aPickThatFallsBackToItsTierLinksToTheConsolidatedCredit() {
         setHome(HeroPick(name = hero.name, heroId = hero.id))
 
-        composeRule.onNodeWithTag("home_tier_api_source").assertExists()
+        // performClick injects a tap at the node's coordinates and does not scroll, so a link
+        // this far down Home's column has to be scrolled to first or the tap lands outside the
+        // window and the callback never fires (this test failed that way on CI, 2026-12-11).
+        composeRule.onNodeWithTag("home_tier_api_source").performScrollTo().assertExists()
         composeRule.onNodeWithText("Rone", substring = true).assertDoesNotExist()
 
-        composeRule.onNodeWithTag("home_tier_api_source").performClick()
+        composeRule.onNodeWithTag("home_tier_api_source").performScrollTo().performClick()
         assertEquals(1, opened)
     }
 

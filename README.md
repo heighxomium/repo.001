@@ -1,6 +1,6 @@
 # MLBB Plus
 
-MLBB Plus is an offline-first Android companion for Mobile Legends: Bang Bang. It combines hero/item/patch reference screens with a role-aware floating guide overlay for Roam, Jungle, Mid, Gold, and EXP. This is an independent fan project and is not affiliated with Moonton.
+MLBB Plus is an offline-first Android companion/assistant for Mobile Legends: Bang Bang. It combines hero/item/patch reference screens with a role-aware floating guide overlay for Roam, Jungle, Mid, Gold, and EXP. This is an independent fan project and is not affiliated with Moonton.
 
 **Independent fan project.** MLBB Plus is not affiliated with, endorsed by or sponsored by Moonton. "Mobile Legends: Bang Bang", its heroes, items and artwork belong to Moonton; game data © Moonton.
 

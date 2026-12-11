@@ -71,9 +71,9 @@ artifact-only mode that avoids the token.
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 398 tests in 16 modules: client, producers, validator, attribution sync, CDN sync, hardening gate, sentinel host build
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 402 tests in 16 modules: client, producers, validator, attribution sync, CDN sync, hardening gate, sentinel host build
 python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
-./gradlew :app:testDebugUnitTest                         # 300 JVM test methods in 47 files (JUnit 4 + Robolectric)
+./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
 python3 scripts/hardening_lanes.py list                  # lane table
 python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk> \
@@ -82,11 +82,11 @@ python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk
 
 The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../../TECHNICAL_DECISIONS.md) records how a check that cannot run is reported instead.
 
-Where the Kotlin side is edited without a JDK, the insurance is to copy an existing test's call shape rather than recall an API. Concretely: `assertExists()` and `assertDoesNotExist()` are **members** of `SemanticsNodeInteraction` and take no import, while `assertIsDisplayed()`, `assertWidthIsEqualTo()` and `assertContentDescriptionContains()` are extensions in `androidx.compose.ui.test` and do. An invented import is a compile error that only CI sees — it took the whole `ci` job down on 2026-12-09 without running a single test.
+Where the Kotlin side is edited without a JDK, the insurance is to copy an existing test's call shape rather than recall an API. Three traps, all paid for in CI time. **Imports, in both directions:** `assertExists()` and `assertDoesNotExist()` are **members** of `SemanticsNodeInteraction` and take no import, while `assertIsDisplayed()`, `performScrollTo()` and `assertContentDescriptionContains()` are extensions in `androidx.compose.ui.test` and do. Importing a top-level function that is really a member is an unresolved reference, and *calling* an extension without importing it is the same error from the other side — the first took the whole `ci` job down on 2026-12-09, the second did it again on 2026-12-11, and neither runs a single test. **Clicks that never land:** `performClick()` injects a tap at the node's coordinates and does **not** scroll, so a node below the fold in Robolectric's small window is clicked in the empty and its callback never fires — the assertion that catches it is the one on the callback, not the one on the node (`HomeScreenInputsTest`, 2026-12-11). Scroll first whenever the node is not certainly visible: `onNodeWithTag(tag).performScrollTo().performClick()`.
 
 `release.yml` runs the same commands on every push and PR (`python-tests`, `ci`) and the full chain on manual dispatch ([`pipeline.md` §2](pipeline.md#2-running-a-refresh)).
 
-On the device: **Settings → HARDENING LANES** must read the expected verdict (§3); **Settings → Game datasets** lists the installed dataset versions; **Settings → Data status & troubleshooting** inspects every bundled dataset and guide version. Then **Home → Launch Widget** and confirm the guide bubble appears.
+On the device: **Settings → HARDENING LANES** must read the expected verdict (§3); **Settings → Game datasets** lists the installed dataset versions; **Settings → Data status & troubleshooting** inspects every bundled dataset and guide version and ends with the consolidated DATA SOURCES & CREDIT block; tap any **"API source"** link (Heroes, Home's tier row, Hero Detail's cards, Item Detail's tabs) and confirm it lands on that section already expanded and scrolled to — the scroll is the one part of the arrival no unit test can assert, because Robolectric lays out no real scroll extent. Then **Home → Launch Widget** and confirm the guide bubble appears.
 
 ## 5. Device permissions and OEM settings
 

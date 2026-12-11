@@ -54,6 +54,7 @@ fun HomeScreen(
     onLaunchWidget: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
     onHeroClick: (Int) -> Unit,
+    onOpenDataStatus: () -> Unit = {}
 ) {
     val roles = remember { RoleTypes.roles }
     val typeIds = remember(guide) { guide?.types?.map { it.id }.orEmpty() }
@@ -101,7 +102,8 @@ fun HomeScreen(
                     overlayGranted = overlayGranted,
                     overlayRunning = overlayRunning,
                     onBackgroundStartReturned = onBackgroundStartReturned,
-                    onHeroClick = onHeroClick
+                    onHeroClick = onHeroClick,
+                    onOpenDataStatus = onOpenDataStatus
                 )
 
                 if (guide != null && guide.mechanics.isNotEmpty()) {

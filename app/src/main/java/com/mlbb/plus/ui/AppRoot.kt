@@ -71,6 +71,11 @@ internal fun MLBBPlusApp(
     val backgroundStartReturnedMsg = stringResource(R.string.snackbar_background_start_returned)
 
     var autoStartTriggeredThisSession by remember { mutableStateOf(false) }
+    // "API source" links anywhere in the app land here. The tap navigates to Settings and bumps
+    // this counter, which Settings answers by expanding Data status & troubleshooting and
+    // scrolling to it; Settings then consumes it. A counter rather than a boolean so two taps in
+    // a row are two arrivals, and so a recomposition cannot replay an arrival already answered.
+    var openDataStatusRequest by remember { mutableStateOf(0) }
 
     /** Starts the overlay for the current selection and reports the outcome as one snackbar. */
     fun launchOverlayForCurrentSelection() {
@@ -159,6 +164,10 @@ internal fun MLBBPlusApp(
             }
         },
         onRunIntegrityChecks = { viewModel.refreshIntegrity(ctx, force = true) },
+        onOpenDataStatus = {
+            openDataStatusRequest += 1
+            navigator.openDataStatus()
+        },
         onRequestOverlayPermission = {
             ctx.startActivity(
                 Intent(
@@ -198,6 +207,8 @@ internal fun MLBBPlusApp(
                     dataSnapshot = dataSnapshot,
                     uiState = uiState,
                     callbacks = callbacks,
+                    openDataStatusRequest = openDataStatusRequest,
+                    onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)

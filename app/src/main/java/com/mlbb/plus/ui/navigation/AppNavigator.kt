@@ -57,6 +57,18 @@ internal class AppNavigator(
         navController.navigate(AppRoute.KnowledgeBaseRoute)
     }
 
+    /**
+     * Open Settings, where the app's consolidated data-source credit lives.
+     *
+     * Every "API source" link in the app calls this. Revealing the Data status & troubleshooting
+     * section is not a navigation concern — the caller owns a counter it hands to `SettingsScreen`
+     * (see `DataFilesSection.openRequest`) — so this only moves the back stack, with the same
+     * saved-state rules as tapping the Settings tab.
+     */
+    fun openDataStatus() {
+        selectTab(AppTab.SETTINGS)
+    }
+
     /** Tab navigation: keep each tab's saved state, never stack a second copy of it. */
     fun selectTab(tab: AppTab) {
         navController.navigate(tab.toRoute()) {

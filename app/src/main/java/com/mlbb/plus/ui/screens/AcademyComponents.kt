@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
+import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyData
@@ -434,7 +435,13 @@ internal fun LabelValueRow(
     }
 }
 
-/** Small source/date footer. Every measured card ends with one, so provenance travels with the data. */
+/**
+ * Small grey footer paragraph, blank-guarded.
+ *
+ * It used to end every measured card, so provenance travelled with the data; since 2026-12-11 the
+ * cards carry [ApiSourceLink] instead and this renders the consolidated credit block in Settings →
+ * Data status & troubleshooting (TD-014, docs/main/links.md §4).
+ */
 @Composable
 internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
     if (text.isBlank()) return
@@ -444,6 +451,30 @@ internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(top = AppDimens.Space8)
     )
+}
+
+/**
+ * The affordance that stands in for a provider credit everywhere outside Settings: a small
+ * "API source" link that opens Settings → Data status & troubleshooting, where the full credit
+ * and the per-source breakdown live (docs/main/links.md §4).
+ *
+ * It names no provider itself — the link is the pointer, the section is the credit — and it is
+ * built on [AppTextButton] so the touch target still meets [AppDimens.TouchTargetMin] at this
+ * label size. Every call site tags its own link, because several of them share a screen and an
+ * untagged pair would be indistinguishable to a test and to the semantics tree.
+ */
+@Composable
+internal fun ApiSourceLink(
+    onOpenDataStatus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AppTextButton(onClick = onOpenDataStatus, modifier = modifier) {
+        Text(
+            text = stringResource(R.string.api_source_link),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
 }
 
 /**

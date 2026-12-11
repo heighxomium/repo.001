@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_SOURCE = ROOT / "app" / "src" / "main" / "assets"
+STRINGS_XML_SOURCE = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
 VALIDATOR = ROOT / "scripts" / "validate_assets.py"
 
 
@@ -36,13 +37,17 @@ class _ValidatorHarness(unittest.TestCase):
         """The copy under test: the bundled bytes unless an `edit_json` changed them."""
         return json.loads((self.assets_dir / rel).read_text(encoding="utf-8"))
 
-    def run_validator(self):
-        return subprocess.run(
-            [sys.executable, str(VALIDATOR), "--assets-dir", str(self.assets_dir)],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+    def copy_strings_xml(self):
+        """A mutable copy of the app's string resources, for the credit-block rules."""
+        path = Path(self.temp_dir.name) / "strings.xml"
+        path.write_text(STRINGS_XML_SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
+        return path
+
+    def run_validator(self, strings_xml=None):
+        command = [sys.executable, str(VALIDATOR), "--assets-dir", str(self.assets_dir)]
+        if strings_xml is not None:
+            command += ["--strings-xml", str(strings_xml)]
+        return subprocess.run(command, check=False, capture_output=True, text=True)
 
     def assert_passes(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -773,6 +778,50 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
             lambda data: data.update(wikiAttribution="Source: Mobile Legends Wiki (Fandom), CC BY-SA"),
         )
         self.assert_passes(self.run_validator())
+
+    def test_the_apps_consolidated_credit_block_passes(self):
+        """The real strings.xml: one block in Settings names the providers, nothing else does."""
+        result = self.assert_passes(self.run_validator(strings_xml=self.copy_strings_xml()))
+        self.assertIn("4 strings.xml resource(s) checked", result.stdout)
+
+    def test_a_second_credit_outside_the_consolidated_block_fails(self):
+        """Every screen links to the block instead of printing its own credit, so a stray
+        resource naming the provider is a second, drifting copy of it (docs/main/links.md §4)."""
+        strings_xml = self.copy_strings_xml()
+        text = strings_xml.read_text(encoding="utf-8")
+        stray = '    <string name="heroes_provenance_credit">Data from Rone Arena API.</string>\n'
+        strings_xml.write_text(text.replace("</resources>", stray + "</resources>"), encoding="utf-8")
+
+        result = self.run_validator(strings_xml=strings_xml)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("names the provider outside the consolidated credit block", result.stdout)
+        self.assertIn("heroes_provenance_credit", result.stdout)
+
+    def test_a_drifting_consolidated_credit_fails(self):
+        from scripts.rone_assets import RONE_ATTRIBUTION
+
+        strings_xml = self.copy_strings_xml()
+        text = strings_xml.read_text(encoding="utf-8")
+        strings_xml.write_text(text.replace(RONE_ATTRIBUTION, "Data from Rone Arena API."), encoding="utf-8")
+
+        result = self.run_validator(strings_xml=strings_xml)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("settings_data_sources_credit must print the required provider credit verbatim", result.stdout)
+
+    def test_a_credit_block_that_drops_a_source_or_the_link_label_fails(self):
+        """Naming the provider is not enough: the block says what each source supplies, and the
+        link that replaces every inline credit has to have a label."""
+        strings_xml = self.copy_strings_xml()
+        text = strings_xml.read_text(encoding="utf-8")
+        strings_xml.write_text(
+            text.replace("MLBBDex", "a tier site").replace(' name="api_source_link"', ' name="renamed_link"'),
+            encoding="utf-8",
+        )
+
+        result = self.run_validator(strings_xml=strings_xml)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("settings_data_sources_other lost a required source: 'MLBBDex'", result.stdout)
+        self.assertIn("missing api_source_link", result.stdout)
 
     def test_a_non_attribution_field_is_not_read_as_a_credit(self):
         self.edit_json("academy/reference.json", lambda data: data.update(source="Rone Arena API /api/academy/spells"))

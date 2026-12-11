@@ -79,7 +79,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 
 1. **Useful before clever:** the next action is obvious; nothing decorative competes with gameplay information.
 2. **Progressive disclosure:** plain-language first, statistical detail on demand (tabs, expandable rows, sheets).
-3. **Trust through provenance:** source, date, rank scope and limitations are shown next to volatile data.
+3. **Trust through provenance:** the sources, dates, rank scope and limitations behind volatile data are consolidated in Settings → Data status & troubleshooting, one tap from the "API source" link on every screen that shows them.
 4. **Offline-first reference:** the bundled generation is complete and readable without a network.
 5. **One source of truth per dataset:** hero/item ids and shared metadata resolve the same way everywhere.
 6. **Protect the game experience:** the overlay is predictable, dismissible, readable and respects Android permission controls.
@@ -96,7 +96,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
 | Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
 | Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, CDN mirror and release |
-| Tests | 300 JVM test methods in 47 files (JUnit 4, Robolectric), 398 Python tests in 16 modules |
+| Tests | 307 JVM test methods in 48 files (JUnit 4, Robolectric), 402 Python tests in 16 modules |
 
 ## 8. Quality gates
 

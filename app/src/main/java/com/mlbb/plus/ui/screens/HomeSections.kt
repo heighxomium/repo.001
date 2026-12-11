@@ -108,6 +108,7 @@ internal fun RolePanel(
     overlayRunning: Boolean,
     onBackgroundStartReturned: () -> Unit,
     onHeroClick: (Int) -> Unit,
+    onOpenDataStatus: () -> Unit = {}
 ) {
     val ext = AppTheme.colors
     val context = LocalContext.current
@@ -231,7 +232,12 @@ internal fun RolePanel(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    GuideTypeBriefing(guideType = guideType, heroesById = heroesById, onHeroClick = onHeroClick)
+                    GuideTypeBriefing(
+                        guideType = guideType,
+                        heroesById = heroesById,
+                        onHeroClick = onHeroClick,
+                        onOpenDataStatus = onOpenDataStatus
+                    )
                 }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -327,7 +333,8 @@ internal fun RolePanel(
 internal fun GuideTypeBriefing(
     guideType: GuideType,
     heroesById: Map<Int, Hero>,
-    onHeroClick: (Int) -> Unit
+    onHeroClick: (Int) -> Unit,
+    onOpenDataStatus: () -> Unit = {}
 ) {
     val ext = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
@@ -339,8 +346,8 @@ internal fun GuideTypeBriefing(
         }
 
         if (guideType.heroes.isNotEmpty()) {
-            // A chip whose guide note is blank falls back to the hero's tier, and the tier
-            // list is Rone data — so the credit its terms require appears exactly when that
+            // A chip whose guide note is blank falls back to the hero's tier, which is
+            // provider data — so the pointer to the credit appears exactly when that
             // fallback is on screen, and not when every chip carries guide-authored text
             // (docs/main/links.md §4).
             val showsATier = guideType.heroes.any { pick ->
@@ -354,9 +361,9 @@ internal fun GuideTypeBriefing(
                 guideType.heroes.forEach { pick -> PickChip(pick, heroesById, onHeroClick) }
             }
             if (showsATier) {
-                ProvenanceLine(
-                    text = stringResource(R.string.home_tier_provenance),
-                    modifier = Modifier.testTag("home_tier_provenance")
+                ApiSourceLink(
+                    onOpenDataStatus = onOpenDataStatus,
+                    modifier = Modifier.testTag("home_tier_api_source")
                 )
             }
         }

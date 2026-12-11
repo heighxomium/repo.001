@@ -302,7 +302,9 @@ class BundledAssetTests(unittest.TestCase):
 
     def test_the_app_prints_the_same_sentence(self):
         strings = (ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml").read_text(encoding="utf-8")
-        self.assertIn(f'<string name="provenance_statistics">{RONE_ATTRIBUTION}</string>', strings)
+        self.assertIn(
+            f'<string name="settings_data_sources_credit">{RONE_ATTRIBUTION}</string>', strings
+        )
 
 
 if __name__ == "__main__":

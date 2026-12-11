@@ -41,7 +41,8 @@ internal class AppScreenCallbacks(
     val onLaunchWidget: () -> Unit,
     val onBackgroundStartReturned: () -> Unit,
     val onRunIntegrityChecks: () -> Unit,
-    val onRequestOverlayPermission: () -> Unit
+    val onRequestOverlayPermission: () -> Unit,
+    val onOpenDataStatus: () -> Unit = {}
 )
 
 /**
@@ -61,6 +62,8 @@ internal fun AppNavHost(
     dataSnapshot: GameDataSnapshot,
     uiState: AppUiState,
     callbacks: AppScreenCallbacks,
+    openDataStatusRequest: Int = 0,
+    onOpenDataStatusConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
@@ -87,7 +90,8 @@ internal fun AppNavHost(
                 overlayRunning = uiState.overlayRunning,
                 onLaunchWidget = callbacks.onLaunchWidget,
                 onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
-                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) }
+                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
+                onOpenDataStatus = callbacks.onOpenDataStatus
             )
         }
 
@@ -95,7 +99,8 @@ internal fun AppNavHost(
             HeroesScreen(
                 heroes = liveHeroes,
                 patchVersion = dataSnapshot.patchNotes.shortVersion,
-                onHeroClick = { hero -> navigator.openHero(hero) }
+                onHeroClick = { hero -> navigator.openHero(hero) },
+                onOpenDataStatus = callbacks.onOpenDataStatus
             )
         }
 
@@ -112,7 +117,8 @@ internal fun AppNavHost(
                     heroesById = dataSnapshot.heroesById,
                     onBack = { navigator.back() },
                     onHeroClick = { target -> navigator.openHero(target) },
-                    onItemClick = { item -> navigator.openItem(item) }
+                    onItemClick = { item -> navigator.openItem(item) },
+                    onOpenDataStatus = callbacks.onOpenDataStatus
                 )
             } else {
                 // Reachable only through a restored back stack whose id the current snapshot no
@@ -142,7 +148,8 @@ internal fun AppNavHost(
                     academy = dataSnapshot.academy,
                     onBack = { navigator.back() },
                     onItemClick = { target -> navigator.openItem(target) },
-                    onHeroClick = { hero -> navigator.openHero(hero) }
+                    onHeroClick = { hero -> navigator.openHero(hero) },
+                    onOpenDataStatus = callbacks.onOpenDataStatus
                 )
             } else {
                 UnknownRecordState(icon = AppIcons.LayerGroup, onBack = { navigator.back() })
@@ -172,7 +179,9 @@ internal fun AppNavHost(
                     if (wanted) callbacks.onRequestOverlayPermission()
                 },
                 onOpenKnowledgeBase = { navigator.openKnowledgeBase() },
-                onBackgroundStartReturned = callbacks.onBackgroundStartReturned
+                onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                openDataStatusRequest = openDataStatusRequest,
+                onOpenDataStatusConsumed = onOpenDataStatusConsumed
             )
         }
 

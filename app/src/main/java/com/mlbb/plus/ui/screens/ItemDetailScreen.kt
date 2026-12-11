@@ -71,7 +71,8 @@ fun ItemDetailScreen(
     academy: AcademyData,
     onBack: () -> Unit = {},
     onItemClick: (Item) -> Unit = {},
-    onHeroClick: (Hero) -> Unit = {}
+    onHeroClick: (Hero) -> Unit = {},
+    onOpenDataStatus: () -> Unit = {}
 ) {
     var selectedTab by rememberSaveable(item.id) { mutableStateOf(ItemDetailTab.OVERVIEW) }
 
@@ -308,10 +309,15 @@ fun ItemDetailScreen(
                         val academyType = academyEntry?.typeName?.takeIf { it.isNotBlank() }
                         if (showAcademyStats || showAcademyPassives || academyType != null) {
                             AppCard {
-                                SectionHeader(
-                                    title = "EQUIPMENT DATA",
-                                    subtitle = academy.catalogue.attribution.takeIf { it.isNotBlank() }
-                                )
+                                SectionHeader(title = "EQUIPMENT DATA")
+                                // The Academy table's provider credit moved to Settings →
+                                // Data status & troubleshooting; this opens it.
+                                if (academy.catalogue.attribution.isNotBlank()) {
+                                    ApiSourceLink(
+                                        onOpenDataStatus = onOpenDataStatus,
+                                        modifier = Modifier.testTag("item_equipment_api_source")
+                                    )
+                                }
                                 academyType?.let { type ->
                                     FlowRow(
                                         modifier = Modifier.padding(bottom = AppDimens.Space8),
@@ -478,7 +484,12 @@ fun ItemDetailScreen(
                                 }
                             }
                         }
-                        ProvenanceLine(text = academy.reference.attribution)
+                        if (academy.reference.attribution.isNotBlank()) {
+                            ApiSourceLink(
+                                onOpenDataStatus = onOpenDataStatus,
+                                modifier = Modifier.testTag("item_usage_api_source")
+                            )
+                        }
                     }
                 }
 

@@ -31,10 +31,10 @@ jobs:
           python-version: "3.12"
       - name: Test private file access
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          TEST_APPROVED_EMAIL: ${{ secrets.TEST_APPROVED_EMAIL }}
+          SUPABASE_URL: https://gtevquouqrbubcimpnmn.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K
+          TEST_APPROVED_EMAIL: ph.server@pm.me
           TEST_APPROVED_PASSWORD: ${{ inputs.approved_password }}
-          TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
+          TEST_UNAPPROVED_EMAIL: heighxomium@gmail.com
           TEST_UNAPPROVED_PASSWORD: ${{ inputs.unapproved_password }}
         run: python3 scripts/test_supabase_storage_access.py

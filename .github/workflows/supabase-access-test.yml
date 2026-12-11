@@ -4,6 +4,14 @@ name: Supabase access test
 on:
   workflow_dispatch:
     inputs:
+      access_state:
+        description: "Expected access for ph.server@pm.me (remove/restore approval separately)"
+        type: choice
+        options:
+          - approved
+          - revoked
+        default: approved
+        required: true
       approved_password:
         description: "Approved test password (visible in run metadata; use disposable credentials)"
         required: true
@@ -31,6 +39,7 @@ jobs:
           python-version: "3.12"
       - name: Test private file access
         env:
+          TEST_ACCESS_STATE: ${{ inputs.access_state }}
           SUPABASE_URL: https://gtevquouqrbubcimpnmn.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K
           TEST_APPROVED_EMAIL: ph.server@pm.me

@@ -22,6 +22,22 @@ class SupabaseAccessTests(unittest.TestCase):
         ):
             access.run(self.config)
 
+    def test_revoked_user_is_denied(self):
+        with patch.object(access, "sign_in", side_effect=["first", "second"]), patch.object(
+            access, "download", side_effect=[(404, b""), (404, b""), (401, b"")]
+        ):
+            access.run(self.config, "revoked")
+
+    def test_revoked_user_still_allowed_fails(self):
+        with patch.object(access, "sign_in", side_effect=["first", "second"]), patch.object(
+            access, "download", return_value=(200, b"test")
+        ), self.assertRaises(access.TestFailure):
+            access.run(self.config, "revoked")
+
+    def test_invalid_state_fails(self):
+        with self.assertRaises(access.TestFailure):
+            access.run(self.config, "unexpected")
+
     def test_unauthorized_success_fails(self):
         with patch.object(access, "sign_in", side_effect=["approved", "unapproved"]), patch.object(
             access, "download", side_effect=[(200, b"test"), (200, b"test")]

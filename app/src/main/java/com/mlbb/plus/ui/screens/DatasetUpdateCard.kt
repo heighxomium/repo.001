@@ -207,14 +207,11 @@ internal fun DatasetUpdateCard() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // This card is where the app shows which dataset generation is installed,
-                // so the provider credit Rone's terms require belongs here too — every
-                // bundled or downloaded JSON file carries the same sentence in its own
-                // attribution field (scripts/sync_attribution.py keeps them in step).
-                ProvenanceLine(
-                    text = stringResource(R.string.dataset_card_attribution),
-                    modifier = Modifier.testTag("dataset_card_attribution")
-                )
+                // The provider credit no longer lives here: this card and the Data status &
+                // troubleshooting section below are both in Settings, so the credit is
+                // consolidated there (owner decision 2026-12-11, docs/main/links.md §4).
+                // Every bundled or downloaded JSON file still carries the same sentence in
+                // its own attribution field (scripts/sync_attribution.py keeps them in step).
             }
         }
     }

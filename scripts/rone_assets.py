@@ -34,7 +34,8 @@ except ImportError:  # direct script execution: python3 scripts/<producer>.py
 # Game data © Moonton."; the app renders plain text, so the domain is named inline instead
 # of hyperlinked, which the terms accept. Every producer takes the sentence from here
 # rather than restating it, and validate_assets.py fails the build when a generated
-# attribution field — or the app's `provenance_statistics` string — drifts from it.
+# attribution field — or the app's `settings_data_sources_credit` string, the one place the
+# credit is rendered — drifts from it.
 RONE_ATTRIBUTION = "Data from Rone Arena API (arena.rone.dev). Game data © Moonton."
 
 # Credits that shipped before the terms were re-read. sync_attribution.py rewrites them in

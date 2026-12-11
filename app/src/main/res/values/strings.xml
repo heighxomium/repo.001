@@ -86,19 +86,20 @@
     <string name="badge_low_sample">LOW SAMPLE</string>
     <string name="badge_meta_rank">META #%1$d</string>
     <string name="source_fandom">Source: Mobile Legends Wiki (Fandom)</string>
-    <string name="source_rone">Source: Rone Arena API (arena.rone.dev)</string>
-    <string name="provenance_measured_rates">Measured rates: Rone Arena API (arena.rone.dev) • all ranks • trailing 7 days</string>
-    <!-- The credit Rone's hosted-API terms prescribe (docs/main/links.md §4). The app
-         renders plain text, so the domain is named inline instead of hyperlinked, which
-         the terms accept. validate_assets.py fails if this drifts from
-         scripts/rone_assets.py's RONE_ATTRIBUTION, which the producers stamp into the
-         datasets' own attribution fields. -->
-    <string name="provenance_statistics">Data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
-    <string name="heroes_provenance_credit">Tier list and measured rates: data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
-    <string name="home_tier_provenance">Hero tiers: data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
-    <string name="dataset_card_attribution">Dataset contents: data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
+    <!-- One place in the app names the data providers: Settings → Data status &
+         troubleshooting. Every other screen that shows provider data carries a small
+         "API source" link that opens that section. Owner decision 2026-12-11; docs/main/
+         links.md §4 records how this diverges from the "visible credit wherever its data
+         is shown" reading of Rone's hosted-API terms.
+         The credit sentence is RONE_ATTRIBUTION in scripts/rone_assets.py, which the
+         producers stamp into the datasets' own attribution fields; validate_assets.py
+         fails if settings_data_sources_credit drifts from it. -->
+    <string name="api_source_link">API source</string>
+    <string name="settings_data_sources_title">Data sources &amp; credit</string>
+    <string name="settings_data_sources_credit">Data from Rone Arena API (arena.rone.dev). Game data © Moonton.</string>
+    <string name="settings_data_sources_rone">From the Rone Arena API: the measured win, pick and ban rates (all ranks, trailing 7 days) and the composite scores and ranks derived from them, matchup win-rate deltas, 7-day trends, academy builds, equipment data, and skill cooldowns, tags and priority.</string>
+    <string name="settings_data_sources_other">Other sources: the published tier list and the hero lane tags from MLBBDex (all ranks, all lanes); hero lore, the item catalogue and the cross-checked hero facts from the Mobile Legends Wiki (Fandom, CC BY-SA); lane guides authored in this repository.</string>
     <string name="badge_talent_tier">TIER %1$d</string>
-    <string name="provenance_skill_text">Skill text: bundled catalogue • cooldown, tags and priority: Rone Arena API (arena.rone.dev)</string>
     <string name="rate_label_win">WR</string>
     <string name="hero_card_low_sample_suffix">  •  LOW SAMPLE</string>
     <string name="hero_card_pick_ban">PICK %1$s • BAN %2$s</string>

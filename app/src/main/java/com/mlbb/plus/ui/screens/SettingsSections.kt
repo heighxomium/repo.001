@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -118,14 +119,34 @@ internal fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
     else -> R.string.guide_mode_full to R.string.guide_mode_full_desc
 }
 
+/**
+ * The DATA STATUS & TROUBLESHOOTING section — the files this generation is built from, what the
+ * loader skipped, and the app's only statement of where that data comes from.
+ *
+ * Every screen that renders provider data links here instead of printing a credit inline: the
+ * "API source" link opens Settings with an incremented [openRequest] tick, which this section
+ * answers by expanding. The caller owns the scroll and the consumption of the tick, so the
+ * section stays usable on its own. [openRequest] is a counter rather than a boolean so arriving
+ * twice in a row still counts as two arrivals.
+ */
 @Composable
-internal fun DataFilesSection(dataSnapshot: GameDataSnapshot) {
+internal fun DataFilesSection(
+    dataSnapshot: GameDataSnapshot,
+    openRequest: Int = 0,
+    modifier: Modifier = Modifier
+) {
     val ext = AppTheme.colors
     val notes = dataSnapshot.patchNotes
     val livePatch = notes.shortVersion
     var expanded by rememberSaveable { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
+    LaunchedEffect(openRequest) {
+        if (openRequest > 0) {
+            expanded = true
+        }
+    }
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
         AppCard(
             onClick = { expanded = !expanded },
             modifier = Modifier.testTag("settings_data_diagnostics_toggle")
@@ -257,8 +278,30 @@ internal fun DataFilesSection(dataSnapshot: GameDataSnapshot) {
                         color = ext.warning
                     )
                 }
+                DataSourcesCredit()
             }
         }
+    }
+}
+
+/**
+ * The consolidated provider credit: the sentence Rone's hosted-API terms prescribe, followed by
+ * what each source actually supplies. It used to be repeated at every point where provider data
+ * appeared — the Heroes list, Home's tier row, nine Hero Detail sections, both Item Detail tabs
+ * and the Game datasets card here in Settings. The owner moved it to this single block on
+ * 2026-12-11; docs/main/links.md §4 records the trade-off and the terms wording it departs from.
+ */
+@Composable
+internal fun DataSourcesCredit(modifier: Modifier = Modifier) {
+    Column(modifier = modifier.testTag("settings_data_sources_credit")) {
+        Text(
+            text = stringResource(R.string.settings_data_sources_title),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ProvenanceLine(text = stringResource(R.string.settings_data_sources_credit))
+        ProvenanceLine(text = stringResource(R.string.settings_data_sources_rone))
+        ProvenanceLine(text = stringResource(R.string.settings_data_sources_other))
     }
 }
 

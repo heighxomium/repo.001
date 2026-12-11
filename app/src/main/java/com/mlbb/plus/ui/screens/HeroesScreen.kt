@@ -85,7 +85,8 @@ internal fun heroMatchesQuery(hero: Hero, query: String): Boolean {
 fun HeroesScreen(
     heroes: List<Hero>,
     patchVersion: String,
-    onHeroClick: (Hero) -> Unit = {}
+    onHeroClick: (Hero) -> Unit = {},
+    onOpenDataStatus: () -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedRole by rememberSaveable { mutableStateOf("All") }
@@ -322,13 +323,14 @@ fun HeroesScreen(
                 }
             }
 
-            // Rone's terms require a visible credit wherever its data is shown, and both
-            // layouts below are built from Rone data: the tier list in either layout, the
-            // measured rates in List. It sits above the results rather than at the end of
-            // a scroll the reader may never reach.
-            ProvenanceLine(
-                text = stringResource(R.string.heroes_provenance_credit),
-                modifier = Modifier.testTag("heroes_provenance")
+            // Both layouts below are built from provider data — the tier list in either
+            // layout, the measured rates in List — so the pointer to the credit sits above
+            // the results rather than at the end of a scroll the reader may never reach.
+            // The credit itself lives in Settings → Data status & troubleshooting, which
+            // this link opens (docs/main/links.md §4).
+            ApiSourceLink(
+                onOpenDataStatus = onOpenDataStatus,
+                modifier = Modifier.testTag("heroes_api_source")
             )
 
             if (filtersSheetVisible) {

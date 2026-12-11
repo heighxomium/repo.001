@@ -23,8 +23,8 @@ import org.robolectric.annotation.Config
  * Hero detail's Matchups tab: the Counters and Synergies tabs collapsed into one tab
  * whose three groups follow the official hero API's relation shape — assist
  * ("works well with"), strong ("counters") and weak ("countered by") — each with the
- * published reason when the dataset has one, one provenance line for all three, and
- * the shared empty state when nothing is measured.
+ * published reason when the dataset has one, one pointer to the consolidated provider
+ * credit for all three, and the shared empty state when nothing is measured.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -91,15 +91,11 @@ class HeroMatchupsTest {
         composeRule.onNodeWithText("WORKS AGAINST", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithText("BEST PARTNERS", useUnmergedTree = true).assertDoesNotExist()
 
-        // One provenance line covers the whole tab.
+        // One pointer covers the whole tab: the provider, rank scope, window and updated date
+        // it used to print are in Settings → Data status & troubleshooting (docs/main/links.md §4).
         if (hero.matchupDataSource.isNotBlank()) {
-            val expected = listOfNotNull(
-                hero.matchupDataSource,
-                hero.matchupDataRank.takeIf { it.isNotBlank() },
-                hero.matchupDataWindow.takeIf { it.isNotBlank() },
-                hero.matchupDataUpdated.takeIf { it.isNotBlank() }?.let { "updated $it" }
-            ).joinToString(" • ")
-            composeRule.onNodeWithText(expected, useUnmergedTree = true).assertExists()
+            composeRule.onNodeWithTag("hero_matchups_api_source", useUnmergedTree = true).assertExists()
+            composeRule.onNodeWithText("Rone", substring = true, useUnmergedTree = true).assertDoesNotExist()
         }
 
         // Tiles come from the bundle: the first partner of each group is on screen.

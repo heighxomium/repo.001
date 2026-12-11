@@ -74,7 +74,8 @@ fun HeroDetailScreen(
     heroesById: Map<Int, Hero>,
     onBack: () -> Unit = {},
     onHeroClick: (Hero) -> Unit = {},
-    onItemClick: (Item) -> Unit = {}
+    onItemClick: (Item) -> Unit = {},
+    onOpenDataStatus: () -> Unit = {}
 ) {
     var selectedTab by rememberSaveable(hero.id) { mutableStateOf(HeroDetailTab.OVERVIEW) }
 
@@ -226,7 +227,7 @@ fun HeroDetailScreen(
 
             when (selectedTab) {
                 HeroDetailTab.OVERVIEW -> {
-                    SkillsCard(hero = hero)
+                    SkillsCard(hero = hero, onOpenDataStatus = onOpenDataStatus)
 
                     val loreText = hero.loreFirstParagraph.ifBlank { hero.lore }
                     if (loreText.isNotBlank()) {
@@ -316,14 +317,12 @@ fun HeroDetailScreen(
                                     }
                                 }
                             }
-                            Text(
-                                text = stringResource(R.string.source_rone),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            ApiSourceLink(
+                                onOpenDataStatus = onOpenDataStatus,
+                                modifier = Modifier.testTag("hero_combos_api_source")
                             )
                         }
                     }
-
                 }
 
                 HeroDetailTab.STATS -> {
@@ -335,12 +334,14 @@ fun HeroDetailScreen(
                         )
                     } else {
                         AppCard(modifier = Modifier.testTag("hero_meta_standing")) {
-                            SectionHeader(
-                                title = "META STANDING",
-                                subtitle = listOfNotNull(
-                                    hero.tierSource.takeIf { it.isNotBlank() },
-                                    hero.tierUpdated.takeIf { it.isNotBlank() }
-                                ).joinToString(" • ").takeIf { it.isNotBlank() }
+                            SectionHeader(title = "META STANDING")
+                            // The meters below are provider data, so the card carries the pointer
+                            // to the credit. It used to print the provider, the rank scope, the
+                            // trailing window and the snapshot date here; those now live in
+                            // Settings → Data status & troubleshooting (docs/main/links.md §4).
+                            ApiSourceLink(
+                                onOpenDataStatus = onOpenDataStatus,
+                                modifier = Modifier.testTag("hero_meta_api_source")
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)) {
                                 MeterRow(
@@ -389,9 +390,13 @@ fun HeroDetailScreen(
                                     }
                                 }
                             }
-                            // Untracked heroes already carry their tier provenance in the subtitle.
+                            // The measured rates are provider data; an untracked hero has none,
+                            // so there is nothing to point at a credit for.
                             if (hero.hasTrackedData) {
-                                ProvenanceLine(text = stringResource(R.string.provenance_measured_rates))
+                                ApiSourceLink(
+                                    onOpenDataStatus = onOpenDataStatus,
+                                    modifier = Modifier.testTag("hero_rates_api_source")
+                                )
                             }
                         }
 
@@ -399,7 +404,10 @@ fun HeroDetailScreen(
                             AppCard {
                                 SectionHeader(title = "7-DAY TREND", subtitle = "Win, pick and ban rate per day")
                                 TrendChart(days = hero.trendDays)
-                                ProvenanceLine(text = stringResource(R.string.provenance_statistics))
+                                ApiSourceLink(
+                                    onOpenDataStatus = onOpenDataStatus,
+                                    modifier = Modifier.testTag("hero_trend_api_source")
+                                )
                             }
                         }
                     }
@@ -441,10 +449,9 @@ fun HeroDetailScreen(
                             }
                         }
                         if (reference.attribution.isNotBlank()) {
-                            Text(
-                                text = reference.attribution,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            ApiSourceLink(
+                                onOpenDataStatus = onOpenDataStatus,
+                                modifier = Modifier.testTag("hero_builds_api_source")
                             )
                         }
                     }
@@ -588,11 +595,11 @@ fun HeroDetailScreen(
                                 }
                             }
                             if (reference.attribution.isNotBlank()) {
-                                Text(
-                                    text = reference.attribution,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = AppDimens.Space8)
+                                ApiSourceLink(
+                                    onOpenDataStatus = onOpenDataStatus,
+                                    modifier = Modifier
+                                        .padding(top = AppDimens.Space8)
+                                        .testTag("hero_emblem_api_source")
                                 )
                             }
                         }
@@ -651,18 +658,29 @@ fun HeroDetailScreen(
                         }
                     }
 
-                    // The Academy tables' own version and date travel with everything built from them.
+                    // The Academy tables' own version and date used to print here beside the
+                    // provider credit; both now live in Settings → Data status & troubleshooting,
+                    // and this link is the pointer to them. The generation still has to carry
+                    // Academy data for the link to appear at all.
                     val academyMeta = listOfNotNull(
                         reference.gameVersion.takeIf { it.isNotBlank() }?.let { "Academy game version $it" },
                         reference.updated.takeIf { it.isNotBlank() }?.let { "updated $it" }
                     ).joinToString(" • ")
                     if (academyMeta.isNotBlank() || reference.attribution.isNotBlank()) {
-                        ProvenanceLine(text = listOfNotNull(academyMeta.takeIf { it.isNotBlank() }, reference.attribution.takeIf { it.isNotBlank() }).joinToString(" • "))
+                        ApiSourceLink(
+                            onOpenDataStatus = onOpenDataStatus,
+                            modifier = Modifier.testTag("hero_academy_api_source")
+                        )
                     }
                 }
 
                 HeroDetailTab.MATCHUPS -> {
-                    MatchupsBody(hero = hero, heroesById = heroesById, onHeroClick = onHeroClick)
+                    MatchupsBody(
+                        hero = hero,
+                        heroesById = heroesById,
+                        onHeroClick = onHeroClick,
+                        onOpenDataStatus = onOpenDataStatus
+                    )
                 }
             }
         }

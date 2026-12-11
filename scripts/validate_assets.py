@@ -26,12 +26,14 @@ Checks (offline, no network):
   - the five lane emblems both widget shapes render are present, readable and large enough
   - Provider credit: the sentence Rone's terms require is defined once
     (scripts/rone_assets.py), taken from there by every producer, carried by every
-    generated attribution field, and printed verbatim by the app's string resource
+    generated attribution field, and printed verbatim by the app's one consolidated
+    credit block (Settings -> Data status & troubleshooting); no other string resource
+    may name the provider, because every other screen links to that block instead
   - Shared guide facts (objectives, objective_timers, battle_spells) identical across the
     five lanes: the overlay reads them per lane, so a drift changes the tracker by role
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
-Run: python3 scripts/validate_assets.py [--assets-dir PATH]
+Run: python3 scripts/validate_assets.py [--assets-dir PATH] [--strings-xml PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
 import argparse
@@ -46,6 +48,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ASSETS = ROOT / "app" / "src" / "main" / "assets"
+DEFAULT_STRINGS_XML = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
 parser = argparse.ArgumentParser(description="Validate bundled MLBB Plus JSON assets and portrait paths.")
 parser.add_argument(
     "--assets-dir",
@@ -53,7 +56,15 @@ parser.add_argument(
     default=DEFAULT_ASSETS,
     help=f"asset directory to validate (default: {DEFAULT_ASSETS})",
 )
-ASSETS = parser.parse_args().assets_dir.expanduser().resolve()
+parser.add_argument(
+    "--strings-xml",
+    type=Path,
+    default=DEFAULT_STRINGS_XML,
+    help=f"string resources holding the consolidated provider credit (default: {DEFAULT_STRINGS_XML})",
+)
+_args = parser.parse_args()
+ASSETS = _args.assets_dir.expanduser().resolve()
+STRINGS_XML = _args.strings_xml.expanduser().resolve()
 failures = []
 warnings = []
 
@@ -1610,26 +1621,48 @@ if rone_credit:
                   f"{rel} :: {field_path} names Rone but is not the required credit sentence "
                   f"(run scripts/sync_attribution.py)")
 check(not superseded, f"{len(superseded)} superseded provider credit(s) remain: {superseded[:3]}")
-strings_xml = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
+strings_xml = STRINGS_XML
+# The credit is consolidated (owner decision 2026-12-11): one block in Settings → Data status &
+# troubleshooting names the providers, and every screen that renders provider data carries an
+# "API source" link that opens it instead of printing a credit inline. docs/main/links.md §4
+# records how that departs from the terms' "visible credit wherever its data is shown" wording.
+credit_block = (
+    "settings_data_sources_credit",
+    "settings_data_sources_rone",
+    "settings_data_sources_other",
+)
 if rone_credit and strings_xml.is_file():
     string_resources = {
         node.get("name"): (node.text or "").strip()
         for node in ET.parse(strings_xml).getroot().iter("string")
     }
-    check(string_resources.get("provenance_statistics") == rone_credit,
-          "strings.xml provenance_statistics must print the required provider credit verbatim "
-          "(docs/main/links.md §4)")
-    # The credit has to be visible where the data is, not only defined: the Heroes list
-    # (tier list + measured rates) and the Settings dataset card each render one. Those
-    # two may scope the sentence to what they show, but must still carry all three of its
-    # required elements rather than a bare provider name.
-    for name in ("heroes_provenance_credit", "dataset_card_attribution", "home_tier_provenance"):
-        scoped = string_resources.get(name)
-        check(bool(scoped), f"strings.xml is missing {name}, the provider credit resource")
-        for element in ("Rone Arena API", "arena.rone.dev", "Game data \u00a9 Moonton."):
-            check(bool(scoped) and element in scoped,
-                  f"strings.xml {name} lost a required element of the provider credit: {element!r}")
-print(f"provider credit: {len(credit_fields)} generated field(s), 3 producers and strings.xml checked")
+    check(string_resources.get("settings_data_sources_credit") == rone_credit,
+          "strings.xml settings_data_sources_credit must print the required provider credit "
+          "verbatim (docs/main/links.md §4)")
+    # Naming the provider is not enough: the block has to say what each source supplies, or a
+    # reader who follows the link learns less than the inline lines used to tell them.
+    rone_scope = string_resources.get("settings_data_sources_rone", "")
+    for element in ("Rone Arena API", "all ranks", "trailing 7 days"):
+        check(element in rone_scope,
+              f"strings.xml settings_data_sources_rone lost a required element: {element!r}")
+    other_scope = string_resources.get("settings_data_sources_other", "")
+    for element in ("MLBBDex", "Mobile Legends Wiki", "CC BY-SA"):
+        check(element in other_scope,
+              f"strings.xml settings_data_sources_other lost a required source: {element!r}")
+    # The link is the only route to the credit now, so its label has to exist.
+    check(bool(string_resources.get("api_source_link")),
+          "strings.xml is missing api_source_link, the label of the link that opens the credit")
+    # And the consolidation has to hold: no other string resource may name the provider. A
+    # stray one would put a second, drifting credit back on a screen the block replaced.
+    stray = sorted(
+        name for name, value in string_resources.items()
+        if name not in credit_block and "rone" in value.lower()
+    )
+    check(not stray,
+          f"strings.xml names the provider outside the consolidated credit block: {stray} "
+          "(link to Settings → Data status & troubleshooting instead)")
+print(f"provider credit: {len(credit_fields)} generated field(s), 3 producers and "
+      f"{len(credit_block) + 1} strings.xml resource(s) checked")
 
 for w in warnings:
     print(f"WARN: {w}")

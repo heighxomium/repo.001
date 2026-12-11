@@ -18,10 +18,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +59,9 @@ internal fun SettingsScreen(
     onBackgroundStartReturned: () -> Unit = {},
     integrityReport: IntegrityReport? = null,
     integrityRunning: Boolean = false,
-    onRunIntegrityChecks: () -> Unit = {}
+    onRunIntegrityChecks: () -> Unit = {},
+    openDataStatusRequest: Int = 0,
+    onOpenDataStatusConsumed: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -78,6 +82,8 @@ internal fun SettingsScreen(
             integrityReport = integrityReport,
             integrityRunning = integrityRunning,
             onRunIntegrityChecks = onRunIntegrityChecks,
+            openDataStatusRequest = openDataStatusRequest,
+            onOpenDataStatusConsumed = onOpenDataStatusConsumed,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -95,6 +101,8 @@ private fun SettingsContent(
     integrityReport: IntegrityReport?,
     integrityRunning: Boolean,
     onRunIntegrityChecks: () -> Unit,
+    openDataStatusRequest: Int = 0,
+    onOpenDataStatusConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -110,9 +118,25 @@ private fun SettingsContent(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { onBackgroundStartReturned() }
+    // Arrival from an "API source" link elsewhere in the app. The tick makes the Data status
+    // section expand (it owns that state) and this scroll lands on it: the section is the last
+    // card, so its credit block sits at the bottom of the list. Two frames are waited out —
+    // one for the recomposition that expands the section, one for the layout that measures it —
+    // because scrollTo(maxValue) before that stops short, the same reason DatasetDownloadLog
+    // waits a frame. The tick is consumed last: consuming it re-keys this effect, and a
+    // coroutine cancelled mid-scroll would never reach the credit.
+    val scrollState = rememberScrollState()
+    LaunchedEffect(openDataStatusRequest) {
+        if (openDataStatusRequest > 0) {
+            withFrameNanos { }
+            withFrameNanos { }
+            scrollState.scrollTo(scrollState.maxValue)
+            onOpenDataStatusConsumed()
+        }
+    }
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(AppDimens.Space16),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -368,7 +392,10 @@ private fun SettingsContent(
                 }
             }
 
-            DataFilesSection(dataSnapshot)
+            DataFilesSection(
+                dataSnapshot = dataSnapshot,
+                openRequest = openDataStatusRequest
+            )
 
             Text(
                 text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),

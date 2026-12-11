@@ -58,12 +58,18 @@ import com.mlbb.plus.ui.icons.AppIcons
 /**
  * The Matchups tab: the three relation groups of the official hero API — assist
  * ("works well with"), strong ("counters") and weak ("countered by") — on one screen
- * so the whole matchup story is readable without switching tabs. One provenance line
- * covers every group, groups without data are hidden rather than padded, and a hero
- * with no measured pairings gets the shared empty state.
+ * so the whole matchup story is readable without switching tabs. One [ApiSourceLink] covers
+ * every group — the source, rank scope, window and updated date it used to print are in the
+ * consolidated credit in Settings (TD-014) — groups without data are hidden rather than padded,
+ * and a hero with no measured pairings gets the shared empty state.
  */
 @Composable
-internal fun MatchupsBody(hero: Hero, heroesById: Map<Int, Hero>, onHeroClick: (Hero) -> Unit) {
+internal fun MatchupsBody(
+    hero: Hero,
+    heroesById: Map<Int, Hero>,
+    onHeroClick: (Hero) -> Unit,
+    onOpenDataStatus: () -> Unit = {}
+) {
     // Canonical spellings only: the loader folds the legacy list names into them, so the
     // `goodWith.ifEmpty { bestPartners }` chain that used to run here is gone with them.
     val goodWith = remember(hero.id, heroesById) { hero.synergies.mapNotNull { heroesById[it] } }
@@ -71,20 +77,14 @@ internal fun MatchupsBody(hero: Hero, heroesById: Map<Int, Hero>, onHeroClick: (
     val weak = remember(hero.id, heroesById) { hero.counteredBy.mapNotNull { heroesById[it] } }
 
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
-        // One source line for all three groups: provider, rank scope, window, updated date.
+        // One pointer for all three groups. The provider, rank scope, window and updated
+        // date it used to print are in Settings → Data status & troubleshooting, which this
+        // opens; the groups below only render when the generation carries measured pairings.
         if (hero.matchupDataSource.isNotBlank()) {
-            AppCard {
-                Text(
-                    text = listOfNotNull(
-                        hero.matchupDataSource.takeIf { it.isNotBlank() },
-                        hero.matchupDataRank.takeIf { it.isNotBlank() },
-                        hero.matchupDataWindow.takeIf { it.isNotBlank() },
-                        hero.matchupDataUpdated.takeIf { it.isNotBlank() }?.let { "updated $it" }
-                    ).joinToString(" • "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            ApiSourceLink(
+                onOpenDataStatus = onOpenDataStatus,
+                modifier = Modifier.testTag("hero_matchups_api_source")
+            )
         }
 
         if (goodWith.isEmpty() && strong.isEmpty() && weak.isEmpty()) {
@@ -167,7 +167,7 @@ internal fun MatchupSection(
  * stays visible while collapsed because it is the card's summary line.
  */
 @Composable
-internal fun SkillsCard(hero: Hero) {
+internal fun SkillsCard(hero: Hero, onOpenDataStatus: () -> Unit = {}) {
     if (hero.skills.isEmpty()) return
     val enriched = hero.skills.any { it.cdCost.isNotBlank() || it.tags.isNotEmpty() } || hero.skillPriorityLabels.isNotEmpty()
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -196,14 +196,17 @@ internal fun SkillsCard(hero: Hero) {
             )
         }
         if (expanded) {
-            SkillsBody(hero = hero, enriched = enriched)
+            SkillsBody(hero = hero, enriched = enriched, onOpenDataStatus = onOpenDataStatus)
         }
     }
 }
 
-/** Expanded content of the skills card: the per-skill blocks plus the enrichment provenance. */
+/**
+ * Expanded content of the skills card: the per-skill blocks, plus [ApiSourceLink] when the record
+ * carries the enrichment (cooldowns, tags, priority) that the provider's detail pass adds.
+ */
 @Composable
-internal fun SkillsBody(hero: Hero, enriched: Boolean) {
+internal fun SkillsBody(hero: Hero, enriched: Boolean, onOpenDataStatus: () -> Unit = {}) {
     Column(
         modifier = Modifier.testTag("hero_skills_body"),
         verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
@@ -259,7 +262,10 @@ internal fun SkillsBody(hero: Hero, enriched: Boolean) {
         }
     }
     if (enriched) {
-        ProvenanceLine(text = stringResource(R.string.provenance_skill_text))
+        ApiSourceLink(
+            onOpenDataStatus = onOpenDataStatus,
+            modifier = Modifier.testTag("hero_skills_api_source")
+        )
     }
 }
 

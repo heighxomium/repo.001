@@ -487,6 +487,64 @@ meant "line length and unused imports checked by hand". It is installable after 
 installs — and `ruff check scripts` is now part of the local pre-push loop rather than
 something CI discovers.
 
+### 2026-12-11 — provider credit consolidated behind an "API source" link
+
+Supersedes the credit *placement* recorded on 2026-12-09 (§1, "CI step summary, provider credit,
+and the data/content list"). The sentence itself is unchanged and still single-source; it is no
+longer printed beside the data.
+
+**What was asked for.** Move the Rone Arena mentions to Settings → Data status & troubleshooting,
+refined into a walk-around: every mention becomes a very small clickable **"API source"** text that
+opens that section. Three decisions came with it — arriving expands the Data status card and scrolls
+to it; the Game-datasets card's credit folds into the same block, so the app has one credit rather
+than two; and the label is just "API source", with no rank scope, trailing window or snapshot date
+left beside the data (TD-014).
+
+**What changed.** `ApiSourceLink` (`AcademyComponents.kt`, an `AppTextButton` so the touch target
+stays at `AppDimens.TouchTargetMin`) now renders at 13 tagged call sites: Heroes
+(`heroes_api_source`), Home's tier row (`home_tier_api_source`, still only when a chip fell back to
+a tier), Hero Detail's COMBOS / skills / META STANDING / measured rates / 7-day trend / builds /
+emblem / Academy footer / Matchups cards, and Item Detail's EQUIPMENT DATA and MEASURED USAGE
+sections. Seven string resources were deleted (`source_rone`, `provenance_measured_rates`,
+`provenance_statistics`, `heroes_provenance_credit`, `home_tier_provenance`,
+`dataset_card_attribution`, `provenance_skill_text`) and five added (`api_source_link`,
+`settings_data_sources_title` / `_credit` / `_rone` / `_other`), so `strings.xml` holds 125 strings
+instead of 127. The data-driven lines went with them: `reference.attribution` on three Hero Detail
+cards and the Item Detail Usage tab, `academy.catalogue.attribution` in the EQUIPMENT DATA header,
+the Matchups tab's joined source/rank/window/updated line, and the META STANDING subtitle built
+from `Hero.tierSource`/`tierUpdated`. Those fields are parsed but no longer rendered, joining
+`trendAttribution` and `counteredBySource`; `matchupDataSource` still gates the Matchups groups.
+`ProvenanceLine` keeps one caller, the credit block.
+
+**The trade-off, recorded rather than decided silently.** `links.md` §4 has always read Rone's terms
+as requiring a visible credit *wherever* its data is shown. The app now names the provider one tap
+away. That is the owner's decision, written into §4 with the fallback the terms already allow — the
+short form "Data: Rone Arena API" beside each surface — should the operator read the clause
+strictly. Datasets, the CDN mirror, `readme.md` and `overview.md` still carry the full sentence, so
+the departure is confined to the app's screens.
+
+**One mention that was prose, not a credit.** The Roam guide's `blessing_unlock` mechanics note read
+"the bundled 2.2.23 data and Rone Academy docs both state a 1000-Gold unlock", and it renders on
+Home, so it now says "the in-app Academy reference": the note is about two sources disagreeing, and
+the provider's name was not what made it useful. The guides' `meta.based_on` and `meta.source_audit`
+still name MLBBDex and Rone — provenance records, parsed and never rendered, like
+`items.json.patchChanges`.
+
+**Also corrected.** `readme.md` carried neither data credits nor an independent-fan-project line,
+although `links.md` §4 said it did; both are there now.
+
+**Gates.** `validate_assets.py` keeps the single-source rules and adds three: the consolidated block
+must print `RONE_ATTRIBUTION` verbatim and keep naming MLBBDex, the wiki and CC BY-SA; the
+`api_source_link` label must exist; and **no other string resource may name the provider**, which is
+what stops a second credit creeping back onto a screen. `--strings-xml PATH` points those rules at a
+copy so the harness can exercise them (4 new tests). `sync_attribution.py` is unchanged — it only
+ever rewrote asset fields, never `strings.xml`.
+
+Counts after this round: **402 Python tests in 16 modules**, **307 JVM test methods in 48 files**,
+`validate_assets.py` passing with the same nine warnings as before it (two talent labels, seven
+curated portraits, three unfetched equipment icons). The Kotlin edits are not compiled locally — no
+JDK in this environment — so CI is the gate, as recorded in TD-010.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.
@@ -502,13 +560,13 @@ Status was recorded on 27 Nov 2026 unless a later date is given; "done" was re-v
 - [x] Decide whether the ten `items.json.patchChanges` entries should be surfaced on the Patch screen or stay asset-only — **decided 2026-12-09: asset-only.** They record how each sidecar was built and what it replaced; the Patch screen reads item changes from `patches/latest.json`, and rendering the same text there would duplicate the hero and equipment manifests `catalog/heroes.json` already publishes. The dangling pointer is fixed (entry 8 now names `assets/items/portraits/<itemId>.webp`, `build_image_assets.py --stage items --fetch` and `validate_assets.py`). See `data.md` §4.
 - [x] Collapse the duplicated hero relationship fields into one canonical pair — **done 2026-12-09, and wider than the 2026-12-09 re-check suggested**: the hero duplication was in the *model* (`bestPartners`, `goodAgainst`, `badAgainst`, `goodWith` declared but unread), while the item side was duplicated in the *data* too — `items/matchup.json` carried up to eleven relation keys for three relations, and 23 items' `counters` lists held hero ids that nothing read. One field per relation per entity now, legacy spellings folded in at parse time so a downloaded pre-collapse generation still resolves (TD-013), with validator rules for a doubled, disagreeing or wrong-id-space relation.
 - [x] Consolidate the duplicated guide JSON parsing so screen summaries and overlay execution cannot diverge — done, re-verified 2026-12-09: `GuideLoader.loadAll` has exactly one caller (`AssetGameDataRepository`), and the overlay reads the typed `GuideFile` from that snapshot. `ui/widgets/` contains no JSON or asset reads at all; `GuideModel.kt` is overlay-specific objective maths over the shared model.
-- [ ] Visible data-freshness / source-details screen and a consistent stale-data warning.
+- [ ] Visible data-freshness / source-details screen and a consistent stale-data warning. The source-details half landed 2026-12-11 (Settings → Data status & troubleshooting carries the consolidated sources and credit); freshness and stale-data warnings are still open.
 - [x] Patch-by-patch review of the Jungle, Mid, Gold and EXP guides — **partly closed 2026-12-09**: the four lanes' shared game facts (objective timers, Turtle cap, Lord spawn rule, turret-shield and battle-spell notes) were re-aligned to the audited roam blocks and are now diffed across all five lanes by `validate_assets.py`; the lanes' own picks, types, steps and playstyle prose are still unaudited seed content, and `meta.based_on` says so.
 - [x] Versioned data-update pipeline with integrity checks, rollback and offline fallback — done 2026-12-05 (`DatasetStore` generations + `DatasetUpdater`).
 - [x] ABI filtering for release size — done (`arm64-v8a` only).
 - [ ] Accessibility, large text, landscape and tablet/foldable layouts verified on real devices.
 - [ ] Overlay permission, foreground-service start/stop, notification behaviour and OEM restrictions tested across Android versions.
-- [x] **Attribution gaps (2026-12-05)** — all three closed 2026-12-09: (a) the Heroes list, the Settings dataset card **and** Home now carry a credit (`heroes_provenance`, `dataset_card_attribution`, `home_tier_provenance` — the last only when a pick chip actually falls back to a Rone tier); (b) the prescribed sentence *"Data from Rone Arena API (arena.rone.dev). Game data © Moonton."* is defined once as `rone_assets.RONE_ATTRIBUTION`, imported by all three producers, printed verbatim by `strings.xml`'s `provenance_statistics`, and rewritten into the six already-generated fields by the new `scripts/sync_attribution.py`; (c) the User-Agent now carries `contact: heighxomium@users.noreply.github.com`, a reachable address — "contact via repository" pointed at a private repository. `validate_assets.py` fails on any drift, in a producer, an asset or the app's strings.
+- [x] **Attribution gaps (2026-12-05)** — all three closed 2026-12-09: (a) the Heroes list, the Settings dataset card **and** Home now carry a credit (`heroes_provenance`, `dataset_card_attribution`, `home_tier_provenance` — the last only when a pick chip actually falls back to a Rone tier); (b) the prescribed sentence *"Data from Rone Arena API (arena.rone.dev). Game data © Moonton."* is defined once as `rone_assets.RONE_ATTRIBUTION`, imported by all three producers, printed verbatim by `strings.xml`'s `provenance_statistics`, and rewritten into the six already-generated fields by the new `scripts/sync_attribution.py`; (c) the User-Agent now carries `contact: heighxomium@users.noreply.github.com`, a reachable address — "contact via repository" pointed at a private repository. `validate_assets.py` fails on any drift, in a producer, an asset or the app's strings. **Placement superseded 2026-12-11:** the credits are consolidated in Settings → Data status & troubleshooting, reached by an "API source" link from every surface that shows provider data (TD-014, §1).
 - [ ] **Deferred from the 2026-12-06 canvases** (recorded there, nothing started): anti-synergy group in the Matchups tab; chart period toggles; font-markup rendering in Academy text; remote icon fetching at runtime; source fingerprinting to skip unchanged producer runs (needs a `[DECIDE]` on the fingerprint source); parallel fetch behind a shared token bucket (needs a live API run to validate); lazy per-role guide loading (needs a cold-start measurement on a device).
 - Medium-term proposals (not started): rank / server / patch scope filters for matchups and meta statistics; explain matchup direction, sample limits and confidence in the UI; per-hero loadout and draft planning; bookmarks / recently viewed; overlay customisation (size, opacity, position); guide languages and glossary.
 - Longer-term proposals (not started): user guide profiles and saved builds; patch-diff history and change notifications; draft assistant with team-composition analysis; local review/training mode; community guide contributions with review, provenance and moderation.

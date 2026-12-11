@@ -286,7 +286,14 @@ internal object JsonLoader {
         val generatedAt: String = ""
     )
 
-    /** Provenance line shown for values that come from the generated Rone rankings block. */
+    /**
+     * Provenance of the values that come from the generated Rone rankings block.
+     *
+     * Parsed into `Hero.tierSource` but no longer rendered: the credit and the rank scope,
+     * trailing window and snapshot date it names now live in Settings → Data status &
+     * troubleshooting, which every screen's "API source" link opens (docs/main/links.md §4).
+     * The field stays so the model still records where a hero's rates came from.
+     */
     private const val RONE_RANKING_TIER_SOURCE =
         "Rone Arena API, all ranks / trailing 7 days (win rate + 0.25 x ban rate)"
 

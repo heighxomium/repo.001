@@ -123,25 +123,33 @@ def clearly_denied(status: int, data: bytes) -> bool:
     return False
 
 
-def run(config: Config) -> None:
-    # Verify both logins and the approved positive control before treating a 404 as denial.
+def run(config: Config, access_state: str = "approved") -> None:
+    if access_state not in ("approved", "revoked"):
+        raise TestFailure("Invalid expected access state.")
+    # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")
     unapproved = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
     status, content = download(config, approved)
-    if status != 200 or not content:
-        raise TestFailure(f"Approved download failed or was empty (HTTP {status}).")
-    print(f"PASS approved user: HTTP {status}, non-empty file")
+    if access_state == "approved":
+        if status != 200 or not content:
+            raise TestFailure(f"Approved download failed or was empty (HTTP {status}).")
+        print(f"PASS approved user: HTTP {status}, non-empty file")
+    else:
+        if not clearly_denied(status, content):
+            raise TestFailure(f"Revoked user was not clearly denied (HTTP {status}).")
+        print(f"PASS revoked user: denied (HTTP {status})")
+        print("WARNING: No positive file control in revoked mode; confirm a baseline and that the file still exists.")
     for label, token in (("unapproved user", unapproved), ("no session", None)):
         status, body = download(config, token)
         if not clearly_denied(status, body):
             raise TestFailure(f"{label.capitalize()} was not clearly denied (HTTP {status}).")
         print(f"PASS {label}: denied (HTTP {status})")
-    print("Access test complete. This does not test revocation or app integrity.")
+    print("Access test complete. Each run uses new sessions; existing sessions and app integrity are not tested.")
 
 
 def main() -> int:
     try:
-        run(Config.from_env())
+        run(Config.from_env(), os.environ.get("TEST_ACCESS_STATE", "approved"))
     except TestFailure as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1

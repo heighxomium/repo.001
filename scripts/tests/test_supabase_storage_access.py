@@ -7,7 +7,9 @@ from scripts import test_supabase_storage_access as access
 
 class SupabaseAccessTests(unittest.TestCase):
     def setUp(self):
-        self.config = access.Config("https://example.supabase.co", "publishable", "a@example.com", "one", "b@example.com", "two")
+        self.config = access.Config(
+            "https://example.supabase.co", "publishable", "a@example.com", "one", "b@example.com", "two"
+        )
 
     def test_denied_error_responses(self):
         self.assertTrue(access.clearly_denied(400, b'{"statusCode":"404"}'))
@@ -23,9 +25,8 @@ class SupabaseAccessTests(unittest.TestCase):
     def test_unauthorized_success_fails(self):
         with patch.object(access, "sign_in", side_effect=["approved", "unapproved"]), patch.object(
             access, "download", side_effect=[(200, b"test"), (200, b"test")]
-        ):
-            with self.assertRaises(access.TestFailure):
-                access.run(self.config)
+        ), self.assertRaises(access.TestFailure):
+            access.run(self.config)
 
     def test_positive_control_must_succeed_before_denials(self):
         with patch.object(access, "sign_in", side_effect=["approved", "unapproved"]), patch.object(
@@ -44,13 +45,16 @@ class SupabaseAccessTests(unittest.TestCase):
         }
         with patch.dict("os.environ", env, clear=True):
             self.assertEqual(access.Config.from_env().url, env["SUPABASE_URL"])
-            for bad in ("http://example.supabase.co", "https://example.supabase.co.evil.test", "https://example.supabase.co/path", "https://u@example.supabase.co"):
-                with self.subTest(url=bad), patch.dict("os.environ", {"SUPABASE_URL": bad}):
-                    with self.assertRaises(access.TestFailure):
-                        access.Config.from_env()
-            with patch.dict("os.environ", {"TEST_UNAPPROVED_EMAIL": "A@example.com"}):
-                with self.assertRaises(access.TestFailure):
+            for bad in (
+                "http://example.supabase.co", "https://example.supabase.co.evil.test",
+                "https://example.supabase.co/path", "https://u@example.supabase.co",
+            ):
+                with (self.subTest(url=bad), patch.dict("os.environ", {"SUPABASE_URL": bad}),
+                      self.assertRaises(access.TestFailure)):
                     access.Config.from_env()
+            with patch.dict("os.environ", {"TEST_UNAPPROVED_EMAIL": "A@example.com"}), \
+                    self.assertRaises(access.TestFailure):
+                access.Config.from_env()
 
 
 if __name__ == "__main__":

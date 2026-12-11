@@ -44,7 +44,7 @@ class Config:
             "TEST_APPROVED_PASSWORD", "TEST_UNAPPROVED_EMAIL", "TEST_UNAPPROVED_PASSWORD",
         )
         values = [os.environ.get(name, "").strip() for name in names]
-        missing = [name for name, value in zip(names, values) if not value]
+        missing = [name for name, value in zip(names, values, strict=True) if not value]
         if missing:
             raise TestFailure("Missing configuration: " + ", ".join(missing))
         try:

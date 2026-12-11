@@ -562,6 +562,14 @@ the house pattern, `performScrollTo().performClick()`, and recorded in `setup.md
 existing test's call shape is cheaper than a CI round trip, because there is no JDK here to compile
 against.
 
+The fix took a second round. `performScrollTo()` is an extension in `androidx.compose.ui.test`, and
+calling it without importing it is an unresolved reference — run `48710584109` for `959636f` died at
+compile time on two lines of the same test, having run no test at all. That is the 2026-12-09
+`assertDoesNotExist` failure mirrored: importing a member as if it were top-level, and calling a
+top-level extension as if it needed no import, are the same mistake in opposite directions, and only
+CI can see either. `setup.md` §4 now names both. A sweep of the whole test source set for extensions
+called without an import found this one case and no others.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

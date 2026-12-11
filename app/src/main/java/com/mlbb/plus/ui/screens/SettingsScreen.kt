@@ -392,6 +392,8 @@ private fun SettingsContent(
                 }
             }
 
+            RawDownloadTestCard()
+
             DataFilesSection(
                 dataSnapshot = dataSnapshot,
                 openRequest = openDataStatusRequest

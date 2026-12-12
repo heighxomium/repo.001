@@ -1,5 +1,8 @@
 """Offline publisher tests: ordering, bounds, refusal and failure semantics (contract §7)."""
+import contextlib
 import hashlib
+import io
+import json
 import os
 import tempfile
 import unittest
@@ -8,6 +11,7 @@ from unittest.mock import patch
 
 from scripts import private_dataset_contract as contract
 from scripts import private_dataset_publish as publish
+from scripts import publish_private_dataset as cli
 
 GENERATION = "g-" + "c" * 32
 
@@ -92,6 +96,31 @@ class PlannerTests(unittest.TestCase):
         os.symlink(self.root / "catalog" / "heroes.json", self.root / "linked.json")
         with self.assertRaises(publish.PublishError):
             publish.plan(self.root, ["linked.json"], GENERATION)
+
+    def test_build_only_provenance_on_disk_is_not_an_unexpected_file(self):
+        """``icons/manifest.json`` is build-time provenance the app never reads.
+
+        It is written by build_image_assets.py and its ``.webp`` subjects are bundled, so it is not
+        in DatasetStore.allPaths and must never be uploaded. Counting it as "unexpected" blocked the
+        first real publish (run 48969782624) with 75 files on disk against 74 expected.
+        """
+        icons = self.root / "icons"
+        icons.mkdir()
+        (icons / "manifest.json").write_bytes(b'{"files":{}}')
+        plan = publish.plan(self.root, ["catalog/heroes.json", "catalog/items.json"], GENERATION)
+        self.assertEqual(plan.file_count, 2)
+        self.assertNotIn("icons/manifest.json", [entry["path"] for entry in plan.entries])
+        self.assertNotIn(b"icons/manifest.json", plan.manifest_bytes)
+
+    def test_any_other_unexpected_json_is_still_refused(self):
+        icons = self.root / "icons"
+        icons.mkdir()
+        (icons / "manifest.json").write_bytes(b'{"files":{}}')
+        (icons / "stray.json").write_bytes(b'{}')
+        with self.assertRaises(publish.PublishError) as caught:
+            publish.plan(self.root, ["catalog/heroes.json", "catalog/items.json"], GENERATION)
+        self.assertIn("icons/stray.json", str(caught.exception))
+        self.assertNotIn("icons/manifest.json", str(caught.exception))
 
     def test_plan_rejects_duplicate_and_oversized_sets(self):
         with self.assertRaises(publish.PublishError):
@@ -258,6 +287,86 @@ class CredentialTests(unittest.TestCase):
         request = captured[0]
         self.assertNotIn("sb_secret_value", request.full_url)
         self.assertEqual(request.get_header("Apikey"), "sb_secret_value")
+
+
+class CliTests(unittest.TestCase):
+    """The command line itself, not just the library under it.
+
+    A dry run used to raise TypeError while printing its summary (`Result.summary` is a field,
+    not a method), so it validated everything, printed nothing useful and exited 1. Library-level
+    tests could not see it because they never call main().
+    """
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "catalog").mkdir()
+        (self.root / "catalog" / "heroes.json").write_bytes(b'{"heroes":[]}')
+        (self.root / "expected.txt").write_text("catalog/heroes.json\n", encoding="utf-8")
+        # A publish always proves the key, even when nothing is uploaded: keep a well-formed dummy
+        # so these tests exercise the command line rather than credential plumbing.
+        patcher = patch.dict(os.environ, {"SUPABASE_SECRET_KEY": "sb_secret_test_only_0000"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _run(self, *arguments):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = cli.main(list(arguments))
+        return code, buffer.getvalue()
+
+    def test_a_dry_run_prints_a_machine_readable_summary_and_succeeds(self):
+        code, output = self._run(
+            "--source", str(self.root),
+            "--expected-file", str(self.root / "expected.txt"),
+            "--dry-run",
+            "--skip-semantic-validation",
+        )
+        self.assertEqual(code, 0)
+        line = next(line for line in output.splitlines() if line.startswith("PUBLISH_SUMMARY "))
+        summary = json.loads(line[len("PUBLISH_SUMMARY "):])
+        self.assertTrue(summary["dry_run"])
+        self.assertFalse(summary["activated"])
+        self.assertEqual(summary["file_count"], 1)
+        self.assertEqual(summary["epoch"], 0)
+        self.assertRegex(summary["generation"], r"^g-[0-9a-f]{32}$")
+        self.assertRegex(summary["manifest_sha256"], r"^[0-9a-f]{64}$")
+        # Still no network: a dry run never touches the transport.
+        self.assertEqual(summary["total_bytes"], len(b'{"heroes":[]}'))
+
+    def test_a_dry_run_reports_a_missing_key_instead_of_crashing(self):
+        # The key is checked even for a dry run, so a broken secret surfaces before an upload.
+        with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
+            code, output = self._run(
+                "--source", str(self.root),
+                "--expected-file", str(self.root / "expected.txt"),
+                "--dry-run",
+                "--skip-semantic-validation",
+            )
+        self.assertEqual(code, 1)
+        self.assertNotIn("PUBLISH_SUMMARY ", output)
+
+    def test_a_confirmed_publish_without_a_key_refuses(self):
+        with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
+            code, output = self._run(
+                "--source", str(self.root),
+                "--expected-file", str(self.root / "expected.txt"),
+                "--confirm-publish",
+                "--skip-semantic-validation",
+            )
+        self.assertEqual(code, 1)
+        self.assertNotIn("PUBLISH_SUMMARY ", output)
+
+    def test_choosing_both_dry_run_and_publish_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            self._run("--dry-run", "--confirm-publish")
+
+    def test_inspect_without_a_key_refuses(self):
+        with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
+            code, output = self._run("--inspect", "--skip-semantic-validation")
+        self.assertEqual(code, 1)
+        self.assertNotIn("PUBLISH_SUMMARY ", output)
 
 
 if __name__ == "__main__":

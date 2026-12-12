@@ -50,6 +50,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ASSETS = ROOT / "app" / "src" / "main" / "assets"
 DEFAULT_STRINGS_XML = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
+#: JSON under ``app/src/main/assets`` that is build-time provenance, not a downloadable dataset.
+#: ``icons/manifest.json`` is written by build_image_assets.py and the app never reads it (the
+#: ``.webp`` files it describes are bundled), so it is not part of ``DatasetStore.allPaths`` and
+#: must not be uploaded as a dataset file either. One definition, shared with the publisher.
+BUILD_ONLY_ASSET_JSON_PATHS = frozenset({"icons/manifest.json"})
+
+
 def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Validate bundled MLBB Plus JSON assets and portrait paths.")
     parser.add_argument(
@@ -943,7 +950,7 @@ else:
     # written by build_image_assets.py and recorded here, and the app never reads it
     # (the .webp bytes it describes are bundled, not downloaded). It is therefore not
     # part of DatasetStore.allPaths, so it must not count as an unlisted dataset.
-    BUILD_ONLY_ASSET_JSON = {"icons/manifest.json"}
+    BUILD_ONLY_ASSET_JSON = BUILD_ONLY_ASSET_JSON_PATHS
     disk_paths = {
         p.relative_to(ASSETS).as_posix()
         for p in ASSETS.rglob("*.json")

@@ -24,6 +24,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from scripts import private_dataset_contract as contract
 from scripts import private_dataset_manifest as manifest_module
+from scripts.validate_assets import BUILD_ONLY_ASSET_JSON_PATHS as BUILD_ONLY_ASSET_JSON
 
 DEFAULT_ORIGIN = "https://gtevquouqrbubcimpnmn.supabase.co"
 ORIGIN_PATTERN = re.compile(r"^https://[a-z0-9-]+\.supabase\.co$")
@@ -117,11 +118,14 @@ def plan(source: Path, expected: list[str] | None, generation: str | None = None
         if not _is_regular_without_symlinks(root, path):
             raise PublishError(f"Expected file is missing, a symlink or not a regular file: {path}")
     # Refuse unexpected files: a generation is exactly the expected set, never a superset.
+    # Build-time provenance is exempt for the same reason validate_assets.py exempts it: the app
+    # never reads it, so uploading it would put a file in the generation that no client expects.
     if expected is not None:
         on_disk = {
             candidate.relative_to(root).as_posix()
             for candidate in root.rglob("*.json")
             if candidate.is_file() and not candidate.is_symlink()
+            and candidate.relative_to(root).as_posix() not in BUILD_ONLY_ASSET_JSON
         }
         unexpected = sorted(on_disk - set(paths))
         if unexpected:

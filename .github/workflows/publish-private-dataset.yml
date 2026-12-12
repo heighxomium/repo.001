@@ -61,7 +61,7 @@ jobs:
           {
             echo "### Active generation"
             echo '```'
-            grep -E '^(FAIL|PASS|\{|  ")' "$RUNNER_TEMP/inspect.log" | tail -n 20
+            grep -E '^(FAIL|PASS|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/inspect.log" | tail -n 20
             echo '```'
             if [ "$status" -eq 0 ]; then
               echo "Re-run this workflow with mode=publish and expected_epoch set to the value above."
@@ -72,7 +72,7 @@ jobs:
           # The raw log is not always retrievable, so the verdict also goes out as an annotation.
           # The CLI also prints asset-validation notes; those are not the verdict.
           # A grep with no match would fail the step under `set -o pipefail`, so tolerate it.
-          verdict=$(grep -E '^(FAIL|PASS|\{|  ")' "$RUNNER_TEMP/inspect.log" | tail -n 6 || true)
+          verdict=$(grep -E '^(FAIL|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/inspect.log" | tail -n 6 || true)
           while IFS= read -r line; do
             [ -n "$line" ] && echo "::notice title=Inspect::${line//\%/%25}"
           done <<< "$verdict"
@@ -103,7 +103,7 @@ jobs:
           {
             echo "### Published generation"
             echo '```'
-            grep -E '^(FAIL|PASS|\{|  ")' "$RUNNER_TEMP/publish.log" | tail -n 25
+            grep -E '^(FAIL|PASS|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/publish.log" | tail -n 25
             echo '```'
             if [ "$status" -eq 0 ]; then
               echo "Activated. Verify a device can sign in and download before retiring the public mirror."
@@ -111,7 +111,8 @@ jobs:
               echo "Publish failed (exit $status). A failure before activation leaves the previous generation active."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          verdict=$(grep -E '^(FAIL|PASS|\{|  ")' "$RUNNER_TEMP/publish.log" | tail -n 6 || true)
+          # One line is the verdict: a refusal, or the generation that was just activated.
+          verdict=$(grep -E '^(FAIL|PUBLISH_SUMMARY)' "$RUNNER_TEMP/publish.log" | tail -n 6 || true)
           while IFS= read -r line; do
             [ -n "$line" ] && echo "::notice title=Publish::${line//\%/%25}"
           done <<< "$verdict"

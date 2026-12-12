@@ -17,6 +17,7 @@ import com.mlbb.plus.ui.model.access.DatasetRuntime
 import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import com.mlbb.plus.ui.viewmodel.AppViewModelFactory
+import kotlinx.coroutines.launch
 
 /**
  * Platform entry point: lifecycle, the launch-time integrity gate and the overlay-service intent.

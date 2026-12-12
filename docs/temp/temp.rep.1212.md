@@ -16,6 +16,8 @@ The most important follow-ups are:
 3. **The current access policy is still test-phase:** new signups are automatically approved and Auth email auto-confirmation is enabled. This is clearly disclosed as temporary, but is a release blocker if access is meant to be restricted.
 4. **Bundled dataset bytes are not confidential:** protected JSON remains in the APK and can be extracted without signing in. The repository's private-dataset contract already records this limitation.
 5. **Some locked-state and boot flows do not match their stated behavior:** the locked Settings tab is visible but never renders Settings, and the boot receiver checks approval immediately after starting an asynchronous check.
+6. **The public dataset mirror can be repopulated:** the public `repo.cdn` tree was recently cleared, but the active main-branch workflow still copies all bundled JSON assets back to that public path on qualifying pushes or manual dispatch.
+7. **A private-data publish can be green without live client verification:** the authenticated delivery sweep exits successfully when test-account credentials are absent, and no device-check step is enforced by that workflow.
 
 The database and Storage read-only checks did **not** find direct client-role grants to the six `dataset_*` tables or public Storage-object policies. The bucket is private. The local delivery handler verifies the caller through Supabase Auth and checks approval before using its service role; deployed `verify_jwt=false` is not, by itself, evidence of an auth bypass. Byte-for-byte parity between the active deployed bundle and the reviewed local source was not checked.
 
@@ -34,7 +36,7 @@ Reviewed areas included:
 - Supabase Auth configuration, Edge Function handlers, SQL migrations, RLS/direct grants, Storage bucket/policies, active-generation metadata and object counts.
 - Dataset publisher/validator, bundled assets and warnings, workflows/actions, signing/build configuration, and the current setup/pipeline/product documentation.
 
-Supabase checks were read-only. Secret values and account passwords were not retrieved or copied. Account findings below use aggregate counts only; no live sign-in or dataset download was attempted.
+Supabase checks were read-only. No credential was used in a request or copied into this report/workspace. A read-only secrets-inventory connector response contained only opaque hash-like placeholder fields (including for the URL field); I did not use or persist them, and did not inspect the underlying credentials. Account passwords were not retrieved. Account findings below use aggregate counts only; no live sign-in or dataset download was attempted.
 
 ## Findings
 
@@ -120,13 +122,13 @@ There is also a latent fail-open default in the Settings component: `DatasetUpda
 
 **Recommendation:** Before opening account creation broadly, specify and implement password recovery, email verification, account deletion and support/reporting flows; test their redirect, token and revocation behavior end to end.
 
-### P2 — Main product/setup documentation and update copy describe the retired public-CDN flow
+### P2 — Current app-update documentation misstates private delivery; the separate public mirror still exists
 
-**Evidence:** `docs/main/overview.md:23` says “no backend”; `docs/main/setup.md:102-104` says updates come from a public CDN with no account/key; `docs/main/pipeline.md:7-12,105-115` documents jsDelivr/raw GitHub and says the app never contacts a backend. `strings.xml:81` says the update card fetches public JSON. Current code uses the authenticated private installer (`ui/model/DatasetUpdater.kt:21-32,49-79`) and Supabase Auth/Edge delivery.
+**Evidence:** `docs/main/overview.md:23` says “no backend”; `docs/main/setup.md:102-104` says app updates come from a public CDN with no account/key; `docs/main/pipeline.md:7-12,105-115` conflates the public build-time mirror with the runtime client and says the app never contacts a backend. `strings.xml:81` says the update card fetches public JSON. Current app code uses the authenticated private installer (`ui/model/DatasetUpdater.kt:21-32,49-79`) and Supabase Auth/Edge delivery. The `sync_cdn` publisher job is a distinct path and remains active; see the second-pass addendum below.
 
-**Impact:** Maintainers and users following the main docs receive incorrect security, setup, recovery and operational guidance. The stale copy also undermines the current account gate by implying updates are public and account-free.
+**Impact:** Maintainers and users following the main docs receive incorrect security, setup, recovery and operational guidance. The stale copy also undermines the current account gate by implying app updates are public and account-free, while the still-active CI mirror is not clearly separated from that client flow.
 
-**Recommendation:** Update the canonical overview/setup/pipeline and in-app explainer to describe current private delivery, account approval, offline bundled-data limitation, test-phase policy and failure behavior. Mark any historical CDN instructions as superseded rather than leaving them in the “current” guides.
+**Recommendation:** Update the canonical overview/setup/pipeline and in-app explainer to distinguish private runtime delivery from any explicitly authorized build-time mirror. Document account approval, the offline bundled-data limitation, test-phase policy and failure behavior; mark obsolete client CDN instructions as superseded without misrepresenting the separate publisher job.
 
 ### P2 — Third-party action is mutable in a destructive workflow; cleanup scopes are broad
 
@@ -161,7 +163,7 @@ Checked on 2026-12-12 against the connected Supabase project; these are point-in
 - RLS was enabled on the six reviewed `dataset_*` tables. The direct privilege query found privileges only for `service_role`; no `PUBLIC`, `anon` or `authenticated` table grants were found. The activation function's `EXECUTE` privilege was also service-role-only.
 - The `default` Storage bucket was private and had no `storage.objects` policies in the queried schema. Its `file_size_limit` was unset. No direct client Storage read was identified in the live bucket policy state.
 - The active generation was `g-16f5516f8b88448f923431be7fdc5c49`, epoch 9, committed, with 74 files / 2,073,661 data bytes. The active pointer retained two previous generations. Storage contained 749 `datasets/%` objects; see the retention follow-up above.
-- No secret values were read, copied into this report or used in a write operation. Live account login, live download/denial probes and deployment-bundle byte-for-byte parity checks were not performed in this review.
+- No credential was used in a request or copied into this report/workspace. The read-only secrets-inventory connector response contained only opaque hash-like placeholders; no underlying credential was inspected or used. Live account login, live download/denial probes and deployment-bundle byte-for-byte parity checks were not performed in this review.
 
 ## Verification performed and limits
 
@@ -180,3 +182,30 @@ Checked on 2026-12-12 against the connected Supabase project; these are point-in
 ## Overall assessment
 
 The reviewed backend source has several strong controls: service-role-only table grants, a private Storage bucket, explicit caller verification and per-request approval checks, immutable generation manifests, path and size bounds, hash verification, and denial-by-default access-state handling. Deployed bundle parity still needs verification. The highest risks are at the integration/release edges: the synchronous startup refresh, the privileged workflow input interpolation, the intentionally open test-phase approval policy, and the fact that protected bytes are still shipped in the APK. The UI/navigation, operational docs and account lifecycle should be addressed before broad external onboarding.
+
+## Second-pass addendum (2026-12-12)
+
+This follow-up used Drafnir guidance from `security-hardening`, `jetpack-compose-ui`, `performance-and-accessibility`, `testing`, `networking-and-offline-data`, `ci-secrets-and-tokens`, `secrets-and-private-data-access` and `private-repo-access`. It revisited the app's access/navigation and tracker widgets, auth/session and update/install path, Compose semantics/resources/tests, Supabase migrations and delivery function, publish/live-test scripts, and release/CDN workflows. Candidate observations were compared against the findings above; the following two are distinct from the existing report.
+
+### P1 (conditional) — The active workflow can republish the cleared dataset mirror
+
+**Evidence:** The public `heighxomium/repo.cdn` repository's current `main` commit `0f653b57c9dac4942abcc5112bcad29b6dcf966c` (“Delete repo.001/datasets directory”, 2026-12-12 15:49 UTC) removes 75 files from the current tree, but the parent commit remains reachable, so the deletion does not erase historical copies. The `Worker (Main)` workflow is still active. Its `sync_cdn` job (`.github/workflows/release.yml:346-371`) runs after successful Python tests on pushes to `main`; the scope step selects it when any `app/src/main/assets/**/*.json` or `scripts/sync_cdn_assets.py` path changes (`:395-417`). The manual `ci_and_sync_cdn` option can also run it (`:361-371`). The job then calls `scripts/sync_cdn_assets.py` on the bundled asset directory with the public `repo.001/datasets` prefix and commits/pushes the result (`:435-480`). The sync utility copies every non-hidden `*.json` under that source; 75 such files remain in the checked-out app assets. Its validation checks JSON/data correctness, not whether a file is authorized for public distribution.
+
+**Impact:** A qualifying future dataset/tooling push or an explicit CI+sync dispatch can recreate the public dataset tree after its current-head deletion, without a separate privacy classification or confirmation. This is a distinct exposure path from the already-reported APK-bundled copy. If protected data is intended to be confidential, the current mirror deletion is not a durable control; historical blobs are already public as well. This is conditional on the private-data requirement applying—the repository's test-phase contract still documents the bundled-data limitation.
+
+**Recommendation:** If public dataset mirroring is no longer authorized, disable the JSON sync trigger/job and its manual release option before considering the mirror retired; preserve the separate APK/release-notes mirror if that remains intended. Add a workflow-level regression guard against reintroducing dataset publishing. Treat historical public commits as already disclosed; do not imply that deleting the current tree recalls them. If the JSON mirror is intentionally retained during testing, state plainly that its contents are public and non-confidential.
+
+### P2 — A private-dataset publish can succeed without authenticated delivery or device verification
+
+**Evidence:** In `.github/workflows/publish-private-dataset.yml`, `mode=publish` activates the generation first (`:90-127`), then runs the authenticated live sweep (`:138-160`). `scripts/test_private_dataset_live.py:327-337` prints `SKIP account checks` and returns exit code 0 if approved-account credentials are absent, so the GitHub step remains successful on that path. Even with an approved account configured, `check_refusals` checks the unapproved account only when `config.unapproved` is true (`:301-313`), while `run()` prints that inactive, unsigned **and unapproved** callers were all denied unconditionally (`:316-324`). The workflow contains no device-check step after this sweep; its “verify a device” text is advisory, while `docs/temp/private-dataset-contract.md:282-286` says a device check is still required and that the live sweep may skip.
+
+**Impact:** A green publish workflow does not necessarily prove that an approved client can fetch the just-activated generation, that an unapproved account is rejected, or that Android can install/render it. If the post-activation sweep fails, the workflow has no automatic rollback; the new generation remains active until an operator switches the pointer. The current presence of the test-account secrets and the outcome of any particular live-account branch were not inspected, so this is a conditional gate weakness, not a claim that a specific run skipped.
+
+**Recommendation:** For `mode=publish`, require the approved and unapproved test-account configuration and fail (not succeed) when either check is skipped; emit separate outcomes so a `PASS` cannot imply an unexecuted denial test. Make the required Android device/install check an explicit protected approval or verifiable step before treating publication as complete, and define rollback if any post-activation verification fails.
+
+### Second-pass verification and limits
+
+- Read-only GitHub metadata confirmed the workflow is active and the public mirror's current-head deletion; the latest main workflow run (`48989966821`) did not republish data because its change-scope check found no dataset/tooling change. The republish behavior above is therefore a reachable path, not an observed new publication in that run.
+- The expanded frontend review covered auth/access navigation, tracker/mini widgets, settings, Compose semantics/resources and related tests; no additional distinct UI defect was validated for this addendum.
+- Supabase function/project metadata and source remained read-only; no backend data or product code was changed. Deployed function byte-for-byte parity with this checkout remains unverified.
+- Focused offline Python tests passed: `scripts.tests.test_private_dataset_live` (31 tests) and `scripts.tests.test_sync_cdn_assets` (14 tests). The first pins the skip-and-exit-zero behavior; neither test executes the GitHub Actions workflow or verifies a real Android device. `git diff --check` also passed. The earlier full Python/Edge/Ruff/asset results and their limitations remain as recorded above; Android Gradle verification still cannot run here without Java, and the current PR checks remain blocked before start by GitHub billing/spending-limit restrictions.

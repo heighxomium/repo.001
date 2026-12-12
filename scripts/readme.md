@@ -14,6 +14,7 @@ nothing here is imported by the Android app.
 | `build_image_assets.py` | Icon/portrait WebP datasets and `icons/manifest.json` |
 | `validate_assets.py` | The gate: fails on any contract violation in `app/src/main/assets` |
 | `sync_cdn_assets.py` | Mirrors the JSON datasets into the public CDN repo |
+| `private_dataset_manifest.py` | Offline bounded, canonical manifest builder for an explicitly supplied private dataset path set; does not upload or activate |
 | `mirror_release_assets.py` | Mirrors the newest release APK + `release-notes.md` into `releases/latest/repo.001/` in the public CDN repo (emptying it first); the AAB stays on the release page |
 | `hardening_lanes.py` | Release-hardening lane registry and APK verification |
 | `sync_attribution.py` | Rewrites the provider credit Rone's terms prescribe into already-generated assets; idempotent, and changes nothing else in a file. The app renders that sentence in one place only (Settings → Data status & troubleshooting); `validate_assets.py` fails any other string resource that names the provider |

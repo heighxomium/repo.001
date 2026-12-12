@@ -77,6 +77,26 @@ class SupabaseAccessTests(unittest.TestCase):
             access.download(self.config, "token", cache_bust=True, response_headers={})
             self.assertRegex(request.call_args.args[0], r"/test\.txt\?diagnostic=[0-9a-f]{32}$")
 
+    def test_access_endpoint_baseline_and_same_session_revocation(self):
+        with patch.object(access, "sign_in", return_value="unapproved"), patch.object(
+            access, "access_response", side_effect=[(200, "approved"), (403, "not_approved"),
+                (401, "unauthorized"), (200, "approved"), (403, "access_revoked")]
+        ) as fetch, patch.object(access, "token_expiry", return_value=10_000), patch.object(
+            access.time, "time", return_value=1_000
+        ), patch.object(access.time, "sleep"):
+            access.test_access_endpoint(self.config, "same-token", "access_existing_session")
+            self.assertEqual([call.args[1] for call in fetch.call_args_list],
+                             ["same-token", "unapproved", None, "same-token", "same-token"])
+
+    def test_access_other_denial_is_not_revocation(self):
+        with patch.object(access, "sign_in", return_value="unapproved"), patch.object(
+            access, "access_response", side_effect=[(200, "approved"), (403, "not_approved"),
+                (401, "unauthorized"), (403, "not_approved")]
+        ), patch.object(access, "token_expiry", return_value=10_000), patch.object(
+            access.time, "time", return_value=1_000
+        ), patch.object(access.time, "sleep"), self.assertRaises(access.TestFailure):
+            access.test_access_endpoint(self.config, "same-token", "access_existing_session")
+
     def test_direct_denied_requires_both_denials(self):
         with patch.object(access, "sign_in", return_value="approved"), patch.object(
             access, "download", side_effect=[(404, b""), (400, b'{"statusCode":"404"}')]

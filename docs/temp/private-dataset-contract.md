@@ -125,9 +125,19 @@ Every request, in order:
 | Authenticated, explicit revocation | 403 | `access_revoked` |
 | Authenticated, no approval | 403 | `not_approved` |
 | Missing/invalid/expired token | 401 | `unauthorized` |
-| Auth/DB/Storage failure, duplicate or unknown state, configuration error | 503 | `unavailable` |
+| Auth/DB/Storage failure, duplicate or unknown state, configuration error | 503 | `unavailable` + `reason` (see below) |
 | Unknown generation/path, non-member, uncommitted/retired generation, unsupported manifest | 404 | `not_found` |
 | Wrong method | 405 | `method_not_allowed` |
+
+A `503` body also carries a `reason` naming the stage that failed, and nothing else:
+`config` (the function's own environment), `verification` (the caller's token could not be
+verified), `approval` (the approval lookup failed, duplicated or returned an unknown state),
+`pointer` (the active-generation row could not be read), `generation` (a generation row,
+manifest object or manifest digest could not be validated) or `object` (a file object was
+missing, oversized or did not match its digest). The stage is not sensitive — it says nothing
+about the caller, the account, the bucket or an upstream status — and without it a
+misconfigured deployment is indistinguishable from a transient outage. Only `reason` is added;
+the other error bodies stay exactly `{"status": …}`.
 
 No error status is ever translated into `access_revoked`; only a freshly authenticated explicit revocation is. `401`/`403`/`404`/validation failures are never retried by the client; only transport failures and `503` are, with bounded backoff.
 

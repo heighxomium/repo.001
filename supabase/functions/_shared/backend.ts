@@ -73,7 +73,22 @@ const ok = (extra: Record<string, unknown>) => json(200, "approved", extra);
 const revoked = () => json(403, "access_revoked");
 const notApproved = () => json(403, "not_approved");
 const unauthorized = () => json(401, "unauthorized");
-const unavailable = () => json(503, "unavailable");
+/**
+ * A 503 with a stable, non-sensitive reason code.
+ *
+ * The body still reveals nothing about the caller, the account, the bucket or an upstream
+ * status -- but "unavailable" on its own cannot be diagnosed from outside the function, and a
+ * deployment that answers 503 to every approved request looks identical to a transient outage.
+ * The code names only which check failed.
+ */
+type UnavailableReason =
+  | "config"
+  | "verification"
+  | "approval"
+  | "pointer"
+  | "generation"
+  | "object";
+const unavailable = (reason: UnavailableReason) => json(503, "unavailable", { reason });
 const notFound = () => json(404, "not_found");
 const methodNotAllowed = () => json(405, "method_not_allowed");
 
@@ -192,7 +207,7 @@ function approvalOutcome(approval: Approval): Outcome | null {
     case "not_approved":
       return notApproved();
     default:
-      return unavailable();
+      return unavailable("approval");
   }
 }
 
@@ -373,10 +388,10 @@ async function routeAccess(config: BackendConfig): Promise<Outcome> {
 
 async function routeManifest(config: BackendConfig): Promise<Outcome> {
   const pointer = await activePointer(config);
-  if (pointer === "error" || pointer === null) return unavailable();
+  if (pointer === "error" || pointer === null) return unavailable("pointer");
   const loaded = await loadCommittedManifest(config, pointer.generation);
-  if (loaded === "error") return unavailable();
-  if (loaded === "not_found") return unavailable(); // pointer names a generation that cannot be read
+  if (loaded === "error") return unavailable("generation");
+  if (loaded === "not_found") return unavailable("generation"); // pointer names a generation that cannot be read
   return {
     status: 200,
     code: "approved",
@@ -400,21 +415,21 @@ async function routeFile(config: BackendConfig, rawTarget: string): Promise<Outc
     return notFound();
   }
   const pointer = await activePointer(config);
-  if (pointer === "error" || pointer === null) return unavailable();
+  if (pointer === "error" || pointer === null) return unavailable("pointer");
   // The generation must be the active one or one of the two retained predecessors.
   if (![pointer.generation, pointer.previous1, pointer.previous2].includes(generation)) {
     return notFound();
   }
   const loaded = await loadCommittedManifest(config, generation);
-  if (loaded === "error") return unavailable();
+  if (loaded === "error") return unavailable("generation");
   if (loaded === "not_found") return notFound();
   const entry = loaded.entries.find((candidate) => candidate.path === path);
   if (!entry) return notFound();
   const object = await getObject(config, objectNameForFile(generation, path), entry.size);
   if (object === "missing") return notFound();
-  if (object === "error") return unavailable();
-  if (object.bytes.byteLength !== entry.size) return unavailable();
-  if ((await sha256Hex(object.bytes)) !== entry.sha256) return unavailable();
+  if (object === "error") return unavailable("object");
+  if (object.bytes.byteLength !== entry.size) return unavailable("object");
+  if ((await sha256Hex(object.bytes)) !== entry.sha256) return unavailable("object");
   const headers = baseHeaders("application/json");
   headers.set("Content-Length", String(entry.size));
   headers.set("X-Dataset-Generation", generation);
@@ -427,12 +442,12 @@ export async function handle(route: Route, headers: Headers): Promise<Outcome> {
   if (route.method !== "GET") return methodNotAllowed();
   if (route.search !== "" || route.hasBody) return methodNotAllowed();
   const config = readConfig();
-  if (!config) return unavailable();
+  if (!config) return unavailable("config");
   const token = await parseBearer(headers);
   if (!token) return unauthorized();
   const verification = await verifyToken(config, token);
   if (verification.state === "unauthorized") return unauthorized();
-  if (verification.state !== "ok") return unavailable();
+  if (verification.state !== "ok") return unavailable("verification");
   const approval = await approvalFor(config, verification.verified.userId);
   const denied = approvalOutcome(approval);
   if (denied) return denied;
@@ -443,7 +458,7 @@ export async function handle(route: Route, headers: Headers): Promise<Outcome> {
     if (route.path.startsWith("/file/")) return await routeFile(config, route.path.slice("/file/".length));
     return notFound();
   } catch {
-    return unavailable();
+    return unavailable("object");
   }
 }
 

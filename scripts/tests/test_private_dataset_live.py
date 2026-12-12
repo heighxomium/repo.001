@@ -266,6 +266,48 @@ class LiveSweepTests(unittest.TestCase):
         self.assertIn("SKIP account checks", buffer.getvalue())
 
 
+def _refusing(service, document):
+    """Answer 503 with `document` for the refusal paths, then defer to the fake."""
+    original = service.open
+
+    def open(request, timeout):
+        frames = original(request, timeout)
+        if frames.status == 503:
+            return Response(503, json.dumps(document).encode())
+        return frames
+
+    return open
+
+
+class StatusDescriptionTests(unittest.TestCase):
+    """A 503 must say which check failed; that is the whole point of the reason code."""
+
+    def test_a_reason_is_surfaced(self):
+        body = json.dumps({"status": "unavailable", "reason": "approval"}).encode()
+        self.assertEqual(live.describe(503, body), "HTTP 503 (unavailable: approval)")
+
+    def test_a_plain_error_has_no_parenthetical(self):
+        self.assertEqual(live.describe(401, b'{"status":"unauthorized"}'), "HTTP 401 (unauthorized)")
+
+    def test_a_non_json_body_still_reports_the_status(self):
+        self.assertEqual(live.describe(502, b"<html>"), "HTTP 502")
+
+    def test_the_failure_message_carries_the_reason(self):
+        config = live.Config(
+            origin="https://project.supabase.co", function_key="sb_publishable_test",
+            approved_email="approved@example.test", approved_password="secret",
+            unapproved_email="", unapproved_password="",
+            source=Path("scripts/testdata/private-dataset/fixtures"), generation=GENERATION,
+        )
+        # The function's own 503 for an approval-stage failure, exactly as deployed.
+        service = FakeService(refusals={"/access": 503})
+        service.open = _refusing(service, {"status": "unavailable", "reason": "approval"})
+        with patch.object(live, "build_opener", return_value=Opener(service)), \
+                self.assertRaises(live.LiveTestFailure) as caught:
+            live.run(config, "token-ok")
+        self.assertIn("unavailable: approval", str(caught.exception))
+
+
 class ManifestRuleTests(unittest.TestCase):
     """The sweep re-implements the manifest rules, so they are checked against the contract's."""
 

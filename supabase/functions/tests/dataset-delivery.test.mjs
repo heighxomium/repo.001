@@ -93,10 +93,24 @@ function request(path, { method = "GET", token = "user-token", search = "", with
   return backend.handle({ method, path, search, hasBody: withBody }, headers);
 }
 
-async function expectError(outcome, status, code) {
+/**
+ * Assert one refusal.
+ *
+ * `reason` is the stage code a 503 carries. It is checked because an opaque 503 cannot be
+ * diagnosed from outside the function -- a misconfigured deployment looked exactly like a
+ * transient outage and cost a publish run (48979664249) to notice. Everything else about the
+ * body stays empty: no caller, account, bucket or upstream status.
+ */
+async function expectError(outcome, status, code, reason) {
   assert.equal(outcome.status, status);
   assert.equal(outcome.code, code);
-  assert.deepEqual(JSON.parse(outcome.body), { status: code });
+  const body = JSON.parse(outcome.body);
+  if (reason === undefined) {
+    assert.deepEqual(body, { status: code });
+  } else {
+    assert.deepEqual(Object.keys(body).sort(), ["reason", "status"]);
+    assert.equal(body.reason, reason);
+  }
   assert.equal(outcome.headers.get("Cache-Control"), "no-store, private");
   assert.equal(outcome.headers.get("Pragma"), "no-cache");
   assert.equal(outcome.headers.get("X-Content-Type-Options"), "nosniff");
@@ -192,7 +206,7 @@ test("an uncommitted generation is never served", async () => {
   const outcome = await request(`/file/${ANCIENT}/catalog/heroes.json`);
   await expectError(outcome, 404, "not_found");
   const listed = await request("/manifest");
-  await expectError(listed, 503, "unavailable");
+  await expectError(listed, 503, "unavailable", "generation");
 });
 
 test("a path the manifest does not list is not found even if an object exists", async () => {
@@ -243,11 +257,11 @@ test("rejected session is 401 and an Auth outage is 503, never a revocation", as
   state.userStatus = 401;
   await expectError(await request("/access"), 401, "unauthorized");
   state.userStatus = 500;
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "verification");
   globalThis.fetch = async () => {
     throw new Error("network down");
   };
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "verification");
 });
 
 test("a malformed Auth body fails closed as unavailable, not as a denial", async () => {
@@ -255,7 +269,7 @@ test("a malformed Auth body fails closed as unavailable, not as a denial", async
   // so it must be 503 (retryable, locking) and never 401 or a revocation signal.
   for (const body of [{ id: "not-a-uuid" }, { sub: USER }, {}, null]) {
     state.user = body;
-    await expectError(await request("/access"), 503, "unavailable");
+    await expectError(await request("/access"), 503, "unavailable", "verification");
   }
 });
 
@@ -265,17 +279,17 @@ test("explicit revocation, absent approval and duplicate rows are three distinct
   state.approvals = [];
   await expectError(await request("/access"), 403, "not_approved");
   state.approvals = [{ user_id: USER, status: "approved" }, { user_id: USER, status: "revoked" }];
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "approval");
 });
 
 test("approval failures and unknown states fail closed without revoking", async () => {
   state.approvalsStatus = 500;
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "approval");
   state.approvalsStatus = 200;
   state.approvals = [{ user_id: USER, status: "pending" }];
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "approval");
   state.approvals = [{ user_id: "someone-else", status: "approved" }];
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "approval");
 });
 
 test("approval is re-checked on every request, including every file", async () => {
@@ -298,24 +312,24 @@ test("a revoked caller cannot read the manifest or a file", async () => {
 
 test("a corrupted manifest object is not served", async () => {
   state.storage.set(`datasets/${GENERATION}/manifest.json`, Buffer.from(manifestBytes.toString() + " "));
-  await expectError(await request("/manifest"), 503, "unavailable");
+  await expectError(await request("/manifest"), 503, "unavailable", "generation");
 });
 
 test("a manifest whose digest matches but whose pin disagrees is not served", async () => {
   state.generations[GENERATION] = { ...state.generations[GENERATION], file_count: manifest.files.length + 1 };
-  await expectError(await request("/manifest"), 503, "unavailable");
+  await expectError(await request("/manifest"), 503, "unavailable", "generation");
 });
 
 test("corrupted file bytes are refused rather than streamed", async () => {
   const entry = manifest.files[0];
   state.storage.set(`datasets/${GENERATION}/files/${entry.path}`, Buffer.concat([readFileSync(new URL(entry.path, fixtures)), Buffer.from("x")]));
-  await expectError(await request(`/file/${GENERATION}/${entry.path}`), 503, "unavailable");
+  await expectError(await request(`/file/${GENERATION}/${entry.path}`), 503, "unavailable", "object");
 });
 
 test("an oversized Storage body is rejected while streaming", async () => {
   const entry = manifest.files[0];
   state.storage.set(`datasets/${GENERATION}/files/${entry.path}`, Buffer.alloc(entry.size + 1, 0x20));
-  await expectError(await request(`/file/${GENERATION}/${entry.path}`), 503, "unavailable");
+  await expectError(await request(`/file/${GENERATION}/${entry.path}`), 503, "unavailable", "object");
 });
 
 test("a missing object 404s without revealing the object name", async () => {
@@ -331,16 +345,16 @@ test("an unseeded deployment answers 503 for manifest and file but reports acces
   const access = await request("/access");
   assert.equal(access.status, 200);
   assert.equal(JSON.parse(access.body).deployment, "unseeded");
-  await expectError(await request("/manifest"), 503, "unavailable");
-  await expectError(await request(`/file/${GENERATION}/catalog/heroes.json`), 503, "unavailable");
+  await expectError(await request("/manifest"), 503, "unavailable", "pointer");
+  await expectError(await request(`/file/${GENERATION}/catalog/heroes.json`), 503, "unavailable", "pointer");
 });
 
 test("missing configuration fails closed", async () => {
   Deno.env.delete("SUPABASE_SERVICE_ROLE_KEY");
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "config");
   Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_test_key");
   Deno.env.set("SUPABASE_URL", "https://evil.example.com");
-  await expectError(await request("/access"), 503, "unavailable");
+  await expectError(await request("/access"), 503, "unavailable", "config");
 });
 
 test("wrong methods, query strings, bodies and unknown routes are refused", async () => {

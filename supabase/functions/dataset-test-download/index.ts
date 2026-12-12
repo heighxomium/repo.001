@@ -34,8 +34,37 @@ Deno.serve(async (req: Request) => {
     });
     if (!object.ok) return reply("Service unavailable", 503);
     // This endpoint is only for the tiny test object, not production datasets.
-    const bytes = await object.arrayBuffer();
-    if (!bytes.byteLength || bytes.byteLength > 1024 * 1024) return reply("Service unavailable", 503);
+    const limit = 1024 * 1024;
+    const declaredLength = object.headers.get("content-length");
+    if (declaredLength && (!/^[0-9]+$/.test(declaredLength) || Number(declaredLength) > limit)) {
+      await object.body?.cancel();
+      return reply("Service unavailable", 503);
+    }
+    if (!object.body) return reply("Service unavailable", 503);
+    const reader = object.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > limit) {
+          await reader.cancel();
+          return reply("Service unavailable", 503);
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    if (!total) return reply("Service unavailable", 503);
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
     return new Response(bytes, { status: 200, headers });
   } catch {
     return reply("Service unavailable", 503);

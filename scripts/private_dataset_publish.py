@@ -181,7 +181,8 @@ class Publisher:
         return cls(origin=origin, secret=secret)
 
     def _send(self, method: str, path: str, body: bytes | None = None,
-              headers: dict[str, str] | None = None) -> tuple[int, bytes]:
+              headers: dict[str, str] | None = None,
+              limit: int | None = None) -> tuple[int, bytes]:
         if not path.startswith("/"):
             raise PublishError("Invalid endpoint.")
         merged = {"apikey": self.secret, "Cache-Control": "no-cache", "User-Agent": "private-dataset-publisher/1"}
@@ -190,9 +191,14 @@ class Publisher:
             merged.setdefault("Content-Type", "application/json")
         request = Request(self.origin + path, data=body, headers=merged, method=method)
         self.calls.append(f"{method} {path.split('?')[0]}")
+        # One byte past the limit, so an oversized body is detectable without buffering it all.
+        # The limit is per call: a dataset file can be up to MAX_FILE_BYTES, so capping every
+        # response at the manifest size silently truncated read-back verification of any file
+        # larger than 128 KiB (run 48974302148 failed on heroes/academy.json at 395,391 bytes).
+        read_limit = contract.MAX_MANIFEST_BYTES if limit is None else limit
         try:
             with build_opener(NoRedirect()).open(request, timeout=TIMEOUT_SECONDS) as response:
-                return response.status, response.read(contract.MAX_MANIFEST_BYTES + 1)
+                return response.status, response.read(read_limit + 1)
         except HTTPError as error:
             try:
                 return error.code, error.read(1024)
@@ -235,7 +241,9 @@ class Publisher:
 
     def read_back(self, object_name: str, limit: int) -> bytes:
         status, body = self._send(
-            "GET", f"/storage/v1/object/authenticated/{BUCKET}/{quote(object_name, safe='/')}"
+            "GET",
+            f"/storage/v1/object/authenticated/{BUCKET}/{quote(object_name, safe='/')}",
+            limit=limit,
         )
         if status != 200:
             raise PublishError(f"Read-back of {object_name} returned HTTP {status}.")

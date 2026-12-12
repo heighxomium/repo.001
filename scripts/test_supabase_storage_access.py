@@ -297,7 +297,10 @@ def test_function(config: Config, approved: str, mode: str) -> None:
 
 
 def run(config: Config, access_state: str = "approved") -> None:
-    if access_state not in ("approved", "revoked", "existing_session", "cache_diagnostics", "function_approved", "function_existing_session", "direct_denied"):
+    if access_state not in (
+        "approved", "revoked", "existing_session", "cache_diagnostics",
+        "function_approved", "function_existing_session", "direct_denied",
+    ):
         raise TestFailure("Invalid expected access state.")
     # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")

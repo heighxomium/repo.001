@@ -156,9 +156,10 @@ def describe(status: int, body: bytes) -> str:
         return f"HTTP {status}"
     if not isinstance(document, dict):
         return f"HTTP {status}"
-    code, reason = document.get("status"), document.get("reason")
+    code, reason, upstream = document.get("status"), document.get("reason"), document.get("upstream")
     if isinstance(code, str) and isinstance(reason, str):
-        return f"HTTP {status} ({code}: {reason})"
+        suffix = f", auth answered {upstream}" if isinstance(upstream, int) else ""
+        return f"HTTP {status} ({code}: {reason}{suffix})"
     if isinstance(code, str):
         return f"HTTP {status} ({code})"
     return f"HTTP {status}"

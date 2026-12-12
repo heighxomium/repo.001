@@ -23,6 +23,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -49,8 +50,13 @@ internal fun AppShell(
     selectedTab: (AppTab) -> Boolean,
     onTabSelected: (AppTab) -> Unit,
     snackbarHostState: SnackbarHostState,
+    /** False while the session is locked: only Home and Settings are offered (AccessGate.kt). */
+    canShowProtectedTabs: Boolean = true,
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val tabs = remember(canShowProtectedTabs) {
+        if (canShowProtectedTabs) AppTab.entries else AppTab.entries.filter { tab -> tab.visibleWhileLocked() }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val useNavigationRail = maxWidth >= NavigationRailBreakpoint
         Row(Modifier.fillMaxSize()) {
@@ -63,7 +69,7 @@ internal fun AppShell(
                     ),
                     header = { Spacer(Modifier.height(AppDimens.Space12)) }
                 ) {
-                    AppTab.entries.forEach { tab ->
+                    tabs.forEach { tab ->
                         val selected = selectedTab(tab)
                         NavigationRailItem(
                             selected = selected,
@@ -106,7 +112,7 @@ internal fun AppShell(
                             contentColor = MaterialTheme.colorScheme.primary,
                             tonalElevation = 3.dp
                         ) {
-                            AppTab.entries.forEach { tab ->
+                            tabs.forEach { tab ->
                                 val selected = selectedTab(tab)
                                 NavigationBarItem(
                                     selected = selected,

@@ -43,6 +43,8 @@ object AppIcons {
     val Gear get() = TablerIcons.Outlined.Settings
     val ShieldHalved get() = TablerIcons.Outlined.ShieldHalf
     val Shield get() = TablerIcons.Outlined.Shield
+    val Lock get() = TablerIcons.Outlined.Lock
+    val Key get() = TablerIcons.Outlined.Key
     val Newspaper get() = TablerIcons.Outlined.News
     val BookOpen get() = TablerIcons.Outlined.Book2
     val Book get() = TablerIcons.Outlined.Book

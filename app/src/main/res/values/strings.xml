@@ -151,4 +151,32 @@
     <string name="label_heroes">Heroes</string>
     <string name="label_average_build_win_rate">Average build win rate</string>
     <string name="label_lanes">Lanes</string>
+    <!-- Private dataset access (docs/temp/private-dataset-contract.md §8) -->
+    <string name="access_title">Access</string>
+    <string name="access_subtitle">Sign in to load the game datasets</string>
+    <string name="access_status_title">Access status</string>
+    <string name="access_state_signed_out">Signed out</string>
+    <string name="access_state_signed_out_detail">Sign in with your email and password. Heroes, items, patch notes and guides load only after the server confirms this account is approved.</string>
+    <string name="access_state_checking">Checking access</string>
+    <string name="access_state_checking_detail">Waiting for the server to confirm this account. The app stays locked until that answer arrives.</string>
+    <string name="access_state_approved">Approved</string>
+    <string name="access_state_approved_detail">This account is approved. Datasets load for this session and are re-checked while the app is open.</string>
+    <string name="access_state_denied">Access denied</string>
+    <string name="access_state_denied_detail">This account is not approved for the datasets. Ask the owner to approve it, then choose Retry.</string>
+    <string name="access_state_unavailable">Access could not be verified</string>
+    <string name="access_state_unavailable_detail">The server could not be reached, so the dataset screens stay locked. Check your connection and choose Retry. This is not a removal of access.</string>
+    <string name="access_retry">Retry</string>
+    <string name="access_sign_in">Sign in</string>
+    <string name="access_sign_up">Create account</string>
+    <string name="access_sign_out">Sign out</string>
+    <string name="access_sign_in_title">Email and password</string>
+    <string name="access_email">Email</string>
+    <string name="access_password">Password</string>
+    <string name="access_working">Contacting the server…</string>
+    <string name="access_locked_title">Locked</string>
+    <string name="access_locked_subtitle">Sign in to open this screen</string>
+    <string name="settings_locked_data_notice">Dataset status, file versions and updates are hidden while this account is not approved. Sign out to try another account.</string>
+    <string name="notif_access_locked_title">MLBB Plus is locked</string>
+    <string name="notif_access_locked_text">Sign in and reconnect to use the floating guide.</string>
+    <string name="access_test_phase_notice">Test phase: creating an account does not confirm your email address, and new accounts are approved automatically. Do not rely on this to identify who someone is.</string>
 </resources>

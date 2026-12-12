@@ -1,0 +1,170 @@
+package com.mlbb.plus.ui.model.access
+
+import android.content.Context
+import com.mlbb.plus.BuildConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * The application's one access stack: session, coordinator, transport, installer.
+ *
+ * There is deliberately a single instance per process. Two access state machines would mean two
+ * answers to "may this account see the data", which is exactly the class of bug the private
+ * dataset contract forbids (§8.2), so every entry point -- Activity, widget service, boot
+ * receiver, sticky service and notifications -- goes through this object rather than constructing
+ * its own.
+ *
+ * Wiring order matters: [PrivateDatasetInstaller.bindSession] is the only place the installer can
+ * obtain a token, and it asks this object for one that is both present and freshly approved, so a
+ * download cannot outlive the approval it started under.
+ */
+internal object DatasetRuntime {
+    private val started = AtomicBoolean(false)
+
+    private lateinit var _sessionManager: DatasetSessionManager
+    private lateinit var _coordinator: DatasetAccessCoordinator
+    private lateinit var _installer: PrivateDatasetInstaller
+    private lateinit var _uiAccess: MutableStateFlow<DatasetAccessUiState>
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * The merged value every screen and surface renders. It starts locked (CHECKING) before
+     * [get] completes, so a collector registered very early sees "locked", never "approved".
+     */
+    val uiAccess: StateFlow<DatasetAccessUiState> get() = _uiAccess
+
+    /** Installs once per process; a second call from another entry point is a no-op. */
+    fun get(context: Context): DatasetRuntime {
+        if (started.compareAndSet(false, true)) {
+            initialize(context.applicationContext)
+        }
+        return this
+    }
+
+    private fun initialize(app: Context) {
+        val coordinator = DatasetAccessCoordinator(scope)
+        val transport = HttpDatasetTransport(BuildConfig.DATASET_API_BASE)
+        val api = DatasetApiClient(transport)
+        val store = SecureSessionStore(app)
+        val auth = SupabaseAuthService(BuildConfig.DATASET_API_BASE.toAuthBase(), BuildConfig.SUPABASE_ANON_KEY)
+        val session = DatasetSessionManager(scope, store, auth, api, coordinator)
+        val installer = PrivateDatasetInstaller(transport)
+        installer.bindSession(
+            token = { session.accessToken?.takeIf { coordinator.approvalIsCurrent() } },
+            approvalIsCurrent = { coordinator.approvalIsCurrent() }
+        )
+
+        this._coordinator = coordinator
+        this._sessionManager = session
+        this._installer = installer
+        val uiAccess = MutableStateFlow(initialUiState())
+        this._uiAccess = uiAccess
+        // The flows are the trigger; every consumer that decides something reads the SNAPSHOT
+        // instead, so a stale approval locks even if nothing has emitted since the last change.
+        scope.launch {
+            combine(coordinator.state, session.authState) { _, authState -> authState }
+                .collect { authState ->
+                    uiAccess.value = mergeAccessUiState(
+                        access = coordinator.snapshot(),
+                        signedIn = session.userId != null,
+                        authWorking = authState is AuthUiState.Working,
+                        authMessage = (authState as? AuthUiState.Error)?.message
+                    )
+                }
+        }
+        // A freshness deadline passing is not a flow emission, so the UI is also re-derived on
+        // the recheck cadence; that single tick keeps "stale" from lingering on screen.
+        scope.launch {
+            while (true) {
+                delay(DatasetAccessCoordinator.RECHECK_INTERVAL_MILLIS)
+                val current = uiAccess.value
+                uiAccess.value = current.copy(phase = phaseOfAccess(coordinator.snapshot()))
+            }
+        }
+
+        // A confirmed revocation is the only event allowed to delete downloaded data, and this is
+        // the only place that acts on it. Failure is reported by the return value, not by
+        // pretending the data is gone.
+        scope.launch {
+            var handled = 0L
+            coordinator.revocation.collect { epoch ->
+                if (epoch > handled) {
+                    handled = epoch
+                    PrivateDatasetEraser.erase(app)
+                    session.signOut()
+                }
+            }
+        }
+
+        session.restore()
+        session.startBackgroundRecheck()
+    }
+
+    private fun initialUiState() = DatasetAccessUiState(
+        phase = DatasetAccessUiState.Phase.CHECKING,
+        signedIn = false
+    )
+
+    /**
+     * True only for a fresh, unexpired server approval. Every protected entry point asks this,
+     * and it reads the coordinator's monotonic-clock snapshot, never a cached flag.
+     */
+    fun isApprovedNow(): Boolean =
+        if (::_coordinator.isInitialized) _coordinator.approvalIsCurrent() else false
+
+    /** Observes the gate decision; the Activity uses this to load the dataset only when allowed. */
+    fun observeAccess(listener: (Boolean) -> Unit) {
+        scope.launch {
+            uiAccess.collect { listener(it.permitsProtectedContent) }
+        }
+    }
+
+    fun signIn(email: String, password: String) = _sessionManager.signIn(email, password)
+
+    fun signUp(email: String, password: String) = _sessionManager.signUp(email, password)
+
+    fun signOut() = _sessionManager.signOut()
+
+    /** The installer a Settings "check for updates" would use; gated by the same approval. */
+    fun installer(): PrivateDatasetInstaller = _installer
+
+    /**
+     * Ask the server again now: a manual attempt from the locked screen covers the case where the
+     * first check failed while offline. The result flows back through the coordinator, so a
+     * retry cannot unlock anything by itself.
+     */
+    fun retry() {
+        _sessionManager.recheckNow()
+    }
+}
+
+/** The UI phase of one coordinator state, in one place so no consumer re-derives it. */
+internal fun phaseOfAccess(access: AccessState): DatasetAccessUiState.Phase = when (access) {
+    AccessState.SignedOut -> DatasetAccessUiState.Phase.SIGNED_OUT
+    AccessState.Checking -> DatasetAccessUiState.Phase.CHECKING
+    AccessState.Approved -> DatasetAccessUiState.Phase.APPROVED
+    is AccessState.Denied -> DatasetAccessUiState.Phase.DENIED
+    is AccessState.Unavailable -> DatasetAccessUiState.Phase.UNAVAILABLE
+}
+
+/**
+ * The Auth API lives on the same project origin as the function endpoints.
+ * `https://<ref>.supabase.co/functions/v1/dataset-delivery` -> `https://<ref>.supabase.co`.
+ *
+ * Derived rather than configured twice so the two can never point at different projects.
+ * [SupabaseAuthService] appends the `/auth/v1/...` paths itself, so this must NOT include them.
+ */
+internal fun String.toAuthBase(): String {
+    val suffix = "/functions/v1/"
+    val index = indexOf(suffix)
+    require(index > 0) { "The dataset API base is not a Supabase functions URL." }
+    return substring(0, index)
+}

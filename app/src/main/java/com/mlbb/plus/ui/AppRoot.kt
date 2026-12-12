@@ -29,7 +29,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.LoadingState
-import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.GameDataSnapshotGate
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppNavHost
 import com.mlbb.plus.ui.navigation.AppNavigator
 import com.mlbb.plus.ui.navigation.AppScreenCallbacks
@@ -39,6 +40,7 @@ import com.mlbb.plus.ui.navigation.activeRoutes
 import com.mlbb.plus.ui.navigation.hierarchyRoutes
 import com.mlbb.plus.ui.navigation.isTopLevelDestination
 import com.mlbb.plus.ui.navigation.owns
+import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,13 +52,23 @@ import kotlinx.coroutines.launch
  * Split out of `MainActivity` so the Activity is only lifecycle and platform wiring (integrity
  * gate, repository load, overlay-service intent) and everything compositional lives here, where it
  * can be rendered by a Compose test rule without an Activity. State flows in from [viewModel] and
- * one immutable [GameDataSnapshot]; actions flow out through [AppScreenCallbacks] and
- * [AppNavigator].
+ * one immutable dataset view that the caller has already gated.
+ *
+ * Access (docs/temp/private-dataset-contract.md §8): [access] is the single server-derived state.
+ * The dataset reaches this function only through [snapshotGate], which returns an EMPTY snapshot
+ * while locked, so a locked composition cannot render a hero, an item, a guide, a count or a
+ * detail callback even if a screen forgot to check. The bottom bar hides protected tabs, and
+ * [AppNavHost] refuses the protected destinations themselves.
  */
 @Composable
 internal fun MLBBPlusApp(
-    dataSnapshot: GameDataSnapshot,
+    snapshotGate: GameDataSnapshotGate,
     viewModel: AppViewModel,
+    access: DatasetAccessUiState,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onSignOut: () -> Unit,
+    onRetryAccess: () -> Unit,
     onLaunchWidget: (String, String) -> Boolean
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,6 +88,11 @@ internal fun MLBBPlusApp(
     // scrolling to it; Settings then consumes it. A counter rather than a boolean so two taps in
     // a row are two arrivals, and so a recomposition cannot replay an arrival already answered.
     var openDataStatusRequest by remember { mutableStateOf(0) }
+
+    val canShowDataset = access.permitsProtectedContent()
+    // The gated view. While locked this is GameDataSnapshot.empty, which is also the value a
+    // never-loaded app already handles, so the existing "loading" branch below still applies.
+    val dataSnapshot = remember(access) { snapshotGate.snapshotForComposition() }
 
     /** Starts the overlay for the current selection and reports the outcome as one snackbar. */
     fun launchOverlayForCurrentSelection() {
@@ -128,9 +145,11 @@ internal fun MLBBPlusApp(
         uiState.overlayRunning,
         uiState.selectedRole,
         uiState.selectedRoleType,
-        uiState.preferencesLoaded
+        uiState.preferencesLoaded,
+        canShowDataset
     ) {
-        if (uiState.preferencesLoaded &&
+        if (canShowDataset &&
+            uiState.preferencesLoaded &&
             uiState.autoStartLastRole &&
             uiState.overlayGranted &&
             !uiState.overlayRunning &&
@@ -190,13 +209,24 @@ internal fun MLBBPlusApp(
             isTopLevelDestination = isTopLevelDestination(destinationRoutes),
             selectedTab = { tab -> tab.owns(tabRoutes) },
             onTabSelected = { tab -> navigator.selectTab(tab) },
+            // While locked the chrome offers Home and Settings only; the destinations behind the
+            // hidden tabs are refused in AppNavHost as well.
+            canShowProtectedTabs = canShowDataset,
             snackbarHostState = snackbarHostState
         ) { padding ->
-            // The repository loads before setContent, so this branch normally never
-            // composes. It exists so a generation that failed to load (or a future
-            // async load) shows one honest loading state instead of five different
-            // empty states — and so AppUiState.isDataReady is actually consumed.
-            if (!uiState.isDataReady) {
+            // A locked app shows the sign-in / access screens, never a dataset screen. The
+            // LoadingState branch keeps the existing "repository has not produced a snapshot"
+            // case; while locked dataSnapshot is empty and isDataReady is false, so it is only
+            // reached for a transient approved-but-not-yet-loaded frame.
+            if (!canShowDataset) {
+                AccessGate(
+                    access = access,
+                    onSignIn = onSignIn,
+                    onSignUp = onSignUp,
+                    onSignOut = onSignOut,
+                    onRetryAccess = onRetryAccess
+                )
+            } else if (!uiState.isDataReady) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     LoadingState()
                 }
@@ -207,6 +237,11 @@ internal fun MLBBPlusApp(
                     dataSnapshot = dataSnapshot,
                     uiState = uiState,
                     callbacks = callbacks,
+                    access = access,
+                    onSignIn = onSignIn,
+                    onSignUp = onSignUp,
+                    onSignOut = onSignOut,
+                    onRetryAccess = onRetryAccess,
                     openDataStatusRequest = openDataStatusRequest,
                     onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
                     modifier = Modifier

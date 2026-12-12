@@ -1,0 +1,242 @@
+package com.mlbb.plus.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppButton
+import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppStatusBadge
+import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppTheme
+
+/** Test tags the access tests (and a UI test) use to assert which state rendered. */
+internal object AccessGateTags {
+    const val ROOT = "access_gate"
+    const val SIGN_IN = "access_sign_in"
+    const val CHECKING = "access_checking"
+    const val DENIED = "access_denied"
+    const val UNAVAILABLE = "access_unavailable"
+    const val EMAIL = "access_email"
+    const val PASSWORD = "access_password"
+    const val SUBMIT = "access_submit"
+    const val SIGN_OUT = "access_sign_out"
+    const val RETRY = "access_retry"
+}
+
+/**
+ * The locked application: everything the app can show without dataset content.
+ *
+ * Sign-in, sign-up, the access status, a retry action and sign-out. It never renders a hero, an
+ * item, a guide, a count or a link into a protected destination, and it never claims an email is
+ * verified: signup uses the temporary open policy (contract §9), which the copy says plainly.
+ */
+@Composable
+fun AccessGate(
+    access: DatasetAccessUiState,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onSignOut: () -> Unit,
+    onRetryAccess: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .screenBackground()
+            .testTag(AccessGateTags.ROOT)
+    ) {
+        AppTopBar(
+            title = stringResource(R.string.access_title),
+            subtitle = stringResource(R.string.access_subtitle),
+            leadingIcon = AppIcons.ShieldHalved
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space16),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space16),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Column(Modifier.widthIn(max = AppDimens.MaxContentWidth)) {
+                StatusCard(access = access, onRetryAccess = onRetryAccess, onSignOut = onSignOut)
+                if (access.requiresSignIn && !access.authWorking) {
+                    SignInCard(onSignIn = onSignIn, onSignUp = onSignUp)
+                }
+                if (access.authWorking) {
+                    AppCard {
+                        androidx.compose.foundation.layout.Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.padding(4.dp))
+                            Text(stringResource(R.string.access_working), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                access.authMessage?.let { message ->
+                    AppCard {
+                        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, onSignOut: () -> Unit) {
+    val (label, detail, tag) = when (access.phase) {
+        DatasetAccessUiState.Phase.SIGNED_OUT ->
+            Triple(R.string.access_state_signed_out, R.string.access_state_signed_out_detail, AccessGateTags.SIGN_IN)
+        DatasetAccessUiState.Phase.CHECKING ->
+            Triple(R.string.access_state_checking, R.string.access_state_checking_detail, AccessGateTags.CHECKING)
+        DatasetAccessUiState.Phase.APPROVED ->
+            Triple(R.string.access_state_approved, R.string.access_state_approved_detail, AccessGateTags.CHECKING)
+        DatasetAccessUiState.Phase.DENIED ->
+            Triple(R.string.access_state_denied, R.string.access_state_denied_detail, AccessGateTags.DENIED)
+        DatasetAccessUiState.Phase.UNAVAILABLE ->
+            Triple(R.string.access_state_unavailable, R.string.access_state_unavailable_detail, AccessGateTags.UNAVAILABLE)
+    }
+    AppCard(modifier = Modifier.testTag(tag)) {
+        SectionHeader(title = stringResource(R.string.access_status_title))
+        AppStatusBadge(
+            text = stringResource(label),
+            color = when (access.phase) {
+                DatasetAccessUiState.Phase.APPROVED -> AppTheme.colors.success
+                DatasetAccessUiState.Phase.DENIED -> MaterialTheme.colorScheme.error
+                else -> AppTheme.colors.warning
+            }
+        )
+        Text(
+            text = stringResource(detail),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = AppDimens.Space8)
+        )
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.padding(top = AppDimens.Space8),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            if (access.signedIn && access.phase != DatasetAccessUiState.Phase.APPROVED) {
+                AppButton(onClick = onRetryAccess, modifier = Modifier.testTag(AccessGateTags.RETRY)) {
+                    Text(stringResource(R.string.access_retry))
+                }
+            }
+            if (access.signedIn) {
+                TextButton(onClick = onSignOut, modifier = Modifier.testTag(AccessGateTags.SIGN_OUT)) {
+                    Text(stringResource(R.string.access_sign_out))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, String) -> Unit) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    AppCard(modifier = Modifier.testTag(AccessGateTags.SIGN_IN).padding(top = AppDimens.Space16)) {
+        SectionHeader(title = stringResource(R.string.access_sign_in_title))
+        // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
+        // are approved automatically, so an account is not proof of who someone is.
+        Text(
+            text = stringResource(R.string.access_test_phase_notice),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = AppDimens.Space8)
+        )
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text(stringResource(R.string.access_email)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth().testTag(AccessGateTags.EMAIL)
+        )
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text(stringResource(R.string.access_password)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space8).testTag(AccessGateTags.PASSWORD)
+        )
+        AppButton(
+            onClick = { onSignIn(email, password) },
+            modifier = Modifier.padding(top = AppDimens.Space12).testTag(AccessGateTags.SUBMIT)
+        ) {
+            Text(stringResource(R.string.access_sign_in))
+        }
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.padding(top = AppDimens.Space4),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            TextButton(onClick = { onSignUp(email, password) }) {
+                Text(stringResource(R.string.access_sign_up))
+            }
+        }
+    }
+}
+
+/**
+ * The body of a protected destination reached while locked: a back action and the sign-in form,
+ * never the destination's content. Restored back stacks and deep links land here too.
+ */
+@Composable
+fun LockedDestination(
+    access: DatasetAccessUiState,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onSignOut: () -> Unit,
+    onRetryAccess: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        AppTopBar(
+            title = stringResource(R.string.access_locked_title),
+            subtitle = stringResource(R.string.access_locked_subtitle),
+            onBack = onBack,
+            leadingIcon = AppIcons.Lock
+        )
+        AccessGate(
+            access = access,
+            onSignIn = onSignIn,
+            onSignUp = onSignUp,
+            onSignOut = onSignOut,
+            onRetryAccess = onRetryAccess,
+            modifier = Modifier.padding(0.dp)
+        )
+    }
+}

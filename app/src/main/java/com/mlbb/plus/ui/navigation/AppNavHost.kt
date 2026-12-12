@@ -18,6 +18,7 @@ import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.screens.HeroDetailScreen
 import com.mlbb.plus.ui.screens.HeroesScreen
 import com.mlbb.plus.ui.screens.HomeScreen
@@ -62,11 +63,35 @@ internal fun AppNavHost(
     dataSnapshot: GameDataSnapshot,
     uiState: AppUiState,
     callbacks: AppScreenCallbacks,
+    access: DatasetAccessUiState,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onSignOut: () -> Unit,
+    onRetryAccess: () -> Unit,
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
+    // Destination-level enforcement (contract §8.3). Hiding a tab or a button is not the control:
+    // a restored back stack, a deep link or a callback can still ask for a destination, so every
+    // protected destination composes the lock screen instead unless the state is freshly approved.
+    val canShowDataset = access.permitsProtectedContent()
+    @Composable
+    fun Protected(content: @Composable () -> Unit) {
+        if (canShowDataset) {
+            content()
+        } else {
+            LockedDestination(
+                access = access,
+                onSignIn = onSignIn,
+                onSignUp = onSignUp,
+                onSignOut = onSignOut,
+                onRetryAccess = onRetryAccess,
+                onBack = { navigator.back() }
+            )
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -91,20 +116,24 @@ internal fun AppNavHost(
                 onLaunchWidget = callbacks.onLaunchWidget,
                 onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
                 onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
-                onOpenDataStatus = callbacks.onOpenDataStatus
+                onOpenDataStatus = callbacks.onOpenDataStatus,
+                hasDatasetAccess = canShowDataset
             )
         }
 
         composable<AppRoute.HeroesRoute> {
-            HeroesScreen(
-                heroes = liveHeroes,
-                patchVersion = dataSnapshot.patchNotes.shortVersion,
-                onHeroClick = { hero -> navigator.openHero(hero) },
-                onOpenDataStatus = callbacks.onOpenDataStatus
-            )
+            Protected {
+                HeroesScreen(
+                    heroes = liveHeroes,
+                    patchVersion = dataSnapshot.patchNotes.shortVersion,
+                    onHeroClick = { hero -> navigator.openHero(hero) },
+                    onOpenDataStatus = callbacks.onOpenDataStatus
+                )
+            }
         }
 
         composable<AppRoute.HeroDetailRoute> { entry ->
+          Protected {
             val route = entry.toRoute<AppRoute.HeroDetailRoute>()
             val hero = dataSnapshot.heroesById[route.heroId]
             if (hero != null) {
@@ -125,18 +154,22 @@ internal fun AppNavHost(
                 // longer carries: honest empty state plus a way out, never a blank screen.
                 UnknownRecordState(icon = AppIcons.UserGroup, onBack = { navigator.back() })
             }
+          }
         }
 
         composable<AppRoute.ItemsRoute> {
-            ItemsScreen(
-                items = dataSnapshot.items,
-                academy = dataSnapshot.academy,
-                patchVersion = dataSnapshot.patchNotes.shortVersion,
-                onItemClick = { item -> navigator.openItem(item) }
-            )
+            Protected {
+                ItemsScreen(
+                    items = dataSnapshot.items,
+                    academy = dataSnapshot.academy,
+                    patchVersion = dataSnapshot.patchNotes.shortVersion,
+                    onItemClick = { item -> navigator.openItem(item) }
+                )
+            }
         }
 
         composable<AppRoute.ItemDetailRoute> { entry ->
+          Protected {
             val route = entry.toRoute<AppRoute.ItemDetailRoute>()
             val item = dataSnapshot.itemsById[route.itemId]
             if (item != null) {
@@ -154,18 +187,21 @@ internal fun AppNavHost(
             } else {
                 UnknownRecordState(icon = AppIcons.LayerGroup, onBack = { navigator.back() })
             }
+          }
         }
 
         composable<AppRoute.PatchRoute> {
-            PatchNotesScreen(
-                notes = dataSnapshot.patchNotes,
-                heroesById = dataSnapshot.heroesById,
-                itemsById = dataSnapshot.itemsById,
-                liveHeroes = liveHeroes,
-                guides = dataSnapshot.guides,
-                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
-                onItemClick = { itemId -> navigator.openItemDetail(itemId) }
-            )
+            Protected {
+                PatchNotesScreen(
+                    notes = dataSnapshot.patchNotes,
+                    heroesById = dataSnapshot.heroesById,
+                    itemsById = dataSnapshot.itemsById,
+                    liveHeroes = liveHeroes,
+                    guides = dataSnapshot.guides,
+                    onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
+                    onItemClick = { itemId -> navigator.openItemDetail(itemId) }
+                )
+            }
         }
 
         composable<AppRoute.SettingsRoute> {
@@ -181,21 +217,25 @@ internal fun AppNavHost(
                 onOpenKnowledgeBase = { navigator.openKnowledgeBase() },
                 onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
                 openDataStatusRequest = openDataStatusRequest,
-                onOpenDataStatusConsumed = onOpenDataStatusConsumed
+                onOpenDataStatusConsumed = onOpenDataStatusConsumed,
+                access = access,
+                onSignOut = onSignOut
             )
         }
 
         composable<AppRoute.KnowledgeBaseRoute> {
-            KnowledgeBaseScreen(
-                onBack = { navigator.back() },
-                onNavigate = { target ->
-                    when (target) {
-                        KnowledgeActionTarget.HEROES -> navigator.selectTab(AppTab.HEROES)
-                        KnowledgeActionTarget.ITEMS -> navigator.selectTab(AppTab.ITEMS)
-                        KnowledgeActionTarget.PATCH -> navigator.selectTab(AppTab.PATCH)
+            Protected {
+                KnowledgeBaseScreen(
+                    onBack = { navigator.back() },
+                    onNavigate = { target ->
+                        when (target) {
+                            KnowledgeActionTarget.HEROES -> navigator.selectTab(AppTab.HEROES)
+                            KnowledgeActionTarget.ITEMS -> navigator.selectTab(AppTab.ITEMS)
+                            KnowledgeActionTarget.PATCH -> navigator.selectTab(AppTab.PATCH)
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }

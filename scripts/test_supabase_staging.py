@@ -29,6 +29,9 @@ def main() -> int:
             (root / "sample").mkdir()
             (root / "sample" / "one.json").write_text('{"sample":1}\n', encoding="utf-8")
             (root / "sample" / "two.json").write_text('{"sample":2}\n', encoding="utf-8")
+            # `created` is filled as objects land, so a failure mid-upload still knows exactly
+            # which names exist; the generation comes back only on success, which is why the
+            # rollback below also derives it from the recorded names.
             generation, _ = staging.stage(
                 root, ["sample/one.json", "sample/two.json"], secret, created
             )
@@ -39,6 +42,10 @@ def main() -> int:
         )
     except (staging.StagingError, probe.Failure, OSError) as error:
         print(f"FAIL: staging failed: {error}", file=sys.stderr)
+        # A failure mid-upload never returns a generation, but every recorded name starts with
+        # `datasets/<generation>/`, so the prefix is recoverable from the names themselves.
+        if not generation and created:
+            generation = created[0].split("/")[1]
         # A partial prefix must never be left behind; rolling back is itself checked.
         if generation and created:
             try:

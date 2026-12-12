@@ -2,7 +2,7 @@
 
 ## Current source of truth
 
-The shipped application dataset is under `app/src/main/assets/`. It is read offline at startup and may be replaced only through the explicit Settings update flow. Current files are documented per key in [`docs/main/data.md`](docs/main/data.md); producers, refresh order, and validation are documented in [`docs/main/pipeline.md`](docs/main/pipeline.md).
+The shipped application dataset is under `app/src/main/assets/`. It is read offline at startup and may be replaced only through the explicit Settings update flow. Current files are documented per key in [`docs/main/data.md`](../main/data.md); producers, refresh order, and validation are documented in [`docs/main/pipeline.md`](../main/pipeline.md).
 
 The asset tree contains:
 
@@ -91,7 +91,7 @@ The application currently uses `org.json` for broad asset mapping and Kotlin ser
 4. preserve compatibility with existing CDN generations or bump the generation schema deliberately;
 5. run dataset and app tests before removing the old path.
 
-No change in this PR rewrites or fabricates the game data. Current asset inventory and known exceptions remain in [`docs/main/data.md`](docs/main/data.md).
+No change in this PR rewrites or fabricates the game data. Current asset inventory and known exceptions remain in [`docs/main/data.md`](../main/data.md).
 
 ## Data update trust boundary
 

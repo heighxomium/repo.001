@@ -23,16 +23,11 @@ The repository is a single Android app plus its deterministic data and release t
 │       └── test/                   JVM and Robolectric tests
 ├── docs/
 │   ├── main/                       product, data, pipeline, setup, security documentation
-│   └── temp/                       historical notes and working records
+│   └── temp/                       historical notes, working records and engineering plans
 ├── gradle/                         wrapper and version catalog
 ├── scripts/                        asset producers, validator, hardening and release helpers
 │   └── tests/                      offline Python unit/contract tests
-├── ARCHITECTURE.md                 selected architecture and boundaries
-├── DATA_ARCHITECTURE.md            data contract, ownership, and migration target
-├── IMPLEMENTATION_PLAN.md          phase gates and verified status
-├── REPOSITORY_ASSESSMENT.md        forensic baseline
-├── REPOSITORY_STRUCTURE.md         this structure/migration map
-└── TECHNICAL_DECISIONS.md          decision records and alternatives
+└── README.md                       project overview and engineering reference links
 ```
 
 ## Target package structure inside the existing app module

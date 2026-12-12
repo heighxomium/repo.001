@@ -297,10 +297,18 @@ def test_function(config: Config, approved: str, mode: str) -> None:
 
 
 def run(config: Config, access_state: str = "approved") -> None:
-    if access_state not in ("approved", "revoked", "existing_session", "cache_diagnostics", "function_approved", "function_existing_session"):
+    if access_state not in ("approved", "revoked", "existing_session", "cache_diagnostics", "function_approved", "function_existing_session", "direct_denied"):
         raise TestFailure("Invalid expected access state.")
     # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")
+    if access_state == "direct_denied":
+        for cache_bust in (False, True):
+            status, body = download(config, approved, cache_bust=cache_bust)
+            if status == 401 or not clearly_denied(status, body):
+                raise TestFailure(f"Direct Storage not clearly denied (HTTP {status}).")
+        print("PASS direct Storage denied for the new session, with and without a query parameter.")
+        print("This does not establish that earlier cached sessions or URLs are denied.")
+        return
     if access_state in ("function_approved", "function_existing_session"):
         test_function(config, approved, access_state)
         return

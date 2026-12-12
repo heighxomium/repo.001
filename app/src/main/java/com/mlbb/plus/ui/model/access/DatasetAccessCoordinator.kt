@@ -186,8 +186,8 @@ internal class DatasetAccessCoordinator(
             AccessState.Checking -> false
             // A denial is retried on the same cadence, so a re-approval is picked up while the
             // user is looking at the locked screen, but not in a tight loop.
-            AccessState.Denied -> sinceLast == null || sinceLast >= freshMillis
-            AccessState.Unavailable, AccessState.SignedOut -> true
+            is AccessState.Denied -> sinceLast == null || sinceLast >= freshMillis
+            is AccessState.Unavailable, AccessState.SignedOut -> true
         }
     }
 

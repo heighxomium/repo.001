@@ -93,6 +93,8 @@ internal fun SettingsScreen(
             onRunIntegrityChecks = onRunIntegrityChecks,
             openDataStatusRequest = openDataStatusRequest,
             onOpenDataStatusConsumed = onOpenDataStatusConsumed,
+            access = access,
+            onSignOut = onSignOut,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -112,6 +114,9 @@ private fun SettingsContent(
     onRunIntegrityChecks: () -> Unit,
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
+    /** Null or approved renders the dataset sections; anything else renders the locked card. */
+    access: DatasetAccessUiState? = null,
+    onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors

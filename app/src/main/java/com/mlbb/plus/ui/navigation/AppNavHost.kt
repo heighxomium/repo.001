@@ -19,6 +19,7 @@ import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.screens.LockedDestination
 import com.mlbb.plus.ui.screens.HeroDetailScreen
 import com.mlbb.plus.ui.screens.HeroesScreen
 import com.mlbb.plus.ui.screens.HomeScreen

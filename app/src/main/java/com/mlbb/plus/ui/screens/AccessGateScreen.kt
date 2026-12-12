@@ -61,7 +61,7 @@ internal object AccessGateTags {
  * verified: signup uses the temporary open policy (contract §9), which the copy says plainly.
  */
 @Composable
-fun AccessGate(
+internal fun AccessGate(
     access: DatasetAccessUiState,
     onSignIn: (String, String) -> Unit,
     onSignUp: (String, String) -> Unit,
@@ -214,7 +214,7 @@ private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, St
  * never the destination's content. Restored back stacks and deep links land here too.
  */
 @Composable
-fun LockedDestination(
+internal fun LockedDestination(
     access: DatasetAccessUiState,
     onSignIn: (String, String) -> Unit,
     onSignUp: (String, String) -> Unit,

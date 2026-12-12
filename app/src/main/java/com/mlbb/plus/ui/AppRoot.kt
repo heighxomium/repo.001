@@ -95,7 +95,7 @@ internal fun MLBBPlusApp(
     var openDataStatusRequest by remember { mutableStateOf(0) }
 
     val canShowDataset = access.permitsProtectedContent()
-    // The gated view. While locked this is GameDataSnapshot.empty, which is also the value a
+    // The gated view. While locked this is EmptyGameDataSnapshot, which is also the value a
     // never-loaded app already handles, so the existing "loading" branch below still applies.
     val dataSnapshot = remember(access) { snapshotGate.snapshotForComposition() }
 

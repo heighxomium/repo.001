@@ -33,9 +33,15 @@ class AccessGatingTest {
             AccessState.Unavailable("timeout")
         )
         states.forEach { state ->
-            assertFalse("$state must not unlock", state.permitsProtectedContent())
+            assertFalse("$state must not unlock", state.grantsAccess)
+            val merged = mergeAccessUiState(state, signedIn = true, authWorking = false, authMessage = null)
+            assertFalse("$state must not unlock the UI", merged.permitsProtectedContent)
         }
-        assertTrue(AccessState.Approved.permitsProtectedContent())
+        assertTrue(AccessState.Approved.grantsAccess)
+        assertTrue(
+            mergeAccessUiState(AccessState.Approved, signedIn = true, authWorking = false, authMessage = null)
+                .permitsProtectedContent
+        )
     }
 
     @Test
@@ -66,7 +72,7 @@ class AccessGatingTest {
         gate.setUnlocked(false)
         assertFalse(gate.mayRenderDatasetContent())
         val locked = gate.snapshotForComposition()
-        assertEquals(GameDataSnapshot.empty, locked)
+        assertEquals(EmptyGameDataSnapshot, locked)
         assertTrue(locked.heroes.isEmpty())
         assertTrue(locked.heroesById.isEmpty())
         assertTrue(locked.guides.isEmpty())
@@ -90,7 +96,7 @@ class AccessGatingTest {
         assertSame(realSnapshot, gate.snapshotForComposition())
         // A revocation, a revoked refresh token or a stale approval all end here.
         gate.setUnlocked(false)
-        assertEquals(GameDataSnapshot.empty, gate.snapshotForComposition())
+        assertEquals(EmptyGameDataSnapshot, gate.snapshotForComposition())
     }
 
     @Test

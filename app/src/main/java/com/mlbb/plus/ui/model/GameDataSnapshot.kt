@@ -27,9 +27,8 @@ internal data class GameDataSnapshot(
     val heroGuideIndex: Map<Int, List<HeroGuideRef>> = emptyMap(),
     val itemGuideIndex: Map<String, List<ItemGuideRef>> = emptyMap(),
     val heroesByCoreItem: Map<Int, List<Hero>> = emptyMap()
-) {
-    internal companion object
-}
+)
+
 
 /**
  * The value a screen may compose while the session is locked (contract §8.3).
@@ -39,4 +38,4 @@ internal data class GameDataSnapshot(
  * or detail callback can be read from it. It is `internal` data, not authorization: the real
  * authorization decision is the server's, and the app never installs data while locked.
  */
-internal val GameDataSnapshot.Companion.empty: GameDataSnapshot get() = GameDataSnapshot()
+internal val EmptyGameDataSnapshot = GameDataSnapshot()

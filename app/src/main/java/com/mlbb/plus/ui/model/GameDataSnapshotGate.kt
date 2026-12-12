@@ -4,7 +4,7 @@ package com.mlbb.plus.ui.model
  * The dataset snapshot as a screen is allowed to see it.
  *
  * While the session is locked the app must not *hold* dataset data in the composition, so the
- * gate hands out [GameDataSnapshot.empty] -- the same empty value the app already uses before a
+ * gate hands out [EmptyGameDataSnapshot] -- the same empty value the app already uses before a
  * load -- rather than the real one plus a flag. A screen therefore cannot render a stale count, a
  * hero card, a guide or a detail callback even if it forgets to check a boolean.
  *
@@ -24,7 +24,7 @@ internal class GameDataSnapshotGate(private val source: () -> GameDataSnapshot) 
 
     /** The snapshot a destination may compose. Empty while locked; live while approved. */
     fun snapshotForComposition(): GameDataSnapshot =
-        if (unlocked) source() else GameDataSnapshot.empty
+        if (unlocked) source() else EmptyGameDataSnapshot
 
     /** The live snapshot, only for code that has already proven it is allowed to use it. */
     fun liveSnapshot(): GameDataSnapshot = source()

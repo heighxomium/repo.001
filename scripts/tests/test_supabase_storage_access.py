@@ -39,6 +39,44 @@ class SupabaseAccessTests(unittest.TestCase):
         ), self.assertRaises(access.TestFailure):
             access.test_existing_session(self.config, "same-token")
 
+    def test_cache_headers_are_allowlisted_and_validated(self):
+        captured = {}
+        access.capture_cache_headers({
+            "Cache-Control": "private, max-age=60", "Age": "42", "CF-Cache-Status": "HIT",
+            "Set-Cookie": "secret",
+        }, captured)
+        self.assertEqual(captured, {
+            "Cache-Control": "private, max-age=60", "Age": "42", "CF-Cache-Status": "HIT"
+        })
+        captured = {}
+        access.capture_cache_headers({"Cache-Control": "secret\nvalue", "Age": "12x",
+                                      "CF-Cache-Status": "secret"}, captured)
+        self.assertEqual(captured, {})
+
+    def test_diagnostics_compare_original_and_fresh_sessions(self):
+        with patch.object(access, "token_expiry", return_value=10_000), patch.object(
+            access.time, "time", return_value=1_000
+        ), patch.object(access.time, "sleep"), patch.object(
+            access, "sign_in", return_value="fresh-token"
+        ), patch.object(access, "download", side_effect=[
+            (200, b"file"), (200, b"file"), (200, b"file"),
+            (404, b""), (404, b"")
+        ]) as download:
+            access.test_cache_diagnostics(self.config, "original-token")
+            self.assertEqual([c.args[1] for c in download.call_args_list],
+                             ["original-token"] * 4 + ["fresh-token"])
+            self.assertEqual([c.kwargs["cache_bust"] for c in download.call_args_list],
+                             [False, True, False, True, True])
+
+    def test_diagnostic_auth_failure_is_inconclusive(self):
+        with patch.object(access, "download", return_value=(401, b"")):
+            self.assertIn("inconclusive", access.diagnostic_result(self.config, "token", "control"))
+
+    def test_download_adds_random_cache_buster(self):
+        with patch.object(access, "request", return_value=(200, b"file")) as request:
+            access.download(self.config, "token", cache_bust=True, response_headers={})
+            self.assertRegex(request.call_args.args[0], r"/test\.txt\?diagnostic=[0-9a-f]{32}$")
+
     def test_revoked_user_is_denied(self):
         with patch.object(access, "sign_in", side_effect=["first", "second"]), patch.object(
             access, "download", side_effect=[(404, b""), (404, b""), (401, b"")]

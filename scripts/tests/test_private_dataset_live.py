@@ -44,6 +44,7 @@ class FakeService:
         self.refusals = refusals or {}
         self.calls = []
         self.token_requests = []
+        self.user_requests = []
 
     def open(self, request, timeout):
         url = request.full_url
@@ -51,6 +52,10 @@ class FakeService:
         path = url.split("/functions/v1/dataset-delivery", 1)[-1] if "/dataset-delivery" in url else url
         self.calls.append((path, headers.get("authorization")))
 
+        if url.endswith("/auth/v1/user"):
+            # The same question the function asks of Auth; by default this session is good.
+            self.user_requests.append(headers.get("authorization"))
+            return Response(200, json.dumps({"id": "1409ff03-14fe-4be5-be44-ed71febe95ec"}).encode())
         if "/auth/v1/token" in url:
             self.token_requests.append((request.get_method(), request.data))
             return Response(200, json.dumps({"access_token": self.token}).encode())
@@ -306,6 +311,42 @@ class StatusDescriptionTests(unittest.TestCase):
                 self.assertRaises(live.LiveTestFailure) as caught:
             live.run(config, "token-ok")
         self.assertIn("unavailable: approval", str(caught.exception))
+
+
+class VerificationHintTests(unittest.TestCase):
+    """`verification` is ambiguous from outside; the sweep must say which credential failed."""
+
+    def _config(self):
+        return live.Config(
+            origin="https://project.supabase.co", function_key="sb_publishable_test",
+            approved_email="approved@example.test", approved_password="secret",
+            unapproved_email="", unapproved_password="",
+            source=Path("scripts/testdata/private-dataset/fixtures"), generation=GENERATION,
+        )
+
+    def test_a_valid_session_points_at_the_functions_own_credential(self):
+        service = FakeService(refusals={"/access": 503})
+        service.open = _refusing(service, {"status": "unavailable", "reason": "verification"})
+        # Auth accepts /auth/v1/user with this token, so only the function's credential is bad.
+        with patch.object(live, "build_opener", return_value=Opener(service)), \
+                self.assertRaises(live.LiveTestFailure) as caught:
+            live.run(self._config(), "token-ok")
+        self.assertIn("unavailable: verification", str(caught.exception))
+        self.assertIn("function's own Supabase credential", str(caught.exception))
+
+    def test_an_invalid_session_points_at_the_sign_in(self):
+        class RejectingUser(FakeService):
+            def open(self, request, timeout):
+                if request.full_url.endswith("/auth/v1/user"):
+                    return Response(401, b'{"message":"bad token"}')
+                return super().open(request, timeout)
+
+        service = RejectingUser(refusals={"/access": 503})
+        service.open = _refusing(service, {"status": "unavailable", "reason": "verification"})
+        with patch.object(live, "build_opener", return_value=Opener(service)), \
+                self.assertRaises(live.LiveTestFailure) as caught:
+            live.run(self._config(), "token-ok")
+        self.assertIn("sign-in did not produce a usable token", str(caught.exception))
 
 
 class ManifestRuleTests(unittest.TestCase):

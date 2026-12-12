@@ -164,10 +164,35 @@ def describe(status: int, body: bytes) -> str:
     return f"HTTP {status}"
 
 
+def token_is_valid(config: Config, token: str) -> bool:
+    """Ask Auth the same question the function asks: is this session still good?
+
+    The function reports `503 (unavailable: verification)` when its own `/auth/v1/user` call
+    fails, which is ambiguous from outside: a rejected session and a rejected service key look
+    identical. Checking the same endpoint with the caller's own key separates them, so a failure
+    names the credential instead of the stage.
+    """
+    status, _, _ = _request(
+        config.origin + "/auth/v1/user",
+        {"apikey": config.function_key, "Authorization": "Bearer " + token, "Cache-Control": "no-cache"},
+        MAX_METADATA_BYTES,
+    )
+    return status == 200
+
+
 def check_access(config: Config, token: str) -> tuple[str, int]:
     status, body, _ = call(config, "/access", token)
     if status != 200:
-        raise LiveTestFailure(f"/access returned {describe(status, body)} for the approved account.")
+        hint = ""
+        if status == 503 and b"verification" in body:
+            hint = (
+                " The session itself is valid, so the function's own Supabase credential or"
+                " URL is being rejected by Auth, not the caller's token."
+                if token_is_valid(config, token)
+                else " Auth also rejects this session when asked directly, so the sign-in did not"
+                " produce a usable token."
+            )
+        raise LiveTestFailure(f"/access returned {describe(status, body)} for the approved account.{hint}")
     try:
         document = json.loads(body)
     except ValueError:

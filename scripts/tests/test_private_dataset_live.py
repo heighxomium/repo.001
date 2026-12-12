@@ -291,6 +291,10 @@ class StatusDescriptionTests(unittest.TestCase):
         body = json.dumps({"status": "unavailable", "reason": "approval"}).encode()
         self.assertEqual(live.describe(503, body), "HTTP 503 (unavailable: approval)")
 
+    def test_an_upstream_status_is_included_when_present(self):
+        body = json.dumps({"status": "unavailable", "reason": "verification", "upstream": 500}).encode()
+        self.assertEqual(live.describe(503, body), "HTTP 503 (unavailable: verification, auth answered 500)")
+
     def test_a_plain_error_has_no_parenthetical(self):
         self.assertEqual(live.describe(401, b'{"status":"unauthorized"}'), "HTTP 401 (unauthorized)")
 

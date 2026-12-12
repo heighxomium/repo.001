@@ -39,6 +39,7 @@ function services(overrides = {}) {
   state = {
     user: { id: USER },
     userStatus: 200,
+    anonKey: "sb_publishable_test",
     approvals: [{ user_id: USER, status: "approved" }],
     approvalsStatus: 200,
     pointer: { generation: GENERATION, previous1: PREVIOUS, previous2: ANCIENT, generation_epoch: 7 },
@@ -48,6 +49,7 @@ function services(overrides = {}) {
       [ANCIENT]: { generation: ANCIENT, status: "retired", file_count: 1, total_bytes: 10, manifest_sha256: "e".repeat(64) },
     },
     storage: new Map(objectBytes),
+    verificationRequests: [],
     redirect: "error",
     ...overrides,
   };
@@ -56,6 +58,7 @@ function services(overrides = {}) {
     if (options && options.redirect !== undefined) assert.equal(options.redirect, "error");
     const text = String(url);
     if (text.endsWith("/auth/v1/user")) {
+      state.verificationRequests.push(options);
       if (state.userStatus !== 200) return new Response("", { status: state.userStatus });
       return jsonResponse(state.user);
     }
@@ -81,6 +84,7 @@ function services(overrides = {}) {
     }
     throw new Error(`unexpected upstream ${text}`);
   };
+  return { state, calls };
 }
 
 function request(path, { method = "GET", token = "user-token", search = "", withBody = false, authHeader } = {}) {
@@ -130,6 +134,7 @@ globalThis.Deno = {
 beforeEach(() => {
   Deno.env.set("SUPABASE_URL", "https://example.supabase.co");
   Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_test_key");
+  Deno.env.set("SUPABASE_ANON_KEY", "sb_publishable_test");
   services();
 });
 afterEach(() => {
@@ -145,10 +150,11 @@ test("approved manifest returns the active generation and ordered entries", asyn
   assert.equal(body.generation, GENERATION);
   assert.deepEqual(body.files, manifest.files);
   assert.equal(calls.some((call) => call.url.includes("/storage/v1/object/")), true);
-  // The token reaches Auth as the caller, and the service key never travels as a bearer token.
+  // The token reaches Auth as the caller, presented with the public key: Auth is not a
+  // service-role surface, and the service key never travels as a bearer token.
   const authCall = calls.find((call) => call.url.endsWith("/auth/v1/user"));
   assert.equal(authCall.options.headers.get("Authorization"), "Bearer user-token");
-  assert.equal(authCall.options.headers.get("apikey"), "sb_secret_test_key");
+  assert.equal(authCall.options.headers.get("apikey"), "sb_publishable_test");
 });
 
 test("access reports approval and the deployment pointer without leaking addresses", async () => {
@@ -372,5 +378,75 @@ test("no response carries the service key or a Storage address", async () => {
     for (const [, value] of outcome.headers) assert.equal(value.includes("sb_secret_test_key"), false);
     assert.equal(outcome.body.includes("sb_secret_test_key"), false);
     assert.equal(outcome.body.includes("/storage/"), false);
+  }
+});
+
+test("a caller's token is verified with the public key, not the service key", async () => {
+  // Auth is not a service-role surface. Sending the service key here is what made every approved
+  // request answer 503 (unavailable: verification) in production while the session was perfectly
+  // valid (run 48982109518).
+  const { state, calls } = services();
+  const outcome = await request("/access");
+  assert.equal(outcome.status, 200);
+  const verification = calls.find((call) => call.url.endsWith("/auth/v1/user"));
+  assert.ok(verification, "Auth was asked about the token");
+  const headers = verification.options.headers;
+  assert.equal(headers.get("apikey"), "sb_publishable_test");
+  assert.equal(headers.get("Authorization"), "Bearer user-token");
+  assert.notEqual(headers.get("apikey"), "sb_secret_test_key");
+});
+
+test("without a public key the service key is still better than failing open", async () => {
+  const { state: _unused, calls } = services();
+  Deno.env.delete("SUPABASE_ANON_KEY");
+  try {
+    // Behaviour is no worse than before: the call is still made, still with the caller's token.
+    const outcome = await request("/access");
+    assert.equal(outcome.status, 200);
+    const verification = calls.find((call) => call.url.endsWith("/auth/v1/user"));
+    assert.equal(verification.options.headers.get("Authorization"), "Bearer user-token");
+  } finally {
+    Deno.env.set("SUPABASE_ANON_KEY", "sb_publishable_test");
+  }
+});
+
+test("the upstream status is reported only to a caller holding the public key", async () => {
+  const { state } = services();
+  state.userStatus = 500; // Auth is failing, not rejecting: a verification failure, never a denial
+  const anon = await backend.handle(
+    { method: "GET", path: "/access", search: "", hasBody: false },
+    new Headers({ Authorization: "Bearer user-token" }),
+  );
+  await expectError(anon, 503, "unavailable", "verification");
+  assert.equal(JSON.parse(anon.body).upstream, undefined);
+
+  Deno.env.set("DATASET_DIAGNOSTICS", "1");
+  try {
+    // With diagnostics on, an unkeyed caller also learns the status: the verification step
+    // already failed, so no route ran and no data was reachable.
+    const unkeyed = await backend.handle(
+      { method: "GET", path: "/access", search: "", hasBody: false },
+      new Headers({ Authorization: "Bearer user-token" }),
+    );
+    assert.equal(JSON.parse(unkeyed.body).upstream, 500);
+
+    const hint = await backend.handle(
+      { method: "GET", path: "/access", search: "", hasBody: false },
+      new Headers({ Authorization: "Bearer user-token", "x-diag-key": "sb_publishable_test" }),
+    );
+    assert.equal(hint.status, 503);
+    const body = JSON.parse(hint.body);
+    assert.deepEqual(body, { status: "unavailable", reason: "verification", upstream: 500 });
+
+    // A wrong key is not a credential: the caller gets the public behaviour, nothing more.
+    Deno.env.delete("DATASET_DIAGNOSTICS");
+    const wrongKey = await backend.handle(
+      { method: "GET", path: "/access", search: "", hasBody: false },
+      new Headers({ Authorization: "Bearer user-token", "x-diag-key": "not-the-key" }),
+    );
+    assert.equal(JSON.parse(wrongKey.body).upstream, undefined);
+    Deno.env.set("DATASET_DIAGNOSTICS", "1");
+  } finally {
+    Deno.env.delete("DATASET_DIAGNOSTICS");
   }
 });

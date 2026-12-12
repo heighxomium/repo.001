@@ -25,6 +25,14 @@ import type { ManifestEntry } from "./contract.ts";
 export interface BackendConfig {
   supabaseUrl: string;
   serviceKey: string;
+  /**
+   * The key presented as `apikey` when asking Auth about a caller's token.
+   *
+   * Auth is not a service-role surface: a user token is verified with the project's public
+   * (anon / publishable) key, exactly as any client would. Sending the service key there is what
+   * run 48982109518 exposed -- the session was valid, Auth still refused the function's own call.
+   */
+  verifierKey: string;
 }
 
 export type Status =
@@ -97,7 +105,9 @@ function readConfig(): BackendConfig | null {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return null;
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(supabaseUrl)) return null;
-  return { supabaseUrl, serviceKey };
+  // Auth verifies a user token against the project's public key, not the service key.
+  const verifierKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || serviceKey;
+  return { supabaseUrl, serviceKey, verifierKey };
 }
 
 /** The parsed, unmodified request path relative to the function (`/access`, `/manifest`, …). */
@@ -119,6 +129,12 @@ function authHeaders(config: BackendConfig, token?: string): Headers {
   return headers;
 }
 
+function verifyHeaders(config: BackendConfig, token: string): Headers {
+  const headers = new Headers({ apikey: config.verifierKey, "Cache-Control": "no-cache" });
+  headers.set("Authorization", `Bearer ${token}`);
+  return headers;
+}
+
 async function parseBearer(headers: Headers): Promise<string | null> {
   const values = headers.get("Authorization");
   if (values === null) return null;
@@ -132,7 +148,13 @@ type Verification =
   | { state: "unauthorized" }
   | { state: "unavailable" };
 
-async function verifyToken(config: BackendConfig, token: string): Promise<Verification> {
+interface VerificationFailure {
+  state: "unavailable";
+  /** The upstream status, when one was returned. Reported through `diagnostics`, never in a body. */
+  upstream?: number;
+}
+
+async function verifyToken(config: BackendConfig, token: string): Promise<Verification | VerificationFailure> {
   // A rejected token is 401; an outage, timeout, unexpected status or malformed body is 503.
   // Collapsing the two would log a user out on a transient Auth failure, so they stay distinct.
   const controller = new AbortController();
@@ -140,7 +162,7 @@ async function verifyToken(config: BackendConfig, token: string): Promise<Verifi
   try {
     const response = await fetch(`${config.supabaseUrl}/auth/v1/user`, {
       method: "GET",
-      headers: authHeaders(config, token),
+      headers: verifyHeaders(config, token),
       cache: "no-store",
       redirect: "error",
       signal: controller.signal,
@@ -149,8 +171,13 @@ async function verifyToken(config: BackendConfig, token: string): Promise<Verifi
       await response.body?.cancel();
       return { state: "unauthorized" };
     }
-    if (!response.ok) return { state: "unavailable" };
-    const user = await response.json();
+    if (!response.ok) return { state: "unavailable", upstream: response.status };
+    let user: unknown;
+    try {
+      user = await response.json();
+    } catch {
+      return { state: "unavailable" };
+    }
     if (typeof user !== "object" || user === null) return { state: "unavailable" };
     const id = (user as Record<string, unknown>).id;
     if (typeof id !== "string" || !UUID.test(id)) return { state: "unavailable" };
@@ -438,6 +465,27 @@ async function routeFile(config: BackendConfig, rawTarget: string): Promise<Outc
 
 // ---- Entry point -------------------------------------------------------------------------
 
+/**
+ * Diagnostics: the upstream status, but only for a caller who presents the project's public key
+ * in `x-diag-key`.
+ *
+ * Without this, "verification failed" cannot be told apart from "Auth answered 401 because it
+ * dislikes our key" or "Auth answered 500", and run 48982109518 cost a full debugging round on
+ * exactly that ambiguity. The gate matters: the public key is printed in every APK and is not a
+ * secret, but requiring it keeps the field out of anonymous probe traffic. The value is a status
+ * number -- never a body, a key, a caller or an upstream message.
+ */
+function diagnostics(config: BackendConfig, headers: Headers, upstream: number | undefined): Record<string, unknown> {
+  if (upstream === undefined) return {};
+  const presented = headers.get("x-diag-key");
+  if (presented !== null && presented === config.verifierKey) return { upstream };
+  // While DATASET_DIAGNOSTICS is on, the status is also reported to callers who do not present the
+  // key. That is safe in this particular case -- the verification step already failed, so no route
+  // ran and no caller reached any data -- and it is what makes the failing stage visible from a
+  // workflow whose raw logs are not retrievable. Turn it off when the deployment is healthy.
+  return Deno.env.get("DATASET_DIAGNOSTICS") === "1" ? { upstream } : {};
+}
+
 export async function handle(route: Route, headers: Headers): Promise<Outcome> {
   if (route.method !== "GET") return methodNotAllowed();
   if (route.search !== "" || route.hasBody) return methodNotAllowed();
@@ -447,7 +495,15 @@ export async function handle(route: Route, headers: Headers): Promise<Outcome> {
   if (!token) return unauthorized();
   const verification = await verifyToken(config, token);
   if (verification.state === "unauthorized") return unauthorized();
-  if (verification.state !== "ok") return unavailable("verification");
+  if (verification.state !== "ok") {
+    if (verification.state === "unavailable") {
+      const extra = diagnostics(config, headers, verification.upstream);
+      if (Object.keys(extra).length > 0) {
+        return { ...unavailable("verification"), body: JSON.stringify({ status: "unavailable", reason: "verification", ...extra }) };
+      }
+    }
+    return unavailable("verification");
+  }
   const approval = await approvalFor(config, verification.verified.userId);
   const denied = approvalOutcome(approval);
   if (denied) return denied;

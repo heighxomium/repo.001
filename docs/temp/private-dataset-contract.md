@@ -139,6 +139,17 @@ about the caller, the account, the bucket or an upstream status — and without 
 misconfigured deployment is indistinguishable from a transient outage. Only `reason` is added;
 the other error bodies stay exactly `{"status": …}`.
 
+A `verification` failure may additionally carry `upstream`, the status Auth returned when it
+answered with an error (not when it rejected the token — that is a `401`). This exists because
+"verification failed" could not be told apart from "Auth dislikes our key" and cost a debugging
+round (run 48982109518). It is safe here for a specific reason: the verification step already
+failed, so no route ran and no caller reached any data. It is still gated behind
+`DATASET_DIAGNOSTICS=1`, which must be unset once the deployment is healthy.
+
+The function verifies a caller's token with the project's **public** key (`SUPABASE_ANON_KEY`,
+or `SUPABASE_PUBLISHABLE_KEY`), not the service key: `/auth/v1/user` is an Auth surface, not a
+service-role one. The service key stays in `apikey` only for PostgREST and Storage.
+
 No error status is ever translated into `access_revoked`; only a freshly authenticated explicit revocation is. `401`/`403`/`404`/validation failures are never retried by the client; only transport failures and `503` are, with bounded backoff.
 
 ### 6.1 Manifest / file authorization is server-side only

@@ -149,4 +149,12 @@ jobs:
           TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
           TEST_UNAPPROVED_PASSWORD: ${{ secrets.TEST_UNAPPROVED_PASSWORD }}
           DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
-        run: python3 scripts/test_private_dataset_live.py
+        run: |
+          status=0
+          python3 scripts/test_private_dataset_live.py 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
+          # Raw logs are not always retrievable, so the verdict also goes out as an annotation.
+          verdict=$(grep -E '^(PASS|SKIP|FAIL)' "$RUNNER_TEMP/live.log" | tail -n 6 || true)
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::notice title=Delivery::${line//\%/%25}"
+          done <<< "$verdict"
+          exit "$status"

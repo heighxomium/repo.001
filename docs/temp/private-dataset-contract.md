@@ -229,6 +229,12 @@ The 74 JSON datasets, portraits and icons remain inside `app/src/main/assets` un
 4. Verify: manifest and file requests for an approved and an unapproved account, exact count/hashes, and that the app installs exactly that generation.
 5. Record the generation, digest, count, epoch and run id.
 
+`publish-private-dataset.yml` does 1, 3, and part of 4 for you: it validates the tree, refuses a
+publish without an `--expected-epoch` matching the live pointer, then after activation runs the
+refusal probe and a delivery sweep (`scripts/test_private_dataset_live.py`) that fetches
+`/access`, `/manifest` and every `/file` and compares each byte with the checked-in file.
+Step 4's last clause — the app installing exactly that generation on a device — is still manual.
+
 ### 10.2 Restore or revoke an account (operator, service_role only)
 
 ```sql
@@ -244,7 +250,21 @@ select user_id, status, updated_at from public.dataset_access_approvals where us
 
 After any revocation experiment, restore the approved test account and verify it separately (`select`), even if the experiment failed.
 
-### 10.3 Roll back a generation
+### 10.3 Turn off the diagnostics field after a healthy publish
+
+`DATASET_DIAGNOSTICS=1` makes a `verification` failure include the status Auth returned. It is
+safe (the verification step already failed, so no route ran and no caller reached data) but it
+is not meant to stay on. After a publish whose delivery sweep passes end to end, unset it:
+
+```sql
+-- an edge function secret, not an APK value: use the project's secret store or the dashboard
+-- (this repository's only authenticated deployment path is the connector, which cannot run here)
+```
+
+Then confirm with a request that has no `x-diag-key`: a forced verification failure must come
+back as exactly `{"status":"unavailable","reason":"verification"}` with no `upstream`.
+
+### 10.4 Roll back a generation
 
 Read the pointer, then `select public.dataset_activate('<previous1>', 'operator:<name>', <observed_epoch>)`; verify byte availability of the target before and after; confirm the audit row with `action = 'rollback'`.
 

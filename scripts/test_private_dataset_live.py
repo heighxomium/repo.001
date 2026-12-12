@@ -148,10 +148,26 @@ def canonical(document: object) -> bytes:
     return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
 
 
+def describe(status: int, body: bytes) -> str:
+    """`HTTP 503 (unavailable: approval)` -- the stage, never the caller or an upstream detail."""
+    try:
+        document = json.loads(body)
+    except ValueError:
+        return f"HTTP {status}"
+    if not isinstance(document, dict):
+        return f"HTTP {status}"
+    code, reason = document.get("status"), document.get("reason")
+    if isinstance(code, str) and isinstance(reason, str):
+        return f"HTTP {status} ({code}: {reason})"
+    if isinstance(code, str):
+        return f"HTTP {status} ({code})"
+    return f"HTTP {status}"
+
+
 def check_access(config: Config, token: str) -> tuple[str, int]:
     status, body, _ = call(config, "/access", token)
     if status != 200:
-        raise LiveTestFailure(f"/access returned HTTP {status} for the approved account.")
+        raise LiveTestFailure(f"/access returned {describe(status, body)} for the approved account.")
     try:
         document = json.loads(body)
     except ValueError:
@@ -171,7 +187,7 @@ def check_access(config: Config, token: str) -> tuple[str, int]:
 def check_manifest(config: Config, token: str, generation: str) -> list[dict]:
     status, body, _ = call(config, "/manifest", token)
     if status != 200:
-        raise LiveTestFailure(f"/manifest returned HTTP {status} for the approved account.")
+        raise LiveTestFailure(f"/manifest returned {describe(status, body)} for the approved account.")
     try:
         document = json.loads(body)
     except ValueError:
@@ -224,7 +240,7 @@ def check_files(config: Config, token: str, generation: str, entries: list[dict]
             limit=max(entry["size"], MAX_METADATA_BYTES),
         )
         if status != 200:
-            raise LiveTestFailure(f"/file/{path} returned HTTP {status}.")
+            raise LiveTestFailure(f"/file/{path} returned {describe(status, body)}.")
         if headers.get("X-Dataset-Generation") != generation:
             raise LiveTestFailure(f"/file/{path} was served from a different generation.")
         if len(body) != entry["size"]:

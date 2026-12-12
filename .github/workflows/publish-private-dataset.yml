@@ -78,8 +78,11 @@ jobs:
           done <<< "$verdict"
           exit "$status"
 
+      # `github.event.inputs` is unset for a workflow_dispatch made without that field, so compare
+      # against it directly: `inputs.expected_epoch == ''` is false for a missing value and the
+      # guard would silently let an unguarded publish through.
       - name: Refuse a publish without an expected epoch
-        if: ${{ inputs.mode == 'publish' && inputs.expected_epoch == '' }}
+        if: ${{ inputs.mode == 'publish' && github.event.inputs.expected_epoch == '' }}
         run: |
           echo "::error::expected_epoch is required for a publish; run mode=inspect first."
           exit 1

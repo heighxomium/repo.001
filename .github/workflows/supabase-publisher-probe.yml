@@ -25,7 +25,22 @@ jobs:
       - name: Probe synthetic generation staging and cleanup
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: python3 -m scripts.test_supabase_staging
+        # tee so the verdict line lands in the job summary below even though the raw log is not
+        # always retrievable; the step still fails on the probe's exit code.
+        run: |
+          set -o pipefail
+          python3 -m scripts.test_supabase_staging 2>&1 | tee "$RUNNER_TEMP/staging-probe.log"
+
+      - name: Summarise the staging probe
+        if: always()
+        run: |
+          {
+            echo "### Staging probe"
+            echo '```'
+            tail -n 20 "$RUNNER_TEMP/staging-probe.log" 2>/dev/null || echo "no output captured"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # The delivery function's shape, checked independently of any data: every case here must be
       # refused, so this runs safely before the first real generation exists.
       - name: Probe the delivery endpoint's refusals

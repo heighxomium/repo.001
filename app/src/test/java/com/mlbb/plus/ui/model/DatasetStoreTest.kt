@@ -22,44 +22,33 @@ class DatasetStoreTest {
     }
 
     @Test
-    fun allDatasetEndpointsUseOneImmutableCommit() {
-        val sha = "a".repeat(40)
-        // The revision comes from the branch ref, not the commit: the commits response
-        // carries a patch per changed file (775 KB for the last 71-file sync) and is
-        // rejected by the updater's bounded response reader.
-        assertEquals(
-            "https://api.github.com/repos/heighxomium/repo.cdn/git/ref/heads/main",
-            DatasetStore.commitRefUrl()
+    fun theStoreHasNoPublicDownloadRoute() {
+        // The store used to expose commitRefUrl()/rawUrl()/githubRawUrl()/parseCommitSha() and the
+        // app fetched dataset bytes from a public CDN with no authentication
+        // (docs/temp/private-dataset-contract.md §8.4). All of that is gone: the only dataset
+        // source now is the authenticated PrivateDatasetInstaller. This test states the invariant
+        // for the store itself; scripts/tests/test_sync_cdn_assets.py asserts it for every client
+        // source file, so a reintroduced public route fails the build in Python as well.
+        val source = java.io.File(
+            "src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt"
         )
-        assertEquals(
-            "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@",
-            DatasetStore.rawUrlPrefix()
-        )
-        assertEquals(
-            "https://raw.githubusercontent.com/heighxomium/repo.cdn/",
-            DatasetStore.githubRawUrlPrefix()
-        )
-        assertEquals(DatasetStore.files.size, DatasetStore.files.map { it.fileName }.distinct().size)
-        assertEquals(DatasetStore.allPaths.size, DatasetStore.allPaths.distinct().size)
-        assertTrue(DatasetStore.allPaths.all { path ->
-            DatasetStore.rawUrl(sha, path) ==
-                "https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@$sha/repo.001/datasets/$path" &&
-                DatasetStore.githubRawUrl(sha, path) ==
-                "https://raw.githubusercontent.com/heighxomium/repo.cdn/$sha/repo.001/datasets/$path"
-        })
-        assertEquals(sha, DatasetStore.parseCommitSha(gitRefBody(sha)))
-        runCatching { DatasetStore.parseCommitSha("{\"sha\":\"$sha\"}") }
-            .onSuccess { error("A commit response is not the revision source any more.") }
-        runCatching { DatasetStore.parseCommitSha(gitRefBody("main")) }
-            .onSuccess { error("Moving refs must not be accepted as a pinned commit.") }
-        runCatching { DatasetStore.parseCommitSha("") }
-            .onSuccess { error("An empty revision response must be rejected.") }
+        if (!source.isFile) return // a runner with a different working directory; Python covers it
+        val text = source.readText()
+        listOf(
+            "cdn.jsdelivr.net",
+            "raw.githubusercontent.com",
+            "api.github.com",
+            "fun rawUrl",
+            "fun commitRefUrl",
+            "fun githubRawUrl",
+            "fun parseCommitSha"
+        ).forEach { forbidden ->
+            assertFalse(
+                "DatasetStore.kt must not contain a public download route ($forbidden)",
+                text.contains(forbidden)
+            )
+        }
     }
-
-    /** Trimmed branch-ref payload, with unknown keys the parser must ignore. */
-    private fun gitRefBody(sha: String): String =
-        "{\"ref\":\"refs/heads/main\",\"node_id\":\"x\",\"object\":{\"sha\":\"$sha\"," +
-            "\"type\":\"commit\",\"url\":\"https://api.github.com/repos/x\"}}"
 
     @Test
     fun versionStatusIncludesAllBundledDatasets() {

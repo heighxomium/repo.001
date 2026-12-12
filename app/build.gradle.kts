@@ -145,6 +145,21 @@ android {
   defaultConfig {
     buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
     buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$sentinelPin\"")
+    // Private dataset delivery (docs/temp/private-dataset-contract.md §6). The base URL is a
+    // fixed HTTPS project origin, never caller-supplied, and no credential is embedded: the
+    // client only ever sends the signed-in user's own access token. Override with
+    // -PdatsetApiBase=... only for a separate staging project.
+    val datasetApiBase = (findProperty("datasetApiBase") as String?)?.takeIf { it.isNotBlank() }
+      ?: "https://gtevquouqrbubcimpnmn.supabase.co/functions/v1/dataset-delivery"
+    buildConfigField("String", "DATASET_API_BASE", "\"$datasetApiBase\"")
+    // The Auth API needs the project's *publishable* client key. That key is public by design
+    // (it ships inside every Supabase client and grants nothing on its own: Row Level Security
+    // and the access-approval table decide). The service-role/secret key must never appear here,
+    // and nothing in this app reads it. Override with -PdatasetPublishableKey=... for staging.
+    val datasetPublishableKey = (findProperty("datasetPublishableKey") as String?)
+      ?.takeIf { it.isNotBlank() }
+      ?: "sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K"
+    buildConfigField("String", "SUPABASE_ANON_KEY", "\"$datasetPublishableKey\"")
   }
 
   packaging {

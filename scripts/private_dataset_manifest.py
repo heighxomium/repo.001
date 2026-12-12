@@ -6,31 +6,55 @@ semantic dataset contents. Callers must first validate the complete expected fil
 from __future__ import annotations
 
 import hashlib
-import json
 import os
-import re
 import stat
 from pathlib import Path
 
-MAX_FILE_BYTES = 8 * 1024 * 1024
-MAX_TOTAL_BYTES = 128 * 1024 * 1024
-MAX_FILES = 512
-MAX_MANIFEST_BYTES = 128 * 1024
-GENERATION = re.compile(r"g-[0-9a-f]{32}\Z")
-SEGMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}\Z")
+from scripts import private_dataset_contract as contract
+from scripts.private_dataset_contract import (
+    MAX_FILE_BYTES,
+    MAX_FILES,
+    MAX_MANIFEST_BYTES,
+    MAX_TOTAL_BYTES,
+    ContractError,
+    encode_manifest,
+)
+
+__all__ = [
+    "MAX_FILES",
+    "MAX_FILE_BYTES",
+    "MAX_MANIFEST_BYTES",
+    "MAX_TOTAL_BYTES",
+    "ManifestError",
+    "build_manifest",
+    "encode_manifest",
+    "validate_path",
+]
 
 
-class ManifestError(ValueError):
-    """A manifest input violates the private generation contract."""
+class ManifestError(ContractError):
+    """A manifest input violates the private generation contract.
+
+    Subclasses [ContractError] so a caller that catches either name keeps working.
+    """
+
+
+def _contract(operation):
+    """Run ``operation`` and re-raise a contract violation as a [ManifestError]."""
+    try:
+        return operation()
+    except ContractError:
+        raise ManifestError("Invalid dataset path or generation.") from None
 
 
 def validate_path(path: str) -> str:
-    if not isinstance(path, str) or len(path) > 512 or not path.endswith(".json"):
-        raise ManifestError("Invalid dataset path.")
-    segments = path.split("/")
-    if not segments or any(not SEGMENT.fullmatch(segment) or segment in (".", "..") for segment in segments):
-        raise ManifestError("Invalid dataset path.")
-    return path
+    """Validate one dataset path; raises [ManifestError] (a [ContractError])."""
+    return _contract(lambda: contract.validate_path(path))
+
+
+def validate_generation(generation: str) -> str:
+    """Validate a generation identifier; raises [ManifestError] (a [ContractError])."""
+    return _contract(lambda: contract.validate_generation(generation))
 
 
 def _measure(root_fd: int, path: str) -> tuple[int, str]:
@@ -70,11 +94,10 @@ def _measure(root_fd: int, path: str) -> tuple[int, str]:
 
 def build_manifest(root: Path, generation: str, expected_paths: list[str]) -> dict:
     """Hash an explicit expected set; the caller owns semantic and set validation."""
-    if not isinstance(generation, str) or not GENERATION.fullmatch(generation):
-        raise ManifestError("Invalid generation identifier.")
-    if not expected_paths or len(expected_paths) > MAX_FILES:
+    _contract(lambda: contract.validate_generation(generation))
+    if not isinstance(expected_paths, (list, tuple)) or not expected_paths or len(expected_paths) > MAX_FILES:
         raise ManifestError("Invalid dataset count.")
-    paths = [validate_path(path) for path in expected_paths]
+    paths = [_contract(lambda path=path: contract.validate_path(path)) for path in expected_paths]
     if len(paths) != len(set(paths)):
         raise ManifestError("Duplicate dataset path.")
     try:
@@ -96,8 +119,3 @@ def build_manifest(root: Path, generation: str, expected_paths: list[str]) -> di
     if len(encode_manifest(result)) > MAX_MANIFEST_BYTES:
         raise ManifestError("Manifest exceeds size limit.")
     return result
-
-
-def encode_manifest(manifest: dict) -> bytes:
-    """Canonical UTF-8 JSON bytes for hashing, storage and deterministic tests."""
-    return json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")

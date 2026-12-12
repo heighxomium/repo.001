@@ -54,7 +54,12 @@ fun HomeScreen(
     onLaunchWidget: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
     onHeroClick: (Int) -> Unit,
-    onOpenDataStatus: () -> Unit = {}
+    onOpenDataStatus: () -> Unit = {},
+    /**
+     * False while the session is locked: Home stays reachable but shows the "no datasets" shell
+     * (empty guide, empty hero row) instead of any dataset-derived content (contract §8.3).
+     */
+    hasDatasetAccess: Boolean = true
 ) {
     val roles = remember { RoleTypes.roles }
     val typeIds = remember(guide) { guide?.types?.map { it.id }.orEmpty() }

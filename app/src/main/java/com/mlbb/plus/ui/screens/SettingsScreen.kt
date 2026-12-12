@@ -39,11 +39,13 @@ import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.IconTile
+import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.BackgroundStartSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
@@ -61,7 +63,14 @@ internal fun SettingsScreen(
     integrityRunning: Boolean = false,
     onRunIntegrityChecks: () -> Unit = {},
     openDataStatusRequest: Int = 0,
-    onOpenDataStatusConsumed: () -> Unit = {}
+    onOpenDataStatusConsumed: () -> Unit = {},
+    /**
+     * The access state, or null for the reduced view. Settings is reachable while locked, but it
+     * must not show dataset health, per-file versions, the update control or the open-signup test
+     * notice then -- those all describe data the user cannot see (contract §8.3).
+     */
+    access: DatasetAccessUiState? = null,
+    onSignOut: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -84,6 +93,8 @@ internal fun SettingsScreen(
             onRunIntegrityChecks = onRunIntegrityChecks,
             openDataStatusRequest = openDataStatusRequest,
             onOpenDataStatusConsumed = onOpenDataStatusConsumed,
+            access = access,
+            onSignOut = onSignOut,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -103,6 +114,9 @@ private fun SettingsContent(
     onRunIntegrityChecks: () -> Unit,
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
+    /** Null or approved renders the dataset sections; anything else renders the locked card. */
+    access: DatasetAccessUiState? = null,
+    onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -392,12 +406,24 @@ private fun SettingsContent(
                 }
             }
 
-            RawDownloadTestCard()
-
-            DataFilesSection(
-                dataSnapshot = dataSnapshot,
-                openRequest = openDataStatusRequest
-            )
+            if (access == null || access.permitsProtectedContent) {
+                DataFilesSection(
+                    dataSnapshot = dataSnapshot,
+                    openRequest = openDataStatusRequest
+                )
+            } else {
+                AppCard(modifier = Modifier.testTag("settings_access_locked")) {
+                    SectionHeader(title = stringResource(R.string.access_status_title))
+                    Text(
+                        text = stringResource(R.string.settings_locked_data_notice),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    AppButton(
+                        onClick = onSignOut,
+                        modifier = Modifier.padding(top = AppDimens.Space8)
+                    ) { Text(stringResource(R.string.access_sign_out)) }
+                }
+            }
 
             Text(
                 text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),

@@ -19,6 +19,12 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.GameDataRepositories
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
+import com.mlbb.plus.ui.model.access.DatasetRuntime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import com.mlbb.plus.ui.widgets.JetOverlay
 import com.mlbb.plus.ui.widgets.FloatingGuide
@@ -35,6 +41,15 @@ class WidgetOverlayService : Service() {
     private var overlayInitialized = false
     private lateinit var dataSnapshot: GameDataSnapshot
 
+    /**
+     * Access gate for the overlay (contract §8.3). The widget is a protected surface: it renders
+     * hero guides from the dataset, so it may only run while the session holds a fresh approval.
+     * The check runs on start and on every recheck tick; when it fails the overlay is hidden and
+     * the service stops itself, instead of leaving the last-rendered guide on screen.
+     */
+    private lateinit var runtime: DatasetRuntime
+    private var accessJob: Job? = null
+
     override fun onCreate() {
         super.onCreate()
         // Same launch gate as MainActivity: the overlay is the app's whole point, so a
@@ -44,6 +59,7 @@ class WidgetOverlayService : Service() {
             throw IllegalStateException(reason)
         }
         createChannel()
+        runtime = DatasetRuntime.get(applicationContext)
         // Enter foreground before loading/indexing assets: service startup must not wait on data IO.
         ServiceCompat.startForeground(
             this,
@@ -57,8 +73,14 @@ class WidgetOverlayService : Service() {
             }
         )
 
-        // Service can start without MainActivity; load through the shared repository and
-        // retain one consistent guide snapshot for role/type validation during this service run.
+        if (!runtime.isApprovedNow()) {
+            // Starting without a fresh approval (e.g. a sticky restart after the approval aged
+            // out while the device was asleep) must not render anything dataset-derived.
+            stopSelf()
+            return
+        }
+        // Service can start without MainActivity; load through the shared repository only after
+        // the approval above, and retain one consistent guide snapshot for this service run.
         val repository = GameDataRepositories.default
         repository.load(this)
         dataSnapshot = repository.snapshot
@@ -77,6 +99,14 @@ class WidgetOverlayService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // Every start, including a system restart with a null intent, re-checks the gate: a
+        // START_STICKY restart after a reboot or a process death must not bypass it.
+        if (!runtime.isApprovedNow()) {
+            notifyLocked()
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        startAccessWatch()
 
         // The intent is null when the system restarts a START_STICKY service: fall back to the last known role.
         val requestedRole = intent?.getStringExtra(EXTRA_ROLE) ?: currentRole
@@ -110,7 +140,29 @@ class WidgetOverlayService : Service() {
         return START_STICKY
     }
 
+    /**
+     * Follows the access state for as long as the overlay runs. The state is already refreshed by
+     * the periodic recheck in `DatasetRuntime`; this observer only enforces the result, so there
+     * is one policy and one clock.
+     */
+    private fun startAccessWatch() {
+        if (accessJob != null) return
+        accessJob = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
+            runtime.uiAccess.collect { state ->
+                if (!state.permitsProtectedContent) {
+                    // Locked: hide first (never leave the guide visible), then stop the service.
+                    JetOverlay.hide()
+                    markRunning(false)
+                    notifyLocked()
+                    stopSelf()
+                }
+            }
+        }
+    }
+
     override fun onDestroy() {
+        accessJob?.cancel()
+        accessJob = null
         markRunning(false)
         JetOverlay.hide()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -155,6 +207,31 @@ class WidgetOverlayService : Service() {
             .build()
     }
 
+    /**
+     * Replaces the running notification with a terminal "locked" one before the service stops, so
+     * the notification shade cannot keep advertising a widget that is no longer authorised.
+     */
+    private fun notifyLocked() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java)?.notify(
+            LOCKED_NOTIFICATION_ID,
+            NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle(getString(R.string.notif_access_locked_title))
+                .setContentText(getString(R.string.notif_access_locked_text))
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        this,
+                        2,
+                        Intent(this, MainActivity::class.java),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    )
+                )
+                .setAutoCancel(true)
+                .build()
+        )
+    }
+
     private fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -190,5 +267,8 @@ class WidgetOverlayService : Service() {
 
         /** Single foreground notification id, shared by every notify() call. */
         private const val NOTIFICATION_ID = 1
+
+        /** Separate id so the locked notice survives the foreground notification removal. */
+        private const val LOCKED_NOTIFICATION_ID = 2
     }
 }

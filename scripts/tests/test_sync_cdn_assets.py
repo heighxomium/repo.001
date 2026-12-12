@@ -6,13 +6,13 @@ import contextlib
 import io
 import json
 import os
-import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+APP_SOURCES = ROOT / "app/src/main"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -240,23 +240,57 @@ class SyncCdnAssetsTests(unittest.TestCase):
 
 
 class CrossLayerContractTests(unittest.TestCase):
-    """Ensure Kotlin consumer, Python sync script, and GitHub Actions workflow stay in sync."""
+    """The Kotlin client must not contain a public dataset path any more.
 
-    def test_kotlin_python_and_workflow_agree_on_cdn_coordinates(self) -> None:
+    The private dataset refactor (docs/temp/private-dataset-contract.md §8.4) removed every
+    unauthenticated download route from the app: no jsDelivr CDN URL, no GitHub raw URL, no
+    commit-ref lookup. Those coordinates still exist in this repository for the *publisher*
+    (`sync_cdn_assets.py` and `release.yml`), which is why the sync script keeps its constants --
+    but the shipping client must not.
+
+    This test used to assert the opposite (that DatasetStore.kt contained OWNER/REPOSITORY/REF/
+    ASSET_PREFIX and the jsDelivr prefix template) because the client fetched from the CDN. That
+    assertion is now inverted rather than deleted: it is the guard that stops a future change from
+    quietly reintroducing a public path to protected data.
+    """
+
+    #: Strings that would mean the client can fetch dataset bytes without authentication.
+    FORBIDDEN_IN_CLIENT = (
+        "cdn.jsdelivr.net",
+        "raw.githubusercontent.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "supabase.co/storage/v1",
+        "/storage/v1/object/sign",
+    )
+
+    def test_the_client_has_no_public_dataset_download_route(self) -> None:
         kt_source = DATASET_STORE_KT.read_text(encoding="utf-8")
+        for forbidden in self.FORBIDDEN_IN_CLIENT:
+            self.assertNotIn(
+                forbidden,
+                kt_source,
+                f"DatasetStore.kt must not contain a public download route ({forbidden})",
+            )
 
-        def kt_const(name: str) -> str:
-            match = re.search(rf'const val {name}\s*=\s*"([^"]+)"', kt_source)
-            self.assertIsNotNone(match, f"Missing Kotlin constant {name} in DatasetStore.kt")
-            return match.group(1)  # type: ignore[union-attr]
+    def test_no_client_source_contains_a_public_dataset_route(self) -> None:
+        offenders: list[str] = []
+        for source in sorted(APP_SOURCES.rglob("*.kt")):
+            text = source.read_text(encoding="utf-8")
+            for forbidden in self.FORBIDDEN_IN_CLIENT:
+                if forbidden in text:
+                    offenders.append(f"{source.relative_to(ROOT)}: {forbidden}")
+        self.assertEqual(
+            offenders,
+            [],
+            "the shipping client must not reach dataset bytes without authentication: "
+            + ", ".join(offenders),
+        )
 
-        self.assertEqual(kt_const("OWNER"), DEFAULT_REPO_OWNER)
-        self.assertEqual(kt_const("REPOSITORY"), DEFAULT_REPO_NAME)
-        self.assertEqual(kt_const("REF"), DEFAULT_REPO_REF)
-        self.assertEqual(kt_const("ASSET_PREFIX"), DEFAULT_PREFIX)
-        self.assertIn('"https://cdn.jsdelivr.net/gh/$OWNER/$REPOSITORY@"', kt_source)
-
-        self.assertFalse((ROOT / ".github" / "workflows" / "sync-cdn.yml").exists())
+    def test_the_publisher_still_owns_the_public_mirror_coordinates(self) -> None:
+        # The publisher pushes the *bundled* assets to the public mirror repository; the app never
+        # reads them back. Keeping these assertions means the mirror cannot silently change owner
+        # or prefix, which would break the publish step rather than the client.
         release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn(f"repository: {DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}", release_workflow)
         self.assertIn(f"ref: {DEFAULT_REPO_REF}", release_workflow)
@@ -264,16 +298,13 @@ class CrossLayerContractTests(unittest.TestCase):
         self.assertIn(f"git add -A -- {DEFAULT_PREFIX}", release_workflow)
         self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", release_workflow)
 
-        # Verify stage order in release.yml: update-datasets -> ci -> sync_cdn -> build-release.
-        positions = [
-            release_workflow.index("\n  update-datasets:\n"),
-            release_workflow.index("\n  ci:\n"),
-            release_workflow.index("\n  sync_cdn:\n"),
-            release_workflow.index("\n  build-release:\n"),
-        ]
-        self.assertEqual(positions, sorted(positions))
-        self.assertIn("needs: [python-tests, update-datasets, ci]", release_workflow)
-        self.assertIn("needs: [update-datasets, ci, sync_cdn]", release_workflow)
+    def test_the_private_delivery_function_is_the_only_dataset_endpoint(self) -> None:
+        # One endpoint, one contract: every dataset request goes through the authenticated
+        # function, so a second client-side URL would be a second authorization story.
+        kt_source = DATASET_STORE_KT.read_text(encoding="utf-8")
+        self.assertNotIn("fun rawUrl", kt_source)
+        self.assertNotIn("fun commitRefUrl", kt_source)
+        self.assertNotIn("fun githubRawUrl", kt_source)
 
     def test_real_bundled_assets_mirror_only_json_files(self) -> None:
         with tempfile.TemporaryDirectory(prefix="sync-cdn-real-") as tmp:

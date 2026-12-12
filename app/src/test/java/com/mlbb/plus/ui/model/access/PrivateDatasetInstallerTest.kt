@@ -1,0 +1,257 @@
+package com.mlbb.plus.ui.model.access
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.security.MessageDigest
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * The installer's guarantees, with a fake transport and a recording store.
+ *
+ * Robolectric supplies a real `filesDir` so the staging-directory behaviour (created, then always
+ * removed) is exercised on a filesystem; the [DatasetStore] semantic validation is replaced by a
+ * recorder because it needs the real bundled assets, which this layer must not depend on.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class PrivateDatasetInstallerTest {
+    private lateinit var context: Context
+    private lateinit var transport: FakeTransport
+    private lateinit var store: RecordingStore
+    private var approved = true
+    private var token: String? = "token-abc"
+
+    private val generation = "g-0123456789abcdef0123456789abcdef"
+    private val paths = listOf("a/one.json", "b/two.json", "c/three.json")
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        transport = FakeTransport(generation, paths)
+        store = RecordingStore(paths)
+        File(context.filesDir, "mlbb-dataset-staging").deleteRecursively()
+    }
+
+    @After
+    fun tearDown() {
+        File(context.filesDir, "mlbb-dataset-staging").deleteRecursively()
+    }
+
+    private fun installer() = PrivateDatasetInstaller(transport, store).apply {
+        bindSession(token = { this@PrivateDatasetInstallerTest.token }, approvalIsCurrent = { approved })
+    }
+
+    @Test
+    fun aCompleteVerifiedGenerationIsInstalled() = runTest {
+        val outcome = installer().update(context)
+        assertTrue("expected Installed, got $outcome", outcome is InstallOutcome.Installed)
+        outcome as InstallOutcome.Installed
+        assertEquals(generation, outcome.generation)
+        assertEquals(paths.size, outcome.files)
+        assertEquals(paths.toSet(), store.installed.keys)
+        assertEquals(paths, transport.requestedPaths)
+        // Every request used the same pinned generation.
+        assertEquals(setOf(generation), transport.requestedGenerations.toSet())
+    }
+
+    @Test
+    fun stagingIsRemovedAfterASuccessfulInstall() = runTest {
+        installer().update(context)
+        assertFalse(File(context.filesDir, "mlbb-dataset-staging").exists())
+    }
+
+    @Test
+    fun stagingIsRemovedAfterAFailureToo() = runTest {
+        transport.failPath = "b/two.json"
+        val outcome = installer().update(context)
+        assertTrue(outcome is InstallOutcome.Failed)
+        assertFalse("a failed download must not leave a partial staging tree", File(context.filesDir, "mlbb-dataset-staging").exists())
+        assertTrue(store.installed.isEmpty())
+    }
+
+    @Test
+    fun withoutATokenNothingIsDownloaded() = runTest {
+        token = null
+        val outcome = installer().update(context)
+        assertTrue(outcome is InstallOutcome.Unavailable)
+        assertTrue(transport.calls.isEmpty())
+    }
+
+    @Test
+    fun withoutACurrentApprovalNothingIsDownloaded() = runTest {
+        approved = false
+        val outcome = installer().update(context)
+        assertEquals(InstallOutcome.Failed("approval is not current"), outcome)
+        assertTrue(transport.calls.isEmpty())
+    }
+
+    @Test
+    fun aWrongDigestAbortsTheWholeInstall() = runTest {
+        transport.corruptPath = "c/three.json"
+        val outcome = installer().update(context)
+        assertTrue("expected Failed, got $outcome", outcome is InstallOutcome.Failed)
+        assertTrue(store.installed.isEmpty())
+    }
+
+    @Test
+    fun aShortBodyAbortsTheWholeInstall() = runTest {
+        transport.shortBodyPath = "a/one.json"
+        val outcome = installer().update(context)
+        assertTrue(outcome is InstallOutcome.Failed)
+        assertTrue(store.installed.isEmpty())
+    }
+
+    @Test
+    fun aBodyLongerThanDeclaredAbortsImmediately() = runTest {
+        transport.oversizedPath = "a/one.json"
+        val outcome = installer().update(context)
+        assertTrue(outcome is InstallOutcome.Failed)
+        assertTrue(store.installed.isEmpty())
+    }
+
+    @Test
+    fun anUnexpectedPathInTheManifestIsRefusedBeforeAnyDownload() = runTest {
+        transport.manifestPaths = paths + "catalog/extra.json"
+        val outcome = installer().update(context)
+        assertTrue("expected Failed, got $outcome", outcome is InstallOutcome.Failed)
+        assertTrue("no file request may be made", transport.requestedPaths.isEmpty())
+        assertTrue(store.installed.isEmpty())
+    }
+
+    @Test
+    fun aMissingPathInTheManifestIsRefusedBeforeAnyDownload() = runTest {
+        transport.manifestPaths = paths.drop(1)
+        val outcome = installer().update(context)
+        assertTrue(outcome is InstallOutcome.Failed)
+        assertTrue(transport.requestedPaths.isEmpty())
+    }
+
+    @Test
+    fun notApprovedAndRevokedAreDistinguished() = runTest {
+        transport.manifestFailure = ManifestResponse.NotApproved
+        assertTrue(installer().update(context) is InstallOutcome.Denied)
+        transport.manifestFailure = ManifestResponse.Revoked
+        val revoked = installer().update(context) as InstallOutcome.Denied
+        assertTrue(revoked.revoked)
+        // Only the revoked branch may be acted on destructively.
+        transport.manifestFailure = ManifestResponse.NotApproved
+        assertFalse((installer().update(context) as InstallOutcome.Denied).revoked)
+    }
+
+    @Test
+    fun anApprovalThatLapsesMidTransferStopsTheInstall() = runTest {
+        val installer = installer()
+        transport.beforeFile = { path ->
+            if (path == "b/two.json") approved = false
+        }
+        val outcome = installer.update(context)
+        assertEquals(InstallOutcome.Failed("approval expired during the transfer"), outcome)
+        assertTrue(store.installed.isEmpty())
+        // The third file was never requested.
+        assertFalse(transport.requestedPaths.contains("c/three.json"))
+    }
+
+    @Test
+    fun anApprovalThatLapsesBeforeTheInstallStopsIt() = runTest {
+        val installer = installer()
+        transport.beforeFile = { path -> if (path == "c/three.json") approved = false }
+        transport.afterFile = { approved = false }
+        val outcome = installer.update(context)
+        assertTrue("expected Failed, got $outcome", outcome is InstallOutcome.Failed)
+        assertTrue("nothing may be installed without a current approval", store.installed.isEmpty())
+    }
+
+    @Test
+    fun aTransportFailureNeverInstallsAPartialSet() = runTest {
+        transport.failPath = "a/one.json"
+        val outcome = installer().update(context)
+        assertTrue(outcome is InstallOutcome.Failed)
+        assertTrue(store.installed.isEmpty())
+    }
+
+    // ---------------------------------------------------------------------------------------
+
+    /** Records what reached the store so a test can assert nothing was installed. */
+    private class RecordingStore(private val expected: List<String>) : DatasetStoreOperations {
+        var installed: Map<String, ByteArray> = emptyMap()
+        override fun expectedPaths(): List<String> = expected
+        override fun installGeneration(context: Context, downloaded: Map<String, ByteArray>) {
+            installed = downloaded
+        }
+    }
+
+    /** Fake transport: serves the manifest and bodies the test corrupts on demand. */
+    private class FakeTransport(generation: String, paths: List<String>) : DatasetTransport {
+        var manifestPaths: List<String> = paths
+        var manifestFailure: ManifestResponse? = null
+        var failPath: String? = null
+        var corruptPath: String? = null
+        var shortBodyPath: String? = null
+        var oversizedPath: String? = null
+        var beforeFile: (String) -> Unit = {}
+        var afterFile: () -> Unit = {}
+
+        val calls = mutableListOf<String>()
+        val requestedPaths = mutableListOf<String>()
+        val requestedGenerations = mutableListOf<String>()
+
+        private val generation = generation
+        private val bodies: Map<String, ByteArray> = paths.associateWith { path ->
+            "{\"path\":\"$path\"}".toByteArray()
+        }
+
+        override fun access(token: String): AccessResponse {
+            calls += "access"
+            return AccessResponse.Approved(200)
+        }
+
+        override fun manifest(token: String): ManifestResponse {
+            calls += "manifest"
+            manifestFailure?.let { return it }
+            val entries = manifestPaths.map { path ->
+                val body = bodyFor(path)
+                PrivateDatasetContract.Entry(path, body.size.toLong(), sha256(body))
+            }
+            val manifest = PrivateDatasetContract.Manifest(generation, entries)
+            return ManifestResponse.Ok(manifest, manifest.canonicalJson())
+        }
+
+        override fun openFile(token: String, generation: String, path: String, expectedSize: Long): FileResponse {
+            calls += "file:$path"
+            requestedPaths += path
+            requestedGenerations += generation
+            beforeFile(path)
+            if (path == failPath) return FileResponse.Unavailable("boom")
+            return try {
+                var bytes = bodyFor(path)
+                if (path == corruptPath) {
+                    bytes = bytes.copyOf().also { it[0] = 'X'.code.toByte() }
+                } else if (path == shortBodyPath) {
+                    bytes = bytes.copyOf(bytes.size - 1)
+                } else if (path == oversizedPath) {
+                    bytes = bytes + byteArrayOf('x'.code.toByte())
+                }
+                FileResponse.Bytes(sha256(bodyFor(path)), bytes.size.toLong(), ByteArrayInputStream(bytes))
+            } finally {
+                afterFile()
+            }
+        }
+
+        /** A body for any path, including one the manifest advertises but the expected set lacks. */
+        private fun bodyFor(path: String): ByteArray = bodies[path] ?: "{\"path\":\"$path\"}".toByteArray()
+
+        private fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+}

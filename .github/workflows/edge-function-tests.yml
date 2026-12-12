@@ -24,5 +24,23 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Test test-only download function
+      - name: Test edge functions
         run: node --experimental-strip-types --test supabase/functions/tests/*.test.mjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # The deployed function is the single-file esbuild bundle, not the source tree. Rebuild it
+      # here so a source edit that was never bundled fails the pull request instead of shipping a
+      # function that does not contain the change.
+      # `.tooling/` is gitignored (it only holds a local esbuild + tsc install), so CI installs
+      # esbuild itself; the build script falls back to the `esbuild` on PATH.
+      - name: Install esbuild
+        run: npm install -g esbuild
+      - name: Build the private dataset function bundle
+        run: python3 scripts/build_private_dataset_function.py
+      - name: Confirm the bundle is byte-stable
+        run: |
+          sha256sum build/private-dataset/dataset-delivery.ts
+          cp build/private-dataset/dataset-delivery.ts /tmp/first-bundle.ts
+          python3 scripts/build_private_dataset_function.py
+          cmp /tmp/first-bundle.ts build/private-dataset/dataset-delivery.ts

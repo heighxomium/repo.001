@@ -28,3 +28,14 @@ internal data class GameDataSnapshot(
     val itemGuideIndex: Map<String, List<ItemGuideRef>> = emptyMap(),
     val heroesByCoreItem: Map<Int, List<Hero>> = emptyMap()
 )
+
+
+/**
+ * The value a screen may compose while the session is locked (contract §8.3).
+ *
+ * It is the same shape as "nothing has been loaded yet", so locked Home/Settings code paths that
+ * already handle an empty dataset keep working, and no dataset-derived list, count, guide, index
+ * or detail callback can be read from it. It is `internal` data, not authorization: the real
+ * authorization decision is the server's, and the app never installs data while locked.
+ */
+internal val EmptyGameDataSnapshot = GameDataSnapshot()

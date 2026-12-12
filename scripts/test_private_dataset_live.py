@@ -112,6 +112,20 @@ def _request(url: str, headers: dict[str, str], limit: int,
         raise LiveTestFailure(f"request failed ({type(error).__name__}); the service is unreachable.") from None
 
 
+def header(headers: dict[str, str], name: str) -> str | None:
+    """Case-insensitive header lookup.
+
+    `dict(response.headers)` loses the case-insensitivity of the underlying message, and a CDN
+    may re-case header names on the way through, so a plain `headers[NAME]` is not a check --
+    it is a coin flip.
+    """
+    wanted = name.lower()
+    for key, value in headers.items():
+        if key.lower() == wanted:
+            return value
+    return None
+
+
 def call(config: Config, path: str, token: str | None, limit: int = MAX_METADATA_BYTES) -> tuple[int, bytes, dict]:
     headers = {"apikey": config.function_key, "Cache-Control": "no-cache"}
     if token:
@@ -120,7 +134,7 @@ def call(config: Config, path: str, token: str | None, limit: int = MAX_METADATA
     if len(body) > limit:
         raise LiveTestFailure(f"{path} returned more than the allowed {limit} bytes.")
     # Every answer is per-account, so no proxy may cache one caller's answer for another.
-    if "no-store" not in response_headers.get("Cache-Control", ""):
+    if "no-store" not in (header(response_headers, "Cache-Control") or ""):
         raise LiveTestFailure(f"{path} is cacheable; responses must be per-account.")
     return status, body, response_headers
 
@@ -263,8 +277,16 @@ def check_files(config: Config, token: str, generation: str, entries: list[dict]
         )
         if status != 200:
             raise LiveTestFailure(f"/file/{path} returned {describe(status, body)}.")
-        if headers.get("X-Dataset-Generation") != generation:
-            raise LiveTestFailure(f"/file/{path} was served from a different generation.")
+        served = header(headers, "X-Dataset-Generation")
+        if served is None:
+            # Say what came back rather than guessing: an absent header and a re-cased one are
+            # different bugs. Names only -- values can carry upstream detail.
+            raise LiveTestFailure(
+                f"/file/{path} did not report its generation; response headers:"
+                f" {sorted(headers)}"
+            )
+        if served != generation:
+            raise LiveTestFailure(f"/file/{path} was served from generation {served}.")
         if len(body) != entry["size"]:
             raise LiveTestFailure(f"/file/{path} returned {len(body)} bytes, expected {entry['size']}.")
         if hashlib.sha256(body).hexdigest() != entry["sha256"]:

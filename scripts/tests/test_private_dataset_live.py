@@ -284,6 +284,72 @@ def _refusing(service, document):
     return open
 
 
+class HeaderRobustnessTests(unittest.TestCase):
+    """Header names are case-insensitive; a plain dict lookup is a coin flip, not a check."""
+
+    def _config(self):
+        return live.Config(
+            origin="https://project.supabase.co", function_key="sb_publishable_test",
+            approved_email="approved@example.test", approved_password="secret",
+            unapproved_email="", unapproved_password="",
+            source=Path("scripts/testdata/private-dataset/fixtures"), generation=GENERATION,
+        )
+
+    def _source_with(self, files):
+        """A tree whose files are exactly the bytes the fake serves, so byte identity holds."""
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        for name, payload in files.items():
+            # Keys look like /file/<generation>/<path>.
+            relative = name.split(f"/file/{GENERATION}/", 1)[1]
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(payload)
+        return root
+
+    def test_a_re_cased_header_is_found(self):
+        self.assertEqual(live.header({"x-dataset-generation": "g-abc"}, "X-Dataset-Generation"), "g-abc")
+        self.assertEqual(live.header({"CACHE-CONTROL": "no-store, private"}, "Cache-Control"), "no-store, private")
+
+    def test_a_missing_header_is_none(self):
+        self.assertIsNone(live.header({"etag": "x"}, "X-Dataset-Generation"))
+
+    def test_a_re_cased_generation_header_still_passes(self):
+        # A CDN may re-case header names; that must not be reported as a different generation.
+        class ReCased(FakeService):
+            def open(self, request, timeout):
+                response = super().open(request, timeout)
+                if "x-dataset-generation" in response.headers:
+                    response.headers["x-dataset-generation"] = response.headers.pop("X-Dataset-Generation")
+                return response
+
+        service = ReCased()
+        source = self._source_with(service.files)
+        with patch.object(live, "build_opener", return_value=Opener(service)):
+            live.run(live.Config(**{**self._config().__dict__, "source": source}), "token-ok")
+
+    def test_an_absent_header_names_the_headers_that_did_arrive(self):
+        class NoGenerationHeader(FakeService):
+            def open(self, request, timeout):
+                response = super().open(request, timeout)
+                response.headers.pop("X-Dataset-Generation", None)
+                return response
+
+        config = live.Config(
+            origin="https://project.supabase.co", function_key="sb_publishable_test",
+            approved_email="approved@example.test", approved_password="secret",
+            unapproved_email="", unapproved_password="",
+            source=Path("scripts/testdata/private-dataset/fixtures"), generation=GENERATION,
+        )
+        with patch.object(live, "build_opener", return_value=Opener(NoGenerationHeader())), \
+                self.assertRaises(live.LiveTestFailure) as caught:
+            live.run(config, "token-ok")
+        self.assertIn("did not report its generation", str(caught.exception))
+        # It names what did arrive, so an absent header is distinguishable from a re-cased one.
+        self.assertIn("response headers:", str(caught.exception))
+
+
 class StatusDescriptionTests(unittest.TestCase):
     """A 503 must say which check failed; that is the whole point of the reason code."""
 

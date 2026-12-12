@@ -14,6 +14,7 @@ from scripts import private_dataset_publish as publish
 from scripts import publish_private_dataset as cli
 
 GENERATION = "g-" + "c" * 32
+DEFAULT_ORIGIN_UNDER_TEST = "https://project.supabase.co"
 
 
 class FakePublisher:
@@ -287,6 +288,62 @@ class CredentialTests(unittest.TestCase):
         request = captured[0]
         self.assertNotIn("sb_secret_value", request.full_url)
         self.assertEqual(request.get_header("Apikey"), "sb_secret_value")
+
+
+class ReadBackLimitTests(unittest.TestCase):
+    """A read-back must be able to verify a whole dataset file, not just a manifest-sized one.
+
+    Every response used to be read with a manifest-sized cap, so read-back verification of any
+    file over 128 KiB compared a truncated body against the manifest and failed. The real publish
+    hit this on heroes/academy.json (395,391 bytes) after uploading 74 files.
+    """
+
+    def _publisher_with_body(self, body, requested_limits):
+        class Response:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read(self, limit):
+                requested_limits.append(limit)
+                return body[:limit]
+
+        class Opener:
+            def open(self, request, timeout):
+                return Response()
+
+        # Stay patched for the whole test: the call happens after this helper returns.
+        patcher = patch.object(publish, "build_opener", return_value=Opener())
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return publish.Publisher(DEFAULT_ORIGIN_UNDER_TEST, "sb_secret_test_value")
+
+    def test_a_file_larger_than_the_manifest_limit_reads_back_whole(self):
+        body = b"x" * (contract.MAX_MANIFEST_BYTES * 2 + 17)
+        limits = []
+        returned = self._publisher_with_body(body, limits).read_back(
+            f"datasets/{GENERATION}/files/heroes/academy.json", len(body)
+        )
+        self.assertEqual(returned, body)
+        self.assertEqual(len(returned), len(body))
+        self.assertGreater(limits[0], contract.MAX_MANIFEST_BYTES)
+
+    def test_a_body_past_its_limit_is_reported_not_silently_truncated(self):
+        limits = []
+        publisher = self._publisher_with_body(b"y" * 500, limits)
+        with self.assertRaises(publish.PublishError) as caught:
+            publisher.read_back(f"datasets/{GENERATION}/files/big.json", 400)
+        self.assertIn("exceeded its size limit", str(caught.exception))
+
+    def test_the_default_cap_still_bounds_metadata_calls(self):
+        limits = []
+        publisher = self._publisher_with_body(b"{}", limits)
+        publisher._send("GET", "/rest/v1/dataset_active_generation")
+        self.assertEqual(limits[0], contract.MAX_MANIFEST_BYTES + 1)
 
 
 class CliTests(unittest.TestCase):

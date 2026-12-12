@@ -101,7 +101,17 @@ def main(argv: list[str] | None = None) -> int:
     except publish.PublishError as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
-    summary = {"activated": result.activated, "dry_run": result.dry_run, "epoch": result.epoch, **result.summary()}
+    # `Result.summary` is a field holding the plan's counts; calling it raised TypeError, so a
+    # successful dry run printed no summary at all and exited 1 (the CLI's failure path never
+    # returned, so its own tests -- which never went through main() -- did not catch it).
+    summary = {
+        "activated": result.activated,
+        "dry_run": result.dry_run,
+        "epoch": result.epoch,
+        **result.summary,
+    }
+    # A stable, machine-readable line so a workflow can show the result without parsing prose.
+    print("PUBLISH_SUMMARY " + json.dumps(summary, sort_keys=True))
     print(json.dumps(summary, indent=2))
     return 0
 

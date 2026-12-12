@@ -217,7 +217,14 @@ class LiveSweepTests(unittest.TestCase):
     def test_missing_configuration_is_reported_not_guessed(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaises(live.LiveTestFailure) as caught:
             live.Config.from_env()
-        self.assertIn("Missing required configuration", str(caught.exception))
+        self.assertIn("SUPABASE_PUBLISHABLE_KEY", str(caught.exception))
+
+    def test_the_origin_defaults_like_the_publisher_but_the_key_never_does(self):
+        with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
+            self.assertEqual(live.Config.from_env().origin, live.DEFAULT_ORIGIN)
+        with patch.dict(os.environ, {"SUPABASE_URL": ""}, clear=True), \
+                self.assertRaises(live.LiveTestFailure):
+            live.Config.from_env()
 
     def test_a_plain_http_origin_is_refused(self):
         with patch.dict(os.environ, {"SUPABASE_URL": "http://project.supabase.co",

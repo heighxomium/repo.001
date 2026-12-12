@@ -35,6 +35,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 TIMEOUT_SECONDS = 20.0
 MAX_METADATA_BYTES = 256 * 1024
+# The project origin is not a secret -- it is baked into the app's build config -- so it has the
+# same default as the publisher's. Only the keys are configuration.
+DEFAULT_ORIGIN = "https://gtevquouqrbubcimpnmn.supabase.co"
 FUNCTION = "/functions/v1/dataset-delivery"
 SCHEMA_VERSION = 1
 
@@ -61,11 +64,10 @@ class Config:
 
     @classmethod
     def from_env(cls) -> Config:
-        required = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
-        missing = [name for name in required if not os.environ.get(name, "").strip()]
-        if missing:
-            raise LiveTestFailure(f"Missing required configuration: {', '.join(missing)}.")
-        parsed = urlsplit(os.environ["SUPABASE_URL"].strip())
+        if not os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip():
+            raise LiveTestFailure("Missing required configuration: SUPABASE_PUBLISHABLE_KEY.")
+        origin_env = os.environ.get("SUPABASE_URL", "").strip() or DEFAULT_ORIGIN
+        parsed = urlsplit(origin_env)
         if parsed.scheme != "https" or not parsed.netloc.endswith(".supabase.co"):
             raise LiveTestFailure("SUPABASE_URL must be an HTTPS project origin on supabase.co.")
         return cls(

@@ -296,14 +296,64 @@ def test_function(config: Config, approved: str, mode: str) -> None:
     raise TestFailure("Timed out waiting for function denial. Restore approval.")
 
 
+def access_response(config: Config, token: str | None) -> tuple[int, str]:
+    headers = {"apikey": config.publishable_key, "Cache-Control": "no-cache"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    status, body = request(config.url + "/functions/v1/dataset-access", headers)
+    try:
+        value = json.loads(body).get("status")
+    except (ValueError, AttributeError, TypeError):
+        raise TestFailure("Access endpoint returned invalid JSON.") from None
+    if not isinstance(value, str):
+        raise TestFailure("Access endpoint returned an invalid status.")
+    return status, value
+
+
+def test_access_endpoint(config: Config, approved: str, mode: str) -> None:
+    unapproved = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
+    for label, token, expected in (
+        ("approved", approved, (200, "approved")),
+        ("unapproved", unapproved, (403, "not_approved")),
+        ("unsigned-in", None, (401, "unauthorized")),
+    ):
+        if access_response(config, token) != expected:
+            raise TestFailure(f"Access endpoint {label} check failed.")
+        print(f"PASS access {label}: HTTP {expected[0]}", flush=True)
+    if mode == "access_approved":
+        return
+    expiry = token_expiry(approved)
+    if expiry <= time.time() + 60:
+        raise TestFailure("Session expires too soon to test revocation.")
+    print("READY: Set test-phase approval to revoked; requests reuse the SAME session.", flush=True)
+    started = time.monotonic()
+    while time.monotonic() - started < 600:
+        time.sleep(5)
+        if time.time() + 10 >= expiry:
+            raise TestFailure("Session expiring; result inconclusive.")
+        status = access_response(config, approved)
+        if status == (403, "access_revoked"):
+            print(f"PASS explicit same-session revocation after {int(time.monotonic() - started)} seconds.",
+                  flush=True)
+            print("Restore test-phase approval and rerun access_approved.", flush=True)
+            return
+        if status != (200, "approved"):
+            raise TestFailure("Access revocation result inconclusive; restore test-phase approval.")
+    raise TestFailure("Timed out waiting for revocation; restore test-phase approval.")
+
+
 def run(config: Config, access_state: str = "approved") -> None:
     if access_state not in (
         "approved", "revoked", "existing_session", "cache_diagnostics",
         "function_approved", "function_existing_session", "direct_denied",
+        "access_approved", "access_existing_session",
     ):
         raise TestFailure("Invalid expected access state.")
     # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")
+    if access_state in ("access_approved", "access_existing_session"):
+        test_access_endpoint(config, approved, access_state)
+        return
     if access_state == "direct_denied":
         for cache_bust in (False, True):
             status, body = download(config, approved, cache_bust=cache_bust)

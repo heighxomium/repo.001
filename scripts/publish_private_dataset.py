@@ -52,10 +52,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-epoch", type=int, help="refuse if the active epoch differs")
     parser.add_argument("--generation", help="fixed generation id (testing only)")
     parser.add_argument("--skip-semantic-validation", action="store_true")
+    parser.add_argument(
+        "--inspect",
+        action="store_true",
+        help="read the active generation epoch and pointer, writing nothing (needs credentials)",
+    )
     args = parser.parse_args(argv)
 
-    if args.confirm_publish and args.dry_run:
-        parser.error("Choose --dry-run or --confirm-publish, not both.")
+    if sum(bool(flag) for flag in (args.confirm_publish, args.dry_run, args.inspect)) > 1:
+        parser.error("Choose one of --dry-run, --inspect or --confirm-publish.")
     expected = (
         [line.strip() for line in args.expected_file.read_text(encoding="utf-8").splitlines() if line.strip()]
         if args.expected_file
@@ -68,9 +73,20 @@ def main(argv: list[str] | None = None) -> int:
         publisher = publish.Publisher.from_env()
     except publish.PublishError as error:
         publisher = None
-        if args.confirm_publish:
+        if args.confirm_publish or args.inspect:
             print(f"FAIL: {error}", file=sys.stderr)
             return 1
+    if args.inspect:
+        # Read-only: the operator needs the current epoch to pass --expected-epoch, and guessing it
+        # (or omitting the CAS) is how a publish overwrites a generation someone else activated.
+        assert publisher is not None
+        try:
+            epoch = publisher.current_epoch()
+        except publish.PublishError as error:
+            print(f"FAIL: {error}", file=sys.stderr)
+            return 1
+        print(json.dumps({"active_epoch": epoch, "expected_paths": len(expected)}, indent=2))
+        return 0
     try:
         result = publish.publish(
             args.source,

@@ -77,22 +77,15 @@ internal fun AppNavHost(
     // Destination-level enforcement (contract §8.3). Hiding a tab or a button is not the control:
     // a restored back stack, a deep link or a callback can still ask for a destination, so every
     // protected destination composes the lock screen instead unless the state is freshly approved.
-    val canShowDataset = access.permitsProtectedContent()
-    @Composable
-    fun Protected(content: @Composable () -> Unit) {
-        if (canShowDataset) {
-            content()
-        } else {
-            LockedDestination(
-                access = access,
-                onSignIn = onSignIn,
-                onSignUp = onSignUp,
-                onSignOut = onSignOut,
-                onRetryAccess = onRetryAccess,
-                onBack = { navigator.back() }
-            )
-        }
-    }
+    val canShowDataset = access.permitsProtectedContent
+    val locked = LockedDestinationSlot(
+        access = access,
+        onSignIn = onSignIn,
+        onSignUp = onSignUp,
+        onSignOut = onSignOut,
+        onRetryAccess = onRetryAccess,
+        onBack = { navigator.back() }
+    )
 
     NavHost(
         navController = navController,
@@ -123,7 +116,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.HeroesRoute> {
-            Protected {
+            Protected(canShowDataset, locked) {
                 HeroesScreen(
                     heroes = liveHeroes,
                     patchVersion = dataSnapshot.patchNotes.shortVersion,
@@ -134,7 +127,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.HeroDetailRoute> { entry ->
-          Protected {
+          Protected(canShowDataset, locked) {
             val route = entry.toRoute<AppRoute.HeroDetailRoute>()
             val hero = dataSnapshot.heroesById[route.heroId]
             if (hero != null) {
@@ -159,7 +152,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.ItemsRoute> {
-            Protected {
+            Protected(canShowDataset, locked) {
                 ItemsScreen(
                     items = dataSnapshot.items,
                     academy = dataSnapshot.academy,
@@ -170,7 +163,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.ItemDetailRoute> { entry ->
-          Protected {
+          Protected(canShowDataset, locked) {
             val route = entry.toRoute<AppRoute.ItemDetailRoute>()
             val item = dataSnapshot.itemsById[route.itemId]
             if (item != null) {
@@ -192,7 +185,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.PatchRoute> {
-            Protected {
+            Protected(canShowDataset, locked) {
                 PatchNotesScreen(
                     notes = dataSnapshot.patchNotes,
                     heroesById = dataSnapshot.heroesById,
@@ -225,7 +218,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.KnowledgeBaseRoute> {
-            Protected {
+            Protected(canShowDataset, locked) {
                 KnowledgeBaseScreen(
                     onBack = { navigator.back() },
                     onNavigate = { target ->
@@ -253,4 +246,45 @@ private fun UnknownRecordState(icon: ImageVector, onBack: () -> Unit) {
             onAction = onBack
         )
     }
+}
+
+/**
+ * The locked content for one protected destination, resolved once per graph build.
+ *
+ * A local `@Composable` function cannot be declared inside [AppNavHost] (Kotlin has no local
+ * annotated functions), and capturing the callbacks in a slot keeps every protected destination
+ * reading the *same* lock screen instead of six copies that could drift apart.
+ */
+internal fun LockedDestinationSlot(
+    access: DatasetAccessUiState,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onSignOut: () -> Unit,
+    onRetryAccess: () -> Unit,
+    onBack: () -> Unit
+): @Composable () -> Unit = {
+    LockedDestination(
+        access = access,
+        onSignIn = onSignIn,
+        onSignUp = onSignUp,
+        onSignOut = onSignOut,
+        onRetryAccess = onRetryAccess,
+        onBack = onBack
+    )
+}
+
+/**
+ * Composes [content] only while the session is freshly approved, and the lock screen otherwise.
+ *
+ * Every dataset-derived destination is wrapped in this, so the decision has exactly one
+ * implementation: a restored back stack, a deep link or a stale callback all land on the lock
+ * screen instead of rendering data the account may not see.
+ */
+@Composable
+internal fun Protected(
+    canShowDataset: Boolean,
+    locked: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
+    if (canShowDataset) content() else locked()
 }

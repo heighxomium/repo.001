@@ -29,6 +29,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.LoadingState
+import com.mlbb.plus.ui.screens.AccessGate
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppNavHost
@@ -43,6 +44,7 @@ import com.mlbb.plus.ui.navigation.owns
 import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -64,7 +66,7 @@ import kotlinx.coroutines.launch
 internal fun MLBBPlusApp(
     snapshotGate: GameDataSnapshotGate,
     viewModel: AppViewModel,
-    access: DatasetAccessUiState,
+    accessFlow: StateFlow<DatasetAccessUiState>,
     onSignIn: (String, String) -> Unit,
     onSignUp: (String, String) -> Unit,
     onSignOut: () -> Unit,
@@ -72,6 +74,9 @@ internal fun MLBBPlusApp(
     onLaunchWidget: (String, String) -> Boolean
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Collected here rather than in the Activity so a lock recomposes exactly the surfaces that
+    // depend on it, and so the function stays testable with a plain StateFlow.
+    val access by accessFlow.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val navController = rememberNavController()

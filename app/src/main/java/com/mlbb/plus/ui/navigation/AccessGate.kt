@@ -1,6 +1,6 @@
 package com.mlbb.plus.ui.navigation
 
-import com.mlbb.plus.ui.model.access.AccessState
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 
 /**
  * Which destinations show dataset-derived content (contract §8.3).
@@ -36,7 +36,12 @@ internal fun isProtectedRoute(route: AppRoute): Boolean = when (route) {
 
 /**
  * The single decision the UI and the widget share: only a currently approved state grants access.
- * It deliberately takes the *snapshot* (freshness re-evaluated) rather than the raw flow value, so
- * a stale approval locks even if no recheck has run yet.
+ *
+ * It lives here, on the merged UI value, and is deliberately the only extension of its name: an
+ * earlier version also declared it on [com.mlbb.plus.ui.model.access.AccessState], and Kotlin then
+ * resolves the receiver by the call site's static type, which silently rejected the UI-state call.
+ * [DatasetAccessUiState] is already derived from the coordinator's freshness-re-evaluated
+ * snapshot, so a stale approval locks here even if no recheck has run yet.
  */
-internal fun AccessState.permitsProtectedContent(): Boolean = this is AccessState.Approved
+internal fun DatasetAccessUiState.permitsProtectedContent(): Boolean =
+    phase == DatasetAccessUiState.Phase.APPROVED

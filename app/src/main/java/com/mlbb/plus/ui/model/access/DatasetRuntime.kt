@@ -120,21 +120,14 @@ internal object DatasetRuntime {
     fun isApprovedNow(): Boolean =
         if (::_coordinator.isInitialized) _coordinator.approvalIsCurrent() else false
 
-    /** Observes the gate decision; the Activity uses this to load the dataset only when allowed. */
-    fun observeAccess(listener: (Boolean) -> Unit) {
-        scope.launch {
-            uiAccess.collect { listener(it.permitsProtectedContent) }
-        }
-    }
-
     fun signIn(email: String, password: String) = _sessionManager.signIn(email, password)
 
     fun signUp(email: String, password: String) = _sessionManager.signUp(email, password)
 
     fun signOut() = _sessionManager.signOut()
 
-    /** The installer a Settings "check for updates" would use; gated by the same approval. */
-    fun installer(): PrivateDatasetInstaller = _installer
+    /** The installer "check for updates" uses; it re-checks the same approval itself. */
+    val installer: PrivateDatasetInstaller get() = _installer
 
     /**
      * Ask the server again now: a manual attempt from the locked screen covers the case where the

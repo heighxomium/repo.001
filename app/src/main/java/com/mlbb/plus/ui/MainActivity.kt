@@ -8,11 +8,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.core.net.toUri
 import com.mlbb.plus.ui.model.GameDataRepositories
 import com.mlbb.plus.ui.model.GameDataRepository
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.access.DatasetRuntime
+import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import com.mlbb.plus.ui.viewmodel.AppViewModelFactory
 
@@ -46,13 +48,17 @@ class MainActivity : ComponentActivity() {
         com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         val runtime = DatasetRuntime.get(applicationContext)
         snapshotGate = GameDataSnapshotGate { gameDataRepository.snapshot }
-        // Loading is deferred to the first approved state; see the observer installed below. A
-        // locked launch therefore never reads a single dataset file, bundled or downloaded.
-        runtime.observeAccess { approved ->
-            snapshotGate.setUnlocked(approved)
-            if (approved) {
-                gameDataRepository.load(this)
-                appViewModel.refreshDataState()
+        // Collect the one merged access value here: the composition needs the current state, and
+        // this screen is the only place that may trigger the repository load. Loading is deferred
+        // to the first approved state, so a locked launch never reads a single dataset file.
+        lifecycleScope.launch {
+            runtime.uiAccess.collect { state ->
+                val approved = state.permitsProtectedContent
+                snapshotGate.setUnlocked(approved)
+                if (approved) {
+                    gameDataRepository.load(this@MainActivity)
+                    appViewModel.refreshDataState()
+                }
             }
         }
         appViewModel.refreshDataState()
@@ -61,7 +67,7 @@ class MainActivity : ComponentActivity() {
             MLBBPlusApp(
                 snapshotGate = snapshotGate,
                 viewModel = appViewModel,
-                access = runtime.uiAccess,
+                accessFlow = runtime.uiAccess,
                 onSignIn = { email, password -> runtime.signIn(email, password) },
                 onSignUp = { email, password -> runtime.signUp(email, password) },
                 onSignOut = { runtime.signOut() },

@@ -77,6 +77,16 @@ class SupabaseAccessTests(unittest.TestCase):
             access.download(self.config, "token", cache_bust=True, response_headers={})
             self.assertRegex(request.call_args.args[0], r"/test\.txt\?diagnostic=[0-9a-f]{32}$")
 
+    def test_direct_denied_requires_both_denials(self):
+        with patch.object(access, "sign_in", return_value="approved"), patch.object(
+            access, "download", side_effect=[(404, b""), (400, b'{"statusCode":"404"}')]
+        ):
+            access.run(self.config, "direct_denied")
+        with patch.object(access, "sign_in", return_value="approved"), patch.object(
+            access, "download", return_value=(200, b"file")
+        ), self.assertRaises(access.TestFailure):
+            access.run(self.config, "direct_denied")
+
     def test_function_access_and_direct_checks(self):
         with patch.object(access, "sign_in", return_value="unapproved"), patch.object(
             access, "function_download", side_effect=[(200, b"file"), (403, b""), (401, b"")]

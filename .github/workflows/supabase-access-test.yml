@@ -14,6 +14,7 @@ on:
           - cache_diagnostics
           - function_approved
           - function_existing_session
+          - direct_denied
         default: approved
         required: true
 

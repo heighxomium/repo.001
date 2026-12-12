@@ -6,6 +6,9 @@ Everything under `temp/` is **dated or optional by design**: it records what hap
 |---|---|---|
 | `history.md` | chronology | What changed and when, "worth noting" items, the open roadmap with status, and older audits kept for reference |
 | `todo.md` | backlog + change record | Proposed feature backlog (Mobalytics-inspired companion) and the Android Release Build #148 change record |
+| `private-dataset-delivery-plan.md` | proposal | Private dataset delivery and online access refactoring plan |
+| `ARCHITECTURE.md`, `DATA_ARCHITECTURE.md`, `ENGINEERING_AUDIT.md` | engineering records | Architecture, data boundaries and audit |
+| `IMPLEMENTATION_PLAN.md`, `REPOSITORY_ASSESSMENT.md`, `REPOSITORY_STRUCTURE.md`, `TECHNICAL_DECISIONS.md` | engineering records | Plan, assessment, structure and decisions |
 | `readme.md` | this index | — |
 
 Rules for this folder:

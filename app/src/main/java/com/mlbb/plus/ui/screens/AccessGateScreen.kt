@@ -84,8 +84,13 @@ internal fun AccessGate(
             leadingIcon = AppIcons.ShieldHalved
         )
         Column(
+            // weight(1f) bounds the scroll container to the space left under the top bar; without
+            // it the column itself is scrollable but has no viewport, and content past the first
+            // screen is never rendered (and never reachable by a test, or a user, without a scroll
+            // gesture that has nowhere to go).
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space16),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16),

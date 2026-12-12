@@ -249,7 +249,9 @@ class DatasetAccessCoordinatorTest {
         // Advancing into the recheck window must not blank the UI: the state stays Approved
         // while the next answer is in flight (this is the regression the old beginCheck caused).
         clock.advance(DatasetAccessCoordinator.FRESH_MILLIS)
-        scope.advanceTimeBy(DatasetAccessCoordinator.RECHECK_INTERVAL_MILLIS)
+        // +1: advanceTimeBy runs tasks scheduled strictly before the new time, so a delay that
+        // lands exactly on the boundary would not resume here.
+        scope.advanceTimeBy(DatasetAccessCoordinator.RECHECK_INTERVAL_MILLIS + 1)
         assertEquals(AccessState.Approved, coordinator.state.value)
         assertTrue("the loop rechecked", call >= 2)
         job.cancel()

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
@@ -56,9 +57,11 @@ class AccessGateTest {
     @Test
     fun aSignedOutGateShowsTheSignInForm() {
         setGate(signedOut)
-        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertIsDisplayed()
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).assertIsDisplayed()
-        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).assertIsDisplayed()
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).assertExists()
+        // The action is reachable: scrolling is part of the flow on a short window.
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -67,7 +70,7 @@ class AccessGateTest {
         setGate(signedOut, onSignIn = { email, password -> seen = email to password })
         composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
         composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
-        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performClick()
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals("player@example.test" to "secret123", seen)
     }

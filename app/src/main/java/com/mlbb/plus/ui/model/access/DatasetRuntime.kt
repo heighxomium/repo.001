@@ -157,7 +157,8 @@ internal fun phaseOfAccess(access: AccessState): DatasetAccessUiState.Phase = wh
  */
 internal fun String.toAuthBase(): String {
     val suffix = "/functions/v1/"
+    require(startsWith("https://")) { "The dataset API base must be HTTPS." }
     val index = indexOf(suffix)
-    require(index > 0) { "The dataset API base is not a Supabase functions URL." }
+    require(index > "https://".length) { "The dataset API base is not a Supabase functions URL." }
     return substring(0, index)
 }

@@ -220,7 +220,8 @@ class PrivateDatasetInstallerTest {
             calls += "manifest"
             manifestFailure?.let { return it }
             val entries = manifestPaths.map { path ->
-                PrivateDatasetContract.Entry(path, bodies.getValue(path).size.toLong(), sha256(bodies.getValue(path)))
+                val body = bodyFor(path)
+                PrivateDatasetContract.Entry(path, body.size.toLong(), sha256(body))
             }
             val manifest = PrivateDatasetContract.Manifest(generation, entries)
             return ManifestResponse.Ok(manifest, manifest.canonicalJson())
@@ -233,7 +234,7 @@ class PrivateDatasetInstallerTest {
             beforeFile(path)
             if (path == failPath) return FileResponse.Unavailable("boom")
             return try {
-                var bytes = bodies.getValue(path)
+                var bytes = bodyFor(path)
                 if (path == corruptPath) {
                     bytes = bytes.copyOf().also { it[0] = 'X'.code.toByte() }
                 } else if (path == shortBodyPath) {
@@ -241,11 +242,14 @@ class PrivateDatasetInstallerTest {
                 } else if (path == oversizedPath) {
                     bytes = bytes + byteArrayOf('x'.code.toByte())
                 }
-                FileResponse.Bytes(sha256(bodies.getValue(path)), bytes.size.toLong(), ByteArrayInputStream(bytes))
+                FileResponse.Bytes(sha256(bodyFor(path)), bytes.size.toLong(), ByteArrayInputStream(bytes))
             } finally {
                 afterFile()
             }
         }
+
+        /** A body for any path, including one the manifest advertises but the expected set lacks. */
+        private fun bodyFor(path: String): ByteArray = bodies[path] ?: "{\"path\":\"$path\"}".toByteArray()
 
         private fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

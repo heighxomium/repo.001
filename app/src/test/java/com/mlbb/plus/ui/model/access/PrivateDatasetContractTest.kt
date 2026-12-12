@@ -8,6 +8,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The Kotlin half of the cross-language contract suite (docs/temp/private-dataset-contract.md).
@@ -16,7 +19,13 @@ import org.junit.Test
  * and `manifest.json` drive the Python and the TypeScript suites, so a rule that one language
  * relaxes shows up as a failure in this test rather than as an Android client that accepts a
  * manifest the backend would never have produced.
+ *
+ * Robolectric is required, not incidental: the module sets `isReturnDefaultValues = true`, so a
+ * plain JVM test gets the android.jar `org.json` stub, whose getters return null and would make
+ * every assertion here meaningless (a "rejected" manifest that was never parsed).
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PrivateDatasetContractTest {
     private val root: File by lazy {
         // Gradle runs unit tests with the module directory as the working directory; support an

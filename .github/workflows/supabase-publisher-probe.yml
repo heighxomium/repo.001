@@ -26,3 +26,9 @@ jobs:
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python3 -m scripts.test_supabase_staging
+      # The delivery function's shape, checked independently of any data: every case here must be
+      # refused, so this runs safely before the first real generation exists.
+      - name: Probe the delivery endpoint's refusals
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 scripts/test_delivery_endpoint.py

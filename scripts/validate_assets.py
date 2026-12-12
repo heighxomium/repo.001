@@ -42,6 +42,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -49,24 +50,36 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ASSETS = ROOT / "app" / "src" / "main" / "assets"
 DEFAULT_STRINGS_XML = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
-parser = argparse.ArgumentParser(description="Validate bundled MLBB Plus JSON assets and portrait paths.")
-parser.add_argument(
-    "--assets-dir",
-    type=Path,
-    default=DEFAULT_ASSETS,
-    help=f"asset directory to validate (default: {DEFAULT_ASSETS})",
-)
-parser.add_argument(
-    "--strings-xml",
-    type=Path,
-    default=DEFAULT_STRINGS_XML,
-    help=f"string resources holding the consolidated provider credit (default: {DEFAULT_STRINGS_XML})",
-)
-_args = parser.parse_args()
+def _arguments(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Validate bundled MLBB Plus JSON assets and portrait paths.")
+    parser.add_argument(
+        "--assets-dir",
+        type=Path,
+        default=DEFAULT_ASSETS,
+        help=f"asset directory to validate (default: {DEFAULT_ASSETS})",
+    )
+    parser.add_argument(
+        "--strings-xml",
+        type=Path,
+        default=DEFAULT_STRINGS_XML,
+        help=f"string resources holding the consolidated provider credit (default: {DEFAULT_STRINGS_XML})",
+    )
+    return parser.parse_args(argv)
+
+
+_args = _arguments(sys.argv[1:] if __name__ == "__main__" else [])
 ASSETS = _args.assets_dir.expanduser().resolve()
 STRINGS_XML = _args.strings_xml.expanduser().resolve()
 failures = []
 warnings = []
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run every check in a fresh subprocess so module-level state never accumulates."""
+    command = [sys.executable, str(Path(__file__).resolve())]
+    if argv:
+        command.extend(argv)
+    return subprocess.call(command)
 
 # Logical dataset name -> path relative to assets/ (datasets are split into
 # per-concern files; the manifest check below verifies DatasetStore.files
@@ -1669,5 +1682,8 @@ for w in warnings:
 
 if failures:
     print(f"\n{len(failures)} failure(s), {len(warnings)} warning(s)")
-    sys.exit(1)
-print(f"\nAll checks passed ({len(warnings)} warning(s)).")
+    if __name__ == "__main__":
+        sys.exit(1)
+    _FAILED = True
+else:
+    print(f"\nAll checks passed ({len(warnings)} warning(s)).")

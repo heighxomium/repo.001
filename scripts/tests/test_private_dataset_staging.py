@@ -36,7 +36,7 @@ class StagingTests(unittest.TestCase):
         self.assertEqual(len(calls), 6)
         self.assertTrue(calls[-1][1].endswith("/manifest.json"))
         self.assertEqual(calls[-2][0], "POST")
-        self.assertTrue(all("dataset-staging/" in name for _, name in calls))
+        self.assertTrue(all(name.startswith("datasets/g-") for _, name in calls))
 
     def test_failed_readback_never_uploads_manifest(self):
         with patch.object(staging, "storage_request", side_effect=[(200, b""), (200, b"wrong")]) as send, \

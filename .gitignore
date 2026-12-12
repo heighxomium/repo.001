@@ -29,3 +29,4 @@ secrets.txt
 # `<repo>-<branch>.zip` and duplicate the whole checkout, including anything the
 # rules above ignore. Never commit one; fetch by commit with `git archive` instead.
 *.zip
+.tooling

@@ -1,0 +1,82 @@
+{
+  "contract_version": 1,
+  "limits": {
+    "max_file_bytes": 8388608,
+    "max_total_bytes": 134217728,
+    "max_files": 512,
+    "max_manifest_bytes": 131072,
+    "max_path_chars": 512
+  },
+  "generation_pattern": "^g-[0-9a-f]{32}$",
+  "generation_valid": [
+    "g-0123456789abcdef0123456789abcdef",
+    "g-ffffffffffffffffffffffffffffffff"
+  ],
+  "generation_invalid": [
+    "",
+    "g-",
+    "g-0123456789abcdef0123456789abcde",
+    "g-0123456789abcdef0123456789abcdef0",
+    "g-0123456789ABCDEF0123456789ABCDEF",
+    "g_0123456789abcdef0123456789abcdef",
+    "G-0123456789abcdef0123456789abcdef",
+    "g-0123456789abcdef0123456789abcdeZ",
+    " g-0123456789abcdef0123456789abcdef",
+    "g-0123456789abcdef0123456789abcdef ",
+    "datasets/g-0123456789abcdef0123456789abcdef",
+    "../g-0123456789abcdef0123456789abcdef"
+  ],
+  "path_valid": [
+    "catalog/heroes.json",
+    "academy/equipment.json",
+    "guides/roam/crowd_control/profile.json",
+    "guides/roam/tank_exp/steps.json",
+    "patches/latest.json",
+    "items/portraits/1234.webp",
+    "a",
+    "a.b/c-d_e.json",
+    "x/y/z.json",
+    "single.json",
+    "a/0.json",
+    "nested/deep/path/to/file.json"
+  ],
+  "path_invalid": [
+    "",
+    "/catalog/heroes.json",
+    "catalog/heroes.json/",
+    "catalog//heroes.json",
+    "../catalog/heroes.json",
+    "catalog/../heroes.json",
+    "catalog/./heroes.json",
+    "./catalog.json",
+    "..",
+    ".",
+    "catalog\\heroes.json",
+    "catalog/heroes%2f.json",
+    "catalog/heroes%2F.json",
+    "catalog/%2e%2e/heroes.json",
+    "catalog/%2E%2E%2Fheroes.json",
+    "https://evil.example/x.json",
+    "file:///etc/passwd.json",
+    "content://x/y.json",
+    "catalog/heroes.json?x=1",
+    "catalog/heroes.json#frag",
+    "catalog/heroes\n.json",
+    "catalog/heroes\u0000.json",
+    "catalog/heroes\u007f.json",
+    "catalog/%252e%252e/heroes.json",
+    "\\catalog\\heroes.json",
+    "C:/windows/x.json",
+    "//server/share/x.json"
+  ],
+  "forbidden_characters": [
+    "%", "\\", "?", "#", "\u0000", "\u0001", "\u001f", "\u007f", "\n", "\r", "\t"
+  ],
+  "manifest": {
+    "generation": "g-0123456789abcdef0123456789abcdef",
+    "fixture_file": "manifest.json",
+    "fixture_root": "fixtures",
+    "canonical_sha256": "436f92d13f80d54d7e43950ff82c283e58bd48ca2cd4991afd4d6625f1697702",
+    "file_count": 5
+  }
+}

@@ -1,6 +1,6 @@
 # Public `repo.runner` builder for private `repo.001` APK releases
 
-**Status:** implementation blueprint; not deployed. This document describes a workflow to add to `heighxomium/repo.runner`. No workflow has been added to that repository by this change.
+**Status:** source-repository preparation implemented on this branch; external release workflow remains an **unapproved blueprint, not ready to deploy**. No runner workflow, secrets, settings, tags or releases are changed by this work. The YAML below is historical design material, not a production-ready template: its version-code allocator can collide and it still needs actual APK signer/metadata verification, tag validation and verified action SHA pins before use.
 
 **Intended path**
 
@@ -21,11 +21,11 @@ The APK is uploaded directly to the private release. Do **not** upload it as a w
 
 Checked on 2026-12-12:
 
-- `heighxomium/repo.runner` is public, describes itself as a public runner for private repositories, and currently has only `README.md` on `main`; it has no workflow yet.
+- `heighxomium/repo.runner` is public. Its manual `test.yml` smoke workflow passed run #5 (`49009446036`), including checkout, unit tests, lint execution and debug assembly, without uploaded artifacts. This does not test signing or release write permission.
 - `heighxomium/repo.001` is private. The source build is an Android Gradle project with wrapper Gradle 9.3.1, JDK 17, compile SDK 37, build-tools 37.0.0, NDK 27.2.12479018, and CMake 3.22.1.
 - The current app build embeds a Supabase **publishable** key in `BuildConfig`. It does not need the Supabase secret/service-role key. See [`app/build.gradle.kts`](../../app/build.gradle.kts).
-- The app currently declares `versionName = "1.0.0"` and `versionCode = 1`. The current private workflow comments describe exporting `APP_VERSION` and `APP_VERSION_CODE`, but the current app Gradle file does not read those environment variables. Add the Gradle-property wiring in §4 before using generated release versions.
-- The source repository's [`release.yml`](../../.github/workflows/release.yml) already builds a signed APK and AAB, creates a GitHub release, and has a manual-dispatch path that mirrors the APK to public `heighxomium/repo.cdn`. Do not run both release paths for the same version. Disable or explicitly gate the old public APK mirror if the new distribution must remain private.
+- The app now reads validated paired `releaseVersionName` / `releaseVersionCode` Gradle properties, with paired `APP_VERSION` / `APP_VERSION_CODE` environment fallback and local defaults `1.0.0` / `1`. See §4.
+- The source [`release.yml`](../../.github/workflows/release.yml) retains manual private APK/AAB publication, but defaults `build_release` to off. Its public APK mirror steps are removed. The independent public JSON dataset sync is unchanged. Do not run both release paths for the same version.
 - The current release build falls back to a committed **test key** when no real upload key is supplied. The external release workflow must fail closed unless all required signing inputs are present and must run the release hardening verifier. See [`docs/main/hardening.md`](../main/hardening.md).
 
 This design publishes only the APK. It does not publish an AAB, change dataset hosting, or move any Supabase backend publishing into `repo.runner`.
@@ -56,23 +56,11 @@ The `GH_ACC` / `GH_ORG` labels and “medium” / “low” tuning are not GitHu
 
 ## 4. Required app version wiring
 
-The release tag and the Android package version must agree. The current app Gradle file hard-codes the version fields, so the workflow's `-P` values would otherwise be ignored. Add this small property hook in `app/build.gradle.kts` before `android {`:
+The version hook is implemented in [`app/build.gradle.kts`](../../app/build.gradle.kts). Supply both `-PreleaseVersionName="$RELEASE_VERSION"` and `-PreleaseVersionCode="$RELEASE_VERSION_CODE"`. Properties take precedence as a pair; if neither exists, the paired legacy environment variables are accepted. Without any overrides the defaults remain `1.0.0` / `1`.
 
-```kotlin
-val releaseVersionName = providers.gradleProperty("releaseVersionName").orNull ?: "1.0.0"
-val releaseVersionCodeValue = providers.gradleProperty("releaseVersionCode").orNull
-val releaseVersionCode = releaseVersionCodeValue?.toIntOrNull()
-  ?: if (releaseVersionCodeValue == null) 1 else error("releaseVersionCode must be an integer")
-```
+Names must match `[A-Za-z0-9][A-Za-z0-9._-]{0,127}`; codes must be canonical positive decimal integers from 1 through 2,100,000,000. Empty, partial and invalid input fails configuration. The resolved version also feeds the native sentinel salt. Full precedence and validation rules: [setup.md](../main/setup.md#release-version-inputs).
 
-Then in `defaultConfig`, replace the literal version assignments with:
-
-```kotlin
-versionCode = releaseVersionCode
-versionName = releaseVersionName
-```
-
-Local builds retain the existing defaults. The workflow supplies both properties for release builds. This also ensures the native integrity sentinel's version-derived salt changes with each release.
+This validates inputs only. Phase B must allocate monotonically increasing unique codes across release workflows, validate the APK's actual version/signature, and ensure the release tag targets the selected source SHA. The capped date/run formula in the historical blueprint below is **not sufficient**.
 
 ## 5. Workflow blueprint for `repo.runner`
 
@@ -387,10 +375,10 @@ jobs:
 
 ## 7. Avoid duplicate or public release paths
 
-The existing `repo.001` [`release.yml`](../../.github/workflows/release.yml) manual release path also mirrors the APK to public `heighxomium/repo.cdn`. For the external builder to be the private APK release path:
+The source `repo.001` manual release path no longer mirrors APKs publicly. For the external builder to become the private APK release path:
 
 - Do not manually dispatch the old source-repository `build_release` workflow for the same version.
-- Disable or explicitly gate its `Mirror release APK into releases/latest/repo.001` and push-to-CDN steps if no public APK mirror is intended.
+- Keep the public APK mirror removed. The historical mirror utility is not a release step; the JSON dataset sync remains separate. Removing the current path does not revoke historical public copies.
 - Do not put the APK in a release or Actions artifact under public `repo.runner`.
 - Treat the source `release.yml` path as a separate legacy/fallback route until it is intentionally retired; avoid two workflows trying to create the same tag.
 
@@ -416,4 +404,14 @@ Creating a release in `repo.001` does not make the release public; repository ac
 
 ## 9. Implementation status
 
-This file is a design/runbook only. At the time it was written, `repo.runner` still contained only `README.md`; no runner workflow had been created or executed. No secret values were read or copied into this document. The current `repo.001` branch receives only this documentation change; deploying the workflow itself requires a separate change to `repo.runner`.
+Source-repository preparation (Phase A of the current rollout) is implemented on this branch: validated version wiring, explicit legacy Gradle property arguments, private-only legacy release output, default-off release selection, regression contracts and documentation. JSON sync is unchanged. No remote settings, credentials, workflows, tags or releases were changed or executed.
+
+External runner preparation, protected branch/reviewer setup, safe version allocation, actual signer/tag/APK verification and an explicitly approved test release remain Phase B/C work. The earlier “Phase A/B” smoke/release checklist above is retained as the original blueprint sequence; it is not evidence that release testing has occurred.
+
+### Source-preparation validation
+
+- `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`: 540 tests passed, including structural version-input and private-release regression guards.
+- Ruff 0.17.6: `ruff check scripts` passed.
+- `python3 scripts/validate_assets.py`: passed with the existing nine warnings.
+- Workflow YAML parsed; every inline shell script passed `bash -n` without execution. The `sync_cdn` job was verified byte-for-byte unchanged from the base commit.
+- No JDK/Android SDK is available in the local workspace, so Gradle configuration, Android compilation and embedded APK metadata were **not** validated here. Run reviewed non-publishing CI before enabling release publication; the regression guards are structural, not a substitute for compiling the Gradle script.

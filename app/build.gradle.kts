@@ -9,6 +9,30 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
+// Release workflows pass both properties explicitly. Keep the existing environment
+// names for the legacy source workflow; properties take precedence as a pair.
+val releaseVersionNameProperty = providers.gradleProperty("releaseVersionName").orNull
+val releaseVersionCodeProperty = providers.gradleProperty("releaseVersionCode").orNull
+val hasReleaseVersionProperties = releaseVersionNameProperty != null || releaseVersionCodeProperty != null
+val releaseVersionNameValue = if (hasReleaseVersionProperties) releaseVersionNameProperty
+  else providers.environmentVariable("APP_VERSION").orNull
+val releaseVersionCodeValue = if (hasReleaseVersionProperties) releaseVersionCodeProperty
+  else providers.environmentVariable("APP_VERSION_CODE").orNull
+require((releaseVersionNameValue == null) == (releaseVersionCodeValue == null)) {
+  "Supply both releaseVersionName/releaseVersionCode properties or both APP_VERSION/APP_VERSION_CODE variables"
+}
+val releaseVersionName = releaseVersionNameValue ?: "1.0.0"
+require(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}").matches(releaseVersionName)) {
+  "Release version name must be 1-128 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit"
+}
+val releaseVersionCode = if (releaseVersionCodeValue == null) 1 else {
+  require(Regex("[1-9][0-9]{0,9}").matches(releaseVersionCodeValue)) {
+    "Release version code must be a positive decimal integer without leading zeros"
+  }
+  releaseVersionCodeValue.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }
+    ?: error("Release version code must be between 1 and 2100000000")
+}
+
 android {
   namespace = "com.mlbb.plus"
   compileSdk = 37
@@ -29,8 +53,8 @@ android {
     applicationId = "com.mlbb.plus"
     minSdk = 29
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode = releaseVersionCode
+    versionName = releaseVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables {

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Mirror the newest release APK (and its release notes) into the public CDN repo.
+"""Historical public APK mirror utility; not used by active workflows.
+
+WARNING: this publishes binaries publicly. Do not use it for private releases.
+The retained implementation below documents the former mirror behavior.
+
+Mirror the newest release APK (and its release notes) into the public CDN repo.
 
 The private ``heighxomium/repo.001`` repository meters its Actions artifact storage
 against the account quota, which eventually fails ``upload-artifact`` outright. The

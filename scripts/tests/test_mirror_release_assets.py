@@ -287,13 +287,7 @@ class ReleaseNotesTests(MirrorHarness):
 
 
 class ReleaseWorkflowContractTests(unittest.TestCase):
-    """Keep release.yml honest about where publishing and mirroring happen.
-
-    These are string assertions on purpose: the failures this guards against (a
-    release path quietly re-growing an artifact dependency, or the CDN mirror
-    creeping back to a flat layout) produce a workflow that still parses, so only the
-    shape can be asserted.
-    """
+    """Keep private release publishing separate from the public JSON dataset sync."""
 
     WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "release.yml"
 
@@ -329,24 +323,26 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("upload_release", self.text)
         self.assertNotIn("github.event.inputs", self.text)
 
-    def test_publish_and_mirror_steps_run_on_every_successful_build(self) -> None:
-        for name in (
-            "Create the GitHub release",
-            "Require CDN_SYNC_TOKEN secret",
-            "Check out public CDN repository",
-            "Mirror release APK into releases/latest/repo.001",
-            "Commit and push releases/latest/repo.001",
-        ):
-            start = self.job.index(f"- name: {name}")
-            step = self.job[start : start + 1200]
-            self.assertIn("if: github.event_name == 'workflow_dispatch'", step, name)
-            self.assertNotIn("release_mode", step, name)
+    def test_release_publishing_stays_manual(self) -> None:
+        start = self.job.index("- name: Create the GitHub release")
+        self.assertIn("if: github.event_name == 'workflow_dispatch'", self.job[start:])
+        self.assertIn('--repo "$GITHUB_REPOSITORY"', self.job[start:])
 
-    def test_mirror_targets_the_nested_project_directory(self) -> None:
-        self.assertIn("mirror_release_assets.py", self.text)
-        self.assertIn("repository: heighxomium/repo.cdn", self.text)
-        self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", self.text)
-        self.assertIn("releases/latest/repo.001", self.text)
+    def test_public_release_mirroring_is_removed(self) -> None:
+        for forbidden in (
+            "mirror_release_assets.py", "releases/latest/repo.001",
+            "heighxomium/repo.cdn", "CDN_SYNC_TOKEN", "uses: actions/upload-artifact",
+        ):
+            with self.subTest(forbidden=forbidden):
+                self.assertNotIn(forbidden, self.job)
+
+    def test_json_sync_is_separate_and_preserved(self) -> None:
+        sync = self.text[self.text.index("\n  sync_cdn:\n"):self.text.index("\n  build-release:\n")]
+        self.assertIn("repository: heighxomium/repo.cdn", sync)
+        self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", sync)
+        self.assertIn("python3 source/scripts/sync_cdn_assets.py", sync)
+        self.assertIn("git add -A -- repo.001/datasets", sync)
+        self.assertNotIn("app/build/outputs", sync)
 
 
 if __name__ == "__main__":

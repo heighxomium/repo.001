@@ -1,112 +1,155 @@
-# Plan: Private dataset delivery with Supabase
+# Private dataset delivery and online access: refactoring plan
 
-**Status: proposal only.** No Android refactoring or dataset migration is part of this plan until the decisions below are approved.
+**Status: planning only — do not implement or migrate production data until the open decisions and phase gates below are resolved.** This is the consolidated plan for the major refactoring. The user is currently the sole tester and is not releasing the app yet.
 
-## 1. Goal and scope
+## 1. Objectives and decisions
 
-Approved users should be able to update datasets from the existing private Supabase bucket, `default`. Unapproved users should not be able to start new downloads. Removing approval should block subsequent requests as promptly as the tested backend design permits.
+### Confirmed choices
 
-This protects **future distribution**, not data already downloaded or published. The current datasets are bundled in the APK and mirrored to the public `repo.cdn`; moving future updates to private Storage will not make those existing copies private.
+- Use **email and password** sign-in.
+- Make **all future datasets private**, using the existing private Supabase bucket `default`; do not create a separate bucket by default.
+- When offline, signed out, not approved or unable to verify access, permit only **Home and Settings**. Protect Heroes, Items, their detail screens and other dataset-dependent features. The floating widget must not run without a signed-in, approved user and online verification.
+- Use an **automatic approval** mechanism. Its rule and trusted source are not decided; never treat an unspecified rule as approval for everyone.
+- For each new protected download request, verify the user's current server-side approval. Fail closed if verification is unavailable.
+- Stop public distribution of protected datasets and remove current public copies where possible. A repository being obscure is not an access control: public URLs, Git history, caches, clones and old APKs may expose copies even if discovery seems unlikely. Do not presume an actual leak occurred.
+- Retain the current dataset generation plus **two previous generations** server-side, subject to the safe deletion and rollback rules below.
+- Preserve and review the existing security hardening, including signer/package checks, native sentinel and release hardening; do not mistake client-side hardening for server authorization.
 
-## 2. Current architecture to preserve
+### Clarifications and unresolved decisions — implementation blockers
 
-Today the updater:
+1. **Automatic approval rule:** choose a trusted source and policy (e.g. server-managed allowlist, invite, verified subscription). Specify who can change it, verification, abuse protection, precedence of explicit revocation, reapproval and audit trail. Signup alone must not automatically grant access unless explicitly chosen. Make sure a revoked user cannot regain access just by signing up again or refreshing a session.
+2. **Verification freshness:** choose a maximum interval and failure timeout for already-open screens and the running widget. Until chosen, this plan requires a successful online verification at entry/start and fresh, periodic checks during use, with prompt locking on failure; it promises no specific number of seconds. Define behavior for brief network drops and Android background execution restrictions without silently allowing indefinite offline access.
+3. **Deletion of local data:** the user proposed offline use followed by deletion, then chose offline screen/widget locks. Best-effort deletion on an explicit server-confirmed revocation was proposed but not explicitly confirmed as the final policy. Decide whether to delete, retain encrypted/private copies, or offer a choice. Never erase data merely because a network request times out. Locking must work regardless of this decision.
+4. **Home and Settings content:** inventory all dataset-derived content and navigation callbacks on these screens. Decide exactly what safe placeholder content Home may show while locked; Home currently receives guides, hero and patch data. No protected data or links to protected details should leak through the allowed screens.
+5. **Source/bundled data and public removal:** decide whether any bootstrap assets are safe and non-sensitive, which release and historical paths need cleanup, and whether repository/history rewriting is justified. Avoid rewriting public history, deleting releases, changing visibility, or removing unrelated APKs without a reviewed inventory and explicit approval. Existing data already copied cannot be recalled.
+6. **Generation retention vs in-flight users:** define a minimum grace period and disk/egress budget so a newly pinned generation isn't removed while an allowed update is running. Two previous generations is the steady-state target; temporary extra generations may be retained to satisfy that grace period.
+7. **Play Integrity:** decide later whether distribution and threat model justify server-verified Play Integrity; it is currently deferred. Specify enforcement vs reporting, eligible distribution, service credentials, recovery and false-positive handling before enabling it.
 
-1. Resolves a public CDN branch to one immutable Git commit.
-2. Downloads the paths listed in `DatasetStore.allPaths`.
-3. Checks sizes, dates, JSON structure and cross-references.
-4. Installs the complete set as one generation, leaving the previous generation intact on failure.
+## 2. Threat model and boundaries
 
-The new design should preserve those consistency and recovery properties. The existing **8 MiB per-file limit** is the starting point; changing it should be a separate decision.
+Protect against unauthenticated/unapproved requests and accidental public distribution; make basic app repackaging harder while respecting legitimate test devices. The backend—not an app UI flag, local root check, client-supplied user ID, URL obscurity, or user-editable profile metadata—is the authority for access to new downloads.
 
-## 3. URL-list options
+An approved or compromised device can copy data, patched clients can bypass UI checks, and a previously issued/cached response or already-started request may outlive revocation. `no-store`, app-private storage, R8, signer checks and Play Integrity are risk reductions, not digital-rights guarantees. Network failures must not be represented as proof of revocation.
 
-A “URL list” could mean several different things:
+The Supabase test has demonstrated a cached direct Storage response remaining accessible after revocation. A separate Edge Function proof of concept passed approved/unapproved/unsigned-in and same-session revocation workflow checks; exact timing and older cached URLs were not proven because detailed workflow logs were unavailable to the agent. Treat those results as evidence for the design, not a production security certification.
 
-| Approach | How it works | Revocation consequence |
-|---|---|---|
-| **Direct Storage URLs with user session** | App downloads each private object using its Supabase session. | Our test showed an existing URL could still return a cached response after approval was removed. |
-| **Signed URL list** | Backend gives the app temporary bearer links to objects. | Anyone holding a link may use it until it expires; caching can complicate the effective lifetime. |
-| **Backend URL list** | The list identifies files, but each download goes through an authorization-checking endpoint. | The backend can check approval for each new request. This is the approach our proof of concept tested. |
+## 3. Current system and preservation requirements
 
-**Recommendation:** use a backend-delivered manifest and authenticated backend downloads, not direct or signed Storage URLs, if prompt revocation is a requirement.
+- `DatasetStore.allPaths` owns the app's expected file set. `DatasetUpdater` resolves the public CDN branch to an immutable commit, downloads files using two public mirrors, enforces the 8 MiB/file limit, and hands the complete set to validation and installation. It currently follows redirects automatically.
+- `DatasetStore` performs JSON/schema and cross-reference checks, compares dates where present, stages a generation, switches an active pointer and keeps the prior generation on failure. Preserve these guarantees and improve explicit version/rollback checks rather than assuming date comparison alone is a complete anti-rollback mechanism.
+- The release workflow can sync JSON into the public `repo.cdn`; APK/release mirroring is a separate path. Distinguish dataset publishing from public APK distribution so changes do not accidentally remove or expose unrelated release artifacts.
+- The current app is designed for offline data, and existing Home, navigation and overlay paths may load bundled or installed data without authorization. Inventory them all before design changes.
+- `supabase/functions/dataset-test-download` serves only `default/test.txt`. It is a test, not a production generalized file endpoint. Direct test-file Storage policy was removed; existing cached direct responses are a separate risk.
 
-## 4. Proposed delivery flow
+## 4. Proposed architecture
 
-### Publishing a generation
+### 4.1 Trust boundaries
 
-1. The existing producer pipeline builds and validates the complete dataset.
-2. A publishing job uploads files under a **new immutable generation ID** in the private `default` bucket. It never overwrites an already published generation.
-3. The job records a manifest containing the generation ID, schema version, file paths, byte sizes and SHA-256 hashes.
-4. Only after every upload and validation succeeds does it atomically mark that generation as current.
-5. Keep the previous generation available for rollback according to a defined retention policy.
+1. **Android client:** untrusted by the server. Holds the user's session, verifies online status for UI behavior, and requests protected manifest/files using the user access token. Never embeds a service-role key, publishing credential, or database admin secret.
+2. **Supabase Auth:** authenticates users and supports email/password and session renewal. Verify current behavior for revoked/disabled users rather than assuming JWT expiration instantly invalidates sessions.
+3. **Authorization backend:** validates each caller's credential, verifies current approval against trusted server-controlled state and fails closed on errors. A general-purpose Edge Function or equivalent endpoint is acceptable after production review.
+4. **Private Storage (`default`):** stores immutable, generation-scoped objects. Clients have no direct read policy for protected paths. Server-side access must use tightly scoped credentials where supported; any service-role credential stays in the backend and its bypass privileges are explicitly reviewed.
+5. **Publishing CI:** validates and uploads a complete set, then atomically activates it with a separately controlled publishing identity. Authentication secrets live in the CI secret store, not repository files or logs.
 
-Publishing credentials remain in the CI/backend environment, never in the Android app. The upload identity should have only the permissions it needs.
+### 4.2 Generation and manifest contract
 
-### Updating the app
+- Store each set under a newly generated, immutable namespace such as `datasets/<generation-id>/...` inside `default`. Define a strict grammar and length for generation IDs and clean relative POSIX paths; reject traversal, encoded separators, duplicate paths, absolute paths and unsupported characters.
+- A bounded, versioned manifest contains generation ID, format/schema version, creation metadata, and for each expected file its relative path, byte size and SHA-256. Define canonical serialization and digest semantics; hashes cover exact bytes. Do not embed privileged credentials, signed Storage URLs or arbitrary external URLs.
+- The manifest endpoint verifies the caller's session and current approval and identifies exactly one committed generation. A download endpoint takes the pinned generation ID and a validated path, checks approval on **every request**, and serves only objects listed in that generation's committed manifest.
+- The backend must be the authority for published generations; never let the caller choose arbitrary buckets, paths, URLs or user IDs. It must distinguish an approved generation from one still staging. Use a transactional database pointer to atomically switch to a fully verified generation.
+- The app requires compatible schema versions, exactly the expected path set (or an explicitly versioned compatible contract), no duplicates, bounded count and manifest size, valid digest/size, and an immutable generation for the full update. Reject unknown/missing or unsafe entries rather than installing a partial set.
+- Hashes protect against corruption or an object/manifest mismatch, not an attacker who can replace both. Decide if a signed manifest and independently protected key are necessary in the threat model; if chosen, specify signing, rotation, rollback and key recovery before implementation.
 
-1. The user signs in; the app obtains a Supabase session.
-2. The app requests the current manifest from the backend. The backend verifies the session and current approval.
-3. The app validates the manifest and pins its generation ID for the entire update.
-4. For each expected file, the app requests that generation and path from the backend. **The backend checks current approval on every request**, verifies that the path belongs to the published generation, and fetches the object server-side.
-5. The app enforces the size limit and verifies the manifest hash for each file.
-6. Only after the whole set passes the existing validation and anti-rollback checks does the app install it as one generation.
+### 4.3 Request and cache security
 
-If approval is removed midway, a subsequent request should fail and the app should retain the previous installed generation. A request already in progress may still finish.
+- Authenticate with a verified user identity, check current approval on each manifest/file request, return controlled `401` for invalid sessions, `403` for known denied approval, and non-success for dependency failures. Never return a cached 200 in place of an authorization failure. Avoid leaking account information in general errors.
+- Response and error paths should use `Cache-Control: no-store` and other appropriate headers; test actual CDN, browser and client behavior. Do not assume a request's `no-cache` header, a cache-busting query, or removing a Storage policy invalidates old responses everywhere.
+- Audit **all** Storage policies, bucket visibility, grants, signed URL issuance and alternate download routes. No client-direct access for protected paths and no public fallback. Use new paths for protected generations; previously cached/public URLs remain historical exposure.
+- Fix the updater's redirect issue before sending session credentials: preferably disable redirects; otherwise validate scheme, exact host and path at every hop, bound hops and never forward authorization to another origin. Apply comparable restrictions to any credential-bearing network client.
+- Add request/response timeouts, concurrency and rate limits, bounded retries, maximum manifest/file/aggregate sizes and bounded streaming. Enforce limits while reading, not after `arrayBuffer()`. Treat `401`/`403` and validation errors as non-retryable; back off on `429`/transient failures. Review cost and denial-of-service behavior.
+- For the test Edge Function, gateway JWT verification is disabled and its own Auth verification is security-critical. Do not generalize or deploy it as production without review, automated negative tests and an explicit decision on gateway verification. Never assume verification succeeded from a locally decoded token.
 
-### Manifest and URL safety
+## 5. Identity, access state and Android behavior
 
-The manifest should identify **relative dataset paths**, not arbitrary URLs for the app or server to fetch. The backend must reject traversal, unexpected paths and unpublished generation IDs. The app should require the expected path set and reject duplicates, missing entries, unexpected hosts or redirects and oversized responses.
+### 5.1 Email/password lifecycle
 
-Hashes detect corruption or a mismatch with the manifest. They do **not** independently prove authenticity if an attacker can replace both files and manifest; whether a signed manifest is needed is a separate threat-model decision.
+- Define signup, email verification, login, password reset, logout, refresh and account recovery flows, including rate limiting, brute-force protections and non-enumerating messages where applicable. Verify actual Supabase configuration and quotas before implementation.
+- Store refresh/session credentials using an Android-supported approach appropriate to the project's min SDK, with keys protected by Android Keystore where applicable; no credentials in URLs, logs, analytics, backups or public files. Clear local credentials on logout; define server-side session invalidation separately.
+- Protect administrative approvals from user mutation using grants, RLS and server-side policy. Check service-role bypass paths and audit changes. Auto-approval is blocked until the rule above is specified.
 
-## 5. Authentication and approval
+### 5.2 Fail-closed access state
 
-- Use Supabase Auth for sign-in; choose the sign-in method before Android implementation.
-- Keep approval in a server-controlled table keyed by user ID—not user-editable profile metadata.
-- Provide a simple administrative process to approve and revoke users.
-- Define behavior for expired sessions, disabled accounts and database/Auth outages. Authorization checks should **fail closed** when their result is unavailable.
-- The app must not contain service-role or other privileged keys.
+Design one centralized state machine shared by UI, data loading and widget/service: `signed_out`, `checking`, `approved`, `denied`, `verification_unavailable`, with session identity, last successful server verification, freshness bound and reasons. A local enum, cached approval or locally decoded JWT is not a server authorization decision. Model clock changes and process death safely; a restart or uncertain verification must start locked.
 
-The current Edge Function is a **single-file test**, not the production implementation. It needs review, bounded streaming, operational limits and broader tests before adaptation.
+| Situation | Home / Settings | Protected screens, detail navigation and protected data | Widget |
+|---|---|---|---|
+| Signed in, freshly verified approved and online | Accessible, with approved content | Available | May run |
+| Signed out / no session | Accessible, safe content only | Locked | Stop / do not start |
+| Explicitly denied or revoked | Accessible, safe content and actionable message | Lock and navigate away or replace content | Stop, remove overlay and notification as appropriate |
+| Offline, verification unavailable, stale or check in progress | Accessible, safe content and retry/sign-in actions | Locked; do not show cached protected content | Stop / do not start |
 
-## 6. Cache and bypass controls
+A successful verification must be checked on protected entry, resume, account change and widget start, with periodic rechecks while protected UI/widget is open. Specify and test freshness/timeout before implementation. Do not rely only on connectivity indicators: a network can be present while the authorization endpoint is unreachable. A transient failure locks features but must not be labeled revocation or trigger destructive deletion.
 
-- Return protected manifest and file responses with `Cache-Control: no-store`; verify deployed behavior rather than assuming headers alone are sufficient.
-- Do not grant clients direct Storage reads for protected objects. Audit **all** applicable Storage policies, not just the test policy.
-- Use fresh private object paths for future generations. Previously issued direct URLs or cached copies may remain usable; do not treat a new policy as retroactive erasure.
-- Test the backend, direct Storage paths, cached URLs and any alternate delivery route separately.
+### 5.3 Complete feature and widget coverage
 
-## 7. Android behavior and rollout
+- Audit `AppNavHost`, `AppShell`, `AppNavigator`, Home cards/callbacks, restored back stacks, deep links, Heroes/Items and their detail/related routes, Academy/Knowledge/Patch pages and data loaders. Deny access at the destination and data presentation boundaries, including alternate navigation and process restoration—not merely by hiding navigation buttons. Explicitly classify every screen other than Home and Settings as protected or safe before coding.
+- Audit the overlay's manual launch in `MainActivity`, `WidgetOverlayService.onStartCommand`, null-intent `START_STICKY` restart, `WidgetBootReceiver`, notification actions and any other launch paths. The service must independently verify the shared access state and stop/hide the overlay on invalidation; a prior UI approval must not let it resurrect while offline.
+- Ensure a locked Home does not display dataset-backed hero/guide information or expose detail callbacks. Avoid retaining rendered protected content during state transitions, screen restoration, recent-app snapshots or overlay teardown; evaluate screenshots/recent-task policy as a separate product/security choice.
+- If explicit revocation deletion is confirmed, delete only app-owned downloaded datasets and related caches after the server-confirmed denial, safely handle partial deletion, and do not claim to erase copies or immutable APK assets. Keep network failures distinct from confirmed revocation.
 
-- On `401`, ask the user to sign in again; on `403`, explain that access is not approved or has been revoked.
-- Retry transient network and server failures with bounds; do not retry authorization failures indefinitely.
-- Never log tokens, passwords, signed URLs or private file contents.
-- Preserve the currently installed generation if an update fails or is cancelled.
-- Decide explicitly whether revoked users may continue using already installed offline data. The backend cannot reliably erase copies they have made.
+## 6. Publishing, migration and rollback
 
-Roll out first with a **small, non-sensitive test generation**, then test on a real device before migrating future datasets. Do not silently fall back to the public CDN for protected datasets: that would bypass the access model.
+1. Inventory all sensitive paths: source assets, APK/AAB contents, `scripts/sync_cdn_assets.py`, release sync and public mirror paths, releases and Git history. Identify dependencies of public APK and release notes mirrors. Assess licensing and operational impact.
+2. Build and validate a complete generation from trusted CI source. Enforce expected file set, schema/cross-references, version, file and aggregate size limits. Never upload local test secrets or credentials.
+3. Upload to a new private, immutable staging namespace with a limited publisher identity. Verify every object's length and hash against the generated manifest and confirm app compatibility.
+4. Publish the manifest and atomically activate the generation only after all checks pass. Serialize concurrent publishers; make retries idempotent and report partial failures without activating them. Preserve the previous active pointer.
+5. Keep current and two prior committed generations, plus any extra generations needed for in-flight grace/rollback. Garbage collect only after safe retention and reference checks; never delete the currently active generation. Record who published/activated and when without secrets or file contents.
+6. In a separate reviewed step, stop public dataset mirroring and remove currently reachable public copies where possible, preserving unrelated APK/release workflow behavior. Account for old public Git commits, release attachments, clones, CDNs and bundled historical APKs; no promise of erasure.
+7. Deploy behind an explicit test/rollout flag. Roll back by switching the backend generation pointer and/or restoring a compatible app build without re-enabling public delivery. Define compatibility between old and new app versions, and never silently fall back to a public source for protected data.
 
-## 8. Acceptance tests
+## 7. Preserve and improve existing hardening
 
-Before production use, verify:
+- Keep release minification/resource shrinking, non-debuggable release, correct installed-signer fingerprint and native/Kotlin signer/package checks. Maintain the explicit difference between public test-signing key and a real release signing key; validate the actual resulting APK, including both supported ABIs, rather than inferring it from build configuration.
+- Root/debugger checks and local anti-tamper remain bypassable and may false-positive; do not equate them with approval. The current guard deliberately fails open on ambiguous probe errors. Review the trade-off without changing behavior implicitly.
+- Keep Play Integrity explicitly **deferred** until its distribution and backend prerequisites exist. If added, validate verdict server-side, bind it to the request and define nonce/replay handling, quotas, availability and recovery. Integrity remains a signal, not absolute confidentiality.
+- Review `AssetImage.kt`: restrict dataset-provided image references to validated bundled-relative paths or an explicitly approved scheme/host/path allowlist, reject arbitrary `file:`, `content:` and external URLs unless a reviewed use case requires them. Test parser/loader and redirect behavior and assess existing datasets for compatibility.
+- Keep non-exported service and receiver, immutable pending intents, app-private files and backup exclusions. Re-audit merged manifests, permissions, dependency and supply-chain security, CI action versions, least privilege and logging once implementation exists.
 
-- Approved, unapproved and unsigned-in manifest and file requests.
-- Revocation during an existing session, including during a multi-file update.
-- Restored access and expired-session handling.
-- Direct Storage denial and behavior of previously cached URLs.
-- Missing, oversized, altered, duplicated and malformed files; wrong hashes and mixed generations.
-- Interrupted downloads, cancellation, network failures and atomic rollback.
-- Publishing failure before activation, generation rollback and recovery.
-- Real-device behavior, rate limits, latency and cost with the full dataset.
+## 8. Test plan and acceptance gates
 
-## Decisions needed before implementation
+### Unit and local integration
 
-1. Which sign-in method should users use?
-2. Should revoked users still be able to use datasets already installed offline?
-3. Are **all future datasets** private, or only selected files?
-4. Should public CDN publishing stop for those protected datasets? What should happen to data already public or bundled?
-5. Who approves users, and how quickly must revocation take effect for new requests?
-6. How many previous generations should be retained, and for how long?
+- State-machine transitions for sign-in, expired/invalid session, account switch, confirmed revocation, checking, no network, timeout, restored network, reapproval, clock changes, process death and stale responses. Confirm errors never silently become approval or deletion.
+- Every protected route and alternate navigation path: direct destination, back stack restoration, Home actions, detail-to-detail navigation, rotation, background/foreground and process recreation. Home/Settings remain functional without exposing protected fields.
+- Widget manual launch, boot receiver, service restart/null intent, notification actions, background/foreground behavior, revocation while visible and connectivity loss. Overlay is removed and cannot restart until successful verification.
+- Manifest/path validation: traversal and encoded variants, duplicates, unexpected or missing entries, unknown schema, mixed generations, altered bytes/hash, size/count limits, invalid JSON and cross-reference failures. Preserve active generation on all failures, cancellation and crashes.
+- URL redirect chains including cross-origin credential stripping/refusal, downgrade, loops and excessive hops; malicious image URLs and `file:`/`content:` payloads. Test that error/log output contains no sensitive URLs, credentials or payloads.
+- Function tests for missing, forged, expired and unrelated tokens, no approval, approval DB failure, Storage failure, malformed upstream data, size streaming limits, timeouts, method restriction, path allowlist and no-store headers. Test service credentials cannot be returned to callers.
 
-Once those are decided, the next deliverable should be a detailed endpoint, manifest and publishing specification—still before refactoring the updater.
+### Controlled live Supabase tests
+
+- Disposable approved and unapproved accounts plus unsigned requests: manifest, each file endpoint and all direct/bypass paths. Test approved → revoke with the **same token** → restore, checking approval is always restored even on failure/cancellation. Verify test object existence when interpreting 404-like responses.
+- Test the old cached direct URL where feasible and new-generation paths separately; explicitly report what was and was not proved. Test cache headers and observed behavior with an existing token and fresh sign-in; do not use cache-busting as the security control.
+- Exercise deletion (only if confirmed), login expiry/refresh, a mid-update revocation, intermittent networks, publisher failure, concurrent publishers, retention and rollback using non-sensitive test generations.
+- Never use unmasked workflow-dispatch password fields. The current test workflow uses a repository secret; use separate disposable credentials/secrets where feasible. Rotate passwords previously entered through dispatch inputs.
+
+### Real device and release gates
+
+- Build and inspect the merged release manifest and the actual signed/minified artifact; run unit, instrumented and UI tests on supported Android versions/ABIs and at least one real device. Validate the signer pin for the actual installed certificate and test both foreground and background widget behavior.
+- Run dependency and secret scans, review SQL/RLS/grants and CI permissions, measure runtime/egress costs and run a security review. Verify logs and diagnostics never contain credentials or file contents. Passing tests do not demonstrate protection against a patched client or data copying.
+- Release only after explicit approval rule, verification interval, deletion behavior, Home content and migration decisions are approved; all critical security tests pass; known exceptions are recorded; rollback and recovery are exercised.
+
+## 9. Execution phases and gates
+
+1. **Requirements and threat model:** resolve section 1 blockers, define automatic approval and screen inventory; approve this plan. No code refactor yet.
+2. **Detailed specification:** finalize schema, endpoint contract, object namespace, authorization/error semantics, UI/widget state machine, threat model, data retention and publisher permissions; review before deployment.
+3. **Isolated backend test:** implement a bounded production-like backend for non-sensitive test objects, audit policies and exercise negative/revocation/cache tests. Retain the current approved test user state and explicitly restore it after each revocation experiment.
+4. **Publisher prototype:** publish immutable test generations, atomically activate, test concurrency, failures and retention. Do not delete public data yet.
+5. **Android implementation:** build centralized access state and complete UI/widget enforcement; integrate authenticated manifest and generation downloads while preserving atomic install and hardening. No direct/public fallback.
+6. **End-to-end validation:** execute offline, live and real-device gates, inspect release artifacts and resolve security findings. Test failure and restoration paths.
+7. **Reviewed migration:** stop public protected-data publishing, remove reachable copies per approved inventory, deploy protected future generations and keep rollback procedures. Do not perform destructive history or release cleanup without explicit authorization.
+8. **Operational review:** monitor non-sensitive access/denial/failure metrics, signing and credential rotation, rate limits, retention and incident response. Review false positives and update compatibility before any release.
+
+## 10. Immediate next step
+
+Agree the automatic-approval rule, verification freshness interval, revocation deletion policy, and exactly what Home and Settings may display while locked. Then write and review the detailed endpoint/manifest and Android state-machine specification. **Do not start the major refactoring until these decisions and its security boundaries are approved.**

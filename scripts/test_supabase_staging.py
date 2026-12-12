@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Stage two synthetic files in private Storage, verify, then remove exact objects."""
+"""Stage two synthetic files in private Storage, verify them, then remove exactly those objects.
+
+The point of this probe is the *publishing* path without a publish: it proves the service key can
+write into ``datasets/<generation>/``, that every uploaded byte reads back identical, that the
+manifest is written last, and that nothing is activated. Cleanup then proves the exact objects can
+be removed and that the removal is independently confirmed.
+
+Both halves go through one implementation (`private_dataset_staging.stage` and `.discard`), so the
+probe exercises the same code the publisher uses instead of a second, drifting copy.
+"""
 from __future__ import annotations
 
-import json
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -13,7 +20,7 @@ from scripts import test_supabase_publisher as probe
 
 
 def main() -> int:
-    secret = os.environ.get("SUPABASE_SECRET_KEY", "")
+    secret = staging.os.environ.get("SUPABASE_SECRET_KEY", "")
     created: list[str] = []
     generation = ""
     try:
@@ -22,39 +29,46 @@ def main() -> int:
             (root / "sample").mkdir()
             (root / "sample" / "one.json").write_text('{"sample":1}\n', encoding="utf-8")
             (root / "sample" / "two.json").write_text('{"sample":2}\n', encoding="utf-8")
-            generation, data = staging.stage(
+            generation, _ = staging.stage(
                 root, ["sample/one.json", "sample/two.json"], secret, created
             )
-        print("PASS: two synthetic files and their manifest staged and verified; no generation activated.", flush=True)
-        names = [f"dataset-staging/{generation}/files/{entry['path']}" for entry in data["files"]]
-        names.append(f"dataset-staging/{generation}/manifest.json")
-        status, result = probe.send("DELETE", "/storage/v1/object/default", secret,
-                                    json.dumps({"prefixes": names}).encode())
-        if status != 200:
-            raise staging.StagingError(f"Cleanup failed for {generation} (HTTP {status}).")
-        try:
-            removed = json.loads(result)
-            removed_names = {item["name"] for item in removed if isinstance(item, dict) and "name" in item}
-            if not isinstance(removed, list) or removed_names != set(names):
-                raise ValueError("incorrect cleanup response")
-        except (ValueError, TypeError, KeyError):
-            raise staging.StagingError(f"Cleanup was not confirmed for {generation}.") from None
-        print("PASS: exact synthetic staging objects removed.", flush=True)
+        print(
+            f"PASS: staged {len(created)} synthetic object(s) for {generation}, every byte "
+            "verified, manifest last, nothing activated.",
+            flush=True,
+        )
     except (staging.StagingError, probe.Failure, OSError) as error:
-        print(f"FAIL: {error}", file=sys.stderr)
-        # If the attempt got as far as writing a prefix, remove exactly those objects. A failure
-        # here is reported too: a leftover prefix must never be silently left behind.
+        print(f"FAIL: staging failed: {error}", file=sys.stderr)
+        # A partial prefix must never be left behind; rolling back is itself checked.
         if generation and created:
             try:
                 leftovers = staging.discard(generation, created, secret)
             except staging.StagingError as cleanup_error:
-                print(f"FAIL: cleanup of {generation} could not run: {cleanup_error}", file=sys.stderr)
+                print(f"FAIL: rollback of {generation} could not run: {cleanup_error}", file=sys.stderr)
                 return 1
             if leftovers:
-                print(f"FAIL: cleanup of {generation} left {len(leftovers)} object(s) behind.", file=sys.stderr)
+                print(
+                    f"FAIL: rollback of {generation} left {len(leftovers)} object(s) behind.",
+                    file=sys.stderr,
+                )
                 return 1
             print(f"PASS: rolled back {len(created)} object(s) from the failed attempt.", flush=True)
         return 1
+
+    # Success path: remove what this run created and confirm each removal.
+    try:
+        leftovers = staging.discard(generation, created, secret)
+    except staging.StagingError as error:
+        print(f"FAIL: cleanup of {generation} could not run: {error}", file=sys.stderr)
+        return 1
+    if leftovers:
+        print(
+            f"FAIL: cleanup of {generation} left {len(leftovers)} object(s) behind: "
+            + ", ".join(leftovers[:3]),
+            file=sys.stderr,
+        )
+        return 1
+    print(f"PASS: exact synthetic objects removed and confirmed for {generation}.", flush=True)
     return 0
 
 

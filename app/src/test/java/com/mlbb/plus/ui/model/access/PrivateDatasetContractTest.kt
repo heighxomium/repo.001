@@ -104,7 +104,7 @@ class PrivateDatasetContractTest {
         val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
         val manifest = PrivateDatasetContract.parseManifest(body, expected.getString("generation"))
         assertEquals(expected.getString("generation"), manifest.generation)
-        assertEquals(expected.getInt("file_count"), manifest.files.size)
+        assertEquals(expected.getInt("file_count"), manifest.entries.size)
         // Canonical form is what the digest is taken over, so re-serialising must be byte-equal.
         assertEquals(
             expected.getString("canonical_sha256"),
@@ -117,7 +117,7 @@ class PrivateDatasetContractTest {
         val expected = manifestJson
         val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
         val manifest = PrivateDatasetContract.parseManifest(body)
-        val paths = manifest.files.map { it.path }
+        val paths = manifest.entries.map { it.path }
         PrivateDatasetContract.requireExactSet(manifest, paths)
         assertViolation("missing path") {
             PrivateDatasetContract.requireExactSet(manifest, paths.drop(1))
@@ -128,7 +128,7 @@ class PrivateDatasetContractTest {
         assertViolation("duplicate expectation") {
             PrivateDatasetContract.requireExactSet(manifest, paths + paths.first())
         }
-        assertEquals(expected.getInt("file_count"), manifest.files.size)
+        assertEquals(expected.getInt("file_count"), manifest.entries.size)
     }
 
     @Test
@@ -209,7 +209,7 @@ class PrivateDatasetContractTest {
     fun fixtureFilesMatchTheirRecordedDigests() {
         val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
         val manifest = PrivateDatasetContract.parseManifest(body)
-        manifest.files.forEach { entry ->
+        manifest.entries.forEach { entry ->
             val file = File(root, "scripts/testdata/private-dataset/fixtures/${entry.path}")
             assertTrue("${entry.path} is missing", file.isFile)
             assertEquals("${entry.path} size", entry.size, file.length())

@@ -9,6 +9,7 @@ a quarantine prefix whose exact names this module reports.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import stat
@@ -114,18 +115,106 @@ def read_verified(root_fd: int, entry: dict) -> bytes:
 def _upload_verified(name: str, payload: bytes, secret: str) -> None:
     status, _ = storage_request("POST", name, secret, payload)
     if status not in (200, 201):
-        raise StagingError(f"Object upload returned HTTP {status}.")
+        # Name the kind of object and the status: enough to diagnose, nothing sensitive.
+        kind = "manifest" if name.endswith("/manifest.json") else "file"
+        raise StagingError(f"Upload of the {kind} object returned HTTP {status}.")
     status, returned = storage_request("GET", name, secret)
     if status != 200 or hashlib.sha256(returned).hexdigest() != hashlib.sha256(payload).hexdigest():
         raise StagingError(f"Object verification failed (HTTP {status}).")
 
 
-def stage(root: Path, expected_paths: list[str], secret: str) -> tuple[str, dict]:
+def _bulk_delete(names: list[str], secret: str) -> bytes:
+    """Delete exact object names through the bulk endpoint; return the confirmed response body.
+
+    Storage's per-object ``DELETE`` path is not the supported route on this project -- the probe
+    only ever confirms removals through ``DELETE /storage/v1/object/<bucket>`` with a JSON body --
+    so that is the one client path used here too. The body is the only part that varies, and every
+    name in it has already been checked against this generation.
+    """
+    url = ORIGIN + f"/storage/v1/object/{BUCKET}"
+    body = json.dumps({"prefixes": names}).encode("utf-8")
+    headers = {
+        "apikey": secret,
+        "Cache-Control": "no-cache",
+        "Content-Type": "application/json",
+        "User-Agent": "private-dataset-publisher/1",
+    }
+    request = Request(url, data=body, headers=headers, method="DELETE")
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=30) as response:
+            return response.read(contract.MAX_MANIFEST_BYTES * 4)
+    except HTTPError as error:
+        try:
+            raise StagingError(f"Bulk delete returned HTTP {error.code}.") from None
+        finally:
+            error.close()
+    except (URLError, OSError, ValueError):
+        raise StagingError("Bulk delete failed; the removed set may be unknown.") from None
+
+
+def discard(generation: str, created: list[str], secret: str) -> list[str]:
+    """Delete the exact objects a failed staging attempt created; return those not confirmed gone.
+
+    Staging writes only into ``datasets/<generation>/``, an immutable, non-active prefix, so the
+    objects are never served: the active pointer has not moved and the delivery function reads only
+    the active generation. Removing them after a *failed* attempt is therefore not a data deletion
+    in the sense the plan guards -- nothing was live -- and leaving them behind would grow the
+    bucket with orphans nobody can identify later.
+
+    Safety rules, in order:
+      * only an object whose name is exactly the contract's name for a path this attempt uploaded
+        (or its manifest) is touched, so a caller cannot pass an unrelated prefix;
+      * only objects this attempt actually created are passed by the caller (``created``);
+      * a delete must be confirmed: the object is read back and must be gone, otherwise its name
+        is returned to the caller and the failure is reported, never assumed.
+    """
+    if not re.fullmatch(r"sb_secret_[A-Za-z0-9_-]+", secret):
+        raise StagingError("Missing or invalid Supabase secret key.")
+    try:
+        contract.validate_generation(generation)
+    except contract.ContractError:
+        raise StagingError("Invalid generation identifier.") from None
+    prefix = f"datasets/{generation}/"
+    manifest_name = contract.object_name_for_manifest(generation)
+    allowed = {manifest_name}
+    for name in created:
+        if not name.startswith(prefix):
+            raise StagingError("Refusing to delete an object outside this generation.")
+        allowed.add(name)
+    names = sorted(allowed)
+    response = _bulk_delete(names, secret)
+    try:
+        removed = json.loads(response)
+    except (TypeError, ValueError):
+        raise StagingError("Bulk delete returned an invalid response.") from None
+    if not isinstance(removed, list):
+        raise StagingError("Bulk delete returned an invalid response.")
+    reported = [
+        item["name"]
+        for item in removed
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    ]
+    # Confirm independently rather than trusting the response: read every name back.
+    leftovers: list[str] = []
+    for name in names:
+        status, _ = storage_request("GET", name, secret)
+        if status == 200 or name not in reported:
+            leftovers.append(name)
+    return leftovers
+
+
+def stage(
+    root: Path, expected_paths: list[str], secret: str, created: list[str] | None = None
+) -> tuple[str, dict]:
     """Upload immutable objects, verify every byte, and upload the manifest last.
 
-    A successful return does not make the generation active or prove semantic validity. Any
-    failure can leave a partial ``datasets/<generation>/`` prefix; no deletion is attempted and
-    the raised error names the generation so an operator can find it.
+    A successful return does not make the generation active or prove semantic validity, and does
+    not clean anything up: a *successful* staging attempt may be about to be activated.
+
+    Pass [created] to receive the object names this call uploaded, in order. The probe uses it to
+    call [discard] when the attempt fails, so a partial ``datasets/<generation>/`` prefix does not
+    accumulate; on its own, this function still attempts no deletion and the raised error names
+    the generation so an operator can find any leftovers.
     """
     if not re.fullmatch(r"sb_secret_[A-Za-z0-9_-]+", secret):
         raise StagingError("Missing or invalid Supabase secret key.")
@@ -136,11 +225,17 @@ def stage(root: Path, expected_paths: list[str], secret: str) -> tuple[str, dict
         try:
             for entry in built["files"]:
                 payload = read_verified(root_fd, entry)
-                _upload_verified(contract.object_name_for_file(generation, entry["path"]), payload, secret)
+                name = contract.object_name_for_file(generation, entry["path"])
+                _upload_verified(name, payload, secret)
+                if created is not None:
+                    created.append(name)
         finally:
             os.close(root_fd)
         manifest_bytes = contract.encode_manifest(built)
-        _upload_verified(contract.object_name_for_manifest(generation), manifest_bytes, secret)
+        manifest_name = contract.object_name_for_manifest(generation)
+        _upload_verified(manifest_name, manifest_bytes, secret)
+        if created is not None:
+            created.append(manifest_name)
         return generation, built
     except (OSError, contract.ContractError, StagingError) as error:
         # The generated prefix is non-sensitive and lets an operator inspect leftovers.

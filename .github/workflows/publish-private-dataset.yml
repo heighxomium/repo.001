@@ -1,0 +1,101 @@
+name: Publish private dataset
+
+# Publishes one immutable dataset generation and activates it (docs/temp/private-dataset-contract.md
+# §7). Manual only, and split into two deliberate steps:
+#
+#   1. inspect  -- read-only. Prints the active generation epoch, which is the value the next step
+#                  must pass as --expected-epoch. Run this first: the CAS is what stops a publish
+#                  from silently replacing a generation someone else activated in the meantime.
+#   2. publish  -- uploads every file, reads each one back, writes the manifest last, records the
+#                  generation row, then activates it. Nothing becomes visible until activation, and
+#                  a failure before it leaves the previous generation active.
+#
+# This workflow never runs on a schedule or on push: a dataset generation is a reviewed artifact,
+# and the public publish step (`sync_cdn` in the release workflow) must not be removed until a
+# generation published this way has been verified on a device.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect (read-only) or publish (upload and activate)"
+        type: choice
+        options: [inspect, publish]
+        required: true
+        default: inspect
+      expected_epoch:
+        description: "publish only: the active epoch printed by inspect (CAS guard)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Validate the tree before touching the backend
+        run: |
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+          python3 scripts/validate_assets.py
+
+      - name: Read the active generation epoch
+        if: ${{ inputs.mode == 'inspect' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -o pipefail
+          python3 -m scripts.publish_private_dataset --inspect 2>&1 | tee "$RUNNER_TEMP/inspect.log"
+          {
+            echo "### Active generation"
+            echo '```json'
+            tail -n 20 "$RUNNER_TEMP/inspect.log"
+            echo '```'
+            echo
+            echo "Re-run this workflow with mode=publish and expected_epoch set to the value above."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Refuse a publish without an expected epoch
+        if: ${{ inputs.mode == 'publish' && inputs.expected_epoch == '' }}
+        run: |
+          echo "::error::expected_epoch is required for a publish; run mode=inspect first."
+          exit 1
+
+      - name: Publish and activate one generation
+        if: ${{ inputs.mode == 'publish' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -o pipefail
+          python3 -m scripts.publish_private_dataset \
+            --confirm-publish \
+            --actor "ci:github-actions:${{ github.run_id }}" \
+            --expected-epoch "${{ inputs.expected_epoch }}" \
+            2>&1 | tee "$RUNNER_TEMP/publish.log"
+          {
+            echo "### Published generation"
+            echo '```json'
+            tail -n 25 "$RUNNER_TEMP/publish.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The activation is only meaningful if the endpoint serves it, so confirm through the same
+      # route a device uses: an unauthenticated request must still be refused, which proves the
+      # function is up and still enforcing authorization after the activation.
+      - name: Confirm the endpoint still refuses unauthenticated requests
+        if: ${{ inputs.mode == 'publish' }}
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 scripts/test_delivery_endpoint.py

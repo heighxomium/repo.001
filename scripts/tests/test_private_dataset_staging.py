@@ -66,6 +66,84 @@ class StagingTests(unittest.TestCase):
             staging.stage(self.root, ["catalog/heroes.json"], "sb_secret_test")
         send.assert_not_called()
 
+    def test_created_names_are_recorded_in_order(self):
+        objects = {}
+        created = []
+
+        def request(method, name, secret, data=None):
+            if method == "POST":
+                objects[name] = data
+                return 200, b""
+            return 200, objects[name]
+
+        with patch.object(staging, "storage_request", side_effect=request):
+            generation, built = staging.stage(
+                self.root, ["catalog/items.json", "catalog/heroes.json"], "sb_secret_test", created
+            )
+        self.assertEqual(
+            created,
+            [f"datasets/{generation}/files/{entry['path']}" for entry in built["files"]]
+            + [f"datasets/{generation}/manifest.json"],
+        )
+
+    def test_a_failed_attempt_can_be_rolled_back_exactly(self):
+        """discard() deletes only this attempt's objects and confirms each removal."""
+        generation = "g-" + "a" * 32
+        names = [
+            f"datasets/{generation}/files/catalog/heroes.json",
+            f"datasets/{generation}/manifest.json",
+        ]
+        live = {names[0]: b"{}"}  # the first upload landed, the second never did
+        calls = []
+
+        def request(method, name, secret, data=None):
+            calls.append((method, name))
+            if method == "DELETE":
+                live.pop(name, None)
+                return 200, b""
+            return (200, live[name]) if name in live else (404, b"")
+
+        with patch.object(staging, "storage_request", side_effect=request):
+            leftovers = staging.discard(generation, names, "sb_secret_test")
+        self.assertEqual(leftovers, [])
+        # Both the recorded object and the manifest are removed, and nothing else.
+        self.assertEqual(
+            [name for method, name in calls if method == "DELETE"], names
+        )
+        # Each delete is followed by a read-back that must find nothing.
+        self.assertEqual([method for method, _ in calls], ["DELETE", "GET", "DELETE", "GET"])
+
+    def test_rollback_refuses_an_object_outside_the_generation(self):
+        with patch.object(staging, "storage_request") as send:
+            with self.assertRaises(staging.StagingError):
+                staging.discard(
+                    "g-" + "a" * 32,
+                    ["datasets/g-" + "b" * 32 + "/files/catalog/heroes.json"],
+                    "sb_secret_test",
+                )
+            with self.assertRaises(staging.StagingError):
+                staging.discard("g-" + "a" * 32, ["catalog/heroes.json"], "sb_secret_test")
+            with self.assertRaises(staging.StagingError):
+                staging.discard("../g-" + "a" * 32, [], "sb_secret_test")
+            send.assert_not_called()
+
+    def test_rollback_reports_objects_that_survive(self):
+        generation = "g-" + "a" * 32
+        name = f"datasets/{generation}/files/catalog/heroes.json"
+        # The delete answers 200 but the read-back still finds the object: not confirmed gone.
+
+        def request(method, object_name, secret, data=None):
+            return (200, b"") if method == "DELETE" else (200, b"{}")
+
+        with patch.object(staging, "storage_request", side_effect=request):
+            leftovers = staging.discard(generation, [name], "sb_secret_test")
+        # Both the recorded file and the manifest are attempted (a failure may have created
+        # either), and both are reported because neither removal could be confirmed.
+        self.assertEqual(
+            leftovers,
+            sorted([name, f"datasets/{generation}/manifest.json"]),
+        )
+
     def test_manifest_upload_failure_is_reported(self):
         with patch.object(staging, "storage_request", side_effect=[(200, b""), (200, b'{"heroes":[]}'), (500, b"")]), \
                 self.assertRaises(staging.StagingError):

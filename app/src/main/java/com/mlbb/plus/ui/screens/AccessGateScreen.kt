@@ -42,7 +42,10 @@ import com.mlbb.plus.ui.theme.AppTheme
 /** Test tags the access tests (and a UI test) use to assert which state rendered. */
 internal object AccessGateTags {
     const val ROOT = "access_gate"
+    /** The sign-in card (form container), distinct from its submit button. */
     const val SIGN_IN = "access_sign_in"
+    /** The status card's own tag, one per phase, so a test asserts exactly what it means. */
+    const val STATUS = "access_status"
     const val CHECKING = "access_checking"
     const val DENIED = "access_denied"
     const val UNAVAILABLE = "access_unavailable"
@@ -118,11 +121,11 @@ internal fun AccessGate(
 private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, onSignOut: () -> Unit) {
     val (label, detail, tag) = when (access.phase) {
         DatasetAccessUiState.Phase.SIGNED_OUT ->
-            Triple(R.string.access_state_signed_out, R.string.access_state_signed_out_detail, AccessGateTags.SIGN_IN)
+            Triple(R.string.access_state_signed_out, R.string.access_state_signed_out_detail, AccessGateTags.STATUS)
         DatasetAccessUiState.Phase.CHECKING ->
             Triple(R.string.access_state_checking, R.string.access_state_checking_detail, AccessGateTags.CHECKING)
         DatasetAccessUiState.Phase.APPROVED ->
-            Triple(R.string.access_state_approved, R.string.access_state_approved_detail, AccessGateTags.CHECKING)
+            Triple(R.string.access_state_approved, R.string.access_state_approved_detail, AccessGateTags.STATUS)
         DatasetAccessUiState.Phase.DENIED ->
             Triple(R.string.access_state_denied, R.string.access_state_denied_detail, AccessGateTags.DENIED)
         DatasetAccessUiState.Phase.UNAVAILABLE ->

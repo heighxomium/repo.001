@@ -183,7 +183,12 @@ internal class DatasetAccessCoordinator(
         val sinceVerified = elapsedSince(verifiedAt)
         return when (_state.value) {
             AccessState.Approved -> sinceVerified == null || sinceVerified >= freshMillis
-            AccessState.Checking -> false
+            // A session starts in [AccessState.Checking] with nothing in flight. If that state
+            // persists (a check that was cancelled, a process that died mid-request, a sign-in
+            // whose first check failed to start), the loop must retry it -- otherwise the app
+            // sits on "Checking access" for ever. beginCheck() stamps lastRecheckAt, so this is
+            // still not a tight loop while a check is actually running.
+            AccessState.Checking -> sinceLast == null || sinceLast >= freshMillis
             // A denial is retried on the same cadence, so a re-approval is picked up while the
             // user is looking at the locked screen, but not in a tight loop.
             is AccessState.Denied -> sinceLast == null || sinceLast >= freshMillis

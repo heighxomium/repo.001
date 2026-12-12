@@ -50,12 +50,19 @@ class DatasetAccessCoordinatorTest {
         approvalTtlMillis = ttl
     )
 
+    /**
+     * Drive a real session to approved.
+     *
+     * The approval event must carry `ticket.session` -- the [SessionIdentity] the coordinator
+     * created for this session -- NOT one rebuilt from `ticket.requestEpoch`. Every check bumps
+     * the epoch, so the two differ, and an approval naming a different identity is (correctly)
+     * discarded; a test that fabricated the identity would pass only if that guard were broken.
+     */
     private fun approved(coordinator: DatasetAccessCoordinator, userId: String = "user-1") {
         coordinator.onSessionStarted(userId)
         val ticket = coordinator.beginCheck()
         assertNotNull(ticket)
-        val identity = SessionIdentity(userId, ticket!!.requestEpoch)
-        assertTrue(coordinator.submit(ticket.copy(event = AccessEvent.Approved(identity))))
+        assertTrue(coordinator.submit(ticket!!.copy(event = AccessEvent.Approved(ticket.session!!))))
     }
 
     @Test

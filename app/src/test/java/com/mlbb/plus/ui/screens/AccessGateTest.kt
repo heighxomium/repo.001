@@ -75,10 +75,10 @@ class AccessGateTest {
     @Test
     fun theTestPhaseNoticeNeverSaysTheEmailIsVerified() {
         setGate(signedOut)
-        composeRule.onNodeWithText("Test phase", substring = true).assertExists()
+        composeRule.onNodeWithText("Test phase", substring = true, useUnmergedTree = true).assertExists()
         // A "verified" badge would be a claim the temporary signup policy cannot back.
         val claimsVerified = composeRule
-            .onAllNodes(hasText("verified", substring = true, ignoreCase = true))
+            .onAllNodes(hasText("verified", substring = true, ignoreCase = true), useUnmergedTree = true)
             .fetchSemanticsNodes()
         assertTrue(
             "the locked screen must not claim a verified address",
@@ -97,7 +97,7 @@ class AccessGateTest {
             onRetry = { retried += 1 }
         )
         composeRule.onNodeWithTag(AccessGateTags.DENIED).assertIsDisplayed()
-        composeRule.onNodeWithText("not approved", substring = true).assertExists()
+        composeRule.onNodeWithText("not approved", substring = true, useUnmergedTree = true).assertExists()
         composeRule.onNodeWithTag(AccessGateTags.RETRY).performClick()
         composeRule.waitForIdle()
         assertEquals(1, retried)
@@ -112,7 +112,7 @@ class AccessGateTest {
             )
         )
         composeRule.onNodeWithTag(AccessGateTags.UNAVAILABLE).assertIsDisplayed()
-        composeRule.onNodeWithText("not a removal of access", substring = true).assertExists()
+        composeRule.onNodeWithText("not a removal of access", substring = true, useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -132,6 +132,6 @@ class AccessGateTest {
     @Test
     fun anErrorMessageIsShownWithoutAnyTokenText() {
         setGate(signedOut.copy(authMessage = "That email and password combination did not work."))
-        composeRule.onNodeWithText("did not work", substring = true).assertExists()
+        composeRule.onNodeWithText("did not work", substring = true, useUnmergedTree = true).assertExists()
     }
 }

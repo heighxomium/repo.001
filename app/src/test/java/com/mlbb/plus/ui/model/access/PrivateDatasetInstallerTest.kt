@@ -14,6 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The installer's guarantees, with a fake transport and a recording store.
@@ -23,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
  * recorder because it needs the real bundled assets, which this layer must not depend on.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class PrivateDatasetInstallerTest {
     private lateinit var context: Context
     private lateinit var transport: FakeTransport

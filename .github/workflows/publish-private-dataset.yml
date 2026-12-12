@@ -144,10 +144,10 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          TEST_APPROVED_EMAIL: ${{ secrets.TEST_APPROVED_EMAIL }}
-          TEST_APPROVED_PASSWORD: ${{ secrets.TEST_APPROVED_PASSWORD }}
+          TEST_APPROVED_EMAIL: ${{ vars.DATASET_APPROVED_EMAIL || 'ph.server@pm.me' }}
+          # Both accounts share the one password secret the access test already uses.
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
-          TEST_UNAPPROVED_PASSWORD: ${{ secrets.TEST_UNAPPROVED_PASSWORD }}
           DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
         run: |
           status=0

@@ -219,6 +219,29 @@ class LiveSweepTests(unittest.TestCase):
             live.Config.from_env()
         self.assertIn("SUPABASE_PUBLISHABLE_KEY", str(caught.exception))
 
+    def test_the_shared_test_password_configures_both_accounts(self):
+        environment = {
+            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "TEST_APPROVED_EMAIL": "approved@example.test",
+            "TEST_UNAPPROVED_EMAIL": "other@example.test",
+            "TEST_PASSWORD": "shared-secret",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            config = live.Config.from_env()
+        self.assertTrue(config.accounts)
+        self.assertTrue(config.unapproved)
+        self.assertEqual(config.approved_password, "shared-secret")
+
+    def test_a_per_account_password_wins_over_the_shared_one(self):
+        environment = {
+            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "TEST_APPROVED_EMAIL": "approved@example.test",
+            "TEST_APPROVED_PASSWORD": "specific",
+            "TEST_PASSWORD": "shared-secret",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            self.assertEqual(live.Config.from_env().approved_password, "specific")
+
     def test_the_origin_defaults_like_the_publisher_but_the_key_never_does(self):
         with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
             self.assertEqual(live.Config.from_env().origin, live.DEFAULT_ORIGIN)

@@ -51,6 +51,11 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def _password(name: str) -> str:
+    """A per-account password, falling back to the shared test password."""
+    return (os.environ.get(name, "").strip() or os.environ.get("TEST_PASSWORD", "").strip())
+
+
 @dataclass(frozen=True)
 class Config:
     origin: str
@@ -74,9 +79,10 @@ class Config:
             origin=f"{parsed.scheme}://{parsed.netloc}",
             function_key=os.environ["SUPABASE_PUBLISHABLE_KEY"].strip(),
             approved_email=os.environ.get("TEST_APPROVED_EMAIL", "").strip(),
-            approved_password=os.environ.get("TEST_APPROVED_PASSWORD", "").strip(),
+            # The same shared test password the access test uses, so one secret configures both.
+            approved_password=_password("TEST_APPROVED_PASSWORD"),
             unapproved_email=os.environ.get("TEST_UNAPPROVED_EMAIL", "").strip(),
-            unapproved_password=os.environ.get("TEST_UNAPPROVED_PASSWORD", "").strip(),
+            unapproved_password=_password("TEST_UNAPPROVED_PASSWORD"),
             source=Path(os.environ.get("DATASET_SOURCE", "app/src/main/assets")),
             generation=os.environ.get("DATASET_GENERATION", "").strip(),
         )

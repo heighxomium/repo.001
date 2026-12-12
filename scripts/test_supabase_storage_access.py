@@ -10,6 +10,7 @@ import base64
 import json
 import os
 import re
+import secrets
 import sys
 import time
 from dataclasses import dataclass
@@ -67,17 +68,24 @@ class Config:
         return cls(values[0].rstrip("/"), *values[1:])
 
 
-def request(url: str, headers: dict[str, str], body: bytes | None = None) -> tuple[int, bytes]:
+def request(
+    url: str, headers: dict[str, str], body: bytes | None = None,
+    response_headers: dict[str, str] | None = None,
+) -> tuple[int, bytes]:
     """Perform one bounded HTTPS request; never propagate request/response details."""
     req = Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
     try:
         with build_opener(NoRedirect()).open(req, timeout=TIMEOUT_SECONDS) as response:
+            if response_headers is not None:
+                capture_cache_headers(response.headers, response_headers)
             data = response.read(MAX_BODY_BYTES + 1)
             if len(data) > MAX_BODY_BYTES:
                 raise TestFailure("Response exceeded the 1 MiB test limit.")
             return response.status, data
     except HTTPError as exc:
         try:
+            if response_headers is not None:
+                capture_cache_headers(exc.headers, response_headers)
             data = exc.read(MAX_BODY_BYTES + 1)
             if len(data) > MAX_BODY_BYTES:
                 raise TestFailure("Response exceeded the 1 MiB test limit.")
@@ -86,6 +94,19 @@ def request(url: str, headers: dict[str, str], body: bytes | None = None) -> tup
             exc.close()
     except (URLError, OSError, ValueError):
         raise TestFailure("Network request failed; check project URL and connectivity.") from None
+
+
+def capture_cache_headers(source, target: dict[str, str]) -> None:
+    """Capture only narrowly validated cache metadata, never arbitrary headers."""
+    cache_control = source.get("Cache-Control", "")
+    age = source.get("Age", "")
+    cf_status = source.get("CF-Cache-Status", "").upper()
+    if len(cache_control) <= 160 and re.fullmatch(r"[a-zA-Z0-9 ,=._-]+", cache_control):
+        target["Cache-Control"] = cache_control
+    if re.fullmatch(r"[0-9]{1,12}", age):
+        target["Age"] = age
+    if cf_status in {"HIT", "MISS", "BYPASS", "EXPIRED", "STALE", "DYNAMIC", "REVALIDATED", "UPDATING"}:
+        target["CF-Cache-Status"] = cf_status
 
 
 def sign_in(config: Config, email: str, password: str, label: str) -> str:
@@ -103,12 +124,19 @@ def sign_in(config: Config, email: str, password: str, label: str) -> str:
         raise TestFailure(f"{label} sign-in returned an invalid response.") from None
 
 
-def download(config: Config, token: str | None) -> tuple[int, bytes]:
+def download(
+    config: Config, token: str | None, *, cache_bust: bool = False,
+    response_headers: dict[str, str] | None = None,
+) -> tuple[int, bytes]:
     headers = {"apikey": config.publishable_key, "Cache-Control": "no-cache"}
     if token:
         headers["Authorization"] = "Bearer " + token
     path = "/storage/v1/object/authenticated/" + quote("default", safe="") + "/" + quote("test.txt", safe="")
-    return request(config.url + path, headers)
+    if cache_bust:
+        path += "?diagnostic=" + secrets.token_hex(16)
+    if response_headers is None:
+        return request(config.url + path, headers)
+    return request(config.url + path, headers, response_headers=response_headers)
 
 
 def clearly_denied(status: int, data: bytes) -> bool:
@@ -176,11 +204,59 @@ def test_existing_session(config: Config, approved: str) -> None:
     raise TestFailure("Timed out waiting for denial. Restore approval; check caching and test-file availability.")
 
 
+def diagnostic_result(config: Config, token: str, label: str, cache_bust: bool = False) -> str:
+    headers: dict[str, str] = {}
+    status, body = download(config, token, cache_bust=cache_bust, response_headers=headers)
+    if status == 200 and body:
+        outcome = "accessible"
+    elif status == 401:
+        outcome = "authentication failure (inconclusive)"
+    elif clearly_denied(status, body):
+        outcome = "denied (verify file still exists)"
+    else:
+        outcome = "unexpected response (inconclusive)"
+    metadata = ", ".join(f"{key}={headers.get(key, 'not reported')}" for key in
+                         ("Cache-Control", "Age", "CF-Cache-Status"))
+    print(f"{label}: HTTP {status}, {outcome}; {metadata}", flush=True)
+    return outcome
+
+
+def test_cache_diagnostics(config: Config, approved: str) -> None:
+    expiry = token_expiry(approved)
+    if expiry <= time.time() + 60:
+        raise TestFailure("Session expires too soon for diagnostics.")
+    if diagnostic_result(config, approved, "Baseline same URL") != "accessible":
+        raise TestFailure("Diagnostic baseline must be accessible.")
+    if diagnostic_result(config, approved, "Baseline cache-busted", True) != "accessible":
+        raise TestFailure("Cache-busted baseline failed; query parameter may not be supported.")
+    print("READY: Revoke approval now. Diagnostics compare the same session and a new sign-in every 30 seconds.",
+          flush=True)
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        time.sleep(30)
+        if time.time() + 10 >= expiry:
+            raise TestFailure("Original session is expiring; diagnostics inconclusive.")
+        same = diagnostic_result(config, approved, "Same session, same URL")
+        busted = diagnostic_result(config, approved, "Same session, cache-busted", True)
+        fresh_token = sign_in(config, config.approved_email, config.approved_password, "Fresh session")
+        fresh = diagnostic_result(config, fresh_token, "Fresh session, cache-busted", True)
+        if any("inconclusive" in result for result in (same, busted, fresh)):
+            raise TestFailure("Unexpected diagnostic response; restore approval and investigate.")
+        if fresh.startswith("denied"):
+            print("Fresh-session denial observed. Confirm the file exists, restore approval, and rerun approved mode.",
+                  flush=True)
+            return
+    raise TestFailure("No fresh-session denial within ten minutes. Restore approval and verify revocation.")
+
+
 def run(config: Config, access_state: str = "approved") -> None:
-    if access_state not in ("approved", "revoked", "existing_session"):
+    if access_state not in ("approved", "revoked", "existing_session", "cache_diagnostics"):
         raise TestFailure("Invalid expected access state.")
     # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")
+    if access_state == "cache_diagnostics":
+        test_cache_diagnostics(config, approved)
+        return
     if access_state == "existing_session":
         test_existing_session(config, approved)
         return

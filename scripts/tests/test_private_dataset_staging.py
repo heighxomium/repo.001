@@ -1,4 +1,5 @@
 """Offline staging tests; no credentials or network required."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,34 +88,34 @@ class StagingTests(unittest.TestCase):
         )
 
     def test_a_failed_attempt_can_be_rolled_back_exactly(self):
-        """discard() deletes only this attempt's objects and confirms each removal."""
+        """discard() deletes only this attempt's objects and confirms each removal by reading it."""
         generation = "g-" + "a" * 32
         names = [
             f"datasets/{generation}/files/catalog/heroes.json",
             f"datasets/{generation}/manifest.json",
         ]
-        live = {names[0]: b"{}"}  # the first upload landed, the second never did
-        calls = []
+        live = {names[0]: b"{}"}  # the file upload landed; the manifest never did
+        deleted_batches = []
+
+        def bulk_delete(batch, secret):
+            deleted_batches.append(list(batch))
+            for name in batch:
+                live.pop(name, None)
+            return json.dumps([{"name": name} for name in batch]).encode()
 
         def request(method, name, secret, data=None):
-            calls.append((method, name))
-            if method == "DELETE":
-                live.pop(name, None)
-                return 200, b""
+            self.assertEqual(method, "GET")
             return (200, live[name]) if name in live else (404, b"")
 
-        with patch.object(staging, "storage_request", side_effect=request):
+        with patch.object(staging, "_bulk_delete", side_effect=bulk_delete), \
+                patch.object(staging, "storage_request", side_effect=request):
             leftovers = staging.discard(generation, names, "sb_secret_test")
         self.assertEqual(leftovers, [])
-        # Both the recorded object and the manifest are removed, and nothing else.
-        self.assertEqual(
-            [name for method, name in calls if method == "DELETE"], names
-        )
-        # Each delete is followed by a read-back that must find nothing.
-        self.assertEqual([method for method, _ in calls], ["DELETE", "GET", "DELETE", "GET"])
+        # One bulk call, containing exactly the recorded objects plus the manifest, sorted.
+        self.assertEqual(deleted_batches, [names])
 
     def test_rollback_refuses_an_object_outside_the_generation(self):
-        with patch.object(staging, "storage_request") as send:
+        with patch.object(staging, "_bulk_delete") as delete, patch.object(staging, "storage_request") as send:
             with self.assertRaises(staging.StagingError):
                 staging.discard(
                     "g-" + "a" * 32,
@@ -125,24 +126,44 @@ class StagingTests(unittest.TestCase):
                 staging.discard("g-" + "a" * 32, ["catalog/heroes.json"], "sb_secret_test")
             with self.assertRaises(staging.StagingError):
                 staging.discard("../g-" + "a" * 32, [], "sb_secret_test")
+            delete.assert_not_called()
             send.assert_not_called()
 
     def test_rollback_reports_objects_that_survive(self):
         generation = "g-" + "a" * 32
         name = f"datasets/{generation}/files/catalog/heroes.json"
-        # The delete answers 200 but the read-back still finds the object: not confirmed gone.
+
+        # The bulk call answers 200 but the read-back still finds the file: not confirmed gone.
+        def bulk_delete(batch, secret):
+            return json.dumps([{"name": entry} for entry in batch]).encode()
 
         def request(method, object_name, secret, data=None):
-            return (200, b"") if method == "DELETE" else (200, b"{}")
+            return (200, b"{}") if object_name == name else (404, b"")
 
-        with patch.object(staging, "storage_request", side_effect=request):
+        with patch.object(staging, "_bulk_delete", side_effect=bulk_delete), \
+                patch.object(staging, "storage_request", side_effect=request):
             leftovers = staging.discard(generation, [name], "sb_secret_test")
-        # Both the recorded file and the manifest are attempted (a failure may have created
-        # either), and both are reported because neither removal could be confirmed.
-        self.assertEqual(
-            leftovers,
-            sorted([name, f"datasets/{generation}/manifest.json"]),
-        )
+        self.assertEqual(leftovers, [name])
+
+    def test_rollback_reports_a_name_the_endpoint_did_not_confirm(self):
+        generation = "g-" + "a" * 32
+        name = f"datasets/{generation}/files/catalog/heroes.json"
+
+        # Deleting returned 200 but the response does not mention the object, and the read-back
+        # is 404: the removal is still unconfirmed, because the endpoint did not say it happened.
+        def bulk_delete(batch, secret):
+            return b"[]"
+
+        with patch.object(staging, "_bulk_delete", side_effect=bulk_delete), \
+                patch.object(staging, "storage_request", side_effect=lambda *a, **k: (404, b"")):
+            leftovers = staging.discard(generation, [name], "sb_secret_test")
+        # Both attempted names are reported (the manifest is always attempted too).
+        self.assertEqual(leftovers, [name, f"datasets/{generation}/manifest.json"])
+
+    def test_rollback_fails_loudly_on_a_bad_bulk_response(self):
+        with patch.object(staging, "_bulk_delete", side_effect=lambda *a, **k: b"not json"), \
+                self.assertRaises(staging.StagingError):
+            staging.discard("g-" + "a" * 32, [], "sb_secret_test")
 
     def test_manifest_upload_failure_is_reported(self):
         with patch.object(staging, "storage_request", side_effect=[(200, b""), (200, b'{"heroes":[]}'), (500, b"")]), \

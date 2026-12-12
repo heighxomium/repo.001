@@ -9,6 +9,7 @@ a quarantine prefix whose exact names this module reports.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import stat
@@ -38,7 +39,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def storage_request(method: str, object_name: str, secret: str, data: bytes | None = None) -> tuple[int, bytes]:
     """Send an exact generated Storage object name; never send or log a bearer key."""
-    if method not in ("GET", "POST", "DELETE") or not object_name.startswith("datasets/"):
+    if method not in ("GET", "POST") or not object_name.startswith("datasets/"):
         raise StagingError("Invalid staging request.")
     # Re-validate through the one contract implementation, then require the namespace.
     generation, _, remainder = object_name[len("datasets/"):].partition("/")
@@ -122,6 +123,35 @@ def _upload_verified(name: str, payload: bytes, secret: str) -> None:
         raise StagingError(f"Object verification failed (HTTP {status}).")
 
 
+def _bulk_delete(names: list[str], secret: str) -> bytes:
+    """Delete exact object names through the bulk endpoint; return the confirmed response body.
+
+    Storage's per-object ``DELETE`` path is not the supported route on this project -- the probe
+    only ever confirms removals through ``DELETE /storage/v1/object/<bucket>`` with a JSON body --
+    so that is the one client path used here too. The body is the only part that varies, and every
+    name in it has already been checked against this generation.
+    """
+    url = ORIGIN + f"/storage/v1/object/{BUCKET}"
+    body = json.dumps({"prefixes": names}).encode("utf-8")
+    headers = {
+        "apikey": secret,
+        "Cache-Control": "no-cache",
+        "Content-Type": "application/json",
+        "User-Agent": "private-dataset-publisher/1",
+    }
+    request = Request(url, data=body, headers=headers, method="DELETE")
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=30) as response:
+            return response.read(contract.MAX_MANIFEST_BYTES * 4)
+    except HTTPError as error:
+        try:
+            raise StagingError(f"Bulk delete returned HTTP {error.code}.") from None
+        finally:
+            error.close()
+    except (URLError, OSError, ValueError):
+        raise StagingError("Bulk delete failed; the removed set may be unknown.") from None
+
+
 def discard(generation: str, created: list[str], secret: str) -> list[str]:
     """Delete the exact objects a failed staging attempt created; return those not confirmed gone.
 
@@ -151,14 +181,24 @@ def discard(generation: str, created: list[str], secret: str) -> list[str]:
         if not name.startswith(prefix):
             raise StagingError("Refusing to delete an object outside this generation.")
         allowed.add(name)
+    names = sorted(allowed)
+    response = _bulk_delete(names, secret)
+    try:
+        removed = json.loads(response)
+    except (TypeError, ValueError):
+        raise StagingError("Bulk delete returned an invalid response.") from None
+    if not isinstance(removed, list):
+        raise StagingError("Bulk delete returned an invalid response.")
+    reported = [
+        item["name"]
+        for item in removed
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    ]
+    # Confirm independently rather than trusting the response: read every name back.
     leftovers: list[str] = []
-    for name in sorted(allowed):
-        status, _ = storage_request("DELETE", name, secret)
-        if status not in (200, 204):
-            leftovers.append(name)
-            continue
+    for name in names:
         status, _ = storage_request("GET", name, secret)
-        if status == 200:
+        if status == 200 or name not in reported:
             leftovers.append(name)
     return leftovers
 

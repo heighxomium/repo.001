@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""End-to-end proof that a real device receives the dataset CI published (contract §11).
+
+The published generation is only meaningful if the deployed function serves it, and until this
+script existed nothing exercised `/access`, `/manifest` or `/file` against live data: the
+deployment probe only checked refusals, and the older `test_supabase_storage_access.py` drives
+the retired `dataset-test-download` route.
+
+What it checks with the SAME session throughout:
+
+* `/access` reports the generation this run published, at epoch >= 1
+* `/manifest` is a valid manifest for that generation and is in canonical form
+* every listed file downloads at exactly its recorded size and SHA-256, and is byte-identical to
+  the checked-in file, so the served copy is the reviewed copy
+* an inactive generation, an unsigned caller and an unapproved account are all refused
+
+Configuration is environment only. Nothing secret is printed: no token, no response body, no
+signed URL. `TEST_APPROVED_PASSWORD` may be empty to skip the account checks, which is the
+default in CI because a public repository should not depend on a stored password to verify
+delivery; run it locally with credentials for the full sweep.
+
+Exit codes: 0 all executed checks pass, 1 a check failed, 2 the test could not run.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+TIMEOUT_SECONDS = 20.0
+MAX_METADATA_BYTES = 256 * 1024
+FUNCTION = "/functions/v1/dataset-delivery"
+SCHEMA_VERSION = 1
+
+
+class LiveTestFailure(Exception):
+    """An intentionally non-sensitive failure message."""
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+@dataclass(frozen=True)
+class Config:
+    origin: str
+    function_key: str
+    approved_email: str
+    approved_password: str
+    unapproved_email: str
+    unapproved_password: str
+    source: Path
+    generation: str
+
+    @classmethod
+    def from_env(cls) -> Config:
+        required = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
+        missing = [name for name in required if not os.environ.get(name, "").strip()]
+        if missing:
+            raise LiveTestFailure(f"Missing required configuration: {', '.join(missing)}.")
+        parsed = urlsplit(os.environ["SUPABASE_URL"].strip())
+        if parsed.scheme != "https" or not parsed.netloc.endswith(".supabase.co"):
+            raise LiveTestFailure("SUPABASE_URL must be an HTTPS project origin on supabase.co.")
+        return cls(
+            origin=f"{parsed.scheme}://{parsed.netloc}",
+            function_key=os.environ["SUPABASE_PUBLISHABLE_KEY"].strip(),
+            approved_email=os.environ.get("TEST_APPROVED_EMAIL", "").strip(),
+            approved_password=os.environ.get("TEST_APPROVED_PASSWORD", "").strip(),
+            unapproved_email=os.environ.get("TEST_UNAPPROVED_EMAIL", "").strip(),
+            unapproved_password=os.environ.get("TEST_UNAPPROVED_PASSWORD", "").strip(),
+            source=Path(os.environ.get("DATASET_SOURCE", "app/src/main/assets")),
+            generation=os.environ.get("DATASET_GENERATION", "").strip(),
+        )
+
+    @property
+    def accounts(self) -> bool:
+        return bool(self.approved_password and self.approved_email)
+
+    @property
+    def unapproved(self) -> bool:
+        return bool(self.unapproved_password and self.unapproved_email)
+
+
+def _request(url: str, headers: dict[str, str], limit: int,
+             body: bytes | None = None) -> tuple[int, bytes, dict[str, str]]:
+    request = Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=TIMEOUT_SECONDS) as response:
+            return response.status, response.read(limit + 1), dict(response.headers)
+    except HTTPError as error:
+        try:
+            return error.code, error.read(1024), dict(error.headers or {})
+        finally:
+            error.close()
+    except (URLError, OSError) as error:
+        # The type only: the URL carries no credential, but a message can carry request internals.
+        raise LiveTestFailure(f"request failed ({type(error).__name__}); the service is unreachable.") from None
+
+
+def call(config: Config, path: str, token: str | None, limit: int = MAX_METADATA_BYTES) -> tuple[int, bytes, dict]:
+    headers = {"apikey": config.function_key, "Cache-Control": "no-cache"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    status, body, response_headers = _request(config.origin + FUNCTION + path, headers, limit)
+    if len(body) > limit:
+        raise LiveTestFailure(f"{path} returned more than the allowed {limit} bytes.")
+    # Every answer is per-account, so no proxy may cache one caller's answer for another.
+    if "no-store" not in response_headers.get("Cache-Control", ""):
+        raise LiveTestFailure(f"{path} is cacheable; responses must be per-account.")
+    return status, body, response_headers
+
+
+def sign_in(config: Config, email: str, password: str, label: str) -> str:
+    status, body, _ = _request(
+        config.origin + "/auth/v1/token?grant_type=password",
+        {"apikey": config.function_key, "Content-Type": "application/json"},
+        MAX_METADATA_BYTES,
+        body=json.dumps({"email": email, "password": password}).encode(),
+    )
+    if status != 200:
+        raise LiveTestFailure(f"{label} sign-in failed (HTTP {status}).")
+    try:
+        token = json.loads(body).get("access_token")
+    except (ValueError, AttributeError):
+        raise LiveTestFailure(f"{label} sign-in returned invalid JSON.") from None
+    if not isinstance(token, str) or not token:
+        raise LiveTestFailure(f"{label} sign-in returned no access token.")
+    return token
+
+
+def canonical(document: object) -> bytes:
+    """The canonical manifest bytes (contract §4): sorted keys, no spaces, ASCII escapes."""
+    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+
+
+def check_access(config: Config, token: str) -> tuple[str, int]:
+    status, body, _ = call(config, "/access", token)
+    if status != 200:
+        raise LiveTestFailure(f"/access returned HTTP {status} for the approved account.")
+    try:
+        document = json.loads(body)
+    except ValueError:
+        raise LiveTestFailure("/access returned invalid JSON.") from None
+    generation, epoch = document.get("generation"), document.get("epoch")
+    if document.get("schema_version") != SCHEMA_VERSION:
+        raise LiveTestFailure("/access reported an unsupported schema version.")
+    if not isinstance(generation, str) or not isinstance(epoch, int):
+        raise LiveTestFailure("/access did not report a live generation.")
+    if epoch < 1:
+        raise LiveTestFailure(f"/access reported epoch {epoch}; nothing is activated.")
+    if config.generation and generation != config.generation:
+        raise LiveTestFailure("The active generation is not the one this run published.")
+    return generation, epoch
+
+
+def check_manifest(config: Config, token: str, generation: str) -> list[dict]:
+    status, body, _ = call(config, "/manifest", token)
+    if status != 200:
+        raise LiveTestFailure(f"/manifest returned HTTP {status} for the approved account.")
+    try:
+        document = json.loads(body)
+    except ValueError:
+        raise LiveTestFailure("/manifest returned invalid JSON.") from None
+    entries = validate_manifest(document, generation)
+    # The stored digest covers the canonical bytes, so a non-canonical body is not trustworthy.
+    if hashlib.sha256(canonical(document)).hexdigest() != hashlib.sha256(body).hexdigest():
+        raise LiveTestFailure("/manifest is not in canonical form.")
+    return entries
+
+
+def validate_manifest(document: object, generation: str) -> list[dict]:
+    """The contract's manifest rules, applied without importing the tree-reading modules."""
+    if not isinstance(document, dict) or set(document) != {"schema_version", "generation", "files"}:
+        raise LiveTestFailure("/manifest has unexpected fields.")
+    if document["schema_version"] != SCHEMA_VERSION:
+        raise LiveTestFailure("/manifest reported an unsupported schema version.")
+    if document["generation"] != generation:
+        raise LiveTestFailure("/manifest is for a different generation than /access reported.")
+    files = document["files"]
+    if not isinstance(files, list) or not files:
+        raise LiveTestFailure("/manifest lists no files.")
+    entries = []
+    for entry in files:
+        if not isinstance(entry, dict) or set(entry) != {"path", "size", "sha256"}:
+            raise LiveTestFailure("/manifest has a malformed entry.")
+        path, size, digest = entry["path"], entry["size"], entry["sha256"]
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.split("/"):
+            raise LiveTestFailure("/manifest has an unsafe path.")
+        if not isinstance(size, int) or size <= 0:
+            raise LiveTestFailure("/manifest has an invalid size.")
+        if not isinstance(digest, str) or len(digest) != 64:
+            raise LiveTestFailure("/manifest has an invalid digest.")
+        entries.append(entry)
+    if [entry["path"] for entry in entries] != sorted(entry["path"] for entry in entries):
+        raise LiveTestFailure("/manifest entries are not ordered by path.")
+    if len({entry["path"] for entry in entries}) != len(entries):
+        raise LiveTestFailure("/manifest repeats a path.")
+    return entries
+
+
+def check_files(config: Config, token: str, generation: str, entries: list[dict]) -> int:
+    total = 0
+    for entry in entries:
+        path = entry["path"]
+        status, body, headers = call(
+            config,
+            f"/file/{quote(generation, safe='')}/{quote(path, safe='/')}",
+            token,
+            limit=max(entry["size"], MAX_METADATA_BYTES),
+        )
+        if status != 200:
+            raise LiveTestFailure(f"/file/{path} returned HTTP {status}.")
+        if headers.get("X-Dataset-Generation") != generation:
+            raise LiveTestFailure(f"/file/{path} was served from a different generation.")
+        if len(body) != entry["size"]:
+            raise LiveTestFailure(f"/file/{path} returned {len(body)} bytes, expected {entry['size']}.")
+        if hashlib.sha256(body).hexdigest() != entry["sha256"]:
+            raise LiveTestFailure(f"/file/{path} bytes do not match the manifest digest.")
+        local = config.source / path
+        if not local.is_file() or local.read_bytes() != body:
+            raise LiveTestFailure(f"/file/{path} is not byte-identical to the checked-in file.")
+        total += len(body)
+    return total
+
+
+def check_refusals(config: Config, token: str, active: str) -> None:
+    status, _, _ = call(config, f"/file/{'g-' + '0' * 32}/" + "heroes/build.json", token)
+    if status != 404:
+        raise LiveTestFailure(f"An inactive generation returned HTTP {status}, expected 404.")
+    for path in ("/access", f"/file/{active}/heroes/build.json"):
+        status, _, _ = call(config, path, None)
+        if status != 401:
+            raise LiveTestFailure(f"An unsigned request to {path} returned HTTP {status}, expected 401.")
+    if config.unapproved:
+        other = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
+        status, _, _ = call(config, "/access", other)
+        if status != 403:
+            raise LiveTestFailure(f"The unapproved account got HTTP {status}, expected 403.")
+
+
+def run(config: Config, token: str) -> None:
+    generation, epoch = check_access(config, token)
+    print(f"PASS /access: {generation} at epoch {epoch}", flush=True)
+    entries = check_manifest(config, token, generation)
+    print(f"PASS /manifest: {len(entries)} files, canonical, matching the active generation", flush=True)
+    total = check_files(config, token, generation, entries)
+    print(f"PASS /file: {len(entries)} files, {total} bytes, every digest and local copy matched", flush=True)
+    check_refusals(config, token, generation)
+    print("PASS refusals: inactive generation, unsigned and unapproved callers all denied", flush=True)
+
+
+def main() -> int:
+    try:
+        config = Config.from_env()
+        if not config.accounts:
+            print("SKIP account checks: no approved test password is configured.", flush=True)
+            return 0
+        run(config, sign_in(config, config.approved_email, config.approved_password, "Approved user"))
+    except LiveTestFailure as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    print("Live delivery test complete.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

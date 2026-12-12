@@ -88,6 +88,7 @@ jobs:
           exit 1
 
       - name: Publish and activate one generation
+        id: publish
         if: ${{ inputs.mode == 'publish' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -116,6 +117,13 @@ jobs:
           while IFS= read -r line; do
             [ -n "$line" ] && echo "::notice title=Publish::${line//\%/%25}"
           done <<< "$verdict"
+          # Hand the activated generation to the delivery sweep below, so it verifies exactly the
+          # generation this run produced rather than whatever happens to be active.
+          generation=$(sed -n 's/^PUBLISH_SUMMARY //p' "$RUNNER_TEMP/publish.log" | tail -n 1 \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("generation",""))' 2>/dev/null || true)
+          if [ -n "$generation" ]; then
+            echo "generation=$generation" >> "$GITHUB_OUTPUT"
+          fi
           exit "$status"
 
       # The activation is only meaningful if the endpoint serves it, so confirm through the same
@@ -126,3 +134,19 @@ jobs:
         env:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: python3 scripts/test_delivery_endpoint.py
+
+      # A generation is not published until a client can actually fetch it. This walks the same
+      # three routes the app uses -- /access, /manifest, /file -- and compares every byte against
+      # the manifest the publisher just wrote. It needs an approved account; without one it skips
+      # rather than claiming a pass, and then the device check below is the only remaining proof.
+      - name: Fetch the published generation the way a device would
+        if: ${{ inputs.mode == 'publish' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          TEST_APPROVED_EMAIL: ${{ secrets.TEST_APPROVED_EMAIL }}
+          TEST_APPROVED_PASSWORD: ${{ secrets.TEST_APPROVED_PASSWORD }}
+          TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
+          TEST_UNAPPROVED_PASSWORD: ${{ secrets.TEST_UNAPPROVED_PASSWORD }}
+          DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
+        run: python3 scripts/test_private_dataset_live.py

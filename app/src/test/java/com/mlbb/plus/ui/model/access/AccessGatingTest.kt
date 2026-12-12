@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model.access
 
+import com.mlbb.plus.ui.model.EmptyGameDataSnapshot
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.navigation.AppRoute

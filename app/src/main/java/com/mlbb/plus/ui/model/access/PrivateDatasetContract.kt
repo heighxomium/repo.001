@@ -26,7 +26,14 @@ internal object PrivateDatasetContract {
     /** Bound on an access/manifest response so a hostile server cannot exhaust memory. */
     const val MAX_RESPONSE_BYTES = 256 * 1024
 
-    private val GENERATION = Regex("g-[0-9a-f]{32}")
+    /**
+     * The generation id pattern as a string, so the shared vectors in
+     * `scripts/testdata/private-dataset/contract.json` can assert it character for character
+     * against the Python and TypeScript copies.
+     */
+    const val GENERATION_PATTERN = "g-[0-9a-f]{32}"
+
+    private val GENERATION = Regex(GENERATION_PATTERN)
     private val SEGMENT = Regex("[A-Za-z0-9._-]{1,128}")
     private val SHA256 = Regex("[0-9a-f]{64}")
 

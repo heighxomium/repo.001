@@ -6,10 +6,10 @@ name: Worker (Main)
 # (Python tests + text AND image datasets, committed to main — default off),
 # CI + sync CDN (tests/lint/debug build, then mirror validated JSON datasets to
 # public heighxomium/repo.cdn — default off) and the release build (signed APK +
-# AAB with the date-based version — default ON). A successful release build always
+# AAB with the date-based version — default off). A successful release build always
 # publishes: the GitHub release page in this repository carries the APK, the AAB and
-# the hardening report, and the APK plus release-notes.md are mirrored to
-# heighxomium/repo.cdn/releases/latest/repo.001/. There is no artifact-only path —
+# the hardening report. Release binaries are never mirrored to the public CDN.
+# There is no artifact-only path —
 # this repository is private, so metered artifact storage is not used for releases at
 # all. Selected stages run in order —
 #   update datasets → CI + sync CDN → release build → publish release
@@ -32,10 +32,10 @@ on:
         required: true
         default: false
       build_release:
-        description: Build the signed release APK and AAB with the date-based version
+        description: Build and publish the signed APK and AAB to this private repository
         type: boolean
         required: true
-        default: true
+        default: false
       # Off by default: this repository's artifact storage quota is exhausted, so an
       # upload fails with `Failed to CreateArtifact` on every run and annotates a green
       # job with an error it cannot act on. The diagnostics that step published (test
@@ -535,9 +535,11 @@ jobs:
       # in this workflow's Actions list, run id as the final segment. Computed
       # once here (the job that stamps the APK) and shared via outputs; the date
       # is read with plain `date` (runner timezone) per the spec. versionCode is
-      # the monotonic int Android needs: YYMMDD*1000 + min(run, 999) — the
-      # four-digit-year name cannot fit Play's 2,100,000,000 cap. The Gradle
-      # build reads APP_VERSION / APP_VERSION_CODE (app/build.gradle.kts).
+      # the legacy date-based integer: YYMMDD*1000 + min(run, 999) — the
+      # four-digit-year name cannot fit Play's 2,100,000,000 cap. This legacy
+      # allocator is NOT globally monotonic across workflows or reruns; the runner
+      # release path needs its own checked allocator before production use.
+      # Both values are passed explicitly as Gradle properties below.
       - name: Compute release version
         id: version
         env:
@@ -642,7 +644,10 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build release APK & AAB
-        run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+        run: |
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease \
+            -PreleaseVersionName="$APP_VERSION" \
+            -PreleaseVersionCode="$APP_VERSION_CODE"
 
       - name: Remove upload key material
         if: always()
@@ -735,60 +740,3 @@ jobs:
             --title "$VERSION" \
             --generate-notes \
             "${assets[@]}"
-
-      # ---- Public mirror: newest APK + release-notes into repo.cdn/releases/latest/repo.001 ----
-      # The private repository meters artifact storage, the public CDN repository does
-      # not, so the side-loadable APK is published there. The AAB stays on the release
-      # page above: it is a store package, not something a user installs by hand.
-      - name: Require CDN_SYNC_TOKEN secret
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
-        run: |
-          if [ -z "$CDN_SYNC_TOKEN" ]; then
-            echo "::error::Secret CDN_SYNC_TOKEN is not configured, so the release mirror cannot push. Add a fine-grained PAT scoped only to heighxomium/repo.cdn (Contents: Read and write)."
-            exit 1
-          fi
-
-      - name: Check out public CDN repository
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/checkout@v7
-        with:
-          repository: heighxomium/repo.cdn
-          ref: main
-          token: ${{ secrets.CDN_SYNC_TOKEN }}
-          path: cdn
-          fetch-depth: 1
-          persist-credentials: true
-
-      - name: Mirror release APK into releases/latest/repo.001
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          python3 scripts/mirror_release_assets.py \
-            --source app/build/outputs \
-            --target-repo cdn \
-            --version "$VERSION" \
-            --commit "$BUILT_SHA" \
-            --published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          BUILT_SHA: ${{ steps.version.outputs.built_sha }}
-
-      - name: Commit and push releases/latest/repo.001
-        if: github.event_name == 'workflow_dispatch'
-        working-directory: cdn
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A -- releases/latest
-          if git diff --cached --quiet; then
-            echo "releases/latest/repo.001 already holds this release; nothing to commit."
-            exit 0
-          fi
-          git diff --cached --stat
-          git commit -m "Publish release ${VERSION} to releases/latest/repo.001"
-          git push origin HEAD:refs/heads/main

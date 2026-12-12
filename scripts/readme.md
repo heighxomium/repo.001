@@ -18,7 +18,7 @@ nothing here is imported by the Android app.
 | `test_supabase_publisher.py` | Test-only private Storage upload, public-access denial and exact-object cleanup probe |
 | `private_dataset_staging.py` | Stage and verify immutable generation objects and manifest; never activate or delete |
 | `test_supabase_staging.py` | Stage and remove two synthetic JSON files and a manifest; never uses real datasets |
-| `mirror_release_assets.py` | Mirrors the newest release APK + `release-notes.md` into `releases/latest/repo.001/` in the public CDN repo (emptying it first); the AAB stays on the release page |
+| `mirror_release_assets.py` | Historical public-APK mirror utility; retained for reference and offline tests only. No active workflow invokes it; do not use for private releases |
 | `hardening_lanes.py` | Release-hardening lane registry and APK verification |
 | `sync_attribution.py` | Rewrites the provider credit Rone's terms prescribe into already-generated assets; idempotent, and changes nothing else in a file. The app renders that sentence in one place only (Settings → Data status & troubleshooting); `validate_assets.py` fails any other string resource that names the provider |
 | `ci_summary.py` | Renders the `ci` job's test, lint and APK diagnostics into the GitHub Actions job summary (storage-free; artifact quota is exhausted) |

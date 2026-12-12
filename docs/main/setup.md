@@ -56,13 +56,28 @@ Behaviour that follows from these: a local build signed with the test key reads 
 | `RELEASE_KEYSTORE_BASE64` | `build-release` signing | base64 of the upload keystore; required for workflow releases |
 | `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials; alias may be derived when omitted |
 | `EXPECTED_CERT_SHA256` | `build-release` signer pin | optional; defaults to the upload-key fingerprint. Set to the Play app-signing certificate fingerprint when Play App Signing is enabled. |
-| `CDN_SYNC_TOKEN` | `sync_cdn`, and the `releases/latest/repo.001` mirror | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
+| `CDN_SYNC_TOKEN` | `sync_cdn` JSON datasets only | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
 
-Every release build publishes, so the mirror step fails loudly rather than silently skipping
-when `CDN_SYNC_TOKEN` is missing: a release that exists only on the private repository is the
-state this design set out to remove
-([`pipeline.md` §4.1](pipeline.md#41-release-apk-releaseslatestrepo001)). There is no
-artifact-only mode that avoids the token.
+Selected release builds publish directly to this private repository; `build_release` defaults to **off**. Release-only builds do not require `CDN_SYNC_TOKEN`. Selecting `ci_and_sync_cdn` still requires that token for the independent public JSON dataset sync. No release APK is mirrored to the CDN.
+
+### Release version inputs
+
+Local builds without overrides retain `versionName = "1.0.0"` and `versionCode = 1` (debug adds `-debug`). To stamp a reviewed release version:
+
+```sh
+./gradlew :app:assembleRelease :app:bundleRelease \
+  -PreleaseVersionName=v.2026.1212.123.49000000000 \
+  -PreleaseVersionCode=261212123
+```
+
+These commands build locally; signing still uses the documented local test-key fallback unless real signing inputs are provided. They do not publish anything.
+
+- Supply **both** Gradle properties. A partial property pair fails rather than borrowing a value from the environment.
+- When neither property exists, Gradle accepts the legacy `APP_VERSION` / `APP_VERSION_CODE` environment pair. A partial environment pair also fails. A complete property pair takes precedence over environment values.
+- Names must match `[A-Za-z0-9][A-Za-z0-9._-]{0,127}`. Empty values, whitespace, quoting characters and control characters fail; values are not silently trimmed.
+- Codes must be decimal integers without signs or leading zeros, from **1 through 2,100,000,000** inclusive. Empty, fractional, negative and overflowing values fail during configuration.
+- The resolved values feed `defaultConfig`, BuildConfig/manifest metadata and the existing native sentinel salt. The legacy workflow passes both properties explicitly, using the same name as its release tag.
+- Input validation does **not** allocate unique codes or check prior releases. The external release workflow must enforce monotonic codes, inspect the actual APK metadata, and verify the tag target before production publication. The legacy date-based formula can collide and is not a production allocation guarantee.
 
 > **Test-signed means local testing only.** The public test key remains available for local `assembleRelease` builds, but the release workflow now fails closed unless the upload-keystore and its passwords are configured. It will not publish an APK/AAB signed by the public test key. See [`hardening.md` §6](hardening.md#6-release-checklist).
 >

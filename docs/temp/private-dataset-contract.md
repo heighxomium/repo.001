@@ -233,9 +233,13 @@ Read the pointer, then `select public.dataset_activate('<previous1>', 'operator:
 |---|---|
 | §1/§3 generation and path grammar, limits, manifest canonical form | `scripts/tests/test_private_dataset_manifest.py` |
 | §4 shared vectors across Python/TS/Kotlin | `scripts/tests/test_private_dataset_contract.py` (+ `supabase/functions/tests/contract.test.mjs`, `app/src/test/.../PrivateDatasetContractTest.kt` read the same fixtures) |
-| §5 RLS, grants, insert-only trigger, revocation precedence, epoch CAS | `supabase/functions/tests/dataset-delivery.test.mjs`; live SQL assertions in `scripts/test_private_dataset_backend.py` |
-| §6 access/manifest/file, errors, headers, no-store, bounds | `supabase/functions/tests/dataset-delivery.test.mjs` |
+| §5 RLS, grants, insert-only trigger, revocation precedence, epoch CAS | `supabase/functions/tests/dataset-delivery.test.mjs`; live SQL assertions are run ad hoc against the project (there is no committed `test_private_dataset_backend.py`) |
+| §6 access/manifest/file, errors, headers, no-store, bounds | `supabase/functions/tests/dataset-delivery.test.mjs`; live refusals via `scripts/test_delivery_endpoint.py` |
 | §7 publisher validation, manifest-last, no activation on failure | `scripts/tests/test_publish_private_dataset.py` |
 | §8 state machine, epoch/session, freshness, deletion rules | `app/src/test/.../DatasetAccessCoordinatorTest.kt` |
-| §8.2/§8.3 gate coverage, locked Home/Settings, widget stop | `app/src/test/.../AppAccessGateTest.kt`, `DatasetInstallTest.kt`, `AssetImagePolicyTest.kt` |
-| Live approved/unapproved/unsigned-in, revocation with the same token, restore | `.github/workflows/private-dataset-live-test.yml` → `scripts/test_private_dataset_live.py` |
+| §8.2/§8.3 gate coverage, locked Home/Settings, widget stop | `app/src/test/.../AccessGatingTest.kt`, `PrivateDatasetInstallerTest.kt`, `AppShellLockTest.kt` |
+| Live delivery after a publish: `/access`, `/manifest`, every `/file` byte, plus inactive/unsigned/unapproved refusals | `.github/workflows/publish-private-dataset.yml` ("Fetch the published generation the way a device would") → `scripts/test_private_dataset_live.py`, with offline tests in `scripts/tests/test_private_dataset_live.py`. Skips, rather than passing, when no approved test password is configured; the device check below is then the remaining proof. |
+| Revocation with the same token, and restore | The approval row is read per request (`approvalFor`), so revocation takes effect on the next request with no session change; exercised by `DatasetAccessCoordinatorTest.kt` offline. There is no committed live workflow for it. |
+
+The device check is still required: no automated test here signs in as a person on a phone,
+installs a generation over the network and renders it.

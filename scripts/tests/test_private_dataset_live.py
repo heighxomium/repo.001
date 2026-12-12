@@ -1,0 +1,267 @@
+"""Offline tests for the live delivery sweep (contract §11).
+
+The sweep runs against a real deployment, but its logic must be verifiable in CI without
+credentials or a network, so a fake transport stands in for the function. Each test asserts the
+verdict the sweep reaches for one shape of answer.
+"""
+import hashlib
+import json
+import os
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from scripts import test_private_dataset_live as live
+
+GENERATION = "g-" + "a" * 32
+HEROES = b'{"heroes":[]}'
+ITEMS = b'{"items":[]}'
+ENTRIES = [
+    {"path": "catalog/heroes.json", "size": len(HEROES), "sha256": hashlib.sha256(HEROES).hexdigest()},
+    {"path": "catalog/items.json", "size": len(ITEMS), "sha256": hashlib.sha256(ITEMS).hexdigest()},
+]
+MANIFEST = {"schema_version": 1, "generation": GENERATION, "files": ENTRIES}
+
+
+def canonical(document):
+    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+
+
+class FakeService:
+    """A stand-in for the deployed function plus Auth, keyed by request path."""
+
+    def __init__(self, manifest=None, files=None, access=None, token="token-ok", refusals=None):
+        self.manifest = canonical(manifest or MANIFEST)
+        self.files = files if files is not None else {
+            f"/file/{GENERATION}/catalog/heroes.json": HEROES,
+            f"/file/{GENERATION}/catalog/items.json": ITEMS,
+        }
+        self.access = access if access is not None else {
+            "schema_version": 1, "generation": GENERATION, "epoch": 1,
+        }
+        self.token = token
+        self.refusals = refusals or {}
+        self.calls = []
+        self.token_requests = []
+
+    def open(self, request, timeout):
+        url = request.full_url
+        headers = {key.lower(): value for key, value in request.header_items()}
+        path = url.split("/functions/v1/dataset-delivery", 1)[-1] if "/dataset-delivery" in url else url
+        self.calls.append((path, headers.get("authorization")))
+
+        if "/auth/v1/token" in url:
+            self.token_requests.append((request.get_method(), request.data))
+            return Response(200, json.dumps({"access_token": self.token}).encode())
+
+        if not headers.get("authorization"):
+            return Response(401, b"", cache_control="no-store")
+        if path in self.refusals:
+            return Response(self.refusals[path], b"", cache_control="no-store")
+        if path == "/access":
+            return Response(200, json.dumps(self.access).encode(), cache_control="no-store")
+        if path == "/manifest":
+            return Response(200, self.manifest, cache_control="no-store")
+        if path in self.files:
+            return Response(200, self.files[path], cache_control="no-store",
+                            extra={"X-Dataset-Generation": GENERATION})
+        return Response(404, b"", cache_control="no-store")
+
+
+class Response:
+    def __init__(self, status, body, cache_control="no-store", extra=None):
+        self.status = status
+        self._body = body
+        self.headers = {"Cache-Control": cache_control}
+        self.headers.update(extra or {})
+
+    def read(self, limit):
+        return self._body[:limit]
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+
+class Opener:
+    def __init__(self, service):
+        self.service = service
+
+    def open(self, request, timeout):
+        return self.service.open(request, timeout)
+
+
+class LiveSweepTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.source = Path(self.temp.name)
+        (self.source / "catalog").mkdir()
+        (self.source / "catalog" / "heroes.json").write_bytes(HEROES)
+        (self.source / "catalog" / "items.json").write_bytes(ITEMS)
+        self.config = live.Config(
+            origin="https://project.supabase.co",
+            function_key="sb_publishable_test",
+            approved_email="approved@example.test",
+            approved_password="secret",
+            unapproved_email="",
+            unapproved_password="",
+            source=self.source,
+            generation=GENERATION,
+        )
+
+    def _run(self, service, config=None):
+        with patch.object(live, "build_opener", return_value=Opener(service)):
+            live.run(config or self.config, "token-ok")
+
+    def test_a_faithful_deployment_passes(self):
+        service = FakeService()
+        self._run(service)
+        # Each listed file was fetched with the caller's own session, never a service key.
+        fetched = {path for path, authorization in service.calls
+                   if path.startswith(f"/file/{GENERATION}/catalog/") and authorization == "Bearer token-ok"}
+        self.assertEqual(fetched, {f"/file/{GENERATION}/catalog/heroes.json",
+                                   f"/file/{GENERATION}/catalog/items.json"})
+        self.assertNotIn("apikey", {authorization for _, authorization in service.calls})
+
+    def test_signing_in_posts_the_credentials(self):
+        # A GET to the token endpoint carries no body, so sign-in would fail at the real service
+        # while every offline assertion about paths still passed.
+        service = FakeService()
+        with patch.object(live, "build_opener", return_value=Opener(service)):
+            live.sign_in(self.config, "approved@example.test", "secret", "Approved user")
+        self.assertEqual(len(service.token_requests), 1)
+        method, body = service.token_requests[0]
+        self.assertEqual(method, "POST")
+        self.assertEqual(json.loads(body), {"email": "approved@example.test", "password": "secret"})
+
+    def test_a_generation_that_is_not_the_published_one_fails(self):
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(FakeService(access={"schema_version": 1, "generation": "g-" + "b" * 32, "epoch": 2}))
+        self.assertIn("not the one this run published", str(caught.exception))
+
+    def test_an_unseeded_deployment_fails_rather_than_passing_vacuously(self):
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(FakeService(access={"schema_version": 1, "deployment": "unseeded"}))
+        self.assertIn("did not report a live generation", str(caught.exception))
+
+    def test_a_file_whose_bytes_differ_from_the_manifest_fails(self):
+        service = FakeService(files={
+            f"/file/{GENERATION}/catalog/heroes.json": b'{"heroes":{}}',
+            f"/file/{GENERATION}/catalog/items.json": ITEMS,
+        })
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(service)
+        self.assertIn("do not match the manifest digest", str(caught.exception))
+
+    def test_a_served_file_that_differs_from_the_checked_in_copy_fails(self):
+        # Digest and size agree with the manifest, but the checked-in file is what gets reviewed.
+        altered = b'{"heroes":[0]}'
+        service = FakeService(
+            manifest={"schema_version": 1, "generation": GENERATION, "files": [
+                {"path": "catalog/heroes.json", "size": len(altered), "sha256": hashlib.sha256(altered).hexdigest()},
+                ENTRIES[1],
+            ]},
+            files={f"/file/{GENERATION}/catalog/heroes.json": altered,
+                   f"/file/{GENERATION}/catalog/items.json": ITEMS},
+        )
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(service)
+        self.assertIn("byte-identical", str(caught.exception))
+
+    def test_a_non_canonical_manifest_fails(self):
+        service = FakeService()
+        service.manifest = json.dumps(MANIFEST, indent=2).encode()
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(service)
+        self.assertIn("canonical form", str(caught.exception))
+
+    def test_a_cacheable_answer_fails(self):
+        class Cacheable(FakeService):
+            def open(self, request, timeout):
+                response = super().open(request, timeout)
+                response.headers["Cache-Control"] = "public, max-age=600"
+                return response
+
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(Cacheable())
+        self.assertIn("cacheable", str(caught.exception))
+
+    def test_an_inactive_generation_must_be_refused(self):
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(FakeService(refusals={f"/file/{'g-' + '0' * 32}/heroes/build.json": 200}))
+        self.assertIn("inactive generation", str(caught.exception))
+
+    def test_an_unsigned_request_must_be_refused(self):
+        class Permissive(FakeService):
+            def open(self, request, timeout):
+                if not request.get_header("Authorization"):
+                    return Response(200, b"{}")
+                return super().open(request, timeout)
+
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(Permissive())
+        self.assertIn("unsigned request", str(caught.exception))
+
+    def test_an_unapproved_account_must_be_refused(self):
+        config = live.Config(**{**self.config.__dict__, "unapproved_email": "other@example.test",
+                                "unapproved_password": "secret"})
+        with self.assertRaises(live.LiveTestFailure) as caught:
+            self._run(FakeService(), config=config)
+        # The fake answers /access for anyone holding a token; the sweep must notice.
+        self.assertIn("unapproved account", str(caught.exception))
+
+    def test_missing_configuration_is_reported_not_guessed(self):
+        with patch.dict(os.environ, {}, clear=True), self.assertRaises(live.LiveTestFailure) as caught:
+            live.Config.from_env()
+        self.assertIn("Missing required configuration", str(caught.exception))
+
+    def test_a_plain_http_origin_is_refused(self):
+        with patch.dict(os.environ, {"SUPABASE_URL": "http://project.supabase.co",
+                                     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}), \
+                self.assertRaises(live.LiveTestFailure) as caught:
+            live.Config.from_env()
+        self.assertIn("HTTPS project origin", str(caught.exception))
+
+    def test_without_credentials_the_sweep_skips_instead_of_claiming_a_pass(self):
+        with patch.dict(os.environ, {"SUPABASE_URL": "https://project.supabase.co",
+                                     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
+            import io
+            buffer = io.StringIO()
+            with patch("sys.stdout", buffer):
+                self.assertEqual(live.main(), 0)
+        self.assertIn("SKIP account checks", buffer.getvalue())
+
+
+class ManifestRuleTests(unittest.TestCase):
+    """The sweep re-implements the manifest rules, so they are checked against the contract's."""
+
+    def test_the_contract_validator_agrees_with_the_sweep(self):
+        from scripts import private_dataset_contract as contract
+
+        contract.validate_manifest(MANIFEST, expected_generation=GENERATION)
+        self.assertEqual(live.validate_manifest(MANIFEST, GENERATION), contract.validate_manifest(MANIFEST))
+
+    def test_the_sweep_rejects_what_the_contract_rejects(self):
+        from scripts import private_dataset_contract as contract
+
+        for broken in (
+            {**MANIFEST, "generation": "g-" + "c" * 32},
+            {**MANIFEST, "files": list(reversed(ENTRIES))},
+            {**MANIFEST, "files": [ENTRIES[0], ENTRIES[0]]},
+            {**MANIFEST, "files": [{**ENTRIES[0], "size": 0}]},
+            {**MANIFEST, "files": [{**ENTRIES[0], "path": "../escape.json"}]},
+            {**MANIFEST, "schema_version": 2},
+            {**MANIFEST, "extra": True},
+        ):
+            with self.assertRaises(contract.ContractError):
+                contract.validate_manifest(broken, expected_generation=GENERATION)
+            with self.assertRaises(live.LiveTestFailure):
+                live.validate_manifest(broken, GENERATION)
+
+
+if __name__ == "__main__":
+    unittest.main()

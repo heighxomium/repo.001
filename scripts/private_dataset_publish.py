@@ -25,6 +25,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from scripts import private_dataset_contract as contract
 from scripts import private_dataset_manifest as manifest_module
 
+DEFAULT_ORIGIN = "https://gtevquouqrbubcimpnmn.supabase.co"
 ORIGIN_PATTERN = re.compile(r"^https://[a-z0-9-]+\.supabase\.co$")
 SECRET_PATTERN = re.compile(r"^sb_secret_[A-Za-z0-9_-]+$")
 BUCKET = "default"
@@ -166,7 +167,10 @@ class Publisher:
 
     @classmethod
     def from_env(cls, origin: str | None = None, secret: str | None = None) -> Publisher:
-        origin = (origin or os.environ.get("SUPABASE_URL", "")).rstrip("/")
+        # The project origin is not a secret -- it is baked into the app's build config -- so it
+        # defaults to this project's origin instead of being a second thing an operator must set.
+        # The secret is the authorization, and it has no default.
+        origin = (origin or os.environ.get("SUPABASE_URL") or DEFAULT_ORIGIN).rstrip("/")
         secret = secret if secret is not None else os.environ.get("SUPABASE_SECRET_KEY", "")
         if not ORIGIN_PATTERN.fullmatch(origin):
             raise PublishError("SUPABASE_URL must be an HTTPS project origin on supabase.co.")
@@ -190,8 +194,12 @@ class Publisher:
                 return error.code, error.read(1024)
             finally:
                 error.close()
-        except (URLError, OSError, ValueError):
-            raise PublishError(f"{method} request failed; the outcome may be unknown.") from None
+        except (URLError, OSError, ValueError) as error:
+            # The type only: the URL carries no credential, but the exception text can carry
+            # request internals, so it is not echoed.
+            raise PublishError(
+                f"{method} request failed ({type(error).__name__}); the outcome may be unknown."
+            ) from None
 
     def current_epoch(self) -> int:
         status, body = self._send(

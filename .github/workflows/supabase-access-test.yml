@@ -12,6 +12,8 @@ on:
           - revoked
           - existing_session
           - cache_diagnostics
+          - function_approved
+          - function_existing_session
         default: approved
         required: true
       approved_password:

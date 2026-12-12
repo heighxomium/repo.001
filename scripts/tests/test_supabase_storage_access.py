@@ -77,6 +77,29 @@ class SupabaseAccessTests(unittest.TestCase):
             access.download(self.config, "token", cache_bust=True, response_headers={})
             self.assertRegex(request.call_args.args[0], r"/test\.txt\?diagnostic=[0-9a-f]{32}$")
 
+    def test_function_access_and_direct_checks(self):
+        with patch.object(access, "sign_in", return_value="unapproved"), patch.object(
+            access, "function_download", side_effect=[(200, b"file"), (403, b""), (401, b"")]
+        ), patch.object(access, "download", side_effect=[(200, b"file"), (404, b"")]):
+            access.test_function(self.config, "approved", "function_approved")
+
+    def test_function_requires_exact_denial(self):
+        with patch.object(access, "sign_in", return_value="unapproved"), patch.object(
+            access, "function_download", side_effect=[(200, b"file"), (500, b"")]
+        ), self.assertRaises(access.TestFailure):
+            access.test_function(self.config, "approved", "function_approved")
+
+    def test_function_same_session_revocation(self):
+        with patch.object(access, "sign_in", return_value="unapproved"), patch.object(
+            access, "function_download", side_effect=[(200, b"file"), (403, b""), (401, b""),
+                                                       (200, b"file"), (403, b"")]
+        ) as function_download, patch.object(access, "download", return_value=(404, b"")), patch.object(
+            access, "token_expiry", return_value=10_000
+        ), patch.object(access.time, "time", return_value=1_000), patch.object(access.time, "sleep"):
+            access.test_function(self.config, "same-token", "function_existing_session")
+            self.assertEqual([c.args[1] for c in function_download.call_args_list],
+                             ["same-token", "unapproved", None, "same-token", "same-token"])
+
     def test_revoked_user_is_denied(self):
         with patch.object(access, "sign_in", side_effect=["first", "second"]), patch.object(
             access, "download", side_effect=[(404, b""), (404, b""), (401, b"")]

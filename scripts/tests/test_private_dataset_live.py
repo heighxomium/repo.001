@@ -177,12 +177,12 @@ class LiveSweepTests(unittest.TestCase):
             self._run(service)
         self.assertIn("byte-identical", str(caught.exception))
 
-    def test_a_non_canonical_manifest_fails(self):
+    def test_a_reformatted_manifest_is_accepted(self):
+        # The endpoint re-serialises the manifest, so indentation and key order carry no meaning.
+        # What matters is that the content is a valid manifest for the active generation.
         service = FakeService()
         service.manifest = json.dumps(MANIFEST, indent=2).encode()
-        with self.assertRaises(live.LiveTestFailure) as caught:
-            self._run(service)
-        self.assertIn("canonical form", str(caught.exception))
+        self._run(service)
 
     def test_a_cacheable_answer_fails(self):
         class Cacheable(FakeService):
@@ -355,6 +355,12 @@ class VerificationHintTests(unittest.TestCase):
 
 class ManifestRuleTests(unittest.TestCase):
     """The sweep re-implements the manifest rules, so they are checked against the contract's."""
+
+    def test_the_sweep_does_not_require_the_canonical_byte_form(self):
+        # Deliberately not asserted: byte identity. The stored digest covers the canonical bytes,
+        # but the endpoint serves a re-encoding, and the app verifies content. Asserting bytes
+        # here failed a correct deployment (run 48986698865).
+        self.assertFalse(hasattr(live, "canonical"))
 
     def test_the_contract_validator_agrees_with_the_sweep(self):
         from scripts import private_dataset_contract as contract

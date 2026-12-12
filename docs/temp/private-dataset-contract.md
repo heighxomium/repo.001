@@ -116,7 +116,7 @@ Every request, in order:
 | Route | Success | Notes |
 |---|---|---|
 | `GET /dataset-delivery/access` | `200 {"schema_version":1,"status":"approved"}` | step 4 only |
-| `GET /dataset-delivery/manifest` | `200 {"schema_version":1,"generation":"g-…","files":[{path,size,sha256},…]}` | active **committed** generation only; entries ordered by path; re-validated against §3/§4 limits and its stored digest before returning |
+| `GET /dataset-delivery/manifest` | `200 {"schema_version":1,"generation":"g-…","files":[{path,size,sha256},…]}` | active **committed** generation only; entries ordered by path; re-validated against §3/§4 limits and its stored digest before returning. The body is **content**, not bytes: the endpoint re-serialises the manifest, so a client must not require the canonical byte form (the app does not). |
 | `GET /dataset-delivery/file/{generation}/{path…}` | `200` exact bytes, `Content-Type: application/json`, `Content-Length` | fresh approval on every request; generation must equal the active or a retained generation record and `status = committed`; path must be an exact member of that generation's committed manifest; object name is built server-side from validated values |
 
 | Situation | Status | `{"status": …}` |

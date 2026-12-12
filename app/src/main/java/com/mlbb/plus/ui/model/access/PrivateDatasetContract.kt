@@ -27,11 +27,11 @@ internal object PrivateDatasetContract {
     const val MAX_RESPONSE_BYTES = 256 * 1024
 
     /**
-     * The generation id pattern as a string, so the shared vectors in
-     * `scripts/testdata/private-dataset/contract.json` can assert it character for character
-     * against the Python and TypeScript copies.
+     * The generation id pattern exactly as `scripts/testdata/private-dataset/contract.json` spells
+     * it, so the vectors can assert it character for character against the Python and TypeScript
+     * copies. The anchors are part of the contract text; [Regex] applies them through `matches`.
      */
-    const val GENERATION_PATTERN = "g-[0-9a-f]{32}"
+    const val GENERATION_PATTERN = "^g-[0-9a-f]{32}$"
 
     private val GENERATION = Regex(GENERATION_PATTERN)
     private val SEGMENT = Regex("[A-Za-z0-9._-]{1,128}")
@@ -119,9 +119,11 @@ internal object PrivateDatasetContract {
      * where it already knows one; this checks structure, order, duplicates and every bound.
      */
     fun parseManifest(body: String, expectedGeneration: String? = null): Manifest {
+        // The bound is enforced here, not only by the transport: the transport limit protects
+        // memory while reading, this one is the contract's own maximum for a manifest body.
+        if (body.length > MAX_MANIFEST_BYTES) throw ContractViolation("Manifest exceeds the size limit.")
         // A single trailing newline is permitted (JSON text is a sequence of whitespace); the
-        // canonical bytes the publisher writes end with one. Only ONE is stripped, so the
-        // "manifest is too large" guard below still measures what was actually sent.
+        // canonical bytes the publisher writes end with one.
         val text = body.removeSuffix("\n")
         val root = runCatching { JSONObject(text) }.getOrElse { throw ContractViolation("Manifest is not JSON.") }
         val keys = root.keys().asSequence().toSet()

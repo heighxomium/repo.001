@@ -98,8 +98,10 @@ class PrivateDatasetContractTest {
     @Test
     fun generationPrefixesEveryObjectName() {
         val generation = contract.getJSONObject("manifest").getString("generation")
+        // Same layout as `private_dataset_contract.object_name_for_file`:
+        // datasets/<generation>/files/<path> (the publisher's Storage key).
         assertEquals(
-            "datasets/$generation/catalog/heroes.json",
+            "datasets/$generation/files/catalog/heroes.json",
             PrivateDatasetContract.objectNameForFile(generation, "catalog/heroes.json")
         )
         assertViolation("traversal") {
@@ -198,7 +200,8 @@ class PrivateDatasetContractTest {
     @Test
     fun manifestOverTheByteBudgetIsRefusedBeforeParsing() {
         val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
-        val oversized = body + " ".repeat(PrivateDatasetContract.MAX_MANIFEST_BYTES)
+        // Comfortably past the bound without allocating megabytes in a unit test.
+        val oversized = body + " ".repeat(PrivateDatasetContract.MAX_MANIFEST_BYTES + 1)
         assertViolation("oversized manifest") { PrivateDatasetContract.parseManifest(oversized) }
     }
 

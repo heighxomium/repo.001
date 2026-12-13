@@ -7,6 +7,7 @@ import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,7 +46,8 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(review.invoke(["scanner"], timeout=1, env={}), (126, ""))
 
     def test_missing_scanners_are_explicitly_unavailable(self):
-        with patch.object(review.shutil, "which", return_value=None):
+        with patch.object(review.shutil, "which", return_value=None), \
+                patch.object(review.native_tools, "install", side_effect=review.native_tools.InstallError("blocked")):
             checks = review.scanner_checks({}, 10)
         self.assertEqual(len(checks), 4)
         self.assertTrue(all(x["status"] == "unavailable" for x in checks))
@@ -313,6 +315,53 @@ class DrafnirBootstrapTests(unittest.TestCase):
             self.assertEqual(result["status"], "passed")
             self.assertEqual(invoke.call_args.args[0][2], "add-source")
             self.assertEqual(invoke.call_args.args[1]["DRAFNIR_HOME"], str(Path(temp, "build/review/drafnir-sources")))
+
+
+class ReviewFixRegressionTests(unittest.TestCase):
+    def test_drafnir_verification_is_not_disabled_by_optimization(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)):
+            folder = Path(temp, f".tooling/review/drafnir-{review.DRAFNIR_COMMIT}")
+            binary = folder / ("Scripts" if os.name == "nt" else "bin")
+            binary.mkdir(parents=True)
+            (binary / ("python.exe" if os.name == "nt" else "python")).touch()
+            (binary / ("drafnir.exe" if os.name == "nt" else "drafnir")).touch()
+            with patch.object(review, "invoke", return_value=(0, "")) as invoke:
+                review.managed_drafnir({}, 30, offline=True)
+            verification = invoke.call_args.args[0][-1]
+        prefix = (
+            "import importlib.metadata as m; "
+            "m.distribution=lambda _: type('Fake',(),{'read_text':lambda self,key:'{}'})(); "
+        )
+        for optimize in ("0", "1", "2"):
+            with self.subTest(optimize=optimize):
+                process = subprocess.run([sys.executable, "-c", prefix + verification],
+                                         env={**os.environ, "PYTHONOPTIMIZE": optimize}, capture_output=True)
+                self.assertEqual(process.returncode, 1)
+
+    def test_external_skill_is_selected_and_failure_does_not_fall_back(self):
+        args = ["--base", "HEAD", "--format", "json", "--fetch-skill",
+                "--skill-source", "https://github.com/o/r", "--skill-ref", "a" * 40, "--skill-name", "audit"]
+        for passed in (True, False):
+            result = {"name": "drafnir", "status": "passed" if passed else "failed",
+                      "skill_path": "build/review/external/SKILL.md", "sha256": "b" * 64, "commit_sha": "a" * 40}
+            with patch.object(review, "comparison", return_value={"head_sha": "c" * 40, "merge_base_sha": "d" * 40}), \
+                    patch.object(review, "execute_checks", return_value=[result]), \
+                    patch.object(review, "write_reports"), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                review.main(args)
+            report = json.loads(stdout.getvalue())
+            self.assertIn("project_skill", report)
+            if passed:
+                self.assertEqual(report["skill"]["path"], result["skill_path"])
+                self.assertEqual(report["skill"]["source"], "https://github.com/o/r")
+            else:
+                self.assertIsNone(report["skill"])
+
+    def test_offline_is_forwarded_to_native_installer(self):
+        missing = review.native_tools.InstallError("missing")
+        with patch.object(review.shutil, "which", return_value=None), \
+                patch.object(review.native_tools, "install", side_effect=missing) as install:
+            review.scanner_checks({}, 10, selected={"gitleaks"}, offline=True)
+        self.assertTrue(install.call_args.kwargs["offline"])
 
 
 if __name__ == "__main__":

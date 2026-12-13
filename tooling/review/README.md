@@ -46,7 +46,7 @@ python3 review.py --base origin/main --format json --output-dir build/review/man
 | `--timeout SECONDS` | Default per-check timeout (300); scanner version probe capped at 30 seconds |
 | `--check-timeout ID=SECONDS` | Per-check override; accepts `drafnir` too; duplicate/unknown IDs rejected |
 | `--fail-fast` | Stops after the first failed/unavailable check and records the remaining checks as skipped |
-| `--offline` | Rejects skill fetching; local tests/tools still execute, **not an OS network sandbox** |
+| `--offline` | Forbids native tool downloads and Drafnir fetching; local tools/tests still run, **not an OS network sandbox** |
 | `--format text|json` | Console output only; JSON is one machine-readable object without raw scanner output |
 | `--output-dir PATH` | Must resolve below repo `build/`, not at its root; escaping/symlinked build paths rejected |
 | `--fetch-skill` + skill flags | Auto-install/reuse pinned Drafnir, fetch external skill; conflicts with offline/tools/list modes |
@@ -73,15 +73,37 @@ python3 -m pip install -r tooling/review/requirements.txt
 ```
 
 This explicit setup downloads scanner packages. Drafnir operations automatically install
-the approved Drafnir commit in a separate managed environment; other scanners are never auto-installed. Pins fix top-level versions, not a fully hashed transitive supply chain.
-Gitleaks and actionlint are separate native tools. Install their verified official releases
-at the exact versions in `versions.json` and put them on PATH. Do not pipe a remote install
-script into a shell. Review tool updates before changing pins. Versions are checked at run
-time; absent or mismatched scanners make the report incomplete. actionlint runs without
+the approved Drafnir commit in a separate managed environment; missing Gitleaks/actionlint are also bootstrapped from verified native release archives during scans. Pins fix top-level versions, not a fully hashed transitive supply chain.
+Gitleaks and actionlint are separate native tools. If absent from PATH during a selected
+scan, the script automatically downloads their official pinned archives, verifies the
+checked-in SHA-256 and installs only the executable into `.tooling/review/native/`.
+No shell installer, elevated permission, or system-tool replacement is used. Existing PATH
+tools remain trusted local tools and are version-checked, not archive-checksummed.
+Review version and checksum updates together before changing pins. Unsupported platforms,
+blocked downloads, checksum errors and incompatible tools make the report incomplete. actionlint runs without
 optional shellcheck/pyflakes integration; Ruff covers Python separately. Semgrep uses only
 the checked-in starter rules with metrics/version checks disabled, not registry/hosted rules.
 Its coverage is deliberately narrow and is not equivalent to CodeRabbit or a complete audit.
 Gitleaks uses its built-in defaults plus local exclusions, not a credential-validity check.
+
+## Native scanner auto-install safety
+
+`native-tools.json` pins official GitHub asset URLs and SHA-256 archive digests for
+Gitleaks 8.30.1 and actionlint 1.7.12 on Linux/macOS/Windows, x86-64/ARM64. These
+checksums were obtained from the corresponding GitHub release asset metadata and are
+committed for review, not fetched as a new trust decision on every execution.
+
+Downloads are anonymous and bounded. Archive hashes are checked before reading the
+binary. Only a single, bounded regular executable is read; archive paths and links are
+never extracted. Installs use a lock and atomic replacement. Every cache reuse rechecks
+the archive hash and compares the installed binary to that verified archive. A tampered
+binary is repaired from the verified cache; a bad archive cannot be used offline.
+
+`--offline` forbids downloads; `--check-tools` also never downloads, but may use a verified
+cached archive. `--dry-run`/`--list-checks` do not invoke installers. Ruff and Semgrep still
+require the explicit Python environment setup above. No source-build or unverified
+fallback occurs if a network policy blocks GitHub release asset redirects. An interrupted
+install can leave a lock; inspect before manually removing it.
 
 ## Drafnir: automatic install, source registration, discovery and fetch
 
@@ -123,7 +145,7 @@ explicit for each fetch; registering a source does not authorize executing it.
 
 `--offline` forbids installation and network source operations; cached listing works
 only if managed Drafnir is already installed. List-checks, tool diagnostics, dry-run and
-ordinary local-only reviews do not install Drafnir. Normal review without `--fetch-skill`
+ordinary local-only reviews do not install Drafnir (they may install missing native scanners). Normal review without `--fetch-skill`
 still supplies the local project skill; external skill review requires the external path.
 GitHub credentials may be used for explicit source reads, but are never passed on the
 command line or written to reports. Installation downloads code; it does not upload project
@@ -147,3 +169,11 @@ The script supplies evidence and skill paths; an agent must read the skill, insp
 actual diff/new files and report reasoned findings separately. No Android build or runtime
 claims can be inferred. The workflow consumes no private GitHub runner minutes and adds
 no CI workflow. External Android checks remain a separate step.
+
+## Selected skill evidence
+
+Report schema 3 separates `project_skill` from the selected `skill`. After a successful
+external fetch, `skill` and console guidance point to the verified external path/hash,
+source and commit. A failed or merely planned external fetch leaves `skill` null rather
+than silently falling back to local guidance. Drafnir provenance checks use explicit exit
+logic, not Python assertions; `PYTHONOPTIMIZE` cannot disable the source/commit check.

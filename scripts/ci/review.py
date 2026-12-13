@@ -17,9 +17,11 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from scripts.ci import native_tools
+
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "tooling/review"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 DRAFNIR_COMMIT = "0658003636ea72a5a08a7f2ec0625b7dba703a77"
 DRAFNIR_URL = "https://github.com/heighxomium/drafnir.git"
 SKILL = ROOT / "skills/pre-pr-review/SKILL.md"
@@ -108,6 +110,7 @@ def check(name: str, command: list[str], env: dict[str, str], timeout: int) -> d
 
 def scanner_checks(
     env: dict[str, str], timeout: int, *, selected: set[str] | None = None, tools_only: bool = False,
+    offline: bool = False,
 ) -> list[dict]:
     pins = json.loads((CONFIG / "versions.json").read_text(encoding="utf-8"))
     if not isinstance(pins, dict) or any(
@@ -130,6 +133,15 @@ def scanner_checks(
         if selected is not None and name not in selected:
             continue
         executable = shutil.which(name)
+        if not executable and name in native_tools.REPOSITORIES:
+            try:
+                executable = str(native_tools.install(name, pins[name], timeout=timeout, offline=offline or tools_only))
+            except native_tools.InstallError as error:
+                results.append({"name": name, "status": "unavailable", "detail": str(error)})
+                continue
+            except OSError:
+                results.append({"name": name, "status": "unavailable", "detail": "Native tool cache filesystem error."})
+                continue
         if not executable:
             results.append({"name": name, "status": "unavailable", "detail": "Not installed; no download attempted."})
             continue
@@ -157,10 +169,10 @@ def managed_drafnir(env: dict[str, str], timeout: int, *, offline: bool = False)
     python = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     executable = directory / ("Scripts/drafnir.exe" if os.name == "nt" else "bin/drafnir")
     verification = (
-        "import importlib.metadata as m,json; "
+        "import importlib.metadata as m,json,sys; "
         "d=json.loads(m.distribution('drafnir').read_text('direct_url.json') or '{}'); "
-        f"assert d.get('url') == {DRAFNIR_URL!r}; "
-        f"assert d.get('vcs_info',{{}}).get('commit_id') == {DRAFNIR_COMMIT!r}"
+        f"sys.exit(0 if d.get('url') == {DRAFNIR_URL!r} "
+        f"and d.get('vcs_info',{{}}).get('commit_id') == {DRAFNIR_COMMIT!r} else 1)"
     )
 
     def verified() -> bool:
@@ -324,7 +336,8 @@ def write_reports(report: dict, directory: Path | None = None) -> None:
     for item in report["checks"]:
         lines.append(f"| {item['name']} | {item['status']} | {item['detail']} |")
     lines.extend([
-        "", f"Agent skill: `{report['skill']['path']}` (SHA-256 `{report['skill']['sha256']}`).",
+        "", (f"Selected agent skill: `{report['skill']['path']}` (SHA-256 `{report['skill']['sha256']}`)."
+               if report.get("skill") else "Requested external agent skill unavailable; no fallback selected."),
         "", "Agent semantic review: PENDING. Read the skill and inspect the diff; this script does not run an LLM.",
         "Android compilation/tests/lint: NOT RUN. Independently verify on the external runner at the exact source SHA.",
         "Scanner findings/output are intentionally withheld. Rerun a failing command privately for investigation.",
@@ -381,7 +394,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--check-timeout", action="append", default=[], metavar="ID=SECONDS",
                         help="Override timeout for a check or drafnir; duplicate IDs rejected")
     parser.add_argument("--fail-fast", action="store_true", help="Stop after a failed/unavailable check")
-    parser.add_argument("--offline", action="store_true", help="Forbid Drafnir fetching; not an OS network sandbox")
+    parser.add_argument("--offline", action="store_true",
+                        help="Forbid native tool downloads and Drafnir fetching; not an OS network sandbox")
     parser.add_argument("--format", choices=("text", "json"), default="text", help="Console output format")
     parser.add_argument("--output-dir", help="Report directory under ignored build/ (default build/review)")
     parser.add_argument("--fetch-skill", action="store_true",
@@ -448,7 +462,8 @@ def execute_checks(args: argparse.Namespace, scope: dict, env: dict[str, str]) -
         else:
             timeout = args.timeouts.get(identifier, args.timeout)
             if identifier in SCANNERS:
-                result = scanner_checks(env, timeout, selected={identifier}, tools_only=args.check_tools)[0]
+                result = scanner_checks(env, timeout, selected={identifier}, tools_only=args.check_tools,
+                                        offline=args.offline)[0]
             elif args.check_tools:
                 tool = "node" if identifier == "node-tests" else "git" if identifier == "diff" else None
                 available = shutil.which(tool) if tool else sys.executable
@@ -502,13 +517,21 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Local review skill is missing.")
         checks = execute_checks(args, scope, env)
         code = report_exit(checks)
+        project_skill = {"path": str(SKILL.relative_to(ROOT)),
+                         "sha256": hashlib.sha256(SKILL.read_bytes()).hexdigest()}
+        selected_skill = dict(project_skill)
+        fetched = next((item for item in checks if item["name"] == "drafnir" and item["status"] == "passed"), None)
+        if fetched:
+            selected_skill = {"path": fetched["skill_path"], "sha256": fetched["sha256"],
+                              "source": args.skill_source, "commit_sha": fetched["commit_sha"]}
         report = {
-            "schema_version": 2, "run_id": run_id, "mode": mode,
+            "schema_version": 3, "run_id": run_id, "mode": mode,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "comparison": scope, "checks": checks, "exit_code": code,
             "review_complete": mode == "review" and code == 0,
             "offline_requested": args.offline,
-            "skill": {"path": str(SKILL.relative_to(ROOT)), "sha256": hashlib.sha256(SKILL.read_bytes()).hexdigest()},
+            "skill": selected_skill if not args.fetch_skill or fetched else None,
+            "project_skill": project_skill,
             "agent_review": "pending", "android_validation": "not run",
         }
         write_reports(report, directory)
@@ -527,7 +550,10 @@ def main(argv: list[str] | None = None) -> int:
         for item in checks:
             print(f"{item.get('id', item['name'])}: {item['status']}")
         print(f"Reports: {directory.relative_to(ROOT)}/report.md and report.json.")
-        print("Read skills/pre-pr-review/SKILL.md; agent review pending; Android checks NOT run.")
+        if report["skill"]:
+            print(f"Read {report['skill']['path']}; agent review pending; Android checks NOT run.")
+        else:
+            print("Requested external skill unavailable; no fallback selected. Android checks NOT run.")
     return code
 
 

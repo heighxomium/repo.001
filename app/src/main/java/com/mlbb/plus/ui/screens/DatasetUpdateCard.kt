@@ -211,7 +211,7 @@ internal fun DatasetUpdateCard() {
                 // troubleshooting section below are both in Settings, so the credit is
                 // consolidated there (owner decision 2026-12-11, docs/main/links.md §4).
                 // Every bundled or downloaded JSON file still carries the same sentence in
-                // its own attribution field (scripts/sync_attribution.py keeps them in step).
+                // its own attribution field (scripts/datasets/sync_attribution.py keeps them in step).
             }
         }
     }

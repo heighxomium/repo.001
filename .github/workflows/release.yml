@@ -2,19 +2,9 @@ name: Worker (Main)
 
 # Pushes and PRs run the deterministic Python test suite (PRs additionally run
 # full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes three tasks (docs/main/pipeline.md): update datasets
-# (Python tests + text AND image datasets, committed to main — default off),
-# CI + sync CDN (tests/lint/debug build, then mirror validated JSON datasets to
-# public heighxomium/repo.cdn — default off) and the release build (signed APK +
-# AAB with the date-based version — default off). A successful release build always
-# publishes: the GitHub release page in this repository carries the APK, the AAB and
-# the hardening report. Release binaries are never mirrored to the public CDN.
-# There is no artifact-only path —
-# this repository is private, so metered artifact storage is not used for releases at
-# all. Selected stages run in order —
-#   update datasets → CI + sync CDN → release build → publish release
-# — and a later stage runs only if every earlier selected stage succeeded (or
-# was unchecked and therefore skipped).
+# Manual dispatch exposes dataset updates and CI + public JSON sync (default off),
+# plus opt-in private CI diagnostic artifacts. Android release publication is
+# deliberately absent: no release allocator, signing-secret access, or publisher.
 
 on:
   push:
@@ -28,11 +18,6 @@ on:
         default: false
       ci_and_sync_cdn:
         description: Run CI (tests, lint, debug build) and mirror validated JSON datasets to heighxomium/repo.cdn
-        type: boolean
-        required: true
-        default: false
-      build_release:
-        description: Build and publish the signed APK and AAB to this private repository
         type: boolean
         required: true
         default: false
@@ -77,7 +62,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - name: Validate bundled assets
-        run: python3 scripts/validate_assets.py
+        run: python3 -m scripts.validation.validate_assets
 
   update-datasets:
     # Manual dataset refresh only; contacts Rone and pushes the validated result
@@ -85,7 +70,7 @@ jobs:
     # pushed state validates). One task covers both dataset families (docs/main/
     # pipeline.md): the Python suite gates, then the
     # text stages (rankings, per-hero enrichment, Academy) and the image stage
-    # (scripts/build_image_assets.py), each per-stage left-untouched on failure.
+    # (scripts/datasets/build_image_assets.py), each per-stage left-untouched on failure.
     # Kept self-contained (its own test + validation gates) so it does not depend
     # on the push/PR python-tests job above. 30 minutes: the image stage downloads
     # the full icon catalogue on top of the per-hero text passes.
@@ -116,7 +101,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - name: Validate bundled assets (pre-flight)
-        run: python3 scripts/validate_assets.py
+        run: python3 -m scripts.validation.validate_assets
 
       - name: Fetch Rone all-ranks / 7-day data and build the asset
         # Bounded, verified failure: the step keeps its own exit code visible in the
@@ -127,7 +112,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          if python3 scripts/build_hero_rankings.py --fetch; then
+          if python3 -m scripts.datasets.build_hero_rankings --fetch; then
             echo "rankings stage: ok"
           else
             status=$?
@@ -141,14 +126,14 @@ jobs:
           set -uo pipefail
           for stage in detail matchups trends; do
             echo "::group::build_hero_enrichment --stage $stage"
-            if python3 scripts/build_hero_enrichment.py --stage "$stage" --fetch; then
+            if python3 -m scripts.datasets.build_hero_enrichment --stage "$stage" --fetch; then
               echo "stage $stage: ok"
             else
               echo "::warning::stage $stage failed; its file was left untouched"
             fi
             echo "::endgroup::"
           done
-          python3 scripts/build_hero_enrichment.py --stage audit --fetch || \
+          python3 -m scripts.datasets.build_hero_enrichment --stage audit --fetch || \
             echo "::warning::roster/lane audit failed; it writes no files"
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
@@ -157,21 +142,21 @@ jobs:
           set -uo pipefail
           for stage in reference equipment buildpath heroes; do
             echo "::group::build_academy_assets --stage $stage"
-            if python3 scripts/build_academy_assets.py --stage "$stage" --fetch; then
+            if python3 -m scripts.datasets.build_academy_assets --stage "$stage" --fetch; then
               echo "stage $stage: ok"
             else
               echo "::warning::academy stage $stage failed; its file was left untouched"
             fi
             echo "::endgroup::"
           done
-          python3 scripts/build_academy_assets.py --stage audit --fetch || \
+          python3 -m scripts.datasets.build_academy_assets --stage audit --fetch || \
             echo "::warning::academy roster audit failed; it writes no files"
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
         run: |
           set -uo pipefail
           echo "::group::build_image_assets --stage all --fetch"
-          if python3 scripts/build_image_assets.py --stage all --fetch; then
+          if python3 -m scripts.datasets.build_image_assets --stage all --fetch; then
             echo "image datasets: ok"
           elif [ -f app/src/main/assets/icons/manifest.json ]; then
             # Once icons have shipped, silently skipping a broken image build would
@@ -184,7 +169,7 @@ jobs:
           echo "::endgroup::"
 
       - name: Validate bundled assets (after build)
-        run: python3 scripts/validate_assets.py
+        run: python3 -m scripts.validation.validate_assets
 
       # Two commits, media first: a state with icons but no icon references always
       # validates, so the text commit can never land on a broken tree.
@@ -259,7 +244,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: Validate bundled JSON & portrait assets
-        run: python3 scripts/validate_assets.py
+        run: python3 -m scripts.validation.validate_assets
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -318,10 +303,10 @@ jobs:
       # totals and failures, lint findings, the debug APK's size — are rendered into the
       # job summary instead. It is written from whatever Gradle left behind, says so
       # when a report is absent, and always exits 0 so it cannot change the job's
-      # conclusion (scripts/ci_summary.py, pinned by scripts/tests/test_ci_summary.py).
+      # conclusion (scripts/ci/ci_summary.py, pinned by scripts/tests/test_ci_summary.py).
       - name: Summarise tests, lint and the debug APK
         if: always()
-        run: python3 scripts/ci_summary.py >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test, lint & debug artifacts
         # Opt-in (see the upload_ci_artifacts input): with the quota exhausted this step
@@ -406,7 +391,7 @@ jobs:
             echo "should_sync=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- ':(glob)app/src/main/assets/**/*.json' 'scripts/sync_cdn_assets.py')
+          changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- ':(glob)app/src/main/assets/**/*.json' 'scripts/delivery/sync_cdn_assets.py')
           if [ -n "$changed" ]; then
             echo "JSON dataset or sync script changed on main; syncing public CDN."
             echo "$changed"
@@ -438,7 +423,7 @@ jobs:
         working-directory: source
         run: |
           python3 -m unittest scripts.tests.test_sync_cdn_assets
-          python3 scripts/validate_assets.py
+          python3 -m scripts.validation.validate_assets
 
       - name: Check out public CDN repository
         if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
@@ -456,7 +441,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 source/scripts/sync_cdn_assets.py \
+          python3 source/scripts/delivery/sync_cdn_assets.py \
             --source source/app/src/main/assets \
             --target-repo cdn \
             --prefix repo.001/datasets \
@@ -478,265 +463,3 @@ jobs:
           git diff --cached --stat
           git commit -F "$RUNNER_TEMP/cdn-commit-msg.txt"
           git push origin HEAD:refs/heads/main
-
-  build-release:
-    needs: [update-datasets, ci, sync_cdn]
-    # A release build is manual-only, avoiding release-secret access from PRs.
-    # Every earlier selected stage (update datasets, CI + sync CDN) must have
-    # succeeded; any unchecked stage must be skipped.
-    if: >-
-      always() &&
-      github.event_name == 'workflow_dispatch' &&
-      inputs.build_release &&
-      (
-        (inputs.update_datasets && needs.update-datasets.result == 'success') ||
-        (!inputs.update_datasets && needs.update-datasets.result == 'skipped')
-      ) &&
-      (
-        (inputs.ci_and_sync_cdn && needs.ci.result == 'success') ||
-        (!inputs.ci_and_sync_cdn && needs.ci.result == 'skipped')
-      ) &&
-      (
-        (inputs.ci_and_sync_cdn && needs.sync_cdn.result == 'success') ||
-        (!inputs.ci_and_sync_cdn && needs.sync_cdn.result == 'skipped')
-      )
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    # Needed because this job now creates the GitHub release itself; publishing used to
-    # be a separate publish-release job that carried its own contents: write.
-    permissions:
-      contents: write
-    # The computed version and the exact built commit, shared with the release steps
-    # so the GitHub tag can never disagree with the APK's versionName.
-    outputs:
-      release_version: ${{ steps.version.outputs.version }}
-      version_code: ${{ steps.version.outputs.version_code }}
-      built_sha: ${{ steps.version.outputs.built_sha }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          # Same rule as CI: build the post-update main tip when an update ran.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      # Release gate: validate bundled data even if the user chose build-only.
-      - name: Validate bundled JSON & portrait assets
-        run: python3 scripts/validate_assets.py
-
-      # Versioning (canvas §7.3, owner spec):
-      #   VERSION="v.$(date +'%Y.%m%d').${{ github.run_number }}.${{ github.run_id }}"
-      # e.g. v.2026.1206.83.1762428582909 — four-digit year, run number as shown
-      # in this workflow's Actions list, run id as the final segment. Computed
-      # once here (the job that stamps the APK) and shared via outputs; the date
-      # is read with plain `date` (runner timezone) per the spec. versionCode is
-      # the legacy date-based integer: YYMMDD*1000 + min(run, 999) — the
-      # four-digit-year name cannot fit Play's 2,100,000,000 cap. This legacy
-      # allocator is NOT globally monotonic across workflows or reruns; the runner
-      # release path needs its own checked allocator before production use.
-      # Both values are passed explicitly as Gradle properties below.
-      - name: Compute release version
-        id: version
-        env:
-          RUN_NUMBER: ${{ github.run_number }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          VERSION="v.$(date +'%Y.%m%d').${RUN_NUMBER}.${RUN_ID}"
-          VDATE=$(date +'%y%m%d')
-          RUN_PART=$RUN_NUMBER
-          if [ "$RUN_PART" -gt 999 ]; then RUN_PART=999; fi
-          VERSION_CODE=$((10#$VDATE * 1000 + RUN_PART))
-          if [ "$VERSION_CODE" -gt 2100000000 ]; then
-            echo "::error::versionCode ${VERSION_CODE} exceeds Play's 2,100,000,000 cap."
-            exit 1
-          fi
-          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "APP_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
-          {
-            echo "version=$VERSION"
-            echo "version_code=$VERSION_CODE"
-            echo "built_sha=$(git rev-parse HEAD)"
-          } >> "$GITHUB_OUTPUT"
-          echo "Release version: $VERSION (versionCode $VERSION_CODE)"
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      # Pin every component the build needs for a deterministic SDK.
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0"
-
-      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
-        uses: gradle/actions/setup-gradle@v5
-
-      - name: Ensure Gradle wrapper is executable
-        run: chmod +x gradlew
-
-      # Publication is release-only: unlike local builds, it must never fall back to the
-      # committed public test key. Fail before building if any required upload-key secret is
-      # absent, so a misconfigured dispatch cannot publish a test-signed APK or AAB.
-      - name: Load release signing key from secrets
-        env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          RELEASE_EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          umask 077
-          if [ -z "$RELEASE_KEYSTORE_BASE64" ] \
-            || [ -z "$SECRET_STORE_PASSWORD" ] \
-            || [ -z "$SECRET_KEY_PASSWORD" ]; then
-            echo "::error::Missing signing secrets; refusing to publish a test-signed artifact."
-            exit 1
-          fi
-          # Kept under RUNNER_TEMP, outside the checkout, so it never lands in the workspace.
-          KEYSTORE_FILE="$RUNNER_TEMP/upload-key.jks"
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
-          # Pin the signer this build expects. Without the pin, a copy re-signed by someone
-          # else is indistinguishable from the published APK and the Security card cannot say
-          # "modified copy" (docs/main/hardening.md §1). Derived from the key that actually
-          # signs this run, so the two can never drift apart. Under Play App Signing the
-          # installed certificate is Google's app-signing cert, not this upload key: set the
-          # optional EXPECTED_CERT_SHA256 secret to that fingerprint to override the derived
-          # value (see docs).
-          ALIAS="${SECRET_KEY_ALIAS:-$(keytool -list -keystore "$KEYSTORE_FILE" \
-            -storepass "$SECRET_STORE_PASSWORD" 2>/dev/null | awk -F, '/PrivateKeyEntry/{print $1; exit}')}"
-          ALIAS="$(echo "$ALIAS" | sed 's/^ *//; s/ *$//')"
-          if [ -z "$ALIAS" ]; then
-            echo "::error::Could not determine the upload key alias (set the KEY_ALIAS secret)."
-            exit 1
-          fi
-          EXPECTED_CERT_SHA256="${RELEASE_EXPECTED_CERT_SHA256:-}"
-          if [ -z "$EXPECTED_CERT_SHA256" ]; then
-            EXPECTED_CERT_SHA256=$(keytool -list -v -keystore "$KEYSTORE_FILE" -alias "$ALIAS" \
-              -storepass "$SECRET_STORE_PASSWORD" \
-              | awk -F': ' '/SHA256:/{print $2; exit}')
-          fi
-          EXPECTED_CERT_SHA256=$(
-            printf '%s' "$EXPECTED_CERT_SHA256" |
-              tr -d '[:space:]:' |
-              tr '[:lower:]' '[:upper:]'
-          )
-          if [[ ! "$EXPECTED_CERT_SHA256" =~ ^[0-9A-F]{64}$ ]]; then
-            echo "::error::Expected signer pin must be a 64-character SHA-256 hex digest."
-            exit 1
-          fi
-          echo "Pinned expected signer SHA-256: $EXPECTED_CERT_SHA256"
-          {
-            echo "KEYSTORE_PATH=$KEYSTORE_FILE"
-            echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD"
-            echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD"
-            echo "KEY_ALIAS=$ALIAS"
-            echo "EXPECTED_CERT_SHA256=$EXPECTED_CERT_SHA256"
-          } >> "$GITHUB_ENV"
-
-      - name: Build release APK & AAB
-        run: |
-          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease \
-            -PreleaseVersionName="$APP_VERSION" \
-            -PreleaseVersionCode="$APP_VERSION_CODE"
-
-      - name: Remove upload key material
-        if: always()
-        run: |
-          set -euo pipefail
-          rm -f "$RUNNER_TEMP/upload-key.jks"
-          {
-            echo "KEYSTORE_PATH="
-            echo "STORE_PASSWORD="
-            echo "KEY_PASSWORD="
-            echo "KEY_ALIAS="
-          } >> "$GITHUB_ENV"
-
-      # Release hardening gate (docs/main/hardening.md): proves R8 actually renamed app
-      # code, the APK has its required entries, and android:debuggable is false. The
-      # workflow's required upload-key gate above ensures this published artifact is not
-      # signed with the public test key.
-      - name: Install cmdline-tools (apkanalyzer for the hardening gate)
-        run: |
-          # The image's sdkmanager sits at cmdline-tools/<version>/bin, one level deeper
-          # than a shallow search sees; honor a PATH copy first. apkanalyzer, which the
-          # hardening gate needs, ships inside the cmdline-tools package.
-          SDKMANAGER=$(command -v sdkmanager || true)
-          if [ -z "$SDKMANAGER" ]; then
-            SDKMANAGER=$(find "$ANDROID_HOME" -maxdepth 5 -type f -name sdkmanager -path '*/bin/*' 2>/dev/null | head -n 1)
-          fi
-          if [ -z "$SDKMANAGER" ]; then
-            echo "::error::sdkmanager not found under ANDROID_HOME ($ANDROID_HOME)."
-            exit 1
-          fi
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "cmdline-tools;latest"
-          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" ]; then
-            echo "::error::apkanalyzer missing after the cmdline-tools install; the hardening gate needs it."
-            exit 1
-          fi
-
-      - name: Verify release APK hardening
-        run: |
-          # Hardening lanes, then the release gate. Resolve the artifacts instead of
-          # hardcoding names: APK suffixes and the mapping directory may change with a
-          # future AGP or a new build variant.
-          python3 scripts/hardening_lanes.py list
-          APK_PATH=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
-          if [ -z "$APK_PATH" ]; then
-            echo "::error::No release APK found to verify."
-            exit 1
-          fi
-          MAPPING_PATH=$(find app/build/outputs/mapping -name mapping.txt | head -n 1)
-          # Every workflow release must pin the installed signer; the required signing
-          # setup above derives this pin from the upload key or uses the configured Play
-          # app-signing fingerprint. Args go through "$@" rather than a shell variable: an
-          # unquoted expansion could glue a flag to its value, and this keeps "--mapping <path>"
-          # one argument each.
-          set -- verify-apk "$APK_PATH" \
-            --mapping "${MAPPING_PATH:-app/build/outputs/mapping/release/mapping.txt}" \
-            --apkanalyzer "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" \
-            --report build/hardening/report.json
-          set -- "$@" --require-signer-pin
-          python3 scripts/hardening_lanes.py "$@"
-
-      # ---- Release to the GitHub page -------------------------------------------
-      # Publishing happens HERE, from the binaries this job just built and verified, not
-      # in a follow-up job that downloads an artifact bundle — and this job uploads no
-      # artifact at all. The private repo's metered artifact storage used to fail
-      # upload-artifact outright, which skipped the needs:-gated publish job and left
-      # every release unpublished; with no artifact hop there is nothing left to break.
-      # The release page carries the AAB (a store package) as well as the APK.
-      - name: Create the GitHub release
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          BUILT_SHA: ${{ steps.version.outputs.built_sha }}
-        run: |
-          set -euo pipefail
-          shopt -s nullglob globstar
-          assets=(app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab build/hardening/report.json)
-          if [ "${#assets[@]}" -eq 0 ]; then
-            echo "::error::No release binaries were produced; refusing to create an empty release."
-            exit 1
-          fi
-          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "::notice::Release $VERSION already exists; leaving it untouched."
-            exit 0
-          fi
-          gh release create "$VERSION" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$BUILT_SHA" \
-            --title "$VERSION" \
-            --generate-notes \
-            "${assets[@]}"

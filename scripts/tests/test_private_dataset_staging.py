@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import private_dataset_staging as staging
+from scripts.delivery import private_dataset_staging as staging
 
 
 class StagingTests(unittest.TestCase):

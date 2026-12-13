@@ -20,7 +20,7 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.mirror_release_assets import (
+from scripts.legacy.mirror_release_assets import (
     RELEASE_NOTES_NAME,
     ReleaseMirrorError,
     build_release_notes,
@@ -164,7 +164,7 @@ class RenamedFileMigrationTests(MirrorHarness):
     def test_the_retire_list_is_what_removes_it_not_the_wipe(self) -> None:
         # Call the retire step directly: the wipe below it would hide a missing entry in
         # RETIRED_NAMES, which is exactly the regression that must not slip through.
-        from scripts.mirror_release_assets import _drop_retired_files
+        from scripts.legacy.mirror_release_assets import _drop_retired_files
 
         self.project.mkdir(parents=True)
         self.project.joinpath("changelog.md").write_text("# old", encoding="utf-8")
@@ -287,60 +287,20 @@ class ReleaseNotesTests(MirrorHarness):
 
 
 class ReleaseWorkflowContractTests(unittest.TestCase):
-    """Keep private release publishing separate from the public JSON dataset sync."""
+    """The historical mirror is not an active publication path."""
 
-    WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "release.yml"
+    def test_no_workflow_invokes_public_apk_mirror(self):
+        root = Path(__file__).resolve().parents[2]
+        for workflow in (root / ".github/workflows").glob("*.yml"):
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn("mirror_release_assets.py", workflow.read_text())
 
-    def setUp(self) -> None:
-        self.text = self.WORKFLOW.read_text(encoding="utf-8")
-        self.job = self.text[self.text.index("\n  build-release:\n") :]
-
-    def test_publishing_needs_no_artifact_hop(self) -> None:
-        self.assertNotIn("download-artifact", self.text)
-        self.assertNotIn("publish-release:", self.text)
-        self.assertIn("gh release create", self.text)
-
-    def test_release_binaries_are_not_required_from_artifact_storage(self) -> None:
-        start = self.text.index("- name: Create the GitHub release")
-        step = self.text[start : self.text.index("gh release create", start) + 400]
-        self.assertIn("app/build/outputs/apk/release", step)
-        self.assertIn("app/build/outputs/bundle/release", step)
-        self.assertNotIn("release-assets", step)
-
-    def test_the_release_build_uploads_no_artifact_at_all(self) -> None:
-        # The owner removed the artifact destination: a release build always publishes.
-        # Assert on the step, not the word — the comment above the release step still
-        # explains the quota history.
-        self.assertNotIn("uses: actions/upload-artifact", self.job)
-        self.assertNotIn("retention-days", self.job)
-
-    def test_build_release_may_write_contents(self) -> None:
-        head = self.job[: self.job.index("\n    steps:\n")]
-        self.assertIn("contents: write", head)
-
-    def test_there_is_no_release_mode_or_upload_boolean(self) -> None:
-        self.assertNotIn("release_mode", self.text)
-        self.assertNotIn("upload_release", self.text)
-        self.assertNotIn("github.event.inputs", self.text)
-
-    def test_release_publishing_stays_manual(self) -> None:
-        start = self.job.index("- name: Create the GitHub release")
-        self.assertIn("if: github.event_name == 'workflow_dispatch'", self.job[start:])
-        self.assertIn('--repo "$GITHUB_REPOSITORY"', self.job[start:])
-
-    def test_public_release_mirroring_is_removed(self) -> None:
-        for forbidden in (
-            "mirror_release_assets.py", "releases/latest/repo.001",
-            "heighxomium/repo.cdn", "CDN_SYNC_TOKEN", "uses: actions/upload-artifact",
-        ):
-            with self.subTest(forbidden=forbidden):
-                self.assertNotIn(forbidden, self.job)
-
-    def test_json_sync_is_separate_and_preserved(self) -> None:
-        sync = self.text[self.text.index("\n  sync_cdn:\n"):self.text.index("\n  build-release:\n")]
+    def test_json_sync_is_preserved(self):
+        root = Path(__file__).resolve().parents[2]
+        text = (root / ".github/workflows/release.yml").read_text()
+        sync = text[text.index("\n  sync_cdn:\n"):]
         self.assertIn("repository: heighxomium/repo.cdn", sync)
-        self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", sync)
-        self.assertIn("python3 source/scripts/sync_cdn_assets.py", sync)
+        self.assertIn("python3 source/scripts/delivery/sync_cdn_assets.py", sync)
         self.assertIn("git add -A -- repo.001/datasets", sync)
         self.assertNotIn("app/build/outputs", sync)
 

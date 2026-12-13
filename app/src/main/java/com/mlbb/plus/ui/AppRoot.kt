@@ -56,7 +56,7 @@ import kotlinx.coroutines.launch
  * can be rendered by a Compose test rule without an Activity. State flows in from [viewModel] and
  * one immutable dataset view that the caller has already gated.
  *
- * Access (docs/temp/private-dataset-contract.md §8): [access] is the single server-derived state.
+ * Access (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8): [access] is the single server-derived state.
  * The dataset reaches this function only through [snapshotGate], which returns an EMPTY snapshot
  * while locked, so a locked composition cannot render a hero, an item, a guide, a count or a
  * detail callback even if a screen forgot to check. The bottom bar hides protected tabs, and

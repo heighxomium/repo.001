@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts import build_academy_assets as academy
-from scripts.rone_client import RoneError
+from scripts.datasets import build_academy_assets as academy
+from scripts.datasets.rone_client import RoneError
 
 # --------------------------------------------------------------------------- #
 # Response stubs shaped like the live endpoints

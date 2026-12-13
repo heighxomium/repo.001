@@ -1,4 +1,4 @@
-// Behaviour tests for the private dataset backend (docs/temp/private-dataset-contract.md §6).
+// Behaviour tests for the private dataset backend (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6).
 //
 // These drive the real handler with an injected fetch that plays Supabase Auth, PostgREST and
 // Storage. They assert the observable HTTP contract: status, stable code, headers on success and

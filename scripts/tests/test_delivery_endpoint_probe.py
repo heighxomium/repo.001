@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import test_delivery_endpoint as probe
+from scripts.probes import test_delivery_endpoint as probe
 
 
 def _answer(status: int, cache: str = "no-store, private", body: bytes = b"{}") -> probe.Answer:

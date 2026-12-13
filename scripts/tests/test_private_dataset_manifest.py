@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import private_dataset_manifest as manifest
+from scripts.delivery import private_dataset_manifest as manifest
 
 GENERATION = "g-" + "a" * 32
 

@@ -1,7 +1,7 @@
 package com.mlbb.plus.ui.model
 
 /**
- * The tier bands the ranking producer publishes (`scripts/build_hero_rankings.py` writes
+ * The tier bands the ranking producer publishes (`scripts/datasets/build_hero_rankings.py` writes
  * exactly S+ / S / A / B / C into `heroes/ranking.json`).
  *
  * A label outside that vocabulary is not an error the loader may invent a band for: it keeps

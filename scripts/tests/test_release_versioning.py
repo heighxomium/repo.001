@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import unittest
 from pathlib import Path
 
@@ -49,20 +48,10 @@ class ReleaseVersioningContractTests(unittest.TestCase):
         self.assertNotIn("releaseVersionNameValue.trim()", self.gradle)
         self.assertNotIn("releaseVersionCodeValue.trim()", self.gradle)
 
-    def test_legacy_build_passes_the_version_pair_explicitly(self):
-        start = self.workflow.index("      - name: Build release APK & AAB")
-        end = self.workflow.index("      - name:", start + 10)
-        step = self.workflow[start:end]
-        self.assertIn('-PreleaseVersionName="$APP_VERSION"', step)
-        self.assertIn('-PreleaseVersionCode="$APP_VERSION_CODE"', step)
-        self.assertIn('echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"', self.workflow)
-        self.assertIn('echo "APP_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"', self.workflow)
-
-    def test_release_requires_explicit_selection(self):
-        field = re.search(r"      build_release:\n(.*?)(?=      # Off by default:)", self.workflow, re.S)
-        self.assertIsNotNone(field)
-        self.assertIn("default: false", field.group(1))
-        self.assertIn("inputs.build_release &&", self.workflow)
+    def test_legacy_release_path_is_absent(self):
+        self.assertNotIn("build_release:", self.workflow)
+        self.assertNotIn("build-release:", self.workflow)
+        self.assertNotIn("APP_VERSION_CODE=", self.workflow)
 
 
 if __name__ == "__main__":

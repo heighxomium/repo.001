@@ -2,7 +2,7 @@
 
 What stands between a shipped MLBB Plus APK and the commonest attack on a fan app — decompile, rename, re-sign, redistribute — and what deliberately does not. The runtime half of this page is visible on the device: **Settings → HARDENING LANES**.
 
-`scripts/hardening_lanes.py` keeps a machine-readable copy of the lane table (`LANES`); `scripts/tests/test_hardening_lanes.py` fails when this page and the registry drift apart, so the table below is the single place a release engineer checks.
+`scripts/security/hardening_lanes.py` keeps a machine-readable copy of the lane table (`LANES`); `scripts/tests/test_hardening_lanes.py` fails when this page and the registry drift apart, so the table below is the single place a release engineer checks.
 
 ## Lane status
 
@@ -31,7 +31,7 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 
 `app/proguard-rules.pro` keeps the reflection entry points only: `MainActivity`, `WidgetOverlayService`, `ui.widgets.**` (the overlay is created from a Service, not referenced from the manifest), the `@Serializable` navigation routes and their `Companion`/`$serializer` members (Navigation Compose `hasRoute`/`toRoute` under R8), `kotlin.Metadata`, `Signature`, and RootBeer's native `RootBeerNative`; `-dontwarn` for optional compression/ASM libraries that ship inside Coil. `org.json` needs no rules.
 
-`verify-apk` (`scripts/hardening_lanes.py`) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so` or `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal), and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
+`verify-apk` (`scripts/security/hardening_lanes.py`) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so` or `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal), and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
 
 ### Pinning the expected signer
 
@@ -97,11 +97,15 @@ If an optional lane is ever enabled, its opt-in steps belong here rather than in
 
 ## 6. Release checklist
 
-1. `python3 scripts/hardening_lanes.py list` — confirm no lane silently changed status.
+1. `python3 -m scripts.security.hardening_lanes list` — confirm no lane silently changed status.
 2. `./gradlew :app:assembleRelease` with the upload-key secrets set (or knowingly test-signed).
-3. `python3 scripts/hardening_lanes.py verify-apk <apk> --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json --require-signer-pin` (the flag only when the signing secrets were present; CI does exactly this).
+3. `python3 -m scripts.security.hardening_lanes verify-apk <apk> --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json --require-signer-pin` (the flag only when the signing secrets were present; CI does exactly this).
 4. If an optional post-build step was used: archive its mapping next to the APK and re-run step 3 on the **final signed** artifact.
 5. Install and open **Settings → HARDENING LANES**: upload-key build → *Verified* (or *Device unverified* on a rooted test phone); test-signed → *Test-signed build*.
 6. Publish `sha256sum <apk>` next to the download.
 7. Real device: cold start, then start the overlay — the sentinel runs at library load, and only a real launch proves an honest build is not broken.
 8. The sentinel salt changes with every version; on a release that must invalidate patches harder, also move the redundant `assertUntampered` call sites.
+
+## Finished-APK verification boundary
+
+`hardening_lanes.py --require-signer-pin` checks only the syntax/presence of the build environment's `EXPECTED_CERT_SHA256`. It does **not** inspect the APK signer, DEX pin, or native embedded pin. Its pass is not proof of those facts. The legacy source release job is removed. See [the publisher/pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) before designing external publication gates.

@@ -30,3 +30,6 @@ secrets.txt
 # rules above ignore. Never commit one; fetch by commit with `git archive` instead.
 *.zip
 .tooling
+
+# Local review/scanner environment (install explicitly; never commit packages).
+.venv/

@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from scripts import test_private_dataset_live as live
+from scripts.probes import test_private_dataset_live as live
 
 GENERATION = "g-" + "a" * 32
 HEROES = b'{"heroes":[]}'
@@ -429,13 +429,13 @@ class ManifestRuleTests(unittest.TestCase):
         self.assertFalse(hasattr(live, "canonical"))
 
     def test_the_contract_validator_agrees_with_the_sweep(self):
-        from scripts import private_dataset_contract as contract
+        from scripts.delivery import private_dataset_contract as contract
 
         contract.validate_manifest(MANIFEST, expected_generation=GENERATION)
         self.assertEqual(live.validate_manifest(MANIFEST, GENERATION), contract.validate_manifest(MANIFEST))
 
     def test_the_sweep_rejects_what_the_contract_rejects(self):
-        from scripts import private_dataset_contract as contract
+        from scripts.delivery import private_dataset_contract as contract
 
         for broken in (
             {**MANIFEST, "generation": "g-" + "c" * 32},

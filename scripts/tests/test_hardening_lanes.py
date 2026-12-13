@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for scripts/hardening_lanes.py and the hardening documentation."""
+"""Offline tests for scripts/security/hardening_lanes.py and the hardening documentation."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import hardening_lanes as hardening
+from scripts.security import hardening_lanes as hardening
 
 DOC = ROOT / "docs" / "main" / "hardening.md"
 

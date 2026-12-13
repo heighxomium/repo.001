@@ -91,7 +91,7 @@
          "API source" link that opens that section. Owner decision 2026-12-11; docs/main/
          links.md §4 records how this diverges from the "visible credit wherever its data
          is shown" reading of Rone's hosted-API terms.
-         The credit sentence is RONE_ATTRIBUTION in scripts/rone_assets.py, which the
+         The credit sentence is RONE_ATTRIBUTION in scripts/datasets/rone_assets.py, which the
          producers stamp into the datasets' own attribution fields; validate_assets.py
          fails if settings_data_sources_credit drifts from it. -->
     <string name="api_source_link">API source</string>
@@ -151,7 +151,7 @@
     <string name="label_heroes">Heroes</string>
     <string name="label_average_build_win_rate">Average build win rate</string>
     <string name="label_lanes">Lanes</string>
-    <!-- Private dataset access (docs/temp/private-dataset-contract.md §8) -->
+    <!-- Private dataset access (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8) -->
     <string name="access_title">Access</string>
     <string name="access_subtitle">Sign in to load the game datasets</string>
     <string name="access_status_title">Access status</string>

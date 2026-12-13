@@ -24,7 +24,7 @@ it — so treat it as a captured reference document, not a generated dataset.
 
 Do NOT put: app assets (they live under `app/src/main/assets/`) or
 hand-edited data here. Every file under `api/` is generated — re-run
-`python3 scripts/fetch_api_testdata.py --out test` instead of editing. The
+`python3 scripts/datasets/fetch_api_testdata.py --out test` instead of editing. The
 crawl is **local-only**: the `fetch-testdata.yml` workflow that used to run it
 on dispatch is gone, and no current workflow calls the crawler, so a refresh is
 a deliberate local run whose diff you review and commit.

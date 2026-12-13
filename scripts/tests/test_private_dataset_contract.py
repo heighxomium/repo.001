@@ -8,7 +8,7 @@ import hashlib
 import json
 import unittest
 
-from scripts import private_dataset_contract as contract
+from scripts.delivery import private_dataset_contract as contract
 
 
 class ContractVectorTests(unittest.TestCase):

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_SOURCE = ROOT / "app" / "src" / "main" / "assets"
 STRINGS_XML_SOURCE = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
-VALIDATOR = ROOT / "scripts" / "validate_assets.py"
+VALIDATOR = ROOT / "scripts" / "validation" / "validate_assets.py"
 
 
 class _ValidatorHarness(unittest.TestCase):
@@ -647,14 +647,14 @@ class ValidateAssetsTierVocabularyIsPinnedTests(unittest.TestCase):
     """
 
     def test_validator_vocabulary_matches_producer(self):
-        producer = _module_constant(ROOT / "scripts" / "build_hero_rankings.py", "TIER_ORDER")
-        validator = _module_constant(ROOT / "scripts" / "validate_assets.py", "RANKING_TIERS")
+        producer = _module_constant(ROOT / "scripts" / "datasets" / "build_hero_rankings.py", "TIER_ORDER")
+        validator = _module_constant(ROOT / "scripts" / "validation" / "validate_assets.py", "RANKING_TIERS")
         self.assertEqual(tuple(producer), tuple(validator))
 
     def test_threshold_tiers_are_a_subset_of_the_vocabulary(self):
         # TIER_THRESHOLDS is the graded ladder; the last tier is the fallback, so the
         # ladder must be exactly the vocabulary minus that fallback, in order.
-        producer_path = ROOT / "scripts" / "build_hero_rankings.py"
+        producer_path = ROOT / "scripts" / "datasets" / "build_hero_rankings.py"
         order = _module_constant(producer_path, "TIER_ORDER")
         thresholds = _module_constant(producer_path, "TIER_THRESHOLDS")
         self.assertEqual(tuple(name for name, _ in thresholds), tuple(order[:-1]))
@@ -744,7 +744,7 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
         self.assertIn("provider credit:", result.stdout)
 
     def test_a_superseded_credit_in_a_generated_field_fails(self):
-        from scripts.rone_assets import LEGACY_RONE_ATTRIBUTIONS
+        from scripts.datasets.rone_assets import LEGACY_RONE_ATTRIBUTIONS
 
         self.edit_json("academy/reference.json", lambda data: data.update(attribution=LEGACY_RONE_ATTRIBUTIONS[0]))
         result = self.run_validator()
@@ -760,7 +760,7 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
 
     def test_a_superseded_sentence_under_any_key_fails(self):
         """The CDN mirror republishes whole files, so a stale sentence anywhere is shipped."""
-        from scripts.rone_assets import LEGACY_RONE_ATTRIBUTIONS
+        from scripts.datasets.rone_assets import LEGACY_RONE_ATTRIBUTIONS
 
         self.edit_json(
             "heroes/synergies.json",
@@ -798,7 +798,7 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
         self.assertIn("heroes_provenance_credit", result.stdout)
 
     def test_a_drifting_consolidated_credit_fails(self):
-        from scripts.rone_assets import RONE_ATTRIBUTION
+        from scripts.datasets.rone_assets import RONE_ATTRIBUTION
 
         strings_xml = self.copy_strings_xml()
         text = strings_xml.read_text(encoding="utf-8")

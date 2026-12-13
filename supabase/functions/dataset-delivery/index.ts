@@ -1,4 +1,4 @@
-// Private dataset delivery endpoint (docs/temp/private-dataset-contract.md §6).
+// Private dataset delivery endpoint (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6).
 //
 // Deployed with gateway JWT verification OFF: this function verifies the caller's token with
 // Supabase Auth itself, then checks authoritative approval before doing anything, so a request

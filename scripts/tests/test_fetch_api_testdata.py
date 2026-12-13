@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for the API study crawler (scripts/fetch_api_testdata.py).
+"""Offline tests for the API study crawler (scripts/datasets/fetch_api_testdata.py).
 
 No test touches the network: the fetcher and the writer are injected, so the
 mirrored file layout, the lane-driven Academy files, the best-effort
@@ -15,8 +15,8 @@ from unittest import mock
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts import fetch_api_testdata as crawler
-from scripts.rone_client import RoneError
+from scripts.datasets import fetch_api_testdata as crawler
+from scripts.datasets.rone_client import RoneError
 
 
 def envelope(records: list[dict[str, object]]) -> dict[str, object]:

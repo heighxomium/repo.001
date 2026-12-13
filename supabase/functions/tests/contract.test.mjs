@@ -1,4 +1,4 @@
-// Cross-language contract vectors, backend side (docs/temp/private-dataset-contract.md).
+// Cross-language contract vectors, backend side (docs/temp/temp.rep.1212.md#archive-private-dataset-contract).
 // The same file is asserted by scripts/tests/test_private_dataset_contract.py and
 // app/src/test/.../PrivateDatasetContractTest.kt.
 import assert from "node:assert/strict";

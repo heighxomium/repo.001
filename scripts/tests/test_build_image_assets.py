@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/build_image_assets.py (image datasets — canvas §6).
+"""Tests for scripts/datasets/build_image_assets.py (image datasets — canvas §6).
 
 Run: python3 -m unittest scripts.test_build_image_assets
 """
@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import build_image_assets as images
-from scripts.rone_client import RoneError
+from scripts.datasets import build_image_assets as images
+from scripts.datasets.rone_client import RoneError
 
 REPO = Path(__file__).resolve().parents[2]
 TEST_API = REPO / "test" / "api"

@@ -47,18 +47,9 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 | `KEY_ALIAS` | defaults to `upload` |
 | `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. Derive it with `keytool -list -v -keystore <jks> -alias <alias> \| awk -F': ' '/SHA256:/{print $2}' \| tr -d ':' \| tr -d ' '` |
 
-Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. CI (`release.yml` → `build-release`) requires `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD` and `KEY_PASSWORD`, loads the upload key from `RUNNER_TEMP`, sets the signer pin, and runs the hardening gate with `--require-signer-pin`. A missing secret fails before the release build. Details: [`hardening.md`](hardening.md).
+Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` Android release job is removed. No source workflow consumes Android signing secrets or publishes Android releases. Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
 
-### Release secrets
-
-| Secret | Used by | Notes |
-|---|---|---|
-| `RELEASE_KEYSTORE_BASE64` | `build-release` signing | base64 of the upload keystore; required for workflow releases |
-| `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | `build-release` signing | keystore credentials; alias may be derived when omitted |
-| `EXPECTED_CERT_SHA256` | `build-release` signer pin | optional; defaults to the upload-key fingerprint. Set to the Play app-signing certificate fingerprint when Play App Signing is enabled. |
-| `CDN_SYNC_TOKEN` | `sync_cdn` JSON datasets only | fine-grained PAT scoped to `repo.cdn`, **Contents: Read and write**. It must be a PAT: the workflow's `GITHUB_TOKEN` cannot write to another repository. |
-
-Selected release builds publish directly to this private repository; `build_release` defaults to **off**. Release-only builds do not require `CDN_SYNC_TOKEN`. Selecting `ci_and_sync_cdn` still requires that token for the independent public JSON dataset sync. No release APK is mirrored to the CDN.
+`CDN_SYNC_TOKEN` is used only for the separate public JSON dataset sync. Optional private CI diagnostic artifacts remain opt-in; they are not production release publication.
 
 ### Release version inputs
 
@@ -76,10 +67,10 @@ These commands build locally; signing still uses the documented local test-key f
 - When neither property exists, Gradle accepts the legacy `APP_VERSION` / `APP_VERSION_CODE` environment pair. A partial environment pair also fails. A complete property pair takes precedence over environment values.
 - Names must match `[A-Za-z0-9][A-Za-z0-9._-]{0,127}`. Empty values, whitespace, quoting characters and control characters fail; values are not silently trimmed.
 - Codes must be decimal integers without signs or leading zeros, from **1 through 2,100,000,000** inclusive. Empty, fractional, negative and overflowing values fail during configuration.
-- The resolved values feed `defaultConfig`, BuildConfig/manifest metadata and the existing native sentinel salt. The legacy workflow passes both properties explicitly, using the same name as its release tag.
-- Input validation does **not** allocate unique codes or check prior releases. The external release workflow must enforce monotonic codes, inspect the actual APK metadata, and verify the tag target before production publication. The legacy date-based formula can collide and is not a production allocation guarantee.
+- The resolved values feed `defaultConfig`, BuildConfig/manifest metadata and the existing native sentinel salt. The removed legacy workflow no longer passes or allocates versions; the external workflow must pass both properties explicitly.
+- Input validation does **not** allocate unique codes or check prior releases. The external release workflow must enforce monotonic codes, inspect the actual APK metadata, and verify the tag target before production publication. The removed legacy date-based formula is not an allocator to reuse.
 
-> **Test-signed means local testing only.** The public test key remains available for local `assembleRelease` builds, but the release workflow now fails closed unless the upload-keystore and its passwords are configured. It will not publish an APK/AAB signed by the public test key. See [`hardening.md` §6](hardening.md#6-release-checklist).
+> **Test-signed means local testing only.** The public test key remains available for local `assembleRelease` builds, but no source release workflow remains. Any external release workflow must independently reject the test signer. See [`hardening.md` §6](hardening.md#6-release-checklist).
 >
 > **Signing-material hygiene.** The unused tracked `default.p12` and `secrets.txt` have been removed; only the documented public test keystore remains. `secrets.txt` contained encoded keystore material and password entries, so treat its associated key as compromised and do not reuse it. Rotate/revoke it if it was used for signing, and keep replacement signing material in CI secrets only. Removal from the current tree does not erase the blobs from Git history.
 
@@ -87,15 +78,15 @@ These commands build locally; signing still uses the documented local test-key f
 
 ```bash
 python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 402 tests in 16 modules: client, producers, validator, attribution sync, CDN sync, hardening gate, sentinel host build
-python3 scripts/validate_assets.py                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
+python3 -m scripts.validation.validate_assets                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
-python3 scripts/hardening_lanes.py list                  # lane table
-python3 scripts/hardening_lanes.py verify-apk app/build/outputs/apk/release/<apk> \
+python3 -m scripts.security.hardening_lanes list                  # lane table
+python3 -m scripts.security.hardening_lanes verify-apk app/build/outputs/apk/release/<apk> \
     --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json
 ```
 
-The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../temp/TECHNICAL_DECISIONS.md) records how a check that cannot run is reported instead.
+The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../temp/history.md#archive-technical-decisions) records how a check that cannot run is reported instead.
 
 Where the Kotlin side is edited without a JDK, the insurance is to copy an existing test's call shape rather than recall an API. Three traps, all paid for in CI time. **Imports, in both directions:** `assertExists()` and `assertDoesNotExist()` are **members** of `SemanticsNodeInteraction` and take no import, while `assertIsDisplayed()`, `performScrollTo()` and `assertContentDescriptionContains()` are extensions in `androidx.compose.ui.test` and do. Importing a top-level function that is really a member is an unresolved reference, and *calling* an extension without importing it is the same error from the other side — the first took the whole `ci` job down on 2026-12-09, the second did it again on 2026-12-11, and neither runs a single test. **Clicks that never land:** `performClick()` injects a tap at the node's coordinates and does **not** scroll, so a node below the fold in Robolectric's small window is clicked in the empty and its callback never fires — the assertion that catches it is the one on the callback, not the one on the node (`HomeScreenInputsTest`, 2026-12-11). Scroll first whenever the node is not certainly visible: `onNodeWithTag(tag).performScrollTo().performClick()`.
 
@@ -130,3 +121,12 @@ Settings → Game datasets → update downloads the current generation from the 
 | `verify-apk` warns that the `debuggable` check was skipped | `apkanalyzer` is not installed; CI installs `cmdline-tools;latest` before the gate |
 | Gradle OOM | raise `-Xmx` in `gradle.properties` or disable parallel workers |
 | A stage of the dataset refresh failed in CI | the stage is a warning and its file is left untouched; re-run the dispatch or run the stage locally with `--fetch` ([`pipeline.md`](pipeline.md)) |
+
+## Local pre-PR scanning
+
+Run `python3 review.py --base <explicit-local-revision>` after explicitly installing
+and activating the pinned scanner environment. This uses no GitHub Actions minutes
+and does not sign, publish or deploy. Setup, exit codes, coverage limits and optional
+commit-pinned Drafnir fetching: [`tooling/review/README.md`](../../tooling/review/README.md).
+The agent procedure is [`skills/pre-pr-review/SKILL.md`](../../skills/pre-pr-review/SKILL.md).
+Missing tools make the result incomplete; agent review and Android validation remain separate.

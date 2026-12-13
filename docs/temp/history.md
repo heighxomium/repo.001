@@ -320,7 +320,7 @@ deleted files during a dry run.
 
 ### 2026-12-09 — presentation boundaries and typed data contracts (PR #72)
 
-The two phases `IMPLEMENTATION_PLAN.md` had left open were implemented on one branch, behind the
+The two phases `history.md#archive-implementation-plan` had left open were implemented on one branch, behind the
 existing behaviour: no route changed, no test tag changed, no dataset value changed.
 
 - **`MainActivity` is platform wiring only** (540 → 68 lines): `enableEdgeToEdge`, the launch-time
@@ -383,9 +383,9 @@ push 4 once it had named the real defect.
 **Docs moved with the code** (the `docs/main/` rule: if code changes, these change in the same
 commit): `structure.md` (repository map, startup, boundaries, tests, change-impact, known
 boundaries), `screens.md` (navigation graph, shared building blocks), plus the phase/decision
-records at the root (`IMPLEMENTATION_PLAN.md` phases 4–6, `TECHNICAL_DECISIONS.md` TD-011/TD-012,
-`ENGINEERING_AUDIT.md`, `ARCHITECTURE.md`, `DATA_ARCHITECTURE.md`, `REPOSITORY_STRUCTURE.md`,
-`REPOSITORY_ASSESSMENT.md`).
+records at the root (`history.md#archive-implementation-plan` phases 4–6, `history.md#archive-technical-decisions` TD-011/TD-012,
+`history.md#archive-engineering-audit`, `history.md#archive-architecture`, `history.md#archive-data-architecture`, `history.md#archive-repository-structure`,
+`history.md#archive-repository-assessment`).
 
 **Markdown cleanup in the same pass.** Two claims in `docs/main/` described things that do not
 exist and never did at the base commit: `ui/components` was documented as owning `ErrorState`,
@@ -619,3 +619,841 @@ These are proposals, not commitments. Correctness, accessibility and reliability
 - **Matchup coverage audit (2026-11-21, re-verified 2026-11-27):** 133 heroes; every hero has favourable, toughest and ally entries; toughest 3–5 per hero, favourable and ally 4–5; 43 heroes on the MLBBHub fallback; no self-links, duplicates or unresolved ids; `matchupData*` provenance fields consistent. A coverage/shape check, not proof that each recommendation is strategically correct.
 - **Portrait audit (2026-11-27):** all local portrait paths resolve for 99 items and 133 heroes.
 - **Seed coverage note (2026-12-05):** the bundled seed carries META STANDING for every tracked hero but Academy builds for one hero (122) and no Rone enrichment keys; see [`../main/data.md` §8](../main/data.md#8-seed-vs-bundled-generation-coverage). Do not describe the seed as a full extraction, and do not describe the enrichment data as present before the first `enrich_heroes` run.
+
+
+---
+
+## Consolidation index — 2026-12-12
+
+The following engineering records are retained as historical context. Current implementation documentation remains in `docs/main/`; target designs and old validation statements below are not proof of present behavior.
+
+- [ARCHITECTURE.md](#archive-architecture)
+- [DATA_ARCHITECTURE.md](#archive-data-architecture)
+- [ENGINEERING_AUDIT.md](#archive-engineering-audit)
+- [IMPLEMENTATION_PLAN.md](#archive-implementation-plan)
+- [REPOSITORY_ASSESSMENT.md](#archive-repository-assessment)
+- [REPOSITORY_STRUCTURE.md](#archive-repository-structure)
+- [TECHNICAL_DECISIONS.md](#archive-technical-decisions)
+
+
+<a id="archive-architecture"></a>
+## Consolidated record: `ARCHITECTURE.md`
+
+> Preserved from `ARCHITECTURE.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-architecture-architecture"></a>
+### Architecture
+
+<a id="archive-architecture-status-and-architectural-choice"></a>
+#### Status and architectural choice
+
+This document describes the existing application and the target boundaries for a safe reconstruction. The current implementation remains a single Android `:app` module. The recommended architecture is **feature-oriented presentation over a small, explicit data boundary**, using unidirectional UI state flow. It is intentionally not a multi-module Clean Architecture template: a single Android app, bundled datasets, and a small number of platform integrations do not currently justify that build complexity.
+
+The target is an evolution of working behavior, not a claim that every proposed boundary has already been implemented. Current ownership and known migration gaps are marked below.
+
+<a id="archive-architecture-product-requirements-that-drive-the-design"></a>
+#### Product requirements that drive the design
+
+- Browse heroes, items, patch notes, Academy reference content, and lane guides while offline.
+- Present data with trustworthy provenance, version, and date information.
+- Allow an explicit user action to update a complete data generation from the CDN; never leave a partially installed generation active.
+- Provide the role-aware floating guide, user-controlled overlay permissions, and persisted user preferences.
+- Keep the security/integrity lane independent of game-data and screen logic.
+- Preserve existing assets and user-facing routes while allowing the presentation and data layers to be tested independently.
+
+<a id="archive-architecture-selected-architecture"></a>
+#### Selected architecture
+
+<a id="archive-architecture-android-application-boundary"></a>
+##### Android application boundary
+
+`MLBBPlusApplication` owns process startup checks. `MainActivity` is limited to Android entry-point wiring: edge-to-edge, the launch-time integrity gate, the repository load before the first frame, the ViewModel factory, and the overlay-service intent. It owns no JSON parsing, no gameplay decision, no dataset-update algorithm and no navigation. Composition starts in `ui/AppRoot.kt` (`MLBBPlusApp`); `ui/navigation/` maps typed route keys to feature screens — `AppShell.kt` for the chrome, `AppNavHost.kt` for the destination graph, `AppNavigator.kt` for every navigation action (the only holder of the `NavHostController`), and `AppNavigationState.kt` for the pure route-matching rules behind them.
+
+<a id="archive-architecture-feature-presentation"></a>
+##### Feature presentation
+
+Feature packages own screen composition and feature-specific presentation state:
+
+- `home`: selected role/playstyle, guide overview, launcher action.
+- `heroes`: hero list, search/filter/sort, hero detail, matchup and build presentation.
+- `items`: item list, item detail, recipe/build presentation.
+- `patch`: patch note presentation.
+- `settings`: settings, data health/update controls, integrity status.
+- `knowledge`: static explanatory content.
+- `guide`: reusable guide surface and overlay state.
+
+Composable functions render state and emit intents. ViewModels (or smaller state holders where lifecycle/state restoration warrants them) expose immutable `StateFlow` state and accept user actions. Android APIs remain at the platform boundary. Each large screen is split by stable UI responsibility, not by line count: the screen file keeps the header, tab row, state and derived lookups, and a sibling `<Feature>Sections.kt` holds the rows, tiles, cards and sheets as `internal` composables — `internal` rather than `private` so a test in the package can render one section against injected fixtures. Six such splits exist (Home, Heroes, HeroDetail, Items, ItemDetail, Settings).
+
+<a id="archive-architecture-data-boundary"></a>
+##### Data boundary
+
+A small repository interface is the only intended owner of application data reads and update commands. Its implementation coordinates:
+
+1. bundled asset sources;
+2. the installed, validated dataset generation;
+3. typed mapping and cross-reference checks;
+4. derived lookup indexes built once per immutable snapshot;
+5. user-triggered update and generation installation.
+
+The UI should depend on stable models and repository APIs, not `AssetManager`, file paths, `JSONObject`, or update transport details. Tier, publication status and the shop-recipe ladder are typed at this boundary (`ui/model/HeroTier.kt`, `ui/model/CatalogStatus.kt`) while the raw source strings stay on the records, and every record a reader skips is reported through `ui/model/DatasetDiagnostics.kt` instead of vanishing. The implementation has a `GameDataRepository` contract and `AssetGameDataRepository`, with `GameData` retained as a compatibility facade. Production screens receive a captured `GameDataSnapshot` or explicit inputs, and platform role validation uses repository guide data; the remaining data-source boundary work is separate from eliminating facade reads.
+
+<a id="archive-architecture-android-platform-integrations"></a>
+##### Android platform integrations
+
+The overlay foreground service and boot receiver remain in the Android app module because they use Android process/service lifecycle and permission APIs. The service uses the shared repository snapshot for role/type validation and does not fetch network data. The visible guide widget still parses guide assets through `GuideLoader`; consolidating that reader with the repository is a separate follow-up, not an accomplished boundary.
+
+Integrity detection remains an isolated platform/security concern. It does not decide game data or navigation. The policy must continue to fail open on ambiguous device signals and apply its current narrowly defined refusal rules to confirmed build identity/signature findings.
+
+<a id="archive-architecture-asset-production-boundary"></a>
+##### Asset-production boundary
+
+`app/src/main/assets` is the shipped runtime snapshot. Python scripts own producing/updating upstream-derived assets; the asset validator owns static dataset invariants. The Android app does not reach upstream game APIs. Any new field must have a source, an additive compatibility rule, producer coverage, validation, and a documented UI use.
+
+<a id="archive-architecture-state-and-data-flow"></a>
+#### State and data flow
+
+```text
+Bundled JSON / installed generation
+              │
+              ▼
+        Asset/file sources ── user update ──► CDN transport
+              │                                │
+              ▼                                ▼
+        typed mapping ◄──── validated staged generation
+              │
+              ▼
+       repository snapshot + indexes
+              │
+              ▼
+ feature ViewModel: immutable StateFlow state
+              │                         ▲
+              ▼                         │ intents
+       Compose feature UI ──────────────┘
+```
+
+The existing update code already stages and validates complete generations before switching the active marker. That atomicity, rollback affordance, URL allow-listing, size limits, and provenance must be preserved in any refactor.
+
+<a id="archive-architecture-alternatives-evaluated"></a>
+#### Alternatives evaluated
+
+| Alternative | Decision | Rationale |
+|---|---|---|
+| Keep all application logic inside `MainActivity` and screen composables | Rejected, and removed | It makes behavior and platform side effects hard to test and encourages duplicate parsing/derivation. The activity is now platform wiring only and the six largest screens are split into feature-owned section files. |
+| Multi-module Clean Architecture (`:domain`, `:data`, each feature as a Gradle module) | Defer | It creates more Gradle/build/API overhead than the current one-app product needs. Package boundaries and tests can establish direction first; modules can be introduced only if independent build ownership or team scale requires them. |
+| Hilt/Koin dependency injection | Defer | There are few runtime dependencies and no existing module graph that justifies a DI runtime. Constructor-inject pure collaborators and use a small app-level composition point/factory; revisit if object graph complexity grows. |
+| Room database for bundled and downloaded reference data | Reject for current requirements | The shipped data is read-mostly, small enough to load as a validated snapshot, and updates are whole generations. A database would duplicate representations and migration work without a demonstrated query or write need. |
+| `GameData` global facade as long-term owner | Retain temporarily, not target | Loading and indexes belong to `AssetGameDataRepository`, and the facade delegates to its atomic immutable snapshot. Current production screens and services no longer read facade data; retain it for compatibility/tests until a separate contract-cleanup step. |
+| Replace all JSON parsing in one pass with generated serialization | Reject as one-shot change | The existing tolerant reader handles legacy aliases, numeric/string variation, and optional malformed records. A parser replacement must first establish complete compatibility fixtures and measured startup behavior. |
+| Keep Python validation separate from Android runtime validation | Retain | Python can check whole-tree and media invariants cheaply before commit; runtime install validation is still required because downloaded data is untrusted. The validators serve different boundaries. |
+
+<a id="archive-architecture-dependency-direction"></a>
+#### Dependency direction
+
+Target dependency direction is:
+
+```text
+Android entry point / platform services
+                 │
+                 ▼
+       feature presentation ──► domain models and repository contracts
+                                            ▲
+                                            │
+                          data implementation / platform sources
+```
+
+Data producers and CI validate the asset contract outside the Android runtime. Neither screens nor view models should depend on implementation-only CDN URL construction or JSON parsers. Security checks should not depend on feature code.
+
+<a id="archive-architecture-error-and-loading-policy"></a>
+#### Error and loading policy
+
+- Bundled data should remain available when network update is unavailable.
+- Optional missing/malformed records should degrade only where their schema explicitly permits it; required references and generation integrity must fail installation.
+- Report update failures to the Settings update log with a useful, non-secret error reason; do not swallow failures silently.
+- Compose state must distinguish loading, empty, ready, and recoverable error states where a feature can be unavailable.
+- Cancellation must propagate through coroutine work.
+- Never include signing secrets, tokens, or private user content in logs.
+
+<a id="archive-architecture-verification-obligations-for-future-migration"></a>
+#### Verification obligations for future migration
+
+Each boundary move must preserve the current route set and JSON contracts, add or update targeted tests, run Python asset tests when data/pipeline code changes, and pass Android unit tests/builds in CI. No package-wide move is considered complete based on source inspection alone; compile and test the affected app variant before proceeding.
+
+
+<a id="archive-data-architecture"></a>
+## Consolidated record: `DATA_ARCHITECTURE.md`
+
+> Preserved from `DATA_ARCHITECTURE.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-data-architecture-data-architecture"></a>
+### Data architecture
+
+<a id="archive-data-architecture-current-source-of-truth"></a>
+#### Current source of truth
+
+The shipped application dataset is under `app/src/main/assets/`. It is read offline at startup and may be replaced only through the explicit Settings update flow. Current files are documented per key in [`docs/main/data.md`](../main/data.md); producers, refresh order, and validation are documented in [`docs/main/pipeline.md`](../main/pipeline.md).
+
+The asset tree contains:
+
+- hero and item catalogues (`catalog/*.json`);
+- hero and item sidecars (`heroes/*.json`, `items/*.json`) merged by stable catalogue id;
+- `patches/latest.json` and lane guide manifests/profiles/steps;
+- Academy reference and equipment tables;
+- bundled WebP portraits and icon families, optionally absent where a documented fallback exists.
+
+Hero tiers are structured in the ranking dataset using the published `S+`, `S`, `A`, `B`, and `C` vocabulary; the ranking producer/validator owns the rule. Preserve the dataset's source, scope, timestamp, and tier metadata. `S+` is the current-patch top classification by the existing data rule; do not infer new tier values or modify rates from memory. An item is active only when its catalogue status says active; retired blessing tombstones can remain for stable id/reference behavior but must not be treated as active shop recommendations.
+
+<a id="archive-data-architecture-existing-runtime-pipeline"></a>
+#### Existing runtime pipeline
+
+```text
+app/src/main/assets JSON
+        │
+        ▼
+JsonLoader / GuideLoader (org.json-compatible tolerant mapping)
+        │
+        ├── merge catalogue + sidecars by stable id
+        ├── default optional fields and reject unusable entries
+        └── resolve catalogue relationships
+        ▼
+AssetGameDataRepository → immutable GameDataSnapshot + indexes
+        │
+        ├── hero/item by-id maps
+        ├── guide reference indexes
+        └── measured build usage index
+        ├── GameData compatibility facade (legacy callers/tests)
+        └── Compose screens / overlay widgets (snapshot or explicit inputs)
+```
+
+For updates, `DatasetUpdater` resolves the CDN generation and downloads declared files. `DatasetStore` checks file and cross-reference contracts, stages a complete generation under app-private storage, and flips the active-generation marker only after validation. The prior generation remains available for recovery. The UI is not permitted to bypass this path or read unvalidated temporary files.
+
+<a id="archive-data-architecture-existing-data-guarantees"></a>
+#### Existing data guarantees
+
+1. The catalogue id is the identity key; sidecars merge on id, not row order or display name.
+2. Optional fields and optional files are default-safe only where the contract says so.
+3. Required ids, references, generation stamps, and asset integrity fail validation when broken.
+4. Image path resolution has a visible fallback; missing optional artwork does not invalidate the catalogue.
+5. Dataset versions and update provenance are shown to users.
+6. Python validation checks global consistency; Android runtime validation independently checks downloaded data.
+7. Producers fail safely and avoid overwriting good output when upstream capture/update fails.
+8. All mutable writes to runtime datasets use a complete, validated generation rather than independent file replacement.
+
+<a id="archive-data-architecture-target-ownership-and-flow"></a>
+#### Target ownership and flow
+
+The target keeps raw wire data separate from domain-facing values and from display formatting:
+
+```text
+bundled asset / staged generation
+            │
+            ▼
+AssetDataSource / InstalledGenerationDataSource
+            │
+            ▼
+validated wire mapping → typed domain records
+            │
+            ▼
+GameDataRepository → immutable DatasetSnapshot + prebuilt indexes
+            │
+            ▼
+feature ViewModels → immutable UI state → Compose
+```
+
+A repository is warranted here because the former `GameData` singleton combined loading, indexing, and global reads. Loading and index construction now live in `AssetGameDataRepository`, which implements the narrow `GameDataRepository` contract and publishes one immutable `GameDataSnapshot` through a volatile reference. The `GameData` object remains as a compatibility facade; current production screens and service role validation have migrated to snapshot or explicit inputs. `AppViewModel` consumes an injected app-state provider for summary and guide metadata; `MainActivity` loads one immutable repository snapshot and `ui/AppRoot.kt` passes it into the app composition, where `ui/navigation/AppNavHost.kt` hands it to every destination. `HeroesScreen` and `ItemsScreen` receive explicit catalogue and patch inputs; the item explorer also receives its Academy data. `HomeScreen` receives its role guide, patch version, and hero index; `PatchNotesScreen` receives patch data, lookup indexes, live heroes, and guides; `HeroDetailScreen` receives the Academy data, item catalogue/index, hero index, and live-hero list; its Academy build components receive `AcademyData` explicitly; `ItemDetailScreen` receives the item/hero indexes, item list, and Academy data; Settings diagnostics receive the same captured `GameDataSnapshot`. `WidgetOverlayService` loads through the same repository, captures a guide snapshot for role/type validation, and starts foreground before loading; the visible guide widget still parses its guide assets through `GuideLoader`. Keep future consumers on the repository/input path, and remove the facade only as a separate contract-cleanup step. Do not introduce a database, mapper framework, or per-file repository interfaces without a specific use case.
+
+<a id="archive-data-architecture-model-and-validation-guidance"></a>
+#### Model and validation guidance
+
+- Keep stable domain identity typed (`HeroId`, `ItemId`) when that reduces accidental cross-catalogue joins; do not force wrapper types across every call before compatibility tests exist.
+- Model tier as a closed vocabulary at the domain boundary (`S_PLUS`, `S`, `A`, `B`, `C`) while preserving the source string and wire-compatible parser. Invalid required values should be reported, not silently converted to a plausible tier. **Implemented:** `TierBand` in `ui/model/HeroTier.kt` adds `UNPUBLISHED` for a label the producer never published — it keeps the verbatim text, sorts after C and is reported, rather than being coerced into a band. Item availability (`ItemStatus`) and the shop-recipe ladder (`RecipeTier`) are typed in `ui/model/CatalogStatus.kt` on the same rule: raw string preserved, unrecognised value never promoted.
+- Represent patch/source timestamps and sample scope explicitly. Do not use an asset refresh timestamp as if it were the game patch date.
+- Preserve the active/retired status on items. Keep retired tombstones when their ids are referenced, but filter them out of active recommendations.
+- Treat rates as measured data with explicit units and source/scope metadata; avoid mixing fractional rates and percentage points.
+- Separate raw and formatted values. UI formats prices, rates, durations, and names; data classes retain normalized values.
+- Keep missing image and absent optional enrichment behavior compatible with current fallback rendering.
+- Avoid `catch (Exception) {}` and silent record loss for fields that drive required links. Optional row dropping must be observable through validation/log diagnostics. **Implemented:** `ui/model/DatasetDiagnostics.kt` records every skipped record, unreadable file and unmatched sidecar row during a load and publishes the immutable report with the snapshot; Settings ▸ Data status renders it. The tolerant behaviour itself is unchanged.
+
+<a id="archive-data-architecture-parser-migration-policy"></a>
+#### Parser migration policy
+
+The application currently uses `org.json` for broad asset mapping and Kotlin serialization for selected contracts (including typed navigation and dataset update response types). This is not automatically a defect: the current parser tolerates legacy shapes, mixed scalar encodings, and malformed optional rows. A future generated-serialization migration must:
+
+1. capture representative assets and edge cases as fixtures;
+2. document required versus optional keys per file;
+3. compare old and new mapped models for all bundled datasets;
+4. preserve compatibility with existing CDN generations or bump the generation schema deliberately;
+5. run dataset and app tests before removing the old path.
+
+No change in this PR rewrites or fabricates the game data. Current asset inventory and known exceptions remain in [`docs/main/data.md`](../main/data.md).
+
+<a id="archive-data-architecture-data-update-trust-boundary"></a>
+#### Data update trust boundary
+
+The CDN is an input source, not an authority to execute code. Downloaded content is treated as untrusted data. Preserve:
+
+- HTTPS and exact host/path allow-listing;
+- redirect/URL validation;
+- finite request timeouts, retries for transient failures, and per-file size ceilings;
+- generation stamp and not-older-than checks;
+- JSON syntax, schema, unique-id, and cross-reference validation;
+- staging plus atomic activation and rollback-preserving behavior;
+- actionable update status/logging without secret values.
+
+No background service, boot receiver, overlay, or screen should independently fetch the CDN.
+
+<a id="archive-data-architecture-current-validation-results"></a>
+#### Current validation results
+
+At the time this baseline was recorded:
+
+- `python3 scripts/validate_assets.py`: passed, with nine existing warnings (two recommended talent labels, seven legacy portrait files, and three missing optional equipment icons).
+- `python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v`: 402 tests in 16 modules passed in the current worktree.
+- `GameDataSnapshot` parity for the typed contracts: 133 heroes and 101 items parse from the bundled generation with `DatasetDiagnostics.EMPTY`, and every record's typed tier/status/recipe value reproduces the previous string rule (`TypedDataContractTest`, `DatasetDiagnosticsTest`).
+- Android/Gradle validation was not available in the local environment because no Java runtime/JDK is installed. The missing Android build is explicitly not reported as passing.
+
+
+<a id="archive-engineering-audit"></a>
+## Consolidated record: `ENGINEERING_AUDIT.md`
+
+> Preserved from `ENGINEERING_AUDIT.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-engineering-audit-engineering-audit"></a>
+### Engineering audit
+
+**Audit status:** preliminary baseline, not a production-release sign-off. The repository/snapshot and production-consumer migrations are in `main`; the feature-presentation restructuring and the typed data contracts landed in PR #72 and are CI-verified. Android release-artifact verification and the on-device audit remain outstanding.
+
+<a id="archive-engineering-audit-scope-reviewed"></a>
+#### Scope reviewed
+
+- Top-level source tree, Android module and package layout.
+- Runtime asset families, dataset documentation, producer/validator scripts, and current bundled generation.
+- Gradle configuration/version catalog, Android manifest, security and native-sentinel layout.
+- Existing Python and Kotlin test file coverage, and GitHub Actions workflow definitions.
+- Signing-material paths and their release/build references; no secret values are reproduced in this audit.
+
+<a id="archive-engineering-audit-findings-and-dispositions"></a>
+#### Findings and dispositions
+
+| Finding | Severity | Disposition |
+|---|---:|---|
+| Release workflow could continue without upload-key secrets and produce a public-test-key-signed artifact despite test-only policy. | High | Fixed here: missing signing secrets now fail the manual release step before building/publishing. Regression test added. |
+| Play App Signing fingerprint override was documented but not wired into the release workflow, which always derived the pin from the upload key. | High | Fixed here: optional `EXPECTED_CERT_SHA256` secret overrides the derived pin; the value is normalized and validated before build. Static regression assertions and `bash -n` check pass. |
+| Unused tracked `app/keystore/default.p12` and `app/keystore/secrets.txt` did not match the documented policy; `secrets.txt` included encoded keystore material and password entries. | High | Removed from the current tree; a regression test permits only the documented public test JKS. Treat the associated key as compromised; rotate/revoke if it was used. Historical blobs are not rewritten by this change. |
+| Production screen/service reads of the `GameData` facade. | Resolved in this branch | `MainActivity` loads one snapshot and `MLBBPlusApp` passes it to every destination; production screens take snapshot/explicit inputs; `WidgetOverlayService` loads from the shared repository and passes guide data to the overlay. The `GameData` compatibility facade remains for older callers/tests. Current PR CI is the verification gate for the latest branch head. The separate asset-source boundary remains under `ui.model`. |
+| `MainActivity` and several feature screens remain large orchestration/rendering units. | Resolved in PR #72 | `MainActivity` is 68 lines of platform wiring; composition, chrome, graph and navigation moved to `ui/AppRoot.kt` and `ui/navigation/`; the six largest screens split into `internal` `<Feature>Sections.kt` files with direct section tests. Verified by CI run `48304761716`. |
+| Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
+| Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exits before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. CI is therefore the Android gate: PR #72 head `6eb19d7` passed `ci` (unit tests, lint, debug build) in run `48304761716` after four compile/test fixes recorded in `docs/temp/history.md`. |
+| First PR CI run exposed a wide-selector layout test constrained by Robolectric's narrower default window. | Fixed and verified | The test fixture now uses `requiredWidth` so the 400dp case reaches the wide-layout branch; the subsequent CI job passed. |
+| Ruff was initially unavailable in the base environment. | Resolved | Installed Ruff 0.17.6 into a temporary virtual environment; `ruff check scripts` passed. |
+
+<a id="archive-engineering-audit-verification-run"></a>
+#### Verification run
+
+- `python3 -m unittest discover -s scripts/tests`: **327 tests passed** on the PR #72 worktree, including release-signing hygiene coverage.
+- `git diff --check`: **passed** before every commit.
+- `python3 scripts/validate_assets.py`: **passed with the same nine warnings** on the PR #72 worktree; no asset byte changed.
+- Ruff 0.17.6 passed on a prior review; not rerun for PR #72 (no Python change).
+- `./gradlew :app:testDebugUnitTest`: **not run locally**; Java/JDK unavailable.
+- GitHub Actions for PR #72 head `6eb19d7` (run `48304761716`): `python-tests` **passed**, `ci` **passed** (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`); `update-datasets`, `sync_cdn` and `build-release` were skipped because they are dispatch-only. Kotlin JVM tests are now 292 methods in 46 files.
+- Android release assemble/bundle and artifact signer verification: **not run**; the release workflow is manual-dispatch-only and requires configured release secrets.
+
+<a id="archive-engineering-audit-security-notes"></a>
+#### Security notes
+
+- Do not expose or reuse contents from removed signing-looking files. `secrets.txt` included encoded keystore material and password entries; treat the associated key as compromised and rotate/revoke it if used. Deletion in this branch only removes current-tree copies; it does not erase reachable Git history.
+- The tracked `mlbb-test-release.jks` is a documented public test signer, not a production signing credential. The release workflow now refuses to publish unless a separate upload keystore and passwords are configured.
+- No external factual game data was changed as part of this architecture/security slice.
+
+<a id="archive-engineering-audit-remaining-audit-gates"></a>
+#### Remaining audit gates
+
+1. ~~Inspect the pending PR CI result~~ — done: PR #71 merged green, and PR #72 head `6eb19d7` is green.
+2. ~~Extract navigation from `MainActivity` and split feature UI by stable responsibilities~~ — done in PR #72, with the package-level move (`feature.<name>` / `core.*`) still open as a separate rename.
+3. Run the manual release compile/bundle/hardening flow with configured signing secrets and inspect artifact signatures before treating the repository as release-verified.
+4. Complete the on-device audit: TalkBack, enlarged text, landscape, tablet/foldable, overlay permission and OEM autostart behaviour across Android versions. Nothing in PR #72 was verified on a device.
+5. Rotate or revoke the key material that the removed `app/keystore/secrets.txt` still exposes in Git history.
+
+
+<a id="archive-implementation-plan"></a>
+## Consolidated record: `IMPLEMENTATION_PLAN.md`
+
+> Preserved from `IMPLEMENTATION_PLAN.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-implementation-plan-reconstruction-implementation-plan"></a>
+### Reconstruction implementation plan
+
+This plan turns the repository assessment into verifiable work. It is not a record of a finished ground-up rewrite: phases 0–5 are implemented and CI-verified, while the package-level move, the dependency review, the manual release build and the on-device audit remain open and are marked as such in their own sections.
+
+<a id="archive-implementation-plan-phase-0--discovery-and-baseline"></a>
+#### Phase 0 — Discovery and baseline
+
+**Status: complete for the current checkout.**
+
+- Inventory current user-facing flows, Android/Kotlin code, data/assets, Python producers, tests, build config, and workflows.
+- Preserve the complete asset/data contract documented in `docs/main/data.md` and source pipeline in `docs/main/pipeline.md`.
+- Record architecture weaknesses and risks in [`history.md#archive-repository-assessment`](history.md#archive-repository-assessment).
+- Capture local checks: 402 Python tests pass; asset validation passes with nine warnings; Ruff 0.17.6 passes; Android/Gradle tasks blocked by missing Java.
+
+**Exit gate:** assessment describes actual code/data and marks unavailable checks honestly.
+
+<a id="archive-implementation-plan-phase-1--architecture-and-structure-design"></a>
+#### Phase 1 — Architecture and structure design
+
+**Status: design documented; implementation intentionally staged.**
+
+- Select one-module, feature-oriented Compose architecture with explicit repository boundary and immutable snapshots.
+- Document responsibilities, dependency direction, alternatives, current-to-target source mapping, and data flow in `history.md#archive-architecture`, `history.md#archive-repository-structure`, `history.md#archive-data-architecture`, and `history.md#archive-technical-decisions`.
+- Keep Android module count, dataset formats, routes, and feature behavior stable until the existing app can be built and tested during each move.
+
+**Exit gate for migration work:** architecture decision records match the intended code change; no file-move-only PRs.
+
+<a id="archive-implementation-plan-phase-2--release-and-repository-hygiene"></a>
+#### Phase 2 — Release and repository hygiene
+
+**Status: first slice complete in this change.**
+
+- Remove unused tracked `app/keystore/default.p12` and `app/keystore/secrets.txt`; retain only the explicitly public test JKS.
+- Fail the automated release workflow before build/publication when upload-key secrets are absent.
+- Document that old Git history may still contain the removed material and that real credentials require rotation.
+- Add regression tests for release secret gating and permitted keystore files.
+
+**Exit gate:** all new CI runs fail closed without release signing secrets; local developer debug/testing builds remain possible.
+
+<a id="archive-implementation-plan-phase-3--data-ownership-extraction"></a>
+#### Phase 3 — Data ownership extraction
+
+**Status: snapshot and repository ownership seam implemented; consumer/source migration remains in progress.**
+
+1. **Complete snapshot publication:** implemented `GameDataSnapshot`; the compatibility facade delegates read-only properties to the repository snapshot.
+2. **Repository ownership:** introduced `GameDataRepository` and `AssetGameDataRepository`; the implementation owns loading, index construction, idempotence, and atomic snapshot publication. Existing facade callers remain behavior-compatible.
+3. **Compatibility fixtures:** added snapshot consistency/idempotence/isolation tests and a legacy Academy optional-field test; broaden parity fixtures before any parser replacement.
+4. **Verification:** PR CI run `48230154134` passed on commit `1b59884` after the Hero Detail consumer migration, including the Android debug unit-test, lint, and debug-build gate. Manual release assemble/bundle and signer verification remain outstanding. Local Android commands remain unavailable because this environment has no Java installation.
+5. **Consumer migration:** `AppViewModel` receives an injected app-state provider for summary and guide metadata; `MainActivity` loads and passes one `GameDataSnapshot` into the Compose tree, and `HeroesScreen` accepts the hero list and patch version as inputs; `ItemsScreen` accepts its item catalogue, Academy data, and patch version; `HomeScreen` receives its guide, current patch version, and hero index; `PatchNotesScreen` receives patch notes, hero/item indexes, live heroes, and guides; `HeroDetailScreen` receives its lookup indexes, Academy data, item catalogue, and live-hero list; Academy build components receive explicit `AcademyData`; `ItemDetailScreen` receives item/hero indexes, catalogue, and Academy data; Settings diagnostics consume the immutable snapshot directly; `WidgetOverlayService` uses the shared repository snapshot for role/type validation. Current production feature and service consumers have migrated; retain the compatibility facade for older callers/tests until a separately reviewed contract-cleanup step.
+6. Move asset and installed-generation reads behind an explicit data source only where this provides a useful test seam; preserve the current `DatasetStore` validation and fallback rules.
+7. Add repository tests for bundled-source fallback, successful generation update, rollback on invalid generation, and cross-reference failure.
+
+**Exit gate:** existing screen behavior remains; both old/new read paths compare equal during migration; no feature imports raw JSON APIs.
+
+<a id="archive-implementation-plan-phase-4--feature-presentation-boundaries"></a>
+#### Phase 4 — Feature presentation boundaries
+
+**Status: implemented (PR #72), verified by CI run `48304761716` on head `6eb19d7`.**
+
+- Extract navigation graph from the Activity and reduce the Activity to lifecycle/platform wiring: `MainActivity` is 68 lines (edge-to-edge, launch gate, repository load, ViewModel factory, overlay intent). Composition is `ui/AppRoot.kt`; chrome is `ui/navigation/AppShell.kt`; the graph is `ui/navigation/AppNavHost.kt`; every navigation action is `ui/navigation/AppNavigator.kt`, the only holder of the `NavHostController`.
+- Split large screens into feature-private sections only where that creates a stable API/test seam: six `<Feature>Sections.kt` files (Home, Heroes, HeroDetail, Items, ItemDetail, Settings) of `internal` section composables, each rendered directly by a new test against injected fixtures.
+- Keep shared design system components generic; move feature-specific cards out of `ui.components`: the hero tier chip is now `ui/screens/HeroTierBadge.kt`, typed on `HeroTier` rather than on a caller-formatted string.
+- Preserve overlay service, receiver, permission flow, and role preference state restoration: unchanged, and now owned by `MLBBPlusApp`'s effects instead of the Activity's.
+- Still open: the package move itself (`feature.<name>` / `core.*`), which is a rename with no new seam and is deliberately not bundled into this change.
+
+**Exit gate:** destination, search/filter/sort, detail, settings, update, and overlay tests pass; no navigation back-stack regressions. **Met** — every pre-existing test passes unchanged, and route/tab ownership, the detail-id guard and the shell's bar-vs-rail behaviour gained direct tests (`AppNavigationStateTest`, `AppShellTest`).
+
+<a id="archive-implementation-plan-phase-5--typed-data-contracts-and-quality"></a>
+#### Phase 5 — Typed data contracts and quality
+
+**Status: implemented (PR #72) except the dependency review, which stays open.**
+
+- Keep `org.json`: no schema moved to Kotlin serialization, because no parity fixture set justifies it yet. The typed work below happened at the domain boundary instead, which is where the ambiguity actually was.
+- Add typed tier/status values at the domain boundary while preserving source metadata and parsing legacy formats: `ui/model/HeroTier.kt` (`TierBand` S+/S/A/B/C plus `UNPUBLISHED`) and `ui/model/CatalogStatus.kt` (`HeroStatus`, `ItemStatus`, `RecipeTier`). The raw strings stay on the records; an unrecognised tier keeps its verbatim text and sorts last; an unrecognised item status is *not* treated as available; an unrecognised hero status stays live and is flagged.
+- Add explicit diagnostics for malformed required data; retain documented defaults for optional enrichment: `ui/model/DatasetDiagnostics.kt` collects every skipped record, unreadable file and unmatched sidecar row during one load and publishes an immutable report with the snapshot; Settings ▸ Data status shows it (`settings_data_issue_summary`). Toleration and defaults are unchanged.
+- Parity: `TypedDataContractTest` asserts the typed values reproduce the previous string rules (labels, band grouping, sort order, the S+ meta rule, `active` availability, the `T1`/`T2`/`T3` badge) for every bundled record and for edge-case labels, so a behaviour change cannot pass silently.
+- Still open: the long-composable and runtime-dependency review. Nothing was removed on a scan; the one dependency question that arose (no DI container) is answered in TD-003.
+
+**Exit gate:** full bundled assets parse to the same meaningful records; no fabricated tier/rate edits; all required field/reference tests pass. **Met** — the bundled generation parses to 133 heroes and 101 items with `DatasetDiagnostics.EMPTY`, no asset byte changed in this PR, and the required-field/reference tests pass in CI.
+
+<a id="archive-implementation-plan-phase-6--build-and-ci-verification"></a>
+#### Phase 6 — Build and CI verification
+
+**Status: PR CI debug/unit/lint gate passed on head `6eb19d7` (run `48304761716`: `ci` and `python-tests` green); local Android validation is still blocked because this environment has no JDK. Manual release builds remain outstanding.**
+
+- Run `:app:testDebugUnitTest`, `:app:assembleDebug`, `:app:lintDebug`, `:app:assembleRelease`, and `:app:bundleRelease` using the pinned Gradle/JDK/Android SDK/NDK/CMake toolchain.
+- Keep release hardening checks and require the signer pin in automated release jobs.
+- Run Python lint, Python tests, asset validation, native sentinel host tests, and release-signing contract tests.
+- Investigate and fix failures; do not turn off checks to get green.
+
+**Exit gate:** actual CI run results inspected; debug and release artifacts built and verified, with release signer confirmed.
+
+<a id="archive-implementation-plan-phase-7--final-audit-and-delivery"></a>
+#### Phase 7 — Final audit and delivery
+
+**Status: preliminary audit recorded and updated for PR #72; the on-device audit remains pending.**
+
+- Compare feature inventory against shipped routes and overlay workflows.
+- Check data provenance, validation, update atomicity, lifecycle, error handling, security, manifest permissions, and release publication.
+- Confirm docs match the final implementation and no secret files are reintroduced.
+- Publish the branch in a pull request with verification results and remaining limitations.
+
+<a id="archive-implementation-plan-definition-of-done"></a>
+#### Definition of done
+
+A complete reconstruction is done only when the phases above have passed their exit gates, user-visible functionality remains covered, and the final Android build/test results are inspected. Architecture documents and the security changes alone are not a substitute for that work.
+
+
+<a id="archive-repository-assessment"></a>
+## Consolidated record: `REPOSITORY_ASSESSMENT.md`
+
+> Preserved from `REPOSITORY_ASSESSMENT.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-repository-assessment-repository-assessment"></a>
+### Repository assessment
+
+**Scope:** forensic baseline for the proposed architecture work. This assessment is based on the checked-out source tree, bundled assets, build configuration, tests, workflow definitions, and locally executable checks. It does not claim that an Android build was run.
+
+<a id="archive-repository-assessment-application-overview"></a>
+#### Application overview
+
+MLBB Plus is a single-module, offline-first Android companion for Mobile Legends: Bang Bang. The app combines a Compose reference catalogue (heroes, items, patch notes, Academy data, and lane guides) with a floating guide overlay backed by an Android foreground service. Most content is packaged as JSON and WebP assets. A user-initiated updater can install validated JSON dataset generations from the project's CDN mirror. There is no application backend.
+
+<a id="archive-repository-assessment-functional-inventory-to-preserve"></a>
+#### Functional inventory to preserve
+
+- Five primary destinations: Home, Heroes, Items, Patch, and Settings; plus the Knowledge Base route.
+- Search, filters, sorting, grid/list presentation, and detailed hero/item reference screens.
+- Hero lore, abilities, builds, matchups, measured rates, tier bands, patch provenance, and optional enrichment.
+- Item price, status, stats, descriptions, matchup links, usage, and recipe/build graph.
+- Role guides for Roam, Jungle, Mid, Gold, and EXP; profile and timed-step data feed both Home and the overlay.
+- Overlay permission flow, foreground service, boot handling, floating guide controls, enemy spell cooldowns, and display modes.
+- Settings for persisted role preferences, overlay behavior, dataset health/update, and integrity status.
+- Offline bundled behavior and safe fallback rendering when optional data or media is missing.
+- Data producers, source attribution, asset validation, hardening checks, and release automation.
+
+The repository already contains extensive structured data and media. This work intentionally does not regenerate or hand-edit game statistics; those values require source verification and should continue to enter through the documented producer/validation pipeline.
+
+<a id="archive-repository-assessment-existing-architecture-and-boundaries"></a>
+#### Existing architecture and boundaries
+
+- **Android:** one `:app` module; Kotlin, Jetpack Compose, Navigation Compose, a ViewModel with `StateFlow`, and Android lifecycle/platform components.
+- **Presentation:** screens and reusable UI live under `com.mlbb.plus.ui`; the activity currently owns the navigation host and initial orchestration.
+- **Data:** immutable records, JSON readers, guide loading, repository snapshots, and dataset installation live under `ui.model`; `GameData` delegates to the repository as a compatibility facade.
+- **Update path:** user-triggered updater resolves a pinned CDN generation, validates files and cross references, stages a complete generation, then switches an active-generation marker.
+- **Platform services:** overlay service/receiver and settings helpers bridge Android APIs to UI.
+- **Security:** app integrity checks and a small native sentinel are isolated under `security/` and `src/main/cpp/`.
+- **Asset pipeline:** deterministic Python producers and a validator manage the data contract; unit tests cover parsing, transformation, validation, and pipeline invariants.
+- **CI:** Python tests and asset validation run on pushes/PRs. Release creation is manual and publishes a signed artifact plus a CDN mirror.
+
+<a id="archive-repository-assessment-strengths-worth-retaining"></a>
+#### Strengths worth retaining
+
+- One Android module is appropriate for this app's current size and deployment model; there is no evidence that separate Gradle modules would pay for their build and dependency overhead yet.
+- The app has a strong offline-first asset story and a validated, staged update mechanism rather than ad hoc partial file replacement.
+- Asset producers are replayable and extensively tested; the Python suite now has 402 tests, including signing-hygiene, CI-summary and attribution-sync regression coverage.
+- The JSON contract includes source metadata, ids, versions, optional fields, and cross-reference validation.
+- Existing UI has broad behavioral tests, including navigation, search, data model relationships, overlay widgets, and security policy.
+- The public test signing key is explicitly treated as test-only in the app. The unused tracked `default.p12` and `secrets.txt` were removed from the working tree. `secrets.txt` included encoded keystore material and password entries; treat the associated key as compromised, rotate/revoke it if it was used, and remember that removal does not erase Git history.
+
+<a id="archive-repository-assessment-weaknesses-and-risks-identified"></a>
+#### Weaknesses and risks identified
+
+1. **Presentation/data package coupling:** `ui.model` is a mixed-responsibility package. Screen-facing models, JSON mapping, dataset staging, guide parsing, and shared data state are not represented as distinct architectural boundaries. The responsibilities are now separate *files* with typed contracts between them (`Models.kt`, `JsonLoader.kt`, `HeroTier.kt`/`CatalogStatus.kt`, `DatasetDiagnostics.kt`, `DatasetStore.kt`, `Guides.kt`); the package split is still open.
+2. **Global data ownership:** `GameData` remains a process-wide compatibility facade, while `GameDataRepository` and `AssetGameDataRepository` own loading and atomic snapshot publication. All current production screens and the overlay service now use repository snapshots or explicit data inputs; `GameData` remains only for compatibility and dedicated facade coverage. Android asset access still shares the existing `DatasetStore`/`JsonLoader` boundary.
+3. **UI orchestration concentration:** resolved in PR #72. `MainActivity` no longer contains navigation or app-level side effects — it is 68 lines of platform wiring, with composition in `ui/AppRoot.kt` and navigation in `ui/navigation/` — and the six largest screens are split into feature-owned `<Feature>Sections.kt` files. The residual coupling is the package layout itself (`ui.screens`, `ui.model`), which is a rename and still open.
+4. **Parsing compatibility surface:** assets use custom `org.json` mapping, while Kotlin serialization is used for other contracts such as routes and the updater. Keep the data wire-format behavior explicit; do not migrate parsers without parity fixtures for defaults, aliases, and malformed optional rows.
+5. **Data freshness:** the app ships a snapshot and does not independently verify whether game data represents the latest live patch. It must show provenance and date, and must not invent a current meta.
+6. **Build verification environment:** the local execution environment has no Java runtime/JDK, so Gradle tests and debug/release builds cannot be run here. This is an environment limitation, not evidence that the build passes.
+7. **Release signing safety:** previously, a manual release workflow could fall back to the public test key despite documentation saying test-signed artifacts must not be published. This change makes the workflow fail closed when upload-key secrets are missing.
+8. **Repository history:** removed signing material remains in prior Git history. Treat the associated key as compromised and rotate/revoke it if it was used; this change does not rewrite history.
+
+<a id="archive-repository-assessment-dependency-assessment"></a>
+#### Dependency assessment
+
+The application uses AndroidX, Compose/Material 3, Navigation Compose, Kotlin serialization, Coil, Tabler icons, RootBeer, coroutines, Robolectric, and JUnit. Existing usage provides a reason for each major runtime dependency. Do not add a dependency-injection or persistence framework solely for architectural appearance. Review whether each screen-level dependency remains used during future refactoring; do not remove dependencies based only on a name or on a superficial scan.
+
+<a id="archive-repository-assessment-assets-resources-and-build-assessment"></a>
+#### Assets, resources, and build assessment
+
+- Assets are large and intentionally structured: catalogue JSON, per-entity sidecars, guides, image collections, and icon manifests.
+- `scripts/validate_assets.py` checks JSON, IDs, cross references, image paths, guide coverage, dataset contracts, and manifest integrity. It passed in this environment with nine documented warnings.
+- Python producer tests passed: 327 tests (re-run on the PR #72 worktree).
+- `ruff check scripts` passed using Ruff 0.17.6 installed in a temporary local virtual environment.
+- `./gradlew testDebugUnitTest` could not start because neither `JAVA_HOME` nor a `java` executable is available.
+- Debug and release Android builds therefore remain unverified locally and must be verified in CI or a JDK/Android-SDK-equipped environment.
+
+<a id="archive-repository-assessment-recommended-direction"></a>
+#### Recommended direction
+
+Retain the offline data, existing update transaction, Android platform integrations, security behavior, and working user-facing flows. Evolve the source structure in reversible, tested steps toward feature-oriented presentation and an explicit data boundary. Do not attempt a destructive rewrite of screens or datasets without a successful Android build/test baseline. The architecture and migration sequence are in [`history.md#archive-architecture`](history.md#archive-architecture), [`history.md#archive-repository-structure`](history.md#archive-repository-structure), [`history.md#archive-data-architecture`](history.md#archive-data-architecture), and [`history.md#archive-implementation-plan`](history.md#archive-implementation-plan).
+
+
+<a id="archive-repository-structure"></a>
+## Consolidated record: `REPOSITORY_STRUCTURE.md`
+
+> Preserved from `REPOSITORY_STRUCTURE.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-repository-structure-repository-structure"></a>
+### Repository structure
+
+<a id="archive-repository-structure-current-repository-map"></a>
+#### Current repository map
+
+The repository is a single Android app plus its deterministic data and release tooling. This is the relevant source map (generated build outputs, individual portraits/icons, and each JSON fixture are omitted for readability):
+
+```text
+.
+├── .github/workflows/             CI, dataset refresh, CDN sync, release automation
+├── app/
+│   ├── build.gradle.kts            Android configuration and variant signing setup
+│   ├── keystore/                   public test keystore only (no upload credentials)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml
+│       │   ├── assets/             JSON catalogues/sidecars/guides and WebP media
+│       │   ├── cpp/                native integrity sentinel
+│       │   ├── java/com/mlbb/plus/
+│       │   │   ├── MLBBPlusApplication.kt
+│       │   │   ├── security/       signer/root/debug policy and native bridge
+│       │   │   └── ui/             activity, navigation, screens, widgets, data/model
+│       │   └── res/                Android resources
+│       └── test/                   JVM and Robolectric tests
+├── docs/
+│   ├── main/                       product, data, pipeline, setup, security documentation
+│   └── temp/                       historical notes, working records and engineering plans
+├── gradle/                         wrapper and version catalog
+├── scripts/                        asset producers, validator, hardening and release helpers
+│   └── tests/                      offline Python unit/contract tests
+└── README.md                       project overview and engineering reference links
+```
+
+<a id="archive-repository-structure-target-package-structure-inside-the-existing-app-module"></a>
+#### Target package structure inside the existing app module
+
+The proposed destination is feature-oriented at the Kotlin package level while the app remains one Gradle module:
+
+```text
+app/src/main/java/com/mlbb/plus/
+├── app/                            application startup and composition root
+├── core/
+│   ├── model/                      stable domain/value models
+│   ├── data/                       repository contracts and immutable snapshots
+│   ├── ui/                         design tokens and shared, domain-neutral components
+│   └── navigation/                 typed routes and app-level navigation
+├── data/
+│   ├── assets/                     bundled-asset source and typed mapping
+│   ├── datasets/                   manifest, download, validation, staged install
+│   ├── guides/                     guide data source and indexing
+│   └── repository/                 concrete repository implementation
+├── feature/
+│   ├── home/                       home/role presentation
+│   ├── heroes/                     hero catalogue and details
+│   ├── items/                      item catalogue and details
+│   ├── patch/                      patch notes
+│   ├── settings/                   preferences, updates, integrity presentation
+│   └── knowledge/                 Knowledge Base
+├── guide/
+│   ├── overlay/                    floating guide service and Android window host
+│   └── widgets/                    guide widgets shared by overlay and app
+└── security/                       Android integrity probes, policy, native bridge
+```
+
+Tests mirror ownership under `app/src/test/java/com/mlbb/plus/`; producer and whole-asset tests remain under `scripts/tests/`. Asset paths should remain stable unless the data-format migration explicitly includes a compatible updater manifest and CDN mirror transition.
+
+<a id="archive-repository-structure-why-the-target-is-not-more-modular"></a>
+#### Why the target is not more modular
+
+This repository has one installable app, one data pipeline, and no independent feature delivery. A new Gradle module for every package would add build configuration, public API decisions, and CI cost without a current owner or reuse boundary. Kotlin package-level separation is sufficient initially. If the team later needs isolated builds or separately reusable features, the package boundaries provide a measured extraction path.
+
+<a id="archive-repository-structure-current-to-target-mapping"></a>
+#### Current-to-target mapping
+
+| Existing location | Target owner | Migration note |
+|---|---|---|
+| `com.mlbb.plus.ui.model.Models.kt` | `core.model` | Move only after callers/tests are migrated together; keep wire models separate if schema semantics differ from UI/domain values. |
+| `ui.model.JsonLoader.kt` | `data.assets` | Preserve current tolerant defaults and alias behavior with fixtures before changing the parser. |
+| `ui.model.DatasetStore.kt`, `DatasetUpdater.kt` | `data.datasets` | Retain strict allow-list, validation, staging/atomic activation, stale cleanup, and update log behavior. |
+| `ui.model.GameData.kt`, `GameDataRepository.kt` | `data.repository` + immutable snapshot | Repository contract/asset-backed implementation own loading and indexes; production consumers now use snapshot/provider inputs, while the facade remains for older callers/tests. Typed tier/status/recipe values (`HeroTier.kt`, `CatalogStatus.kt`) and the load report (`DatasetDiagnostics.kt`) live beside them. |
+| `ui.model.Guides.kt` | `data.guides` | Keep guide parsing/data separate from overlay rendering and shared UI components. |
+| `ui.MainActivity.kt` | `app` + `core.navigation` | Done at the file level, not the package level: the activity is Android lifecycle and platform wiring only; `ui/AppRoot.kt` is the composition root and `ui/navigation/` holds the routes, shell, graph, navigator and route-matching rules. |
+| `ui.screens.*` | `feature.<name>` | Split by feature and stable responsibility, keeping state and side effects outside composables. The six largest screens now have a `<Feature>Sections.kt` sibling of `internal` section composables; the package move itself is still open. |
+| `ui.components`, `ui.theme`, `ui.icons` | `core.ui` | Keep truly reusable, domain-neutral controls here; feature-specific cards belong to their feature. The hero tier chip moved out to `ui/screens/HeroTierBadge.kt` on that rule. |
+| `ui.widgets`, `ui.WidgetOverlayService.kt`, `WidgetBootReceiver.kt` | `guide.overlay` / `guide.widgets` | Preserve Android service lifecycle and overlay permission behavior. |
+| `security/*`, `src/main/cpp/*` | `security` | Keep integrity policy independent; avoid copying key material into the repository. |
+
+This is a migration target, not an instruction to move every file mechanically. A class moves only when responsibility and dependency direction are clear, and its current tests follow it.
+
+<a id="archive-repository-structure-directory-ownership-rules"></a>
+#### Directory ownership rules
+
+- `app/src/main/assets`: runtime inputs; only reviewed data producers and image tooling write here.
+- `scripts`: deterministic, offline-replayable producers and validators; scripts do not contain runtime UI logic.
+- `docs/main`: current product/build/data/security documentation; update with contract changes.
+- `docs/temp`: historical material only; do not treat it as source of truth for current behavior.
+- `.github/workflows`: build/test automation and publication; release credentials come only from GitHub secrets.
+- `app/keystore`: the explicitly public test signing key only. Upload keys, `.p12` bundles, and secret text files do not belong in Git.
+- `build/`, `.gradle/`, local SDK files, and Python caches: generated/local and ignored.
+
+<a id="archive-repository-structure-structural-acceptance-checks"></a>
+#### Structural acceptance checks
+
+- No new package depends from `data` into a Compose feature package.
+- Feature code does not parse raw JSON or build the CDN URL.
+- There is one canonical owner for each application dataset snapshot.
+- Assets retain stable ids, source, and version metadata.
+- New files are covered by the Android dataset manifest, producer/validator, and release allow-list before becoming required.
+- Shared UI components remain domain-neutral and do not grow unrelated responsibilities.
+
+
+<a id="archive-technical-decisions"></a>
+## Consolidated record: `TECHNICAL_DECISIONS.md`
+
+> Preserved from `TECHNICAL_DECISIONS.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-technical-decisions-technical-decisions"></a>
+### Technical decisions
+
+Decision records below distinguish currently implemented choices from recommended target changes. They are specific to this repository and should be revised alongside code when implementation changes.
+
+<a id="archive-technical-decisions-td-001--keep-one-android-gradle-module-for-now"></a>
+#### TD-001 — Keep one Android Gradle module for now
+
+- **Status:** Accepted.
+- **Decision:** Keep `:app` as the only app module; create feature/data ownership with Kotlin packages and tests first.
+- **Why:** One installable application owns the UI, overlay service, datasets, and platform policy. No feature has independent release ownership or reuse that merits module APIs/build overhead.
+- **Alternatives:** Feature Gradle modules; separate data/domain modules.
+- **Prevents:** Premature module graph, duplicated Gradle setup, and forced public interfaces before responsibilities stabilize.
+- **Future:** Extract a Gradle module only after a package boundary is stable and an independent build/reuse need is demonstrated.
+
+<a id="archive-technical-decisions-td-002--compose-with-unidirectional-state-flow"></a>
+#### TD-002 — Compose with unidirectional state flow
+
+- **Status:** Existing and retained.
+- **Decision:** Jetpack Compose/Material 3 render immutable state; ViewModels expose `StateFlow` and accept user actions. Lifecycle-aware collection is preferred.
+- **Why:** It aligns with Android lifecycle, supports screen-level state tests, and is already used across the app.
+- **Alternatives:** XML/View binding; a custom observable UI framework.
+- **Prevents:** UI business logic and ad hoc state mutation spread across Activity and composables.
+- **Done:** Feature state moved out of the large screen functions — `MainActivity` is platform wiring, `ui/AppRoot.kt` composes, and the six largest screens keep their state while their sections live in `<Feature>Sections.kt`. Test tags and interaction coverage were retained unchanged (see TD-011).
+
+<a id="archive-technical-decisions-td-003--introduce-a-single-explicit-data-repository-before-broader-di"></a>
+#### TD-003 — Introduce a single explicit data repository before broader DI
+
+- **Status:** Repository seam implemented; current production consumers have migrated, with the compatibility facade retained for existing callers/tests.
+- **Decision:** `AssetGameDataRepository` builds records and derived indexes locally and atomically publishes one immutable snapshot through `GameDataRepository`. `AppViewModel` consumes an injected app-state provider for summary and guide metadata; `MainActivity` loads the snapshot and `ui/AppRoot.kt` passes it to Compose, where `ui/navigation/AppNavHost.kt` gives every destination its inputs rather than letting any screen read the global facade. `WidgetOverlayService` loads the same repository, captures guide metadata, and enters foreground before asset loading. Keep `GameData` as a compatibility facade for older callers/tests until a separate contract-cleanup step. Do not add Hilt/Koin yet.
+- **Why:** Data ownership and test seams are the central boundary problem; a DI framework would not by itself fix the singleton.
+- **Alternatives:** Keep `GameData` indefinitely; introduce per-file repositories and a DI container immediately.
+- **Prevents:** More screens acquiring direct dependencies on static mutable state, Android `Context`, or parsers.
+- **Future:** Revisit DI only when creation/lifecycle of collaborators becomes sufficiently complex to justify it.
+
+<a id="archive-technical-decisions-td-004--keep-json-assets-as-runtime-source-and-python-as-the-data-build-pipeline"></a>
+#### TD-004 — Keep JSON assets as runtime source and Python as the data build pipeline
+
+- **Status:** Existing and retained.
+- **Decision:** Continue shipping structured JSON and WebP assets; keep source fetching and transformations in deterministic Python producer scripts. Do not fetch game data at ordinary app startup.
+- **Why:** It meets offline-first requirements, supports validation and review in Git, and avoids a backend requirement.
+- **Alternatives:** Runtime upstream API calls; database-only bundled content; manually hardcoded Kotlin constants.
+- **Prevents:** Runtime availability dependency, divergent copies of game data, and unreviewable values.
+- **Future:** Any new dataset requires provenance, schema/version policy, a producer, validation, app integration, and an update manifest entry.
+
+<a id="archive-technical-decisions-td-005--preserve-the-validated-generation-installer-do-not-add-room-now"></a>
+#### TD-005 — Preserve the validated generation installer; do not add Room now
+
+- **Status:** Existing and retained.
+- **Decision:** User-triggered updates download a complete declared generation, validate it in app-private staging, and atomically activate it. No Room/SQL store is introduced.
+- **Why:** Data is read-mostly and updates are atomic whole-file snapshots. Current lookup indexes are built at load time.
+- **Alternatives:** Replace files individually; use Room as a second source of truth.
+- **Prevents:** Partial updates, stale mixed-generation references, and duplicated database/schema migrations.
+- **Future:** Consider a database only if measurements show unacceptable load/query cost or the product gains incremental user-authored data.
+
+<a id="archive-technical-decisions-td-006--preserve-tolerant-mapping-only-for-documented-optional-data"></a>
+#### TD-006 — Preserve tolerant mapping only for documented optional data
+
+- **Status:** Existing and retained with a migration caution.
+- **Decision:** Existing `org.json` mapping remains until fixtures prove a typed parser replacement is behavior-compatible. Required references and generation validity remain strict.
+- **Why:** Current assets contain legacy aliases, optional data, mixed scalar representations, and rows that should degrade gracefully.
+- **Alternatives:** One-shot conversion to generated Kotlin serialization models; broad exception swallowing.
+- **Prevents:** Silent loss of valid catalogue fields or rejection of compatible older CDN generations.
+- **Future:** Add schema fixtures and equivalence checks before consolidating parser implementations. The equivalence checks now exist for the vocabulary that was typed (`TypedDataContractTest` asserts the typed tier/status/recipe values against the previous string rules for every bundled record), which is the precondition this decision asked for; no parser was replaced.
+
+<a id="archive-technical-decisions-td-007--keep-android-integrity-and-overlay-platform-code-separate-from-features"></a>
+#### TD-007 — Keep Android integrity and overlay platform code separate from features
+
+- **Status:** Existing and retained.
+- **Decision:** Keep integrity probes/policy/native sentinel in `security`; keep overlay service/receiver at the Android platform boundary. Features depend on their public state/actions, not internal Android probes.
+- **Why:** These are platform-specific concerns with lifecycle/security requirements unlike catalogue/business logic.
+- **Alternatives:** Put checks in every screen; have overlay widgets own service/network lifecycle.
+- **Prevents:** Security policy and service lifecycle being duplicated in UI.
+- **Future:** Preserve current tests and least-privilege behavior when moving packages.
+
+<a id="archive-technical-decisions-td-008--fail-closed-for-automated-release-signing"></a>
+#### TD-008 — Fail closed for automated release signing
+
+- **Status:** Implemented in this change.
+- **Decision:** The manual release workflow requires `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD`; it exits before building or publishing when any is missing. Local developers may still build with the documented public test key, but the workflow cannot publish it.
+- **Why:** Existing workflow could publish a test-key-signed artifact when secrets were absent, contradicting its own test-only warning.
+- **Alternatives:** Continue with a test key and rely on a notice; fail only in a post-build verifier.
+- **Prevents:** Accidental publication of a publicly reproducible test-signed artifact.
+- **Future:** Keep release verification requiring a signer pin; default to the upload-key fingerprint, but configure optional `EXPECTED_CERT_SHA256` to the Play app-signing fingerprint when Play App Signing is enabled. Rotate upload credentials via GitHub secrets only.
+
+<a id="archive-technical-decisions-td-009--remove-unused-tracked-signing-looking-files-retain-explicitly-public-test-key"></a>
+#### TD-009 — Remove unused tracked signing-looking files, retain explicitly public test key
+
+- **Status:** Implemented in this change.
+- **Decision:** Remove `app/keystore/default.p12` and `app/keystore/secrets.txt` from the current tree; retain only the documented public `mlbb-test-release.jks`, used by local test signing and integrity labeling. Keep ignore patterns for private key formats and secret files.
+- **Why:** The removed files were not referenced by build or CI, and their presence contradicted the documented key policy. The test JKS is intentionally public and is not a production credential.
+- **Alternatives:** Leave unused material tracked; delete every keystore including the explicit test signer.
+- **Prevents:** Future accidental reuse of unused signing artifacts and confusion about the allowed tracked key.
+- **Future:** Treat the key material in the removed `secrets.txt` as compromised and rotate/revoke it if it was used. Deleting a file in a new commit does not erase Git history.
+
+<a id="archive-technical-decisions-td-010--verify-cheaply-and-report-unavailable-checks-honestly"></a>
+#### TD-010 — Verify cheaply and report unavailable checks honestly
+
+- **Status:** Applied to this change.
+- **Decision:** Run offline Python tests and asset validation locally; do not claim Gradle tests or APK builds passed without a JDK/Android SDK. Use CI for Android verification.
+- **Why:** The current environment has no Java executable or `JAVA_HOME`.
+- **Alternatives:** Infer build success from source or suppress the missing tool failure.
+- **Prevents:** Fabricated verification claims and untested architectural moves.
+- **Future:** Add/retain CI tasks for debug compilation, unit tests, release compilation, and hardening verification.
+
+<a id="archive-technical-decisions-td-011--split-screens-by-section-ownership-and-make-the-sections-internal"></a>
+#### TD-011 — Split screens by section ownership, and make the sections `internal`
+
+- **Status:** Implemented in PR #72.
+- **Decision:** A large screen keeps its header, tab row, state and derived lookups; its rows, tiles, cards and sheets move to a sibling `<Feature>Sections.kt` as `internal` composables. Navigation moved out of the Activity into `ui/navigation/` — `AppShell.kt` (chrome), `AppNavHost.kt` (graph), `AppNavigator.kt` (the only holder of the `NavHostController`), `AppNavigationState.kt` (pure route matching).
+- **Why:** `private` sections can only be tested by driving the whole screen, which needs the full dataset and cannot isolate one row. `internal` gives package tests a seam without widening the app's public surface. Extracting the navigator means a screen cannot pop, replace or re-parent the back stack on its own, and route questions ("does the bar show", "which tab stays lit") became pure functions.
+- **Alternatives:** Split by line count; keep everything in the screen; introduce a per-feature module; make sections `public`.
+- **Prevents:** 700-line composables, tests that can only assert whole-screen behaviour, and navigation rules duplicated at each call site.
+- **Future:** The package move (`feature.<name>`, `core.*`) is a rename with no new seam and stays separate. Do not turn `internal` sections into a public API.
+
+<a id="archive-technical-decisions-td-012--type-the-data-vocabulary-keep-the-raw-string-report-every-skip"></a>
+#### TD-012 — Type the data vocabulary, keep the raw string, report every skip
+
+- **Status:** Implemented in PR #72.
+- **Decision:** Tier, publication status and the shop-recipe ladder are typed at the domain boundary (`TierBand`/`HeroTier`, `HeroStatus`, `ItemStatus`, `RecipeTier`) while the raw source strings stay on the records. A value outside the published vocabulary is never coerced: an unrecognised tier keeps its verbatim text and sorts last, an unrecognised item status is not available, an unrecognised hero status stays live and is flagged. Every record a tolerant reader skips, every file it cannot read and every sidecar row that matches no catalogue id is collected into `DatasetDiagnostics` and published with the snapshot.
+- **Why:** The ambiguity was in the vocabulary, not the parser. Before this change four functions re-derived tier meaning from string prefixes (`UiKit.tierSemanticColor`, `HeroesScreen.normalizedHeroTier`, `HeroesScreen.tierRank`, `ItemsScreen.itemTierRank`) and eight call sites compared `status == "active"`; now one `TierBand.of` owns the prefix rule and no site compares the status string. Typing removes the re-derivation without a parser migration, and the report turns "the list is short" from a silent outcome into a stated fact with a reason.
+- **Alternatives:** Migrate the assets to Kotlin serialization; keep string comparisons; coerce unknown values into the nearest band; log skips to logcat only.
+- **Prevents:** Invented tiers or availability, divergent band rules between screens, and silent record loss.
+- **Future:** Extend the same pattern to other published vocabularies only when a second call site needs the rule. Keep `org.json` until fixture parity justifies a parser change (TD-006).
+
+
+<a id="archive-technical-decisions-td-013--one-canonical-spelling-per-relation-fold-the-legacy-name-at-load"></a>
+#### TD-013 — One canonical spelling per relation; fold the legacy name at load
+
+- **Context:** The relationship data grew two vocabularies. Heroes carried `counters` / `counteredBy` / `synergies` **and** `goodAgainst` / `badAgainst` / `goodWith` / `bestPartners`; items carried up to eleven keys for three relations. Both spellings reached the app: `Hero` had seven list fields, four of them unread by any screen, and `Item.counters` held hero ids that the item↔item key of the same name shadowed. 23 items' counter lists went unread because the loader preferred the empty canonical key.
+- **Decision:** One field per relation per entity — heroes `counters` / `counteredBy` / `synergies`; items `goodAgainstItemIds` / `badAgainstItemIds` (JSON keys `goodAgainst` / `badAgainst`) and `goodAgainstHeroes` / `badAgainstHeroes` / `goodWithHeroes`. The legacy names are deleted from the models and folded into the canonical field **while parsing**, in a fixed preference order, so a pre-collapse generation downloaded from the CDN — or mirrored there before this change — still resolves instead of rendering an empty Matchups tab. `validate_assets.py` fails on a record that stores one relation twice, warns on a disagreeing pair and on a key whose ids live in the other catalogue, and fails on an id in neither.
+- **Why fold rather than cut:** The CDN mirror and any installed override can lag the APK by a generation, and the dataset contract's rule is additive keys with defaults (data.md §10). A loader that only reads the new spelling would turn an old generation into missing content — the failure mode this decision exists to remove.
+- **Consequence:** `items/matchup.json` lost 500 duplicate keys (44.8 → 25.8 KB). Five items' legacy `counters` lists disagreed with their canonical `goodAgainstHeroes` and were dropped, not merged, on the evidence in data.md §4; the ids are in git history. Both catalogues' `schema` glossaries now document the canonical spelling and the fold.
+- **Future:** When a producer is written for `items/matchup.json` (it has none today — see pipeline.md §2), it must emit canonical keys only; the fold stays as tolerance for downloaded generations, not as a licence to write both.
+
+
+<a id="archive-technical-decisions-td-014--one-consolidated-provider-credit-linked-from-the-data-instead-of-repeated-beside-it"></a>
+#### TD-014 — One consolidated provider credit, linked from the data instead of repeated beside it
+
+- **Context:** Rone's hosted-API terms ask for a visible credit wherever its data is shown ([`docs/main/links.md`](../main/links.md) §4). By 2026-12-09 the app satisfied that literally: the sentence, or a scoped form of it carrying all three required elements, was printed on seven surfaces — the Heroes list, Home's tier row, four Hero Detail cards, the Matchups tab's source line and the Settings dataset card — and the data-driven `attribution` lines added six more (Hero Detail's Builds, emblem/talents and Academy footer, the META STANDING subtitle built from `Hero.tierSource`/`tierUpdated`, and both Item Detail tabs). Several of them repeated the rank scope, the trailing window and a snapshot date as well. Thirteen places to keep in step, each a line of small grey text under the table the reader actually came for.
+- **Decision:** The credit is rendered **once**, in a DATA SOURCES & CREDIT block at the end of Settings → Data status & troubleshooting (`DataSourcesCredit` in `SettingsSections.kt`), and every surface that shows provider data carries a small **"API source"** text button (`ApiSourceLink` in `AcademyComponents.kt`, 13 tagged call sites) that selects the Settings tab, expands that section and scrolls to it. The label names no provider, and no rank scope, trailing window or snapshot date stays beside the data — the owner's explicit choice, 2026-12-11. The block says more than any inline line did: the prescribed sentence, then what Rone, MLBBDex, the wiki (CC BY-SA) and this repository's guides each supply.
+- **Why:** A compliance sentence copied thirteen times is thirteen chances to drift; the asset side had already shipped a superseded wording in six fields before `sync_attribution.py` existed. One block is one place to keep accurate, and it can carry the per-source breakdown an inline footer never could. The cost is one tap between the data and its credit, which the owner accepted.
+- **Arrival plumbing:** `AppRoot` owns an `openDataStatusRequest` counter; `AppNavigator.openDataStatus()` only moves the back stack (`selectTab(SETTINGS)`), `SettingsContent` owns the scroll and consumes the tick, and `DataFilesSection` answers it by expanding. A counter rather than a boolean so two taps in a row are two arrivals and a recomposition cannot replay one; the section takes `openRequest` and a `modifier` and consumes nothing itself, so it stays usable and testable on its own. The scroll waits for `scrollState.maxValue` to settle because the section grows in the same pass the tick arrives.
+- **Alternatives:** keep the sentence on every surface; use the terms' short form ("Data: Rone Arena API") inline and keep the full block in Settings; add a dedicated Licences/About screen; hyperlink the provider name in place instead of linking to Settings.
+- **Consequence:** the app names its providers one tap from the data rather than beside it — a deliberate departure from the terms' "wherever its data is shown" wording, written into [`links.md`](../main/links.md) §4 together with the fallback (restore the short form inline) if the operator reads the clause strictly. The departure is confined to the app's screens: every generated `attribution` field, the CDN mirror, `readme.md` and `overview.md` still carry the full sentence. Seven string resources were deleted and five added (`strings.xml`: 127 → 125); `Hero.tierSource`, `tierSourceUrl`, `tierUpdated`, the `matchupMeta` keys and the Academy `attribution` fields are now parsed but not rendered, joining `trendAttribution` and `counteredBySource`. `ProvenanceLine` survives with one caller: the credit block.
+- **Kept inline:** `source_fandom` under a hero's expanded lore. CC BY-SA wants attribution next to the reused text, and the wiki's obligation is not Rone's.
+- **Prevents:** a second credit string drifting from `RONE_ATTRIBUTION`, provider names scattered across screens, and a compliance sentence that only a validator reads. `validate_assets.py` fails when the consolidated block drifts or stops naming a source, when `api_source_link` disappears, and when **any other** string resource names the provider (`--strings-xml` points those rules at a copy for the test harness).
+- **Future:** a new provider surface (tab, overlay, shared image) links to the block instead of printing its own credit. Do not add a second credit resource; the validator will fail it. If the operator insists on inline credit, restore the short form beside each `ApiSourceLink` rather than the long sentence.

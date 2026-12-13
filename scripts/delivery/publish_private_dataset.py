@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish one private dataset generation (docs/temp/private-dataset-contract.md §7).
+"""Publish one private dataset generation (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §7).
 
     # validate only: prints the generation, count, bytes and manifest digest; uploads nothing
     python3 -m scripts.delivery.publish_private_dataset --source app/src/main/assets --dry-run

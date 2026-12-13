@@ -210,3 +210,710 @@ Shortstat: 15 files, +787 / −83. Commits, oldest first:
 | `b79b574` | run `47315548621`, passed | run `47315548730`, passed | Not tested |
 
 No change on that branch had run on a device. CI proved the code compiled, linted and passed unit tests on the CI image. It did not prove the app started.
+
+
+---
+
+## Consolidation index — 2026-12-12
+
+The following proposals and runbooks retain their original requirements and unresolved decisions. They do not authorize deployment or release execution. The runner YAML is a historical, unapproved blueprint; current source publication is removed and the distributed version-code baseline is still unverified.
+
+- [private-dataset-delivery-plan.md](#archive-private-dataset-delivery-plan)
+- [private-dataset-implementation-spec.md](#archive-private-dataset-implementation-spec)
+- [repo-runner-build-implementation.md](#archive-repo-runner-build-implementation)
+
+
+<a id="archive-private-dataset-delivery-plan"></a>
+## Consolidated record: `private-dataset-delivery-plan.md`
+
+> Preserved from `private-dataset-delivery-plan.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-private-dataset-delivery-plan-private-dataset-delivery-and-online-access-refactoring-plan"></a>
+### Private dataset delivery and online access: refactoring plan
+
+**Status: implementation authorized, with phased test gates.** The user is currently the sole tester and is not releasing the app yet. Test the backend and publisher with non-sensitive data before real-data activation; no public release until the temporary approval policy is replaced and reviewed.
+
+<a id="archive-private-dataset-delivery-plan-1-objectives-and-decisions"></a>
+#### 1. Objectives and decisions
+
+<a id="archive-private-dataset-delivery-plan-confirmed-choices"></a>
+##### Confirmed choices
+
+- Use **email and password** sign-in.
+- Make **all future datasets private**, using the existing private Supabase bucket `default`; do not create a separate bucket by default.
+- When offline, signed out, not approved or unable to verify access, permit only **Home and Settings**. Protect Heroes, Items, their detail screens and other dataset-dependent features. The floating widget must not run without a signed-in, approved user and online verification.
+- For the **temporary test phase only**, allow email/password signup without a verification link and automatically approve new accounts. Anyone able to sign up can obtain access, and an unverified email does not prove identity; revoking one account cannot prevent a new signup. Replace and security-review this rule before public release.
+- For each new protected download request, verify the user's current server-side approval. Fail closed if verification is unavailable.
+- Stop public distribution of protected datasets and remove current public copies where possible. A repository being obscure is not an access control: public URLs, Git history, caches, clones and old APKs may expose copies even if discovery seems unlikely. Do not presume an actual leak occurred.
+- Retain the current dataset generation plus **two previous generations** server-side, subject to the safe deletion and rollback rules below.
+- Preserve and review the existing security hardening, including signer/package checks, native sentinel and release hardening; do not mistake client-side hardening for server authorization.
+
+<a id="archive-private-dataset-delivery-plan-clarifications-and-unresolved-decisions--implementation-blockers"></a>
+##### Clarifications and unresolved decisions — implementation blockers
+
+1. **Post-test approval rule:** open signup and automatic approval with no email verification are explicitly authorized only for testing. A rule based on a trusted source must replace this before public release; specify who changes it, verification, abuse protection, revocation precedence, reapproval and audit trail. In the temporary setup a revoked person can sign up with another account; do not claim otherwise.
+2. **Verification freshness:** recheck every 60 seconds while protected screens or the widget are open. Lock promptly when verification fails or becomes stale; background scheduling and network delays can make observed timing longer. Define a bounded request timeout and monotonic freshness enforcement in the detailed design.
+3. **Deletion of local data:** on explicit server-confirmed revocation, lock and best-effort delete the app-owned downloaded dataset and related caches. Never erase data merely because a network request times out. Existing copies and bundled APK assets cannot be recalled.
+4. **Home and Settings content:** while locked show only non-dataset information, sign-in, access status and settings. Inventory all dataset-derived content and navigation callbacks on these screens; Home currently receives guides, hero and patch data. No protected data or links to protected details should leak through the allowed screens.
+5. **Source/bundled data and public removal:** decide whether any bootstrap assets are safe and non-sensitive, which release and historical paths need cleanup, and whether repository/history rewriting is justified. Avoid rewriting public history, deleting releases, changing visibility, or removing unrelated APKs without a reviewed inventory and explicit approval. Existing data already copied cannot be recalled.
+6. **Generation retention vs in-flight users:** define a minimum grace period and disk/egress budget so a newly pinned generation isn't removed while an allowed update is running. Two previous generations is the steady-state target; temporary extra generations may be retained to satisfy that grace period.
+7. **Play Integrity:** decide later whether distribution and threat model justify server-verified Play Integrity; it is currently deferred. Specify enforcement vs reporting, eligible distribution, service credentials, recovery and false-positive handling before enabling it.
+
+<a id="archive-private-dataset-delivery-plan-2-threat-model-and-boundaries"></a>
+#### 2. Threat model and boundaries
+
+Protect against unauthenticated/unapproved requests and accidental public distribution; make basic app repackaging harder while respecting legitimate test devices. The backend—not an app UI flag, local root check, client-supplied user ID, URL obscurity, or user-editable profile metadata—is the authority for access to new downloads.
+
+An approved or compromised device can copy data, patched clients can bypass UI checks, and a previously issued/cached response or already-started request may outlive revocation. `no-store`, app-private storage, R8, signer checks and Play Integrity are risk reductions, not digital-rights guarantees. Network failures must not be represented as proof of revocation.
+
+The Supabase test has demonstrated a cached direct Storage response remaining accessible after revocation. A separate Edge Function proof of concept passed approved/unapproved/unsigned-in and same-session revocation workflow checks; exact timing and older cached URLs were not proven because detailed workflow logs were unavailable to the agent. Treat those results as evidence for the design, not a production security certification.
+
+<a id="archive-private-dataset-delivery-plan-3-current-system-and-preservation-requirements"></a>
+#### 3. Current system and preservation requirements
+
+- `DatasetStore.allPaths` owns the app's expected file set. `DatasetUpdater` resolves the public CDN branch to an immutable commit, downloads files using two public mirrors, enforces the 8 MiB/file limit, and hands the complete set to validation and installation. It currently follows redirects automatically.
+- `DatasetStore` performs JSON/schema and cross-reference checks, compares dates where present, stages a generation, switches an active pointer and keeps the prior generation on failure. Preserve these guarantees and improve explicit version/rollback checks rather than assuming date comparison alone is a complete anti-rollback mechanism.
+- The release workflow can sync JSON into the public `repo.cdn`; APK/release mirroring is a separate path. Distinguish dataset publishing from public APK distribution so changes do not accidentally remove or expose unrelated release artifacts.
+- The current app is designed for offline data, and existing Home, navigation and overlay paths may load bundled or installed data without authorization. Inventory them all before design changes.
+- `supabase/functions/dataset-test-download` serves only `default/test.txt`. It is a test, not a production generalized file endpoint. Direct test-file Storage policy was removed; existing cached direct responses are a separate risk.
+
+<a id="archive-private-dataset-delivery-plan-4-proposed-architecture"></a>
+#### 4. Proposed architecture
+
+<a id="archive-private-dataset-delivery-plan-41-trust-boundaries"></a>
+##### 4.1 Trust boundaries
+
+1. **Android client:** untrusted by the server. Holds the user's session, verifies online status for UI behavior, and requests protected manifest/files using the user access token. Never embeds a service-role key, publishing credential, or database admin secret.
+2. **Supabase Auth:** authenticates users and supports email/password and session renewal. Verify current behavior for revoked/disabled users rather than assuming JWT expiration instantly invalidates sessions.
+3. **Authorization backend:** validates each caller's credential, verifies current approval against trusted server-controlled state and fails closed on errors. A general-purpose Edge Function or equivalent endpoint is acceptable after production review.
+4. **Private Storage (`default`):** stores immutable, generation-scoped objects. Clients have no direct read policy for protected paths. Server-side access must use tightly scoped credentials where supported; any service-role credential stays in the backend and its bypass privileges are explicitly reviewed.
+5. **Publishing CI:** validates and uploads a complete set, then atomically activates it with a separately controlled publishing identity. Authentication secrets live in the CI secret store, not repository files or logs.
+
+<a id="archive-private-dataset-delivery-plan-42-generation-and-manifest-contract"></a>
+##### 4.2 Generation and manifest contract
+
+- Store each set under a newly generated, immutable namespace such as `datasets/<generation-id>/...` inside `default`. Define a strict grammar and length for generation IDs and clean relative POSIX paths; reject traversal, encoded separators, duplicate paths, absolute paths and unsupported characters.
+- A bounded, versioned manifest contains generation ID, format/schema version, creation metadata, and for each expected file its relative path, byte size and SHA-256. Define canonical serialization and digest semantics; hashes cover exact bytes. Do not embed privileged credentials, signed Storage URLs or arbitrary external URLs.
+- The manifest endpoint verifies the caller's session and current approval and identifies exactly one committed generation. A download endpoint takes the pinned generation ID and a validated path, checks approval on **every request**, and serves only objects listed in that generation's committed manifest.
+- The backend must be the authority for published generations; never let the caller choose arbitrary buckets, paths, URLs or user IDs. It must distinguish an approved generation from one still staging. Use a transactional database pointer to atomically switch to a fully verified generation.
+- The app requires compatible schema versions, exactly the expected path set (or an explicitly versioned compatible contract), no duplicates, bounded count and manifest size, valid digest/size, and an immutable generation for the full update. Reject unknown/missing or unsafe entries rather than installing a partial set.
+- Hashes protect against corruption or an object/manifest mismatch, not an attacker who can replace both. Decide if a signed manifest and independently protected key are necessary in the threat model; if chosen, specify signing, rotation, rollback and key recovery before implementation.
+
+<a id="archive-private-dataset-delivery-plan-43-request-and-cache-security"></a>
+##### 4.3 Request and cache security
+
+- Authenticate with a verified user identity, check current approval on each manifest/file request, return controlled `401` for invalid sessions, `403` for known denied approval, and non-success for dependency failures. Never return a cached 200 in place of an authorization failure. Avoid leaking account information in general errors.
+- Response and error paths should use `Cache-Control: no-store` and other appropriate headers; test actual CDN, browser and client behavior. Do not assume a request's `no-cache` header, a cache-busting query, or removing a Storage policy invalidates old responses everywhere.
+- Audit **all** Storage policies, bucket visibility, grants, signed URL issuance and alternate download routes. No client-direct access for protected paths and no public fallback. Use new paths for protected generations; previously cached/public URLs remain historical exposure.
+- Fix the updater's redirect issue before sending session credentials: preferably disable redirects; otherwise validate scheme, exact host and path at every hop, bound hops and never forward authorization to another origin. Apply comparable restrictions to any credential-bearing network client.
+- Add request/response timeouts, concurrency and rate limits, bounded retries, maximum manifest/file/aggregate sizes and bounded streaming. Enforce limits while reading, not after `arrayBuffer()`. Treat `401`/`403` and validation errors as non-retryable; back off on `429`/transient failures. Review cost and denial-of-service behavior.
+- For the test Edge Function, gateway JWT verification is disabled and its own Auth verification is security-critical. Do not generalize or deploy it as production without review, automated negative tests and an explicit decision on gateway verification. Never assume verification succeeded from a locally decoded token.
+
+<a id="archive-private-dataset-delivery-plan-5-identity-access-state-and-android-behavior"></a>
+#### 5. Identity, access state and Android behavior
+
+<a id="archive-private-dataset-delivery-plan-51-emailpassword-lifecycle"></a>
+##### 5.1 Email/password lifecycle
+
+- Define signup, email verification, login, password reset, logout, refresh and account recovery flows, including rate limiting, brute-force protections and non-enumerating messages where applicable. Verify actual Supabase configuration and quotas before implementation.
+- Store refresh/session credentials using an Android-supported approach appropriate to the project's min SDK, with keys protected by Android Keystore where applicable; no credentials in URLs, logs, analytics, backups or public files. Clear local credentials on logout; define server-side session invalidation separately.
+- Protect administrative approvals from user mutation using grants, RLS and server-side policy. Check service-role bypass paths and audit changes. Temporary auto-approval is intentionally open to all signups and must be replaced before release.
+
+<a id="archive-private-dataset-delivery-plan-52-fail-closed-access-state"></a>
+##### 5.2 Fail-closed access state
+
+Design one centralized state machine shared by UI, data loading and widget/service: `signed_out`, `checking`, `approved`, `denied`, `verification_unavailable`, with session identity, last successful server verification, freshness bound and reasons. A local enum, cached approval or locally decoded JWT is not a server authorization decision. Model clock changes and process death safely; a restart or uncertain verification must start locked.
+
+| Situation | Home / Settings | Protected screens, detail navigation and protected data | Widget |
+|---|---|---|---|
+| Signed in, freshly verified approved and online | Accessible, with approved content | Available | May run |
+| Signed out / no session | Accessible, safe content only | Locked | Stop / do not start |
+| Explicitly denied or revoked | Accessible, safe content and actionable message | Lock and navigate away or replace content | Stop, remove overlay and notification as appropriate |
+| Offline, verification unavailable, stale or check in progress | Accessible, safe content and retry/sign-in actions | Locked; do not show cached protected content | Stop / do not start |
+
+A successful verification must be checked on protected entry, resume, account change and widget start, with periodic rechecks while protected UI/widget is open. Use the chosen 60-second recheck and specify a bounded timeout, then test both. Do not rely only on connectivity indicators: a network can be present while the authorization endpoint is unreachable. A transient failure locks features but must not be labeled revocation or trigger destructive deletion.
+
+<a id="archive-private-dataset-delivery-plan-53-complete-feature-and-widget-coverage"></a>
+##### 5.3 Complete feature and widget coverage
+
+- Audit `AppNavHost`, `AppShell`, `AppNavigator`, Home cards/callbacks, restored back stacks, deep links, Heroes/Items and their detail/related routes, Academy/Knowledge/Patch pages and data loaders. Deny access at the destination and data presentation boundaries, including alternate navigation and process restoration—not merely by hiding navigation buttons. Explicitly classify every screen other than Home and Settings as protected or safe before coding.
+- Audit the overlay's manual launch in `MainActivity`, `WidgetOverlayService.onStartCommand`, null-intent `START_STICKY` restart, `WidgetBootReceiver`, notification actions and any other launch paths. The service must independently verify the shared access state and stop/hide the overlay on invalidation; a prior UI approval must not let it resurrect while offline.
+- Ensure a locked Home does not display dataset-backed hero/guide information or expose detail callbacks. Avoid retaining rendered protected content during state transitions, screen restoration, recent-app snapshots or overlay teardown; evaluate screenshots/recent-task policy as a separate product/security choice.
+- On explicit server-confirmed revocation, delete only app-owned downloaded datasets and related caches after the server-confirmed denial, safely handle partial deletion, and do not claim to erase copies or immutable APK assets. Keep network failures distinct from confirmed revocation.
+
+<a id="archive-private-dataset-delivery-plan-6-publishing-migration-and-rollback"></a>
+#### 6. Publishing, migration and rollback
+
+1. Inventory all sensitive paths: source assets, APK/AAB contents, `scripts/sync_cdn_assets.py`, release sync and public mirror paths, releases and Git history. Identify dependencies of public APK and release notes mirrors. Assess licensing and operational impact.
+2. Build and validate a complete generation from trusted CI source. Enforce expected file set, schema/cross-references, version, file and aggregate size limits. Never upload local test secrets or credentials.
+3. Upload to a new private, immutable staging namespace with a limited publisher identity. Verify every object's length and hash against the generated manifest and confirm app compatibility.
+4. Publish the manifest and atomically activate the generation only after all checks pass. Serialize concurrent publishers; make retries idempotent and report partial failures without activating them. Preserve the previous active pointer.
+5. Keep current and two prior committed generations, plus any extra generations needed for in-flight grace/rollback. Garbage collect only after safe retention and reference checks; never delete the currently active generation. Record who published/activated and when without secrets or file contents.
+6. In a separate reviewed step, stop public dataset mirroring and remove currently reachable public copies where possible, preserving unrelated APK/release workflow behavior. Account for old public Git commits, release attachments, clones, CDNs and bundled historical APKs; no promise of erasure.
+7. Deploy behind an explicit test/rollout flag. Roll back by switching the backend generation pointer and/or restoring a compatible app build without re-enabling public delivery. Define compatibility between old and new app versions, and never silently fall back to a public source for protected data.
+
+<a id="archive-private-dataset-delivery-plan-7-preserve-and-improve-existing-hardening"></a>
+#### 7. Preserve and improve existing hardening
+
+- Keep release minification/resource shrinking, non-debuggable release, correct installed-signer fingerprint and native/Kotlin signer/package checks. Maintain the explicit difference between public test-signing key and a real release signing key; validate the actual resulting APK, including both supported ABIs, rather than inferring it from build configuration.
+- Root/debugger checks and local anti-tamper remain bypassable and may false-positive; do not equate them with approval. The current guard deliberately fails open on ambiguous probe errors. Review the trade-off without changing behavior implicitly.
+- Keep Play Integrity explicitly **deferred** until its distribution and backend prerequisites exist. If added, validate verdict server-side, bind it to the request and define nonce/replay handling, quotas, availability and recovery. Integrity remains a signal, not absolute confidentiality.
+- Review `AssetImage.kt`: restrict dataset-provided image references to validated bundled-relative paths or an explicitly approved scheme/host/path allowlist, reject arbitrary `file:`, `content:` and external URLs unless a reviewed use case requires them. Test parser/loader and redirect behavior and assess existing datasets for compatibility.
+- Keep non-exported service and receiver, immutable pending intents, app-private files and backup exclusions. Re-audit merged manifests, permissions, dependency and supply-chain security, CI action versions, least privilege and logging once implementation exists.
+
+<a id="archive-private-dataset-delivery-plan-8-test-plan-and-acceptance-gates"></a>
+#### 8. Test plan and acceptance gates
+
+<a id="archive-private-dataset-delivery-plan-unit-and-local-integration"></a>
+##### Unit and local integration
+
+- State-machine transitions for sign-in, expired/invalid session, account switch, confirmed revocation, checking, no network, timeout, restored network, reapproval, clock changes, process death and stale responses. Confirm errors never silently become approval or deletion.
+- Every protected route and alternate navigation path: direct destination, back stack restoration, Home actions, detail-to-detail navigation, rotation, background/foreground and process recreation. Home/Settings remain functional without exposing protected fields.
+- Widget manual launch, boot receiver, service restart/null intent, notification actions, background/foreground behavior, revocation while visible and connectivity loss. Overlay is removed and cannot restart until successful verification.
+- Manifest/path validation: traversal and encoded variants, duplicates, unexpected or missing entries, unknown schema, mixed generations, altered bytes/hash, size/count limits, invalid JSON and cross-reference failures. Preserve active generation on all failures, cancellation and crashes.
+- URL redirect chains including cross-origin credential stripping/refusal, downgrade, loops and excessive hops; malicious image URLs and `file:`/`content:` payloads. Test that error/log output contains no sensitive URLs, credentials or payloads.
+- Function tests for missing, forged, expired and unrelated tokens, no approval, approval DB failure, Storage failure, malformed upstream data, size streaming limits, timeouts, method restriction, path allowlist and no-store headers. Test service credentials cannot be returned to callers.
+
+<a id="archive-private-dataset-delivery-plan-controlled-live-supabase-tests"></a>
+##### Controlled live Supabase tests
+
+- Disposable approved and unapproved accounts plus unsigned requests: manifest, each file endpoint and all direct/bypass paths. Test approved → revoke with the **same token** → restore, checking approval is always restored even on failure/cancellation. Verify test object existence when interpreting 404-like responses.
+- Test the old cached direct URL where feasible and new-generation paths separately; explicitly report what was and was not proved. Test cache headers and observed behavior with an existing token and fresh sign-in; do not use cache-busting as the security control.
+- Exercise best-effort deletion on confirmed revocation, login expiry/refresh, a mid-update revocation, intermittent networks, publisher failure, concurrent publishers, retention and rollback using non-sensitive test generations.
+- Never use unmasked workflow-dispatch password fields. The current test workflow uses a repository secret; use separate disposable credentials/secrets where feasible. Rotate passwords previously entered through dispatch inputs.
+
+<a id="archive-private-dataset-delivery-plan-real-device-and-release-gates"></a>
+##### Real device and release gates
+
+- Build and inspect the merged release manifest and the actual signed/minified artifact; run unit, instrumented and UI tests on supported Android versions/ABIs and at least one real device. Validate the signer pin for the actual installed certificate and test both foreground and background widget behavior.
+- Run dependency and secret scans, review SQL/RLS/grants and CI permissions, measure runtime/egress costs and run a security review. Verify logs and diagnostics never contain credentials or file contents. Passing tests do not demonstrate protection against a patched client or data copying.
+- Release only after the test-only open approval rule is replaced and reviewed, bundled-data migration decisions are approved; all critical security tests pass; known exceptions are recorded; rollback and recovery are exercised.
+
+<a id="archive-private-dataset-delivery-plan-9-execution-phases-and-gates"></a>
+#### 9. Execution phases and gates
+
+1. **Requirements and threat model:** resolve section 1 blockers, define automatic approval and screen inventory; approve this plan. No code refactor yet.
+2. **Detailed specification:** finalize schema, endpoint contract, object namespace, authorization/error semantics, UI/widget state machine, threat model, data retention and publisher permissions; review before deployment.
+3. **Isolated backend test:** implement a bounded production-like backend for non-sensitive test objects, audit policies and exercise negative/revocation/cache tests. Retain the current approved test user state and explicitly restore it after each revocation experiment.
+4. **Publisher prototype:** publish immutable test generations, atomically activate, test concurrency, failures and retention. Do not delete public data yet.
+5. **Android implementation:** build centralized access state and complete UI/widget enforcement; integrate authenticated manifest and generation downloads while preserving atomic install and hardening. No direct/public fallback.
+6. **End-to-end validation:** execute offline, live and real-device gates, inspect release artifacts and resolve security findings. Test failure and restoration paths.
+7. **Reviewed migration:** stop public protected-data publishing, remove reachable copies per approved inventory, deploy protected future generations and keep rollback procedures. Do not perform destructive history or release cleanup without explicit authorization.
+8. **Operational review:** monitor non-sensitive access/denial/failure metrics, signing and credential rotation, rate limits, retention and incident response. Review false positives and update compatibility before any release.
+
+<a id="archive-private-dataset-delivery-plan-10-immediate-next-step"></a>
+#### 10. Immediate next step
+
+Proceed with the detailed endpoint/manifest and Android state-machine specification and test-only implementation. Inventory bundled files and ask before removing them; preserve historical public releases and Git history pending separate approval. Do not activate real datasets until private delivery and agreed security gates pass. Replace the temporary open approval rule before any public release.
+
+
+<a id="archive-private-dataset-implementation-spec"></a>
+## Consolidated record: `private-dataset-implementation-spec.md`
+
+> Preserved from `private-dataset-implementation-spec.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+<a id="archive-private-dataset-implementation-spec-private-dataset-implementation-specification--test-phase"></a>
+### Private dataset implementation specification — test phase
+
+**Status: staged implementation, not yet deployed for real datasets.** This specification supplements `todo.md#archive-private-dataset-delivery-plan`. Where a detail remains undecided it is identified explicitly; this file is not evidence that endpoints, authorization, session handling, publishing or UI gates already exist.
+
+<a id="archive-private-dataset-implementation-spec-decisions-and-release-boundary"></a>
+#### Decisions and release boundary
+
+- Test phase: email/password signup without email confirmation; newly registered accounts are automatically approved. **This grants access to any person who can sign up and cannot prevent a revoked person from registering another account.** Never claim an email is verified. This policy is temporary and must be replaced and independently reviewed before any public release. Do not use valuable secrets or non-disposable user credentials in the test phase.
+- All future datasets private in `default`; no direct Storage read or public fallback for protected paths. Current public and bundled datasets remain publicly obtainable until separately migrated; previous copies can never be recalled.
+- Home and Settings only, with non-dataset content, while signed out, unverified, offline or denied. Gate all other routes and the widget; recheck every 60 seconds while active and lock on failed or stale checks. For each protected backend request, verify current server-side approval. Best-effort deletion only on explicit server-confirmed revocation, not on timeout, `401`, network failure or ambiguous errors.
+- Retain current plus two previous server generations, with a grace period for in-flight downloads. Two previous is a steady-state target, not permission to remove data before references expire.
+- Use existing configured secrets; do not rotate credentials or publish a release. Separate approval is required before removing bundled files, rewriting public history or removing old releases/APKs, or other severe/critical destructive operations.
+
+<a id="archive-private-dataset-implementation-spec-authorization-contract"></a>
+#### Authorization contract
+
+- The client supplies the access token only as an HTTPS `Authorization: Bearer` header, never as a URL parameter. All endpoints verify it through Supabase Auth or an equivalent reviewed verifier, obtain the authenticated user ID from the verified response, and query authoritative server-controlled approval. Do not trust client-provided user ID, email, metadata or locally decoded JWT.
+- `GET /access`: `200` with a small versioned JSON object `{ "status": "approved" }` only after a fresh server-side approval check. Return `403` with a stable code `access_revoked` only when a trusted explicit revocation record is present; return a distinct `403` code `not_approved` for other denial. Return `401` for invalid session and `503` for Auth/database failure. All responses use `Cache-Control: no-store`. A test-phase `dataset-access` function implements this status distinction; it is not a production access solution.
+- Approval data must distinguish explicitly revoked from other denials. The test-only auto-approval trigger must insert on user creation only, never overwrite an existing explicit revocation or reapprove on token refresh. It cannot prevent a newly registered identity from being approved; this is accepted only during testing. RLS/grants must prevent ordinary users from changing approval or creating revocation records. Use schema constraints and negative tests; audit changes without logging tokens.
+- Fail closed for missing configuration, malformed upstream responses, unrecognized states and errors. Never translate an upstream error or ambiguous HTTP status into the `access_revoked` deletion signal. The admin authority and recovery path for accidentally revoked test accounts must be documented.
+
+<a id="archive-private-dataset-implementation-spec-manifest-and-file-contract"></a>
+#### Manifest and file contract
+
+- `GET /manifest`: fresh verified user and current approval required. Return the active committed generation with schema version 1, generation ID and a bounded ordered collection of `{path, size, sha256}`. The generation ID identifies a published, immutable generation and is pinned across the entire update. `Cache-Control: no-store`; no direct or signed Storage URLs.
+- `GET /file/<generation>/<path>`: fresh verified user and approval required for every request. Validate the raw and decoded path, exact published-generation manifest membership, and generation retention state before reading from `default`. Never accept caller-controlled host, scheme, bucket, or arbitrary Storage URL. Strictly define generation/path grammar, percent decoding and slash handling in implementation; reject traversal and double-encoding. Treat unsupported paths as failure, not as a fallback to public CDN.
+- App rejects missing, extra, repeated, malformed or unsupported entries, unknown schema, unsafe paths, mismatched sizes/digests and generations that change mid-update. Bound manifest bytes and file count. The existing `DatasetStore.allPaths` remains the expected set until an explicit versioned compatibility design changes it. Enforce 8 MiB/file both before and during reading, plus a reviewed aggregate limit, in both app and backend. No mixed or partial installation.
+- Responses and errors are non-cacheable. Disable redirects for credential-bearing requests. Never forward authorization to another origin. Use streaming with bounds and controlled timeouts; do not buffer an unbounded upstream object and then check its size. Account for no `Content-Length`, bad lengths, slow streams and disconnects. Hashes detect mismatch, not compromise of both file and manifest; manifest signing is deferred for the test phase.
+
+<a id="archive-private-dataset-implementation-spec-publishing-contract"></a>
+#### Publishing contract
+
+1. The existing producer and validator produce the complete expected file set. A separate publisher identity uploads to a new random, strictly validated generation namespace in `default`; it cannot accept paths outside the contract. No public URL or client credential is involved.
+2. Upload all objects without overwriting immutable generation paths. Independently verify bytes, hashes, file list, metadata and app compatibility. Persist the versioned manifest as a candidate; a candidate is never served as current.
+3. In a transaction, atomically mark the verified candidate committed and switch the single active-generation pointer, with concurrency control and idempotent retry. Activation fails closed on incomplete verification. Preserve previous active generation on any failure.
+4. Keep current and two previous generations plus in-flight grace. Define and measure the grace period and actual Storage limits before implementing deletion; until then do not garbage collect. Rollback moves the active pointer to a compatible committed generation, never exposes direct Storage URLs.
+5. The public CDN sync is stopped for protected datasets only after private publisher test gates pass. Preserve unrelated APK/release mirror behavior. Remove current public dataset paths only under the user's authorization; do not rewrite Git history or remove releases/APKs without separate approval.
+
+<a id="archive-private-dataset-implementation-spec-android-access-and-data-lifecycle"></a>
+#### Android access and data lifecycle
+
+- Implement a single account-bound state machine with `signed_out`, `checking`, `approved`, `denied`, and `unavailable`. Use a monotonic clock for freshness; initialization, process restart, ambiguous state, account switch, or verification in progress must be locked. Store tokens safely using Android Keystore-backed encryption where appropriate, exclude from backups and redact diagnostics. Do not store a reusable approved boolean as authorization.
+- Verify on protected entry, app resume, account change and widget startup. While active, recheck every 60 seconds and enforce a finite deadline for each request and for stale state; a timeout locks and stops the widget but does not delete data. A late successful response from an old session or earlier request must not unlock a new session; use session identity and request generation checks. Define exact timeout only after testing Android lifecycle/background limits.
+- Protected routes include Heroes, Items, detail routes, dataset-derived Academy, Knowledge and Patch pages and related actions. Audit route restoration, direct navigation, callbacks and Home content. Home/Settings show only non-dataset content while locked; ensure no protected information remains visible in overlays, old composables or cached UI.
+- Gate `MainActivity` launch, `WidgetBootReceiver`, `WidgetOverlayService.onStartCommand`, null-intent `START_STICKY` restart and notification actions. The service must stop and remove the overlay on denial, timeout, stale verification or sign-out. Foreground-service lifecycle constraints must be tested on supported versions and actual devices.
+- Explicit `access_revoked` from a freshly authenticated server check triggers lock and best-effort deletion of app-owned downloaded generations and relevant caches, including backups/staging and overlay state. Do not claim secure erasure or delete immutable bundled assets. `401`, `not_approved`, offline and `503` lock without destructive deletion. Log deletion failures without sensitive data; preserve security state as denied.
+- Update flow downloads one immutable generation, verifies bytes and digest per entry, preserves `DatasetStore` semantic/cross-reference validation and no-partial-install staging. On any denial, interruption, timeout or mismatch, leave the previous installed generation intact except where confirmed revocation requires deletion.
+
+<a id="archive-private-dataset-implementation-spec-test-ci-and-deployment-gates"></a>
+#### Test, CI and deployment gates
+
+1. Unit and negative tests for authorization, signup/approval trigger and revocation semantics; grants/RLS and service-role bypass audit. Run with test accounts only and restore approval even on failure.
+2. Manifest/publisher tests for unsafe paths, duplicates, size/digest, partial uploads, concurrent activation, rollback and retention. No public sync for test generation.
+3. Android state-machine, navigation, process recreation, widget restart, background scheduling and revocation tests; request redirect, image URI and credential-handling tests. Validate actual signed APK and real-device behavior in addition to JVM/CI tests.
+4. Live tests with non-sensitive objects and actual user sessions: approved/unapproved/unsigned-in, each request after same-session revocation, bypass, cached URLs, no-store behavior, failure cases, restoration, generation consistency, and best-effort deletion. Verify results rather than inferring unavailable logs.
+5. Test costs, rate limits, logging redaction, operational rollback and compatibility. Only then activate real data as authorized. Record release blocker: open signup/no email verification must be replaced and reviewed before any release. Ask before removing bundled files and before destructive history/release cleanup.
+
+
+<a id="archive-repo-runner-build-implementation"></a>
+## Consolidated record: `repo-runner-build-implementation.md`
+
+> Preserved from `repo-runner-build-implementation.md` during the documentation consolidation on 2026-12-12.
+> This is a reference record, not new verification or approval. Original status statements,
+> line-number citations and proposed workflows describe their original point in time.
+
+> **Script-layout update:** operational scripts now live in responsibility-based packages. Use `python3 -m scripts.security.hardening_lanes` for APK checks and `python3 -m scripts.validation.validate_assets` for asset validation. Old flat paths are removed; external runner workflows must update before adopting this source revision. See `scripts/readme.md`.
+
+<a id="archive-repo-runner-build-implementation-public-reporunner-builder-for-private-repo001-apk-releases"></a>
+### Public `repo.runner` builder for private `repo.001` APK releases
+
+**Superseding source-side update:** the legacy release input/job/allocator/publisher are now removed entirely on this branch. Earlier default-off and legacy-publication descriptions below are historical; see [the current audit](temp.rep.1212.md#archive-release-publisher-pin-audit). The YAML remains undeployed design material.
+
+**Status:** source-repository preparation implemented on this branch; external release workflow remains an **unapproved blueprint, not ready to deploy**. No runner workflow, secrets, settings, tags or releases are changed by this work. The YAML below is historical design material, not a production-ready template: its version-code allocator can collide and it still needs actual APK signer/metadata verification, tag validation and verified action SHA pins before use.
+
+**Intended path**
+
+```text
+heighxomium/repo.001 (private source, reviewed commit SHA)
+        │ GH_ACC: Contents: read
+        ▼
+heighxomium/repo.runner (public GitHub Actions workflow)
+        │ build and verify on an ephemeral GitHub-hosted runner
+        │ GH_ORG: Contents: write, only for the final publish step
+        ▼
+app-release.apk attached to a release in private repo.001
+```
+
+The APK is uploaded directly to the private release. Do **not** upload it as a workflow artifact in the public runner repository or mirror it to `repo.cdn` if the APK must stay private.
+
+<a id="archive-repo-runner-build-implementation-1-current-repository-facts-and-boundaries"></a>
+#### 1. Current repository facts and boundaries
+
+Checked on 2026-12-12:
+
+- `heighxomium/repo.runner` is public. Its manual `test.yml` smoke workflow passed run #5 (`49009446036`), including checkout, unit tests, lint execution and debug assembly, without uploaded artifacts. This does not test signing or release write permission.
+- `heighxomium/repo.001` is private. The source build is an Android Gradle project with wrapper Gradle 9.3.1, JDK 17, compile SDK 37, build-tools 37.0.0, NDK 27.2.12479018, and CMake 3.22.1.
+- The current app build embeds a Supabase **publishable** key in `BuildConfig`. It does not need the Supabase secret/service-role key. See [`app/build.gradle.kts`](../../app/build.gradle.kts).
+- The app now reads validated paired `releaseVersionName` / `releaseVersionCode` Gradle properties, with paired `APP_VERSION` / `APP_VERSION_CODE` environment fallback and local defaults `1.0.0` / `1`. See §4.
+- The source [`release.yml`](../../.github/workflows/release.yml) retains manual private APK/AAB publication, but defaults `build_release` to off. Its public APK mirror steps are removed. The independent public JSON dataset sync is unchanged. Do not run both release paths for the same version.
+- The current release build falls back to a committed **test key** when no real upload key is supplied. The external release workflow must fail closed unless all required signing inputs are present and must run the release hardening verifier. See [`docs/main/hardening.md`](../main/hardening.md).
+
+This design publishes only the APK. It does not publish an AAB, change dataset hosting, or move any Supabase backend publishing into `repo.runner`.
+
+<a id="archive-repo-runner-build-implementation-2-token-and-secret-mapping"></a>
+#### 2. Token and secret mapping
+
+Use the secrets already configured in `repo.runner`; names must match exactly. If a value is configured as an organization secret rather than a repository secret, the organization must explicitly allow `repo.runner` to use it. If it is an environment secret, the job must select that environment.
+
+| Secret | Use in the runner workflow | Required scope / treatment |
+|---|---|---|
+| `GH_ACC` | Check out and verify a commit from private `repo.001` | Fine-grained token limited to `repo.001`, **Contents: read**. Pass it only to the checkout/validation steps; set `persist-credentials: false`. |
+| `GH_ORG` | Create the release and upload its APK to `repo.001` | Must be authorized for the private target repository with **Contents: write**. Use it only in the final publish step. A read-only token cannot create a release. |
+| `R1_RELEASE_KEYSTORE_BASE64` | Decode the Android upload keystore | Required for a production-signed release. Decode to `$RUNNER_TEMP` with restrictive file permissions; never print it or commit it. |
+| `R1_STORE_PASSWORD`, `R1_KEY_PASSWORD`, `R1_KEY_ALIAS` | Sign the release APK | Map to the environment names read by `app/build.gradle.kts`: `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`. Only the release Gradle invocation needs them. |
+| `R1_EXPECTED_CERT_SHA256` (optional) | Pin the installed signing certificate when it differs from the upload-key certificate | Not listed in the current runner README. For sideloaded APKs, deriving the fingerprint from the upload key matches the current source workflow. If Play App Signing is used, add this optional secret/variable for the Play app-signing certificate and use it instead. |
+| `R1_SUPABASE_PUBLISHABLE_KEY` | Optional override for the client publishable key | The app accepts this as Gradle property `datasetPublishableKey`. It is public by design and is embedded in the APK. The app already has a production default, so the override can be omitted if that default is intended. |
+| `R1_SUPABASE_SECRET_KEY` | **Not used by this Android build** | Keep it out of the app-build job and APK. It is a server-side credential, not a client key. |
+
+The `GH_ACC` / `GH_ORG` labels and “medium” / “low” tuning are not GitHub permission names. Confirm the actual selected repositories and permissions in GitHub. In particular, the release token needs write permission for the target repository; keep that permission restricted to `repo.001` if possible.
+
+<a id="archive-repo-runner-build-implementation-3-configure-reporunner-before-enabling-releases"></a>
+#### 3. Configure `repo.runner` before enabling releases
+
+1. Protect `repo.runner`'s `main` branch: require review for workflow changes and restrict who can push or merge them.
+2. Create an Actions environment named `repo001-production-release` in `repo.runner`. Add required reviewer approval before a release job can access signing/release secrets. Put environment secrets there where practical; otherwise use the repository secrets already configured.
+3. Add the workflow below at `.github/workflows/repo001-release.yml` on `repo.runner`'s `main` branch. Trigger it manually only. Do not add `pull_request`, `pull_request_target`, or automatic branch-push triggers.
+4. Before enabling it, pin every third-party Action to its verified full commit SHA. The version tags shown below match the versions currently used by `repo.001`; tags are shown for readability and are **not** the final pinning recommendation.
+5. Run a non-release checkout/build smoke test first, without signing or publish credentials. The previously observed GitHub block was an account payment/spending-limit restriction; moving the job to a public repository may not bypass that account-level block.
+
+<a id="archive-repo-runner-build-implementation-4-required-app-version-wiring"></a>
+#### 4. Required app version wiring
+
+The version hook is implemented in [`app/build.gradle.kts`](../../app/build.gradle.kts). Supply both `-PreleaseVersionName="$RELEASE_VERSION"` and `-PreleaseVersionCode="$RELEASE_VERSION_CODE"`. Properties take precedence as a pair; if neither exists, the paired legacy environment variables are accepted. Without any overrides the defaults remain `1.0.0` / `1`.
+
+Names must match `[A-Za-z0-9][A-Za-z0-9._-]{0,127}`; codes must be canonical positive decimal integers from 1 through 2,100,000,000. Empty, partial and invalid input fails configuration. The resolved version also feeds the native sentinel salt. Full precedence and validation rules: [setup.md](../main/setup.md#release-version-inputs).
+
+This validates inputs only. Phase B must allocate monotonically increasing unique codes across release workflows, validate the APK's actual version/signature, and ensure the release tag targets the selected source SHA. The capped date/run formula in the historical blueprint below is **not sufficient**.
+
+<a id="archive-repo-runner-build-implementation-5-workflow-blueprint-for-reporunner"></a>
+#### 5. Workflow blueprint for `repo.runner`
+
+This single-job version keeps the APK on the ephemeral runner workspace and uploads it directly to the private target release; it creates no public Actions artifact. It uses the exact source commit selected at dispatch, rejects commits that are not in `repo.001/main`, and uses `GH_ORG` only for release publication.
+
+The workflow intentionally suppresses full test/build logs because logs from a public repository should be treated as public and compiler/test output can reveal private source details. A failed run reports that the gate failed; investigate the full output through a private build path rather than printing source-bearing logs to the public run.
+
+```yaml
+name: Build repo.001 APK and publish private release
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full 40-character commit SHA from heighxomium/repo.001 main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo001-release-${{ inputs.source_sha }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: repo001-production-release
+
+    steps:
+      - name: Validate dispatch and require source commit in repo.001 main
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          GH_TOKEN: ${{ secrets.GH_ACC }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || {
+            echo "::error::Dispatch this workflow from repo.runner main."
+            exit 1
+          }
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::source_sha must be a full 40-character lowercase commit SHA."
+            exit 1
+          }
+          # Compare source_sha (base) to main (head). 'ahead' means main contains it;
+          # 'identical' means it is the current main tip. Reject diverged/future refs.
+          status="$(gh api "repos/heighxomium/repo.001/compare/${SOURCE_SHA}...main" --jq .status)"
+          [[ "$status" == "ahead" || "$status" == "identical" ]] || {
+            echo "::error::The requested source commit is not an ancestor of repo.001/main."
+            exit 1
+          }
+
+      - name: Check out the private source at the requested SHA
+        uses: actions/checkout@v7 # Replace with a reviewed full commit SHA before enabling.
+        with:
+          repository: heighxomium/repo.001
+          ref: ${{ inputs.source_sha }}
+          token: ${{ secrets.GH_ACC }}
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact checkout
+        working-directory: source
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          echo "Checked out requested source commit."
+
+      - name: Compute unique release version and Android versionCode
+        id: version
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="v.$(date -u +'%Y.%m%d').${RUN_NUMBER}.${RUN_ID}"
+          VDATE="$(date -u +'%y%m%d')"
+          RUN_PART="$RUN_NUMBER"
+          if (( RUN_PART > 999 )); then RUN_PART=999; fi
+          VERSION_CODE=$((10#$VDATE * 1000 + RUN_PART))
+          if (( VERSION_CODE > 2100000000 )); then
+            echo "::error::versionCode exceeds Android's supported maximum."
+            exit 1
+          fi
+          git check-ref-format "refs/tags/$VERSION"
+          {
+            echo "version=$VERSION"
+            echo "version_code=$VERSION_CODE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release version computed."
+
+      - name: Set up Python
+        uses: actions/setup-python@v7 # Replace with a reviewed full commit SHA before enabling.
+        with:
+          python-version: "3.12"
+
+      - name: Lint and test Python tooling without publishing source-bearing logs
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! python3 -m pip install --disable-pip-version-check "ruff==0.17.6" \
+              > "$RUNNER_TEMP/python-install.log" 2>&1; then
+            echo "::error::Python lint dependency install failed; full logs are withheld from the public runner."
+            exit 1
+          fi
+          if ! ruff check scripts > "$RUNNER_TEMP/ruff.log" 2>&1; then
+            echo "::error::Python lint gate failed; full logs are withheld from the public runner."
+            exit 1
+          fi
+          if ! python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v \
+              > "$RUNNER_TEMP/python-tests.log" 2>&1; then
+            echo "::error::Python test gate failed; full logs are withheld from the public runner."
+            exit 1
+          fi
+          echo "Python lint and unit tests passed."
+
+      - name: Validate bundled assets without publishing source-bearing logs
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! python3 -m scripts.validation.validate_assets > "$RUNNER_TEMP/assets.log" 2>&1; then
+            echo "::error::Asset validation failed; full logs are withheld from the public runner."
+            exit 1
+          fi
+          echo "Bundled asset validation passed."
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6 # Replace with a reviewed full commit SHA before enabling.
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and native build tools
+        uses: android-actions/setup-android@v4 # Replace with a reviewed full commit SHA before enabling.
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.2.12479018 cmake;3.22.1"
+
+      - name: Run Android unit tests and debug lint without signing secrets
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          if ! ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug \
+              > "$RUNNER_TEMP/gradle-checks.log" 2>&1; then
+            echo "::error::Android test/lint gate failed; full logs are withheld from the public runner."
+            exit 1
+          fi
+          echo "Android unit tests and debug lint passed."
+
+      - name: Decode the release keystore in runner temp
+        env:
+          R1_RELEASE_KEYSTORE_BASE64: ${{ secrets.R1_RELEASE_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$R1_RELEASE_KEYSTORE_BASE64" ]] || {
+            echo "::error::Missing R1_RELEASE_KEYSTORE_BASE64; refusing a test-key release."
+            exit 1
+          }
+          umask 077
+          printf '%s' "$R1_RELEASE_KEYSTORE_BASE64" \
+            | base64 --decode > "$RUNNER_TEMP/repo001-upload-key.jks"
+          test -s "$RUNNER_TEMP/repo001-upload-key.jks"
+
+      - name: Derive the release signer fingerprint
+        id: signer
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/repo001-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.R1_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.R1_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$STORE_PASSWORD" && -n "$KEY_ALIAS" ]] || {
+            echo "::error::Missing release keystore password or alias."
+            exit 1
+          }
+          fingerprint="$(keytool -list -v -keystore "$KEYSTORE_PATH" \
+            -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" 2>/dev/null \
+            | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':[:space:]')"
+          [[ "$fingerprint" =~ ^[[:xdigit:]]{64}$ ]] || {
+            echo "::error::Could not derive a valid SHA-256 signer fingerprint."
+            exit 1
+          }
+          echo "sha256=$fingerprint" >> "$GITHUB_OUTPUT"
+
+      - name: Build the signed release APK
+        working-directory: source
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/repo001-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.R1_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.R1_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.R1_KEY_ALIAS }}
+          EXPECTED_CERT_SHA256: ${{ steps.signer.outputs.sha256 }}
+          DATASET_PUBLISHABLE_KEY: ${{ secrets.R1_SUPABASE_PUBLISHABLE_KEY }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$KEY_PASSWORD" && -n "$KEY_ALIAS" ]] || {
+            echo "::error::Missing signing credentials; refusing to build a release."
+            exit 1
+          }
+          # The version Gradle properties require the app/build.gradle.kts change in §4.
+          if ! ./gradlew --no-daemon :app:assembleRelease \
+              -PreleaseVersionName="$RELEASE_VERSION" \
+              -PreleaseVersionCode="$RELEASE_VERSION_CODE" \
+              -PdatasetPublishableKey="$DATASET_PUBLISHABLE_KEY" \
+              > "$RUNNER_TEMP/gradle-release.log" 2>&1; then
+            echo "::error::Release build failed; full logs are withheld from the public runner."
+            exit 1
+          fi
+          echo "Release APK build passed."
+
+      - name: Require exactly one APK and verify its signer/hardening
+        id: apk
+        working-directory: source
+        env:
+          EXPECTED_CERT_SHA256: ${{ steps.signer.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*.apk)
+          [[ ${#apks[@]} -eq 1 ]] || {
+            echo "::error::Expected exactly one universal release APK; found ${#apks[@]}."
+            exit 1
+          }
+          apk_path="$PWD/${apks[0]}"
+          mapping_path="$PWD/app/build/outputs/mapping/release/mapping.txt"
+          test -s "$mapping_path"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk_path" \
+            > "$RUNNER_TEMP/apksigner-verify.log" 2>&1 || {
+              echo "::error::APK signature verification failed."
+              exit 1
+            }
+          python3 -m scripts.security.hardening_lanes verify-apk "$apk_path" \
+            --mapping "$mapping_path" \
+            --apkanalyzer "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" \
+            --report "$PWD/build/hardening/report.json" \
+            --require-signer-pin \
+            > "$RUNNER_TEMP/hardening.log" 2>&1 || {
+              echo "::error::Release hardening verification failed."
+              exit 1
+            }
+          echo "path=$apk_path" >> "$GITHUB_OUTPUT"
+          echo "APK signature and hardening checks passed."
+
+      - name: Publish APK to the private repo.001 release
+        env:
+          GH_TOKEN: ${{ secrets.GH_ORG }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          APK_PATH: ${{ steps.apk.outputs.path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" ]] || {
+            echo "::error::Missing GH_ORG release token."
+            exit 1
+          }
+          if gh release view "$RELEASE_VERSION" --repo heighxomium/repo.001 >/dev/null 2>&1; then
+            echo "::error::Release $RELEASE_VERSION already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create "$RELEASE_VERSION" \
+            --repo heighxomium/repo.001 \
+            --target "$SOURCE_SHA" \
+            --title "$RELEASE_VERSION" \
+            --generate-notes \
+            "$APK_PATH"
+          echo "Published APK to the private repo.001 release."
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/repo001-upload-key.jks"
+```
+
+<a id="archive-repo-runner-build-implementation-notes-on-the-template"></a>
+##### Notes on the template
+
+- Pin action references to immutable full commit SHAs before use; keep the versions current with the source build's toolchain.
+- The `source_sha` input is a full commit, not an arbitrary branch name. The API comparison verifies that it is reachable from `repo.001/main` before checkout.
+- The workflow uses the existing date/run-based release naming pattern and passes it as Gradle properties. Those properties only work after the §4 app build change.
+- `:app:assembleRelease` produces the APK; this template intentionally does not build or publish an AAB.
+- No `actions/upload-artifact` step is present. The APK remains on the ephemeral runner and is sent directly to `repo.001` with `GH_ORG`.
+- Keep full Gradle/Python logs in `$RUNNER_TEMP` only. Do not print them, upload them, or enable step-debug logging in the public runner.
+- The sample uses the signing secrets in the release Gradle invocation. Gradle build scripts and plugins execute as code and can read environment variables supplied to that process. Only run a reviewed commit after approval. Step-level environment mapping is useful least privilege, but it is not a hard isolation boundary against malicious source code that can tamper with a later step in the same job.
+
+<a id="archive-repo-runner-build-implementation-6-security-and-privacy-controls"></a>
+#### 6. Security and privacy controls
+
+1. **Trusted trigger only:** manual dispatch from protected `repo.runner/main`; required environment approval; no fork-PR event receives secrets.
+2. **Separate token roles:** `GH_ACC` can only read the private source; `GH_ORG` is not provided to checkout, tests, lint, or Gradle. The final `gh release create` step gets `GH_ORG` as `GH_TOKEN`.
+3. **No service-role key:** do not reference `R1_SUPABASE_SECRET_KEY` anywhere in the app build workflow. The app uses a publishable key and its own authenticated user token.
+4. **No public binary transfer:** no runner release, artifact upload, or public CDN copy. The final release lives in the private `repo.001` repository and is visible only to people who can access that repository.
+5. **Logs are public-facing:** do not echo secret values, key material, private source files, or full compiler/test output. GitHub masking is not a protection against transformed or encoded secret output.
+6. **Actions supply chain:** pin Actions to full SHAs, minimize third-party actions, and review workflow changes before merging to `main`.
+7. **Signing trust:** source Gradle code receives the keystore path and signing passwords for a production-signed build. If those secrets must never be visible to build code, use a separate signer job and encrypted artifact handoff (or a trusted private runner); the simple direct-publish workflow above is not sufficient for that stronger isolation requirement.
+8. **Private release is not DRM:** anyone who can download/install the APK can extract its contents. The APK includes bundled data; a private GitHub release controls access to the initial download, not extraction after distribution.
+
+<a id="archive-repo-runner-build-implementation-7-avoid-duplicate-or-public-release-paths"></a>
+#### 7. Avoid duplicate or public release paths
+
+The source `repo.001` manual release path no longer mirrors APKs publicly. For the external builder to become the private APK release path:
+
+- Do not manually dispatch the old source-repository `build_release` workflow for the same version.
+- Keep the public APK mirror removed. The historical mirror utility is not a release step; the JSON dataset sync remains separate. Removing the current path does not revoke historical public copies.
+- Do not put the APK in a release or Actions artifact under public `repo.runner`.
+- Treat the source `release.yml` path as a separate legacy/fallback route until it is intentionally retired; avoid two workflows trying to create the same tag.
+
+Creating a release in `repo.001` does not make the release public; repository access controls apply. The `GH_ORG` token must have write permission to that private repository for release creation and asset upload.
+
+<a id="archive-repo-runner-build-implementation-8-rollout-and-acceptance-checklist"></a>
+#### 8. Rollout and acceptance checklist
+
+<a id="archive-repo-runner-build-implementation-phase-a--non-privileged-smoke-test"></a>
+##### Phase A — non-privileged smoke test
+
+- Add a temporary/manual workflow that checks out a fixed `repo.001` SHA with `GH_ACC` only.
+- Set up JDK/Android SDK and run unit tests, lint, and a debug assemble. Do not expose signing secrets or `GH_ORG` in this phase.
+- Confirm GitHub Actions can start jobs in `repo.runner`; this does not assume the account-level billing restriction is resolved.
+
+<a id="archive-repo-runner-build-implementation-phase-b--private-release"></a>
+##### Phase B — private release
+
+- Apply the Gradle version-property change and run the regular source-repository checks.
+- Protect `repo.runner/main` and configure the release environment reviewer.
+- Run the manual workflow with a reviewed SHA reachable from `repo.001/main`.
+- Confirm tests, lint, release assemble, APK signature verification, and `hardening_lanes.py verify-apk --require-signer-pin` all pass.
+- Confirm the version embedded in the APK matches the release tag, the tag points at the selected source SHA, and exactly one APK is attached to the private `repo.001` release.
+- Confirm no APK was uploaded to `repo.runner` artifacts/releases or mirrored to `repo.cdn`.
+- Install the APK on a test device and verify launch/update behavior before treating the workflow as production-ready.
+
+<a id="archive-repo-runner-build-implementation-9-implementation-status"></a>
+#### 9. Implementation status
+
+Source-repository preparation (Phase A of the current rollout) is implemented on this branch: validated version wiring, explicit legacy Gradle property arguments, private-only legacy release output, default-off release selection, regression contracts and documentation. JSON sync is unchanged. No remote settings, credentials, workflows, tags or releases were changed or executed.
+
+External runner preparation, protected branch/reviewer setup, safe version allocation, actual signer/tag/APK verification and an explicitly approved test release remain Phase B/C work. The earlier “Phase A/B” smoke/release checklist above is retained as the original blueprint sequence; it is not evidence that release testing has occurred.
+
+<a id="archive-repo-runner-build-implementation-source-preparation-validation"></a>
+##### Source-preparation validation
+
+- `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`: 540 tests passed, including structural version-input and private-release regression guards.
+- Ruff 0.17.6: `ruff check scripts` passed.
+- `python3 -m scripts.validation.validate_assets`: passed with the existing nine warnings.
+- Workflow YAML parsed; every inline shell script passed `bash -n` without execution. The `sync_cdn` job was verified byte-for-byte unchanged from the base commit.
+- No JDK/Android SDK is available in the local workspace, so Gradle configuration, Android compilation and embedded APK metadata were **not** validated here. Run reviewed non-publishing CI before enabling release publication; the regression guards are structural, not a substitute for compiling the Gradle script.

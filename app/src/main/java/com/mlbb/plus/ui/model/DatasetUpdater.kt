@@ -22,7 +22,7 @@ data class DatasetLogLine(val text: String, val level: Level = Level.INFO) {
  * Downloads the private generation through the authenticated dataset API.
  *
  * This object used to fetch every file from GitHub's raw host under a public commit SHA, with no
- * authentication at all (docs/temp/private-dataset-contract.md §8.4). That path is gone: there is
+ * authentication at all (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4). That path is gone: there is
  * no public URL, no commit SHA and no unauthenticated request in this file any more -- a guard in
  * `scripts/tests/test_sync_cdn_assets.py` fails the build if one reappears. Every byte now comes
  * from `PrivateDatasetInstaller`, which requires a fresh approval and installs only after

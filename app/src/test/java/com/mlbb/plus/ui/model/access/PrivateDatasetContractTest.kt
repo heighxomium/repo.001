@@ -13,7 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The Kotlin half of the cross-language contract suite (docs/temp/private-dataset-contract.md).
+ * The Kotlin half of the cross-language contract suite (docs/temp/temp.rep.1212.md#archive-private-dataset-contract).
  *
  * The vectors are NOT duplicated here: the same `scripts/testdata/private-dataset/contract.json`
  * and `manifest.json` drive the Python and the TypeScript suites, so a rule that one language

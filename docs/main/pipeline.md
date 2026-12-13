@@ -86,7 +86,7 @@ Warnings (do not fail) — on the current bundled generation there are two recom
 
 The legacy Android release job is removed, not merely defaulted off. This repository has no active workflow allocator, signing step, or GitHub Android release publisher. JSON sync above is unchanged. Local Gradle release builds remain available for testing; the historical mirror utility is not invoked by workflows and must not be used for private releases.
 
-See the [publisher and embedded-pin audit](../temp/release-publisher-pin-audit.md) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
+See the [publisher and embedded-pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
 
 ## 5. In-app update (`DatasetUpdater` → `DatasetStore`)
 

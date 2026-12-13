@@ -1,39 +1,40 @@
-# Temporary documentation — history and backlog
+# Temporary documentation — four retained records
 
-Everything under `temp/` is **dated or optional by design**: it records what happened and what could be done. It may describe superseded states and is not kept in lock-step with the code. What the app is *now* lives in [`../main/`](../main/readme.md); when the two disagree, `main/` wins and the entry here is history.
+Only the following four files belong in this directory. Merge new history, plans, contracts and audit evidence into the appropriate retained record rather than adding another temporary document.
 
-| File | Kind | Contents |
-|---|---|---|
-| `history.md` | chronology | What changed and when, "worth noting" items, the open roadmap with status, and older audits kept for reference |
-| `todo.md` | backlog + change record | Proposed feature backlog (Mobalytics-inspired companion) and the Android Release Build #148 change record |
-| `private-dataset-delivery-plan.md` | proposal | Private dataset delivery and online access refactoring plan |
-| `ARCHITECTURE.md`, `DATA_ARCHITECTURE.md`, `ENGINEERING_AUDIT.md` | engineering records | Architecture, data boundaries and audit |
-| `IMPLEMENTATION_PLAN.md`, `REPOSITORY_ASSESSMENT.md`, `REPOSITORY_STRUCTURE.md`, `TECHNICAL_DECISIONS.md` | engineering records | Plan, assessment, structure and decisions |
-| `readme.md` | this index | — |
-
-Rules for this folder:
-
-1. A file is added here when it has a date in it or describes something that is not in the app. It is never edited to "keep up" with the code — a new dated entry or a new file is added instead.
-2. A fact that is still true and that a reader needs to use the app is lifted into `../main/` and linked from here; the dated wording stays.
-3. The only live to-do list is §3 of `history.md` plus the backlog in `todo.md`. A plan that finishes becomes a timeline entry, not a kept file.
-
-## Why the plans and canvases are gone (2026-12-06)
-
-The dated plans, audits and canvases that used to live here — the API-maximization plans, the
-ranking implementation canvas and source audit, the `canvas.12062026` collection, and the
-item-tree, dataset-split, worker-386, hardening-options and quality-sweep canvases — were removed
-on the owner's instruction, leaving this folder to `history.md`, `todo.md` and this index.
-
-Their substance was not lost; it moved to where a reader would actually look:
-
-| Was in | Now in |
+| File | Responsibility |
 |---|---|
-| Outcomes of every plan and canvas | §1 timeline entries in `history.md` |
-| Open and deferred items (`[DECIDE]`s, anti-synergy UI, chart toggles, fingerprinting, parallel fetch, lazy guides) | §3 open items in `history.md` |
-| Rone source audit (terms, hosts, limits, scope) | §4 in `history.md`; current terms in [`../main/links.md` §5](../main/links.md) and [`../main/pipeline.md`](../main/pipeline.md) |
-| Hardening options research and the "no packer needed" answer | [`../main/hardening.md` §5](../main/hardening.md#5-resource-and-native-obfuscation--not-in-the-build) |
-| Data contracts and schema-v2 details the canvases proposed | [`../main/data.md`](../main/data.md) (the authority now) |
-| The feature backlog the plans fed | `todo.md` |
+| [`history.md`](history.md) | Chronology, historical engineering records and decisions; original open roadmap |
+| [`todo.md`](todo.md) | Feature backlog and private-delivery/external-runner proposals; open gates are not completed work |
+| [`temp.rep.1212.md`](temp.rep.1212.md) | Original dated review, complete test-phase dataset contract, and publisher/pin audit references |
+| `readme.md` | This index and consolidation map |
 
-The files remain readable in git history: `git log --diff-filter=D -- docs/temp/` lists the
-deletions, and `git show <commit>^:<path>` recovers any one of them.
+Current product behavior and operational setup are documented in [`../main/`](../main/readme.md). Historical/proposed statements in these four records do not override current source or prove deployment. The preserved normative test-phase contract defines intended cross-component agreement, not proof that the implementation satisfies every requirement.
+
+## Consolidation map — 2026-12-12
+
+The complete bodies of the former documents are retained under explicit anchors, with headings nested and references redirected. No deployment, signing, publication, historical finding resolution, or live verification is implied by this consolidation.
+
+| Former document | Retained location |
+|---|---|
+| `ARCHITECTURE.md` | [history.md — consolidated record](history.md#archive-architecture) |
+| `DATA_ARCHITECTURE.md` | [history.md — consolidated record](history.md#archive-data-architecture) |
+| `ENGINEERING_AUDIT.md` | [history.md — consolidated record](history.md#archive-engineering-audit) |
+| `IMPLEMENTATION_PLAN.md` | [history.md — consolidated record](history.md#archive-implementation-plan) |
+| `REPOSITORY_ASSESSMENT.md` | [history.md — consolidated record](history.md#archive-repository-assessment) |
+| `REPOSITORY_STRUCTURE.md` | [history.md — consolidated record](history.md#archive-repository-structure) |
+| `TECHNICAL_DECISIONS.md` | [history.md — consolidated record](history.md#archive-technical-decisions) |
+| `private-dataset-delivery-plan.md` | [todo.md — consolidated record](todo.md#archive-private-dataset-delivery-plan) |
+| `private-dataset-implementation-spec.md` | [todo.md — consolidated record](todo.md#archive-private-dataset-implementation-spec) |
+| `repo-runner-build-implementation.md` | [todo.md — consolidated record](todo.md#archive-repo-runner-build-implementation) |
+| `private-dataset-contract.md` | [temp.rep.1212.md — consolidated record](temp.rep.1212.md#archive-private-dataset-contract) |
+| `release-publisher-pin-audit.md` | [temp.rep.1212.md — consolidated record](temp.rep.1212.md#archive-release-publisher-pin-audit) |
+
+## Reading and maintenance rules
+
+1. Keep this folder at exactly these four Markdown files. Add a dated section and update this index for future material.
+2. Preserve original review provenance and status. A plan is not an implementation record; a mock or local test is not a device/production result.
+3. Original file/line citations refer to pre-consolidation source documents and historical revisions, not line numbers in the expanded retained files.
+4. Deleted document originals can be recovered from Git. Before consolidation they were present at commit `7b9d6b577351ce9ec7b3d7806d3cebb443602339`; for example: `git show 7b9d6b5:docs/temp/private-dataset-contract.md`.
+5. The earlier 2026-12-06 canvas cleanup remains recorded in `history.md`; this consolidation supersedes the old temporary-folder inventory.
+6. Keep operational references in `docs/main` synchronized with source; do not copy old runner YAML into an active workflow without the outstanding security and approval gates.

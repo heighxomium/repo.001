@@ -49,7 +49,10 @@ python3 review.py --base origin/main --format json --output-dir build/review/man
 | `--offline` | Rejects skill fetching; local tests/tools still execute, **not an OS network sandbox** |
 | `--format text|json` | Console output only; JSON is one machine-readable object without raw scanner output |
 | `--output-dir PATH` | Must resolve below repo `build/`, not at its root; escaping/symlinked build paths rejected |
-| `--fetch-skill` + skill flags | Explicit GitHub opt-in, full commit pin required; conflicts with offline/tools/list modes |
+| `--fetch-skill` + skill flags | Auto-install/reuse pinned Drafnir, fetch external skill; conflicts with offline/tools/list modes |
+| `--add-source URL` | Register a full-commit-pinned source using Drafnir |
+| `--list-skills` | List registered source skills using Drafnir; cached/offline listing supported |
+| `--get-skill NAME` | Fetch a skill for inspection using explicit source and commit |
 | `--version` / `--help` | Version or complete usage |
 
 Check IDs: `diff`, `ruff`, `gitleaks`, `actionlint`, `semgrep`, `python-tests`, `assets`, `node-tests`.
@@ -69,8 +72,8 @@ python3 -m venv .venv
 python3 -m pip install -r tooling/review/requirements.txt
 ```
 
-This explicit setup downloads packages and optional Drafnir; the launcher never installs
-anything. Pins fix top-level versions, not a fully hashed transitive supply chain.
+This explicit setup downloads scanner packages. Drafnir operations automatically install
+the approved Drafnir commit in a separate managed environment; other scanners are never auto-installed. Pins fix top-level versions, not a fully hashed transitive supply chain.
 Gitleaks and actionlint are separate native tools. Install their verified official releases
 at the exact versions in `versions.json` and put them on PATH. Do not pipe a remote install
 script into a shell. Review tool updates before changing pins. Versions are checked at run
@@ -80,26 +83,52 @@ the checked-in starter rules with metrics/version checks disabled, not registry/
 Its coverage is deliberately narrow and is not equivalent to CodeRabbit or a complete audit.
 Gitleaks uses its built-in defaults plus local exclusions, not a credential-validity check.
 
-## Drafnir combo
+## Drafnir: automatic install, source registration, discovery and fetch
 
-The default skill is the checked-in `skills/pre-pr-review/SKILL.md`, so normal review
-needs neither GitHub access nor Drafnir. For a reviewed external skill, explicitly opt in:
+The script handles Drafnir setup automatically when you request a Drafnir operation.
+It creates `.tooling/review/drafnir-<commit>/`, installs pinned build tooling and Drafnir
+from the full approved Git commit, then verifies pip's installed VCS provenance. It
+never modifies system Python or shell startup files and never substitutes an arbitrary
+Drafnir on PATH. Subsequent runs reuse the verified installation. Installation failures
+stop the operation. Network access, Python venv/pip and Git are required for first setup.
+A concurrent/stale install lock causes failure; inspect the lock before removing it manually.
 
 ```sh
+# Register an external skill source using Drafnir add-source (not our own review skill).
+python3 review.py --add-source https://github.com/trailofbits/skills \
+  --skill-ref c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5
+
+# Uses Drafnir list and its persisted source metadata; JSON descriptions are untrusted data.
+python3 review.py --list-skills
+python3 review.py --list-skills --offline
+
+# Fetch for inspection, without scanning, following instructions, or executing companion scripts.
+python3 review.py --get-skill differential-review \
+  --skill-source https://github.com/trailofbits/skills \
+  --skill-ref c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5
+
+# Install/reuse Drafnir, fetch the external skill and run local checks.
 python3 review.py --base origin/main --fetch-skill \
-  --skill-source https://github.com/OWNER/REPOSITORY \
-  --skill-ref FULL_40_CHARACTER_COMMIT_SHA \
-  --skill-name pre-pr-review
+  --skill-source https://github.com/trailofbits/skills \
+  --skill-ref c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5 \
+  --skill-name differential-review
 ```
 
-Replace the placeholders with a real approved source/commit containing that skill.
-Drafnir is installed from a fixed commit in requirements.txt; its dependencies are minimal.
-Fetched skills use a fresh ignored `build/review/skills/` directory. The script checks the
-returned commit/path and records the skill hash in JSON. **Fetching is not approval**:
-read/review the external skill before following it. Companion files are never executed.
-GitHub credentials may be used by Drafnir for the explicitly selected source; no tokens
-are passed on the command line or written to reports. No project code is uploaded by this
-fetch step. Directory safety still depends on the installed, reviewed Drafnir version.
+`--add-source`, `--list-skills` and `--get-skill` are standalone source-management
+modes: no comparison base or scanners required, and they do not claim a completed review.
+They emit JSON. Registration/list state lives in ignored `build/review/drafnir-sources/`.
+Skill downloads remain isolated per fetch in `build/review/skills/` to avoid collisions
+between identical skill names from different sources. The source and full commit remain
+explicit for each fetch; registering a source does not authorize executing it.
+
+`--offline` forbids installation and network source operations; cached listing works
+only if managed Drafnir is already installed. List-checks, tool diagnostics, dry-run and
+ordinary local-only reviews do not install Drafnir. Normal review without `--fetch-skill`
+still supplies the local project skill; external skill review requires the external path.
+GitHub credentials may be used for explicit source reads, but are never passed on the
+command line or written to reports. Installation downloads code; it does not upload project
+source. Fetched instructions remain untrusted: an agent must inspect and apply them, and
+report its reasoning separately. Fetching alone is not a security review.
 
 ## Results
 

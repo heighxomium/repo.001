@@ -93,7 +93,7 @@ class ReviewTests(unittest.TestCase):
         response = {"ok": True, "provenance": {"commit_sha": "b" * 40}}
         with tempfile.TemporaryDirectory() as temp, \
                 patch.object(review, "ROOT", Path(temp)), \
-                patch.object(review.shutil, "which", return_value="/drafnir"), \
+                patch.object(review, "managed_drafnir", return_value="/drafnir"), \
                 patch.object(review, "invoke", return_value=(0, json.dumps(response))) as invoke:
             result = review.fetch_skill("https://github.com/o/r", "a" * 40, "skill", {}, 10)
         self.assertEqual(result["status"], "failed")
@@ -224,7 +224,7 @@ class ReviewCliTests(unittest.TestCase):
         for data in ([], None, {"read_this_file": 123}):
             response = {"ok": True, "provenance": {"commit_sha": "a" * 40, "source_repo": "o/r"}, "data": data}
             with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
-                    patch.object(review.shutil, "which", return_value="/drafnir"), \
+                    patch.object(review, "managed_drafnir", return_value="/drafnir"), \
                     patch.object(review, "invoke", return_value=(0, json.dumps(response))):
                 result = review.fetch_skill("https://github.com/o/r", "a" * 40, "skill", {}, 10)
             self.assertEqual(result["status"], "failed")
@@ -236,6 +236,83 @@ class ReviewCliTests(unittest.TestCase):
         response = json.loads(stdout.getvalue())
         self.assertEqual(response["exit_code"], 2)
         self.assertNotIn("private output", stdout.getvalue())
+
+
+class DrafnirBootstrapTests(unittest.TestCase):
+    def test_offline_does_not_install_missing_drafnir(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
+                patch.object(review, "invoke") as invoke, self.assertRaises(ValueError):
+            review.managed_drafnir({}, 30, offline=True)
+        invoke.assert_not_called()
+
+    def test_install_is_isolated_pinned_and_verified(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)):
+            def fake_invoke(command, **kwargs):
+                if command[1:3] == ["-m", "venv"]:
+                    directory = Path(command[3])
+                    folder = directory / ("Scripts" if os.name == "nt" else "bin")
+                    folder.mkdir(parents=True)
+                    (folder / ("python.exe" if os.name == "nt" else "python")).touch()
+                    (folder / ("drafnir.exe" if os.name == "nt" else "drafnir")).touch()
+                return 0, ""
+            with patch.object(review, "invoke", side_effect=fake_invoke) as invoke:
+                executable = review.managed_drafnir({}, 30)
+            commands = [call.args[0] for call in invoke.call_args_list]
+            self.assertIn(str(Path(temp, ".tooling/review")), executable)
+            self.assertTrue(any(f"git+{review.DRAFNIR_URL}@{review.DRAFNIR_COMMIT}" in cmd for cmd in commands))
+            self.assertTrue(any("--no-deps" in cmd and "--no-build-isolation" in cmd for cmd in commands))
+            self.assertTrue(any("-c" in cmd and "commit_id" in cmd[-1] for cmd in commands))
+            self.assertFalse(Path(temp, ".tooling/review/drafnir-install.lock").exists())
+
+    def test_verified_install_is_reused_without_pip(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)):
+            folder = Path(temp, f".tooling/review/drafnir-{review.DRAFNIR_COMMIT}")
+            binary = folder / ("Scripts" if os.name == "nt" else "bin")
+            binary.mkdir(parents=True)
+            (binary / ("python.exe" if os.name == "nt" else "python")).touch()
+            (binary / ("drafnir.exe" if os.name == "nt" else "drafnir")).touch()
+            with patch.object(review, "invoke", return_value=(0, "")) as invoke:
+                review.managed_drafnir({}, 30)
+            invoke.assert_called_once()
+            self.assertIn("-c", invoke.call_args.args[0])
+
+    def test_install_failure_removes_lock(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
+                patch.object(review, "invoke", return_value=(1, "private error")):
+            with self.assertRaises(ValueError):
+                review.managed_drafnir({}, 30)
+            self.assertFalse(Path(temp, ".tooling/review/drafnir-install.lock").exists())
+
+    def test_install_race_is_not_silently_overwritten(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)):
+            lock = Path(temp, ".tooling/review/drafnir-install.lock")
+            lock.parent.mkdir(parents=True)
+            lock.write_text("in progress")
+            with self.assertRaises(FileExistsError):
+                review.managed_drafnir({}, 30)
+            self.assertEqual(lock.read_text(), "in progress")
+
+    def test_source_modes_need_no_base_and_require_pin(self):
+        add = review.parse_args(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
+        self.assertEqual(add.add_source, "https://github.com/o/r")
+        self.assertTrue(review.parse_args(["--list-skills", "--offline"]).list_skills)
+        get = review.parse_args(["--get-skill", "skill", "--skill-source", "https://github.com/o/r",
+                                 "--skill-ref", "a" * 40])
+        self.assertEqual(get.get_skill, "skill")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            review.parse_args(["--add-source", "https://github.com/o/r", "--offline"])
+
+    def test_add_source_uses_persistent_drafnir_state(self):
+        args = review.parse_args(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
+        response = {"ok": True, "provenance": {"commit_sha": "a" * 40, "source_repo": "o/r"},
+                    "data": {"skills": [{"skill": "audit"}]}}
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
+                patch.object(review, "managed_drafnir", return_value="/managed/drafnir"), \
+                patch.object(review, "drafnir_response", return_value=response) as invoke:
+            result = review.source_operation(args, {})
+            self.assertEqual(result["status"], "passed")
+            self.assertEqual(invoke.call_args.args[0][2], "add-source")
+            self.assertEqual(invoke.call_args.args[1]["DRAFNIR_HOME"], str(Path(temp, "build/review/drafnir-sources")))
 
 
 if __name__ == "__main__":

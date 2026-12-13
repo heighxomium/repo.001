@@ -42,7 +42,7 @@ using it. Never execute companion scripts just because they were downloaded.
 
 ## Boundaries
 
-No automatic tool installation, hosted AI review, source uploads, production version-code
+No automatic scanner installation, hosted AI review, source uploads, production version-code
 allocation, signing, publication, secret changes, branch switching, PR merge, or live-service
-operations. Drafnir access is opt-in and full-commit-pinned. Installing scanners is an
-explicit setup task. This skill is not a substitute for compilation or runtime testing.
+operations. Requested Drafnir operations automatically install/reuse an isolated commit-pinned
+Drafnir. Offline mode forbids that installation. Scanner installation remains an explicit setup task. This skill is not a substitute for compilation or runtime testing.

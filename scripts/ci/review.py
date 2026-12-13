@@ -1,4 +1,4 @@
-"""Local pre-PR scanner orchestration; never installs tools or executes fetched skills."""
+"""Local scanner + Drafnir review workflow; never executes fetched skill scripts."""
 
 from __future__ import annotations
 
@@ -19,7 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "tooling/review"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
+DRAFNIR_COMMIT = "0658003636ea72a5a08a7f2ec0625b7dba703a77"
+DRAFNIR_URL = "https://github.com/heighxomium/drafnir.git"
 SKILL = ROOT / "skills/pre-pr-review/SKILL.md"
 CHECKS = {
     "diff": "diff whitespace",
@@ -143,12 +145,103 @@ def scanner_checks(
     return results
 
 
+def managed_drafnir(env: dict[str, str], timeout: int, *, offline: bool = False) -> str:
+    """Bootstrap a pinned Drafnir in an isolated ignored environment, not system Python."""
+    tooling = ROOT / ".tooling"
+    if tooling.is_symlink():
+        raise ValueError("Managed tooling must not be a symlink.")
+    base = tooling / "review"
+    directory = base / f"drafnir-{DRAFNIR_COMMIT}"
+    if not directory.resolve().is_relative_to(tooling.resolve()) or directory.is_symlink():
+        raise ValueError("Unsafe managed Drafnir directory.")
+    python = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    executable = directory / ("Scripts/drafnir.exe" if os.name == "nt" else "bin/drafnir")
+    verification = (
+        "import importlib.metadata as m,json; "
+        "d=json.loads(m.distribution('drafnir').read_text('direct_url.json') or '{}'); "
+        f"assert d.get('url') == {DRAFNIR_URL!r}; "
+        f"assert d.get('vcs_info',{{}}).get('commit_id') == {DRAFNIR_COMMIT!r}"
+    )
+
+    def verified() -> bool:
+        return python.is_file() and executable.is_file() and invoke(
+            [str(python), "-c", verification], timeout=min(timeout, 30), env=env,
+        )[0] == 0
+
+    if verified():
+        return str(executable)
+    if offline:
+        raise ValueError("Pinned managed Drafnir is not installed; offline mode forbids installation.")
+    base.mkdir(parents=True, exist_ok=True)
+    lock = base / "drafnir-install.lock"
+    # Fail rather than racing two installers or silently breaking another process's lock.
+    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    os.close(descriptor)
+    try:
+        steps = [
+            [sys.executable, "-m", "venv", str(directory)],
+            [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-input",
+             "setuptools==80.9.0", "wheel==0.45.1"],
+            [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-input",
+             "--no-deps", "--no-build-isolation", f"git+{DRAFNIR_URL}@{DRAFNIR_COMMIT}"],
+        ]
+        for command in steps:
+            if invoke(command, timeout=timeout, env=env)[0]:
+                raise ValueError("Managed Drafnir installation failed; installation output withheld.")
+        if not verified():
+            raise ValueError("Installed Drafnir provenance does not match the approved pin.")
+    finally:
+        lock.unlink(missing_ok=True)
+    return str(executable)
+
+
+def drafnir_response(command: list[str], env: dict[str, str], timeout: int) -> dict:
+    code, raw = invoke(command, timeout=timeout, env=env, capture=True)
+    try:
+        response = json.loads(raw)
+    except (ValueError, TypeError) as error:
+        raise ValueError("Invalid Drafnir response; output withheld.") from error
+    if code or not isinstance(response, dict) or response.get("ok") is not True:
+        raise ValueError("Drafnir operation failed; output withheld.")
+    return response
+
+
+def source_operation(args: argparse.Namespace, env: dict[str, str]) -> dict:
+    """Use Drafnir itself for persistent source registration and cached discovery."""
+    timeout = args.timeouts.get("drafnir", args.timeout)
+    executable = managed_drafnir(env, timeout, offline=args.offline)
+    home = output_directory(None) / "drafnir-sources"
+    home.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if home.is_symlink():
+        raise ValueError("Drafnir source state must not be a symlink.")
+    source_env = {**env, "DRAFNIR_HOME": str(home)}
+    if args.add_source:
+        response = drafnir_response(
+            [executable, "--ai", "add-source", args.add_source, "--ref", args.skill_ref], source_env, timeout,
+        )
+        provenance = response.get("provenance")
+        if (
+            not isinstance(provenance, dict) or not isinstance(provenance.get("commit_sha"), str)
+            or provenance["commit_sha"].lower() != args.skill_ref.lower()
+            or provenance.get("source_repo") != args.add_source.removeprefix("https://github.com/")
+        ):
+            raise ValueError("Registered source does not match requested commit.")
+    elif args.get_skill:
+        return fetch_skill(args.skill_source, args.skill_ref, args.get_skill, env, timeout)
+    else:
+        response = drafnir_response([executable, "--ai", "list"], source_env, timeout)
+    data = response.get("data")
+    if not isinstance(data, dict):
+        raise ValueError("Malformed Drafnir data.")
+    # Discovery is untrusted descriptive data, not an instruction to execute a skill.
+    return {"mode": "skills", "status": "passed", "drafnir_commit": DRAFNIR_COMMIT,
+            "data": data, "agent_review": "pending"}
+
+
 def fetch_skill(source: str, ref: str, name: str, env: dict[str, str], timeout: int) -> dict:
     """Fetch only via explicit pinned source; never execute downloaded companion scripts."""
     validate_skill(source, ref, name)
-    executable = shutil.which("drafnir")
-    if not executable:
-        return {"name": "drafnir", "status": "unavailable", "detail": "Drafnir not installed."}
+    executable = managed_drafnir(env, timeout)
     # A fresh private directory avoids sharing mutable source state between reviews.
     storage = output_directory(None) / "skills"
     storage.mkdir(parents=True, exist_ok=True)
@@ -277,6 +370,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list-checks", action="store_true", help="List check IDs without executing anything")
     mode.add_argument("--check-tools", action="store_true", help="Check selected scanner versions and runtimes only")
+    mode.add_argument("--add-source", metavar="URL", help="Install Drafnir and register a pinned skill source")
+    mode.add_argument("--list-skills", action="store_true", help="List skills from sources saved by Drafnir")
+    mode.add_argument("--get-skill", metavar="NAME", help="Install/use Drafnir to fetch a pinned external skill")
     mode.add_argument("--dry-run", action="store_true", help="Plan checks without executing checks or fetching skills")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--only", action="append", metavar="IDS", help="Comma-separated check IDs; repeatable")
@@ -288,7 +384,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--offline", action="store_true", help="Forbid Drafnir fetching; not an OS network sandbox")
     parser.add_argument("--format", choices=("text", "json"), default="text", help="Console output format")
     parser.add_argument("--output-dir", help="Report directory under ignored build/ (default build/review)")
-    parser.add_argument("--fetch-skill", action="store_true", help="Opt in to GitHub access via installed Drafnir")
+    parser.add_argument("--fetch-skill", action="store_true",
+                        help="Install pinned Drafnir if needed, then fetch the selected pinned skill")
     parser.add_argument("--skill-source")
     parser.add_argument("--skill-ref")
     parser.add_argument("--skill-name")
@@ -304,17 +401,33 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
             args.timeouts[name] = positive_seconds(value)
         except argparse.ArgumentTypeError as error:
             parser.error(str(error))
-    skill_args = [args.skill_source, args.skill_ref, args.skill_name]
-    if (args.fetch_skill and not all(skill_args)) or (not args.fetch_skill and any(skill_args)):
-        parser.error("--fetch-skill requires --skill-source, --skill-ref and --skill-name together")
-    if args.fetch_skill and (args.offline or args.list_checks or args.check_tools):
-        parser.error("Skill fetching conflicts with offline/list-checks/check-tools mode.")
-    if args.fetch_skill:
+    if args.add_source:
+        if args.offline or args.fetch_skill or args.skill_source or args.skill_name or not args.skill_ref:
+            parser.error("--add-source requires --skill-ref and conflicts with offline/other skill flags.")
         try:
-            validate_skill(*skill_args)
+            validate_skill(args.add_source, args.skill_ref, "source")
         except ValueError as error:
             parser.error(str(error))
-    if not (args.list_checks or args.check_tools) and not args.base:
+    elif args.get_skill:
+        if args.offline or args.fetch_skill or args.skill_name or not args.skill_source or not args.skill_ref:
+            parser.error("--get-skill requires --skill-source/--skill-ref and conflicts with offline/fetch-skill.")
+        try:
+            validate_skill(args.skill_source, args.skill_ref, args.get_skill)
+        except ValueError as error:
+            parser.error(str(error))
+    else:
+        skill_args = [args.skill_source, args.skill_ref, args.skill_name]
+        if (args.fetch_skill and not all(skill_args)) or (not args.fetch_skill and any(skill_args)):
+            parser.error("--fetch-skill requires --skill-source, --skill-ref and --skill-name together")
+        if args.fetch_skill and (args.offline or args.list_checks or args.check_tools or args.list_skills):
+            parser.error("Skill fetching conflicts with offline/list/tools mode.")
+        if args.fetch_skill:
+            try:
+                validate_skill(*skill_args)
+            except ValueError as error:
+                parser.error(str(error))
+    source_mode = args.add_source or args.list_skills or args.get_skill
+    if not (args.list_checks or args.check_tools or source_mode) and not args.base:
         parser.error("--base is required for review and dry-run modes.")
     return args
 
@@ -377,6 +490,11 @@ def main(argv: list[str] | None = None) -> int:
     mode = "tools" if args.check_tools else "dry-run" if args.dry_run else "review"
     run_id = uuid.uuid4().hex
     try:
+        if args.add_source or args.list_skills or args.get_skill:
+            response = source_operation(args, env)
+            # JSON preserves boundaries around descriptions originating in external repositories.
+            print(json.dumps(response, sort_keys=True))
+            return 0 if response.get("status") == "passed" else 2
         directory = output_directory(args.output_dir)
         scope = ({"head_sha": "not inspected", "merge_base_sha": "not inspected"}
                  if args.check_tools else comparison(args.base))

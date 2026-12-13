@@ -210,6 +210,156 @@ This follow-up used Drafnir guidance from `security-hardening`, `jetpack-compose
 - Supabase function/project metadata and source remained read-only; no backend data or product code was changed. Deployed function byte-for-byte parity with this checkout remains unverified.
 - Focused offline Python tests passed: `scripts.tests.test_private_dataset_live` (31 tests) and `scripts.tests.test_sync_cdn_assets` (14 tests). The first pins the skip-and-exit-zero behavior; neither test executes the GitHub Actions workflow or verifies a real Android device. `git diff --check` also passed. The earlier full Python/Edge/Ruff/asset results and their limitations remain as recorded above; Android Gradle verification still cannot run here without Java. The latest PR run (`48997135404`) did not start `python-tests` because of failed payments/spending-limit restrictions; `ci` was skipped, so this is an infrastructure block, not a test failure.
 
+## Third-pass addendum (2026-12-13) — exhaustive `app/` review
+
+This third pass is a Drafnir skill-driven review of the `app/` directory alone, run on 2026-12-13 from branch `arena/eb5c6fd4-repo-001` (base `e26d65e`). Drafnir skills were fetched from `Heighxomium/repo.cdn` (47 indexed, 24 applied as criteria across Compose UI/UX, accessibility, Android/Kotlin, security/privacy, storage/networking, data validation and testing). Scope: all 85 main Kotlin files (19,395 lines) plus `AndroidManifest.xml`, `app/build.gradle.kts`, `proguard-rules.pro` and backup rules; the 56 unit-test files under `app/src/test` were consulted for coverage gaps. Every candidate below was checked against everything recorded above — the original findings, the second-pass addendum and the consolidated contract — and each is new; the second-pass note that "no additional distinct UI defect was validated" is superseded for this scope. The severity key above is reused, extended here with **P4** for cosmetic/minor items. Verification is static only: no Java/JDK is available in this environment, so the Gradle build and unit tests could not run — the same limitation recorded above. Each code finding cites exact file:line, and the behavioral ones carry a suggested regression test.
+
+### P2 — Cold start always discards the saved playstyle; the state is never re-validated after the dataset loads
+
+**Evidence:** `MainActivity.kt:66` calls `appViewModel.loadPreferences(this)` inside `onCreate`, before the dataset is loaded — the approval collector that runs `gameDataRepository.load()` only fires on a later `Approved` emission, and a cold start always begins in `Checking`. `AppViewModel.kt:105-108` then computes `validTypes = RoleTypes.typesFor(validRole, currentGuides())` against an empty guide map, so `validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()` evaluates to `""`: the saved `last_role_type` is dropped from state on every cold start (the preference file itself is not overwritten). `refreshDataState()` (`AppViewModel.kt:152-155`) only applies the data summary and never re-validates `selectedRoleType`; `AppRoot.kt:115-116` also calls `loadPreferences`, but it early-returns on `preferencesLoaded` (`AppViewModel.kt:100`), which `MainActivity` already set. Nothing else calls the re-validating `selectRole`/`selectRoleType` until the user touches a dropdown or chip. Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the view model with a provider whose `currentGuides()` already returns fixture guides before `loadPreferences` runs, and no test asserts `selectedRoleType` after a late guide load.
+
+**Impact:** Until the user re-picks a playstyle, every cold start shows the blank sentinel (`—`) in Home's Playstyle dropdown instead of the remembered archetype; the briefing falls back to `guide.types.firstOrNull()`, so the user sees a different archetype's win conditions and picks than the one they chose; and auto-start / Launch Widget passes `roleType=""`, which `WidgetOverlayService.kt:113-117` resolves to the first archetype — the overlay can open a different playstyle than the one saved. This contradicts the documented behavior "last position/playstyle remembered" (`docs/temp/history.md:16`).
+
+**Recommendation:** Re-run validation when data becomes ready (e.g. in `refreshDataState()` or an `AppRoot` effect keyed on `isDataReady && preferencesLoaded`), or invoke `loadPreferences` after the first successful load. Add a regression test with a provider that returns `emptyMap()` first and guides only after a later load.
+
+### P2 — `AssetImage` passes dataset-supplied absolute URLs to Coil, contradicting the contract's §8.4 claim
+
+**Evidence:** `ui/screens/AssetImage.kt:29-38` — `assetModel()` explicitly returns any `http://`, `https://`, `file://`, `content://` string unchanged; only other strings become `file:///android_asset/…`. `HeroImage` (`:76`) and `ItemImage` (`:97`) feed it `hero.image` / `item.image` raw, and those fields are parsed without any scheme or host validation (`JsonLoader.kt:421-422`, `:559`). `DatasetStore.validate` checks versions, dates, id parity and cross-references but never inspects `image`/`portrait` values, and no test pins scheme handling. The consolidated contract §8.4 above states the opposite: *"`AssetImage` is restricted to bundled-relative or app-private file models (§11) so a dataset string cannot reach an arbitrary scheme/host."*
+
+**Impact:** A downloaded generation (or a future producer bug) carrying `"image": "https://tracker.example/x.png"` makes every render of that record issue a network request from the client — leaking usage/IP to a dataset-chosen host and breaking the offline, no-beacon posture — while `file://`/`content://` values read arbitrary local URIs into the UI. Today's bundled assets contain only relative paths and `scripts/datasets/build_image_assets.py` validates `https` hosts at build time, so this is an absent client-side control rather than an observed live defect.
+
+**Recommendation:** Enforce the contract in `assetModel()` (allow only bundled-relative paths for dataset-supplied fields, or an explicit host allowlist if remote images are intended) and add a unit test pinning rejected schemes; alternatively amend §8.4/§11 and the contract record above to describe the actual pass-through.
+
+### P3 — Auth `Working` state never exits after success; `AuthUiState.AwaitingApproval` is unreachable
+
+**Evidence:** `DatasetSessionManager.kt:80`, `:99` and `:177` set `AuthUiState.Working` (signIn, signUp and `adopt()` during `restore()`). The only other writers are failures (`Error`, `:77`, `:85-89`, `:96`, `:104-108`) and sign-out (`SignedOut`, `:60`, `:118`, `:186`); on the success path nothing ever replaces `Working`. `DatasetRuntime.kt:73-81` maps it to `authWorking`, and `screens/AccessGateScreen.kt:104-112` renders the "Contacting the server…" spinner card whenever `authWorking` is true (`:101` also hides the sign-in form). `DatasetSessionManager.kt:18` declares `data object AwaitingApproval : AuthUiState`, which is referenced nowhere in `app/src` — a state clearly meant for "signed in, waiting for the approval answer" is dead. No test drives `DatasetSessionManager` (grep of `app/src/test` for it is empty); `AccessGatingTest` passes `authWorking` as an explicit literal.
+
+**Impact:** After any successful auth operation, `authWorking` stays true for the life of the process unless an error or sign-out occurs. Whenever the approval answer is `DENIED` or `UNAVAILABLE` (revoked account, offline), the locked screen shows a permanent spinner next to the denial/unavailable card and keeps the sign-in form hidden. Retry and Sign-out remain usable, so this is misleading UI rather than a functional block.
+
+**Recommendation:** Set a terminal non-working state when the post-success check completes (`AwaitingApproval` while it is in flight), and add a test asserting `authWorking == false` after a successful signIn+check for Approved, Denied and Unavailable outcomes.
+
+### P3 — The 30-second recheck tick can clobber a concurrent merge emission
+
+**Evidence:** `DatasetRuntime.kt` runs two coroutines on `Dispatchers.Default`, i.e. concurrently: the `combine(coordinator.state, session.authState)` collector (`:73-81`) writes the fully merged value, while the freshness tick (`:86-92`, every `RECHECK_INTERVAL_MILLIS = 30_000`, `DatasetAccessCoordinator.kt:48`) does `val current = uiAccess.value; uiAccess.value = current.copy(phase = phaseOfAccess(coordinator.snapshot()))`. If the tick reads `current` before a merge write and writes after it, the merged `authWorking`/`authMessage` are reverted to pre-merge values. The phase itself re-derives on the next tick, but `authWorking`/`authMessage` only heal on the next coordinator/auth emission — which, in the stuck-`Working` case above, never comes.
+
+**Impact:** A rare interleaving (microsecond read→write window) that can keep the sign-in card hidden or the spinner shown incorrectly until an unrelated access emission; with the `Working` fix above the blast radius shrinks to one tick.
+
+**Recommendation:** Derive the tick from the same merge function (re-run `mergeAccessUiState` with the current coordinator snapshot and auth state) instead of `copy(phase=…)`, or serialize both writers on one dispatcher.
+
+### P3 — `WidgetOverlayService` can process start commands before `dataSnapshot` is initialized
+
+**Evidence:** `WidgetOverlayService.kt:42` declares `private lateinit var dataSnapshot`. `onCreate` returns early with `stopSelf()` when `!runtime.isApprovedNow()` (`:76-80`), before the assignment at `:86`. `onStartCommand` re-checks approval independently (`:104-107`); `stopSelf()` during `onCreate` does not cancel the already-queued start request, so if the background recheck flips approval to current between the two checks, `onStartCommand` proceeds to `dataSnapshot.guides` (`:115`, `:132`) and throws `UninitializedPropertyAccessException`.
+
+**Impact:** Narrow window (framework dispatch gap versus a recheck completing on another thread), but the crash path is real and the service fails to start the overlay until a later attempt. Distinct from the boot-receiver race above, which concerns the receiver returning before any answer exists.
+
+**Recommendation:** Assign `dataSnapshot` unconditionally (it is just `repository.snapshot`, safe when locked) or guard `onStartCommand` with `::dataSnapshot.isInitialized` (stop and return otherwise), and add a test that drives onCreate-not-approved → onStartCommand-approved.
+
+### P3 — Guide load failures are silent: no log, no diagnostics record
+
+**Evidence:** `model/Guides.kt:204-393` — `GuideLoader.load` wraps the whole parse in `runCatching { … }.getOrNull()` (`:393`) with no `onFailure`, no `Log` and no `DatasetDiagnosticsCollector` record, unlike `JsonLoader`, which logs and records (`JsonLoader.kt:508`, `:731`).
+
+**Impact:** A corrupt `guides/<role>/meta.json` silently drops the whole role guide. The Home missing-guide card appears, but the Settings diagnostics card never explains why and logcat is empty — the exact invisibility the diagnostics feature was built to remove.
+
+**Recommendation:** Route failures into `Log.e` plus `diagnostics.recordFileFailure("guides/<role>/…", …)` the way `JsonLoader` does, threading the collector through `GuideLoader.loadAll`.
+
+### P3 — The floating bubble can be dragged to the bottom half but is only ever restored to the top half
+
+**Evidence:** The drag (`widgets/JetOverlay.kt:304`, `moveWindow`) clamps `params.x` only for the expanded card; `params.y` has no clamp, so the bubble can be dropped anywhere, and `:288-292` persists that full position (`ScreenProfiles.kt:79` documents the y fraction as running 0 to 1). Restore clamps instead: `clampedOffset` (`:85-86`) applies `y.coerceIn(0, screenHeightPx / 2)` on every `show()` (`:492`) and rotation (`:495-496`).
+
+**Impact:** A bubble the user drags to the bottom jumps to the vertical middle after every overlay restart, service restart, or rotation into an orientation with a saved spot — contradicting both the save semantics and the overview's promise that the bubble "drags anywhere, docks to remembered positions per orientation" (`docs/main/overview.md:57`).
+
+**Recommendation:** Either clamp the drag to the range the restore enforces or restore with `0..height - bubbleHeight`; document the chosen range in `ScreenProfiles` and add a save→restore round-trip test.
+
+### P3 — Large hardcoded-English surface contradicts the localized-string criterion
+
+**Evidence:** 166 `R.string.` call sites coexist with at least 30 single-line `text = "` literals plus many hardcoded labels and content descriptions, for example: `SecuritySection.kt` ("SECURITY & INTEGRITY", "Checking…", "Run checks again", the `signalLabel`/`signerLine` verdict strings), `PatchNotesScreen.kt` (`PatchTab` labels, "Highlights", "HERO CHANGES (…)", "Testing Only"), `KnowledgeBaseScreen.kt` ("Knowledge Base", "Tap Back for all topics", "Topic X of Y"), `ItemsScreen.kt` (`ItemSort` labels), `Guides.kt:386` (`buffsLabel` "Blessings"/"Retribution"), the `DatasetUpdateCard`/`SettingsSections`/`HomeSections`/`HeroesScreen` chips, sorts and filters, and auth error strings held as literals in `DatasetSessionManager.kt:77-108`. Only `res/values/strings.xml` exists (no other locale; `values-night` holds themes only), so nothing is currently untranslated — but any future locale cannot cover this surface, and two copy systems must be maintained.
+
+**Impact:** The app is only partially localized against the review criterion "no hardcoded user-visible strings"; a future locale would silently miss Settings/Home/AccessGate/Heroes chrome, patch/KB copy and accessibility descriptions. Nothing recorded above covers localization.
+
+**Recommendation:** Decide one strategy (document English-only, or migrate user-visible literals to `strings.xml`, starting with Settings/Home/AccessGate/Heroes chrome and all `contentDescription`s, and move auth copy out of `DatasetSessionManager`).
+
+### P4 — `DatasetStore.versionStatuses()` re-parses the whole generation on every update-card expand
+
+**Evidence:** `DatasetStore.kt:104-126` reads each of the nine primary files in full and then reads and parses every sidecar just to extract `updated`; triggered from `DatasetUpdateCard.kt:76` on every expand of the update card (on `Dispatchers.IO`, so not a jank issue).
+
+**Impact:** Roughly the entire ~2 MB generation is re-read and re-parsed per expand, growing with the generation; wasteful but not a correctness bug.
+
+**Recommendation:** Read only the date key (stream scan) or cache the parsed `updated` per path behind a file-mtime guard.
+
+### P4 — Sign-in form submits blank input without client-side validation
+
+**Evidence:** `AccessGateScreen.kt:171-215` passes raw `email`/`password` to `onSignIn`/`onSignUp`, and the submit button is never disabled for empty fields. Pre-check messages exist (`DatasetSessionManager.kt:77`, `:96`), so an empty form produces an error card rather than bad handling. Distinct from the `rememberSaveable` password P2 above, which concerns saving rather than validation.
+
+**Recommendation:** Disable submit until `email.isNotBlank() && password.length >= 6` (mirroring the regex), or validate inline before dispatch.
+
+### P4 — Installed dataset updates are never applied in-process
+
+**Evidence:** `DatasetUpdateCard` reports an installed generation and instructs the user to force-stop to apply it; `GameDataRepository.load()` early-returns when already loaded, and nothing reloads the repository after `PrivateDatasetInstaller.update()` succeeds during the session.
+
+**Impact:** Disclosed in the UI rather than hidden, but the app downloads, validates and commits a new generation and then keeps rendering the old one until process death.
+
+**Recommendation:** Make the choice deliberate — reload on the next approval emission, or expose an explicit "restart to apply" action instead of a force-stop instruction.
+
+### P4 — Broad R8 keep of the entire widgets package
+
+**Evidence:** `proguard-rules.pro:8` has `-keep class com.mlbb.plus.ui.widgets.** { *; }` (all classes, all members). `JetOverlay`/`OverlayLifecycleOwner` are instantiated statically from `WidgetOverlayService`, which is itself kept (`:5`), so R8 would trace them; the navigation `@Serializable` keeps are appropriately targeted.
+
+**Impact:** Renaming and member shrinking are forfeited across the overlay package (size and reverse-engineering surface), against the narrow-keeps criterion; not recorded above.
+
+**Recommendation:** Verify with an R8 run (impossible here without Java), narrow to classes actually created reflectively if any, and keep the comment honest about why each keep exists.
+
+### P4 — Stale `INTERNET` permission comment
+
+**Evidence:** `AndroidManifest.xml:11-12` — "Optional user-triggered refresh for the bundled JSON datasets. Core app use stays offline." Since private delivery, every launch requires network (session restore, access check, approval recheck, updater).
+
+**Recommendation:** Update the comment to state that networking is required every launch (consistent with the stale-docs findings above).
+
+### P4 — `AppButton` loading spinner uses the enabled content color on the disabled pill
+
+**Evidence:** `components/AppComponents.kt:98-113` — the gold gradient is applied only when `enabled && !loading`; otherwise Material 3's default disabled container paints, while the loading spinner is hardcoded `color = MaterialTheme.colorScheme.onPrimary` (the enabled content color) instead of the disabled content color.
+
+**Impact:** Spinner/text contrast on the grey disabled pill is off-token, worst in light theme; cosmetic.
+
+### P4 — `build.gradle.kts` comment documents the wrong override property name
+
+**Evidence:** `app/build.gradle.kts:175` says override with `-PdatsetApiBase=...` (missing an "a"); the property actually read at `:176` is `datasetApiBase`, so anyone copying the comment gets a silent no-op.
+
+**Recommendation:** Fix the comment typo.
+
+### Addendum to the locked-Settings P2 (same root cause — not a new finding)
+
+**Evidence:** The locked-Settings P2 above records that `AppRoot` replaces the entire `AppNavHost` with `AccessGate` while locked (`AppRoot.kt:226-239`). Consequences it does not spell out, all confirmed: `AppNavHost.kt:80-88` computes `canShowDataset` and builds a `LockedDestinationSlot`, and every protected destination wraps content in `Protected(canShowDataset, locked)` — but `AppNavHost` only composes when `canShowDataset` is already true, so it is a constant `true` inside and the `Protected`/`LockedDestination` machinery (including its KDoc "restored back stacks and deep links land here too", `AccessGateScreen.kt:221-224`) can never fire in production. `HomeScreen.kt:62` declares `hasDatasetAccess: Boolean = true` and never reads it (single occurrence in main; no test references it either).
+
+**Impact:** No security hole — the shell gate is strictly stronger — but comments claim a per-destination enforcement (the contract §8.3 wording in `AppNavHost.kt:77-79`) that cannot occur, and the dead layer will confuse the fix for the P2 above: when Home/Settings are kept composed while locked, this layer must become real or be deleted deliberately.
+
+### Candidates reviewed and excluded as already documented
+
+| Candidate | Why excluded |
+|---|---|
+| `PrivateDatasetInstaller` dead staging directory + all-files-in-memory buffering | The whole-file-buffering P2 above records it verbatim |
+| `rememberSaveable` password, sign-in card unmount during auth | The password P2 above |
+| Main-thread session restore / dataset parsing in Activity and service | The session-restore P1 and parsing P2 above |
+| Boot-receiver approval race | The boot-receiver P2 above |
+| Locked Settings tab not composed; `access == null` fail-open in Settings | The locked-Settings P2 above (new detail recorded separately above) |
+| Updater log lines as a logging concern | Documented rationale in the updater |
+| POST_NOTIFICATIONS never requested | Documented in setup/history |
+| `WidgetBootReceiver` roleType default | Service fallback at `WidgetOverlayService.kt:113-117` |
+| Atomic install, whole-file buffering, APK-bundle fallback, stale docs vs private delivery, mutable third-party action pin, Rone attribution | Listed P2s / second-pass items above |
+| `retry()` reaching a synchronous refresh on the main thread | Recorded in the session-restore P1 evidence |
+
+### Candidates investigated and retracted
+
+- `HeroDetailScreen.academyMeta` "dead variable" — it gates the API source link (`HeroDetailScreen.kt:665-669`); used.
+- `AppButton` "transparent container when disabled" — M3 `disabledContainerColor` still paints; only the gradient is skipped (residual contrast nit recorded as P4 above).
+- Bottom-bar taps while locked crashing navigation — the bottom bar is part of `AppShell`, which is not composed while locked; no path exists.
+- `KnowledgeBaseScreen.entries.first()` crash — `KnowledgeBaseData.entries` is a compile-time non-empty list.
+
+### Third-pass verification and limits
+
+- Static review only — no Java/JDK in the environment, so the Gradle build and the 56 unit-test files could not be executed; this is the same limitation recorded above. The behavioral findings (playstyle restore, stuck `Working` state, service `lateinit` race, bubble round-trip) are each reproducible with a focused test as described in their recommendations.
+- The playstyle-restore and stuck-`Working` findings are masked by current tests (guides injected pre-load; `authWorking` passed as a literal), noted in their evidence.
+- No product code, workflows or Supabase resources were changed or written during this pass; only this document is updated.
+
 
 ---
 

@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts.ci import review
 
@@ -31,12 +31,17 @@ class ReviewTests(unittest.TestCase):
         )
         self.assertEqual((code, output), (0, ""))
 
-    def test_timeout_is_a_failure(self):
-        with patch.object(review.subprocess, "run", side_effect=subprocess.TimeoutExpired("scanner", 1)):
+    def test_timeout_is_a_failure_and_stops_process_group(self):
+        process = Mock(pid=12345)
+        process.wait.side_effect = [subprocess.TimeoutExpired("scanner", 1), None]
+        with patch.object(review.subprocess, "Popen", return_value=process), \
+                patch.object(review.os, "killpg") as kill:
             self.assertEqual(review.invoke(["scanner"], timeout=1, env={}), (124, ""))
+        if os.name == "posix":
+            kill.assert_called_once_with(12345, review.signal.SIGKILL)
 
     def test_missing_executable_is_not_a_pass(self):
-        with patch.object(review.subprocess, "run", side_effect=FileNotFoundError):
+        with patch.object(review.subprocess, "Popen", side_effect=FileNotFoundError):
             self.assertEqual(review.invoke(["scanner"], timeout=1, env={}), (126, ""))
 
     def test_missing_scanners_are_explicitly_unavailable(self):
@@ -112,6 +117,125 @@ class ReviewTests(unittest.TestCase):
                 patch.object(review, "scanner_checks") as scanners, contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(review.main(["--base", "missing"]), 2)
         scanners.assert_not_called()
+
+
+class ReviewCliTests(unittest.TestCase):
+    def parse_error(self, arguments):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+            review.parse_args(arguments)
+        self.assertEqual(error.exception.code, 2)
+
+    def test_list_and_tool_modes_need_no_base(self):
+        self.assertTrue(review.parse_args(["--list-checks"]).list_checks)
+        self.assertTrue(review.parse_args(["--check-tools"]).check_tools)
+        self.parse_error([])
+        self.parse_error(["--dry-run"])
+
+    def test_selection_is_explicit_repeatable_and_validated(self):
+        args = review.parse_args(["--base", "HEAD", "--only", "ruff,assets", "--only", "node-tests"])
+        self.assertEqual(args.selected, {"ruff", "assets", "node-tests"})
+        self.assertNotIn("semgrep", review.parse_args(["--base", "HEAD", "--skip", "semgrep"]).selected)
+        self.parse_error(["--base", "HEAD", "--only", "unknown"])
+        self.parse_error(["--base", "HEAD", "--only", "ruff,"])
+        self.parse_error(["--base", "HEAD", "--only", "ruff", "--skip", "assets"])
+        self.parse_error(["--bas", "HEAD"])
+
+    def test_timeout_overrides_are_bounded_and_unique(self):
+        args = review.parse_args(["--base", "HEAD", "--timeout", "120", "--check-timeout", "assets=10"])
+        self.assertEqual(args.timeouts, {"assets": 10})
+        for extra in (
+            ["--timeout", "0"], ["--timeout", "86401"], ["--timeout", "1.5"],
+            ["--check-timeout", "other=2"], ["--check-timeout", "ruff=-1"],
+            ["--check-timeout", "ruff=2", "--check-timeout", "ruff=3"],
+        ):
+            self.parse_error(["--base", "HEAD", *extra])
+
+    def test_conflicting_fetch_modes_fail_before_any_execution(self):
+        fetch = ["--fetch-skill", "--skill-source", "https://github.com/o/r",
+                 "--skill-ref", "a" * 40, "--skill-name", "skill"]
+        self.parse_error(["--base", "HEAD", "--offline", *fetch])
+        self.parse_error(["--check-tools", *fetch])
+        self.parse_error(["--base", "HEAD", "--fetch-skill"])
+        self.parse_error(["--base", "HEAD", "--skill-name", "skill"])
+        self.parse_error(["--base", "HEAD", *fetch[:-3], "main", "--skill-name", "skill"])
+
+    def test_list_checks_never_launches_processes(self):
+        with patch.object(review, "invoke") as invoke, patch.object(review, "comparison") as comparison, \
+                contextlib.redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(review.main(["--list-checks", "--format", "json"]), 0)
+        self.assertEqual(len(json.loads(stdout.getvalue())["checks"]), len(review.CHECKS))
+        invoke.assert_not_called()
+        comparison.assert_not_called()
+
+    def test_partial_and_dry_runs_cannot_pass_as_complete(self):
+        args = review.parse_args(["--base", "HEAD", "--dry-run", "--only", "ruff"])
+        with patch.object(review, "invoke") as invoke:
+            results = review.execute_checks(args, {}, {})
+        invoke.assert_not_called()
+        self.assertEqual(len(results), len(review.CHECKS))
+        self.assertEqual(review.report_exit(results), 2)
+        self.assertEqual(next(x for x in results if x["id"] == "ruff")["status"], "planned")
+        self.assertEqual(next(x for x in results if x["id"] == "assets")["status"], "skipped")
+        self.assertEqual(review.report_exit([]), 2)
+
+    def test_fail_fast_records_remaining_checks_as_skipped(self):
+        args = review.parse_args(["--base", "HEAD", "--fail-fast"])
+        with patch.object(review, "check", return_value={"name": "diff", "status": "failed"}) as check, \
+                patch.object(review, "scanner_checks") as scanners:
+            results = review.execute_checks(args, {"merge_base_sha": "a" * 40}, {})
+        check.assert_called_once()
+        scanners.assert_not_called()
+        self.assertEqual(review.report_exit(results), 1)
+        self.assertTrue(all(x["status"] == "skipped" for x in results[1:]))
+
+    def test_per_check_timeout_reaches_executor(self):
+        args = review.parse_args(["--base", "HEAD", "--only", "assets", "--check-timeout", "assets=17"])
+        with patch.object(review, "check", return_value={"name": "assets", "status": "passed"}) as check:
+            review.execute_checks(args, {"merge_base_sha": "a" * 40}, {})
+        self.assertEqual(check.call_args.args[-1], 17)
+
+    def test_output_must_stay_inside_ignored_build_tree(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)):
+            self.assertEqual(review.output_directory("build/custom"), Path(temp, "build/custom"))
+            for value in (".", "build", "build/../docs", "../outside", "/tmp"):
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    review.output_directory(value)
+            Path(temp, "build").symlink_to(Path(temp).parent, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                review.output_directory(None)
+
+    def test_atomic_report_replace_does_not_follow_report_symlink(self):
+        report = {
+            "generated_at": "now", "comparison": {"head_sha": "a" * 40, "merge_base_sha": "b" * 40},
+            "checks": [], "skill": {"path": "skill", "sha256": "c" * 64},
+        }
+        with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)):
+            directory = Path(temp, "build/review")
+            directory.mkdir(parents=True)
+            victim = Path(temp, "untouched")
+            victim.write_text("original")
+            (directory / "report.md").symlink_to(victim)
+            review.write_reports(report)
+            self.assertEqual(victim.read_text(), "original")
+            self.assertFalse((directory / "report.md").is_symlink())
+            self.assertEqual((directory / "report.md").stat().st_mode & 0o777, 0o600)
+
+    def test_fetch_rejects_malformed_metadata_without_traceback(self):
+        for data in ([], None, {"read_this_file": 123}):
+            response = {"ok": True, "provenance": {"commit_sha": "a" * 40, "source_repo": "o/r"}, "data": data}
+            with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
+                    patch.object(review.shutil, "which", return_value="/drafnir"), \
+                    patch.object(review, "invoke", return_value=(0, json.dumps(response))):
+                result = review.fetch_skill("https://github.com/o/r", "a" * 40, "skill", {}, 10)
+            self.assertEqual(result["status"], "failed")
+
+    def test_json_setup_error_is_machine_readable(self):
+        with patch.object(review, "comparison", side_effect=ValueError("private output")), \
+                contextlib.redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(review.main(["--base", "missing", "--format", "json"]), 2)
+        response = json.loads(stdout.getvalue())
+        self.assertEqual(response["exit_code"], 2)
+        self.assertNotIn("private output", stdout.getvalue())
 
 
 if __name__ == "__main__":

@@ -13,6 +13,52 @@ tests. It includes eligible untracked files in scanner scope; whitespace checks 
 tracked changes only. It does not scan all Git history or ignored files. It never runs
 Gradle, probes, publishers or downloaded skill scripts. No hosted LLM is invoked.
 
+## CLI flags
+
+```sh
+# No checks, scans or network access; prints stable check IDs.
+python3 review.py --list-checks
+
+# Version/runtime diagnostics only, no base needed. This is NOT a completed review.
+python3 review.py --check-tools --format json
+
+# Plan only; reads local Git metadata but executes no checks and makes no skill requests.
+python3 review.py --base origin/main --dry-run
+
+# Focused/partial scan: explicit skips are recorded and exit status remains incomplete.
+python3 review.py --base origin/main --only ruff,assets --offline
+python3 review.py --base origin/main --skip node-tests --fail-fast
+
+# Override slow checks; all timeouts are positive whole seconds, at most 86400.
+python3 review.py --base origin/main --timeout 300 --check-timeout python-tests=600
+
+# JSON on stdout, with both JSON/Markdown reports still written to a safe ignored directory.
+python3 review.py --base origin/main --format json --output-dir build/review/manual
+```
+
+| Flag | Behavior |
+|---|---|
+| `--base REV` | Required for review/dry-run; uses the local merge base, no fetch |
+| `--list-checks` | Lists IDs without executing tools or creating reports |
+| `--check-tools` | Checks selected scanner versions/runtime presence, not the tests themselves |
+| `--dry-run` | Records planned/skipped checks; returns incomplete (2), never success |
+| `--only IDS` / `--skip IDS` | Mutually exclusive, repeatable comma-separated IDs; typos/empty IDs rejected |
+| `--timeout SECONDS` | Default per-check timeout (300); scanner version probe capped at 30 seconds |
+| `--check-timeout ID=SECONDS` | Per-check override; accepts `drafnir` too; duplicate/unknown IDs rejected |
+| `--fail-fast` | Stops after the first failed/unavailable check and records the remaining checks as skipped |
+| `--offline` | Rejects skill fetching; local tests/tools still execute, **not an OS network sandbox** |
+| `--format text|json` | Console output only; JSON is one machine-readable object without raw scanner output |
+| `--output-dir PATH` | Must resolve below repo `build/`, not at its root; escaping/symlinked build paths rejected |
+| `--fetch-skill` + skill flags | Explicit GitHub opt-in, full commit pin required; conflicts with offline/tools/list modes |
+| `--version` / `--help` | Version or complete usage |
+
+Check IDs: `diff`, `ruff`, `gitleaks`, `actionlint`, `semgrep`, `python-tests`, `assets`, `node-tests`.
+Reports contain a unique run ID and mode. `review_complete` is true only when **all**
+automated checks run and pass in review mode; agent review and Android checks remain separate.
+Full-worktree checks are intentionally retained instead of a misleading diff-only security scan.
+Timeouts kill the check's process group on POSIX; interrupts return 130. Windows cleanup
+terminates the direct process only. Partial scans never qualify as a full review.
+
 ## Explicit installation
 
 Install tools yourself in an isolated environment and activate it before running:
@@ -57,12 +103,13 @@ fetch step. Directory safety still depends on the installed, reviewed Drafnir ve
 
 ## Results
 
-- `0`: automated local checks passed; **agent review still pending**.
+- `0`: all automated review checks passed, or the requested list/tool diagnostic succeeded. Inspect `mode` and `review_complete`; **agent review remains pending**.
 - `1`: at least one check failed (includes tool errors/timeouts).
-- `2`: setup error or one or more checks unavailable/version-mismatched.
+- `2`: setup error, dry-run, skipped/planned check, or unavailable/version-mismatched tool.
+- `130`: interrupted; no successful review.
 
-Reports are ignored `build/review/report.md` and `.json`, written with owner-only file
-permissions. Raw scanner stdout/stderr is discarded to avoid leaking credentials/source;
+Reports are ignored `build/review/report.md` and `.json`, written atomically with owner-only file
+permissions from creation. Existing report symlinks are replaced, not followed. Raw scanner stdout/stderr is discarded to avoid leaking credentials/source;
 rerun a failed check privately to investigate. Reports are overwritten each run; setup errors
 may leave a prior report, so always check process exit status, timestamp and comparison SHA.
 Source-controlled tests are executable code: only run against a trusted working tree.

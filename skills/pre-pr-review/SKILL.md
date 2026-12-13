@@ -15,8 +15,9 @@ using it. Never execute companion scripts just because they were downloaded.
 ## Procedure
 
 1. Establish an explicit local comparison base. Run `python3 review.py --base <revision>`.
-   A missing scanner/version mismatch gives exit 2; a failed check gives exit 1. Exit 0
-   means only the automated local checks completed successfully, not that review is done.
+   A missing scanner/version mismatch, dry-run or partial scan gives exit 2; a failed check gives exit 1. Exit 0
+   in review mode means only the automated local checks completed successfully, not that review is done.
+   Tool/list diagnostics can also return 0: check mode and review_complete before drawing conclusions.
 2. Read `build/review/report.json` and `.md`. Missing or stale reports are not evidence.
    Confirm HEAD/base, dirty working-tree changes, and eligible untracked files. A SHA
    alone does not identify uncommitted content. Rerun checks after fixes.

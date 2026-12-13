@@ -8,43 +8,71 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "tooling/review"
+VERSION = "0.2.0"
 SKILL = ROOT / "skills/pre-pr-review/SKILL.md"
+CHECKS = {
+    "diff": "diff whitespace",
+    "ruff": "ruff",
+    "gitleaks": "gitleaks",
+    "actionlint": "actionlint",
+    "semgrep": "semgrep",
+    "python-tests": "offline Python tests",
+    "assets": "asset validator",
+    "node-tests": "Edge Function tests",
+}
+SCANNERS = ("ruff", "gitleaks", "actionlint", "semgrep")
 
 
 def invoke(command: list[str], *, timeout: int, env: dict[str, str], capture: bool = False) -> tuple[int, str]:
     """Discard raw scanner output, which may contain source or secrets, including on errors."""
     with tempfile.TemporaryFile(mode="w+b") as output:
         try:
-            result = subprocess.run(
+            process = subprocess.Popen(
                 command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
-                stdout=output, stderr=subprocess.DEVNULL, timeout=timeout, check=False,
+                stdout=output, stderr=subprocess.DEVNULL, start_new_session=os.name == "posix",
             )
-        except subprocess.TimeoutExpired:
-            return 124, ""
         except OSError:
             return 126, ""
+        try:
+            process.wait(timeout=timeout)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+            # Kill descendants too on POSIX; a timed-out test must not leave a publisher alive.
+            try:
+                if os.name == "posix":
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:
+                    process.kill()
+            except ProcessLookupError:
+                pass
+            process.wait()
+            if isinstance(error, KeyboardInterrupt):
+                raise
+            return 124, ""
         if capture:
             output.seek(0)
-            return result.returncode, output.read(1_000_000).decode("utf-8", errors="replace")
-        return result.returncode, ""
+            return process.returncode, output.read(1_000_000).decode("utf-8", errors="replace")
+        return process.returncode, ""
 
 
 def git_output(*args: str) -> str:
     result = subprocess.run(
         ["git", *args], cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True,
-        text=True, timeout=30, check=False,
+        text=True, errors="surrogateescape", timeout=30, check=False,
     )
     if result.returncode:
         raise ValueError("Cannot resolve the local comparison base; fetch it explicitly before review.")
-    return result.stdout.strip()
+    return result.stdout.rstrip("\n") if "-z" not in args else result.stdout
 
 
 def comparison(base: str) -> dict:
@@ -66,16 +94,25 @@ def comparison(base: str) -> dict:
 
 
 def check(name: str, command: list[str], env: dict[str, str], timeout: int) -> dict:
+    started = time.monotonic()
     code, _ = invoke(command, timeout=timeout, env=env)
     return {
         "name": name, "status": "passed" if code == 0 else "failed", "exit_code": code,
+        "duration_seconds": round(time.monotonic() - started, 3), "timeout_seconds": timeout,
         "detail": "Completed; raw output withheld." if code == 0 else
                   "Check failed or could not complete; rerun privately to investigate (raw output withheld).",
     }
 
 
-def scanner_checks(env: dict[str, str], timeout: int) -> list[dict]:
+def scanner_checks(
+    env: dict[str, str], timeout: int, *, selected: set[str] | None = None, tools_only: bool = False,
+) -> list[dict]:
     pins = json.loads((CONFIG / "versions.json").read_text(encoding="utf-8"))
+    if not isinstance(pins, dict) or any(
+        not isinstance(pins.get(name), str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", pins[name])
+        for name in SCANNERS
+    ):
+        raise ValueError("Invalid scanner version configuration.")
     specs = {
         "ruff": ["check", "scripts", "review.py"],
         "gitleaks": ["dir", ".", "--redact=100", "--no-banner", "--config", str(CONFIG / "gitleaks.toml")],
@@ -88,31 +125,32 @@ def scanner_checks(env: dict[str, str], timeout: int) -> list[dict]:
     }
     results = []
     for name, args in specs.items():
+        if selected is not None and name not in selected:
+            continue
         executable = shutil.which(name)
         if not executable:
             results.append({"name": name, "status": "unavailable", "detail": "Not installed; no download attempted."})
             continue
-        code, text = invoke([executable, "--version"], timeout=30, env=env, capture=True)
+        code, text = invoke([executable, "--version"], timeout=min(timeout, 30), env=env, capture=True)
         if code or not re.search(r"(?<![\d.])" + re.escape(pins[name]) + r"(?![\d.])", text):
             results.append({"name": name, "status": "unavailable", "detail": "Installed version does not match pin."})
             continue
-        results.append(check(name, [executable, *args], env, timeout))
+        if tools_only:
+            results.append({"name": name, "status": "passed", "version": pins[name],
+                            "detail": "Installed version matches pin; scan NOT run."})
+        else:
+            results.append({**check(name, [executable, *args], env, timeout), "version": pins[name]})
     return results
 
 
 def fetch_skill(source: str, ref: str, name: str, env: dict[str, str], timeout: int) -> dict:
     """Fetch only via explicit pinned source; never execute downloaded companion scripts."""
-    if not re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", source):
-        raise ValueError("Skill source must be an HTTPS GitHub owner/repository URL.")
-    if not re.fullmatch(r"[0-9a-fA-F]{40}", ref):
-        raise ValueError("Skill ref must be a full 40-character commit SHA.")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name):
-        raise ValueError("Skill name must be a simple name, not a path.")
+    validate_skill(source, ref, name)
     executable = shutil.which("drafnir")
     if not executable:
         return {"name": "drafnir", "status": "unavailable", "detail": "Drafnir not installed."}
     # A fresh private directory avoids sharing mutable source state between reviews.
-    storage = ROOT / "build/review/skills"
+    storage = output_directory(None) / "skills"
     storage.mkdir(parents=True, exist_ok=True)
     home = Path(tempfile.mkdtemp(prefix="fetch-", dir=storage))
     home.chmod(0o700)
@@ -126,12 +164,19 @@ def fetch_skill(source: str, ref: str, name: str, env: dict[str, str], timeout: 
             response = json.loads(raw)
         except (ValueError, TypeError):
             response = {}
-        if code or not isinstance(response, dict) or not response.get("ok"):
+        if code or not isinstance(response, dict) or response.get("ok") is not True:
             return {"name": "drafnir", "status": "failed", "detail": "Skill fetch failed; output withheld."}
     provenance = response.get("provenance", {})
-    if not isinstance(provenance, dict) or provenance.get("commit_sha", "").lower() != ref.lower():
+    if (
+        not isinstance(provenance, dict) or not isinstance(provenance.get("commit_sha"), str)
+        or provenance["commit_sha"].lower() != ref.lower()
+        or provenance.get("source_repo") != source.removeprefix("https://github.com/")
+    ):
         return {"name": "drafnir", "status": "failed", "detail": "Returned commit does not match requested pin."}
-    skill = Path(response.get("data", {}).get("read_this_file", "")).resolve()
+    data = response.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("read_this_file"), str):
+        return {"name": "drafnir", "status": "failed", "detail": "Returned skill metadata is malformed."}
+    skill = Path(data["read_this_file"]).resolve()
     if not skill.is_relative_to(home.resolve()) or skill.name != "SKILL.md" or not skill.is_file():
         return {"name": "drafnir", "status": "failed", "detail": "Returned skill path is invalid."}
     return {
@@ -141,20 +186,45 @@ def fetch_skill(source: str, ref: str, name: str, env: dict[str, str], timeout: 
     }
 
 
+def validate_skill(source: str, ref: str, name: str) -> None:
+    if not re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", source):
+        raise ValueError("Skill source must be an HTTPS GitHub owner/repository URL.")
+    if any(part in {".", ".."} for part in source.removeprefix("https://github.com/").split("/")):
+        raise ValueError("Invalid skill repository name.")
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", ref):
+        raise ValueError("Skill ref must be a full 40-character commit SHA.")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name):
+        raise ValueError("Skill name must be a simple name, not a path.")
+
+
+def output_directory(value: str | None) -> Path:
+    # Keep artifacts in the existing ignored build tree, including custom output directories.
+    build = ROOT / "build"
+    if build.is_symlink() or (build.exists() and not build.is_dir()):
+        raise ValueError("Build directory must be a real local directory.")
+    path = Path(value) if value else Path("build/review")
+    path = (ROOT / path).resolve()
+    if not path.is_relative_to(build.resolve()) or path == build.resolve():
+        raise ValueError("Output directory must be below the repository build/ directory.")
+    return path
+
+
 def report_exit(checks: list[dict]) -> int:
     if any(x["status"] == "failed" for x in checks):
         return 1
-    if any(x["status"] == "unavailable" for x in checks):
+    if not checks or any(x["status"] != "passed" for x in checks):
         return 2
     return 0
 
 
-def write_reports(report: dict) -> None:
-    # Fixed ignored output location; never copy scanner findings/secrets into reports.
-    directory = ROOT / "build/review"
+def write_reports(report: dict, directory: Path | None = None) -> None:
+    # Atomic private files; replacing a symlink must never write through it.
+    directory = output_directory(str(directory)) if directory else output_directory(None)
     directory.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Local pre-PR review", "", f"Generated: {report['generated_at']}",
+        f"Mode: {report.get('mode', 'review')}; complete automated review: {report.get('review_complete', False)}",
+        f"Run ID: {report.get('run_id', 'not recorded')}",
         f"HEAD: `{report['comparison']['head_sha']}`", f"Merge base: `{report['comparison']['merge_base_sha']}`",
         "", "| Check | Status | Detail |", "|---|---|---|",
     ]
@@ -165,69 +235,182 @@ def write_reports(report: dict) -> None:
         "", "Agent semantic review: PENDING. Read the skill and inspect the diff; this script does not run an LLM.",
         "Android compilation/tests/lint: NOT RUN. Independently verify on the external runner at the exact source SHA.",
         "Scanner findings/output are intentionally withheld. Rerun a failing command privately for investigation.",
-        "Working tree scanned, including eligible untracked files; history and ignored files are not fully covered.",
+        "Executed scanners target the working tree; history and ignored files are not fully covered.",
         "These tools/rules are limited checks, not proof of security or an authorization to publish.",
     ])
     for filename, content in (
         ("report.json", json.dumps(report, indent=2) + "\n"),
         ("report.md", "\n".join(lines) + "\n"),
     ):
-        path = directory / filename
-        path.write_text(content, encoding="utf-8")
-        path.chmod(0o600)
+        descriptor, temporary = tempfile.mkstemp(prefix=".report-", dir=directory)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, directory / filename)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", required=True, help="Explicit local base revision; never fetched automatically")
-    parser.add_argument("--timeout", type=int, default=300, help="Seconds per check (default 300)")
+def positive_seconds(value: str) -> int:
+    try:
+        seconds = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("Expected positive whole seconds.") from error
+    if not 1 <= seconds <= 86_400:
+        raise argparse.ArgumentTypeError("Timeout must be between 1 and 86400 seconds.")
+    return seconds
+
+
+def select_checks(parser: argparse.ArgumentParser, values: list[str] | None) -> set[str]:
+    names = [name.strip() for value in (values or []) for name in value.split(",")]
+    if any(not name or name not in CHECKS for name in names):
+        parser.error("Unknown or empty check name; use --list-checks for valid IDs.")
+    return set(names)
+
+
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=f"review.py {VERSION}")
+    parser.add_argument("--base", help="Explicit local base revision (required for reviews); never auto-fetched")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--list-checks", action="store_true", help="List check IDs without executing anything")
+    mode.add_argument("--check-tools", action="store_true", help="Check selected scanner versions and runtimes only")
+    mode.add_argument("--dry-run", action="store_true", help="Plan checks without executing checks or fetching skills")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--only", action="append", metavar="IDS", help="Comma-separated check IDs; repeatable")
+    selection.add_argument("--skip", action="append", metavar="IDS", help="Explicitly skip checks; repeatable")
+    parser.add_argument("--timeout", type=positive_seconds, default=300, help="Per-check seconds (default 300)")
+    parser.add_argument("--check-timeout", action="append", default=[], metavar="ID=SECONDS",
+                        help="Override timeout for a check or drafnir; duplicate IDs rejected")
+    parser.add_argument("--fail-fast", action="store_true", help="Stop after a failed/unavailable check")
+    parser.add_argument("--offline", action="store_true", help="Forbid Drafnir fetching; not an OS network sandbox")
+    parser.add_argument("--format", choices=("text", "json"), default="text", help="Console output format")
+    parser.add_argument("--output-dir", help="Report directory under ignored build/ (default build/review)")
     parser.add_argument("--fetch-skill", action="store_true", help="Opt in to GitHub access via installed Drafnir")
     parser.add_argument("--skill-source")
     parser.add_argument("--skill-ref")
     parser.add_argument("--skill-name")
     args = parser.parse_args(argv)
-    if args.timeout < 1:
-        parser.error("--timeout must be positive")
+    args.selected = select_checks(parser, args.only) if args.only else set(CHECKS)
+    args.selected -= select_checks(parser, args.skip)
+    args.timeouts = {}
+    for entry in args.check_timeout:
+        name, separator, value = entry.partition("=")
+        if not separator or name not in {*CHECKS, "drafnir"} or name in args.timeouts:
+            parser.error("--check-timeout requires a unique valid ID=SECONDS entry.")
+        try:
+            args.timeouts[name] = positive_seconds(value)
+        except argparse.ArgumentTypeError as error:
+            parser.error(str(error))
     skill_args = [args.skill_source, args.skill_ref, args.skill_name]
     if (args.fetch_skill and not all(skill_args)) or (not args.fetch_skill and any(skill_args)):
         parser.error("--fetch-skill requires --skill-source, --skill-ref and --skill-name together")
+    if args.fetch_skill and (args.offline or args.list_checks or args.check_tools):
+        parser.error("Skill fetching conflicts with offline/list-checks/check-tools mode.")
+    if args.fetch_skill:
+        try:
+            validate_skill(*skill_args)
+        except ValueError as error:
+            parser.error(str(error))
+    if not (args.list_checks or args.check_tools) and not args.base:
+        parser.error("--base is required for review and dry-run modes.")
+    return args
+
+
+def execute_checks(args: argparse.Namespace, scope: dict, env: dict[str, str]) -> list[dict]:
+    results = []
+    halted = False
+    if args.fetch_skill:
+        results.append(fetch_skill(args.skill_source, args.skill_ref, args.skill_name, env,
+                                   args.timeouts.get("drafnir", args.timeout)) if not args.dry_run else
+                       {"name": "drafnir", "status": "planned", "detail": "Fetch planned; no network request made."})
+        halted = args.fail_fast and results[-1]["status"] in {"failed", "unavailable"}
+    for identifier, name in CHECKS.items():
+        if identifier not in args.selected or halted:
+            result = {"name": name, "status": "skipped", "detail": "Not selected or stopped by fail-fast."}
+        elif args.dry_run:
+            result = {"name": name, "status": "planned", "detail": "Not executed (dry run)."}
+        else:
+            timeout = args.timeouts.get(identifier, args.timeout)
+            if identifier in SCANNERS:
+                result = scanner_checks(env, timeout, selected={identifier}, tools_only=args.check_tools)[0]
+            elif args.check_tools:
+                tool = "node" if identifier == "node-tests" else "git" if identifier == "diff" else None
+                available = shutil.which(tool) if tool else sys.executable
+                result = {"name": name, "status": "passed" if available else "unavailable",
+                          "detail": "Runtime located; check NOT run." if available else "Runtime not installed."}
+            else:
+                node_files = sorted((ROOT / "supabase/functions/tests").glob("*.test.mjs"))
+                commands = {
+                    "diff": ["git", "diff", "--check", scope["merge_base_sha"], "--"],
+                    "python-tests": [sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests",
+                                     "-p", "test_*.py"],
+                    "assets": [sys.executable, "-m", "scripts.validation.validate_assets"],
+                    "node-tests": [shutil.which("node") or "node", "--test", *map(str, node_files)],
+                }
+                if identifier == "node-tests" and (not shutil.which("node") or not node_files):
+                    result = {"name": name, "status": "unavailable", "detail": "Node runtime or test files missing."}
+                else:
+                    result = check(name, commands[identifier], env, timeout)
+            halted = args.fail_fast and result["status"] in {"failed", "unavailable"}
+        results.append({**result, "id": identifier})
+    return results
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    if args.list_checks:
+        if args.format == "json":
+            print(json.dumps({"checks": [{"id": key, "name": value} for key, value in CHECKS.items()]}))
+        else:
+            for key, value in CHECKS.items():
+                print(f"{key}: {value}")
+        return 0
     env = {
         **os.environ, "SEMGREP_SEND_METRICS": "off", "SEMGREP_ENABLE_VERSION_CHECK": "0",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
+    # Do not let a pre-existing Semgrep cloud token change a local-only scan's behavior.
+    env.pop("SEMGREP_APP_TOKEN", None)
+    mode = "tools" if args.check_tools else "dry-run" if args.dry_run else "review"
+    run_id = uuid.uuid4().hex
     try:
-        scope = comparison(args.base)
+        directory = output_directory(args.output_dir)
+        scope = ({"head_sha": "not inspected", "merge_base_sha": "not inspected"}
+                 if args.check_tools else comparison(args.base))
         if not SKILL.is_file():
             raise ValueError("Local review skill is missing.")
-        checks = []
-        if args.fetch_skill:
-            checks.append(fetch_skill(args.skill_source, args.skill_ref, args.skill_name, env, args.timeout))
-        checks.append(check("diff whitespace", ["git", "diff", "--check", scope["merge_base_sha"], "--"], env,
-                            args.timeout))
-        checks.extend(scanner_checks(env, args.timeout))
-        checks.append(check("offline Python tests", [sys.executable, "-m", "unittest", "discover", "-s",
-                                                     "scripts/tests", "-p", "test_*.py"], env, args.timeout))
-        checks.append(check("asset validator", [sys.executable, "-m", "scripts.validation.validate_assets"], env,
-                            args.timeout))
-        node = shutil.which("node")
-        checks.append(check("Edge Function tests", [node, "--test", *map(str, sorted(
-            (ROOT / "supabase/functions/tests").glob("*.test.mjs")))], env, args.timeout) if node else
-            {"name": "Edge Function tests", "status": "unavailable", "detail": "Node not installed."})
+        checks = execute_checks(args, scope, env)
+        code = report_exit(checks)
         report = {
-            "schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(),
-            "comparison": scope, "checks": checks, "exit_code": report_exit(checks),
+            "schema_version": 2, "run_id": run_id, "mode": mode,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "comparison": scope, "checks": checks, "exit_code": code,
+            "review_complete": mode == "review" and code == 0,
+            "offline_requested": args.offline,
             "skill": {"path": str(SKILL.relative_to(ROOT)), "sha256": hashlib.sha256(SKILL.read_bytes()).hexdigest()},
             "agent_review": "pending", "android_validation": "not run",
         }
-        write_reports(report)
+        write_reports(report, directory)
+    except KeyboardInterrupt:
+        print(json.dumps({"run_id": run_id, "error": "Interrupted; no successful review.", "exit_code": 130})
+              if args.format == "json" else "Review interrupted; no successful review.")
+        return 130
     except (OSError, ValueError, subprocess.TimeoutExpired):
-        print("Review setup failed; check local base revision, skill inputs, and configuration. No success reported.")
+        message = "Review setup failed; check local base, skill inputs, output directory and configuration."
+        print(json.dumps({"run_id": run_id, "error": message, "exit_code": 2}) if args.format == "json" else message)
         return 2
-    for item in checks:
-        print(f"{item['name']}: {item['status']}")
-    print("Reports: build/review/report.md and report.json. Agent review pending; Android checks not run.")
-    print("Read skills/pre-pr-review/SKILL.md, then review the diff and investigate findings privately.")
-    return report["exit_code"]
+    if args.format == "json":
+        print(json.dumps(report, sort_keys=True))
+    else:
+        print(f"Mode: {mode}; complete automated review: {report['review_complete']}; run: {run_id}")
+        for item in checks:
+            print(f"{item.get('id', item['name'])}: {item['status']}")
+        print(f"Reports: {directory.relative_to(ROOT)}/report.md and report.json.")
+        print("Read skills/pre-pr-review/SKILL.md; agent review pending; Android checks NOT run.")
+    return code
 
 
 if __name__ == "__main__":

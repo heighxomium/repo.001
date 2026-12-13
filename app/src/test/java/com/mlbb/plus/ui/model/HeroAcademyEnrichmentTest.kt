@@ -12,7 +12,7 @@ import org.junit.Test
  * reference/equipment lookups (academy/reference.json, academy/equipment.json) and the build-item
  * resolution rule that joins the
  * API's equipment ids to the catalogue. Everything here must stay absent-safe so a generation
- * built before scripts/build_academy_assets.py ran still loads.
+ * built before scripts/datasets/build_academy_assets.py ran still loads.
  */
 class HeroAcademyEnrichmentTest {
 
@@ -138,7 +138,7 @@ class HeroAcademyEnrichmentTest {
     @Test
     fun `a published catalogId wins over the name join so renames resolve to active rows`() {
         // `academy/equipment.json` carries the reviewed `catalogId` join (built once by
-        // scripts/build_academy_assets.py). It exists so a rename upstream — Athena's Shield ->
+        // scripts/datasets/build_academy_assets.py). It exists so a rename upstream — Athena's Shield ->
         // Valkyrie's Shield, Floryn's Lanterns — still resolves without re-teaching the name map.
         val academy = AcademyCatalogue(
             equipment = listOf(

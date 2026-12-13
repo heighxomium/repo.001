@@ -130,7 +130,7 @@ internal fun laneLetter(lane: String): String = when (lane) {
 /**
  * Lane key -> the bundled lane emblem under assets/lanes/ (no extension). Internal, and paired with
  * `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems` plus the emblem check in
- * `scripts/validate_assets.py`: this mapping is how BOTH the card's tracker row and mini's pentagon
+ * `scripts/validation/validate_assets.py`: this mapping is how BOTH the card's tracker row and mini's pentagon
  * find their art, so a typo here quietly downgrades ten cells to letters.
  */
 internal fun laneAssetName(lane: String): String = when (lane) {

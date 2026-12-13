@@ -1,0 +1,5 @@
+# Install explicitly in an isolated environment; review.py never installs tools.
+ruff==0.17.6
+semgrep==1.189.0
+# Optional skill fetcher; reviewed snapshot rather than floating main.
+drafnir @ git+https://github.com/heighxomium/drafnir.git@0658003636ea72a5a08a7f2ec0625b7dba703a77

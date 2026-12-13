@@ -1,44 +1,59 @@
 # `scripts/` — producers, validator, tooling
 
-Stdlib-only Python 3.10+. Run everything from the repo root as `python3 scripts/<name>.py`;
-nothing here is imported by the Android app.
+Stdlib-only Python 3.10+ tooling; nothing here is imported by the Android app.
+Run CLI modules from the repository root with `python3 -m scripts.<group>.<module>`.
+The former flat `scripts/<name>.py` paths and `scripts.<name>` imports have moved;
+there are no compatibility wrappers. External callers must update their commands.
 
-| File | Job |
-|---|---|
-| `rone_client.py` | Thin HTTPS transport: documented hosts only, throttle, retries, redirect allowlist |
-| `rone_assets.py` | Shared helpers: `atomic_write_json`, rate rounding, `RoneError` |
-| `fetch_api_testdata.py` | Captures live Rone responses into `test/api/` (the path is the route) |
-| `build_hero_enrichment.py` | `heroes/*.json` sidecars: skills, combos, matchups, trends |
-| `build_hero_rankings.py` | `heroes/ranking.json` from the all-ranks / 7-day slice |
-| `build_academy_assets.py` | Academy reference, equipment, builds, item build-path graph |
-| `build_image_assets.py` | Icon/portrait WebP datasets and `icons/manifest.json` |
-| `validate_assets.py` | The gate: fails on any contract violation in `app/src/main/assets` |
-| `sync_cdn_assets.py` | Mirrors the JSON datasets into the public CDN repo |
-| `private_dataset_manifest.py` | Offline bounded, canonical manifest builder for an explicitly supplied private dataset path set; does not upload or activate |
-| `test_supabase_publisher.py` | Test-only private Storage upload, public-access denial and exact-object cleanup probe |
-| `private_dataset_staging.py` | Stage and verify immutable generation objects and manifest; never activate or delete |
-| `test_supabase_staging.py` | Stage and remove two synthetic JSON files and a manifest; never uses real datasets |
-| `mirror_release_assets.py` | Mirrors the newest release APK + `release-notes.md` into `releases/latest/repo.001/` in the public CDN repo (emptying it first); the AAB stays on the release page |
-| `hardening_lanes.py` | Release-hardening lane registry and APK verification |
-| `sync_attribution.py` | Rewrites the provider credit Rone's terms prescribe into already-generated assets; idempotent, and changes nothing else in a file. The app renders that sentence in one place only (Settings → Data status & troubleshooting); `validate_assets.py` fails any other string resource that names the provider |
-| `ci_summary.py` | Renders the `ci` job's test, lint and APK diagnostics into the GitHub Actions job summary (storage-free; artifact quota is exhausted) |
-| `_migrate_split.py` | One-off migration that decomposed the flat catalogues into the current concern-based sidecars; refuses to run when the targets already exist. Kept as the record of that split, not part of any refresh |
-| `tests/` | The suite: 402 offline tests in 16 modules — one per producer/module above plus the fetch discipline, release-signing hygiene, release mirror, CI summary, attribution sync and sentinel-compile contracts |
-| `testdata/` | Small fixtures (JNI stub header) used by the sentinel compile test |
+## Layout
 
-**Do not put here:** app assets (they live in `app/src/main/assets`), captured API
-responses (`test/api/`), or scratch notebooks.
+| Directory | Responsibility | Modules |
+|---|---|---|
+| `datasets/` | Rone transport, shared producer helpers, capture, generation and attribution | `rone_client`, `rone_assets`, `fetch_api_testdata`, `build_hero_rankings`, `build_hero_enrichment`, `build_academy_assets`, `build_image_assets`, `sync_attribution` |
+| `delivery/` | Public JSON sync, private dataset contracts/manifests/staging/publication and Edge Function bundle/deploy tooling | `sync_cdn_assets`, `private_dataset_contract`, `private_dataset_manifest`, `private_dataset_staging`, `private_dataset_publish`, `publish_private_dataset`, `build_private_dataset_function`, `deploy_private_dataset` |
+| `validation/` | Bundled asset and attribution validation | `validate_assets` |
+| `security/` | Hardening lane registry and APK checks | `hardening_lanes` |
+| `ci/` | Storage-free CI summaries and local pre-PR review orchestration | `ci_summary`, `review` (root entry point: `review.py`) |
+| `probes/` | Explicitly invoked live delivery/Storage tests; may sign in or mutate test objects | `test_delivery_endpoint`, `test_private_dataset_live`, `test_supabase_publisher`, `test_supabase_staging`, `test_supabase_storage_access` |
+| `legacy/` | Historical, non-automated migration and public APK mirror; **do not run for private releases** | `_migrate_split`, `mirror_release_assets` |
+| `tests/` | Offline unit and contract tests, kept separate from live probes | `test_*.py` |
+| `testdata/` | Shared private-dataset contract/fixtures and JNI stub | No generated or live data |
 
-**Tests:** `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`
-**Lint:** `ruff check scripts` (config in the repo-root `ruff.toml`)
-**Formatting:** deliberately not enforced. CI runs `ruff check` only, so `ruff format` is not a
-house style here — do not reformat a file as a side effect of another change; formatting changes
-belong in their own commit if they happen at all.
-**Release gate:** `python3 scripts/validate_assets.py` must exit 0.
+## Commands
+
+```sh
+# Offline checks; no credentials or GitHub runner minutes required.
+python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+ruff check scripts
+python3 -m scripts.validation.validate_assets
+python3 -m scripts.security.hardening_lanes list
+python3 -m scripts.ci.ci_summary
+
+# Help only; --fetch performs explicit network access and writes datasets.
+python3 -m scripts.datasets.build_hero_rankings --help
+python3 -m scripts.datasets.build_image_assets --help
+python3 -m scripts.delivery.publish_private_dataset --help
+```
+
+Modules with no CLI entry point are libraries, not commands. **Do not use generic
+recursive test discovery over `scripts/`**: the `probes/` group contains operational
+live-test programs, not the offline test suite. Use the exact `scripts/tests` command
+above. Never run probes, fetches, deploys or publishers as an import smoke test.
+
+Do not put app assets, captured API responses or generated scan reports here.
+Keep assets in `app/src/main/assets`, captures in `test/api`, and scratch/generated
+outputs outside tracked sources. Local scanner orchestration is available through `python3 review.py --base <revision>`;
+see `tooling/review/README.md` for scanner setup and optional pinned Drafnir skill fetching.
+
+Formatting is deliberately not enforced: CI uses `ruff check`, not `ruff format`.
+Current commands live here and in `docs/main`; historical documents in `docs/temp`
+may retain superseded paths. The external public runner must adopt the new module
+paths when checking out a source SHA containing this reorganization, especially
+`python3 -m scripts.security.hardening_lanes`.
 
 ### Manual Supabase access test
 
-`scripts/test_supabase_storage_access.py` checks the private `default/test.txt` object using an approved and an unapproved test account plus a request without a user session. It runs through the manually dispatched **Supabase access test** workflow. The workflow contains the test project URL, publishable key and test account emails; The workflow reads the repository Actions secret `TEST_PASSWORD` for both test accounts; both must currently use that same disposable password. For stronger isolation, use separate passwords and secrets. Rotate any passwords previously entered as workflow dispatch inputs, since those inputs may remain visible in run metadata. Never put a Supabase secret/service-role key in the workflow. The workflow prints HTTP statuses and, in diagnostic mode, selected validated cache headers; it does not upload artifacts. GitHub's workflow-dispatch button appears after the workflow exists on the default branch; select the desired branch before running. A passing test does not establish app integrity, immediate revocation, cache behavior or confidentiality after download.
+`scripts/probes/test_supabase_storage_access.py` checks the private `default/test.txt` object using an approved and an unapproved test account plus a request without a user session. It runs through the manually dispatched **Supabase access test** workflow. The workflow contains the test project URL, publishable key and test account emails; The workflow reads the repository Actions secret `TEST_PASSWORD` for both test accounts; both must currently use that same disposable password. For stronger isolation, use separate passwords and secrets. Rotate any passwords previously entered as workflow dispatch inputs, since those inputs may remain visible in run metadata. Never put a Supabase secret/service-role key in the workflow. The workflow prints HTTP statuses and, in diagnostic mode, selected validated cache headers; it does not upload artifacts. GitHub's workflow-dispatch button appears after the workflow exists on the default branch; select the desired branch before running. A passing test does not establish app integrity, immediate revocation, cache behavior or confidentiality after download.
 
 **Revocation test:** First run the workflow with `access_state=approved` and confirm the positive control passes. Then, as an administrator, temporarily remove the approved account's row from `public.dataset_test_approvals`, verify `default/test.txt` still exists, and run with `access_state=revoked`. Restore the row immediately afterward and rerun `approved`. Revoked mode has no positive file control, so a 404 alone may also mean the file disappeared; it is not conclusive without the baseline and file check. Each run signs in again, so this does not test a pre-existing session, cached copies, or previously issued signed URLs. Removing an approval affects that user's test-file access until restored; it does not modify other files.
 

@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from scripts import test_supabase_publisher as probe
+from scripts.probes import test_supabase_publisher as probe
 
 
 class PublisherProbeTests(unittest.TestCase):

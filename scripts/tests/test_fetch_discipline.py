@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts import build_academy_assets, build_hero_enrichment, build_hero_rankings
+from scripts.datasets import build_academy_assets, build_hero_enrichment, build_hero_rankings
 
 FORBIDDEN = ("relations", "compatibility")
 

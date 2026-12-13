@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline unit and cross-layer contract tests for scripts/sync_cdn_assets.py."""
+"""Offline unit and cross-layer contract tests for scripts/delivery/sync_cdn_assets.py."""
 from __future__ import annotations
 
 import contextlib
@@ -16,7 +16,7 @@ APP_SOURCES = ROOT / "app/src/main"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.sync_cdn_assets import (
+from scripts.delivery.sync_cdn_assets import (
     DEFAULT_PREFIX,
     DEFAULT_REPO_NAME,
     DEFAULT_REPO_OWNER,
@@ -217,7 +217,7 @@ class SyncCdnAssetsTests(unittest.TestCase):
         self._seed_sample_source()
         stdout = io.StringIO()
         with (
-            self.assertLogs("scripts.sync_cdn_assets", level="INFO") as logs,
+            self.assertLogs("scripts.delivery.sync_cdn_assets", level="INFO") as logs,
             contextlib.redirect_stdout(stdout),
         ):
             code = main([
@@ -229,7 +229,7 @@ class SyncCdnAssetsTests(unittest.TestCase):
         self.assertEqual(stdout.getvalue(), "Sync MLBB Plus JSON datasets (patch 2.2.23)\n")
         self.assertTrue(any("Synced 3 JSON files" in line for line in logs.output))
 
-        with self.assertLogs("scripts.sync_cdn_assets", level="ERROR") as err_logs:
+        with self.assertLogs("scripts.delivery.sync_cdn_assets", level="ERROR") as err_logs:
             bad_code = main([
                 "--source", str(self.source),
                 "--target-repo", str(self.cdn),

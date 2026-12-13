@@ -1,4 +1,4 @@
-"""Offline tests for the `ci` job summary renderer (scripts/ci_summary.py).
+"""Offline tests for the `ci` job summary renderer (scripts/ci/ci_summary.py).
 
 The renderer exists because artifact storage is exhausted on this repository, so it is
 the only channel through which a run's test, lint and APK facts reach a reader. Two
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.ci_summary import (
+from scripts.ci.ci_summary import (
     APK_DIR,
     LINT_REPORT,
     TEST_RESULTS,
@@ -240,7 +240,7 @@ class WorkflowWiringTests(unittest.TestCase):
         end = self.workflow.index("      - name: Upload test, lint & debug artifacts", start)
         step = self.workflow[start:end]
         self.assertIn("if: always()", step)
-        self.assertIn("python3 scripts/ci_summary.py", step)
+        self.assertIn("python3 -m scripts.ci.ci_summary", step)
         self.assertIn('"$GITHUB_STEP_SUMMARY"', step)
 
     def test_the_artifact_upload_is_opt_in_and_still_cannot_fail_the_job(self):

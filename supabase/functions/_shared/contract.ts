@@ -1,6 +1,6 @@
 // The private dataset contract, schema 1 (docs/temp/private-dataset-contract.md).
 //
-// This is the backend's copy of the constants and grammars in scripts/private_dataset_contract.py
+// This is the backend's copy of the constants and grammars in scripts/delivery/private_dataset_contract.py
 // and the Kotlin PrivateDatasetContract. All three load scripts/testdata/private-dataset/contract.json
 // and assert they agree with it, so a drift fails a test in the language that drifted.
 

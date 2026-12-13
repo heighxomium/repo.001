@@ -9,9 +9,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import private_dataset_contract as contract
-from scripts import private_dataset_publish as publish
-from scripts import publish_private_dataset as cli
+from scripts.delivery import private_dataset_contract as contract
+from scripts.delivery import private_dataset_publish as publish
+from scripts.delivery import publish_private_dataset as cli
 
 GENERATION = "g-" + "c" * 32
 DEFAULT_ORIGIN_UNDER_TEST = "https://project.supabase.co"

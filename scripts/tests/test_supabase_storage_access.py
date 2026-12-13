@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from scripts import test_supabase_storage_access as access
+from scripts.probes import test_supabase_storage_access as access
 
 
 class SupabaseAccessTests(unittest.TestCase):

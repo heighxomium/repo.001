@@ -7,7 +7,7 @@ including the failure paths, which are the ones a live run cannot easily exercis
 import unittest
 from unittest.mock import patch
 
-from scripts import test_supabase_staging as probe
+from scripts.probes import test_supabase_staging as probe
 
 
 class SyntheticStagingTests(unittest.TestCase):

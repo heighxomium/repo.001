@@ -1,4 +1,4 @@
-"""Offline tests for the provider-credit sync (scripts/sync_attribution.py).
+"""Offline tests for the provider-credit sync (scripts/datasets/sync_attribution.py).
 
 The credit Rone's terms require is stamped into generated data, so a wording change
 leaves every earlier generation carrying the superseded sentence — in the bundled assets
@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.rone_assets import LEGACY_RONE_ATTRIBUTIONS, RONE_ATTRIBUTION, atomic_write_json
-from scripts.sync_attribution import (
+from scripts.datasets.rone_assets import LEGACY_RONE_ATTRIBUTIONS, RONE_ATTRIBUTION, atomic_write_json
+from scripts.datasets.sync_attribution import (
     is_credit_key,
     main,
     mentions_provider,
@@ -241,24 +241,24 @@ class ProducerContractTests(unittest.TestCase):
     """The sentence is single-source: producers import it, the client names a contact."""
 
     def test_every_producer_takes_the_credit_from_rone_assets(self):
-        from scripts.build_academy_assets import ATTRIBUTION as ACADEMY
-        from scripts.build_hero_enrichment import ATTRIBUTION as ENRICHMENT
+        from scripts.datasets.build_academy_assets import ATTRIBUTION as ACADEMY
+        from scripts.datasets.build_hero_enrichment import ATTRIBUTION as ENRICHMENT
 
         self.assertEqual(ACADEMY, RONE_ATTRIBUTION)
         self.assertEqual(ENRICHMENT, RONE_ATTRIBUTION)
-        rankings = (ROOT / "scripts" / "build_hero_rankings.py").read_text(encoding="utf-8")
+        rankings = (ROOT / "scripts" / "datasets" / "build_hero_rankings.py").read_text(encoding="utf-8")
         self.assertIn('"attribution": RONE_ATTRIBUTION,', rankings)
 
     def test_no_producer_restates_the_sentence(self):
         for name in ("build_academy_assets.py", "build_hero_enrichment.py", "build_hero_rankings.py"):
-            source = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+            source = (ROOT / "scripts" / "datasets" / name).read_text(encoding="utf-8")
             with self.subTest(producer=name):
                 self.assertNotIn(RONE_ATTRIBUTION, source)
                 for legacy in LEGACY_RONE_ATTRIBUTIONS:
                     self.assertNotIn(legacy, source)
 
     def test_the_client_user_agent_names_the_app_and_a_contact_address(self):
-        from scripts.rone_client import USER_AGENT
+        from scripts.datasets.rone_client import USER_AGENT
 
         self.assertIn("MLBBPlus-DataBuilder/", USER_AGENT)
         self.assertIn("contact:", USER_AGENT)

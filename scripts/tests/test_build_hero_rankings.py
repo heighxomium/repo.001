@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
 from urllib.request import Request
 
-from scripts.build_hero_rankings import (
+from scripts.datasets.build_hero_rankings import (
     AllowlistedRedirectHandler,
     HeroRates,
     RankingBuildError,

@@ -66,9 +66,17 @@ app/
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
   src/test/                     47 JVM test files, 300 test methods (JUnit 4 + Robolectric)
-scripts/                        Python 3 stdlib: producers, shared client/asset modules, validator, CDN sync,
-                                release-asset mirror, hardening gate; 16 test modules (402 tests) — see pipeline.md
-.github/workflows/              release.yml (CI + data refresh + CDN + release), plus cleanup-artifacts,
+scripts/                        Python 3 stdlib packages; see scripts/readme.md
+  datasets/                     Rone client/helpers, capture, producers, attribution
+  delivery/                     Public JSON sync, private datasets, Edge Function bundle/deploy
+  validation/                   Asset/attribution validation
+  security/                     Hardening lanes and APK checks
+  ci/                           Storage-free CI summaries
+  probes/                       Explicit live probes (not offline test discovery)
+  legacy/                       Historical migration/public mirror (not automated)
+  tests/                        Offline unit and contract tests
+  testdata/                     Shared contract vectors, fixtures, JNI stub
+.github/workflows/              release.yml (CI + data refresh + JSON CDN; no Android publisher), plus cleanup-artifacts,
                                 delete-branches and delete-workflow-runs maintenance dispatch jobs
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 test/                           captured Rone API responses for study — see test/README.md
@@ -116,14 +124,14 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 
 | To change… | Touch | Also |
 |---|---|---|
-| A dataset's shape | producer stage in `scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `scripts/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
-| A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, the CDN allow-list in `scripts/sync_cdn_assets.py` if it should mirror, `JsonLoader` | never make it required for the first release |
+| A dataset's shape | producer stage in `scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `scripts/validation/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
+| A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, the CDN allow-list in `scripts/delivery/sync_cdn_assets.py` if it should mirror, `JsonLoader` | never make it required for the first release |
 | A screen's layout | the screen file and its `<Feature>Sections.kt` sibling, shared components in `components/` or `screens/AcademyComponents.kt` | keep test tags; keep absent-safe rendering |
 | A tier / status / recipe rule | `ui/model/HeroTier.kt` or `CatalogStatus.kt`, the readers in `JsonLoader.kt`, the call sites that read `tierValue` / `statusValue` / `recipeTierValue` | `TypedDataContractTest` parity assertions; never invent a band or an availability the producer did not publish |
 | A destination or a tab | `ui/navigation/AppRoute.kt`, `AppNavHost.kt`, `AppNavigator.kt`, `AppNavigationState.kt`, `AppShell.kt` | `AppStateAndNavigationTest`, `AppNavigationStateTest`, `AppShellTest`; keep the `nav_tab_*` tags |
 | An icon | `ui/icons/AppIcons.kt` | update [`icons.md`](icons.md) |
 | The overlay | `ui/widgets/*`, `WidgetOverlayService`, `FloatingGuideSettings` | `FloatingGuideTest`, `GuideCardLayoutTest`, `WidgetModeLayoutTest` |
-| Hardening | `security/*`, `app/build.gradle.kts`, `scripts/hardening_lanes.py` | [`hardening.md`](hardening.md) lane table |
+| Hardening | `security/*`, `app/build.gradle.kts`, `scripts/security/hardening_lanes.py` | [`hardening.md`](hardening.md) lane table |
 | CI / release | `.github/workflows/release.yml` | [`pipeline.md`](pipeline.md), [`setup.md`](setup.md) |
 
 ## 8. Known implementation boundaries

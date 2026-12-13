@@ -19,8 +19,8 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts import build_hero_enrichment as enrichment
-from scripts.build_hero_enrichment import (
+from scripts.datasets import build_hero_enrichment as enrichment
+from scripts.datasets.build_hero_enrichment import (
     CapturedSource,
     RoneError,
     _matchup_meta,

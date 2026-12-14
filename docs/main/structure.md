@@ -35,7 +35,8 @@ app/
   proguard-rules.pro            R8 keep rules
   keystore/                     committed TEST release key (public password) used when KEYSTORE_PATH is unset
   src/main/
-    AndroidManifest.xml         application, MainActivity, WidgetOverlayService, WidgetBootReceiver, backup rules
+    AndroidManifest.xml         application, MainActivity (launcher + the mlbbplus://auth/reset recovery
+                                filter), WidgetOverlayService, WidgetBootReceiver, backup rules
     cpp/                        sentinel.cpp + CMakeLists.txt → libsentinel.so (signer/package re-check at load)
     assets/                     1,130 files: 75 JSON datasets + 1,055 WebP images (see data.md)
     java/com/mlbb/plus/
@@ -53,6 +54,10 @@ app/
         model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader),
                                 HeroTier.kt + CatalogStatus.kt (typed tier/status/recipe vocabulary),
                                 DatasetDiagnostics.kt (what a load could not use),
+                                access/ DatasetRuntime.kt (the one access stack), DatasetSessionManager.kt
+                                (session + account lifecycle), DatasetAuthClient.kt (Supabase Auth),
+                                AccountLifecycle.kt (reset-link parsing, account state and verbs),
+                                DatasetAccessCoordinator.kt, DatasetAccessUiState.kt, SecureSessionStore.kt,
                                 GameData.kt (compatibility facade), GameDataRepository.kt (loading, immutable snapshot),
                                 DatasetStore.kt (manifest, generations,
                                 install validation), DatasetUpdater.kt, Guides.kt, KnowledgeBase.kt,
@@ -67,7 +72,7 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     47 JVM test files, 300 test methods (JUnit 4 + Robolectric)
+  src/test/                     61 JVM test files, 419 test methods (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib pipeline steps (`python3 -m scripts.<group>.<module>`) and their libraries; see scripts/readme.md
   datasets/                     Rone client/helpers, capture, producers, attribution
   delivery/                     Public JSON sync, private datasets, Edge Function bundle/deploy
@@ -79,8 +84,8 @@ scripts/                        Python 3 stdlib pipeline steps (`python3 -m scri
   tests/                        Offline unit and contract tests
   testdata/                     Shared contract vectors, fixtures, JNI stub
 .github/workflows/              release.yml (assets > ci > build > release: data refresh + JSON CDN + app build;
-                                publishes a release only with the upload key), plus cleanup-artifacts,
-                                delete-branches and delete-workflow-runs maintenance dispatch jobs
+                                publishes a release only with the upload key), plus the
+                                delete-workflow-runs maintenance dispatch job
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 test/                           captured Rone API responses for study — see test/README.md
 ```
@@ -106,7 +111,8 @@ test/                           captured Rone API responses for study — see te
 
 | Concern | Where it lives | Rule |
 |---|---|---|
-| Network | `DatasetAuthClient` (sign-in, refresh) and `DatasetUpdater` → `PrivateDatasetInstaller` (generation download) | the project's own Supabase project only; session token, approval required, per-file and aggregate byte caps, plain-text log lines |
+| Network | `DatasetAuthClient` (sign-in, refresh, recover, resend, set password) and `DatasetUpdater` → `PrivateDatasetInstaller` (generation download) | the project's own Supabase project only; session token, approval required, per-file and aggregate byte caps, plain-text log lines |
+| Accounts | `AccountLifecycle` + the `account` Edge function | recovery and confirmation are requests the server answers identically for known and unknown addresses; deletion is decided by the function from the caller's token, and local erasure happens only after the server confirms it |
 | Persistence | `DatasetStore` generations; `SharedPreferences` for guide mode and background-start | no database, no DataStore |
 | Background work | `WidgetOverlayService` (foreground), `WidgetBootReceiver` | only the overlay |
 | Native code | `security/Sentinel` ↔ `libsentinel.so` | tamper check only; no business logic |

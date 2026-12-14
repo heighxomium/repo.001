@@ -125,7 +125,57 @@ separate publisher-side mirror kept until the private path has been verified on 
 not read it. The private-delivery rules are in [`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
 and `docs/temp/private-dataset-contract.md`.
 
-## 7. Troubleshooting
+## 7. Accounts: recovery, confirmation and deletion
+
+The app owns three account actions and no authorization decision. All three go through the project's
+own Auth endpoints or the `account` function; none of them can widen what an account may see.
+
+**Password recovery.** The sign-in card's *Forgot password?* asks `POST /auth/v1/recover` for the
+typed address. The server answers the same way whether or not an account exists, and the app repeats
+that in the copy: `Sent` means the request was accepted, never that mail was delivered and never that
+an address is registered. The reset email links to `mlbbplus://auth/reset`, which the app receives
+through the intent filter on `MainActivity` (a URI fragment, so the Activity reads the raw intent
+data) and keeps in memory — not in the session store — until a new password is saved. Saving it calls
+`PUT /auth/v1/user` with that token and then `POST /auth/v1/token?grant_type=refresh_token` to prove
+the result, which is what signs the account in. A link that arrives without both tokens, or with
+`#error=…`, changes nothing.
+
+Three project settings must agree with the app or the link opens nothing (values are changed in the
+dashboard, never committed):
+
+| Setting | Value | Why |
+|---|---|---|
+| `site_url` | any real page of the project (not `localhost`) | it is where links that are *not* on the allow list land |
+| `uri_allow_list` | `mlbbplus://auth/reset` | without it the redirect is refused and the email carries the fallback site URL |
+| SMTP (`smtp_host`, sender) | configured for the project | with no mailer, `/auth/v1/recover` accepts the request and no mail leaves; the app cannot see the difference |
+
+A custom URI scheme is readable by any app on the device that registers the same scheme. The tokens
+are short-lived and single-use, and the only thing they can do is set a password for the account the
+mail was sent to — but a device that may already be compromised is the case where a reset link should
+be treated as a credential. Moving to an `https://` App Link (a served `assetlinks.json` plus a
+verified host) is the upgrade path; nothing in the app assumes the scheme beyond the constant
+`RECOVERY_REDIRECT` and the manifest filter.
+
+**Email confirmation.** The project currently runs with `mailer_autoconfirm` on, so sign-up returns a
+session and no confirmation is required. The client still understands the other configuration: a
+sign-in rejected with `email_not_confirmed`, or a sign-up answered without a session, becomes
+`AuthFailure.EMAIL_UNCONFIRMED`, and the gate then offers *Resend confirmation email*
+(`POST /auth/v1/resend`). Turning autoconfirm off needs no app change, only mail delivery.
+
+**Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
+(`supabase/functions/account/`) with the session token. The function asks Auth who that token belongs
+to and deletes only that id through the admin API; the service-role key never leaves the server, and
+there is no id in the request for a caller to substitute. Deleting the auth user cascades to
+`dataset_access_approvals` and `dataset_access_test_phase`, so no approval outlives the account. The
+app erases the downloaded dataset **only after** the server answers; a failure says nothing was
+removed and leaves the device as it was. A 404 from the admin API (account already gone) answers
+`deleted`, so a retry after a dropped response is not a permanent failure.
+
+**Support.** Settings → Account → *Share diagnostics* opens the share sheet with the app version and
+the current access phase. It carries no email, token, device id or dataset content, and the
+destination is the user's choice — the owner changes where reports go without a release.
+
+## 8. Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|

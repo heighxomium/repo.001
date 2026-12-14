@@ -45,6 +45,8 @@ import com.mlbb.plus.ui.BackgroundStartSettings
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.access.AccountActions
+import com.mlbb.plus.ui.model.access.AccountUiState
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -70,7 +72,10 @@ internal fun SettingsScreen(
      * cannot see (contract §8.3). Null means "no access information", which is locked.
      */
     access: DatasetAccessUiState? = null,
-    onSignOut: () -> Unit = {}
+    onSignOut: () -> Unit = {},
+    /** Account lifecycle state (P2.08). Defaults to idle, which offers the actions unsigned-in. */
+    account: AccountUiState = AccountUiState.Idle,
+    accountActions: AccountActions = AccountActions()
 ) {
     Column(
         modifier = Modifier
@@ -95,6 +100,8 @@ internal fun SettingsScreen(
             onOpenDataStatusConsumed = onOpenDataStatusConsumed,
             access = access,
             onSignOut = onSignOut,
+            account = account,
+            accountActions = accountActions,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -120,6 +127,8 @@ private fun SettingsContent(
      */
     access: DatasetAccessUiState? = null,
     onSignOut: () -> Unit = {},
+    account: AccountUiState = AccountUiState.Idle,
+    accountActions: AccountActions = AccountActions(),
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
@@ -433,6 +442,18 @@ private fun SettingsContent(
                         modifier = Modifier.padding(top = AppDimens.Space8)
                     ) { Text(stringResource(R.string.access_sign_out)) }
                 }
+            }
+
+            // Only for a signed-in account, and independent of approval: an account that was
+            // denied (or whose approval was revoked) still has to be able to delete itself or ask
+            // for help, so this card is not behind the dataset gate.
+            access?.takeIf { it.signedIn }?.let { signedIn ->
+                AccountSection(
+                    account = account,
+                    actions = accountActions,
+                    versionName = BuildConfig.VERSION_NAME,
+                    accessLabel = stringResource(signedIn.labelRes)
+                )
             }
 
             Text(

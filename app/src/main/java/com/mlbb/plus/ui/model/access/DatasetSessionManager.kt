@@ -27,7 +27,10 @@ internal enum class AuthFailure(@StringRes val messageRes: Int) {
     RATE_LIMITED(R.string.auth_error_rate_limited),
     SIGN_IN_UNAVAILABLE(R.string.auth_error_sign_in_unavailable),
     SIGN_UP_UNAVAILABLE(R.string.auth_error_sign_up_unavailable),
-    SESSION_UNVERIFIED(R.string.auth_error_session_unverified)
+    SESSION_UNVERIFIED(R.string.auth_error_session_unverified),
+
+    /** The account exists but its address is not confirmed, so sign-in is refused for now. */
+    EMAIL_UNCONFIRMED(R.string.auth_error_email_not_confirmed)
 }
 
 /** What the sign-in / sign-up UI shows. Never contains a token, password or raw server text. */
@@ -45,8 +48,15 @@ internal sealed interface AuthUiState {
  * submit button on the same predicate -- two copies of this rule would let a greyed-out button and
  * a server call disagree about which inputs are submittable.
  */
+internal val EMAIL_PATTERN = Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
+
+/** The Auth project's own minimum (project settings, `password_min_length`). Lowered nowhere. */
+internal const val MIN_PASSWORD_LENGTH = 6
+
+internal fun validEmail(email: String): Boolean = email.trim().matches(EMAIL_PATTERN)
+
 internal fun validCredentials(email: String, password: String): Boolean =
-    email.trim().matches(Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) && password.length >= 6
+    validEmail(email) && password.length >= MIN_PASSWORD_LENGTH
 
 /**
  * Owns the signed-in session and keeps exactly one access state in sync with it.
@@ -66,13 +76,30 @@ internal class DatasetSessionManager(
     private val store: SecureSessionStore,
     private val auth: DatasetAuthService,
     private val api: DatasetAccessApi,
-    val coordinator: DatasetAccessCoordinator
+    val coordinator: DatasetAccessCoordinator,
+    /**
+     * Removes every dataset file this install downloaded. Injected because the eraser needs a
+     * Context and this class must stay testable; it runs only after the server confirmed the
+     * account is gone, so a failed deletion can never present itself as a wiped device.
+     */
+    private val eraseLocalData: () -> Unit = {}
 ) {
     private val _authState = MutableStateFlow<AuthUiState>(AuthUiState.SignedOut)
     val authState: StateFlow<AuthUiState> = _authState.asStateFlow()
 
+    /** Recovery, confirmation and deletion (P2.08). Separate from access, which it never grants. */
+    private val _accountState = MutableStateFlow<AccountUiState>(AccountUiState.Idle)
+    val accountState: StateFlow<AccountUiState> = _accountState.asStateFlow()
+
     private var current: AuthSession? = null
     private var recheckJob: Job? = null
+
+    /**
+     * The tokens a reset link handed back, held in memory only and only until a new password is
+     * saved. They are not adopted as the signed-in session before that: a reset link must not sign
+     * a device in while the password it was resetting is still the old one.
+     */
+    private var resetSession: AuthSession? = null
 
     /** The bearer token for the signed-in user, or null. Re-derived after a refresh. */
     val accessToken: String? get() = current?.accessToken
@@ -113,6 +140,8 @@ internal class DatasetSessionManager(
                 is AuthResult.Success -> adopt(result.session)
                 AuthResult.InvalidCredentials -> _authState.value =
                     AuthUiState.Error(AuthFailure.WRONG_CREDENTIALS)
+                AuthResult.EmailNotConfirmed -> _authState.value =
+                    AuthUiState.Error(AuthFailure.EMAIL_UNCONFIRMED)
                 is AuthResult.RateLimited -> _authState.value =
                     AuthUiState.Error(AuthFailure.RATE_LIMITED)
                 else -> _authState.value =
@@ -134,6 +163,10 @@ internal class DatasetSessionManager(
                     AuthUiState.Error(AuthFailure.EMAIL_TAKEN)
                 is AuthResult.RateLimited -> _authState.value =
                     AuthUiState.Error(AuthFailure.RATE_LIMITED)
+                // The account exists and is waiting on its address: the user needs the
+                // confirmation email, not a different password.
+                AuthResult.EmailNotConfirmed -> _authState.value =
+                    AuthUiState.Error(AuthFailure.EMAIL_UNCONFIRMED)
                 else -> _authState.value =
                     AuthUiState.Error(AuthFailure.SIGN_UP_UNAVAILABLE)
             }
@@ -190,6 +223,154 @@ internal class DatasetSessionManager(
         }
     }
 
+    // ---------------------------------------------------------------------------------------
+    // Account lifecycle (P2.08). None of this grants access: approval still comes from the
+    // coordinator's server answer, and a password reset only proves possession of the inbox.
+    // ---------------------------------------------------------------------------------------
+
+    /**
+     * Ask the server to mail a reset link. The answer is deliberately the same whether or not an
+     * account exists (the server does that, not this class), so [AccountUiState.Sent] means "the
+     * request was taken", never "an account was found" and never "mail was delivered".
+     */
+    fun requestRecovery(email: String) {
+        if (!validEmail(email)) {
+            _accountState.value = AccountUiState.Failed(AccountFailure.INVALID_EMAIL)
+            return
+        }
+        val address = email.trim()
+        _accountState.value = AccountUiState.Working
+        scope.launch {
+            _accountState.value = when (withContext(Dispatchers.IO) { auth.recover(address) }) {
+                is AuthResult.Accepted -> AccountUiState.Sent(AccountNotice.RECOVERY, address)
+                is AuthResult.RateLimited -> AccountUiState.Failed(AccountFailure.RATE_LIMITED)
+                else -> AccountUiState.Failed(AccountFailure.RECOVERY_UNAVAILABLE)
+            }
+        }
+    }
+
+    /** Ask for the confirmation email again; used when the server says the address is unconfirmed. */
+    fun resendConfirmation(email: String) {
+        if (!validEmail(email)) {
+            _accountState.value = AccountUiState.Failed(AccountFailure.INVALID_EMAIL)
+            return
+        }
+        val address = email.trim()
+        _accountState.value = AccountUiState.Working
+        scope.launch {
+            _accountState.value = when (withContext(Dispatchers.IO) { auth.resendConfirmation(address) }) {
+                is AuthResult.Accepted -> AccountUiState.Sent(AccountNotice.CONFIRMATION, address)
+                is AuthResult.RateLimited -> AccountUiState.Failed(AccountFailure.RATE_LIMITED)
+                else -> AccountUiState.Failed(AccountFailure.CONFIRM_UNAVAILABLE)
+            }
+        }
+    }
+
+    /**
+     * A reset link arrived from the platform. Its tokens are kept aside, not adopted: the account
+     * is signed in only after the new password is saved, so a half-finished reset leaves the app
+     * exactly as it was.
+     */
+    fun beginPasswordReset(link: RecoveryLink) {
+        when (link) {
+            is RecoveryLink.Session -> {
+                resetSession = AuthSession(
+                    userId = "",
+                    accessToken = link.accessToken,
+                    refreshToken = link.refreshToken,
+                    expiresInSeconds = RESET_SESSION_SECONDS,
+                    issuedAtEpochMillis = System.currentTimeMillis()
+                )
+                _accountState.value = AccountUiState.AwaitingNewPassword
+            }
+            is RecoveryLink.Rejected -> _accountState.value =
+                AccountUiState.Failed(AccountFailure.RESET_LINK_EXPIRED)
+            RecoveryLink.Unusable -> Unit
+        }
+    }
+
+    /** Save the new password, then prove the session and sign in with it. */
+    fun setNewPassword(password: String) {
+        if (password.length < MIN_PASSWORD_LENGTH) {
+            _accountState.value = AccountUiState.Failed(AccountFailure.INVALID_PASSWORD)
+            return
+        }
+        val session = resetSession
+        if (session == null) {
+            _accountState.value = AccountUiState.Failed(AccountFailure.RESET_LINK_EXPIRED)
+            return
+        }
+        _accountState.value = AccountUiState.Working
+        scope.launch {
+            when (withContext(Dispatchers.IO) { auth.setPassword(session.accessToken, password) }) {
+                is AuthResult.Accepted -> {
+                    resetSession = null
+                    // The saved password is only useful if it can open a session; a refresh is
+                    // what turns "the server took it" into an identity this app can act as.
+                    when (val refreshed =
+                        withContext(Dispatchers.IO) { auth.refresh(session.refreshToken) }) {
+                        is AuthResult.Success -> {
+                            _accountState.value = AccountUiState.PasswordSaved
+                            adopt(refreshed.session)
+                        }
+                        else -> {
+                            // The password IS saved. Say so, and send the user to sign in rather
+                            // than leaving a stale session behind.
+                            signOutLocally()
+                            _accountState.value = AccountUiState.Failed(AccountFailure.RESET_UNAVAILABLE)
+                        }
+                    }
+                }
+                is AuthResult.RateLimited -> _accountState.value =
+                    AccountUiState.Failed(AccountFailure.RATE_LIMITED)
+                is AuthResult.SessionExpired -> {
+                    resetSession = null
+                    _accountState.value = AccountUiState.Failed(AccountFailure.RESET_LINK_EXPIRED)
+                }
+                else -> _accountState.value = AccountUiState.Failed(AccountFailure.RESET_UNAVAILABLE)
+            }
+        }
+    }
+
+    /** Leave the reset flow (or dismiss a notice) without changing anything. */
+    fun cancelRecovery() {
+        resetSession = null
+        if (_accountState.value !is AccountUiState.Deleting) {
+            _accountState.value = AccountUiState.Idle
+        }
+    }
+
+    /**
+     * Delete the signed-in account. Order matters and is not negotiable: the server answers first,
+     * because that is the only part the app cannot undo or fake. Local data is erased only after a
+     * confirmed deletion, so a failed request leaves the device exactly as it was.
+     */
+    fun deleteAccount() {
+        val session = current
+        if (session == null) {
+            _accountState.value = AccountUiState.Failed(AccountFailure.DELETE_UNAUTHORIZED)
+            return
+        }
+        _accountState.value = AccountUiState.Deleting
+        scope.launch {
+            when (withContext(Dispatchers.IO) { auth.deleteAccount(session.accessToken) }) {
+                DeletionResult.Deleted -> {
+                    runCatching { eraseLocalData() }
+                    resetSession = null
+                    signOutLocally()
+                    _accountState.value = AccountUiState.Deleted
+                }
+                DeletionResult.Unauthorized -> {
+                    // The token is dead: the account was NOT deleted through this request.
+                    signOutLocally()
+                    _accountState.value = AccountUiState.Failed(AccountFailure.DELETE_UNAUTHORIZED)
+                }
+                DeletionResult.Unavailable -> _accountState.value =
+                    AccountUiState.Failed(AccountFailure.DELETE_UNAVAILABLE)
+            }
+        }
+    }
+
     private fun adopt(session: AuthSession, recheck: Boolean = true) {
         val previousUser = current?.userId
         current = session
@@ -222,5 +403,11 @@ internal class DatasetSessionManager(
     private companion object {
         /** Refresh this long before the access token expires rather than on a 401. */
         const val REFRESH_SKEW_MILLIS = 60_000L
+
+        /**
+         * How long the link's access token is assumed to live. Only used to hold the token until
+         * the password is saved; the server still decides whether it accepts the request.
+         */
+        const val RESET_SESSION_SECONDS = 3_600L
     }
 }

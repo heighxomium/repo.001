@@ -317,6 +317,44 @@
     <string name="auth_error_sign_in_unavailable">Could not sign in. Check your connection and try again.</string>
     <string name="auth_error_sign_up_unavailable">Could not create the account. Check your connection and try again.</string>
     <string name="auth_error_session_unverified">Could not verify your session. Check your connection and retry.</string>
+    <string name="auth_error_email_not_confirmed">This account\'s email address is not confirmed yet. Open the confirmation email, or send a new one below.</string>
+    <!-- Account lifecycle: password reset, email confirmation, deletion, support (P2.08) -->
+    <string name="account_error_invalid_email">Enter the email address this account uses.</string>
+    <string name="account_error_invalid_password">Choose a new password of at least 6 characters.</string>
+    <string name="account_error_recovery_unavailable">Could not send the reset link. Check your connection and try again.</string>
+    <string name="account_error_confirmation_unavailable">Could not send the confirmation email. Check your connection and try again.</string>
+    <string name="account_error_reset_unavailable">The password was saved, but the new session could not be confirmed. Sign in with your new password.</string>
+    <string name="account_error_reset_link_expired">That reset link can no longer be used. Request a new one and open it on this device.</string>
+    <string name="account_error_delete_unavailable">The account was not deleted. Nothing was removed. Check your connection and try again.</string>
+    <string name="account_error_delete_unauthorized">The session is no longer valid, so the account was not deleted. Sign in again and retry.</string>
+    <string name="access_forgot_password">Forgot password?</string>
+    <string name="access_recovery_title">Reset your password</string>
+    <string name="access_recovery_body">Enter the email address this account uses. To avoid revealing which addresses exist, the server accepts the request either way; nothing here says an account was found.</string>
+    <string name="access_recovery_send">Send reset link</string>
+    <string name="access_recovery_sent_title">Check your email</string>
+    <string name="access_recovery_sent">The reset request for %1$s was accepted. Open the link on this device to choose a new password. Mail delivery happens outside the app, so this screen cannot confirm that it arrived.</string>
+    <string name="access_confirmation_sent">A new confirmation email for %1$s was requested. Open it on this device to confirm the address.</string>
+    <string name="access_recovery_back">Back to sign in</string>
+    <string name="access_resend_confirmation">Resend confirmation email</string>
+    <string name="access_reset_title">Choose a new password</string>
+    <string name="access_reset_body">This device opened a reset link, so it can set a new password for the account. Saving one ends the other sessions for the account.</string>
+    <string name="access_reset_password">New password</string>
+    <string name="access_reset_save">Save new password</string>
+    <string name="access_reset_saved">Password updated. Signing in…</string>
+    <string name="settings_account_title">Account</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_delete_account_body">Deletes this account on the server and its approval record, signs this device out, and removes every dataset file downloaded to it. It cannot be undone.</string>
+    <string name="settings_delete_account_confirm_prompt">This cannot be undone. Choose Delete permanently to continue, or Keep account to go back.</string>
+    <string name="settings_delete_account_confirm">Delete permanently</string>
+    <string name="settings_delete_account_cancel">Keep account</string>
+    <string name="settings_delete_account_working">Deleting this account…</string>
+    <string name="settings_delete_account_done">Account deleted. Dataset files were removed from this device.</string>
+    <string name="settings_support_title">Help &amp; support</string>
+    <string name="settings_support_body">Report a problem or ask about this account. The report opens in the app you choose and includes the app version and dataset generation only, never your password, tokens or email.</string>
+    <string name="settings_support_action">Share diagnostics</string>
+    <string name="settings_support_chooser">Send diagnostics with</string>
+    <string name="settings_support_subject">MLBB Plus %1$s report</string>
+    <string name="settings_support_template">Describe the problem above this line.\n\nApp version: %1$s\nAccess: %2$s</string>
 
     <string name="access_test_phase_notice">Test phase: creating an account does not confirm your email address, and new accounts are approved automatically. Do not rely on this to identify who someone is.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.model.access
 
 import androidx.annotation.StringRes
+import com.mlbb.plus.R
 
 /**
  * The single state the UI renders for access (contract §8.2).
@@ -37,6 +38,20 @@ internal data class DatasetAccessUiState(
     val permitsProtectedContent: Boolean get() = phase == Phase.APPROVED
 
     val requiresSignIn: Boolean get() = phase == Phase.SIGNED_OUT || !signedIn
+
+    /**
+     * The short label for this phase. One mapping for every surface that names a phase (the gate's
+     * badge and the diagnostics report), so two screens cannot describe the same state differently.
+     */
+    @get:StringRes
+    val labelRes: Int
+        get() = when (phase) {
+            Phase.SIGNED_OUT -> R.string.access_state_signed_out
+            Phase.CHECKING -> R.string.access_state_checking
+            Phase.APPROVED -> R.string.access_state_approved
+            Phase.DENIED -> R.string.access_state_denied
+            Phase.UNAVAILABLE -> R.string.access_state_unavailable
+        }
 }
 
 /**

@@ -76,7 +76,11 @@ internal object ScreenProfiles {
 internal fun bubbleFractionX(x: Int, widthPx: Int): Float =
     if (widthPx > 0) x.toFloat() / widthPx else 0f
 
-/** y is the offset from the top, so its fraction runs from 0 to 1. */
+/**
+ * y is the offset from the top, so its fraction runs from 0 to 1: the bubble may be dropped
+ * anywhere down the screen that keeps it visible (the drag enforces that limit, see
+ * `dragYRange`), and the restore maps the fraction back onto the same band.
+ */
 internal fun bubbleFractionY(y: Int, heightPx: Int): Float =
     if (heightPx > 0) y.toFloat() / heightPx else 0f
 

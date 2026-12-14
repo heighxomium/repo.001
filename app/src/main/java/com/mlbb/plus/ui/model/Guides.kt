@@ -183,11 +183,15 @@ object GuideLoader {
         return root
     }
 
-    fun loadAll(context: Context, heroes: List<Hero>): Map<String, GuideFile> {
+    fun loadAll(
+        context: Context,
+        heroes: List<Hero>,
+        diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
+    ): Map<String, GuideFile> {
         val byName = heroes.associateBy { it.name.trim().lowercase() }
         val out = LinkedHashMap<String, GuideFile>()
         for (role in RoleTypes.roles) {
-            load(context, role, byName)?.let { out[role] = it }
+            load(context, role, byName, diagnostics)?.let { out[role] = it }
         }
         return out
     }
@@ -221,7 +225,12 @@ object GuideLoader {
         )
     }
 
-    private fun load(context: Context, role: String, heroesByName: Map<String, Hero>): GuideFile? = runCatching {
+    private fun load(
+        context: Context,
+        role: String,
+        heroesByName: Map<String, Hero>,
+        diagnostics: DatasetDiagnosticsCollector
+    ): GuideFile? = runCatching {
         val assetName = assetNameFor(role)
         val root = loadGuideRoot(context, role)
         val meta = root.optJSONObject("meta") ?: JSONObject()
@@ -390,5 +399,12 @@ object GuideLoader {
             objectiveTimers = timers,
             types = types
         )
+    }.onFailure { failure ->
+        // Never crash on a bad guide asset, but never lose the reason either: a corrupt
+        // guides/<role>/ file drops the whole role, and without this the Home card says "missing"
+        // while Settings diagnostics and logcat stay silent (P3.04).
+        val path = "guides/${role.lowercase()}"
+        android.util.Log.e("GameData", "$path parse failed", failure)
+        diagnostics.recordFileFailure(path, failure)
     }.getOrNull()
 }

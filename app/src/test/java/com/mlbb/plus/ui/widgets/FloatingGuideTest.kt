@@ -33,9 +33,25 @@ class FloatingGuideTest {
     }
 
     @Test
-    fun offsetIsClampedVerticallyAndNegativeXIsKept() {
+    fun offsetIsClampedVerticallyToTheScreenAndNegativeXIsKept() {
         assertEquals((-400) to 0, clampedOffset(-400, -50, screenWidthPx = 1200, screenHeightPx = 800))
-        assertEquals(0 to 400, clampedOffset(0, 9000, screenWidthPx = 1200, screenHeightPx = 800))
+        // The saved band is the whole screen, not the top half (P3.05): the drag may leave the
+        // bubble anywhere it still fits, so only an off-screen offset is pulled back.
+        assertEquals(0 to 800, clampedOffset(0, 9000, screenWidthPx = 1200, screenHeightPx = 800))
+    }
+
+    @Test
+    fun aBubbleSavedInTheBottomHalfRestoresWhereItWasLeft() {
+        // P3.05 regression: restore used to clamp y to screenHeight / 2, so a bubble dropped in
+        // the bottom half jumped to the middle on the next show() or rotation.
+        assertEquals(0 to 600, clampedOffset(0, 600, screenWidthPx = 1200, screenHeightPx = 800))
+    }
+
+    @Test
+    fun aDragStopsWhereTheWindowStillFits() {
+        // The drag writes the position the restore reads, so both must agree on the band.
+        assertEquals(0..600, dragYRange(screenHeightPx = 800, viewHeightPx = 200))
+        assertEquals(0..0, dragYRange(screenHeightPx = 800, viewHeightPx = 900))
     }
     @Test
     fun resizingKeepsLeftEdgeWhenThereIsRoom() {

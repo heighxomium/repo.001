@@ -184,7 +184,10 @@ internal class DatasetSessionManager(
             // process may continue, but the next launch starts signed out.
             store.clear()
         }
-        _authState.value = AuthUiState.Working
+        // The auth request is over; what remains is the approval question, which the coordinator
+        // answers. Leaving this as Working is what left the lock screen spinning for the life of
+        // the process whenever the answer was DENIED or UNAVAILABLE (P3.01).
+        _authState.value = AuthUiState.AwaitingApproval
         startBackgroundRecheck()
         if (recheck) recheckNow()
     }

@@ -75,7 +75,7 @@ fun HomeScreen(
     ) {
         AppTopBar(
             title = stringResource(R.string.app_name),
-            subtitle = "$selectedRole guide • Patch $guidePatch",
+            subtitle = stringResource(R.string.home_role_subtitle, selectedRole, guidePatch),
             leadingIcon = AppIcons.ShieldHalved
         )
 

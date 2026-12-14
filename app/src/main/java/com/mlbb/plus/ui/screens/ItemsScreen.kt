@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -53,19 +55,19 @@ import com.mlbb.plus.ui.icons.AppIcons
  * `label` is the full name shown in the sort menu; `shortLabel` is what the sort button itself shows,
  * so the count / Clear / Layout / Sort row never wraps on a narrow phone.
  */
-private enum class ItemSort(val label: String, val shortLabel: String) {
-    RECOMMENDED("Recommended", "Recommended"),
-    PRICE_LOW("Price: low to high", "Price ↑"),
-    PRICE_HIGH("Price: high to low", "Price ↓"),
+private enum class ItemSort(@StringRes val labelRes: Int, @StringRes val shortLabelRes: Int) {
+    RECOMMENDED(R.string.item_sort_recommended, R.string.item_sort_recommended),
+    PRICE_LOW(R.string.item_sort_price_low, R.string.item_sort_price_low_short),
+    PRICE_HIGH(R.string.item_sort_price_high, R.string.item_sort_price_high_short),
     /** Measured Academy builds containing the item; items no measured build uses sort last. */
-    MOST_BUILT("Most built", "Most built"),
-    BUILD_WIN_RATE("Build win rate", "Build WR")
+    MOST_BUILT(R.string.item_sort_most_built, R.string.item_sort_most_built),
+    BUILD_WIN_RATE(R.string.item_sort_build_win_rate, R.string.item_sort_build_win_rate_short)
 }
 
 /** Grid shows icons only; List shows stats and measured build usage inline. */
-private enum class ItemLayout(val label: String) {
-    GRID("Grid"),
-    LIST("List")
+private enum class ItemLayout(@StringRes val labelRes: Int) {
+    GRID(R.string.layout_grid),
+    LIST(R.string.layout_list)
 }
 
 /**
@@ -143,8 +145,13 @@ fun ItemsScreen(
             .screenBackground()
     ) {
         AppTopBar(
-            title = "Item Explorer",
-            subtitle = "Patch $shortPatch • ${filtered.size} items",
+            title = stringResource(R.string.items_explorer_title),
+            subtitle = pluralStringResource(
+                R.plurals.items_patch_subtitle,
+                filtered.size,
+                shortPatch,
+                filtered.size
+            ),
             leadingIcon = AppIcons.LayerGroup
         )
 
@@ -241,12 +248,17 @@ fun ItemsScreen(
                 ) {
                     AppIcon(
                         icon = if (layout == ItemLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
-                        contentDescription = "Switch to ${if (layout == ItemLayout.GRID) ItemLayout.LIST.label else ItemLayout.GRID.label} view",
+                        contentDescription = stringResource(
+                            R.string.a11y_switch_view,
+                            stringResource(
+                                if (layout == ItemLayout.GRID) ItemLayout.LIST.labelRes else ItemLayout.GRID.labelRes
+                            )
+                        ),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         size = AppDimens.IconSizeSmall
                     )
                     Text(
-                        text = " ${layout.label}",
+                        text = stringResource(layout.labelRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -264,7 +276,7 @@ fun ItemsScreen(
                             size = AppDimens.IconSizeSmall
                         )
                         Text(
-                            text = " ${sort.shortLabel}",
+                            text = stringResource(sort.shortLabelRes),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -277,7 +289,7 @@ fun ItemsScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = option.label,
+                                        text = stringResource(option.labelRes),
                                         fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
                                         color = if (sort == option) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.onSurface

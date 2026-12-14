@@ -113,9 +113,13 @@ internal fun AccessGate(
                         }
                     }
                 }
-                access.authMessage?.let { message ->
+                access.authMessageRes?.let { message ->
                     AppCard {
-                        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                        Text(
+                            stringResource(message),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
                     }
                 }
             }

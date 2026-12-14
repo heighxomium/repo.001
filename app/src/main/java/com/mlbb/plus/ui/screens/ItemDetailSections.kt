@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +64,13 @@ internal fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
     val winRate = summary.weightedWinRate
     val buildCount = summary.builds.size
     val spokenRate = winRate?.let { ", weighted win rate ${percentText(it)}" }.orEmpty()
+    // The singular form is its own resource, not a suffix glued on (P3.06).
+    val usageDescription = stringResource(
+        if (buildCount == 1) R.string.a11y_hero_usage_one else R.string.a11y_hero_usage,
+        hero.name,
+        buildCount,
+        spokenRate
+    )
     Column(
         modifier = Modifier
             .width(76.dp)
@@ -70,7 +78,7 @@ internal fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
             .clip(AppShapes.Card)
             .semantics {
                 role = Role.Button
-                contentDescription = "${hero.name}, $buildCount build${if (buildCount == 1) "" else "s"}$spokenRate"
+                contentDescription = usageDescription
             }
             .clickable(onClick = onClick)
             .padding(AppDimens.Space2)
@@ -100,7 +108,7 @@ internal fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
         )
         if (buildCount > 1) {
             AppStatusBadge(
-                text = "$buildCount builds",
+                text = pluralStringResource(R.plurals.item_build_count, buildCount, buildCount),
                 color = MaterialTheme.colorScheme.secondary
             )
         }
@@ -143,7 +151,7 @@ internal fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
     AppCard(modifier = Modifier.testTag("item_boot_enchantments_card")) {
         SectionHeader(
             title = "BOOT ENCHANTMENTS",
-            subtitle = "Blessings upgrade boots through Roam / Jungle progression — they are not standalone shop items"
+            subtitle = stringResource(R.string.item_boot_enchantments_subtitle)
         )
         groups.forEach { group ->
             Text(
@@ -252,6 +260,7 @@ internal fun BuildTreeRows(
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
         nodes.forEach { node ->
             val item = node.item
+            val notInCatalogue = stringResource(R.string.a11y_item_not_in_catalogue, node.name)
             val rowModifier = Modifier
                 .fillMaxWidth()
                 .padding(start = (depth * 18).dp)
@@ -304,7 +313,7 @@ internal fun BuildTreeRows(
                         .then(
                             if (item == null) {
                                 Modifier.semantics {
-                                    contentDescription = "${node.name}, not in the item catalogue"
+                                    contentDescription = notInCatalogue
                                 }
                             } else {
                                 Modifier

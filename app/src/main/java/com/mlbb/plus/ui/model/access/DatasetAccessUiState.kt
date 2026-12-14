@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model.access
 
+import androidx.annotation.StringRes
+
 /**
  * The single state the UI renders for access (contract §8.2).
  *
@@ -14,7 +16,8 @@ package com.mlbb.plus.ui.model.access
 internal data class DatasetAccessUiState(
     val phase: Phase,
     val signedIn: Boolean,
-    val authMessage: String? = null,
+    /** Resource id of the auth failure to show, or null. The UI resolves it (P3.06). */
+    @StringRes val authMessageRes: Int? = null,
     val authWorking: Boolean = false,
     val revoked: Boolean = false
 ) {
@@ -51,7 +54,7 @@ internal fun mergeAccessUiState(
     return DatasetAccessUiState(
         phase = phaseOfAccess(access),
         signedIn = signedIn,
-        authMessage = (authState as? AuthUiState.Error)?.message,
+        authMessageRes = (authState as? AuthUiState.Error)?.failure?.messageRes,
         authWorking = authState.isWaiting(access),
         revoked = access is AccessState.Denied && access.reason == AccessState.DenialReason.REVOKED
     )

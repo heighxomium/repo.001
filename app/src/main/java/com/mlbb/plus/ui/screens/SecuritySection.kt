@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +68,7 @@ internal fun SecuritySection(
 ) {
     val ext = AppTheme.colors
     var expanded by rememberSaveable { mutableStateOf(false) }
-    SectionLabel("SECURITY & INTEGRITY")
+    SectionLabel(stringResource(R.string.security_section_label))
     AppCard(modifier = Modifier.testTag("settings_security_card")) {
         val verdict = report?.verdict ?: IntegrityVerdict.PENDING
         val tint = when {
@@ -113,12 +114,12 @@ internal fun SecuritySection(
                 verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
             ) {
                 Text(
-                    text = verdict.label,
+                    text = stringResource(verdict.labelRes),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = verdict.detail,
+                    text = stringResource(verdict.detailRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -132,7 +133,9 @@ internal fun SecuritySection(
             }
             AppIcon(
                 icon = AppIcons.ChevronDown,
-                contentDescription = if (expanded) "Collapse security details" else "Expand security details",
+                contentDescription = stringResource(
+                    if (expanded) R.string.security_collapse_details else R.string.security_expand_details
+                ),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
             )
@@ -171,7 +174,7 @@ private fun SecurityDetails(
                     verticalAlignment = Alignment.Top
                 ) {
                     Text(
-                        text = signalLabel(finding.signal),
+                        text = stringResource(signalLabelRes(finding.signal)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(end = AppDimens.Space4)
@@ -191,7 +194,7 @@ private fun SecurityDetails(
         // The signer line always shows, so a release tester can tell the committed test
         // key from a real upload key without opening a shell.
         Text(
-            text = signerLine(report?.signer),
+            text = stringResource(signerLineRes(report?.signer)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -208,28 +211,24 @@ private fun SecurityDetails(
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
             HardeningLaneRow(
-                title = "Play Integrity API",
-                status = "DEFERRED",
+                title = stringResource(R.string.security_lane_play_integrity_title),
+                status = stringResource(R.string.security_lane_play_integrity_status),
                 tint = ext.warning,
-                detail = "Needs a Play-distributed install and a backend verdict check. " +
-                    "Not applicable until MLBB Plus is on Play, so no client-only stand-in ships."
+                detail = stringResource(R.string.security_lane_play_integrity_detail)
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             HardeningLaneRow(
-                title = "Native .so obfuscation (O-MVLL / dProtect)",
-                status = "NOT APPLICABLE",
+                title = stringResource(R.string.security_lane_so_obfuscation_title),
+                status = stringResource(R.string.security_lane_so_obfuscation_status),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                detail = "The one native source (the integrity sentinel) is a small parser " +
-                    "whose value is where it runs, not how unreadable it is. Worth revisiting " +
-                    "if real logic moves into C/C++."
+                detail = stringResource(R.string.security_lane_so_obfuscation_detail)
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             HardeningLaneRow(
-                title = "Resource & asset names",
-                status = "EXTERNAL",
+                title = stringResource(R.string.security_lane_resource_names_title),
+                status = stringResource(R.string.security_lane_resource_names_status),
                 tint = ext.info,
-                detail = "R8 renames code and strips resources in release builds. AndResGuard " +
-                    "and Obfuscapk run as opt-in post-build steps; see docs/main/hardening.md."
+                detail = stringResource(R.string.security_lane_resource_names_detail)
             )
         }
 
@@ -240,15 +239,12 @@ private fun SecurityDetails(
             modifier = Modifier.testTag("settings_security_run_again")
         ) {
             Text(
-                text = if (running) "Checking…" else "Run checks again",
+                text = stringResource(if (running) R.string.security_checking else R.string.security_run_again),
                 style = MaterialTheme.typography.labelLarge
             )
         }
         Text(
-            text = stringResource(R.string.security_device_only) +
-                "debug-build detection, and the installed signing certificate. " +
-                "Nothing is uploaded. A renamed or re-signed copy of the app is stopped " +
-                "at launch; every other result is informational.",
+            text = stringResource(R.string.security_device_only),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -284,20 +280,23 @@ private fun HardeningLaneRow(
     }
 }
 
-internal fun signalLabel(signal: IntegritySignal): String = when (signal) {
-    IntegritySignal.SIGNER -> "Signer"
-    IntegritySignal.ROOT -> "Root"
-    IntegritySignal.DEBUG_ENABLED -> "Debug build"
-    IntegritySignal.DEBUGGER -> "Java debugger"
-    IntegritySignal.NATIVE_TRACER -> "Native tracer"
+/** The label's resource, not its text: the caller has a [android.content.Context] (P3.06). */
+@StringRes
+internal fun signalLabelRes(signal: IntegritySignal): Int = when (signal) {
+    IntegritySignal.SIGNER -> R.string.security_signal_signer
+    IntegritySignal.ROOT -> R.string.security_signal_root
+    IntegritySignal.DEBUG_ENABLED -> R.string.security_signal_debug_build
+    IntegritySignal.DEBUGGER -> R.string.security_signal_debugger
+    IntegritySignal.NATIVE_TRACER -> R.string.security_signal_native_tracer
 }
 
-internal fun signerLine(signer: SignerKind?): String = when (signer) {
-    SignerKind.UPLOAD_KEY -> "Signed with the upload key."
-    SignerKind.SIGNING_KEY_MISMATCH ->
-        "Signed with a different key than this release was built for — a modified copy."
-    SignerKind.TEST_KEY -> "Signed with the committed test key (app/keystore) — testing and sideloading only."
-    SignerKind.UNKNOWN -> "Signing certificate could not be read on this device."
-    SignerKind.NON_RELEASE -> "Debug build: signed with a local debug key."
-    null -> "Signing certificate is checked in the background."
+/** The line's resource, not its text: the caller has a [android.content.Context] (P3.06). */
+@StringRes
+internal fun signerLineRes(signer: SignerKind?): Int = when (signer) {
+    SignerKind.UPLOAD_KEY -> R.string.security_signer_upload_key
+    SignerKind.SIGNING_KEY_MISMATCH -> R.string.security_signer_mismatch
+    SignerKind.TEST_KEY -> R.string.security_signer_test_key
+    SignerKind.UNKNOWN -> R.string.security_signer_unknown
+    SignerKind.NON_RELEASE -> R.string.security_signer_non_release
+    null -> R.string.security_signer_pending
 }

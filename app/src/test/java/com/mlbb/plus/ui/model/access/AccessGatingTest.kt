@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model.access
 
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.EmptyGameDataSnapshot
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.GameDataSnapshot
@@ -168,13 +169,14 @@ class AccessGatingTest {
 
     @Test
     fun anAuthErrorCarriesItsMessageAndStopsTheSpinner() {
+        // The copy lives in strings.xml; the merged state carries the resource to show (P3.06).
         val merged = mergeAccessUiState(
             AccessState.Checking,
             signedIn = false,
-            authState = AuthUiState.Error("Too many attempts. Wait a moment and try again.")
+            authState = AuthUiState.Error(AuthFailure.RATE_LIMITED)
         )
         assertFalse(merged.authWorking)
-        assertEquals("Too many attempts. Wait a moment and try again.", merged.authMessage)
+        assertEquals(R.string.auth_error_rate_limited, merged.authMessageRes)
     }
 
     @Test

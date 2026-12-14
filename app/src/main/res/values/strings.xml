@@ -121,7 +121,54 @@
     <string name="action_next">Next</string>
     <string name="patch_overlay_coverage">Overlay guide coverage</string>
     <string name="security_hardening_lanes">HARDENING LANES</string>
-    <string name="security_device_only">Runs on this device only: RootBeer root indicators, debugger and </string>
+    <string name="security_device_only">Runs on this device only: RootBeer root indicators, debugger and debug-build detection, and the installed signing certificate. Nothing is uploaded. A renamed or re-signed copy of the app is stopped at launch; every other result is informational.</string>
+    <string name="security_section_label">SECURITY &amp; INTEGRITY</string>
+    <string name="security_expand_details">Expand security details</string>
+    <string name="security_collapse_details">Collapse security details</string>
+    <string name="security_checking">Checking…</string>
+    <string name="security_run_again">Run checks again</string>
+
+    <!-- Integrity verdicts (security/IntegrityPolicy.kt: IntegrityVerdict) -->
+    <string name="security_verdict_verified_label">Verified</string>
+    <string name="security_verdict_verified_detail">Signed with the upload key; no root or debugger indicators were found.</string>
+    <string name="security_verdict_device_unverified_label">Device unverified</string>
+    <string name="security_verdict_device_unverified_detail">The app itself is authentic, but the device shows root or debugger indicators.</string>
+    <string name="security_verdict_test_signed_label">Test-signed build</string>
+    <string name="security_verdict_test_signed_detail">Signed with the public test key, so tamper checks cannot vouch for this build.</string>
+    <string name="security_verdict_debug_build_label">Debug build</string>
+    <string name="security_verdict_debug_build_detail">Development build: integrity checks are informational only.</string>
+    <string name="security_verdict_unknown_signer_label">Signature unreadable</string>
+    <string name="security_verdict_unknown_signer_detail">Android did not report the signing certificate; no claim is made.</string>
+    <string name="security_verdict_resigned_build_label">Modified copy</string>
+    <string name="security_verdict_resigned_build_detail">Signed with a different key than this release was built for: not the APK that was published.</string>
+    <string name="security_verdict_repackaged_build_label">Repackaged copy</string>
+    <string name="security_verdict_repackaged_build_detail">The app\'s package name was changed and rebuilt: not the app that was published.</string>
+    <string name="security_verdict_pending_label">Checking…</string>
+    <string name="security_verdict_pending_detail">Running the root and debugger checks.</string>
+
+    <!-- Hardening lanes that are not part of the runtime card yet -->
+    <string name="security_lane_play_integrity_title">Play Integrity API</string>
+    <string name="security_lane_play_integrity_status">DEFERRED</string>
+    <string name="security_lane_play_integrity_detail">Needs a Play-distributed install and a backend verdict check. Not applicable until MLBB Plus is on Play, so no client-only stand-in ships.</string>
+    <string name="security_lane_so_obfuscation_title">Native .so obfuscation (O-MVLL / dProtect)</string>
+    <string name="security_lane_so_obfuscation_status">NOT APPLICABLE</string>
+    <string name="security_lane_so_obfuscation_detail">The one native source (the integrity sentinel) is a small parser whose value is where it runs, not how unreadable it is. Worth revisiting if real logic moves into C/C++.</string>
+    <string name="security_lane_resource_names_title">Resource &amp; asset names</string>
+    <string name="security_lane_resource_names_status">EXTERNAL</string>
+    <string name="security_lane_resource_names_detail">R8 renames code and strips resources in release builds. AndResGuard and Obfuscapk run as opt-in post-build steps; see docs/main/hardening.md.</string>
+
+    <!-- Integrity signals and signer lines (SecuritySection) -->
+    <string name="security_signal_signer">Signer</string>
+    <string name="security_signal_root">Root</string>
+    <string name="security_signal_debug_build">Debug build</string>
+    <string name="security_signal_debugger">Java debugger</string>
+    <string name="security_signal_native_tracer">Native tracer</string>
+    <string name="security_signer_upload_key">Signed with the upload key.</string>
+    <string name="security_signer_mismatch">Signed with a different key than this release was built for — a modified copy.</string>
+    <string name="security_signer_test_key">Signed with the committed test key (app/keystore) — testing and sideloading only.</string>
+    <string name="security_signer_unknown">Signing certificate could not be read on this device.</string>
+    <string name="security_signer_non_release">Debug build: signed with a local debug key.</string>
+    <string name="security_signer_pending">Signing certificate is checked in the background.</string>
     <string name="settings_overlay_permission_steps">On the next screen, find MLBB Plus and enable ‘Display over other apps’. Return here afterward.</string>
     <string name="settings_autostart_title">Autostart / Auto launch</string>
     <string name="settings_autostart_detail">Your phone\'s security app owns the auto-launch switch (MIUI: Autostart). Apps cannot read or flip it, so it needs a manual check.</string>
@@ -178,5 +225,96 @@
     <string name="settings_locked_data_notice">Dataset status, file versions and updates are hidden while this account is not approved. Sign out to try another account.</string>
     <string name="notif_access_locked_title">MLBB Plus is locked</string>
     <string name="notif_access_locked_text">Sign in and reconnect to use the floating guide.</string>
+    <!-- Shared layout / sort chrome (HeroesScreen, ItemsScreen) -->
+    <!-- Top-bar subtitles -->
+    <plurals name="heroes_patch_subtitle">
+        <item quantity="one">Patch %1$s • %2$d hero</item>
+        <item quantity="other">Patch %1$s • %2$d heroes</item>
+    </plurals>
+    <plurals name="items_patch_subtitle">
+        <item quantity="one">Patch %1$s • %2$d item</item>
+        <item quantity="other">Patch %1$s • %2$d items</item>
+    </plurals>
+    <string name="home_role_subtitle">%1$s guide • Patch %2$s</string>
+    <string name="settings_subtitle">Overlay permissions &amp; data health</string>
+    <string name="hero_trend_subtitle">Win, pick and ban rate per day</string>
+    <string name="hero_builds_subtitle">%d measured builds • most picked first</string>
+    <string name="hero_builds_subtitle_one">%d measured build • most picked first</string>
+    <string name="item_usage_subtitle">Hero tiles show pick-weighted win rate across that hero\'s builds with this item</string>
+    <string name="item_boot_enchantments_subtitle">Blessings upgrade boots through Roam / Jungle progression — they are not standalone shop items</string>
+
+    <string name="heroes_explorer_title">Hero Explorer</string>
+    <string name="items_explorer_title">Item Explorer</string>
+    <string name="patch_notes_title">Patch Notes</string>
+
+    <!-- Screen chrome carrying an interpolated value -->
+    <string name="home_role_guide">%1$s Guide</string>
+    <string name="home_guide_types">%1$d TYPES</string>
+    <string name="home_guide_steps">%1$d STEPS</string>
+    <string name="home_guide_updated">UPDATED %1$s</string>
+    <string name="kb_topic_progress">%1$s · Topic %2$d of %3$d</string>
+    <string name="overlay_pick_plan">‹ %1$s · pick plan</string>
+    <string name="dataset_apply_now">Apply now</string>
+
+    <plurals name="hero_band_count">
+        <item quantity="one">%d hero</item>
+        <item quantity="other">%d heroes</item>
+    </plurals>
+    <plurals name="item_band_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="item_used_in_builds">
+        <item quantity="one">%d build</item>
+        <item quantity="other">%d builds</item>
+    </plurals>
+    <plurals name="item_build_count">
+        <item quantity="one">%d build</item>
+        <item quantity="other">%d builds</item>
+    </plurals>
+
+    <!-- Accessibility descriptions (Compose contentDescription) -->
+    <string name="a11y_expand_build">Expand build #%1$d</string>
+    <string name="a11y_item_not_in_catalogue">%1$s, not in the item catalogue</string>
+    <string name="a11y_close_floating_guide">Close the floating guide. Release the bubble here to dismiss it.</string>
+    <string name="a11y_collapse_to_bubble">Collapse the guide to the floating bubble</string>
+    <string name="a11y_timer_toggle">Start or pause timer</string>
+    <string name="a11y_role_and_plan">Change role and plan: %1$s %2$s</string>
+    <string name="a11y_hero_usage">%1$s, %2$d builds%3$s</string>
+    <string name="a11y_hero_usage_one">%1$s, %2$d build%3$s</string>
+
+    <string name="layout_grid">Grid</string>
+    <string name="layout_list">List</string>
+    <string name="a11y_switch_view">Switch to %1$s view</string>
+
+    <string name="hero_sort_recommended">Recommended</string>
+    <string name="hero_sort_meta_rank">Meta rank</string>
+    <string name="hero_sort_win_rate">Win rate</string>
+    <string name="hero_sort_pick_rate">Pick rate</string>
+    <string name="hero_sort_ban_rate">Ban rate</string>
+    <string name="hero_sort_name">Name</string>
+
+    <string name="item_sort_recommended">Recommended</string>
+    <string name="item_sort_price_low">Price: low to high</string>
+    <string name="item_sort_price_low_short">Price ↑</string>
+    <string name="item_sort_price_high">Price: high to low</string>
+    <string name="item_sort_price_high_short">Price ↓</string>
+    <string name="item_sort_most_built">Most built</string>
+    <string name="item_sort_build_win_rate">Build win rate</string>
+    <string name="item_sort_build_win_rate_short">Build WR</string>
+
+    <string name="patch_tab_current">Current</string>
+    <string name="patch_tab_advanced">Advanced</string>
+    <string name="patch_tab_nov01">Nov 01</string>
+
+    <!-- Sign-in / sign-up failures (ui/model/access/AuthFailure) -->
+    <string name="auth_error_invalid_input">Enter a valid email address and a password of at least 6 characters.</string>
+    <string name="auth_error_wrong_credentials">That email and password combination did not work.</string>
+    <string name="auth_error_email_taken">An account already exists for that email. Sign in instead.</string>
+    <string name="auth_error_rate_limited">Too many attempts. Wait a moment and try again.</string>
+    <string name="auth_error_sign_in_unavailable">Could not sign in. Check your connection and try again.</string>
+    <string name="auth_error_sign_up_unavailable">Could not create the account. Check your connection and try again.</string>
+    <string name="auth_error_session_unverified">Could not verify your session. Check your connection and retry.</string>
+
     <string name="access_test_phase_notice">Test phase: creating an account does not confirm your email address, and new accounts are approved automatically. Do not rely on this to identify who someone is.</string>
 </resources>

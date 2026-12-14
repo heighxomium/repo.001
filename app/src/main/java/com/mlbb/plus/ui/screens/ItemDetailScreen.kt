@@ -439,7 +439,7 @@ fun ItemDetailScreen(
                         AppCard(modifier = Modifier.testTag("item_usage_summary")) {
                             SectionHeader(
                                 title = "MEASURED USAGE",
-                                subtitle = "Hero tiles show pick-weighted win rate across that hero's builds with this item"
+                                subtitle = stringResource(R.string.item_usage_subtitle)
                             )
                             LabelValueRow(
                                 label = stringResource(R.string.label_builds),

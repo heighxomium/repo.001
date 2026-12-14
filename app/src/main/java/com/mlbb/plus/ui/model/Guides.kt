@@ -183,7 +183,7 @@ object GuideLoader {
         return root
     }
 
-    fun loadAll(
+    internal fun loadAll(
         context: Context,
         heroes: List<Hero>,
         diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD

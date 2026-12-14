@@ -209,7 +209,7 @@ internal fun DatasetUpdateCard() {
                         onClick = { applyInstalledGeneration(host) },
                         modifier = Modifier.testTag("settings_apply_datasets_button")
                     ) {
-                        Text("Apply now")
+                        Text(stringResource(R.string.dataset_apply_now))
                     }
                 }
 

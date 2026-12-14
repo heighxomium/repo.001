@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
@@ -83,7 +85,7 @@ internal fun ItemSectionHeader(section: ItemListEntry.Section) {
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = "${section.count} item${if (section.count == 1) "" else "s"}",
+            text = pluralStringResource(R.plurals.item_band_count, section.count, section.count),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -218,7 +220,7 @@ internal fun ItemGridTile(item: Item, academy: AcademyData, onClick: () -> Unit)
         val uses = academy.buildsUsing(item.id).size
         if (uses > 0) {
             Text(
-                text = "$uses build${if (uses == 1) "" else "s"}",
+                text = pluralStringResource(R.plurals.item_used_in_builds, uses, uses),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.tertiary,
                 maxLines = 1,

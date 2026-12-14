@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.theme.MLBBPlusColors
@@ -195,6 +197,7 @@ private fun Modifier.visibleSlot(visible: Boolean): Modifier = layout { measurab
  */
 @Composable
 internal fun DismissTarget(active: Boolean) {
+    val dismissDescription = stringResource(R.string.a11y_close_floating_guide)
     val scale by animateFloatAsState(
         targetValue = if (active) 1.15f else 1f,
         animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
@@ -211,7 +214,7 @@ internal fun DismissTarget(active: Boolean) {
             .background(if (active) DismissArmedBackground else DismissBackground)
             .border(2.dp, if (active) DismissArmedBorder else DismissBorder, CircleShape)
             .semantics {
-                contentDescription = "Close the floating guide. Release the bubble here to dismiss it."
+                contentDescription = dismissDescription
             },
         contentAlignment = Alignment.Center
     ) {

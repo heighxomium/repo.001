@@ -60,15 +60,24 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(all(call.args[0][-1] == "--version" for call in invoke.call_args_list))
 
     def test_scanners_use_local_rules_and_redaction(self):
-        pins = json.loads((review.CONFIG / "versions.json").read_text())
-        with patch.object(review.shutil, "which", side_effect=lambda name: f"/{name}"), \
-                patch.object(review, "invoke", side_effect=lambda cmd, **kw: (0, pins[cmd[0][1:]])), \
-                patch.object(review, "check", return_value={"status": "passed"}) as check:
-            review.scanner_checks({}, 10)
+        # tooling/review is local configuration and is not committed, so the pinned config this
+        # assertion needs is built here instead of being assumed to exist in the checkout.
+        pins = {name: "1.2.3" for name in review.SCANNERS}
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp)
+            (config / "versions.json").write_text(json.dumps(pins), encoding="utf-8")
+            (config / "gitleaks.toml").write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
+            (config / "semgrep.yml").write_text("rules: []\n", encoding="utf-8")
+            with patch.object(review, "CONFIG", config), \
+                    patch.object(review.shutil, "which", side_effect=lambda name: f"/{name}"), \
+                    patch.object(review, "invoke", side_effect=lambda cmd, **kw: (0, pins[cmd[0][1:]])), \
+                    patch.object(review, "check", return_value={"status": "passed"}) as check:
+                review.scanner_checks({}, 10)
+            semgrep_rules = str(config / "semgrep.yml")
         commands = {call.args[0]: call.args[1] for call in check.call_args_list}
         self.assertIn("--redact=100", commands["gitleaks"])
         self.assertIn("--metrics=off", commands["semgrep"])
-        self.assertIn(str(review.CONFIG / "semgrep.yml"), commands["semgrep"])
+        self.assertIn(semgrep_rules, commands["semgrep"])
         self.assertNotIn("--config=auto", commands["semgrep"])
 
     def test_base_cannot_be_an_option(self):
@@ -358,7 +367,10 @@ class ReviewFixRegressionTests(unittest.TestCase):
 
     def test_offline_is_forwarded_to_native_installer(self):
         missing = review.native_tools.InstallError("missing")
-        with patch.object(review.shutil, "which", return_value=None), \
+        # The pin table is local configuration (never committed), so it is supplied here; the
+        # assertion under test is that --offline reaches the installer, not that pins exist.
+        with patch.object(review, "scanner_pins", return_value={"gitleaks": "8.30.1"}), \
+                patch.object(review.shutil, "which", return_value=None), \
                 patch.object(review.native_tools, "install", side_effect=missing) as install:
             review.scanner_checks({}, 10, selected={"gitleaks"}, offline=True)
         self.assertTrue(install.call_args.kwargs["offline"])

@@ -124,7 +124,7 @@ Settings → Game datasets → update downloads the current generation from the 
 
 ## Local pre-PR scanning
 
-Run `python3 review.py --base <explicit-local-revision>` after explicitly installing
+Run `python3 -m scripts.ci.review --base <explicit-local-revision>` after explicitly installing
 and activating the pinned scanner environment. This uses no GitHub Actions minutes
 and does not sign, publish or deploy. Setup, exit codes, coverage limits and optional
 commit-pinned Drafnir fetching: [`tooling/review/README.md`](../../tooling/review/README.md).

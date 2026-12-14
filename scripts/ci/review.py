@@ -36,6 +36,9 @@ CHECKS = {
     "node-tests": "Edge Function tests",
 }
 SCANNERS = ("ruff", "gitleaks", "actionlint", "semgrep")
+# Scanners that must run from the repository's own reviewed rules, keyed by the file (under CONFIG)
+# they need. Resolved at use time so the config directory stays patchable in tests and checkouts.
+RULE_FILES = {"gitleaks": "gitleaks.toml", "semgrep": "semgrep.yml"}
 
 
 def invoke(command: list[str], *, timeout: int, env: dict[str, str], capture: bool = False) -> tuple[int, str]:
@@ -108,18 +111,32 @@ def check(name: str, command: list[str], env: dict[str, str], timeout: int) -> d
     }
 
 
-def scanner_checks(
-    env: dict[str, str], timeout: int, *, selected: set[str] | None = None, tools_only: bool = False,
-    offline: bool = False,
-) -> list[dict]:
-    pins = json.loads((CONFIG / "versions.json").read_text(encoding="utf-8"))
+def scanner_pins() -> dict[str, str]:
+    """The pinned scanner versions, or ``{}`` when the configuration is absent.
+
+    ``tooling/review/versions.json`` is local configuration and is not committed, so a clean
+    checkout has nothing to pin against. That is reported as every scanner being unavailable:
+    never a crash, and never an unpinned tool run. A file that exists but is malformed is a
+    different case and still raises, because it means someone edited a pin badly.
+    """
+    try:
+        pins = json.loads((CONFIG / "versions.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
     if not isinstance(pins, dict) or any(
         not isinstance(pins.get(name), str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", pins[name])
         for name in SCANNERS
     ):
         raise ValueError("Invalid scanner version configuration.")
+    return pins
+
+
+def scanner_checks(
+    env: dict[str, str], timeout: int, *, selected: set[str] | None = None, tools_only: bool = False,
+    offline: bool = False,
+) -> list[dict]:
     specs = {
-        "ruff": ["check", "scripts", "review.py"],
+        "ruff": ["check", "scripts", "scripts/ci/review.py"],
         "gitleaks": ["dir", ".", "--redact=100", "--no-banner", "--config", str(CONFIG / "gitleaks.toml")],
         "actionlint": ["-color", "-shellcheck=", "-pyflakes="],
         "semgrep": [
@@ -128,6 +145,14 @@ def scanner_checks(
             "--exclude", ".venv", "--exclude", ".tooling", ".",
         ],
     }
+    pins = scanner_pins()
+    if not pins:
+        return [
+            {"name": name, "status": "unavailable",
+             "detail": "Scanner version pin configuration is missing; nothing was run."}
+            for name in specs
+            if selected is None or name in selected
+        ]
     results = []
     for name, args in specs.items():
         if selected is not None and name not in selected:
@@ -152,6 +177,11 @@ def scanner_checks(
         if tools_only:
             results.append({"name": name, "status": "passed", "version": pins[name],
                             "detail": "Installed version matches pin; scan NOT run."})
+        elif name in RULE_FILES and not (CONFIG / RULE_FILES[name]).is_file():
+            # gitleaks/semgrep scan with the repository's own rule file. Without it the tool would
+            # either fail confusingly or, worse, run with defaults nobody reviewed.
+            results.append({"name": name, "status": "unavailable",
+                            "detail": "Local scanner rule file is missing; scan NOT run."})
         else:
             results.append({**check(name, [executable, *args], env, timeout), "version": pins[name]})
     return results
@@ -513,12 +543,16 @@ def main(argv: list[str] | None = None) -> int:
         directory = output_directory(args.output_dir)
         scope = ({"head_sha": "not inspected", "merge_base_sha": "not inspected"}
                  if args.check_tools else comparison(args.base))
-        if not SKILL.is_file():
-            raise ValueError("Local review skill is missing.")
         checks = execute_checks(args, scope, env)
         code = report_exit(checks)
-        project_skill = {"path": str(SKILL.relative_to(ROOT)),
-                         "sha256": hashlib.sha256(SKILL.read_bytes()).hexdigest()}
+        # The project skill is agent documentation, not a scanner. A checkout without it must still
+        # report what it could not do instead of failing the whole run as a setup error.
+        skill_bytes = SKILL.read_bytes() if SKILL.is_file() else None
+        project_skill = {
+            "path": str(SKILL.relative_to(ROOT)),
+            "sha256": hashlib.sha256(skill_bytes).hexdigest() if skill_bytes is not None else None,
+            "available": skill_bytes is not None,
+        }
         selected_skill = dict(project_skill)
         fetched = next((item for item in checks if item["name"] == "drafnir" and item["status"] == "passed"), None)
         if fetched:

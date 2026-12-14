@@ -622,6 +622,36 @@ each predecessor, the formula present only in the shared action, and no `needs.b
 `release`. `pipeline.md` §2 has the new stage table, and setup.md no longer says a publish waits for
 `ci`/`build` to pass.
 
+### 2026-12-14 (later still) — the four Supabase workflows merge into `supabase.yml`
+
+The backend side was four files: `edge-function-tests.yml` (path-triggered on `supabase/functions/**`),
+`supabase-access-test.yml`, `supabase-publisher-probe.yml` and `publish-private-dataset.yml` (all
+manual). The owner asked whether they could be one file. They are now one: `supabase.yml` with four
+jobs and a single `task` choice input (`edge-tests`, `access-test`, `publisher-probe`,
+`publish-inspect`, `publish`, `publish-rollback`), plus the `access_state` and `expected_epoch`
+inputs the last two need.
+
+What the merge preserves, and why it is safe:
+
+- **Trigger shape.** The path filter moved to the workflow level, so a push or pull request still
+  starts only `edge-tests` — and every other job's `if` requires `workflow_dispatch` *and* names its
+  own `task` value, so no push or PR can reach a job that writes to the live project.
+- **The publish's approval gate.** `environment: private-dataset-publish` stays on the publish job
+  (environments with reviewers are configured by name, not by file), and so does the epoch
+  compare-and-swap: `publish-inspect` prints the epoch, `publish` refuses without it, and
+  `publish-rollback` re-activates the predecessor through the same guarded call.
+- **The delivery proof.** `LIVE_SWEEP_STRICT=1`, the endpoint refusal probe and the generation-bound
+  live sweep are untouched; only the operator-facing strings changed from `mode=…` to `task=…`.
+- **The push path sees no secrets.** `edge-tests` is reachable from a fork's pull request, so the new
+  `scripts/tests/test_supabase_workflow.py` asserts its job block contains no `secrets.` reference
+  and no `environment:`.
+
+The 17 `run` bodies were diffed against the four deleted files: identical except the renamed input
+references and one stale sentence about "retiring the public mirror" (retired on 2026-12-14, §1).
+The new test also pins that only `release.yml` and `supabase.yml` remain, so a fifth workflow is a
+deliberate decision rather than a drift. The dated audits in `docs/temp/` still cite the old
+filenames; they are records of what was true at the time and were not rewritten.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

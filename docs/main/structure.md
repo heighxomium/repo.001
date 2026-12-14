@@ -5,7 +5,7 @@
 ```
 upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (app/src/main/assets) ──commit──▶ APK: bundled generation
                                                                                                         │
-                     publish-private-dataset ──▶ Edge function (/access /manifest /file)              ▼
+                     supabase.yml: publish ────▶ Edge function (/access /manifest /file)              ▼
                                         ▲                                    │              DatasetStore (active generation, else bundled)
                                         │                                    ▼                          ▲
                                         └──────── session token ── Settings ▸ update all ▸ DatasetUpdater ┘
@@ -84,7 +84,9 @@ scripts/                        Python 3 stdlib pipeline steps (`python3 -m scri
   testdata/                     Shared contract vectors, fixtures, JNI stub
 .github/workflows/              release.yml (assets > ci > build > release: data refresh + app build;
                                 publishes a release only with the upload key, and no dataset
-                                mirror), plus the private-dataset, test and probe dispatches
+                                mirror) and supabase.yml (edge-function tests on push/PR under
+                                supabase/functions/**, plus the dispatch-only access test,
+                                publisher probe and dataset publish/rollback)
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 test/                           captured Rone API responses for study — see test/README.md
 ```

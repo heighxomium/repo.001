@@ -5,7 +5,7 @@ Rone Arena API ──▶ scripts/build_*.py ──▶ validate_assets.py ──�
  (laptop or CI)     atomic sidecar write       (offline checks)      (6 files)            │
                                                                                          │  bundled: works offline
                                                                                          ▼
-                              publish-private-dataset (manual) ──▶ private generation ──▶ Supabase Edge function
+                              supabase.yml: publish (manual)  ──▶ private generation ──▶ Supabase Edge function
                                      scripts/delivery/private_dataset_publish.py         (/access /manifest /file)
                                                                                                  │  session token,
                                                                                                  │  approval required
@@ -131,9 +131,10 @@ approved *at that moment*. Sequence (`ui/model/access/PrivateDatasetInstaller.kt
    report can include the whole trace.
 
 Nothing is downloaded in the background; `WidgetBootReceiver` and the overlay never touch the
-network. Publishing is the manual `publish-private-dataset` workflow, whose post-activation sweep now
-fails (rather than skipping) when the approved or unapproved test account is missing, and which has a
-`rollback` mode that re-activates the retained predecessor (finding P2.09).
+network. Publishing is the `publish` job of the manual [`supabase.yml`](../../.github/workflows/supabase.yml)
+workflow (`task=publish`, after `task=publish-inspect` printed the epoch it must pass back); its
+post-activation sweep fails rather than skipping when the approved or unapproved test account is
+missing, and `task=publish-rollback` re-activates the retained predecessor (finding P2.09).
 
 ## 6. Ranking block
 

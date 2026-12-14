@@ -1,0 +1,386 @@
+name: Supabase
+
+# One workflow for everything that touches the hosted backend. Four jobs, one per surface:
+#
+#   edge-tests       the Edge Functions' Node tests, then a rebuild of the deployed esbuild
+#                    bundle and a byte-for-byte repeat, so a source edit that was never
+#                    bundled fails instead of shipping a function without the change
+#   access-test      live account gate: approved, unapproved, unsigned, revocation, caching
+#   publisher-probe  live storage: one synthetic object round-trip, and the staging path
+#                    through the real publishing code, both cleaned up afterwards
+#   publish          one immutable dataset generation: inspect, publish, rollback
+#
+# Triggers
+#
+#   push / pull_request   edge-tests only, and only when supabase/functions/** changed
+#   workflow_dispatch     the job the `task` input names, whatever the other jobs are doing
+#
+# Everything that writes to the live project is dispatch-only. Three of these jobs either
+# change state in Supabase or need an operator to change it between runs (the access test
+# is run once with the account approved and once with it removed), so no push or PR can
+# start them; only a dispatch reaches them, and each job's `if` names its own `task` value.
+#
+# The publish job keeps the two things that made the old `publish-private-dataset` file
+# safe, and they are properties of the job, not of the file: its own
+# `environment: private-dataset-publish` (so a required reviewer can be configured in
+# repository settings) and the epoch compare-and-swap (`publish-inspect` prints the active
+# epoch; `publish` refuses without it). Nothing becomes visible until activation, a failure
+# before it leaves the previous generation active, and `publish-rollback` re-activates the
+# retained predecessor through the same CAS-guarded call.
+#
+# A publish is not "done" when this run is green. Two proofs are required: the authenticated
+# delivery sweep runs with LIVE_SWEEP_STRICT=1, so a missing approved or unapproved test
+# account fails the job instead of printing SKIP and passing, and a device install check
+# (sign in, download, render) has to be recorded separately because no runner can do it.
+
+on:
+  push:
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/supabase.yml'
+  pull_request:
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/supabase.yml'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Which job to run"
+        type: choice
+        options:
+          - edge-tests
+          - access-test
+          - publisher-probe
+          - publish-inspect
+          - publish
+          - publish-rollback
+        required: true
+        default: edge-tests
+      access_state:
+        description: "access-test only: expected access for ph.server@pm.me (remove/restore approval separately)"
+        type: choice
+        options:
+          - approved
+          - revoked
+          - existing_session
+          - cache_diagnostics
+          - function_approved
+          - function_existing_session
+          - direct_denied
+          - access_approved
+          - access_existing_session
+        default: approved
+        required: true
+      expected_epoch:
+        description: "publish only: the active epoch printed by publish-inspect (CAS guard)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+
+  # ---------------------------------------------------------------------------
+  # The functions themselves. The only job a push or a pull request can start, and only
+  # when the function sources (or this file) changed.
+  edge-tests:
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.task == 'edge-tests')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Test edge functions
+        run: node --experimental-strip-types --test supabase/functions/tests/*.test.mjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # The deployed function is the single-file esbuild bundle, not the source tree. Rebuild it
+      # here so a source edit that was never bundled fails the pull request instead of shipping a
+      # function that does not contain the change.
+      # `.tooling/` is gitignored (it only holds a local esbuild + tsc install), so CI installs
+      # esbuild itself; the build script falls back to the `esbuild` on PATH.
+      - name: Install esbuild
+        run: npm install -g esbuild
+      - name: Build the private dataset function bundle
+        run: python3 -m scripts.delivery.deploy_private_dataset
+      - name: Confirm the bundle is byte-stable
+        run: |
+          sha256sum build/private-dataset/dataset-delivery.ts
+          cp build/private-dataset/dataset-delivery.ts /tmp/first-bundle.ts
+          python3 -m scripts.delivery.deploy_private_dataset
+          cmp /tmp/first-bundle.ts build/private-dataset/dataset-delivery.ts
+
+  # ---------------------------------------------------------------------------
+  # The account gate, proved against the live project. Dispatch-only: the run is only
+  # meaningful when an operator has set the account's approval state to match
+  # `access_state`, so it cannot be scheduled.
+  access-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'access-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test private file access
+        env:
+          PYTHONUNBUFFERED: "1"
+          TEST_ACCESS_STATE: ${{ inputs.access_state }}
+          SUPABASE_URL: https://gtevquouqrbubcimpnmn.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K
+          TEST_APPROVED_EMAIL: ph.server@pm.me
+          TEST_APPROVED_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          TEST_UNAPPROVED_EMAIL: heighxomium@gmail.com
+          TEST_UNAPPROVED_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: PROBE=access python3 -m scripts.probes.storage_probes
+
+  # ---------------------------------------------------------------------------
+  # The storage side, proved with synthetic objects only. Dispatch-only because it writes to
+  # the live project (and deletes exactly what it wrote).
+  publisher-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'publisher-probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Probe test-only upload, private access and cleanup
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: PROBE=publisher python3 -m scripts.probes.storage_probes
+      - name: Probe synthetic generation staging and cleanup
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        # tee so the verdict line lands in the job summary below even though the raw log is not
+        # always retrievable; the step still fails on the probe's exit code.
+        run: |
+          set -o pipefail
+          PROBE=staging python3 -m scripts.probes.storage_probes 2>&1 | tee "$RUNNER_TEMP/staging-probe.log"
+
+      - name: Summarise the staging probe
+        if: always()
+        run: |
+          {
+            echo "### Staging probe"
+            echo '```'
+            tail -n 20 "$RUNNER_TEMP/staging-probe.log" 2>/dev/null || echo "no output captured"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Also surface the verdict as an annotation: the raw job log is not always retrievable,
+          # and an annotation is the one channel that carries the reason with the check run.
+          if [ -s "$RUNNER_TEMP/staging-probe.log" ]; then
+            tail -n 3 "$RUNNER_TEMP/staging-probe.log" | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::notice title=Staging probe::${line//\%/%25}"
+            done
+          fi
+
+      # The delivery function's shape, checked independently of any data: every case here must be
+      # refused, so this runs safely before the first real generation exists.
+      - name: Probe the delivery endpoint's refusals
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: PROBE=endpoint python3 -m scripts.probes.delivery_probes
+
+  # ---------------------------------------------------------------------------
+  # The dataset generation. `publish-inspect` is read-only and prints the epoch the publish
+  # must pass back; `publish` uploads every file, reads each one back, writes the manifest
+  # last, records the generation, then activates it with a compare-and-swap on that epoch;
+  # `publish-rollback` re-activates the retained predecessor through the same guarded call.
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.task == 'publish-inspect' || inputs.task == 'publish' || inputs.task == 'publish-rollback')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Registry environments can require reviewers; the guard lives in settings, not in this file,
+    # but naming it here is what makes an approval gate possible at all.
+    environment: private-dataset-publish
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Validate the tree before touching the backend
+        run: |
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+          python3 -m scripts.validation.validate_assets
+
+      - name: Read the active generation epoch
+        if: ${{ inputs.task == 'publish-inspect' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -o pipefail
+          status=0
+          PUBLISH_MODE=inspect python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+            | tee "$RUNNER_TEMP/inspect.log" || status=$?
+          {
+            echo "### Active generation"
+            echo '```'
+            grep -E '^(FAIL|PASS|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/inspect.log" | tail -n 20
+            echo '```'
+            if [ "$status" -eq 0 ]; then
+              echo "Re-run this workflow with task=publish and expected_epoch set to the value above."
+            else
+              echo "The inspect step failed (exit $status); its last lines are above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          # The raw log is not always retrievable, so the verdict also goes out as an annotation.
+          # The CLI also prints asset-validation notes; those are not the verdict.
+          # A grep with no match would fail the step under `set -o pipefail`, so tolerate it.
+          verdict=$(grep -E '^(FAIL|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/inspect.log" | tail -n 6 || true)
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::notice title=Inspect::${line//\%/%25}"
+          done <<< "$verdict"
+          exit "$status"
+
+      # `github.event.inputs` is unset for a workflow_dispatch made without that field, so compare
+      # against it directly: `inputs.expected_epoch == ''` is false for a missing value and the
+      # guard would silently let an unguarded publish through.
+      - name: Refuse a publish without an expected epoch
+        if: ${{ inputs.task == 'publish' && github.event.inputs.expected_epoch == '' }}
+        run: |
+          echo "::error::expected_epoch is required for a publish; run task=publish-inspect first."
+          exit 1
+
+      - name: Publish and activate one generation
+        id: publish
+        if: ${{ inputs.task == 'publish' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          # The operator's choices reach the script through the environment: the same script,
+          # two runs (inspect, then publish the epoch it printed), never a flag surface.
+          EXPECTED_EPOCH: ${{ inputs.expected_epoch }}
+          PUBLISH_ACTOR: ci:github-actions:${{ github.run_id }}
+        run: |
+          set -o pipefail
+          status=0
+          python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+            | tee "$RUNNER_TEMP/publish.log" || status=$?
+          {
+            echo "### Published generation"
+            echo '```'
+            grep -E '^(FAIL|PASS|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/publish.log" | tail -n 25
+            echo '```'
+            if [ "$status" -eq 0 ]; then
+              echo "Activated. Verify a device can sign in and download before treating the publish as complete."
+            else
+              echo "Publish failed (exit $status). A failure before activation leaves the previous generation active."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          # One line is the verdict: a refusal, or the generation that was just activated.
+          verdict=$(grep -E '^(FAIL|PUBLISH_SUMMARY)' "$RUNNER_TEMP/publish.log" | tail -n 6 || true)
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::notice title=Publish::${line//\%/%25}"
+          done <<< "$verdict"
+          # Hand the activated generation to the delivery sweep below, so it verifies exactly the
+          # generation this run produced rather than whatever happens to be active.
+          generation=$(sed -n 's/^PUBLISH_SUMMARY //p' "$RUNNER_TEMP/publish.log" | tail -n 1 \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("generation",""))' 2>/dev/null || true)
+          if [ -n "$generation" ]; then
+            echo "generation=$generation" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+
+      - name: Roll back to the retained predecessor
+        if: ${{ inputs.task == 'publish-rollback' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          PUBLISH_MODE: rollback
+          PUBLISH_ACTOR: ci:github-actions:${{ github.run_id }}:rollback
+        run: |
+          set -o pipefail
+          status=0
+          python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+            | tee "$RUNNER_TEMP/rollback.log" || status=$?
+          {
+            echo "### Rollback"
+            echo '```'
+            grep -E '^(FAIL|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/rollback.log" | tail -n 15
+            echo '```'
+            if [ "$status" -eq 0 ]; then
+              echo "The predecessor is active again. A device that already fetched the bad generation may hold it until its next check."
+            else
+              echo "Rollback failed (exit $status); the pointer was not changed by this run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      # The activation is only meaningful if the endpoint serves it, so confirm through the same
+      # route a device uses: an unauthenticated request must still be refused, which proves the
+      # function is up and still enforcing authorization after the activation.
+      - name: Confirm the endpoint still refuses unauthenticated requests
+        if: ${{ inputs.task == 'publish' }}
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: PROBE=endpoint python3 -m scripts.probes.delivery_probes
+
+      # A generation is not published until a client can actually fetch it. This walks the same
+      # three routes the app uses -- /access, /manifest, /file -- and compares every byte against
+      # the manifest the publisher just wrote. It needs an approved account *and* an unapproved one
+      # (for the denial check); under LIVE_SWEEP_STRICT=1 either one missing is a failure, and the
+      # PASS lines name exactly the checks that ran. The device install check stays manual: run it
+      # and record the result before treating the publish as complete.
+      - name: Fetch the published generation the way a device would (required)
+        if: ${{ inputs.task == 'publish' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          TEST_APPROVED_EMAIL: ${{ vars.DATASET_APPROVED_EMAIL || 'ph.server@pm.me' }}
+          # Both accounts share the one password secret the access test already uses.
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
+          DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
+          # This step is the publish's own proof of delivery. Skipping is not an acceptable outcome
+          # here, so a missing test account fails the job instead of passing it (P2.09).
+          LIVE_SWEEP_STRICT: "1"
+        run: |
+          status=0
+          PROBE=live python3 -m scripts.probes.delivery_probes 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
+          # Raw logs are not always retrievable, so the verdict also goes out as an annotation.
+          verdict=$(grep -E '^(PASS|SKIP|FAIL)' "$RUNNER_TEMP/live.log" | tail -n 6 || true)
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::notice title=Delivery::${line//\%/%25}"
+          done <<< "$verdict"
+          exit "$status"
+
+      # A failed publish or sweep leaves whatever it reached: activation is not undone here, because
+      # silently moving the pointer during a failure is worse than saying how to move it.
+      - name: Say how to recover from a failed publish
+        if: ${{ failure() && inputs.task == 'publish' }}
+        run: |
+          {
+            echo "### Publish did not complete"
+            echo ""
+            echo "The dataset is *not* verified end to end by this run. If activation had already"
+            echo "happened, the new generation is live: re-run this workflow with"
+            echo "task=publish-rollback to put the retained predecessor back, then fix and publish again."
+            echo ""
+            echo "A green publish is still not proof on a device: sign in on an Android build,"
+            echo "download the generation, open a guide, and record the result."
+          } >> "$GITHUB_STEP_SUMMARY"

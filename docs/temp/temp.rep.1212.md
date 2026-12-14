@@ -48,10 +48,11 @@ These rounds are point-in-time reviews, not proof of current deployment state, a
 
 ## 2. Findings index
 
-**Status:** **13 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
-`9475609`. Each resolved row below names the commit that carries it and is followed, in its own
-section, by a **Status.** paragraph saying what changed, what proves it, and what could not be
-verified in the reviewing environment. P2 (12) and P1 (5, two of them conditional) remain open.
+**Status:** **23 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
+`9475609`, P2 (10 of 12) in `4551eb3`. Each resolved row below names the commit that carries it.
+P2.08 (account recovery/verification/deletion flows) and P2.12 (Rone credit placement) are
+product and legal decisions, not edits, and stay open with that noted on their rows; P1 (5, two of
+them conditional) remains open pending direction.
 
 | ID | Sev | Round | Area | Finding | Status |
 |---|---|---|---|---|---|
@@ -68,25 +69,25 @@ verified in the reviewing environment. P2 (12) and P1 (5, two of them conditiona
 | [P3.04](#p304--guide-load-failures-are-silent-no-log-no-diagnostics-record) | P3 | 3 | Diagnostics | Guide load failures are invisible in logs and diagnostics | **Done** · `31ec332` |
 | [P3.05](#p305--the-floating-bubble-can-be-dragged-to-the-bottom-half-but-is-only-restored-to-the-top-half) | P3 | 3 | Widget UX | Bubble drag range and restore range disagree | **Done** · `31ec332` |
 | [P3.06](#p306--large-hardcoded-english-surface-contradicts-the-localized-string-criterion) | P3 | 3 | Localization | Large hardcoded-English surface blocks any future locale | **Done** · `9475609` |
-| [P2.01](#p201--boot-auto-start-checks-approval-before-the-asynchronous-check-can-complete) | P2 | 1 | Android | Boot auto-start races the asynchronous approval check | **Open** |
-| [P2.02](#p202--locked-settings-tab-is-visible-but-its-destination-is-not-composed) | P2 | 1 | Navigation | Locked Settings tab is visible but never renders Settings | **Open** |
-| [P2.03](#p203--cold-start-always-discards-the-saved-playstyle) | P2 | 3 | State | Cold start discards the saved playstyle; never re-validated | **Open** |
-| [P2.04](#p204--dataset-parsing-and-index-construction-run-on-the-main-thread) | P2 | 1 | Performance | Dataset parsing and index construction run on the main thread | **Open** |
-| [P2.05](#p205--password-field-is-saveable-then-discarded-during-an-unsuccessful-auth-attempt) | P2 | 1 | Privacy/UX | Password is saved in instance state, then lost on a failed attempt | **Open** |
-| [P2.06](#p206--assetimage-passes-dataset-supplied-absolute-urls-to-coil) | P2 | 3 | Privacy | Dataset-supplied absolute image URLs reach Coil and the network | **Open** |
-| [P2.07](#p207--dataset-downloads-are-buffered-as-whole-files-and-sets-despite-streaming-claims) | P2 | 1 | Memory | Downloads buffer whole files and sets despite streaming claims | **Open** |
-| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow | **Open** |
-| [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install | **Open** |
-| [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery | **Open** |
-| [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Open** |
-| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Open** |
+| [P2.01](#p201--boot-auto-start-checks-approval-before-the-asynchronous-check-can-complete) | P2 | 1 | Android | Boot auto-start races the asynchronous approval check | **Done** · `4551eb3` |
+| [P2.02](#p202--locked-settings-tab-is-visible-but-its-destination-is-not-composed) | P2 | 1 | Navigation | Locked Settings tab is visible but never renders Settings | **Done** · `4551eb3` |
+| [P2.03](#p203--cold-start-always-discards-the-saved-playstyle) | P2 | 3 | State | Cold start discards the saved playstyle; never re-validated | **Done** · `4551eb3` |
+| [P2.04](#p204--dataset-parsing-and-index-construction-run-on-the-main-thread) | P2 | 1 | Performance | Dataset parsing and index construction run on the main thread | **Done** · `4551eb3` |
+| [P2.05](#p205--password-field-is-saveable-then-discarded-during-an-unsuccessful-auth-attempt) | P2 | 1 | Privacy/UX | Password is saved in instance state, then lost on a failed attempt | **Done** · `4551eb3` |
+| [P2.06](#p206--assetimage-passes-dataset-supplied-absolute-urls-to-coil) | P2 | 3 | Privacy | Dataset-supplied absolute image URLs reach Coil and the network | **Done** · `4551eb3` |
+| [P2.07](#p207--dataset-downloads-are-buffered-as-whole-files-and-sets-despite-streaming-claims) | P2 | 1 | Memory | Downloads buffer whole files and sets despite streaming claims | **Done** · `4551eb3` |
+| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow | **Open** · product decision — recovery, verification and deletion flows are unspecified |
+| [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install | **Done** · `4551eb3` |
+| [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery | **Done** · `4551eb3` |
+| [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Done** · `4551eb3` |
+| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Open** · owner/legal decision — provider consent for the consolidated credit |
 | [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread | **Open** |
 | [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job | **Open** |
 | [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account | **Open** |
 | [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK | **Open** |
 | [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Open** |
 
-**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **13 resolved** (all of P3 and P4), **17 open**.
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **23 resolved** (all of P3 and P4, 10 of 12 P2), **7 open** (P2.08, P2.12 and all five P1).
 
 ---
 
@@ -312,6 +313,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** Rework boot startup so a bounded asynchronous restore and check can complete before the launch decision (a platform-appropriate worker or service handoff), then start the overlay only after a fresh approval. Otherwise remove the setting or stop promising a reboot guarantee. Add a cold-process boot test.
 
+**Status.** Resolved in `4551eb3`. The receiver no longer asks once and gives up: `awaitApprovalDecision` suspends on the access flow for at most `BOOT_APPROVAL_TIMEOUT_MILLIS` (8 s) and the broadcast is held with `goAsync()`, so the overlay starts only on an `APPROVED` phase that arrived inside the window. A timeout, a denial, an outage and a missing answer are all the locked decision. `BootApprovalWaitTest` pins those five outcomes on `runTest`'s virtual clock, which is how the timeout is asserted without spending eight real seconds. **Not verified here:** no device reboot; the receiver path itself is only exercised by unit tests, and a broadcast window that Android shortens would show up as a skip rather than a failure.
+
 #### P2.02 — Locked Settings tab is visible but its destination is not composed
 
 **Severity:** P2 · **Round:** 1 · **Area:** navigation and access gate
@@ -326,6 +329,8 @@ There is also a latent fail-open default inside the Settings component: `Dataset
 
 > **Note — dead per-destination safety layer (same root cause, not a separate finding).** Confirmed consequences of the root gate (`AppRoot.kt:226-239`): `AppNavHost.kt:80-88` computes `canShowDataset` and builds a `LockedDestinationSlot`, and every protected destination wraps content in `Protected(canShowDataset, locked)` — but `AppNavHost` only composes when `canShowDataset` is already true, so the value is a constant `true` inside and the `Protected`/`LockedDestination` machinery (including its KDoc "restored back stacks and deep links land here too", `AccessGateScreen.kt:221-224`) can never fire in production. `HomeScreen.kt:62` declares `hasDatasetAccess: Boolean = true` and never reads it (single occurrence in main; no test references it either). There is no security hole — the shell gate is strictly stronger — but comments claim a per-destination enforcement (the contract §8.3 wording at `AppNavHost.kt:77-79`) that cannot occur, and the dead layer will confuse the fix above: once Home/Settings stay composed while locked, this layer must either become real or be deleted deliberately.
 
+**Status.** Resolved in `4551eb3` by composing the graph unconditionally rather than by hiding the tab. `AppRoot` no longer swaps `AppNavHost` for the gate; Home renders `AccessGate` → loading → `HomeScreen`, and every protected destination renders the lock screen, so the shell's `canShowProtectedTabs` promise is enforced for real. Settings gates its dataset-facing cards on an *explicit* approval — `datasetVisible = access != null && access.permitsProtectedContent` — which also fixes the old `access == null` → approved default: a missing state now fails closed and the updater, the per-file versions and the diagnostics toggle stay hidden. The unused `HomeScreen(hasDatasetAccess)` parameter is deleted rather than left claiming a lock it never rendered. `SettingsLockedAccessTest` covers signed out, checking, denied, unavailable and null, and asserts the support cards survive.
+
 #### P2.03 — Cold start always discards the saved playstyle
 
 **Severity:** P2 · **Round:** 3 · **Area:** state restoration
@@ -338,6 +343,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** Re-run validation when data becomes ready (for example in `refreshDataState()`, or an `AppRoot` effect keyed on `isDataReady && preferencesLoaded`), or invoke `loadPreferences` after the first successful load. Add a regression test using a provider that returns `emptyMap()` first and guides only after a later load.
 
+**Status.** Resolved in `4551eb3`. `loadPreferences` keeps a saved archetype it cannot validate yet (`unvalidatedSavedRoleType`) instead of overwriting it with `""`, and `refreshDataState()` — which the activity calls on the first approved emission, right after the load — re-validates the selection: valid current value, then the remembered one, then the role's first archetype. Two tests in `AppStateAndNavigationTest` cover the cold start that keeps the saved value and the generation that no longer carries it. **Not verified here:** the ordering against a real first emission from `DatasetRuntime`; the tests drive the ViewModel directly.
+
 #### P2.04 — Dataset parsing and index construction run on the main thread
 
 **Severity:** P2 · **Round:** 1 · **Area:** performance
@@ -347,6 +354,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 **Impact.** The first approved frame and a cold overlay start can synchronously read and parse the whole JSON set on the UI or service main thread. The current data set is small, but the work grows with records and files and can cause launch or frame jank.
 
 **Recommendation.** Move repository loading and indexing to an injected IO dispatcher, then publish the immutable snapshot back to the main state owner. Measure cold-start and overlay-start time on a low-end device.
+
+**Status.** Resolved in `4551eb3`. `GameDataRepository.loadOffMainThread` runs the parse on `Dispatchers.IO` and the activity's collector uses it; the widget service, which loaded inline in `onCreate`, now loads in a coroutine and publishes the snapshot through a `MutableStateFlow` that the Compose content collects — so an overlay that opens before the load lands re-renders with the guides instead of keeping an empty snapshot, and the role-type fix-up runs when the snapshot arrives. **Evidence:** the parse is no longer reachable from either main-thread path; there is no frame-time measurement in this environment, so the claim is structural, and `ci` is the compile/test gate.
 
 #### P2.05 — Password field is saveable, then discarded during an unsuccessful auth attempt
 
@@ -358,6 +367,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** Do not save the password with `rememberSaveable`. Keep the form mounted but disabled while the request runs, preserve only the email if desired, and clear the password deliberately after success or on leaving the gate.
 
+**Status.** Resolved in `4551eb3`. The password is plain `remember` again — saved instance state is exactly what the store promises never to hold — and `SignInCard` stays mounted while `authWorking`, with `canSubmit` requiring `!working` and the fields and buttons disabled in place, so a failed attempt no longer returns to two empty fields. `AccessGateTest.theSignInFormStaysMountedAndDisabledWhileARequestRuns` asserts the card, the submit button and both fields remain present and disabled during a request.
+
 #### P2.06 — `AssetImage` passes dataset-supplied absolute URLs to Coil
 
 **Severity:** P2 · **Round:** 3 · **Area:** privacy and network egress
@@ -367,6 +378,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 **Impact.** A downloaded generation (or a future producer bug) carrying `"image": "https://tracker.example/x.png"` makes every render of that record issue a network request from the client — leaking usage and IP to a dataset-chosen host and breaking the offline, no-beacon posture — while `file://` or `content://` values read arbitrary local URIs into the UI. Today's bundled assets contain only relative paths and `scripts/datasets/build_image_assets.py` validates `https` hosts at build time, so this is an absent client-side control rather than an observed live defect.
 
 **Recommendation.** Enforce the contract in `assetModel()` — allow only bundled-relative paths for dataset-supplied fields, or an explicit host allowlist if remote images are intended — and add a unit test pinning rejected schemes. Alternatively, amend §8.4/§11 and the contract record to describe the actual pass-through.
+
+**Status.** Resolved in `4551eb3`. `assetModel()` accepts only bundled-relative paths: a value containing `://`, a protocol-relative `//`, a `data:` prefix or a `..` hop falls back to the record's own bundled default, so a downloaded generation cannot point a portrait at a host of its choosing. `AssetImageModelTest` covers `https`, `http`, `file`, `content`, `data`, protocol-relative and traversal values, plus the relative value that must still resolve. The fallback shows the bundled image rather than nothing, which is deliberate: a broken record should degrade, not blank the row.
 
 #### P2.07 — Dataset downloads are buffered as whole files and sets despite streaming claims
 
@@ -378,6 +391,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** Stream each file to a bounded app-private staging file while hashing, validate from staged files, and avoid duplicating the whole generation in memory. On the server, hash and size-check incrementally and stream only after verification, or tighten the documented and accepted limits to measured safe bounds.
 
+**Status.** Resolved in `4551eb3` for the app, partially for the edge function. The installer writes each response straight into a staging file while hashing it (one 64 KiB block of heap per transfer), the staged directory is validated in place and *renamed* into its generation slot, and the old byte-map entry point stages once and delegates, so there is one install path instead of three copies of the payload. On the serving side `getObject` fills one buffer that grows in place instead of keeping every chunk and copying into a second array. **What is still true:** the edge function must materialize a file's bytes, because it re-hashes them against the manifest row before sending; that peak is what the contract's 8 MiB per-file and 128 MiB aggregate limits bound, and removing it would mean either streaming without that re-hash or lowering the aggregate ceiling — an edge-runtime decision, not a client change. **Verified:** `node --experimental-strip-types --check` on both files, a standalone script reproducing the buffer growth (multi-step, exact limit, over limit, empty), and CI for the Kotlin.
+
 #### P2.08 — Account lifecycle is incomplete for a general release
 
 **Severity:** P2 · **Round:** 1 · **Area:** product and support
@@ -387,6 +402,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 **Impact.** A user who loses a password has no in-app recovery route, and there is no account deletion path. That is acceptable only as an explicitly limited test phase, not as a complete consumer account system. The test Auth configuration's localhost site URL and empty redirect allow-list also need production values before email-link recovery can exist.
 
 **Recommendation.** Before opening account creation broadly, specify and implement password recovery, email verification, account deletion and support/reporting flows, and test their redirect, token and revocation behavior end to end.
+
+**Status.** Open, and it needs a product and legal decision before code: which recovery, verification, deletion and support flows exist, what the redirect URLs are, and what revocation does to an existing session. Nothing was changed for this finding; the test Auth configuration's redirect allow-list and the missing flows remain as reported.
 
 #### P2.09 — A private-dataset publish can succeed without authenticated delivery or device verification
 
@@ -398,6 +415,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** For `mode=publish`, require the approved *and* unapproved test-account configuration and fail (not succeed) when either check is skipped; emit separate outcomes so a `PASS` cannot imply an unexecuted denial test. Make the Android device/install check an explicit protected approval or verifiable step before publication is treated as complete, and define rollback for any failed post-activation verification.
 
+**Status.** Resolved in `4551eb3`, with one part deliberately left to a human. In publish mode the sweep now runs with `LIVE_SWEEP_STRICT=1`, so a missing approved **or** unapproved test account fails the job instead of printing `SKIP account checks` and exiting 0; the single PASS line became one line per check that ran plus an explicit `SKIP refusals:` line for the one that did not. The publisher gained `PUBLISH_MODE=rollback`, which re-activates the retained predecessor through the same CAS-guarded `dataset_activate` call (the RPC records it as `rollback`), and an unknown `PUBLISH_MODE` is now refused before any request instead of falling through to a publish; a failed publish writes the recovery steps into the run summary, and the job is attached to the `private-dataset-publish` environment so a required reviewer can be configured. **Not verified here:** no publish run was executed (it needs the secrets and would activate a generation), so the workflow changes are reviewed, not exercised; the device install check cannot be automated and is now stated as a required manual step rather than implied by a green job.
+
 #### P2.10 — Current app-update documentation misstates private delivery
 
 **Severity:** P2 · **Round:** 1 · **Area:** documentation
@@ -407,6 +426,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 **Impact.** Maintainers and users following the canonical docs receive incorrect security, setup, recovery and operational guidance. The stale copy also undermines the current account gate by implying that app updates are public and account-free, while the still-active CI mirror is not clearly separated from that client flow.
 
 **Recommendation.** Update the canonical overview, setup and pipeline documents plus the in-app explainer to distinguish private runtime delivery from any explicitly authorized build-time mirror. Document account approval, the offline bundled-data limitation, test-phase policy and failure behavior, and mark obsolete client CDN instructions as superseded without misrepresenting the separate publisher job.
+
+**Status.** Resolved in `4551eb3`. `overview.md` no longer says "no backend"; `setup.md` describes sign-in plus the authenticated download and names the `INTERNET` permission's real users; `pipeline.md` redraws the diagram with the private path, labels the CDN mirror as publisher-side, and rewrites §5 around `PrivateDatasetInstaller`; `structure.md`'s two claims were the same defect and are fixed with it; and `dataset_card_explainer` no longer tells users the app fetches "public MLBB Plus JSON files". The section anchor that moved was updated where it is linked. `scripts/tests/test_docs_layout.py` passes.
 
 #### P2.11 — Third-party action is mutable in a destructive workflow; cleanup scopes are broad
 
@@ -418,6 +439,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** Pin the third-party action to a reviewed full commit SHA, declare only the required token permissions, and add an explicit target/confirmation or allowlist to branch cleanup. Keep the destructive scope visible in the dispatch UI and run summary.
 
+**Status.** Resolved in `4551eb3`. `Mattraks/delete-workflow-runs` is pinned to v2.1.1 (`93cc6b310f2e1f16ade2cf51be59f08a95475721`) with `permissions: actions: write` and a `confirm` input that must read `delete`. `delete-branches.yml` requires `DELETE-ALL-NON-MAIN`, honours a keep list defaulting to `arena/*` (exact names or a single trailing wildcard, never anything broader), skips `main` explicitly, and writes the exact deletion list to the run summary *before* deleting. **Not verified here:** both workflows are `workflow_dispatch`-only and were not dispatched, so the guard logic is reviewed and unit-checked in a shell harness rather than run in Actions.
+
 #### P2.12 — Rone attribution is intentionally one tap away from data, not beside it
 
 **Severity:** P2 · **Round:** 1 · **Area:** licensing and attribution
@@ -427,6 +450,8 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 **Impact.** This is a known policy decision, not an unnoticed implementation regression. However, the current one-tap-away placement may not satisfy the quoted "wherever shown" clause; this report cannot establish provider consent and does not provide legal advice.
 
 **Recommendation.** Obtain written confirmation that the consolidated placement is acceptable, or restore the permitted short source credit beside each relevant surface. Re-review if the app adds ads, sales, sponsorship or paid access, which the repository says require written permission.
+
+**Status.** Open, and it is an owner and legal decision rather than an edit: either written confirmation that the consolidated credit satisfies the provider's "wherever its data is shown" wording, or the permitted short form ("Data: Rone Arena API") beside each surface. `docs/main/links.md` §4 records the decision as taken; nothing in the app changed for this finding.
 
 ### 5.4 P1 — Critical and release-blocking
 

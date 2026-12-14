@@ -48,11 +48,11 @@ These rounds are point-in-time reviews, not proof of current deployment state, a
 
 ## 2. Findings index
 
-**Status:** **23 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
-`9475609`, P2 (10 of 12) in `4551eb3`. Each resolved row below names the commit that carries it.
-P2.08 (account recovery/verification/deletion flows) and P2.12 (Rone credit placement) are
-product and legal decisions, not edits, and stay open with that noted on their rows; P1 (5, two of
-them conditional) remains open pending direction.
+**Status:** **24 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
+`9475609`, P2 (11 of 12) in `4551eb3` and `b2441ff`. Each resolved row below names the commit that
+carries it. P2.08 (account recovery, verification and deletion flows) is a product decision, not an
+edit, and stays open with that noted on its row; P1 (5, two of them conditional) remains open
+pending direction.
 
 | ID | Sev | Round | Area | Finding | Status |
 |---|---|---|---|---|---|
@@ -80,14 +80,14 @@ them conditional) remains open pending direction.
 | [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install | **Done** · `4551eb3` |
 | [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery | **Done** · `4551eb3` |
 | [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Done** · `4551eb3` |
-| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Open** · owner/legal decision — provider consent for the consolidated credit |
+| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Done** · `b2441ff` |
 | [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread | **Open** |
 | [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job | **Open** |
 | [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account | **Open** |
 | [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK | **Open** |
 | [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Open** |
 
-**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **23 resolved** (all of P3 and P4, 10 of 12 P2), **7 open** (P2.08, P2.12 and all five P1).
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **24 resolved** (all of P3 and P4, 11 of 12 P2), **6 open** (P2.08 and all five P1).
 
 ---
 
@@ -451,7 +451,7 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** Obtain written confirmation that the consolidated placement is acceptable, or restore the permitted short source credit beside each relevant surface. Re-review if the app adds ads, sales, sponsorship or paid access, which the repository says require written permission.
 
-**Status.** Open, and it is an owner and legal decision rather than an edit: either written confirmation that the consolidated credit satisfies the provider's "wherever its data is shown" wording, or the permitted short form ("Data: Rone Arena API") beside each surface. `docs/main/links.md` §4 records the decision as taken; nothing in the app changed for this finding.
+**Status.** Resolved in `b2441ff` as a decision, not a rewrite. Presented with the three options — request written consent, restore the short form on 14 surfaces, or keep the consolidated placement — the owner kept it, seconding the 2026-12-11 decision, and asked for the block to read as a section of Settings rather than as a footnote of the file list: it is now an `AppCard` with a `SectionHeader`, tagged `settings_data_sources_credit`, while the prescribed sentence, the source lines and the single-source guard in `validate_assets.py` are untouched (no string resources were added, so the "only this block names the provider" rule still holds). `SettingsScreenInputsTest.theConsolidatedCreditIsItsOwnCardAndAppearsExactlyOnce` pins both halves: the sentence is a descendant of the card, and it appears exactly once on the screen. `docs/main/links.md` §4 now records the reaffirmation and names what stays outside this repository: written confirmation from Rone that the consolidated placement is acceptable, or a strict reading that puts the short form back. **What would reopen it:** that answer, or the app ever adding ads, sales, sponsorship or paid access, which the terms require written permission for.
 
 ### 5.4 P1 — Critical and release-blocking
 

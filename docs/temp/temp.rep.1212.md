@@ -130,6 +130,10 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 ### 5.1 P4 — Minor and cosmetic
 
+> **All seven are resolved** in `d3886e2`. Each finding carries a **Status.** line stating what
+> changed, what evidence it rests on, and what could not be verified here; the original
+> evidence is preserved, with corrections noted inline.
+
 #### P4.01 — `DatasetStore.versionStatuses()` re-parses the whole generation on every update-card expand
 
 **Severity:** P4 · **Round:** 3 · **Area:** performance
@@ -139,6 +143,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Impact.** Roughly the entire ~2 MB generation is re-read and re-parsed per expand, and the cost grows with the generation. This runs on `Dispatchers.IO`, so it is waste rather than jank.
 
 **Recommendation.** Read only the date key (streaming scan), or cache the parsed `updated` value per path behind a file-mtime guard.
+
+**Status.** Resolved in `d3886e2`. Each row is cached per primary path behind a source stamp — the installed override's mtime/length, or a constant for the immutable APK asset — so a replaced generation misses and a bundled file is parsed once per process. **Evidence corrected while fixing:** only the nine primary files are read here; the sidecars are never opened by this function, so "reads and parses every sidecar" and "roughly the entire ~2 MB generation" overstated it. The waste was real (a catalogue-sized parse per group per expand); the size was not.
 
 #### P4.02 — Sign-in form submits blank input with no client-side validation
 
@@ -150,6 +156,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** Disable submit until `email.isNotBlank() && password.length >= 6` (mirroring the existing regex), or validate inline before dispatch.
 
+**Status.** Resolved in `d3886e2`. `validCredentials()` became a top-level `internal` function shared by `DatasetSessionManager` (its pre-check) and `SignInCard` (a new `enabled` state), so the greyed-out button and the manager cannot disagree about what is submittable; sign-up is disabled on the same predicate. `AccessGateTest.aBlankFormCannotBeSubmitted` pins blank → disabled, address only → disabled, pair → enabled. Not compiled in the reviewing environment: the `ci` job's `testDebugUnitTest` is the proof.
+
 #### P4.03 — Installed dataset updates are never applied in-process
 
 **Severity:** P4 · **Round:** 3 · **Area:** UX
@@ -159,6 +167,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Impact.** Disclosed in the UI rather than hidden, but the app downloads, validates and commits a new generation and then keeps rendering the old one until process death.
 
 **Recommendation.** Make the choice deliberate: reload on the next approval emission, or expose an explicit "restart to apply" action instead of a force-stop instruction.
+
+**Status.** Resolved in `d3886e2`, taking the second option with the first's mechanism. `GameDataRepository.invalidate()` exists because `load()` publishes once and then early-returns; the card now offers **Apply now**, which invalidates the snapshot and recreates the hosting Activity, and the success copy no longer instructs a force-stop. A running `WidgetOverlayService` keeps its own snapshot until it restarts — the copy says that instead of implying the overlay follows immediately.
 
 #### P4.04 — Broad R8 keep of the entire widgets package
 
@@ -170,6 +180,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** Verify with an R8 run (not possible in this environment), narrow the rule to classes actually created reflectively if any exist, and keep the comment honest about why each keep is present.
 
+**Status.** Resolved in `d3886e2` by removing the rule rather than narrowing it, because there is nothing reflective to narrow it to: `ui/widgets` contains no `Class.forName`, no `Parcelable` and no `@Serializable`, and both entry points are invoked statically from the kept `WidgetOverlayService`, so R8 traces them from that root. The comment now records that argument and names the release build as its proof. **Unverified here:** no Android SDK, so no R8 run — a release build is the first evidence available, and a crash when the overlay starts would be the symptom if the tracing argument is wrong.
+
 #### P4.05 — Stale `INTERNET` permission comment
 
 **Severity:** P4 · **Round:** 3 · **Area:** documentation in code
@@ -180,6 +192,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** State that networking is required on every launch, consistent with P2.10 and the other stale-documentation items.
 
+**Status.** Resolved in `d3886e2`. The comment now states the truth since private delivery: session restore, the approval check and its periodic recheck all authenticate over HTTPS on every launch, and the bundled datasets are a fallback rather than an offline mode.
+
 #### P4.06 — `AppButton` loading spinner uses the enabled content color on the disabled pill
 
 **Severity:** P4 · **Round:** 3 · **Area:** UI polish
@@ -187,6 +201,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Evidence.** `components/AppComponents.kt:98-113` applies the gold gradient only when `enabled && !loading`; otherwise Material 3's default disabled container paints. The loading spinner, however, is hardcoded `color = MaterialTheme.colorScheme.onPrimary` — the enabled content color — instead of the disabled content color.
 
 **Impact.** Spinner and text contrast on the grey disabled pill is off-token, worst in light theme. Cosmetic.
+
+**Status.** Resolved in `d3886e2`. The spinner reads `LocalContentColor.current`, which Material 3 already sets per button state, instead of hardcoding `onPrimary` — so it matches the label whenever the pill is grey, including while loading.
 
 #### P4.07 — `build.gradle.kts` comment documents the wrong override property name
 
@@ -197,6 +213,9 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Impact.** Anyone who copies the comment sets a property nothing reads, so the intended endpoint override silently does nothing.
 
 **Recommendation.** Fix the comment typo.
+
+**Status.** Resolved in `d3886e2`.
+
 
 ### 5.2 P3 — Lower-impact follow-ups
 

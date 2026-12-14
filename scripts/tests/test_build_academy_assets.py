@@ -820,7 +820,7 @@ class ReleasePipelineContractTests(unittest.TestCase):
 
     def test_workflow_runs_every_writing_stage_then_the_audit_before_validating(self):
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        job = text[text.index("\n  update-datasets:\n"):text.index("\n  ci:\n")]
+        job = text[text.index("\n  assets:\n"):text.index("\n  ci:\n")]
         step_start = job.index("- name: Build Academy datasets")
         step_end = job.index("Validate bundled assets (after build)")
         block = job[step_start:step_end]

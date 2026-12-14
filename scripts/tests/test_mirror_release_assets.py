@@ -298,7 +298,11 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
     def test_json_sync_is_preserved(self):
         root = Path(__file__).resolve().parents[2]
         text = (root / ".github/workflows/release.yml").read_text()
-        sync = text[text.index("\n  sync_cdn:\n"):]
+        # The mirror is the last thing the `assets` stage does; scope to those steps so
+        # "never mirrors app/build/outputs" keeps meaning "the sync publishes datasets,
+        # never the app".
+        start = text.index("- name: Check out source repository")
+        sync = text[start:text.index("\n  ci:\n", start)]
         self.assertIn("repository: heighxomium/repo.cdn", sync)
         self.assertIn("python3 source/scripts/delivery/sync_cdn_assets.py", sync)
         self.assertIn("git add -A -- repo.001/datasets", sync)

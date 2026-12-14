@@ -161,7 +161,7 @@ Additive keys with defaults only; bump `version`/`updated`; keep ids stable; upd
 
 ## 11. Media datasets (icons)
 
-Bundled icons are **optional everywhere**: `icons/manifest.json` exists only after the image task (`release.yml` → `update_datasets` → `scripts/datasets/build_image_assets.py`) first runs, and an unbuilt generation simply renders the app's tinted-tile fallback. The datasets carry only ids; each model derives its icon path from the id (Kotlin `mediaIconPath`, `MediaIconConventionTest`):
+Bundled icons are **optional everywhere**: `icons/manifest.json` exists only after the image task (`release.yml` → `assets` → `update_datasets` → `scripts/datasets/build_image_assets.py`) first runs, and an unbuilt generation simply renders the app's tinted-tile fallback. The datasets carry only ids; each model derives its icon path from the id (Kotlin `mediaIconPath`, `MediaIconConventionTest`):
 
 | Family | Id source | Bundled path |
 |---|---|---|

@@ -76,7 +76,8 @@ scripts/                        Python 3 stdlib libraries + one command line (`p
   legacy/                       Historical migration/public mirror (not automated)
   tests/                        Offline unit and contract tests
   testdata/                     Shared contract vectors, fixtures, JNI stub
-.github/workflows/              release.yml (CI + data refresh + JSON CDN; no Android publisher), plus cleanup-artifacts,
+.github/workflows/              release.yml (assets > ci > build > release: data refresh + JSON CDN + app build;
+                                publishes a release only with the upload key), plus cleanup-artifacts,
                                 delete-branches and delete-workflow-runs maintenance dispatch jobs
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 test/                           captured Rone API responses for study — see test/README.md

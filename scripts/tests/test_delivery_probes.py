@@ -6,11 +6,11 @@ Both subcommands are judged by what a real run would report, so the refusals (a 
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
-import contextlib
-import io
 import sys
 import unittest
 from pathlib import Path

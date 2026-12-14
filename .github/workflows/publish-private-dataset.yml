@@ -20,9 +20,10 @@ name: Publish private dataset
 # job is attached to the `private-dataset-publish` environment so a required reviewer can be
 # configured in repository settings.
 #
-# This workflow never runs on a schedule or on push: a dataset generation is a reviewed artifact,
-# and the public publish step (`sync_cdn` in the release workflow) must not be removed until a
-# generation published this way has been verified on a device.
+# This workflow never runs on a schedule or on push: a dataset generation is a reviewed artifact.
+# It is also the only dataset publication path — the public mirror in the release workflow was
+# retired on 2026-12-14 — so an activation here is live for every approved device, and a device
+# install check still has to be recorded separately before the publish is treated as complete.
 
 on:
   workflow_dispatch:

@@ -16,12 +16,15 @@ name: Worker (Main)
 # What each event runs:
 #
 #   pull_request       assets (tooling tests + validator) -> ci -> build (debug APK)
-#   push to main       assets; the CDN mirror inside it runs when JSON datasets or the
-#                      sync tooling changed
+#   push to main       assets: tooling tests, the validator, and nothing published
 #   workflow_dispatch  whatever was ticked: assets reloads the datasets, ci/build run
 #                      the app, release uploads
 #
 # Every dispatch input is off by default: a bare dispatch tests, it publishes nothing.
+#
+# No stage mirrors datasets to a public repository. The only dataset publication path is
+# the authenticated private server in the `release` stage, so a dispatch cannot turn a
+# public copy back on; the test suite fails if a workflow starts publishing one again.
 
 on:
   push:
@@ -33,13 +36,13 @@ on:
         type: boolean
         required: true
         default: false
-      ci_and_sync_cdn:
-        description: Run ci + build (tests, lint, debug/release assembly, hardening) and mirror validated JSON datasets to heighxomium/repo.cdn
+      ci_and_build:
+        description: Run ci + build (tests, lint, debug/release assembly, hardening)
         type: boolean
         required: true
         default: false
       publish_release:
-        description: Publish the built APK/AAB to the GitHub release page and the dataset generation to the private data server (needs ci_and_sync_cdn)
+        description: Publish the built APK/AAB to the GitHub release page and the dataset generation to the private data server (needs ci_and_build)
         type: boolean
         required: true
         default: false
@@ -61,13 +64,14 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Stage 1: assets — the datasets. Test the tooling, build and validate the
-  # datasets on a dispatch, commit them to main, then mirror the validated JSON to
-  # the public CDN. Every dataset decision lives in this stage; no app stage writes
-  # an asset.
+  # datasets on a dispatch, and commit them to main. Nothing is mirrored: publishing
+  # a generation belongs to the `release` stage's authenticated upload, so this stage
+  # never writes outside this repository. Every dataset decision lives here; no app
+  # stage writes an asset.
   assets:
     runs-on: ubuntu-latest
     # 45: the image stage downloads the full icon catalogue on top of the per-hero
-    # text passes, and the CDN mirror runs after both.
+    # text passes.
     timeout-minutes: 45
     permissions:
       contents: write
@@ -83,8 +87,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
-          # Two commits so the CDN scope step can diff a push against its parent.
-          fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -174,81 +176,6 @@ jobs:
           git commit -m "Update Rone hero datasets"
           git push origin HEAD:refs/heads/main
 
-      - name: Check whether JSON datasets or sync tooling changed (push only)
-        id: scope
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        shell: bash
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-            echo "Base commit unavailable locally; proceeding with idempotent CDN sync check."
-            echo "should_sync=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- ':(glob)app/src/main/assets/**/*.json' 'scripts/delivery/sync_cdn_assets.py')
-          if [ -n "$changed" ]; then
-            echo "JSON dataset or sync script changed on main; syncing public CDN."
-            echo "$changed"
-            echo "should_sync=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No JSON dataset or sync script changes on this push; skipping CDN sync."
-            echo "should_sync=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Require CDN_SYNC_TOKEN secret
-        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
-        env:
-          CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
-        run: |
-          if [ -z "$CDN_SYNC_TOKEN" ]; then
-            echo "::error::Secret CDN_SYNC_TOKEN is not configured. Add a fine-grained PAT scoped only to heighxomium/repo.cdn (Contents: Read and write) in repository Actions secrets."
-            exit 1
-          fi
-
-      # Self-contained gate so unchecking CI cannot publish invalid JSON datasets.
-      - name: Validate bundled JSON assets and sync tooling
-        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
-        run: |
-          python3 -m unittest scripts.tests.test_sync_cdn_assets
-          python3 -m scripts.validation.validate_assets
-
-      - name: Check out public CDN repository
-        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
-        uses: actions/checkout@v7
-        with:
-          repository: heighxomium/repo.cdn
-          ref: main
-          token: ${{ secrets.CDN_SYNC_TOKEN }}
-          path: cdn
-          fetch-depth: 1
-          persist-credentials: true
-
-      - name: Mirror validated JSON datasets into repo.001/datasets
-        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m scripts.delivery.sync_cdn_assets > "$RUNNER_TEMP/cdn-commit-msg.txt"
-
-      - name: Commit and push updated JSON datasets
-        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
-        working-directory: cdn
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A -- repo.001/datasets
-          if git diff --cached --quiet; then
-            echo "Public CDN datasets are already up to date; nothing to commit."
-            exit 0
-          fi
-          git diff --cached --stat
-          git commit -F "$RUNNER_TEMP/cdn-commit-msg.txt"
-          git push origin HEAD:refs/heads/main
-
   # ---------------------------------------------------------------------------
   # Stage 2: ci — the app before it is built. Kotlin unit tests and the lint pass
   # only; assembling an installable artifact belongs to `build`, so a failing test
@@ -256,11 +183,11 @@ jobs:
   ci:
     needs: assets
     # A broken dataset stops the pipeline here. The app stages run for pull requests
-    # and for a dispatch that ticked ci_and_sync_cdn.
+    # and for a dispatch that ticked ci_and_build.
     if: >-
       always() &&
       needs.assets.result == 'success' &&
-      (github.event_name == 'pull_request' || inputs.ci_and_sync_cdn)
+      (github.event_name == 'pull_request' || inputs.ci_and_build)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

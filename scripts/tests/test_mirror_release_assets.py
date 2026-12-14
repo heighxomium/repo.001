@@ -295,19 +295,17 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
             with self.subTest(workflow=workflow.name):
                 self.assertNotIn("mirror_release_assets.py", workflow.read_text())
 
-    def test_json_sync_is_preserved(self):
+    def test_no_workflow_invokes_the_json_mirror(self):
+        # The dataset mirror (the `assets` stage's last steps) was retired on 2026-12-14: the
+        # private server is the only dataset publication path. This pins the absence for both
+        # mirrors, so a workflow cannot start publishing to the CDN repository again.
         root = Path(__file__).resolve().parents[2]
-        text = (root / ".github/workflows/release.yml").read_text()
-        # The mirror is the last thing the `assets` stage does; scope to those steps so
-        # "never mirrors app/build/outputs" keeps meaning "the sync publishes datasets,
-        # never the app".
-        start = text.index("- name: Require CDN_SYNC_TOKEN")
-        sync = text[start:text.index("\n  ci:\n", start)]
-        self.assertIn("repository: heighxomium/repo.cdn", sync)
-        # One invocation, no flags: the script's defaults are the source tree and the prefix.
-        self.assertIn("python3 -m scripts.delivery.sync_cdn_assets", sync)
-        self.assertIn("git add -A -- repo.001/datasets", sync)
-        self.assertNotIn("app/build/outputs", sync)
+        for workflow in sorted((root / ".github/workflows").glob("*.yml")):
+            text = workflow.read_text(encoding="utf-8")
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn("scripts.delivery.sync_cdn_assets", text)
+                self.assertNotIn("repository: heighxomium/repo.cdn", text)
+                self.assertNotIn("CDN_SYNC_TOKEN", text)
 
 
 if __name__ == "__main__":

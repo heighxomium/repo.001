@@ -86,7 +86,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 5. **One source of truth per dataset:** hero/item ids and shared metadata resolve the same way everywhere.
 6. **Protect the game experience:** the overlay is predictable, dismissible, readable and respects Android permission controls.
 7. **Patch-aware, not patch-assumptive:** stale data is identifiable; nothing implies an old build reflects the live patch.
-8. **No runtime third-party APIs:** the app's only network client is the dataset updater, which talks to the project's own CDN mirror.
+8. **No runtime third-party APIs:** the app's only network client is the dataset updater, which talks to the project's own authenticated Edge function.
 
 ## 7. Technology stack
 
@@ -97,7 +97,7 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 | Images | Bundled WebP via Coil 3 |
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
 | Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
-| Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, CDN mirror and release |
+| Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, private publication and release |
 | Tests | 307 JVM test methods in 48 files (JUnit 4, Robolectric), 402 Python tests in 16 modules |
 
 ## 8. Quality gates

@@ -28,7 +28,6 @@ WORKFLOW_STEPS = (
     "datasets.build_hero_enrichment",
     "datasets.build_academy_assets",
     "datasets.build_image_assets",
-    "delivery.sync_cdn_assets",
     "delivery.deploy_private_dataset",
     "delivery.private_dataset_publish",
     "security.hardening_lanes",
@@ -39,6 +38,9 @@ WORKFLOW_STEPS = (
 MANUAL_STEPS = (
     "datasets.fetch_api_testdata",
     "datasets.sync_attribution",
+    # The public dataset mirror was retired on 2026-12-14 (docs/main/pipeline.md §4); the
+    # script stays runnable by hand, and no workflow may call it again.
+    "delivery.sync_cdn_assets",
     "probes.delivery_probes",
     "probes.storage_probes",
 )

@@ -570,6 +570,30 @@ top-level extension as if it needed no import, are the same mistake in opposite 
 CI can see either. `setup.md` §4 now names both. A sweep of the whole test source set for extensions
 called without an import found this one case and no others.
 
+### 2026-12-14 — the public dataset mirror is retired from the release workflow
+
+The owner asked why `release.yml` was still mirroring to `heighxomium/repo.cdn` after saying it should
+stop. It was: the `assets` stage still held a scope step, a `CDN_SYNC_TOKEN` gate, a checkout of the
+CDN repository, `python3 -m scripts.delivery.sync_cdn_assets` and a commit/push of
+`repo.001/datasets`, and the dispatch input that gated `ci`/`build` was called `ci_and_sync_cdn`. The
+app had stopped reading the mirror when in-app updates moved to the authenticated private path, so the
+publisher side outlived its purpose. A push to `main` ran the mirror whenever JSON datasets or the
+sync script changed.
+
+Removed: all five mirror steps, the push scope diff (and the `fetch-depth: 2` it needed) and the
+`CDN_SYNC_TOKEN` requirement. Renamed: `ci_and_sync_cdn` → `ci_and_build`, because the input gates the
+app stages and no longer syncs anything. Dispatch callers must use the new input name. The `assets`
+stage now ends at the commit to `main`, and the private dataset publish in the `release` stage is the
+only dataset publication path.
+
+Kept deliberately: `scripts/delivery/sync_cdn_assets.py` as a manual step (its path-containment unit
+tests still run), and the client-side guard that no source set contains a public dataset URL. The
+workflow contract is now an absence — `test_sync_cdn_assets` and `test_mirror_release_assets` fail if
+any workflow references the CDN repository, the sync module or `CDN_SYNC_TOKEN`, and
+`test_script_layout` lists the sync module as a manual step with no workflow call site. Docs for
+pipeline, setup, structure, overview, data, links and scripts updated to say the mirror is retired;
+`CDN_SYNC_TOKEN` can now be deleted from repository secrets and its PAT revoked.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

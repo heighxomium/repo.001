@@ -237,9 +237,13 @@ class CrossLayerContractTests(unittest.TestCase):
 
     The private dataset refactor (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4) removed every
     unauthenticated download route from the app: no jsDelivr CDN URL, no GitHub raw URL, no
-    commit-ref lookup. Those coordinates still exist in this repository for the *publisher*
-    (`sync_cdn_assets.py` and `release.yml`), which is why the sync script keeps its constants --
-    but the shipping client must not.
+    commit-ref lookup.
+
+    The public mirror itself was then retired (owner's decision, 2026-12-14): no workflow checks the
+    CDN repository out, holds `CDN_SYNC_TOKEN`, or invokes `sync_cdn_assets.py`. The script stays as
+    a library — its unit tests above still pin the copy/prune rules — but the workflow half of the
+    contract is now an absence, asserted below, so the mirror cannot come back by a quiet edit to a
+    workflow file.
 
     This test used to assert the opposite (that DatasetStore.kt contained OWNER/REPOSITORY/REF/
     ASSET_PREFIX and the jsDelivr prefix template) because the client fetched from the CDN. That
@@ -280,25 +284,25 @@ class CrossLayerContractTests(unittest.TestCase):
             + ", ".join(offenders),
         )
 
-    def test_the_publisher_still_owns_the_public_mirror_coordinates(self) -> None:
-        # The publisher pushes the *bundled* assets to the public mirror repository; the app never
-        # reads them back. Keeping these assertions means the mirror cannot silently change owner
-        # or prefix, which would break the publish step rather than the client.
-        release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn(f"repository: {DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}", release_workflow)
-        self.assertIn(f"ref: {DEFAULT_REPO_REF}", release_workflow)
-        self.assertIn("path: cdn", release_workflow)
-        self.assertIn("python3 -m scripts.delivery.sync_cdn_assets", release_workflow)
-        self.assertIn(f"git add -A -- {DEFAULT_PREFIX}", release_workflow)
-        self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", release_workflow)
-        # The prefix and the source are the script's own defaults now that it is a script and
-        # not a flagged command; the workflow may not spell them out a second time.
-        self.assertNotIn("--prefix", release_workflow)
-        # The script's defaults, which the workflow now relies on: the CDN checkout beside
-        # this tree, the documented prefix, and the commit-message sentence it prints.
+    def test_no_workflow_publishes_the_public_mirror_any_more(self) -> None:
+        # Retired on 2026-12-14 by the owner: the app never read the mirror, and the only dataset
+        # publication path is the authenticated private server. Inverted from the old assertion
+        # that release.yml owned the mirror coordinates, so a future change that starts mirroring
+        # again fails here instead of shipping quietly.
+        for workflow in sorted(RELEASE_WORKFLOW.parent.glob("*.yml")):
+            text = workflow.read_text(encoding="utf-8")
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn("scripts.delivery.sync_cdn_assets", text)
+                self.assertNotIn(f"repository: {DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}", text)
+                self.assertNotIn("CDN_SYNC_TOKEN", text)
+
+        # The script keeps its own defaults — they describe where the historical mirror published,
+        # and its unit tests above use them — but nothing invokes it from CI.
         self.assertEqual(DEFAULT_TARGET.name, "cdn")
         self.assertEqual(DEFAULT_TARGET.parent.name, "repo.001")
         self.assertEqual(DEFAULT_PREFIX, "repo.001/datasets")
+        self.assertEqual(DEFAULT_REPO_NAME, "repo.cdn")
+        self.assertEqual(DEFAULT_REPO_REF, "main")
         self.assertTrue(build_commit_message(DEFAULT_SOURCE).startswith("Sync MLBB Plus JSON datasets (patch "))
 
     def test_the_private_delivery_function_is_the_only_dataset_endpoint(self) -> None:

@@ -11,7 +11,6 @@ upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (ap
                                         └──────── session token ── Settings ▸ update all ▸ DatasetUpdater ┘
                                                                     (approved account only)
 
-CDN mirror (heighxomium/repo.cdn)   ← publisher side only; the app no longer reads it
                                                                                  │
                                                                                  ▼
                                                                AssetGameDataRepository
@@ -83,9 +82,9 @@ scripts/                        Python 3 stdlib pipeline steps (`python3 -m scri
   legacy/                       Historical migration/public mirror (not automated)
   tests/                        Offline unit and contract tests
   testdata/                     Shared contract vectors, fixtures, JNI stub
-.github/workflows/              release.yml (assets > ci > build > release: data refresh + JSON CDN + app build;
-                                publishes a release only with the upload key), plus the
-                                delete-workflow-runs maintenance dispatch job
+.github/workflows/              release.yml (assets > ci > build > release: data refresh + app build;
+                                publishes a release only with the upload key, and no dataset
+                                mirror), plus the private-dataset, test and probe dispatches
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 test/                           captured Rone API responses for study — see test/README.md
 ```
@@ -124,7 +123,7 @@ test/                           captured Rone API responses for study — see te
 
 | Suite | Command | Covers |
 |---|---|---|
-| Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, CDN sync, hardening gate |
+| Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, the dataset-sync library, hardening gate |
 | Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 48 files, 307 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
@@ -134,7 +133,7 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 | To change… | Touch | Also |
 |---|---|---|
 | A dataset's shape | producer stage in `scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `scripts/validation/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
-| A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, the CDN allow-list in `scripts/delivery/sync_cdn_assets.py` if it should mirror, `JsonLoader` | never make it required for the first release |
+| A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, `JsonLoader` | never make it required for the first release; the public mirror is retired, so nothing else republishes it |
 | A screen's layout | the screen file and its `<Feature>Sections.kt` sibling, shared components in `components/` or `screens/AcademyComponents.kt` | keep test tags; keep absent-safe rendering |
 | A tier / status / recipe rule | `ui/model/HeroTier.kt` or `CatalogStatus.kt`, the readers in `JsonLoader.kt`, the call sites that read `tierValue` / `statusValue` / `recipeTierValue` | `TypedDataContractTest` parity assertions; never invent a band or an availability the producer did not publish |
 | A destination or a tab | `ui/navigation/AppRoute.kt`, `AppNavHost.kt`, `AppNavigator.kt`, `AppNavigationState.kt`, `AppShell.kt` | `AppStateAndNavigationTest`, `AppNavigationStateTest`, `AppShellTest`; keep the `nav_tab_*` tags |

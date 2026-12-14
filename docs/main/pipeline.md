@@ -12,8 +12,6 @@ Rone Arena API ──▶ scripts/build_*.py ──▶ validate_assets.py ──�
                      Settings ▸ Game datasets ▸ update ──▶ DatasetUpdater ──▶ PrivateDatasetInstaller ────────────┘
                                                                           │
                                             DatasetStore: verify every digest → validate the whole set → activate one generation
-
-sync_cdn_assets.py ──▶ heighxomium/repo.cdn (main)   [publisher-side mirror; the app no longer reads it]
 ```
 
 The split is deliberate: **the network side of the pipeline lives in Python, on a laptop or in GitHub
@@ -37,7 +35,7 @@ surface still renders from the bundled generation while locked, offline or denie
 | | `buildpath` | Academy `equipment/expanded` (`targetequipid` reverse graph) | `items/buildpath.json` (`buildComponents[]`, exact reverse `buildsInto[]`, `recipeTier`; a row whose live components do not all resolve is left untouched) |
 | | `heroes` | Academy `heroes/catalog` (audit), `heroes/{id}/lane`, `heroes/{id}/builds?lane=`, `heroes/{id}/win-rate/timeline` | `heroes/academy.json` (one record per catalogue hero; full data for heroes the API measures) |
 | | `audit` | Academy `heroes/catalog` | nothing — id parity report |
-| `sync_cdn_assets.py` | — | local assets directory | copies `*.json` into a checkout of `heighxomium/repo.cdn` under `repo.001/datasets/`; never binaries, never outside the prefix |
+| `sync_cdn_assets.py` | — | local assets directory | **retired publisher-side utility, run by no workflow** (§4): copies `*.json` into a checkout of `heighxomium/repo.cdn` under `repo.001/datasets/`; never binaries, never outside the prefix |
 | `validate_assets.py` | — | bundled assets | offline checks (§3); exit status is the gate |
 | `hardening_lanes.py` | `run()` (verify), `list_lanes()` | release APK, R8 mapping | hardening gate — see [`hardening.md`](hardening.md) |
 
@@ -64,14 +62,14 @@ python3 -m unittest discover -s scripts/tests -p "test_*.py"   # tooling tests
 Each line is one step and does its whole job; there is nothing to pass. These are the same four
 commands the `assets` stage of `release.yml` runs, in the same order.
 
-Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push triggers the CDN sync (§4).
+Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push runs the tooling tests and the validator; it publishes nothing (§4).
 
 **GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages, each a precondition for the next:
 
 | Stage | What it owns | Runs on |
 |---|---|---|
-| `assets` | the datasets: tooling tests, the validator, the producer stages, the commit to `main`, and the JSON mirror to `repo.cdn` | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets`; the mirror on a push that changed JSON datasets |
-| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs, or a dispatch with `ci_and_sync_cdn` |
+| `assets` | the datasets: tooling tests, the validator, the producer stages, and the commit to `main` — nothing is mirrored | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets` |
+| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs, or a dispatch with `ci_and_build` |
 | `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | after `ci` succeeded |
 | `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | only a dispatch with `publish_release` |
 
@@ -98,13 +96,15 @@ Offline, deterministic, run on laptop, in the `assets`, `ci` and `build` stages.
 
 Warnings (do not fail) — on the current bundled generation there are two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the UI renders the tinted-tile fallback). The relation-spelling and shared-guide-fact rules report nothing: the bundled generation is clean on both. The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
 
-## 4. CDN mirror (publisher-side; not an app path)
+## 4. Public mirror — retired on 2026-12-14
 
-`heighxomium/repo.cdn` (`main`) is a public repository that mirrors the validated JSON datasets under `repo.001/datasets/<same path as assets>`. **The app does not read it any more** — in-app updates go through the authenticated private path in §5, and the mirror is kept only until that path has been verified on devices (finding P1.05 in `docs/temp/temp.rep.1212.md`). `python3 -m scripts.delivery.sync_cdn_assets` runs with its own defaults — the bundled `app/src/main/assets` as the source, a `cdn/` checkout beside this repository, and the `repo.001/datasets` prefix — copies only `*.json`, prunes empty directories and deletions strictly inside the prefix, and prints a commit message on stdout; the workflow commits and pushes with `secrets.CDN_SYNC_TOKEN` (a fine-grained token scoped to `repo.cdn`, Contents read/write). The job is serialised (`concurrency: sync-cdn`). Images are **not** mirrored — a generation is JSON only, so portraits and emblems always come from the APK.
+There is no public dataset mirror any more. **No workflow checks out `heighxomium/repo.cdn`, invokes `sync_cdn_assets.py`, or holds `CDN_SYNC_TOKEN`**, and the release workflow's `assets` stage ends at the commit to `main`. The app stopped reading the mirror when in-app updates moved to the authenticated private path in §5; the owner then retired the publisher side too, so the authenticated private server is the only dataset publication path and a publication is live for every approved device as soon as it activates.
+
+What remains is the script as a library: `python3 -m scripts.delivery.sync_cdn_assets` still copies the bundled `*.json` into a `cdn/` checkout under the `repo.001/datasets` prefix, prunes empty directories and deletions strictly inside that prefix, and prints a commit message — its own defaults, no flags. Its unit tests stay because they pin the path-containment rules, and `scripts/tests/test_sync_cdn_assets.py` plus `scripts/tests/test_mirror_release_assets.py` now assert the **absence** of any workflow invocation, so the mirror cannot reappear by a quiet workflow edit. Images were never mirrored: a generation is JSON only, so portraits and emblems always come from the APK.
 
 ### 4.1 Android release distribution
 
-The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. `scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere. The historical public mirror utility is still not invoked by any workflow.
+The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. `scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere. Neither historical public mirror (the APK one in `scripts/legacy/` and the JSON one in §4) is invoked by any workflow.
 
 See the [publisher and embedded-pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
 

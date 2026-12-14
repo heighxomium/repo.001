@@ -248,6 +248,8 @@
     <string name="patch_notes_title">Patch Notes</string>
 
     <!-- Screen chrome carrying an interpolated value -->
+    <string name="home_guide_patch_badge">PATCH %1$s</string>
+    <string name="home_guide_stale_badge">GUIDE %1$s • OLDER THAN %2$s</string>
     <string name="home_role_guide">%1$s Guide</string>
     <string name="home_guide_types">%1$d TYPES</string>
     <string name="home_guide_steps">%1$d STEPS</string>

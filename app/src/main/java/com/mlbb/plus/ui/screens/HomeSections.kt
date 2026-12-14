@@ -186,8 +186,11 @@ internal fun RolePanel(
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
                         AppStatusBadge(
-                            text = if (guideStale) "GUIDE ${guide.patch} • OLDER THAN $livePatch"
-                            else "PATCH ${guide.patch.ifBlank { livePatch }}",
+                            text = if (guideStale) {
+                                stringResource(R.string.home_guide_stale_badge, guide.patch, livePatch)
+                            } else {
+                                stringResource(R.string.home_guide_patch_badge, guide.patch.ifBlank { livePatch })
+                            },
                             color = if (guideStale) ext.warning else ext.success,
                             leadingIcon = if (guideStale) AppIcons.TriangleExclamation else AppIcons.CircleCheck
                         )

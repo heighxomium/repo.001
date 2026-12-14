@@ -38,6 +38,7 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
 import com.mlbb.plus.ui.components.AppStatusBadge
+import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
@@ -289,16 +290,17 @@ internal fun DataFilesSection(
  * what each source actually supplies. It used to be repeated at every point where provider data
  * appeared — the Heroes list, Home's tier row, nine Hero Detail sections, both Item Detail tabs
  * and the Game datasets card here in Settings. The owner moved it to this single block on
- * 2026-12-11; docs/main/links.md §4 records the trade-off and the terms wording it departs from.
+ * 2026-12-11, and reaffirmed that placement on 2026-12-14; docs/main/links.md §4 records the
+ * trade-off, the terms wording it departs from, and the pending written consent.
+ *
+ * It is a card, like every other block in this screen, rather than a run of text at the end of the
+ * diagnostics section: the block is the app's only statement of where its data comes from, and it
+ * read as a footnote of the file list it happens to sit under.
  */
 @Composable
 internal fun DataSourcesCredit(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.testTag("settings_data_sources_credit")) {
-        Text(
-            text = stringResource(R.string.settings_data_sources_title),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    AppCard(modifier = modifier.testTag("settings_data_sources_credit")) {
+        SectionHeader(title = stringResource(R.string.settings_data_sources_title))
         ProvenanceLine(text = stringResource(R.string.settings_data_sources_credit))
         ProvenanceLine(text = stringResource(R.string.settings_data_sources_rone))
         ProvenanceLine(text = stringResource(R.string.settings_data_sources_other))

@@ -1,6 +1,11 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -144,6 +149,22 @@ class SettingsScreenInputsTest {
         openDataStatusByHand()
 
         assertTheWholeCreditIsOnScreen()
+    }
+
+    @Test
+    fun theConsolidatedCreditIsItsOwnCardAndAppearsExactlyOnce() {
+        setSettings()
+        openDataStatusByHand()
+
+        val sentence = "Data from Rone Arena API (arena.rone.dev). Game data \u00a9 Moonton."
+        // A card like the rest of this screen, with the prescribed sentence inside it rather than
+        // a stray paragraph beside it (P2.12: the owner kept the consolidated placement and asked
+        // for the block to read as a section, not as a footnote of the file list).
+        composeRule.onNode(
+            hasTestTag("settings_data_sources_credit") and hasAnyDescendant(hasText(sentence))
+        ).performScrollTo().assertExists()
+        // Still one placement: a second copy is exactly what the consolidation removed.
+        composeRule.onAllNodesWithText(sentence).assertCountEquals(1)
     }
 
     /**

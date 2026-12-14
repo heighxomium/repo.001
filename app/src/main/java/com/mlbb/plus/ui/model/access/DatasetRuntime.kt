@@ -29,6 +29,7 @@ internal object DatasetRuntime {
     private val started = AtomicBoolean(false)
 
     private lateinit var _sessionManager: DatasetSessionManager
+    private lateinit var _accountActions: AccountActions
     private lateinit var _coordinator: DatasetAccessCoordinator
     private lateinit var _installer: PrivateDatasetInstaller
     private lateinit var _uiAccess: MutableStateFlow<DatasetAccessUiState>
@@ -55,7 +56,16 @@ internal object DatasetRuntime {
         val api = DatasetApiClient(transport)
         val store = SecureSessionStore(app)
         val auth = SupabaseAuthService(BuildConfig.DATASET_API_BASE.toAuthBase(), BuildConfig.SUPABASE_ANON_KEY)
-        val session = DatasetSessionManager(scope, store, auth, api, coordinator)
+        val session = DatasetSessionManager(
+            scope = scope,
+            store = store,
+            auth = auth,
+            api = api,
+            coordinator = coordinator,
+            // Deletion erases local files only after the server confirmed the account is gone;
+            // the same eraser a confirmed revocation uses, so there is one definition of "wiped".
+            eraseLocalData = { PrivateDatasetEraser.erase(app) }
+        )
         val installer = PrivateDatasetInstaller(transport)
         installer.bindSession(
             token = { session.accessToken?.takeIf { coordinator.approvalIsCurrent() } },
@@ -64,6 +74,13 @@ internal object DatasetRuntime {
 
         this._coordinator = coordinator
         this._sessionManager = session
+        this._accountActions = AccountActions(
+            requestRecovery = { email -> session.requestRecovery(email) },
+            resendConfirmation = { email -> session.resendConfirmation(email) },
+            setNewPassword = { password -> session.setNewPassword(password) },
+            cancelRecovery = { session.cancelRecovery() },
+            deleteAccount = { session.deleteAccount() }
+        )
         this._installer = installer
         val uiAccess = MutableStateFlow(initialUiState())
         this._uiAccess = uiAccess
@@ -125,6 +142,21 @@ internal object DatasetRuntime {
     fun signUp(email: String, password: String) = _sessionManager.signUp(email, password)
 
     fun signOut() = _sessionManager.signOut()
+
+    /** Recovery, confirmation and deletion state; never an access answer. */
+    val accountState: StateFlow<AccountUiState>
+        get() = _sessionManager.accountState
+
+    /** The account verbs a screen may call. There is exactly one implementation: this object. */
+    val accountActions: AccountActions get() = _accountActions
+
+    /**
+     * A `mlbbplus://auth/reset…` link arrived. Parsing is pure, so a malformed link changes
+     * nothing; a usable one waits here until the user saves a new password.
+     */
+    fun openRecoveryLink(raw: String?) {
+        _sessionManager.beginPasswordReset(RecoveryLinks.parse(raw))
+    }
 
     /** The installer "check for updates" uses; it re-checks the same approval itself. */
     val installer: PrivateDatasetInstaller get() = _installer

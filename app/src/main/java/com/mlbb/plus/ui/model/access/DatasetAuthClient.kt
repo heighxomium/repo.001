@@ -20,11 +20,23 @@ internal data class AuthSession(
 
 internal sealed interface AuthResult {
     data class Success(val session: AuthSession) : AuthResult
+    /** The server took a request that answers with no session (recover, resend, set password). */
+    data object Accepted : AuthResult
     data object InvalidCredentials : AuthResult
     data object EmailTaken : AuthResult
+    /** The account exists but its address is not confirmed, so sign-in is refused for now. */
+    data object EmailNotConfirmed : AuthResult
     data class RateLimited(val retryAfterSeconds: Long?) : AuthResult
     data object SessionExpired : AuthResult
     data class Unavailable(val reason: String) : AuthResult
+}
+
+/** The outcome of asking the server to delete the signed-in account (register P2.08). */
+internal sealed interface DeletionResult {
+    data object Deleted : DeletionResult
+    /** The token no longer names an account: nothing was deleted over this request. */
+    data object Unauthorized : DeletionResult
+    data object Unavailable : DeletionResult
 }
 
 /** The Auth operations the app needs, isolated so the session owner can be tested without a server. */
@@ -33,6 +45,25 @@ internal interface DatasetAuthService {
     fun signIn(email: String, password: String): AuthResult
     fun refresh(refreshToken: String): AuthResult
     fun signOut(accessToken: String)
+
+    /**
+     * Start a password reset. Success is [AuthResult.Accepted]: the request was taken, never that
+     * an email arrived. Whether mail is delivered is a mailer question, and the app cannot see it.
+     */
+    fun recover(email: String): AuthResult
+
+    /** Ask for the confirmation email again; only meaningful where confirmation is enforced. */
+    fun resendConfirmation(email: String): AuthResult
+
+    /** Set a new password using the session the recovery link handed back. */
+    fun setPassword(accessToken: String, newPassword: String): AuthResult
+
+    /**
+     * Delete the account this token belongs to, through the `account` function. The service key
+     * that makes deletion possible never leaves the server, so the app cannot over-reach here:
+     * the only account it can name is the one its own token proves.
+     */
+    fun deleteAccount(accessToken: String): DeletionResult
 }
 
 /**
@@ -49,6 +80,8 @@ internal interface DatasetAuthService {
 internal class SupabaseAuthService(
     private val baseUrl: String,
     private val publishableKey: String,
+    /** Where the reset email sends the device; must match the manifest's intent filter. */
+    private val recoveryRedirect: String = RECOVERY_REDIRECT,
     private val connectTimeoutMillis: Int = 10_000,
     private val readTimeoutMillis: Int = 20_000
 ) : DatasetAuthService {
@@ -66,58 +99,121 @@ internal class SupabaseAuthService(
 
     override fun refresh(refreshToken: String): AuthResult {
         val body = JSONObject().put("refresh_token", refreshToken).toString()
-        return post("$origin/auth/v1/token?grant_type=refresh_token", body, authenticated = false)
+        return when (val outcome = send("POST", "$origin/auth/v1/token?grant_type=refresh_token", body)) {
+            is Outcome.Ok -> parseSession(outcome.body)
+            is Outcome.Rejected -> classifyError(outcome.body)
+            is Outcome.Limited -> AuthResult.RateLimited(outcome.retryAfterSeconds)
+            Outcome.Network -> AuthResult.Unavailable("network")
+            is Outcome.Other -> AuthResult.Unavailable("HTTP ${outcome.status}")
+        }
     }
 
     override fun signOut(accessToken: String) {
         // Best effort: a failed sign-out still clears local credentials at the caller.
-        runCatching { post("$origin/auth/v1/logout", "", authenticated = true, token = accessToken) }
+        runCatching { send("POST", "$origin/auth/v1/logout", "", token = accessToken) }
     }
+
+    override fun recover(email: String): AuthResult {
+        // The redirect is what brings the device back into the app with a session; it is a fixed
+        // constant rather than a user-supplied URL, so this request cannot be pointed elsewhere.
+        val body = JSONObject().put("email", email).put("redirect_to", recoveryRedirect).toString()
+        return accepted(send("POST", "$origin/auth/v1/recover", body))
+    }
+
+    override fun resendConfirmation(email: String): AuthResult {
+        val body = JSONObject().put("type", "signup").put("email", email).toString()
+        return accepted(send("POST", "$origin/auth/v1/resend", body))
+    }
+
+    override fun setPassword(accessToken: String, newPassword: String): AuthResult {
+        val body = JSONObject().put("password", newPassword).toString()
+        return accepted(send("PUT", "$origin/auth/v1/user", body, token = accessToken))
+    }
+
+    override fun deleteAccount(accessToken: String): DeletionResult =
+        when (val outcome = send("DELETE", "$origin/functions/v1/account", null, token = accessToken)) {
+            is Outcome.Ok -> DeletionResult.Deleted
+            // A rejected token, or an account that is already gone (the function answers 401 for a
+            // dead token and 200 for an absent user), is not something to retry with the same token.
+            is Outcome.Rejected -> DeletionResult.Unauthorized
+            is Outcome.Limited -> DeletionResult.Unavailable
+            Outcome.Network -> DeletionResult.Unavailable
+            is Outcome.Other -> DeletionResult.Unavailable
+        }
 
     private fun authenticate(url: String, email: String, password: String, signUp: Boolean): AuthResult {
         val body = JSONObject().put("email", email).put("password", password).toString()
-        val result = post(url, body, authenticated = false)
-        if (signUp && result is AuthResult.SessionExpired) {
-            // Some configurations return 200 without a session when confirmation is required.
-            return AuthResult.Unavailable("confirmation required")
+        return when (val outcome = send("POST", url, body)) {
+            is Outcome.Ok -> {
+                val session = parseSession(outcome.body)
+                // Several configurations answer 200 without a session when confirmation is
+                // required. That is an account waiting on its address, not a broken server.
+                if (signUp && session == AuthResult.SessionExpired) AuthResult.EmailNotConfirmed else session
+            }
+            is Outcome.Rejected -> classifyError(outcome.body)
+            is Outcome.Limited -> AuthResult.RateLimited(outcome.retryAfterSeconds)
+            Outcome.Network -> AuthResult.Unavailable("network")
+            is Outcome.Other -> AuthResult.Unavailable("HTTP ${outcome.status}")
         }
-        return result
     }
 
-    private fun post(url: String, body: String, authenticated: Boolean, token: String? = null): AuthResult {
+    /** One request's transport result, before any operation decides what it means. */
+    private sealed interface Outcome {
+        data class Ok(val body: String) : Outcome
+        /** 400/401/422: the server refused the request and said why in the body. */
+        data class Rejected(val body: String) : Outcome
+        data class Limited(val retryAfterSeconds: Long?) : Outcome
+        data object Network : Outcome
+        data class Other(val status: Int) : Outcome
+    }
+
+    /**
+     * The one place an HTTP request is made. Method, path and body are fixed by the callers above;
+     * a null body sends none (a `DELETE` must not carry one). Redirects stay disabled so a
+     * redirect cannot silently re-POST a body -- or a token -- to another host.
+     */
+    private fun send(method: String, url: String, body: String?, token: String? = null): Outcome {
         val connection = try {
             (URL(url).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
+                requestMethod = method
                 instanceFollowRedirects = false
                 useCaches = false
                 connectTimeout = connectTimeoutMillis
                 readTimeout = readTimeoutMillis
-                setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("apikey", publishableKey)
                 setRequestProperty("Cache-Control", "no-store")
-                if (authenticated && token != null) setRequestProperty("Authorization", "Bearer $token")
-                doOutput = true
+                if (body != null) setRequestProperty("Content-Type", "application/json")
+                if (token != null) setRequestProperty("Authorization", "Bearer $token")
+                if (body != null) doOutput = true
             }
         } catch (error: IOException) {
-            return AuthResult.Unavailable("network")
+            return Outcome.Network
         }
         return try {
-            connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            if (body != null) connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val status = connection.responseCode
             val stream: InputStream? = if (status in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.let { readBounded(it, MAX_BODY_BYTES) } ?: ""
             when {
-                status == 429 -> AuthResult.RateLimited(retryAfter(connection.getHeaderField("Retry-After")))
-                status == 400 || status == 401 || status == 422 -> classifyError(text)
-                status in 200..299 -> parseSession(text)
-                status >= 500 -> AuthResult.Unavailable("server")
-                else -> AuthResult.Unavailable("HTTP $status")
+                status == 429 -> Outcome.Limited(retryAfter(connection.getHeaderField("Retry-After")))
+                status == 400 || status == 401 || status == 422 || status == 403 -> Outcome.Rejected(text)
+                status in 200..299 -> Outcome.Ok(text)
+                else -> Outcome.Other(status)
             }
         } catch (error: IOException) {
-            AuthResult.Unavailable("network")
+            Outcome.Network
         } finally {
             connection.disconnect()
         }
+    }
+
+    /** An operation whose success carries no session: accepted, or the same failure mapping. */
+    private fun accepted(outcome: Outcome): AuthResult = when (outcome) {
+        is Outcome.Ok -> AuthResult.Accepted
+        is Outcome.Rejected -> classifyError(outcome.body)
+        is Outcome.Limited -> AuthResult.RateLimited(outcome.retryAfterSeconds)
+        Outcome.Network -> AuthResult.Unavailable("network")
+        is Outcome.Other -> AuthResult.Unavailable("HTTP ${outcome.status}")
     }
 
     private fun classifyError(body: String): AuthResult {
@@ -126,6 +222,10 @@ internal class SupabaseAuthService(
         return when {
             error.contains("user_already_exists") || message.contains("already registered", ignoreCase = true) ->
                 AuthResult.EmailTaken
+            // Distinct from wrong credentials: this account exists and needs its address confirmed,
+            // which is a mailer problem the user can act on, not a typo to retype.
+            error.contains("email_not_confirmed") || message.contains("not confirmed", ignoreCase = true) ->
+                AuthResult.EmailNotConfirmed
             error.contains("invalid_credentials") || message.contains("Invalid login", ignoreCase = true) ->
                 AuthResult.InvalidCredentials
             else -> AuthResult.InvalidCredentials

@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +38,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
 import com.mlbb.plus.ui.components.AppStatusBadge
@@ -42,6 +46,9 @@ import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
+import com.mlbb.plus.ui.model.access.AccountActions
+import com.mlbb.plus.ui.model.access.AccountUiState
+import com.mlbb.plus.ui.model.access.reportedByDeletion
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
@@ -404,5 +411,106 @@ internal fun CollapsibleSettingsCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Column(content = body)
         }
+    }
+}
+
+/**
+ * The account card: deletion and a diagnostics report (P2.08).
+ *
+ * Deletion is two steps and the second one is a deliberate choice, never a swipe or a single tap:
+ * it removes the account on the server, its approval row and every dataset file on this device,
+ * and no part of that is recoverable. The button is disabled while the request runs and the
+ * failure copy says plainly that nothing was removed, because a destructive action that reports
+ * success it did not have is worse than one that fails loudly.
+ *
+ * The report is the share sheet, not a fixed address: the owner changes where reports go without
+ * a release, and the payload is only what this card names (app version and access phase). It
+ * includes no email, token or dataset content, and while the app is locked the empty snapshot
+ * means there is no dataset detail to include anyway.
+ */
+@Composable
+internal fun AccountSection(
+    account: AccountUiState,
+    actions: AccountActions,
+    versionName: String,
+    accessLabel: String,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
+    val deleting = account is AccountUiState.Deleting
+    val subject = stringResource(R.string.settings_support_subject, versionName)
+    val report = stringResource(R.string.settings_support_template, versionName, accessLabel)
+    val chooser = stringResource(R.string.settings_support_chooser)
+
+    AppCard(modifier = modifier.testTag("settings_account")) {
+        SectionHeader(title = stringResource(R.string.settings_account_title))
+        Text(
+            text = stringResource(R.string.settings_delete_account_body),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        when {
+            deleting -> AppButton(
+                onClick = {},
+                loading = true,
+                modifier = Modifier.padding(top = AppDimens.Space12).testTag("settings_delete_account")
+            ) { Text(stringResource(R.string.settings_delete_account_working)) }
+            confirmingDeletion -> {
+                Text(
+                    text = stringResource(R.string.settings_delete_account_confirm_prompt),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = AppDimens.Space12)
+                )
+                AppButton(
+                    onClick = { actions.deleteAccount() },
+                    modifier = Modifier.padding(top = AppDimens.Space8).testTag("settings_delete_account_confirm")
+                ) { Text(stringResource(R.string.settings_delete_account_confirm)) }
+                TextButton(
+                    onClick = { confirmingDeletion = false },
+                    modifier = Modifier.testTag("settings_delete_account_cancel")
+                ) { Text(stringResource(R.string.settings_delete_account_cancel)) }
+            }
+            else -> AppButton(
+                onClick = { confirmingDeletion = true },
+                modifier = Modifier.padding(top = AppDimens.Space12).testTag("settings_delete_account")
+            ) { Text(stringResource(R.string.settings_delete_account)) }
+        }
+        if (account is AccountUiState.Failed && account.failure.reportedByDeletion) {
+            Text(
+                text = stringResource(account.failure.messageRes),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = AppDimens.Space8)
+            )
+        }
+        if (account is AccountUiState.Deleted) {
+            Text(
+                text = stringResource(R.string.settings_delete_account_done),
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.colors.success,
+                modifier = Modifier.padding(top = AppDimens.Space8)
+            )
+        }
+    }
+
+    AppCard(modifier = modifier.testTag("settings_support").padding(top = AppDimens.Space16)) {
+        SectionHeader(title = stringResource(R.string.settings_support_title))
+        Text(
+            text = stringResource(R.string.settings_support_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        AppButton(
+            onClick = {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                    putExtra(Intent.EXTRA_TEXT, report)
+                }
+                context.startActivity(Intent.createChooser(send, chooser))
+            },
+            modifier = Modifier.padding(top = AppDimens.Space12).testTag("settings_support_action")
+        ) { Text(stringResource(R.string.settings_support_action)) }
     }
 }

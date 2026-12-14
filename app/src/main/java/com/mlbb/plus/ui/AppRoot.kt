@@ -27,6 +27,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
+import com.mlbb.plus.ui.model.access.AccountActions
+import com.mlbb.plus.ui.model.access.AccountUiState
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppNavHost
 import com.mlbb.plus.ui.navigation.AppNavigator
@@ -40,6 +42,7 @@ import com.mlbb.plus.ui.navigation.owns
 import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -58,6 +61,9 @@ import kotlinx.coroutines.launch
  * detail callback even if a screen forgot to check. The bottom bar hides protected tabs, and
  * [AppNavHost] refuses the protected destinations themselves.
  */
+/** A single idle value, so a caller that does not supply an account flow allocates nothing. */
+private val IDLE_ACCOUNT: StateFlow<AccountUiState> = MutableStateFlow(AccountUiState.Idle)
+
 @Composable
 internal fun MLBBPlusApp(
     snapshotGate: GameDataSnapshotGate,
@@ -67,12 +73,18 @@ internal fun MLBBPlusApp(
     onSignUp: (String, String) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
-    onLaunchWidget: (String, String) -> Boolean
+    onLaunchWidget: (String, String) -> Boolean,
+    accountFlow: StateFlow<AccountUiState> = IDLE_ACCOUNT,
+    accountActions: AccountActions = AccountActions()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Collected here rather than in the Activity so a lock recomposes exactly the surfaces that
     // depend on it, and so the function stays testable with a plain StateFlow.
     val access by accessFlow.collectAsStateWithLifecycle()
+    // Recovery, confirmation and deletion. Collected here for the same reason as access: the gate
+    // and the Settings account card are far apart in the tree, and one collected value keeps them
+    // telling the same story.
+    val account by accountFlow.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val navController = rememberNavController()
@@ -188,6 +200,7 @@ internal fun MLBBPlusApp(
             openDataStatusRequest += 1
             navigator.openDataStatus()
         },
+        accountActions = accountActions,
         onRequestOverlayPermission = {
             ctx.startActivity(
                 Intent(
@@ -233,6 +246,7 @@ internal fun MLBBPlusApp(
                 onRetryAccess = onRetryAccess,
                 openDataStatusRequest = openDataStatusRequest,
                 onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
+                account = account,
                 isDataReady = uiState.isDataReady,
                 modifier = Modifier
                     .fillMaxSize()

@@ -52,13 +52,33 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MLBBPlus">
 
+        <!-- singleTop: a recovery link opened while the app is in front must reach onNewIntent
+             instead of stacking a second copy of the app. -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Password-recovery return path (register P2.08). The reset email links to
+                 mlbbplus://auth/reset, which must also be in the project's redirect allow list
+                 (docs/main/setup.md, "Accounts"). The session arrives in the URI fragment, so
+                 MainActivity reads the raw intent data rather than relying on URI routing. This
+                 is a custom scheme: any app that registers it could receive such a link, which
+                 is why the tokens are short-lived, single-use and only usable to set a password
+                 for the account the email was sent to. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="auth"
+                    android:pathPrefix="/reset"
+                    android:scheme="mlbbplus" />
             </intent-filter>
         </activity>
 

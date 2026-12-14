@@ -11,6 +11,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.model.access.AccountActions
+import com.mlbb.plus.ui.model.access.AccountNotice
+import com.mlbb.plus.ui.model.access.AccountUiState
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
@@ -36,7 +39,9 @@ class AccessGateTest {
         onSignIn: (String, String) -> Unit = { _, _ -> },
         onSignUp: (String, String) -> Unit = { _, _ -> },
         onSignOut: () -> Unit = {},
-        onRetry: () -> Unit = {}
+        onRetry: () -> Unit = {},
+        account: AccountUiState = AccountUiState.Idle,
+        accountActions: AccountActions = AccountActions()
     ) {
         composeRule.setContent {
             MLBBPlusTheme {
@@ -45,7 +50,9 @@ class AccessGateTest {
                     onSignIn = onSignIn,
                     onSignUp = onSignUp,
                     onSignOut = onSignOut,
-                    onRetryAccess = onRetry
+                    onRetryAccess = onRetry,
+                    account = account,
+                    accountActions = accountActions
                 )
             }
         }
@@ -166,5 +173,117 @@ class AccessGateTest {
     fun anErrorMessageIsShownWithoutAnyTokenText() {
         setGate(signedOut.copy(authMessageRes = R.string.auth_error_wrong_credentials))
         composeRule.onNodeWithText("did not work", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    // ---- Account lifecycle on the gate (P2.08) -------------------------------------------------
+
+    @Test
+    fun theForgotPasswordActionOpensTheRecoveryFormInsteadOfASecondForm() {
+        var requested: String? = null
+        setGate(
+            signedOut,
+            accountActions = AccountActions(requestRecovery = { requested = it })
+        )
+        composeRule.onNodeWithTag(AccessGateTags.FORGOT).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY).assertExists()
+        // One email field at a time: the sign-in card is replaced, not covered.
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertDoesNotExist()
+        // Nothing typed yet, so the request cannot be sent.
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY_SEND).performScrollTo().assertIsNotEnabled()
+
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY_EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY_SEND).performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY_SEND).performClick()
+        assertEquals("player@example.test", requested)
+    }
+
+    @Test
+    fun anAcceptedResetRequestIsTheOnlyThingOnScreenAndClaimsNoDelivery() {
+        setGate(
+            signedOut,
+            account = AccountUiState.Sent(AccountNotice.RECOVERY, "player@example.test")
+        )
+        // The form is gone, so a reflex second tap cannot walk into the server's rate limit.
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY).assertDoesNotExist()
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertDoesNotExist()
+        composeRule.onNodeWithTag(AccessGateTags.NOTICE).assertExists()
+        composeRule.onNodeWithText("was accepted", substring = true, useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("cannot confirm", substring = true, useUnmergedTree = true).assertExists()
+        // And it can be left.
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY_BACK).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun leavingTheAcceptedNoticeReturnsToSignIn() {
+        var cancelled = false
+        setGate(
+            signedOut,
+            account = AccountUiState.Sent(AccountNotice.RECOVERY, "player@example.test"),
+            accountActions = AccountActions(cancelRecovery = { cancelled = true })
+        )
+        composeRule.onNodeWithTag(AccessGateTags.RECOVERY_BACK).performScrollTo().performClick()
+        // The state is hoisted, so this only proves the gate asked to leave; the notice stays on
+        // screen until the runtime actually clears it.
+        assertTrue(cancelled)
+    }
+
+    @Test
+    fun aResetLinkTurnsTheGateIntoAChoosePasswordCard() {
+        var saved: String? = null
+        setGate(
+            signedOut,
+            account = AccountUiState.AwaitingNewPassword,
+            accountActions = AccountActions(setNewPassword = { saved = it })
+        )
+        // Reachable while signed out: the link is the credential, not a signed-in session.
+        composeRule.onNodeWithTag(AccessGateTags.RESET).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertDoesNotExist()
+        composeRule.onNodeWithTag(AccessGateTags.RESET_SAVE).performScrollTo().assertIsNotEnabled()
+
+        composeRule.onNodeWithTag(AccessGateTags.RESET_PASSWORD).performTextInput("short")
+        composeRule.onNodeWithTag(AccessGateTags.RESET_SAVE).performScrollTo().assertIsNotEnabled()
+
+        composeRule.onNodeWithTag(AccessGateTags.RESET_PASSWORD).performTextInput("er")
+        composeRule.onNodeWithTag(AccessGateTags.RESET_SAVE).performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag(AccessGateTags.RESET_SAVE).performClick()
+        assertEquals("shorter", saved)
+    }
+
+    @Test
+    fun aRecoveryFailureIsExplainedOnTheGate() {
+        setGate(
+            signedOut,
+            account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.RECOVERY_UNAVAILABLE)
+        )
+        composeRule.onNodeWithText("Could not send the reset link", substring = true, useUnmergedTree = true)
+            .assertExists()
+    }
+
+    @Test
+    fun anUnconfirmedAddressOffersAnotherConfirmationEmail() {
+        var resent: String? = null
+        setGate(
+            signedOut.copy(authMessageRes = R.string.auth_error_email_not_confirmed),
+            accountActions = AccountActions(resendConfirmation = { resent = it })
+        )
+        // The button exists but has nothing to send until an address is typed.
+        composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performClick()
+        assertEquals("player@example.test", resent)
+    }
+
+    @Test
+    fun aDeletionFailureIsNotExplainedOnTheGate() {
+        // Deletion happens in Settings; its error belongs where the button was, so the gate does
+        // not start reporting an action the user did not take here.
+        setGate(
+            signedOut,
+            account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
+        )
+        composeRule.onNodeWithText("The account was not deleted", substring = true, useUnmergedTree = true)
+            .assertDoesNotExist()
     }
 }

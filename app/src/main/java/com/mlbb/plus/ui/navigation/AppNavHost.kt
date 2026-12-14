@@ -19,6 +19,8 @@ import com.mlbb.plus.ui.components.LoadingState
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
+import com.mlbb.plus.ui.model.access.AccountActions
+import com.mlbb.plus.ui.model.access.AccountUiState
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.screens.AccessGate
 import com.mlbb.plus.ui.screens.LockedDestination
@@ -46,7 +48,9 @@ internal class AppScreenCallbacks(
     val onBackgroundStartReturned: () -> Unit,
     val onRunIntegrityChecks: () -> Unit,
     val onRequestOverlayPermission: () -> Unit,
-    val onOpenDataStatus: () -> Unit = {}
+    val onOpenDataStatus: () -> Unit = {},
+    /** Recovery, confirmation and deletion (P2.08). One implementation: the access runtime. */
+    val accountActions: AccountActions = AccountActions()
 )
 
 /**
@@ -73,6 +77,8 @@ internal fun AppNavHost(
     onRetryAccess: () -> Unit,
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
+    /** The account surface state; idle unless the user is resetting, confirming or deleting. */
+    account: AccountUiState = AccountUiState.Idle,
     /** False until the repository has published its first snapshot; only Home shows it. */
     isDataReady: Boolean = true,
     modifier: Modifier = Modifier
@@ -88,7 +94,9 @@ internal fun AppNavHost(
         onSignUp = onSignUp,
         onSignOut = onSignOut,
         onRetryAccess = onRetryAccess,
-        onBack = { navigator.back() }
+        onBack = { navigator.back() },
+        account = account,
+        accountActions = callbacks.accountActions
     )
 
     NavHost(
@@ -110,7 +118,9 @@ internal fun AppNavHost(
                     onSignIn = onSignIn,
                     onSignUp = onSignUp,
                     onSignOut = onSignOut,
-                    onRetryAccess = onRetryAccess
+                    onRetryAccess = onRetryAccess,
+                    account = account,
+                    accountActions = callbacks.accountActions
                 )
 
                 !isDataReady -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -232,6 +242,8 @@ internal fun AppNavHost(
                 onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
                 openDataStatusRequest = openDataStatusRequest,
                 onOpenDataStatusConsumed = onOpenDataStatusConsumed,
+                account = account,
+                accountActions = callbacks.accountActions,
                 access = access,
                 onSignOut = onSignOut
             )
@@ -281,7 +293,9 @@ internal fun LockedDestinationSlot(
     onSignUp: (String, String) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    account: AccountUiState = AccountUiState.Idle,
+    accountActions: AccountActions = AccountActions()
 ): @Composable () -> Unit = {
     LockedDestination(
         access = access,
@@ -289,7 +303,9 @@ internal fun LockedDestinationSlot(
         onSignUp = onSignUp,
         onSignOut = onSignOut,
         onRetryAccess = onRetryAccess,
-        onBack = onBack
+        onBack = onBack,
+        account = account,
+        accountActions = accountActions
     )
 }
 

@@ -77,7 +77,7 @@ These commands build locally; signing still uses the documented local test-key f
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, CDN sync, review harness, sentinel
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, CDN sync, sentinel
 python3 -m scripts.validation.validate_assets            # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
@@ -120,13 +120,3 @@ Settings → Game datasets → update downloads the current generation from the 
 | The hardening step warns that the `debuggable` check was skipped | `apkanalyzer` is not installed; CI installs `cmdline-tools;latest` before the gate |
 | Gradle OOM | raise `-Xmx` in `gradle.properties` or disable parallel workers |
 | A stage of the dataset refresh failed in CI | the step is a warning and its file is left untouched; re-run the dispatch, or run the step locally ([`pipeline.md`](pipeline.md)) |
-
-## Local pre-PR scanning
-
-Run `python3 -m scripts.ci.review` (with `REVIEW_BASE=<revision>` if you want a baseline other
-than `origin/main`) after explicitly installing
-and activating the pinned scanner environment. This uses no GitHub Actions minutes
-and does not sign, publish or deploy. Setup, exit codes, coverage limits and optional
-commit-pinned Drafnir fetching: [`tooling/review/README.md`](../../tooling/review/README.md).
-The agent procedure is [`skills/pre-pr-review/SKILL.md`](../../skills/pre-pr-review/SKILL.md).
-Missing tools make the result incomplete; agent review and Android validation remain separate.

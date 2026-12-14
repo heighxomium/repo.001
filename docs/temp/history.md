@@ -594,6 +594,34 @@ any workflow references the CDN repository, the sync module or `CDN_SYNC_TOKEN`,
 pipeline, setup, structure, overview, data, links and scripts updated to say the mirror is retired;
 `CDN_SYNC_TOKEN` can now be deleted from repository secrets and its PAT revoked.
 
+### 2026-12-14 (later) — every stage of `release.yml` is dispatchable on its own
+
+The owner asked for all four stages to be runnable from a workflow dispatch rather than depending
+on the earlier jobs' success. Before this, `ci` required `needs.assets.result == 'success'`, `build`
+required `needs.ci.result == 'success'`, and `release` required `needs.build.result == 'success'` and
+read `needs.build.outputs.version`, so one red or skipped stage made the rest unreachable — including
+on a dispatch that had explicitly ticked them.
+
+Changed: one dispatch input per stage — `update_datasets` (assets), `run_ci`, `run_build`,
+`publish_release` — replacing the combined `ci_and_build`. Every job-level `if` now starts with
+`always()` and, on the dispatch branch, reads no `needs.<job>.result`; `needs:` remains only as
+ordering. Ticking `run_build` or `publish_release` also runs `ci` (its tests), and `publish_release`
+also runs `build` (its pre-flight), but a red upstream no longer suppresses the ticked stage. The
+pull-request pipeline keeps its gates unchanged: a broken dataset still stops `ci`, and a failing
+`ci` still stops a PR `build`.
+
+Removed the last dispatch dependency on another job's data: `release` used `needs.build.outputs`
+for the version, which is empty when `build` is skipped or fails. The version formula now lives once,
+in the composite action `.github/actions/release-version`, which both jobs call — so `release`
+computes the same tag/versionCode from the same run without reading `build`, and keeps its own proofs
+(keystore refusal, reset build, hardening verifier before `gh release create`).
+
+Guarded by the new `scripts/tests/test_release_dispatch.py`: one input per stage with `default:
+false`, a dispatch branch with no `needs.`, the PR gates still present, `needs:` lines still naming
+each predecessor, the formula present only in the shared action, and no `needs.build.outputs` in
+`release`. `pipeline.md` §2 has the new stage table, and setup.md no longer says a publish waits for
+`ci`/`build` to pass.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

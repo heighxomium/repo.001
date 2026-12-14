@@ -64,16 +64,18 @@ commands the `assets` stage of `release.yml` runs, in the same order.
 
 Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push runs the tooling tests and the validator; it publishes nothing (§4).
 
-**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages, each a precondition for the next:
+**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages. On a pull request or a push the stages are ordered and gated; on a dispatch each stage is independent and runs on its own input, whatever the other stages did.
 
 | Stage | What it owns | Runs on |
 |---|---|---|
 | `assets` | the datasets: tooling tests, the validator, the producer stages, and the commit to `main` — nothing is mirrored | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets` |
-| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs, or a dispatch with `ci_and_build` |
-| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | after `ci` succeeded |
-| `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | only a dispatch with `publish_release` |
+| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs (after a green `assets`), or any dispatch with `run_ci`, `run_build` or `publish_release` |
+| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | PRs after a green `ci`, or any dispatch with `run_build` or `publish_release` |
+| `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | a dispatch with `publish_release` |
 
-A stage that fails stops the pipeline: an invalid dataset cannot reach an app build, and an app that fails its tests or its hardening gate cannot reach a release page. Every dispatch input is off by default, so a bare dispatch tests and publishes nothing.
+**Dispatch is per stage, and a dispatched stage does not wait on another job's result.** `needs:` only orders the run; no job's `if` reads `needs.<job>.result` on the dispatch path. Ticking one box runs that stage and the stages it explicitly pulls in (`publish_release` also runs `build` as its pre-flight, and `run_build`/`publish_release` also run `ci`), so a red or skipped upstream stage never blocks a dispatch. What a stage claims is proved inside it: `release` recomputes the version (the same `.github/actions/release-version` formula `build` uses, never another job's output), rebuilds the artifacts, and re-runs the hardening gate on the exact bytes it uploads.
+
+On a pull request the gates stay: a broken dataset stops the pipeline at `ci`, and an app that fails its tests never reaches a `build`. Every dispatch input is off by default, so a bare dispatch runs the assets baseline (tooling tests + validator) and nothing else. The inputs are `update_datasets`, `run_ci`, `run_build`, `publish_release` and `upload_ci_artifacts`.
 
 Publishing is refused rather than approximated: `release` exits non-zero unless the upload keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD`/`KEY_PASSWORD`/`KEY_ALIAS`) is configured, because the committed keystore is the public test key and a test-signed APK must never ship ([`hardening.md` §6](hardening.md#6-release-checklist)). With the real certificate pinned (`EXPECTED_CERT_SHA256` set), `hardening_lanes` requires the signer pin on top of the lane checks. Local version overrides are documented in [setup.md](setup.md#release-version-inputs).
 
@@ -104,7 +106,7 @@ What remains is the script as a library: `python3 -m scripts.delivery.sync_cdn_a
 
 ### 4.1 Android release distribution
 
-The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. `scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere. Neither historical public mirror (the APK one in `scripts/legacy/` and the JSON one in §4) is invoked by any workflow.
+The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. The formula lives once, in `.github/actions/release-version`, which `build` and `release` both call so neither reads the other's outputs. `scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere; `scripts/tests/test_release_dispatch.py` pins the per-stage dispatch contract (one input per stage, no dispatch branch reading `needs.<job>.result`, the shared version action). Neither historical public mirror (the APK one in `scripts/legacy/` and the JSON one in §4) is invoked by any workflow.
 
 See the [publisher and embedded-pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
 

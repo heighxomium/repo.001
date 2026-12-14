@@ -1,0 +1,32 @@
+name: Release version
+description: >-
+  The one formula for a release tag, versionName and versionCode, so every job that needs
+  them agrees. The documented shape is `v.<YYYY.MMDD>.<run number>.<run id>` with
+  `versionCode = YYMMDD * 1000 + min(run, 999)` (docs/main/pipeline.md §4.1). Computed from
+  the run itself — never from a stored allocator — so `build` and `release` derive the same
+  values without one job reading the other's outputs.
+
+outputs:
+  version:
+    description: The release tag and the versionName stamped into the APK/AAB
+    value: ${{ steps.compute.outputs.version }}
+  code:
+    description: The integer versionCode
+    value: ${{ steps.compute.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Compute the version from the run
+      id: compute
+      shell: bash
+      run: |
+        set -euo pipefail
+        # GitHub caps run_number in the code at 999 so the value stays in a 32-bit int.
+        run=${{ github.run_number }}
+        if [ "$run" -gt 999 ]; then run=999; fi
+        version="v.$(date -u +%Y).$(date -u +%m%d).${{ github.run_number }}.${{ github.run_id }}"
+        code=$(( 10#$(date -u +%y%m%d) * 1000 + run ))
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        echo "Computed $version ($code)"

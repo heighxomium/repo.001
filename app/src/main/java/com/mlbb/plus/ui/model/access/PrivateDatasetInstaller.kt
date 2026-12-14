@@ -34,11 +34,13 @@ internal sealed interface InstallOutcome {
  *     generation, so a generation cannot change halfway through an update.
  *  2. The manifest must be EXACTLY the app's expected set ([DatasetStore.allPaths]) -- no
  *     missing, extra or duplicate path, valid schema, `g-…` id, sizes and digests.
- *  3. Each file streams into an app-private staging directory under a byte budget and is hashed
- *     while writing; a short, long, wrong or cancelled transfer is discarded.
- *  4. The complete staged set is re-read, re-hashed and passed to the existing
- *     [DatasetStore.installGeneration] semantic/cross-reference validation, which switches one
- *     atomic pointer only after everything succeeded. A failure anywhere keeps the previous set.
+ *  3. Each file streams straight from the response into an app-private staging file under a byte
+ *     budget and is hashed while writing; a short, long, wrong or cancelled transfer is discarded.
+ *     No file's bytes are ever held in memory (P2.07: the contract's aggregate ceiling is far larger
+ *     than any heap a widget service should claim).
+ *  4. The staged directory is handed to [DatasetStore.installGeneration], which validates it
+ *     file by file and switches one atomic pointer only after everything succeeded. A failure
+ *     anywhere keeps the previous set.
  *
  * There is no public fallback: this is the only path that installs protected data.
  */
@@ -68,15 +70,15 @@ internal class PrivateDatasetInstaller(
         stagingRoot.deleteRecursively()
         val generationDir = File(stagingRoot, manifest.generation)
         if (!generationDir.mkdirs()) return@withContext InstallOutcome.Failed("could not create staging")
-        val downloaded = LinkedHashMap<String, ByteArray>()
         try {
             for (entry in manifest.entries) {
                 currentCoroutineContext().ensureActive()
                 if (!approvalIsCurrent()) {
                     return@withContext InstallOutcome.Failed("approval expired during the transfer")
                 }
-                val bytes = when (val file = transport.openFile(token, manifest.generation, entry.path, entry.size)) {
-                    is FileResponse.Bytes -> readVerified(file, entry)
+                val target = File(generationDir, entry.path).apply { parentFile?.mkdirs() }
+                val verified = when (val file = transport.openFile(token, manifest.generation, entry.path, entry.size)) {
+                    is FileResponse.Bytes -> writeVerified(file, entry, target)
                     FileResponse.Unauthorized -> return@withContext InstallOutcome.Unavailable("unauthorized")
                     is FileResponse.Denied -> {
                         val revoked = file.revoked || wasRevoked(token)
@@ -84,13 +86,13 @@ internal class PrivateDatasetInstaller(
                     }
                     FileResponse.NotFound -> return@withContext InstallOutcome.Failed("missing ${entry.path}")
                     is FileResponse.Unavailable -> return@withContext InstallOutcome.Failed("transfer failed")
-                } ?: return@withContext InstallOutcome.Failed("verification failed for ${entry.path}")
-                downloaded[entry.path] = bytes
+                }
+                if (!verified) return@withContext InstallOutcome.Failed("verification failed for ${entry.path}")
             }
             if (!approvalIsCurrent()) {
                 return@withContext InstallOutcome.Failed("approval expired before install")
             }
-            store.installGeneration(context, downloaded)
+            store.installGeneration(context, generationDir)
             InstallOutcome.Installed(manifest.generation, manifest.entries.size)
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -101,26 +103,45 @@ internal class PrivateDatasetInstaller(
         }
     }
 
-    /** Stream one file under its declared size, hash as written, and re-verify the result. */
-    private fun readVerified(file: FileResponse.Bytes, entry: PrivateDatasetContract.Entry): ByteArray? {
+    /**
+     * Stream one file into [target] under its declared size, hashing as it is written, then check
+     * the digest. Nothing is buffered beyond one read block, so a large file costs disk, not heap.
+     * A rejected transfer deletes the partial file.
+     */
+    private fun writeVerified(
+        file: FileResponse.Bytes,
+        entry: PrivateDatasetContract.Entry,
+        target: File
+    ): Boolean {
         val digest = MessageDigest.getInstance("SHA-256")
-        val output = java.io.ByteArrayOutputStream(entry.size.toInt())
-        val buffer = ByteArray(16 * 1024)
+        val buffer = ByteArray(64 * 1024)
         var total = 0L
+        var overflowed = false
         file.stream.use { input: InputStream ->
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                total += count
-                if (total > entry.size || total > PrivateDatasetContract.MAX_FILE_BYTES) return null
-                digest.update(buffer, 0, count)
-                output.write(buffer, 0, count)
+            target.outputStream().use { output ->
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > entry.size || total > PrivateDatasetContract.MAX_FILE_BYTES) {
+                        overflowed = true
+                        break
+                    }
+                    digest.update(buffer, 0, count)
+                    output.write(buffer, 0, count)
+                }
             }
         }
-        if (total != entry.size) return null
+        if (overflowed || total != entry.size) {
+            target.delete()
+            return false
+        }
         val hex = digest.digest().joinToString("") { "%02x".format(it) }
-        if (hex != entry.sha256) return null
-        return output.toByteArray()
+        if (hex != entry.sha256) {
+            target.delete()
+            return false
+        }
+        return true
     }
 
     private fun wasRevoked(token: String): Boolean =
@@ -152,15 +173,19 @@ internal interface DatasetStoreOperations {
     /** The exact set a generation must contain, in the order the store lists it. */
     fun expectedPaths(): List<String>
 
-    fun installGeneration(context: Context, downloaded: Map<String, ByteArray>)
+    /**
+     * Validates a generation already staged on disk and installs it, consuming the directory.
+     * Called only after every file streamed and verified, so no in-memory payload exists here.
+     */
+    fun installGeneration(context: Context, stagedDirectory: File)
 }
 
 /** The production implementation: the app's single [DatasetStore]. */
 internal class DatasetStoreBacked(private val store: DatasetStore) : DatasetStoreOperations {
     override fun expectedPaths(): List<String> = store.allPaths
 
-    override fun installGeneration(context: Context, downloaded: Map<String, ByteArray>) =
-        store.installGeneration(context, downloaded)
+    override fun installGeneration(context: Context, stagedDirectory: File) =
+        store.installGeneration(context, stagedDirectory)
 }
 
 /** Remove app-owned downloaded generations after a confirmed revocation (contract §8.3). */

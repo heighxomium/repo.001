@@ -336,19 +336,31 @@ async function getObject(
       return "error";
     }
     const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
+    // One buffer, grown as needed and filled in place (P2.07). Keeping every chunk and then copying
+    // them into a second array meant a served file briefly cost twice its size in the isolate, on a
+    // path whose whole purpose is to hand back bytes the caller may be downloading in parallel.
+    // The returned value is a view over exactly `total` bytes, so callers see an unchanged object.
+    let capacity = Math.min(limit, 64 * 1024);
+    let bytes = new Uint8Array(capacity);
     let total = 0;
     try {
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
         if (!value) continue;
-        total += value.byteLength;
-        if (total > limit) {
+        const end = total + value.byteLength;
+        if (end > limit) {
           await reader.cancel();
           return "error";
         }
-        chunks.push(value);
+        if (end > capacity) {
+          capacity = Math.min(limit, Math.max(capacity * 2, end));
+          const grown = new Uint8Array(capacity);
+          grown.set(bytes.subarray(0, total));
+          bytes = grown;
+        }
+        bytes.set(value, total);
+        total = end;
       }
     } finally {
       try {
@@ -357,13 +369,7 @@ async function getObject(
         // released by cancel() already
       }
     }
-    const bytes = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return { bytes };
+    return { bytes: bytes.subarray(0, total) };
   } catch {
     return "error";
   } finally {

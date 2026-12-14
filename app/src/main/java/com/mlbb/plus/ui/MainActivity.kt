@@ -57,7 +57,10 @@ class MainActivity : ComponentActivity() {
                 val approved = state.permitsProtectedContent
                 snapshotGate.setUnlocked(approved)
                 if (approved) {
-                    gameDataRepository.load(this@MainActivity)
+                    // Parsing and index building move off the frame thread (P2.04); the state
+                    // refresh that follows the load is what re-validates the saved playstyle
+                    // (P2.03), so it stays ordered behind it.
+                    gameDataRepository.loadOffMainThread(this@MainActivity)
                     appViewModel.refreshDataState()
                 }
             }

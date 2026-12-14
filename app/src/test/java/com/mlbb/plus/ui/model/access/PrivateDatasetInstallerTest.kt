@@ -186,8 +186,12 @@ class PrivateDatasetInstallerTest {
     private class RecordingStore(private val expected: List<String>) : DatasetStoreOperations {
         var installed: Map<String, ByteArray> = emptyMap()
         override fun expectedPaths(): List<String> = expected
-        override fun installGeneration(context: Context, downloaded: Map<String, ByteArray>) {
-            installed = downloaded
+
+        /** Reads what the installer staged on disk -- the install path never hands over bytes. */
+        override fun installGeneration(context: Context, stagedDirectory: File) {
+            installed = stagedDirectory.walkTopDown()
+                .filter { it.isFile }
+                .associate { it.relativeTo(stagedDirectory).invariantSeparatorsPath to it.readBytes() }
         }
     }
 

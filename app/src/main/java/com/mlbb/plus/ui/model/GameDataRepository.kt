@@ -1,6 +1,8 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Minimal data summary consumed by the app-level state owner. */
 data class GameDataSummary(
@@ -23,6 +25,16 @@ internal interface GameDataRepository : GameDataAppStateProvider {
     val snapshot: GameDataSnapshot
 
     fun load(context: Context)
+
+    /**
+     * [load], off the main thread.
+     *
+     * The first approved frame triggers the load, and the load reads and parses every dataset file
+     * and rebuilds several indexes -- on the thread that renders, that is launch jank that grows
+     * with the dataset (P2.04). Callers on the main dispatcher use this; [load] stays synchronous
+     * so tests and the release-boundary code can drive it directly.
+     */
+    suspend fun loadOffMainThread(context: Context) = withContext(Dispatchers.IO) { load(context) }
 
     /**
      * Drop the published snapshot so the next [load] re-reads the installed generation.

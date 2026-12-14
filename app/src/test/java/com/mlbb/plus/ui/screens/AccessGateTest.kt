@@ -1,6 +1,8 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -62,6 +64,21 @@ class AccessGateTest {
         composeRule.onNodeWithTag(AccessGateTags.PASSWORD).assertExists()
         // The action is reachable: scrolling is part of the flow on a short window.
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aBlankFormCannotBeSubmitted() {
+        setGate(signedOut)
+        // Nothing typed: the form refuses locally instead of spending a round trip on a request
+        // the server can only reject.
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsNotEnabled()
+
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        // An address alone is still not a credential pair.
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsNotEnabled()
+
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsEnabled()
     }
 
     @Test

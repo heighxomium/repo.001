@@ -172,7 +172,7 @@ android {
     // Private dataset delivery (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6). The base URL is a
     // fixed HTTPS project origin, never caller-supplied, and no credential is embedded: the
     // client only ever sends the signed-in user's own access token. Override with
-    // -PdatsetApiBase=... only for a separate staging project.
+    // -PdatasetApiBase=... only for a separate staging project.
     val datasetApiBase = (findProperty("datasetApiBase") as String?)?.takeIf { it.isNotBlank() }
       ?: "https://gtevquouqrbubcimpnmn.supabase.co/functions/v1/dataset-delivery"
     buildConfigField("String", "DATASET_API_BASE", "\"$datasetApiBase\"")

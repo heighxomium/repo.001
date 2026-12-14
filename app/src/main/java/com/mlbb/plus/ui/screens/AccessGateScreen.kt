@@ -36,6 +36,7 @@ import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.model.access.validCredentials
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 
@@ -173,6 +174,10 @@ private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, 
 private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, String) -> Unit) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    // The same predicate the manager pre-checks with (validCredentials): an empty or malformed
+    // pair cannot be submitted, so the failure is refused before it costs a round trip instead of
+    // arriving back as an error card. Distinct from the *saving* of the password (P2.05).
+    val canSubmit = validCredentials(email, password)
     AppCard(modifier = Modifier.testTag(AccessGateTags.SIGN_IN).padding(top = AppDimens.Space16)) {
         SectionHeader(title = stringResource(R.string.access_sign_in_title))
         // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
@@ -202,6 +207,7 @@ private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, St
         )
         AppButton(
             onClick = { onSignIn(email, password) },
+            enabled = canSubmit,
             modifier = Modifier.padding(top = AppDimens.Space12).testTag(AccessGateTags.SUBMIT)
         ) {
             Text(stringResource(R.string.access_sign_in))
@@ -210,7 +216,9 @@ private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, St
             modifier = Modifier.padding(top = AppDimens.Space4),
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
-            TextButton(onClick = { onSignUp(email, password) }) {
+            // Same predicate: creating the account with a pair sign-in would refuse only moves
+            // the identical rejection one round trip later.
+            TextButton(onClick = { onSignUp(email, password) }, enabled = canSubmit) {
                 Text(stringResource(R.string.access_sign_up))
             }
         }

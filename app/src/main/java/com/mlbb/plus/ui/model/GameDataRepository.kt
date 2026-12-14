@@ -23,6 +23,15 @@ internal interface GameDataRepository : GameDataAppStateProvider {
     val snapshot: GameDataSnapshot
 
     fun load(context: Context)
+
+    /**
+     * Drop the published snapshot so the next [load] re-reads the installed generation.
+     *
+     * [load] early-returns once [snapshot] is loaded, which is what keeps a locked launch from
+     * parsing anything; without this, applying a freshly installed generation in-process would
+     * re-render the old data (P4.03).
+     */
+    fun invalidate()
 }
 
 /** Default repository backed by the bundled/installed-generation readers. */
@@ -35,6 +44,10 @@ internal class AssetGameDataRepository : GameDataRepository {
     private var current = GameDataSnapshot()
 
     override val snapshot: GameDataSnapshot get() = current
+
+    override fun invalidate() {
+        current = GameDataSnapshot()
+    }
 
     override fun currentSummary(): GameDataSummary = current.let { data ->
         GameDataSummary(

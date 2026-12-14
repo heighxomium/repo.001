@@ -7,6 +7,7 @@ import java.io.File
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.ConcurrentHashMap
 import java.time.LocalDate
 import java.util.UUID
 
@@ -32,6 +33,9 @@ object DatasetStore {
     private val sourceCacheLock = Any()
     @Volatile private var sourceCacheGeneration: String? = null
     private val usableOverrides = mutableMapOf<String, Boolean>()
+
+    /** Cache stamp for a bundled asset: the APK cannot change while the process lives. */
+    private const val BUNDLED_STAMP = -1L
 
     private fun guidePaths(role: String, types: List<String>): List<String> =
         listOf("guides/$role/meta.json") +
@@ -101,21 +105,52 @@ object DatasetStore {
         return if (override != null) override.inputStream() else context.assets.open(path)
     }
 
+    /**
+     * One cached status row, valid while the bytes behind its path are unchanged. [stamp] is
+     * [BUNDLED_STAMP] for the immutable APK asset, or the installed override's mtime/length: the
+     * installer replaces a generation atomically, so a new set misses the cache.
+     */
+    private data class CachedStatus(val stamp: Long, val status: DatasetVersionStatus)
+
+    private val statusCache = ConcurrentHashMap<String, CachedStatus>()
+
+    /**
+     * The version/date rows the update card shows. Each row re-parses one catalogue-sized file,
+     * and the card expands again on every visit to Settings while the generation behind it has
+     * not changed, so rows are cached behind a source stamp instead of being re-parsed. Only the
+     * nine primary files are read; the sidecars carry no version or date of their own.
+     */
     fun versionStatuses(context: Context): List<DatasetVersionStatus> = files.map { group ->
         val primary = group.paths.first()
         val override = usableOverrideFile(context, primary)
+        val stamp = override?.let { (it.lastModified() shl 2) xor it.length() } ?: BUNDLED_STAMP
+        val cached = statusCache[primary]
+        if (cached != null && cached.stamp == stamp) {
+            cached.status
+        } else {
+            val status = readVersionStatus(context, group, primary, override)
+            statusCache[primary] = CachedStatus(stamp, status)
+            status
+        }
+    }
+
+    private fun readVersionStatus(
+        context: Context,
+        group: DatasetFile,
+        primary: String,
+        override: File?
+    ): DatasetVersionStatus {
         val root = open(context, primary).bufferedReader().use { reader -> JSONObject(reader.readText()) }
         val meta = root.optJSONObject("meta")
         val version = root.optString("version").takeIf { it.isNotBlank() }
             ?: meta?.optString("version")?.takeIf { it.isNotBlank() }
             ?: root.optString("patch").takeIf { it.isNotBlank() }
             ?: meta?.optString("patch").orEmpty().ifBlank { "Unknown version" }
-        val updated = datasetUpdated(root)
-        DatasetVersionStatus(
+        return DatasetVersionStatus(
             fileName = group.fileName,
             title = group.title,
             version = version,
-            updated = updated,
+            updated = datasetUpdated(root),
             isDownloadedOverride = override?.isFile == true
         )
     }

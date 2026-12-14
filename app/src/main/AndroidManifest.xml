@@ -8,7 +8,9 @@
     <!-- Lets WidgetBootReceiver restart the floating guide after a reboot when
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Optional user-triggered refresh for the bundled JSON datasets. Core app use stays offline. -->
+    <!-- Required on every launch: session restore, the access-approval check and its periodic
+         recheck all authenticate over HTTPS, and the dataset generation is downloaded from the
+         private delivery function. The bundled datasets are a fallback, not an offline mode. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ package visibility. Background-autostart deep links

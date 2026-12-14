@@ -61,12 +61,17 @@ class AccountSectionTest {
     fun deletionIsTwoDeliberateSteps() {
         var deleted = 0
         setCard(actions = AccountActions(deleteAccount = { deleted++ }))
+        // Nothing destructive is offered until the card is asked for it.
+        composeRule.onNodeWithTag("settings_delete_account_confirm").assertDoesNotExist()
+
         // One tap only opens the confirmation; it deletes nothing.
         composeRule.onNodeWithTag("settings_delete_account").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(0, deleted)
-        composeRule.onNodeWithText("cannot be undone", substring = true, useUnmergedTree = true).assertExists()
-        composeRule.onNodeWithTag("settings_delete_account_confirm").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_delete_account_confirm").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Delete permanently", useUnmergedTree = true).assertExists()
+
+        composeRule.onNodeWithTag("settings_delete_account_confirm").performClick()
         assertEquals(1, deleted)
     }
 

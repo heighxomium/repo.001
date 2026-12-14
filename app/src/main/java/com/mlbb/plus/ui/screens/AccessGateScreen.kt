@@ -144,7 +144,12 @@ internal fun AccessGate(
                     }
                     else -> Unit
                 }
-                if (access.requiresSignIn) {
+                // The reset flow owns the account area while it runs: showing the sign-in form
+                // beside it would put two password fields on one screen and invite the user to
+                // sign in with the password they are in the middle of replacing.
+                val accountTakesOver = account is AccountUiState.AwaitingNewPassword ||
+                    account is AccountUiState.PasswordSaved
+                if (access.requiresSignIn && !accountTakesOver) {
                     when {
                         // The request was accepted: show that, and only that, so the form cannot be
                         // submitted again by reflex into a rate limit.

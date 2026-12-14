@@ -33,7 +33,9 @@ class HeroesScreenInputsTest {
         }
 
         composeRule.onNodeWithTag("hero_card_991").assertExists()
-        composeRule.onNodeWithText("Patch fixture-patch • 1 heroes").assertExists()
+        // The subtitle is a plural resource, so one hero reads as a singular (P3.06). Before the
+        // migration this asserted the old glued-suffix text: "1 heroes".
+        composeRule.onNodeWithText("Patch fixture-patch • 1 hero").assertExists()
     }
 
     /**

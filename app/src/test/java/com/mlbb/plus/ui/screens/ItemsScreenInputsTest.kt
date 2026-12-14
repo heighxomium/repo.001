@@ -33,6 +33,7 @@ class ItemsScreenInputsTest {
         }
 
         composeRule.onNodeWithTag("item_card_992").assertExists()
-        composeRule.onNodeWithText("Patch fixture-patch • 1 items").assertExists()
+        // The subtitle is a plural resource, so one item reads as a singular (P3.06).
+        composeRule.onNodeWithText("Patch fixture-patch • 1 item").assertExists()
     }
 }

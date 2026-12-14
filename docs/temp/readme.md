@@ -6,7 +6,7 @@ Only the following four files belong in this directory. Merge new history, plans
 |---|---|
 | [`history.md`](history.md) | Chronology, historical engineering records and decisions; original open roadmap |
 | [`todo.md`](todo.md) | Feature backlog and private-delivery/external-runner proposals; open gates are not completed work |
-| [`temp.rep.1212.md`](temp.rep.1212.md) | Original dated review, complete test-phase dataset contract, and publisher/pin audit references |
+| [`temp.rep.1212.md`](temp.rep.1212.md) | Dated review, reorganized as a severity-ordered findings register (minor P4 through critical P1), plus the complete test-phase dataset contract and publisher/pin audit references |
 | `readme.md` | This index and consolidation map |
 
 Current product behavior and operational setup are documented in [`../main/`](../main/readme.md). Historical/proposed statements in these four records do not override current source or prove deployment. The preserved normative test-phase contract defines intended cross-component agreement, not proof that the implementation satisfies every requirement.

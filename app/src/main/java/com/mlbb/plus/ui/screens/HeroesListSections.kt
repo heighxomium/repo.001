@@ -90,7 +90,7 @@ internal fun HeroSectionHeader(section: HeroListEntry.Section) {
         Text(
             // "heroes", not "hero" + "s": the band header agrees with the rest of the screen
             // ("Patch 2.2.23 • 133 heroes") and with the heroes_filter_show_count plurals.
-            text = "${section.count} ${if (section.count == 1) "hero" else "heroes"}",
+            text = pluralStringResource(R.plurals.hero_band_count, section.count, section.count),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

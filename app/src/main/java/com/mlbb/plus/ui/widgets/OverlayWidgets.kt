@@ -316,6 +316,12 @@ fun RoamGuideWidget(
     val onePx = with(LocalDensity.current) { 1.toDp() }
     // The idle fade is applied per element from here on, not to this column: the two timers
     // and the spell cells must stay at full opacity while everything else dims (IDLE_ALPHA).
+    val timerToggleDescription = stringResource(R.string.a11y_timer_toggle)
+    val roleAndPlanDescription = stringResource(
+        R.string.a11y_role_and_plan,
+        activeRole,
+        selectedPlan?.label.orEmpty()
+    )
     Column(
         modifier = Modifier.width(cardWidth),
         verticalArrangement = Arrangement.spacedBy(onePx)
@@ -356,7 +362,7 @@ fun RoamGuideWidget(
                         .graphicsLayer { alpha = fadeAlpha },
                     icon = AppIcons.ChevronLeft,
                     compact = true,
-                    contentDescription = "Collapse the guide to the floating bubble",
+                    contentDescription = stringResource(R.string.a11y_collapse_to_bubble),
                     onClick = onCollapseToBubble
                 )
 
@@ -379,7 +385,7 @@ fun RoamGuideWidget(
                             RoundedCornerShape(9.dp)
                         )
                         .clickable { isRunning = !isRunning && elapsedSeconds < GAME_CLOCK_MAX_SECONDS }
-                        .semantics { contentDescription = "Start or pause timer" }
+                        .semantics { contentDescription = timerToggleDescription }
                         .testTag("overlay_timer_button"),
                     contentAlignment = Alignment.Center
                 ) {
@@ -414,7 +420,7 @@ fun RoamGuideWidget(
                             .testTag("overlay_role_selector"),
                         maxLines = 1,
                         fontSize = 10.sp,
-                        contentDescription = "Change role and plan: $activeRole ${selectedPlan?.label.orEmpty()}",
+                        contentDescription = roleAndPlanDescription,
                         compact = true,
                         onClick = { menuStage = 1 }
                     )
@@ -459,7 +465,7 @@ fun RoamGuideWidget(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "‹ $pendingRole · pick plan",
+                                        text = stringResource(R.string.overlay_pick_plan, pendingRole),
                                         color = GuideMuted,
                                         fontSize = 11.sp,
                                         maxLines = 1

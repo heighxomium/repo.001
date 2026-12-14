@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model.access
 
+import androidx.annotation.StringRes
+
 /**
  * The single state the UI renders for access (contract §8.2).
  *
@@ -14,7 +16,8 @@ package com.mlbb.plus.ui.model.access
 internal data class DatasetAccessUiState(
     val phase: Phase,
     val signedIn: Boolean,
-    val authMessage: String? = null,
+    /** Resource id of the auth failure to show, or null. The UI resolves it (P3.06). */
+    @StringRes val authMessageRes: Int? = null,
     val authWorking: Boolean = false,
     val revoked: Boolean = false
 ) {
@@ -36,18 +39,37 @@ internal data class DatasetAccessUiState(
     val requiresSignIn: Boolean get() = phase == Phase.SIGNED_OUT || !signedIn
 }
 
-/** Merge the coordinator's authoritative state with the session/auth flow into the UI value. */
+/**
+ * Merge the coordinator's authoritative state with the session/auth flow into the UI value.
+ *
+ * [authState] is passed whole rather than pre-digested into a boolean and a message: "is the app
+ * waiting on the server?" is a question about two sources at once, and answering it at every call
+ * site is how the spinner outlived the answer (P3.01).
+ */
 internal fun mergeAccessUiState(
     access: AccessState,
     signedIn: Boolean,
-    authWorking: Boolean,
-    authMessage: String?
+    authState: AuthUiState
 ): DatasetAccessUiState {
     return DatasetAccessUiState(
         phase = phaseOfAccess(access),
         signedIn = signedIn,
-        authMessage = authMessage,
-        authWorking = authWorking,
+        authMessageRes = (authState as? AuthUiState.Error)?.failure?.messageRes,
+        authWorking = authState.isWaiting(access),
         revoked = access is AccessState.Denied && access.reason == AccessState.DenialReason.REVOKED
     )
+}
+
+/**
+ * True while the app is genuinely waiting on the server for this state.
+ *
+ * [AuthUiState.Working] is one request in flight. [AuthUiState.AwaitingApproval] is "signed in,
+ * approval not answered yet" -- it only counts as waiting while the coordinator is still
+ * [AccessState.Checking]; once the answer lands (approved, denied, unavailable) the wait is over,
+ * or a DENIED/UNAVAILABLE card keeps a spinner beside the explanation that supersedes it.
+ */
+private fun AuthUiState.isWaiting(access: AccessState): Boolean = when (this) {
+    AuthUiState.Working -> true
+    AuthUiState.AwaitingApproval -> access is AccessState.Checking
+    AuthUiState.SignedOut, is AuthUiState.Error -> false
 }

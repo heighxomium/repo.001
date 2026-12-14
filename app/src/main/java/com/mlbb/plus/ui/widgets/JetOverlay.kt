@@ -81,9 +81,22 @@ class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModel
  * Clamps a saved bubble position to the current screen, in pixels. [x] is the offset from the
  * horizontal centre and [y] the offset from the top. Used on show() and after every rotation,
  * so a position saved in portrait cannot leave the bubble off-screen in landscape.
+ *
+ * The vertical band is the whole screen, because that is what the drag is allowed to use and what
+ * [bubbleFractionY] documents the saved fraction as covering. It used to stop at half the screen,
+ * so a bubble parked in the bottom half jumped to the middle after every restart or rotation
+ * (P3.05, documented in ScreenProfiles).
  */
 internal fun clampedOffset(x: Int, y: Int, screenWidthPx: Int, screenHeightPx: Int): Pair<Int, Int> =
-    x.coerceIn(-screenWidthPx / 2, screenWidthPx / 2) to y.coerceIn(0, screenHeightPx / 2)
+    x.coerceIn(-screenWidthPx / 2, screenWidthPx / 2) to y.coerceIn(0, screenHeightPx)
+
+/**
+ * The vertical band a drag may leave the window in, in pixels as offsets from the top of the
+ * screen: anywhere the whole window still fits. The drag is what writes the position that
+ * [clampedOffset] later restores, so this is the one place the on-screen limit is decided.
+ */
+internal fun dragYRange(screenHeightPx: Int, viewHeightPx: Int): IntRange =
+    0..(screenHeightPx - viewHeightPx).coerceAtLeast(0)
 
 /** Keep the old left edge when resizing, unless it would push the window off-screen. */
 internal fun resizedWindowOffset(x: Int, oldWidth: Int, newWidth: Int, screenWidth: Int): Int {
@@ -301,7 +314,11 @@ object JetOverlay {
                     val limit = ((screenPx - params.width) / 2).coerceAtLeast(0)
                     requestedX.coerceIn(-limit, limit)
                 } else requestedX
-                params.y = initialY + (ev.rawY - downRawY).toInt()
+                // Same band the restore enforces: a drop that the next show() would silently
+                // move is a position the user never asked for (P3.05).
+                val screenHeightPx = context.resources.displayMetrics.heightPixels
+                params.y = (initialY + (ev.rawY - downRawY).toInt())
+                    .coerceIn(dragYRange(screenHeightPx, height))
                 runCatching { wm.updateViewLayout(this, params) }
                 // Chat-head style: the trash target appears while dragging the bubble, and
                 // arms while the bubble is over it. The expanded card never dismisses - its

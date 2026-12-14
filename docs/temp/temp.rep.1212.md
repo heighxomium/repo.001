@@ -219,6 +219,10 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 ### 5.2 P3 — Lower-impact follow-ups
 
+> **All six are addressed** in `31ec332` (P3.01–P3.05) and `9475609` (P3.06). Each finding carries a
+> **Status.** line saying what changed, what proves it, and — for P3.06 — what is deliberately left
+> and how it is kept from growing.
+
 #### P3.01 — Auth `Working` state never exits after success; `AuthUiState.AwaitingApproval` is unreachable
 
 **Severity:** P3 · **Round:** 3 · **Area:** auth UI state machine
@@ -228,6 +232,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Impact.** After any successful auth operation, `authWorking` stays true for the life of the process unless an error or sign-out occurs. Whenever the approval answer is `DENIED` or `UNAVAILABLE` (revoked account, offline), the locked screen shows a permanent spinner beside the denial or unavailable card and keeps the sign-in form hidden. Retry and Sign out remain usable, so this misleads rather than blocks.
 
 **Recommendation.** Set a terminal non-working state when the post-success check completes (`AwaitingApproval` while it is in flight), and add a test asserting `authWorking == false` after a successful sign-in and check for the Approved, Denied and Unavailable outcomes.
+
+**Status.** Resolved in `31ec332`. `adopt()` now parks the session in the `AuthUiState.AwaitingApproval` state that already existed for exactly this, and the merge decides what "waiting" means: a request in flight, or an unanswered check. `AuthUiState.Working` is only ever set while a sign-in or sign-up call is running, so an `Approved`, `Denied` or `Unavailable` answer ends the spinner. `mergeAccessUiState` takes the `AuthUiState` whole rather than a pre-digested boolean and message, because answering "is the app waiting on the server?" at each call site is how the two answers drifted. `AccessGatingTest.theSpinnerEndsWhenTheApprovalAnswerLands` pins all three answers ending the wait, and pins that an in-flight request and an unanswered check still count as waiting.
 
 #### P3.02 — The 30-second recheck tick can overwrite a concurrent merge emission
 
@@ -239,6 +245,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** Derive the tick from the same merge function (re-run `mergeAccessUiState` with the current coordinator snapshot and auth state) instead of `copy(phase = …)`, or serialize both writers on one dispatcher.
 
+**Status.** Resolved in `31ec332` by the first recommendation, with the second's effect: there is now one writer. The freshness cadence feeds a third source into the same `combine` and the collector recomputes `mergeAccessUiState(coordinator.snapshot(), session.userId != null, session.authState.value)` on every emission, so a tick can no longer write a value derived from a stale read — it re-derives the whole state from the sources instead of patching one field of whatever it last saw.
+
 #### P3.03 — `WidgetOverlayService` can process start commands before `dataSnapshot` is initialized
 
 **Severity:** P3 · **Round:** 3 · **Area:** Android service lifecycle
@@ -248,6 +256,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Impact.** A narrow window (framework dispatch gap versus a recheck completing on another thread), but the crash path is real and the overlay fails to start until a later attempt. Distinct from the boot-receiver race in P2.01, which concerns the receiver returning before any answer exists.
 
 **Recommendation.** Assign `dataSnapshot` unconditionally (it is just `repository.snapshot`, safe when locked), or guard `onStartCommand` with `::dataSnapshot.isInitialized` and stop-and-return otherwise. Add a test that drives onCreate-not-approved → onStartCommand-approved.
+
+**Status.** Resolved in `31ec332` by assigning unconditionally rather than guarding. `bindSnapshot()` binds the shared repository's snapshot before the approval gate in `onCreate` and is the only assignment, so `onStartCommand` can never read the field uninitialized even when the framework dispatches a start after `onCreate` called `stopSelf()`. Loading while locked is safe: the repository holds asset data, which is not protected data.
 
 #### P3.04 — Guide load failures are silent: no log, no diagnostics record
 
@@ -259,6 +269,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** Route failures into `Log.e` and `diagnostics.recordFileFailure("guides/<role>/…", …)` the way `JsonLoader` does, threading the collector through `GuideLoader.loadAll`.
 
+**Status.** Resolved in `31ec332`. `GuideLoader.load` ends in `.onFailure { … }` that logs `Log.e("GameData", "guides/<role> parse failed")` and records `diagnostics.recordFileFailure("guides/<role>", …)`, and `loadAll` takes the load's collector (defaulting to `DISCARD`) and threads it through, matching how `JsonLoader` reports. `loadAll` became `internal` because the collector type is — that was the one compile error the first CI run caught.
+
 #### P3.05 — The floating bubble can be dragged to the bottom half but is only restored to the top half
 
 **Severity:** P3 · **Round:** 3 · **Area:** widget UX
@@ -269,6 +281,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Recommendation.** Either clamp the drag to the range the restore enforces, or restore with `0..height - bubbleHeight`. Document the chosen range in `ScreenProfiles` and add a save→restore round-trip test.
 
+**Status.** Resolved in `31ec332` by making the drag the authority. `dragYRange(screenHeightPx, viewHeightPx)` is the band a drag may leave the window in (anywhere it still fits), the drag clamps `params.y` to it, and `clampedOffset` restores across the whole screen instead of the top half — so a position that could be saved is a position that comes back. `ScreenProfiles.bubbleFractionY`'s `0..1` documentation now matches the code. `FloatingGuideTest.aBubbleSavedInTheBottomHalfRestoresWhereItWasLeft` and `.aDragStopsWhereTheWindowStillFits` pin the round trip.
+
 #### P3.06 — Large hardcoded-English surface contradicts the localized-string criterion
 
 **Severity:** P3 · **Round:** 3 · **Area:** localization
@@ -278,6 +292,8 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 **Impact.** The app is only partially localized against the review criterion "no hardcoded user-visible strings". A future locale would silently miss Settings/Home/AccessGate/Heroes chrome, patch and knowledge-base copy, and accessibility descriptions.
 
 **Recommendation.** Decide one strategy: document English-only, or migrate user-visible literals to `strings.xml`, starting with the Settings/Home/AccessGate/Heroes chrome and all `contentDescription`s, and move auth copy out of `DatasetSessionManager`.
+
+**Status.** Resolved in `9475609` by choosing the migration strategy, in the order the finding ranked it. Auth copy left the model entirely: `DatasetSessionManager` reports an `AuthFailure` whose variants carry resource ids, and the merged state carries the id the screen resolves. The integrity verdicts, signals and signer lines became resources (`signalLabel`/`signerLine` are now `signalLabelRes`/`signerLineRes`). The sort, layout and tab enums carry `@StringRes` ids like the `AppTab` precedent. Every `contentDescription` is a resource, and so is the chrome that carries a value — top-bar subtitles, Home's role/patch badges, guide TYPES/STEPS, the knowledge-base topic counter, "Apply now", and the hero/item/build counts, which are now `<plurals>` instead of a suffix glued onto a noun. **What is deliberately left:** section headings in Hero/Item detail, Patch notes and Settings, the knowledge-base articles (content seeded in Kotlin, not chrome), and the rank/delta/separator strings in the Academy and explorer rows. `scripts/tests/test_ui_strings.py` holds that line: the hardcoded-literal count may fall but not rise (**83** today), every `R.string`/`R.plurals` a Kotlin file names must exist in `strings.xml`, and no resource name may be declared twice. **Not proven here:** no Android SDK in this environment, so the `ci` job's `testDebugUnitTest` and `lintDebug` are the evidence for the Kotlin side.
 
 ### 5.3 P2 — Important
 

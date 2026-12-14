@@ -81,7 +81,7 @@ internal class AssetGameDataRepository : GameDataRepository {
             )
         }
         val loadedPatchNotes = JsonLoader.loadPatchNotes(appContext, diagnostics)
-        val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes)
+        val loadedGuides = GuideLoader.loadAll(appContext, loadedHeroes, diagnostics)
         val heroGuideIndex = buildHeroGuideIndex(loadedGuides)
         val itemGuideIndex = buildItemGuideIndex(loadedGuides)
         val heroesByCoreItem = buildHeroesByCoreItem(loadedHeroes)

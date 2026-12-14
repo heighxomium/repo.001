@@ -402,7 +402,10 @@ fun HeroDetailScreen(
 
                         if (hero.trendDays.isNotEmpty()) {
                             AppCard {
-                                SectionHeader(title = "7-DAY TREND", subtitle = "Win, pick and ban rate per day")
+                                SectionHeader(
+                                    title = "7-DAY TREND",
+                                    subtitle = stringResource(R.string.hero_trend_subtitle)
+                                )
                                 TrendChart(days = hero.trendDays)
                                 ApiSourceLink(
                                     onOpenDataStatus = onOpenDataStatus,
@@ -425,7 +428,11 @@ fun HeroDetailScreen(
                         byLane.forEach { (lane, builds) ->
                             SectionHeader(
                                 title = "POPULAR BUILDS • $lane".uppercase(),
-                                subtitle = "${builds.size} measured build${if (builds.size == 1) "" else "s"} • most picked first"
+                                subtitle = stringResource(
+                                    if (builds.size == 1) R.string.hero_builds_subtitle_one
+                                    else R.string.hero_builds_subtitle,
+                                    builds.size
+                                )
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                                 builds.forEachIndexed { index, build ->

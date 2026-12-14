@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model.access
 
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.EmptyGameDataSnapshot
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.GameDataSnapshot
@@ -35,12 +36,12 @@ class AccessGatingTest {
         )
         states.forEach { state ->
             assertFalse("$state must not unlock", state.grantsAccess)
-            val merged = mergeAccessUiState(state, signedIn = true, authWorking = false, authMessage = null)
+            val merged = mergeAccessUiState(state, signedIn = true, authState = AuthUiState.SignedOut)
             assertFalse("$state must not unlock the UI", merged.permitsProtectedContent)
         }
         assertTrue(AccessState.Approved.grantsAccess)
         assertTrue(
-            mergeAccessUiState(AccessState.Approved, signedIn = true, authWorking = false, authMessage = null)
+            mergeAccessUiState(AccessState.Approved, signedIn = true, authState = AuthUiState.SignedOut)
                 .permitsProtectedContent
         )
     }
@@ -111,7 +112,7 @@ class AccessGatingTest {
             AccessState.Unavailable("network") to DatasetAccessUiState.Phase.UNAVAILABLE
         )
         cases.forEach { (access, phase) ->
-            val merged = mergeAccessUiState(access, signedIn = true, authWorking = false, authMessage = null)
+            val merged = mergeAccessUiState(access, signedIn = true, authState = AuthUiState.SignedOut)
             assertEquals(phase, merged.phase)
             assertEquals("only APPROVED unlocks", access.grantsAccess, merged.permitsProtectedContent)
         }
@@ -121,25 +122,67 @@ class AccessGatingTest {
     fun aRevocationIsReportedOnlyForTheRevokedReason() {
         val revoked = mergeAccessUiState(
             AccessState.Denied(AccessState.DenialReason.REVOKED),
-            signedIn = true, authWorking = false, authMessage = null
+            signedIn = true, authState = AuthUiState.SignedOut
         )
         assertTrue(revoked.revoked)
         val notApproved = mergeAccessUiState(
             AccessState.Denied(AccessState.DenialReason.NOT_APPROVED),
-            signedIn = true, authWorking = false, authMessage = null
+            signedIn = true, authState = AuthUiState.SignedOut
         )
         assertFalse(notApproved.revoked)
         val unavailable = mergeAccessUiState(
             AccessState.Unavailable("timeout"),
-            signedIn = true, authWorking = false, authMessage = null
+            signedIn = true, authState = AuthUiState.SignedOut
         )
         assertFalse("an outage is never a revocation", unavailable.revoked)
     }
 
     @Test
+    fun theSpinnerEndsWhenTheApprovalAnswerLands() {
+        // P3.01: a successful sign-in parks the session in AwaitingApproval. That counts as
+        // "waiting" only while the coordinator is still checking -- an answer that supersedes the
+        // wait must not leave a spinner beside the card that explains the answer.
+        val answers = listOf(
+            AccessState.Approved,
+            AccessState.Denied(AccessState.DenialReason.NOT_APPROVED),
+            AccessState.Unavailable("offline")
+        )
+        answers.forEach { answer ->
+            val merged = mergeAccessUiState(answer, signedIn = true, authState = AuthUiState.AwaitingApproval)
+            assertFalse("$answer must end the wait", merged.authWorking)
+        }
+        assertTrue(
+            "an unanswered check is a genuine wait",
+            mergeAccessUiState(AccessState.Checking, signedIn = true, authState = AuthUiState.AwaitingApproval)
+                .authWorking
+        )
+        assertTrue(
+            "a request in flight is a genuine wait",
+            mergeAccessUiState(AccessState.Checking, signedIn = true, authState = AuthUiState.Working).authWorking
+        )
+        assertFalse(
+            "nobody signed in means nothing to wait for",
+            mergeAccessUiState(AccessState.SignedOut, signedIn = false, authState = AuthUiState.SignedOut)
+                .authWorking
+        )
+    }
+
+    @Test
+    fun anAuthErrorCarriesItsMessageAndStopsTheSpinner() {
+        // The copy lives in strings.xml; the merged state carries the resource to show (P3.06).
+        val merged = mergeAccessUiState(
+            AccessState.Checking,
+            signedIn = false,
+            authState = AuthUiState.Error(AuthFailure.RATE_LIMITED)
+        )
+        assertFalse(merged.authWorking)
+        assertEquals(R.string.auth_error_rate_limited, merged.authMessageRes)
+    }
+
+    @Test
     fun aSignedOutSessionRequiresSignInEvenWhileChecking() {
         val merged = mergeAccessUiState(
-            AccessState.Checking, signedIn = false, authWorking = false, authMessage = null
+            AccessState.Checking, signedIn = false, authState = AuthUiState.SignedOut
         )
         assertTrue(merged.requiresSignIn)
         assertFalse(merged.permitsProtectedContent)

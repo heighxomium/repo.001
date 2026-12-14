@@ -73,22 +73,34 @@ class WidgetOverlayService : Service() {
             }
         )
 
+        // Bind the snapshot before the approval decision, never after it. stopSelf() does not
+        // cancel a start request the framework has already queued, so onStartCommand can run after
+        // this method returned early -- and a recheck completing in between can make that start
+        // pass its own approval check (P3.03). Loading here is safe while locked (the repository
+        // holds asset data, not protected data) and it is the only assignment, so the field is
+        // never read uninitialized.
+        bindSnapshot()
         if (!runtime.isApprovedNow()) {
             // Starting without a fresh approval (e.g. a sticky restart after the approval aged
             // out while the device was asleep) must not render anything dataset-derived.
             stopSelf()
             return
         }
-        // Service can start without MainActivity; load through the shared repository only after
-        // the approval above, and retain one consistent guide snapshot for this service run.
-        val repository = GameDataRepositories.default
-        repository.load(this)
-        dataSnapshot = repository.snapshot
         if (currentRoleType !in RoleTypes.typesFor(currentRole, dataSnapshot.guides)) {
             updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole, dataSnapshot.guides))
             getSystemService(NotificationManager::class.java)
                 ?.notify(NOTIFICATION_ID, buildNotification(currentRole, currentRoleType))
         }
+    }
+
+    /**
+     * Loads the shared repository and retains one consistent guide snapshot for this service run.
+     * The service can start without MainActivity; this is the only place the snapshot is bound.
+     */
+    private fun bindSnapshot() {
+        val repository = GameDataRepositories.default
+        repository.load(this)
+        dataSnapshot = repository.snapshot
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

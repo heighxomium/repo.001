@@ -79,7 +79,7 @@ internal fun SettingsScreen(
     ) {
         AppTopBar(
             title = "Settings",
-            subtitle = "Overlay permissions & data health",
+            subtitle = stringResource(R.string.settings_subtitle),
             leadingIcon = AppIcons.Gear
         )
         SettingsContent(

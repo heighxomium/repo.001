@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -52,19 +54,19 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
-private enum class HeroSort(val label: String) {
-    RECOMMENDED("Recommended"),
-    META_RANK("Meta rank"),
-    WIN_RATE("Win rate"),
-    PICK_RATE("Pick rate"),
-    BAN_RATE("Ban rate"),
-    NAME("Name")
+private enum class HeroSort(@StringRes val labelRes: Int) {
+    RECOMMENDED(R.string.hero_sort_recommended),
+    META_RANK(R.string.hero_sort_meta_rank),
+    WIN_RATE(R.string.hero_sort_win_rate),
+    PICK_RATE(R.string.hero_sort_pick_rate),
+    BAN_RATE(R.string.hero_sort_ban_rate),
+    NAME(R.string.hero_sort_name)
 }
 
 /** Grid shows portraits only; List shows the measured rates and lanes inline. */
-private enum class HeroLayout(val label: String) {
-    GRID("Grid"),
-    LIST("List")
+private enum class HeroLayout(@StringRes val labelRes: Int) {
+    GRID(R.string.layout_grid),
+    LIST(R.string.layout_list)
 }
 
 /** MLBB's five lanes in their canonical order; anything else sorts after them, alphabetically. */
@@ -166,8 +168,13 @@ fun HeroesScreen(
             .screenBackground()
     ) {
         AppTopBar(
-            title = "Hero Explorer",
-            subtitle = "Patch $shortPatch • ${filtered.size} heroes",
+            title = stringResource(R.string.heroes_explorer_title),
+            subtitle = pluralStringResource(
+                R.plurals.heroes_patch_subtitle,
+                filtered.size,
+                shortPatch,
+                filtered.size
+            ),
             leadingIcon = AppIcons.UserGroup
         )
 
@@ -261,12 +268,17 @@ fun HeroesScreen(
                 ) {
                     AppIcon(
                         icon = if (layout == HeroLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
-                        contentDescription = "Switch to ${if (layout == HeroLayout.GRID) HeroLayout.LIST.label else HeroLayout.GRID.label} view",
+                        contentDescription = stringResource(
+                            R.string.a11y_switch_view,
+                            stringResource(
+                                if (layout == HeroLayout.GRID) HeroLayout.LIST.labelRes else HeroLayout.GRID.labelRes
+                            )
+                        ),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         size = AppDimens.IconSizeSmall
                     )
                     Text(
-                        text = " ${layout.label}",
+                        text = stringResource(layout.labelRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -284,7 +296,7 @@ fun HeroesScreen(
                             size = AppDimens.IconSizeSmall
                         )
                         Text(
-                            text = " ${sort.label}",
+                            text = stringResource(sort.labelRes),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -297,7 +309,7 @@ fun HeroesScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = option.label,
+                                        text = stringResource(option.labelRes),
                                         fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
                                         color = if (sort == option) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.onSurface

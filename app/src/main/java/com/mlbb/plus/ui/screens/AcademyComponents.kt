@@ -552,7 +552,7 @@ internal fun CompactBuildRow(
             }
             AppIcon(
                 icon = AppIcons.ChevronDown,
-                contentDescription = "Expand build #$rank",
+                contentDescription = stringResource(R.string.a11y_expand_build, rank),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 size = AppDimens.IconSizeSmall
             )

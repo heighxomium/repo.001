@@ -1,20 +1,40 @@
 package com.mlbb.plus.ui.model.access
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.mlbb.plus.R
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
+
+/**
+ * The auth failures this app can report, each pointing at its own resource.
+ *
+ * The copy lives in `res/values/strings.xml`, not here: this layer knows *which* failure happened
+ * and the UI knows how to say it (P3.06). Keeping the text out of the model is what lets a future
+ * locale cover the sign-in screen at all.
+ */
+internal enum class AuthFailure(@StringRes val messageRes: Int) {
+    /** The pair would not be submitted: not an email address, or a password under six characters. */
+    INVALID_INPUT(R.string.auth_error_invalid_input),
+    WRONG_CREDENTIALS(R.string.auth_error_wrong_credentials),
+    EMAIL_TAKEN(R.string.auth_error_email_taken),
+    RATE_LIMITED(R.string.auth_error_rate_limited),
+    SIGN_IN_UNAVAILABLE(R.string.auth_error_sign_in_unavailable),
+    SIGN_UP_UNAVAILABLE(R.string.auth_error_sign_up_unavailable),
+    SESSION_UNVERIFIED(R.string.auth_error_session_unverified)
+}
 
 /** What the sign-in / sign-up UI shows. Never contains a token, password or raw server text. */
 internal sealed interface AuthUiState {
     data object SignedOut : AuthUiState
     data object Working : AuthUiState
-    data class Error(val message: String) : AuthUiState
+    data class Error(val failure: AuthFailure) : AuthUiState
     data object AwaitingApproval : AuthUiState
 }
 
@@ -77,14 +97,14 @@ internal class DatasetSessionManager(
             else -> {
                 // Could not reach Auth: keep the identity, stay locked, and let the UI retry.
                 coordinator.onSessionStarted(stored.userId)
-                _authState.value = AuthUiState.Error("Could not verify your session. Check your connection and retry.")
+                _authState.value = AuthUiState.Error(AuthFailure.SESSION_UNVERIFIED)
             }
         }
     }
 
     fun signIn(email: String, password: String) {
         if (!validCredentials(email, password)) {
-            _authState.value = AuthUiState.Error("Enter a valid email address and a password of at least 6 characters.")
+            _authState.value = AuthUiState.Error(AuthFailure.INVALID_INPUT)
             return
         }
         _authState.value = AuthUiState.Working
@@ -92,18 +112,18 @@ internal class DatasetSessionManager(
             when (val result = withContext(Dispatchers.IO) { auth.signIn(email.trim(), password) }) {
                 is AuthResult.Success -> adopt(result.session)
                 AuthResult.InvalidCredentials -> _authState.value =
-                    AuthUiState.Error("That email and password combination did not work.")
+                    AuthUiState.Error(AuthFailure.WRONG_CREDENTIALS)
                 is AuthResult.RateLimited -> _authState.value =
-                    AuthUiState.Error("Too many attempts. Wait a moment and try again.")
+                    AuthUiState.Error(AuthFailure.RATE_LIMITED)
                 else -> _authState.value =
-                    AuthUiState.Error("Could not sign in. Check your connection and try again.")
+                    AuthUiState.Error(AuthFailure.SIGN_IN_UNAVAILABLE)
             }
         }
     }
 
     fun signUp(email: String, password: String) {
         if (!validCredentials(email, password)) {
-            _authState.value = AuthUiState.Error("Enter a valid email address and a password of at least 6 characters.")
+            _authState.value = AuthUiState.Error(AuthFailure.INVALID_INPUT)
             return
         }
         _authState.value = AuthUiState.Working
@@ -111,11 +131,11 @@ internal class DatasetSessionManager(
             when (val result = withContext(Dispatchers.IO) { auth.signUp(email.trim(), password) }) {
                 is AuthResult.Success -> adopt(result.session)
                 AuthResult.EmailTaken -> _authState.value =
-                    AuthUiState.Error("An account already exists for that email. Sign in instead.")
+                    AuthUiState.Error(AuthFailure.EMAIL_TAKEN)
                 is AuthResult.RateLimited -> _authState.value =
-                    AuthUiState.Error("Too many attempts. Wait a moment and try again.")
+                    AuthUiState.Error(AuthFailure.RATE_LIMITED)
                 else -> _authState.value =
-                    AuthUiState.Error("Could not create the account. Check your connection and try again.")
+                    AuthUiState.Error(AuthFailure.SIGN_UP_UNAVAILABLE)
             }
         }
     }
@@ -184,7 +204,10 @@ internal class DatasetSessionManager(
             // process may continue, but the next launch starts signed out.
             store.clear()
         }
-        _authState.value = AuthUiState.Working
+        // The auth request is over; what remains is the approval question, which the coordinator
+        // answers. Leaving this as Working is what left the lock screen spinning for the life of
+        // the process whenever the answer was DENIED or UNAVAILABLE (P3.01).
+        _authState.value = AuthUiState.AwaitingApproval
         startBackgroundRecheck()
         if (recheck) recheckNow()
     }

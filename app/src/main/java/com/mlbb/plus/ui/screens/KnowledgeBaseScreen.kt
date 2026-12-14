@@ -190,7 +190,12 @@ fun KnowledgeBaseScreen(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                             Text(
-                                text = "${activeEntry.categoryLabel} · Topic ${activeIndex + 1} of ${entries.size}",
+                                text = stringResource(
+                                    R.string.kb_topic_progress,
+                                    activeEntry.categoryLabel,
+                                    activeIndex + 1,
+                                    entries.size
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )

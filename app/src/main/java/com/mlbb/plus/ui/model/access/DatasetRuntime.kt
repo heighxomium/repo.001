@@ -67,27 +67,27 @@ internal object DatasetRuntime {
         this._installer = installer
         val uiAccess = MutableStateFlow(initialUiState())
         this._uiAccess = uiAccess
-        // The flows are the trigger; every consumer that decides something reads the SNAPSHOT
-        // instead, so a stale approval locks even if nothing has emitted since the last change.
+        // One writer for the merged value. A freshness deadline passing is not a flow emission,
+        // so the cadence below feeds a third source into the same combine: the tick recomputes the
+        // merge from the current snapshot instead of patching the phase of whatever it last read.
+        // Patching was a lost-update race -- a tick that read `uiAccess` before a merge emission
+        // could write after it and revert authWorking/authMessage to their pre-merge values (P3.02).
+        val freshness = MutableStateFlow(0L)
         scope.launch {
-            combine(coordinator.state, session.authState) { _, authState -> authState }
+            while (true) {
+                delay(DatasetAccessCoordinator.RECHECK_INTERVAL_MILLIS)
+                freshness.value += 1
+            }
+        }
+        scope.launch {
+            combine(coordinator.state, session.authState, freshness) { _, authState, _ -> authState }
                 .collect { authState ->
                     uiAccess.value = mergeAccessUiState(
                         access = coordinator.snapshot(),
                         signedIn = session.userId != null,
-                        authWorking = authState is AuthUiState.Working,
-                        authMessage = (authState as? AuthUiState.Error)?.message
+                        authState = authState
                     )
                 }
-        }
-        // A freshness deadline passing is not a flow emission, so the UI is also re-derived on
-        // the recheck cadence; that single tick keeps "stale" from lingering on screen.
-        scope.launch {
-            while (true) {
-                delay(DatasetAccessCoordinator.RECHECK_INTERVAL_MILLIS)
-                val current = uiAccess.value
-                uiAccess.value = current.copy(phase = phaseOfAccess(coordinator.snapshot()))
-            }
         }
 
         // A confirmed revocation is the only event allowed to delete downloaded data, and this is

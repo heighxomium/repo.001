@@ -160,7 +160,7 @@ internal fun RolePanel(
                         size = AppDimens.IconSize
                     )
                     Text(
-                        text = "$selectedRole Guide",
+                        text = stringResource(R.string.home_role_guide, selectedRole),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
@@ -186,23 +186,29 @@ internal fun RolePanel(
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
                     ) {
                         AppStatusBadge(
-                            text = if (guideStale) "GUIDE ${guide.patch} • OLDER THAN $livePatch"
-                            else "PATCH ${guide.patch.ifBlank { livePatch }}",
+                            text = if (guideStale) {
+                                stringResource(R.string.home_guide_stale_badge, guide.patch, livePatch)
+                            } else {
+                                stringResource(R.string.home_guide_patch_badge, guide.patch.ifBlank { livePatch })
+                            },
                             color = if (guideStale) ext.warning else ext.success,
                             leadingIcon = if (guideStale) AppIcons.TriangleExclamation else AppIcons.CircleCheck
                         )
                         AppStatusBadge(
-                            text = "${guide.types.size} TYPES",
+                            text = stringResource(R.string.home_guide_types, guide.types.size),
                             color = ext.info,
                             leadingIcon = AppIcons.LayerGroup
                         )
                         AppStatusBadge(
-                            text = "${guide.stepCount} STEPS",
+                            text = stringResource(R.string.home_guide_steps, guide.stepCount),
                             color = MaterialTheme.colorScheme.secondary,
                             leadingIcon = AppIcons.ListCheck
                         )
                         if (guide.updated.isNotBlank()) {
-                            AppStatusBadge("UPDATED ${guide.updated}", MaterialTheme.colorScheme.onSurfaceVariant)
+                            AppStatusBadge(
+                                stringResource(R.string.home_guide_updated, guide.updated),
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }

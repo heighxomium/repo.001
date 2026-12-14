@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,10 +50,10 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 
-private enum class PatchTab(val label: String) {
-    CURRENT("Current"),
-    ADVANCED("Advanced"),
-    NOV01("Nov 01")
+private enum class PatchTab(@StringRes val labelRes: Int) {
+    CURRENT(R.string.patch_tab_current),
+    ADVANCED(R.string.patch_tab_advanced),
+    NOV01(R.string.patch_tab_nov01)
 }
 
 @Composable
@@ -92,7 +93,7 @@ fun PatchNotesScreen(
             .screenBackground()
     ) {
         AppTopBar(
-            title = "Patch Notes",
+            title = stringResource(R.string.patch_notes_title),
             subtitle = buildString {
                 if (notes.updated.isNotBlank()) append("Updated ${notes.updated} • ")
                 append("Patch ${notes.shortVersion}")
@@ -165,7 +166,7 @@ private fun PatchNotesContent(
                         Tab(
                             selected = tab == t,
                             onClick = { requested = t },
-                            text = { Text(t.label, style = MaterialTheme.typography.labelLarge) },
+                            text = { Text(stringResource(t.labelRes), style = MaterialTheme.typography.labelLarge) },
                             modifier = Modifier.testTag("patch_tab_${t.name.lowercase()}")
                         )
                     }

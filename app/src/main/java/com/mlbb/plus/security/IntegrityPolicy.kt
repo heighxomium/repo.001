@@ -1,5 +1,8 @@
 package com.mlbb.plus.security
 
+import androidx.annotation.StringRes
+import com.mlbb.plus.R
+
 /**
  * Which key the running APK was signed with. The committed test key in
  * `app/keystore/` has a public password, so a test-signed release cannot vouch for
@@ -92,36 +95,40 @@ data class IntegrityPolicy(
     }
 }
 
-enum class IntegrityVerdict(val label: String, val detail: String) {
+/**
+ * What the tamper check concluded, with its copy in `res/values/strings.xml` (P3.06): this layer
+ * decides the verdict, the Settings card decides how to say it.
+ */
+enum class IntegrityVerdict(@StringRes val labelRes: Int, @StringRes val detailRes: Int) {
     VERIFIED(
-        "Verified",
-        "Signed with the upload key; no root or debugger indicators were found."
+        R.string.security_verdict_verified_label,
+        R.string.security_verdict_verified_detail
     ),
     DEVICE_UNVERIFIED(
-        "Device unverified",
-        "The app itself is authentic, but the device shows root or debugger indicators."
+        R.string.security_verdict_device_unverified_label,
+        R.string.security_verdict_device_unverified_detail
     ),
     TEST_SIGNED(
-        "Test-signed build",
-        "Signed with the public test key, so tamper checks cannot vouch for this build."
+        R.string.security_verdict_test_signed_label,
+        R.string.security_verdict_test_signed_detail
     ),
     DEBUG_BUILD(
-        "Debug build",
-        "Development build: integrity checks are informational only."
+        R.string.security_verdict_debug_build_label,
+        R.string.security_verdict_debug_build_detail
     ),
     UNKNOWN_SIGNER(
-        "Signature unreadable",
-        "Android did not report the signing certificate; no claim is made."
+        R.string.security_verdict_unknown_signer_label,
+        R.string.security_verdict_unknown_signer_detail
     ),
     RESIGNED_BUILD(
-        "Modified copy",
-        "Signed with a different key than this release was built for: not the APK that was published."
+        R.string.security_verdict_resigned_build_label,
+        R.string.security_verdict_resigned_build_detail
     ),
     REPACKAGED_BUILD(
-        "Repackaged copy",
-        "The app's package name was changed and rebuilt: not the app that was published."
+        R.string.security_verdict_repackaged_build_label,
+        R.string.security_verdict_repackaged_build_detail
     ),
-    PENDING("Checking…", "Running the root and debugger checks.")
+    PENDING(R.string.security_verdict_pending_label, R.string.security_verdict_pending_detail)
     ;
 
     /** True only when every check that can pass on a real store build passed. */

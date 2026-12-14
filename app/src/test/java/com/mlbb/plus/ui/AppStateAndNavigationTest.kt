@@ -16,8 +16,8 @@ import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
 import com.mlbb.plus.ui.navigation.toRoute
-import com.mlbb.plus.ui.screens.signalLabel
-import com.mlbb.plus.ui.screens.signerLine
+import com.mlbb.plus.ui.screens.signalLabelRes
+import com.mlbb.plus.ui.screens.signerLineRes
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -224,20 +224,20 @@ class AppStateAndNavigationTest {
 
     @Test
     fun `security card explains every signer and signal`() {
-        // The Settings card maps enums to one-line copy; an unmapped value would be a
-        // compile error in the `when`, but a wrong/null line would still show to the user.
+        // The Settings card maps enums to one-line copy in strings.xml (P3.06); an unmapped value
+        // is a compile error in the `when`, but an unshipped resource would still reach the user.
         assertEquals(
             "Signed with the committed test key (app/keystore) — testing and sideloading only.",
-            signerLine(SignerKind.TEST_KEY)
+            context.getString(signerLineRes(SignerKind.TEST_KEY))
         )
         SignerKind.entries.forEach { signer ->
-            assertTrue("no copy for $signer", signerLine(signer).isNotBlank())
+            assertTrue("no copy for $signer", context.getString(signerLineRes(signer)).isNotBlank())
         }
         // A re-signed copy must read as tampering, not as a key label the user has to interpret.
-        assertTrue(signerLine(SignerKind.SIGNING_KEY_MISMATCH).contains("modified copy"))
+        assertTrue(context.getString(signerLineRes(SignerKind.SIGNING_KEY_MISMATCH)).contains("modified copy"))
         IntegritySignal.entries.forEach { signal ->
-            assertTrue("no label for $signal", signalLabel(signal).isNotBlank())
+            assertTrue("no label for $signal", context.getString(signalLabelRes(signal)).isNotBlank())
         }
-        assertTrue(signerLine(null).isNotBlank())
+        assertTrue(context.getString(signerLineRes(null)).isNotBlank())
     }
 }

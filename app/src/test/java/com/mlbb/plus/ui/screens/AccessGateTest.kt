@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
@@ -151,7 +152,7 @@ class AccessGateTest {
 
     @Test
     fun anErrorMessageIsShownWithoutAnyTokenText() {
-        setGate(signedOut.copy(authMessage = "That email and password combination did not work."))
+        setGate(signedOut.copy(authMessageRes = R.string.auth_error_wrong_credentials))
         composeRule.onNodeWithText("did not work", substring = true, useUnmergedTree = true).assertExists()
     }
 }

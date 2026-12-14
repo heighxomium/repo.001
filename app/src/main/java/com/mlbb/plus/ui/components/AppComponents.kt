@@ -35,6 +35,7 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -111,7 +112,11 @@ fun AppButton(
             CircularProgressIndicator(
                 modifier = Modifier.size(AppDimens.IconSizeSmall),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary
+                // The button disables itself while loading, so the pill behind the spinner is the
+                // grey disabled container. LocalContentColor is what Material 3 set for that state
+                // (onPrimary when enabled, onSurface@38% when disabled): using it keeps the spinner
+                // matched to the label instead of hardcoding the enabled colour.
+                color = LocalContentColor.current
             )
             Spacer(Modifier.width(AppDimens.Space8))
         } else if (leadingIcon != null) {

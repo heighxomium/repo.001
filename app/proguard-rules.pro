@@ -5,8 +5,13 @@
 -keep class com.mlbb.plus.ui.MainActivity { *; }
 -keep class com.mlbb.plus.ui.WidgetOverlayService { *; }
 
-# JetOverlay / OverlayLifecycleOwner are created from a Service, not referenced from the manifest.
--keep class com.mlbb.plus.ui.widgets.** { *; }
+# ui/widgets needs no keep. Nothing in the package is reached reflectively -- no Class.forName,
+# no Parcelable, no @Serializable -- and its entry points (JetOverlay, OverlayLifecycleOwner) are
+# called from WidgetOverlayService, which is kept above, so R8 traces them from that root. The
+# blanket `-keep com.mlbb.plus.ui.widgets.** { *; }` this file used to carry therefore bought
+# nothing and cost renaming plus member shrinking across the whole overlay package.
+# Proof is a release build: the `build` and `release` stages run assembleRelease and
+# hardening_lanes, which requires R8 renaming evidence in the mapping (docs/main/hardening.md §6).
 
 # Navigation Compose @Serializable routes (used via hasRoute / toRoute under R8 minification).
 -keep,includedescriptorclasses class com.mlbb.plus.ui.navigation.** { *; }

@@ -19,6 +19,16 @@ internal sealed interface AuthUiState {
 }
 
 /**
+ * What the sign-in form will accept as a credential pair, defined once.
+ *
+ * The manager refuses an invalid pair before it spends a round trip, and the form disables its
+ * submit button on the same predicate -- two copies of this rule would let a greyed-out button and
+ * a server call disagree about which inputs are submittable.
+ */
+internal fun validCredentials(email: String, password: String): Boolean =
+    email.trim().matches(Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) && password.length >= 6
+
+/**
  * Owns the signed-in session and keeps exactly one access state in sync with it.
  *
  * Responsibilities, all in one place so no screen can invent a second source of truth:
@@ -185,9 +195,6 @@ internal class DatasetSessionManager(
         coordinator.onSessionEnded()
         _authState.value = AuthUiState.SignedOut
     }
-
-    private fun validCredentials(email: String, password: String): Boolean =
-        email.trim().matches(Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) && password.length >= 6
 
     private companion object {
         /** Refresh this long before the access token expires rather than on a 401. */

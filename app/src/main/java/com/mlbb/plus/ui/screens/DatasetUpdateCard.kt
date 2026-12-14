@@ -1,5 +1,8 @@
 package com.mlbb.plus.ui.screens
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +47,7 @@ import com.mlbb.plus.ui.model.DatasetLogLine
 import com.mlbb.plus.ui.model.DatasetStore
 import com.mlbb.plus.ui.model.DatasetUpdater
 import com.mlbb.plus.ui.model.DatasetVersionStatus
+import com.mlbb.plus.ui.model.GameDataRepositories
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
@@ -56,7 +61,10 @@ private const val MAX_LOG_LINES = 120
 
 @Composable
 internal fun DatasetUpdateCard() {
-    val context = LocalContext.current.applicationContext
+    // The hosting Activity is kept separately: applying a generation recreates it, and an
+    // application context cannot recreate anything.
+    val host = LocalContext.current
+    val context = host.applicationContext
     val scope = rememberCoroutineScope()
     val ext = AppTheme.colors
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -155,7 +163,7 @@ internal fun DatasetUpdateCard() {
                                         appendLog(logLines, line)
                                     }
                                     updateSucceeded = true
-                                    message = "All datasets updated. Stop the floating guide, then force-stop and reopen MLBB Plus to apply them."
+                                    message = "All datasets updated. Apply them now, or they load the next time MLBB Plus starts."
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (error: Exception) {
@@ -190,6 +198,19 @@ internal fun DatasetUpdateCard() {
                             ext.warning
                         }
                     )
+                }
+
+                if (updateSucceeded) {
+                    // Deliberate instead of a force-stop instruction (P4.03): applying re-reads the
+                    // installed generation in this process. A running floating guide keeps its own
+                    // snapshot until that service restarts, which is why the message above says
+                    // "apply" rather than promising the overlay follows immediately.
+                    TextButton(
+                        onClick = { applyInstalledGeneration(host) },
+                        modifier = Modifier.testTag("settings_apply_datasets_button")
+                    ) {
+                        Text("Apply now")
+                    }
                 }
 
                 if (logLines.isNotEmpty()) {
@@ -307,4 +328,23 @@ private fun DatasetVersionRow(status: DatasetVersionStatus) {
             color = if (status.isDownloadedOverride) ext.info else ext.success
         )
     }
+}
+
+/**
+ * Re-read the generation that was just installed.
+ *
+ * Invalidating first is the whole point: `load()` publishes once and then early-returns, so
+ * recreating the Activity alone would render the old generation again. The overlay service reads
+ * the same repository, so it picks the new set up when it next starts -- not mid-session.
+ */
+private fun applyInstalledGeneration(context: Context) {
+    GameDataRepositories.default.invalidate()
+    context.findActivity()?.recreate()
+}
+
+/** The hosting Activity, unwrapped from Compose's context chain. */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

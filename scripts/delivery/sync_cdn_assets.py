@@ -288,9 +288,11 @@ def sync_json_assets(
     )
 
 
-# The CDN checkout the workflow places beside this tree: `actions/checkout` with
+# The CDN checkout a hand run places beside this tree: `actions/checkout` with
 # `repository: <owner>/repo.cdn` and `path: cdn`. The workspace layout is the interface
-# now — there is no flag to point the mirror somewhere else.
+# now — there is no flag to point the mirror somewhere else. No workflow calls this module
+# any more (the public mirror was retired on 2026-12-14); the defaults stay because the
+# unit tests use them and a hand run should need no flags.
 DEFAULT_TARGET = ROOT / "cdn"
 
 
@@ -305,8 +307,9 @@ def run(
     """Mirror the validated JSON assets into the CDN checkout; 0 when the mirror matches.
 
     Run with no arguments to do the script's whole job: copy every ``*.json`` under the
-    bundled assets into ``cdn/repo.001/datasets/`` and print the commit message the workflow
-    uses. ``source``/``target_repo``/``prefix`` exist for tests and for a hand run elsewhere.
+    bundled assets into ``cdn/repo.001/datasets/`` and print the commit message a publisher
+    would use. Nothing in CI invokes it since the mirror was retired on 2026-12-14.
+    ``source``/``target_repo``/``prefix`` exist for tests and for a hand run elsewhere.
     """
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s", stream=sys.stderr)
     source = source or DEFAULT_SOURCE

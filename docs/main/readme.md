@@ -10,7 +10,7 @@ Everything here describes **what the repository does at this commit**, derived f
 | Looking for a screen or widget | [`screens.md`](screens.md) | Navigation graph, every screen's tabs/cards, the floating overlay's shapes and modes, test tags |
 | Changing code | [`structure.md`](structure.md) | Repository map, startup and data flow, runtime boundaries, where a change lands |
 | Changing data | [`data.md`](data.md) | Every JSON file: shape, keys, producer, consumer, version rule, seed coverage |
-| Running the data pipeline | [`pipeline.md`](pipeline.md) | Producers, shared client, validator, workflows, CDN mirror, provider terms and attribution |
+| Running the data pipeline | [`pipeline.md`](pipeline.md) | Producers, shared client, validator, workflows, the retired mirror, provider terms and attribution |
 | Building or releasing | [`setup.md`](setup.md) | Toolchain, build/test commands, signing and the signer pin, APK verification, device permissions, troubleshooting |
 | Hardening a release | [`hardening.md`](hardening.md) | Lane status, what is applied at runtime, the release checklist |
 | Adding an icon | [`icons.md`](icons.md) | The Tabler registry, lane emblems, license |

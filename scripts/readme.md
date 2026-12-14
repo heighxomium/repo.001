@@ -31,7 +31,7 @@ reported as one line, no traceback). Nothing prints a secret. Nothing prompts.
 | `scripts.datasets.build_hero_enrichment` | Every per-hero sidecar — stats, skills, build, synergies, trends, audit — in one pass. | `assets` |
 | `scripts.datasets.build_academy_assets` | Academy reference datasets: measured build usage, equipment, build paths, hero tables, then the audit. | `assets` |
 | `scripts.datasets.build_image_assets` | Icon art → bundled WebP plus `icons/manifest.json`, self-checked against the bytes. | `assets` |
-| `scripts.delivery.sync_cdn_assets` | Mirrors the validated JSON into a checkout of the public CDN repo (its own defaults are the source tree, the `cdn/` checkout and the `repo.001/datasets` prefix) and prints the commit message on stdout. | `assets` |
+| `scripts.delivery.sync_cdn_assets` | Retired publisher-side mirror: copies validated JSON into a checkout of the public CDN repo (its own defaults are the source tree, the `cdn/` checkout and the `repo.001/datasets` prefix) and prints the commit message on stdout. No workflow calls it; keep it runnable by hand. | — (manual) |
 | `scripts.ci.ci_summary` | Renders the `ci` job's diagnostics as a job summary. Reads only; always exits 0. | `ci` |
 | `scripts.security.hardening_lanes` | Verifies the release APK's hardening lanes; `EXPECTED_CERT_SHA256` pins the signing certificate when set. | `build`, `release` |
 | `scripts.delivery.deploy_private_dataset` | Bundles the Edge Function and compares it with what is deployed. | **manual** |
@@ -49,7 +49,7 @@ workflow call site. Running one with no arguments is the whole instruction.
 | Package | Modules | Responsibility |
 |---|---|---|
 | `datasets/` | `rone_client`, `rone_assets`, `build_hero_rankings`, `build_hero_enrichment`, `build_academy_assets`, `build_image_assets`, `fetch_api_testdata`, `sync_attribution` | Rone API client, shared asset helpers, and the producers that write the bundled JSON/WebP datasets |
-| `delivery/` | `private_dataset_contract`, `private_dataset_staging`, `private_dataset_publish`, `deploy_private_dataset`, `sync_cdn_assets` | The private-dataset contract *and its manifest builder*, staging, publishing, Edge Function bundle/drift-check/deploy, and the public JSON mirror |
+| `delivery/` | `private_dataset_contract`, `private_dataset_staging`, `private_dataset_publish`, `deploy_private_dataset`, `sync_cdn_assets` | The private-dataset contract *and its manifest builder*, staging, publishing, Edge Function bundle/drift-check/deploy, and the retired public JSON mirror (library only) |
 | `validation/` | `validate_assets` | Cross-reference, manifest-sync and attribution checks over `app/src/main/assets` |
 | `security/` | `hardening_lanes` | Hardening registry and signed-APK verification |
 | `ci/` | `ci_summary` | The `ci` job's storage-free job summary |
@@ -74,7 +74,7 @@ its exit codes and its safety rules in its docstring.
 | `fetch_api_testdata.py` | Crawls the documented API surface into `test/` for study. Generated data — never hand-edited. |
 | `sync_attribution.py` | Rewrites the provider credit in generated assets to the exact sentence the terms require; idempotent. |
 
-### `delivery/` — the private dataset and the public JSON mirror
+### `delivery/` — the private dataset, and the retired JSON mirror
 
 | Module | What it does |
 |---|---|
@@ -82,7 +82,7 @@ its exit codes and its safety rules in its docstring.
 | `private_dataset_staging.py` | Writes a generation into `datasets/<generation>/`, manifest last, every byte read back. Never registers, commits, activates or deletes; reports exactly which objects a failure left behind. |
 | `private_dataset_publish.py` | The publisher. `plan()` is offline and pure; `Publisher` is the HTTP client; `run()` is the step (a dry run is `confirm=False`, `inspect` reads the active epoch, otherwise one confirmed publish with an epoch compare-and-swap). A dry run needs no credentials. |
 | `deploy_private_dataset.py` | Bundles the Edge Function with esbuild into the one inline file the connector accepts, then compares it with what is deployed. Exit 0 identical, 1 drift, 2 could not check. |
-| `sync_cdn_assets.py` | Mirrors validated JSON into a checkout of the public CDN repo. Never deletes outside its own prefix. |
+| `sync_cdn_assets.py` | Retired mirror: copies validated JSON into a checkout of the public CDN repo, never deleting outside its own prefix. No workflow invokes it (`test_sync_cdn_assets` asserts that); its unit tests pin the path-containment rules. |
 
 ### `validation/` and `security/`
 

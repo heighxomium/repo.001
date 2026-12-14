@@ -49,7 +49,7 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 
 Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` release job is gone; its replacement is the `release` stage, which publishes only after `ci`, `build` and the hardening step have passed and refuses to run without the upload keystore (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`). It never signs with the committed test key. Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
 
-`CDN_SYNC_TOKEN` is used only for the separate public JSON dataset sync. Optional private CI diagnostic artifacts remain opt-in; they are not production release publication.
+`CDN_SYNC_TOKEN` is no longer used: the public JSON dataset mirror it authenticated was retired on 2026-12-14 ([`pipeline.md` §4](pipeline.md#4-public-mirror--retired-on-2026-12-14)), so no workflow reads it and it can be deleted from repository secrets. That PAT can also be revoked on `heighxomium/repo.cdn`, which nothing writes to any more. Optional private CI diagnostic artifacts remain opt-in; they are not production release publication.
 
 ### Release version inputs
 
@@ -77,7 +77,7 @@ These commands build locally; signing still uses the documented local test-key f
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, CDN sync, sentinel
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, dataset-sync library, sentinel
 python3 -m scripts.validation.validate_assets            # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
@@ -120,9 +120,9 @@ refuses unsigned and unapproved callers, and a guard in `scripts/tests/test_sync
 the build if an unauthenticated dataset URL reappears in the app
 ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)).
 
-`sync_cdn` in the release workflow still publishes a public copy to `heighxomium/repo.cdn`. That is a
-separate publisher-side mirror kept until the private path has been verified on devices; the app does
-not read it. The private-delivery rules are in [`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
+No public copy is published: the release workflow's mirror was retired on 2026-12-14, so the
+private server is the only dataset path and an activation is live for every approved device. The
+private-delivery rules are in [`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
 and `docs/temp/private-dataset-contract.md`.
 
 ## 7. Accounts: recovery, confirmation and deletion

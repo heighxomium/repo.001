@@ -20,3 +20,9 @@ __pycache__/
 *.pyc
 .ruff_cache/
 .venv/
+
+# Private Android signing keystores (the public test .jks stays tracked, and
+# scripts/tests/test_release_signing_hygiene.py fails if these are dropped).
+*.p12
+*.pfx
+secrets.txt

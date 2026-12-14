@@ -78,7 +78,7 @@
     <string name="dataset_card_subtitle">View versions or update all game datasets</string>
     <string name="dataset_card_versions">Installed dataset versions</string>
     <string name="dataset_card_log">Download log</string>
-    <string name="dataset_card_explainer">Downloads the current dataset generation from the app's authenticated dataset service, and only while this account is approved. Every file is verified and installed together; any download or validation failure keeps the prior set. The bundled datasets keep working offline, a downloaded generation is used on the next app start, and a running floating guide should be restarted after relaunch to use refreshed guide data.</string>
+    <string name="dataset_card_explainer">Downloads the current dataset generation from the app\'s authenticated dataset service, and only while this account is approved. Every file is verified and installed together; any download or validation failure keeps the prior set. The bundled datasets keep working offline, a downloaded generation is used on the next app start, and a running floating guide should be restarted after relaunch to use refreshed guide data.</string>
     <string name="hero_meta_snapshot">Meta snapshot %1$s</string>
     <string name="hero_stat_win">WIN %1$s%%</string>
     <string name="hero_stat_pick">PICK %1$s%%</string>

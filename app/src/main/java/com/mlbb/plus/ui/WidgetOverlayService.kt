@@ -154,13 +154,13 @@ class WidgetOverlayService : Service() {
                 overlayContent {
                     // Collected, not captured: the load may still be in flight when the overlay
                     // first appears, and the guide must follow the snapshot when it lands.
-                    val guides by snapshot.collectAsState()
+                    val data by snapshot.collectAsState()
                     MLBBPlusTheme {
                         FloatingGuide(
                             role = currentRole,
                             roleType = currentRoleType,
                             onBack = { stopSelf() },
-                            guideFiles = guides
+                            guideFiles = data.guides
                         )
                     }
                 }

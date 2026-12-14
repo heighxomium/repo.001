@@ -1,18 +1,86 @@
-"""Offline tests for the live delivery sweep (contract §11).
+"""Offline tests for the grouped delivery probes: endpoint classification and the live sweep.
 
-The sweep runs against a real deployment, but its logic must be verifiable in CI without
-credentials or a network, so a fake transport stands in for the function. Each test asserts the
-verdict the sweep reaches for one shape of answer.
+Both subcommands are judged by what a real run would report, so the refusals (a 200, a missing
+`no-store`, an unapproved account, an inactive generation) have to come out as failures here.
 """
+
+from __future__ import annotations
+
 import hashlib
 import json
 import os
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from scripts.probes import test_private_dataset_live as live
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.probes import delivery_probes as probe
+
+
+def _answer(status: int, cache: str = "no-store, private", body: bytes = b"{}") -> probe.Answer:
+    return probe.Answer(status=status, cache_control=cache, body=body)
+
+
+class ClassificationTests(unittest.TestCase):
+    def test_a_refusal_with_no_store_passes(self) -> None:
+        for status in (401, 403, 404, 405):
+            with self.subTest(status=status):
+                self.assertEqual(probe.check("case", _answer(status), allowed=(401, 403, 404, 405)), [])
+
+    def test_a_missing_no_store_fails_even_when_the_status_is_right(self) -> None:
+        problems = probe.check("case", _answer(401, cache="public, max-age=60"), allowed=(401,))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("no-store", problems[0])
+
+    def test_an_empty_cache_control_fails(self) -> None:
+        self.assertTrue(probe.check("case", _answer(401, cache=""), allowed=(401,)))
+
+    def test_a_success_is_not_accepted_where_a_refusal_is_required(self) -> None:
+        problems = probe.check("case", _answer(200), allowed=(401,))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("HTTP 200", problems[0])
+
+    def test_no_store_is_matched_case_insensitively(self) -> None:
+        self.assertEqual(probe.check("case", _answer(401, cache="NO-STORE"), allowed=(401,)), [])
+
+    def test_nearing_cache_directives_do_not_count_as_no_store(self) -> None:
+        # A proxy directive that merely mentions the substring must not satisfy the check.
+        self.assertTrue(probe.check("case", _answer(401, cache="no-store-not") , allowed=(401,)))
+        # ... except that the contract header is exactly "no-store, private", which does pass.
+        self.assertEqual(probe.check("case", _answer(401, cache="no-store, private"), allowed=(401,)), [])
+
+
+class BodyClassificationTests(unittest.TestCase):
+    def test_the_body_is_classified_never_echoed(self) -> None:
+        secret = b'{"error":"access_revoked","detail":"user 1409ff03 secret value"}'
+        # The classified form names the discriminator keys only: no value from the body leaks.
+        self.assertEqual(_answer(403, body=secret).classified(), "json{error}")
+        self.assertNotIn("1409ff03", _answer(403, body=secret).classified())
+
+    def test_non_json_and_json_shapes_are_described_safely(self) -> None:
+        self.assertEqual(_answer(500, body=b"<html>oops</html>").classified(), "non-json")
+        self.assertEqual(_answer(200, body=b"[]").classified(), "json[]")
+        self.assertEqual(_answer(200, body=b'{"a":1}').classified(), "json{}")
+
+    def test_is_refusal_covers_client_errors_only(self) -> None:
+        self.assertTrue(all(probe.is_refusal(status) for status in (400, 401, 403, 404, 429)))
+        self.assertFalse(any(probe.is_refusal(status) for status in (200, 201, 204, 500, 503)))
+
+
+class CredentialShapeTests(unittest.TestCase):
+    def test_only_a_publishable_key_is_accepted(self) -> None:
+        self.assertTrue(probe.PUBLISHABLE_PATTERN.fullmatch("sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K"))
+        self.assertTrue(probe.PUBLISHABLE_PATTERN.fullmatch("sb_anon_abcdefgh12345"))
+        # A service key must never be accepted: it would make the probe exercise the wrong path.
+        self.assertIsNone(probe.PUBLISHABLE_PATTERN.fullmatch("sb_secret_abcdefgh12345"))
+        self.assertIsNone(probe.PUBLISHABLE_PATTERN.fullmatch(""))
+        self.assertIsNone(probe.PUBLISHABLE_PATTERN.fullmatch("eyJhbGciOiJIUzI1NiJ9.e30.x"))
+
 
 GENERATION = "g-" + "a" * 32
 HEROES = b'{"heroes":[]}'
@@ -107,7 +175,7 @@ class LiveSweepTests(unittest.TestCase):
         (self.source / "catalog").mkdir()
         (self.source / "catalog" / "heroes.json").write_bytes(HEROES)
         (self.source / "catalog" / "items.json").write_bytes(ITEMS)
-        self.config = live.Config(
+        self.config = probe.Config(
             origin="https://project.supabase.co",
             function_key="sb_publishable_test",
             approved_email="approved@example.test",
@@ -119,8 +187,8 @@ class LiveSweepTests(unittest.TestCase):
         )
 
     def _run(self, service, config=None):
-        with patch.object(live, "build_opener", return_value=Opener(service)):
-            live.run(config or self.config, "token-ok")
+        with patch.object(probe, "build_opener", return_value=Opener(service)):
+            probe.run_live(config or self.config, "token-ok")
 
     def test_a_faithful_deployment_passes(self):
         service = FakeService()
@@ -136,20 +204,20 @@ class LiveSweepTests(unittest.TestCase):
         # A GET to the token endpoint carries no body, so sign-in would fail at the real service
         # while every offline assertion about paths still passed.
         service = FakeService()
-        with patch.object(live, "build_opener", return_value=Opener(service)):
-            live.sign_in(self.config, "approved@example.test", "secret", "Approved user")
+        with patch.object(probe, "build_opener", return_value=Opener(service)):
+            probe.sign_in(self.config, "approved@example.test", "secret", "Approved user")
         self.assertEqual(len(service.token_requests), 1)
         method, body = service.token_requests[0]
         self.assertEqual(method, "POST")
         self.assertEqual(json.loads(body), {"email": "approved@example.test", "password": "secret"})
 
     def test_a_generation_that_is_not_the_published_one_fails(self):
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(FakeService(access={"schema_version": 1, "generation": "g-" + "b" * 32, "epoch": 2}))
         self.assertIn("not the one this run published", str(caught.exception))
 
     def test_an_unseeded_deployment_fails_rather_than_passing_vacuously(self):
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(FakeService(access={"schema_version": 1, "deployment": "unseeded"}))
         self.assertIn("did not report a live generation", str(caught.exception))
 
@@ -158,7 +226,7 @@ class LiveSweepTests(unittest.TestCase):
             f"/file/{GENERATION}/catalog/heroes.json": b'{"heroes":{}}',
             f"/file/{GENERATION}/catalog/items.json": ITEMS,
         })
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(service)
         self.assertIn("do not match the manifest digest", str(caught.exception))
 
@@ -173,7 +241,7 @@ class LiveSweepTests(unittest.TestCase):
             files={f"/file/{GENERATION}/catalog/heroes.json": altered,
                    f"/file/{GENERATION}/catalog/items.json": ITEMS},
         )
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(service)
         self.assertIn("byte-identical", str(caught.exception))
 
@@ -191,12 +259,12 @@ class LiveSweepTests(unittest.TestCase):
                 response.headers["Cache-Control"] = "public, max-age=600"
                 return response
 
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(Cacheable())
         self.assertIn("cacheable", str(caught.exception))
 
     def test_an_inactive_generation_must_be_refused(self):
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(FakeService(refusals={f"/file/{'g-' + '0' * 32}/heroes/build.json": 200}))
         self.assertIn("inactive generation", str(caught.exception))
 
@@ -207,21 +275,21 @@ class LiveSweepTests(unittest.TestCase):
                     return Response(200, b"{}")
                 return super().open(request, timeout)
 
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(Permissive())
         self.assertIn("unsigned request", str(caught.exception))
 
     def test_an_unapproved_account_must_be_refused(self):
-        config = live.Config(**{**self.config.__dict__, "unapproved_email": "other@example.test",
+        config = probe.Config(**{**self.config.__dict__, "unapproved_email": "other@example.test",
                                 "unapproved_password": "secret"})
-        with self.assertRaises(live.LiveTestFailure) as caught:
+        with self.assertRaises(probe.LiveTestFailure) as caught:
             self._run(FakeService(), config=config)
         # The fake answers /access for anyone holding a token; the sweep must notice.
         self.assertIn("unapproved account", str(caught.exception))
 
     def test_missing_configuration_is_reported_not_guessed(self):
-        with patch.dict(os.environ, {}, clear=True), self.assertRaises(live.LiveTestFailure) as caught:
-            live.Config.from_env()
+        with patch.dict(os.environ, {}, clear=True), self.assertRaises(probe.LiveTestFailure) as caught:
+            probe.Config.from_env()
         self.assertIn("SUPABASE_PUBLISHABLE_KEY", str(caught.exception))
 
     def test_the_shared_test_password_configures_both_accounts(self):
@@ -232,7 +300,7 @@ class LiveSweepTests(unittest.TestCase):
             "TEST_PASSWORD": "shared-secret",
         }
         with patch.dict(os.environ, environment, clear=True):
-            config = live.Config.from_env()
+            config = probe.Config.from_env()
         self.assertTrue(config.accounts)
         self.assertTrue(config.unapproved)
         self.assertEqual(config.approved_password, "shared-secret")
@@ -245,20 +313,20 @@ class LiveSweepTests(unittest.TestCase):
             "TEST_PASSWORD": "shared-secret",
         }
         with patch.dict(os.environ, environment, clear=True):
-            self.assertEqual(live.Config.from_env().approved_password, "specific")
+            self.assertEqual(probe.Config.from_env().approved_password, "specific")
 
     def test_the_origin_defaults_like_the_publisher_but_the_key_never_does(self):
         with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
-            self.assertEqual(live.Config.from_env().origin, live.DEFAULT_ORIGIN)
+            self.assertEqual(probe.Config.from_env().origin, probe.DEFAULT_ORIGIN)
         with patch.dict(os.environ, {"SUPABASE_URL": ""}, clear=True), \
-                self.assertRaises(live.LiveTestFailure):
-            live.Config.from_env()
+                self.assertRaises(probe.LiveTestFailure):
+            probe.Config.from_env()
 
     def test_a_plain_http_origin_is_refused(self):
         with patch.dict(os.environ, {"SUPABASE_URL": "http://project.supabase.co",
                                      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}), \
-                self.assertRaises(live.LiveTestFailure) as caught:
-            live.Config.from_env()
+                self.assertRaises(probe.LiveTestFailure) as caught:
+            probe.Config.from_env()
         self.assertIn("HTTPS project origin", str(caught.exception))
 
     def test_without_credentials_the_sweep_skips_instead_of_claiming_a_pass(self):
@@ -267,7 +335,7 @@ class LiveSweepTests(unittest.TestCase):
             import io
             buffer = io.StringIO()
             with patch("sys.stdout", buffer):
-                self.assertEqual(live.main(), 0)
+                self.assertEqual(probe.live_probe(), 0)
         self.assertIn("SKIP account checks", buffer.getvalue())
 
 
@@ -288,7 +356,7 @@ class HeaderRobustnessTests(unittest.TestCase):
     """Header names are case-insensitive; a plain dict lookup is a coin flip, not a check."""
 
     def _config(self):
-        return live.Config(
+        return probe.Config(
             origin="https://project.supabase.co", function_key="sb_publishable_test",
             approved_email="approved@example.test", approved_password="secret",
             unapproved_email="", unapproved_password="",
@@ -309,11 +377,11 @@ class HeaderRobustnessTests(unittest.TestCase):
         return root
 
     def test_a_re_cased_header_is_found(self):
-        self.assertEqual(live.header({"x-dataset-generation": "g-abc"}, "X-Dataset-Generation"), "g-abc")
-        self.assertEqual(live.header({"CACHE-CONTROL": "no-store, private"}, "Cache-Control"), "no-store, private")
+        self.assertEqual(probe.header({"x-dataset-generation": "g-abc"}, "X-Dataset-Generation"), "g-abc")
+        self.assertEqual(probe.header({"CACHE-CONTROL": "no-store, private"}, "Cache-Control"), "no-store, private")
 
     def test_a_missing_header_is_none(self):
-        self.assertIsNone(live.header({"etag": "x"}, "X-Dataset-Generation"))
+        self.assertIsNone(probe.header({"etag": "x"}, "X-Dataset-Generation"))
 
     def test_a_re_cased_generation_header_still_passes(self):
         # A CDN may re-case header names; that must not be reported as a different generation.
@@ -326,8 +394,8 @@ class HeaderRobustnessTests(unittest.TestCase):
 
         service = ReCased()
         source = self._source_with(service.files)
-        with patch.object(live, "build_opener", return_value=Opener(service)):
-            live.run(live.Config(**{**self._config().__dict__, "source": source}), "token-ok")
+        with patch.object(probe, "build_opener", return_value=Opener(service)):
+            probe.run_live(probe.Config(**{**self._config().__dict__, "source": source}), "token-ok")
 
     def test_an_absent_header_names_the_headers_that_did_arrive(self):
         class NoGenerationHeader(FakeService):
@@ -336,15 +404,15 @@ class HeaderRobustnessTests(unittest.TestCase):
                 response.headers.pop("X-Dataset-Generation", None)
                 return response
 
-        config = live.Config(
+        config = probe.Config(
             origin="https://project.supabase.co", function_key="sb_publishable_test",
             approved_email="approved@example.test", approved_password="secret",
             unapproved_email="", unapproved_password="",
             source=Path("scripts/testdata/private-dataset/fixtures"), generation=GENERATION,
         )
-        with patch.object(live, "build_opener", return_value=Opener(NoGenerationHeader())), \
-                self.assertRaises(live.LiveTestFailure) as caught:
-            live.run(config, "token-ok")
+        with patch.object(probe, "build_opener", return_value=Opener(NoGenerationHeader())), \
+                self.assertRaises(probe.LiveTestFailure) as caught:
+            probe.run_live(config, "token-ok")
         self.assertIn("did not report its generation", str(caught.exception))
         # It names what did arrive, so an absent header is distinguishable from a re-cased one.
         self.assertIn("response headers:", str(caught.exception))
@@ -355,20 +423,20 @@ class StatusDescriptionTests(unittest.TestCase):
 
     def test_a_reason_is_surfaced(self):
         body = json.dumps({"status": "unavailable", "reason": "approval"}).encode()
-        self.assertEqual(live.describe(503, body), "HTTP 503 (unavailable: approval)")
+        self.assertEqual(probe.describe(503, body), "HTTP 503 (unavailable: approval)")
 
     def test_an_upstream_status_is_included_when_present(self):
         body = json.dumps({"status": "unavailable", "reason": "verification", "upstream": 500}).encode()
-        self.assertEqual(live.describe(503, body), "HTTP 503 (unavailable: verification, auth answered 500)")
+        self.assertEqual(probe.describe(503, body), "HTTP 503 (unavailable: verification, auth answered 500)")
 
     def test_a_plain_error_has_no_parenthetical(self):
-        self.assertEqual(live.describe(401, b'{"status":"unauthorized"}'), "HTTP 401 (unauthorized)")
+        self.assertEqual(probe.describe(401, b'{"status":"unauthorized"}'), "HTTP 401 (unauthorized)")
 
     def test_a_non_json_body_still_reports_the_status(self):
-        self.assertEqual(live.describe(502, b"<html>"), "HTTP 502")
+        self.assertEqual(probe.describe(502, b"<html>"), "HTTP 502")
 
     def test_the_failure_message_carries_the_reason(self):
-        config = live.Config(
+        config = probe.Config(
             origin="https://project.supabase.co", function_key="sb_publishable_test",
             approved_email="approved@example.test", approved_password="secret",
             unapproved_email="", unapproved_password="",
@@ -377,9 +445,9 @@ class StatusDescriptionTests(unittest.TestCase):
         # The function's own 503 for an approval-stage failure, exactly as deployed.
         service = FakeService(refusals={"/access": 503})
         service.open = _refusing(service, {"status": "unavailable", "reason": "approval"})
-        with patch.object(live, "build_opener", return_value=Opener(service)), \
-                self.assertRaises(live.LiveTestFailure) as caught:
-            live.run(config, "token-ok")
+        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+                self.assertRaises(probe.LiveTestFailure) as caught:
+            probe.run_live(config, "token-ok")
         self.assertIn("unavailable: approval", str(caught.exception))
 
 
@@ -387,7 +455,7 @@ class VerificationHintTests(unittest.TestCase):
     """`verification` is ambiguous from outside; the sweep must say which credential failed."""
 
     def _config(self):
-        return live.Config(
+        return probe.Config(
             origin="https://project.supabase.co", function_key="sb_publishable_test",
             approved_email="approved@example.test", approved_password="secret",
             unapproved_email="", unapproved_password="",
@@ -398,9 +466,9 @@ class VerificationHintTests(unittest.TestCase):
         service = FakeService(refusals={"/access": 503})
         service.open = _refusing(service, {"status": "unavailable", "reason": "verification"})
         # Auth accepts /auth/v1/user with this token, so only the function's credential is bad.
-        with patch.object(live, "build_opener", return_value=Opener(service)), \
-                self.assertRaises(live.LiveTestFailure) as caught:
-            live.run(self._config(), "token-ok")
+        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+                self.assertRaises(probe.LiveTestFailure) as caught:
+            probe.run_live(self._config(), "token-ok")
         self.assertIn("unavailable: verification", str(caught.exception))
         self.assertIn("function's own Supabase credential", str(caught.exception))
 
@@ -413,9 +481,9 @@ class VerificationHintTests(unittest.TestCase):
 
         service = RejectingUser(refusals={"/access": 503})
         service.open = _refusing(service, {"status": "unavailable", "reason": "verification"})
-        with patch.object(live, "build_opener", return_value=Opener(service)), \
-                self.assertRaises(live.LiveTestFailure) as caught:
-            live.run(self._config(), "token-ok")
+        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+                self.assertRaises(probe.LiveTestFailure) as caught:
+            probe.run_live(self._config(), "token-ok")
         self.assertIn("sign-in did not produce a usable token", str(caught.exception))
 
 
@@ -426,13 +494,13 @@ class ManifestRuleTests(unittest.TestCase):
         # Deliberately not asserted: byte identity. The stored digest covers the canonical bytes,
         # but the endpoint serves a re-encoding, and the app verifies content. Asserting bytes
         # here failed a correct deployment (run 48986698865).
-        self.assertFalse(hasattr(live, "canonical"))
+        self.assertFalse(hasattr(probe, "canonical"))
 
     def test_the_contract_validator_agrees_with_the_sweep(self):
         from scripts.delivery import private_dataset_contract as contract
 
         contract.validate_manifest(MANIFEST, expected_generation=GENERATION)
-        self.assertEqual(live.validate_manifest(MANIFEST, GENERATION), contract.validate_manifest(MANIFEST))
+        self.assertEqual(probe.validate_manifest(MANIFEST, GENERATION), contract.validate_manifest(MANIFEST))
 
     def test_the_sweep_rejects_what_the_contract_rejects(self):
         from scripts.delivery import private_dataset_contract as contract
@@ -448,9 +516,8 @@ class ManifestRuleTests(unittest.TestCase):
         ):
             with self.assertRaises(contract.ContractError):
                 contract.validate_manifest(broken, expected_generation=GENERATION)
-            with self.assertRaises(live.LiveTestFailure):
-                live.validate_manifest(broken, GENERATION)
-
+            with self.assertRaises(probe.LiveTestFailure):
+                probe.validate_manifest(broken, GENERATION)
 
 if __name__ == "__main__":
     unittest.main()

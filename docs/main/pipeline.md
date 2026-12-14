@@ -41,27 +41,36 @@ Flags the producers accept (not every script has every one): `--fetch` (network;
 **Laptop** (repo root, Python 3.12, no extra packages):
 
 ```bash
-python3 -m scripts.datasets.build_hero_rankings --fetch                 # rankings block
-python3 -m scripts.datasets.build_hero_enrichment --stage detail   --fetch
-python3 -m scripts.datasets.build_hero_enrichment --stage matchups --fetch
-python3 -m scripts.datasets.build_hero_enrichment --stage trends   --fetch
-python3 -m scripts.datasets.build_hero_enrichment --stage audit    --fetch   # report only
-python3 -m scripts.datasets.build_academy_assets  --stage reference --fetch
-python3 -m scripts.datasets.build_academy_assets  --stage equipment --fetch
-python3 -m scripts.datasets.build_academy_assets  --stage heroes    --fetch
-python3 -m scripts.validation.validate_assets                               # must pass before committing
+python3 -m scripts build-hero-rankings --fetch                 # rankings block
+python3 -m scripts build-hero-enrichment --stage detail   --fetch
+python3 -m scripts build-hero-enrichment --stage matchups --fetch
+python3 -m scripts build-hero-enrichment --stage trends   --fetch
+python3 -m scripts build-hero-enrichment --stage audit    --fetch   # report only
+python3 -m scripts build-academy-assets  --stage reference --fetch
+python3 -m scripts build-academy-assets  --stage equipment --fetch
+python3 -m scripts build-academy-assets  --stage heroes    --fetch
+python3 -m scripts validate-assets                               # must pass before committing
 python3 -m unittest discover -s scripts/tests -p "test_*.py"           # tooling tests
 ```
 
 Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push triggers the CDN sync (§4).
 
-**GitHub Actions** — `Worker (Main)` (`release.yml`) supports dataset updates and CI/public JSON sync, both opt-in on manual dispatch, plus optional private CI diagnostic artifacts. Push/PR Python checks and PR Android debug CI remain enabled. Pushes to main can sync changed validated JSON datasets. The legacy Android release input, allocator, signing steps and release publisher have been removed entirely. No source workflow signs or publishes Android releases.
+**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages, each a precondition for the next:
 
-Dataset updates, CI, JSON sync and their existing gates remain separate from any future external Android release process. Local version overrides are documented in [setup.md](setup.md#release-version-inputs).
+| Stage | What it owns | Runs on |
+|---|---|---|
+| `assets` | the datasets: tooling tests, the validator, the producer stages, the commit to `main`, and the JSON mirror to `repo.cdn` | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets`; the mirror on a push that changed JSON datasets |
+| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs, or a dispatch with `ci_and_sync_cdn` |
+| `build` | the app built, hardening included: debug APK always, release APK + AAB and the `hardening-lanes verify-apk` gate on a publish run | after `ci` succeeded |
+| `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | only a dispatch with `publish_release` |
+
+A stage that fails stops the pipeline: an invalid dataset cannot reach an app build, and an app that fails its tests or its hardening gate cannot reach a release page. Every dispatch input is off by default, so a bare dispatch tests and publishes nothing.
+
+Publishing is refused rather than approximated: `release` exits non-zero unless the upload keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD`/`KEY_PASSWORD`/`KEY_ALIAS`) is configured, because the committed keystore is the public test key and a test-signed APK must never ship ([`hardening.md` §6](hardening.md#6-release-checklist)). With the real certificate pinned (`EXPECTED_CERT_SHA256`), `verify-apk --require-signer-pin` joins the gate. Local version overrides are documented in [setup.md](setup.md#release-version-inputs).
 
 ## 3. Validator (`validate_assets.py`)
 
-Offline, deterministic, run on laptop, in `update_assets`, `ci`, `sync_cdn` and `build-release`. It fails on:
+Offline, deterministic, run on laptop, in the `assets`, `ci` and `build` stages. It fails on:
 
 - JSON syntax errors in any catalogue, sidecar, patch or guide file (sidecars are re-joined onto the catalogue records by id before the cross-field checks);
 - duplicate hero/item ids, or declared totals that differ from actual counts;
@@ -84,7 +93,7 @@ Warnings (do not fail) — on the current bundled generation there are two recom
 
 ### 4.1 Android release distribution
 
-The legacy Android release job is removed, not merely defaulted off. This repository has no active workflow allocator, signing step, or GitHub Android release publisher. JSON sync above is unchanged. Local Gradle release builds remain available for testing; the historical mirror utility is not invoked by workflows and must not be used for private releases.
+The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. `scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere. The historical public mirror utility is still not invoked by any workflow.
 
 See the [publisher and embedded-pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
 

@@ -19,11 +19,10 @@ code is always 0. A diagnostics renderer must never turn a green build red, and 
 must not hide a red one either — so missing inputs are reported as absent rather than
 treated as an error.
 
-Run: python3 -m scripts.ci.ci_summary [--repo-root PATH] [--output PATH]
+Run: python3 -m scripts ci-summary [--repo-root PATH] [--output PATH]
 """
 from __future__ import annotations
 
-import argparse
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -247,28 +246,17 @@ def render_markdown(
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2],
-                        help="repository root the build directories are relative to")
-    parser.add_argument("--output", type=Path, default=None,
-                        help="write the markdown here instead of stdout (CI appends to $GITHUB_STEP_SUMMARY)")
-    args = parser.parse_args(argv)
-
-    root: Path = args.repo_root.expanduser().resolve()
+def run(repo_root: Path | None = None, output: Path | None = None) -> int:
+    """Render the summary. Always returns 0: diagnostics must not decide a job's conclusion."""
+    root: Path = (repo_root or Path(__file__).resolve().parents[2]).expanduser().resolve()
     markdown = render_markdown(
         collect_test_results(root / TEST_RESULTS),
         collect_lint(root / LINT_REPORT),
         collect_apks(root / APK_DIR),
     )
-    if args.output is None:
+    if output is None:
         sys.stdout.write(markdown)
     else:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(markdown, encoding="utf-8")
-    # Always 0: diagnostics must not decide the job's conclusion.
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(markdown, encoding="utf-8")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

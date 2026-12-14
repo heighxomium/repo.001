@@ -41,16 +41,14 @@ target are restricted to the documented HTTPS image hosts (`wsrv.nl`,
 `images.weserv.nl`, `akmweb.youngjoygame.com`).
 
 Run:
-  python3 -m scripts.datasets.build_image_assets --stage all --input-dir test/api
-  python3 -m scripts.datasets.build_image_assets --stage all --fetch
+  python3 -m scripts build-image-assets --stage all --input-dir test/api
+  python3 -m scripts build-image-assets --stage all --fetch
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import logging
 import struct
-import sys
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -60,17 +58,10 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-try:  # package import (scripts.datasets.build_image_assets) used by the unit tests
-    from .build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
-    from .build_hero_enrichment import project_roster
-    from .rone_assets import atomic_write_json, load_json_document, positive_int
-    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
-except ImportError:  # direct script execution: python3 -m scripts.datasets.build_image_assets
-    from build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
-    from build_hero_enrichment import project_roster
-    from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
-
-    from rone_assets import atomic_write_json, load_json_document, positive_int
+from .build_academy_assets import _catalog_item_ids, merge_pages, resolve_catalog_id
+from .build_hero_enrichment import project_roster
+from .rone_assets import atomic_write_json, load_json_document, positive_int
+from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
 
 LOGGER = logging.getLogger("build_image_assets")
 
@@ -705,26 +696,38 @@ def manifest_orphans(assets_dir: Path, manifest: Mapping[str, Any], families: Se
 # CLI
 # --------------------------------------------------------------------------- #
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build the bundled image datasets from API icon URLs.")
-    parser.add_argument("--stage", choices=STAGES, default="all", help="image family to build (default: all)")
-    parser.add_argument("--fetch", action="store_true", help="fetch payloads from the Rone hosts (CI)")
-    parser.add_argument("--input-dir", help="replay captured API responses instead (e.g. test/api)")
-    parser.add_argument("--assets-dir", default=str(ASSETS), help="bundled assets directory")
-    parser.add_argument("--dry-run", action="store_true", help="report what would change; write nothing")
-    args = parser.parse_args(argv)
+
+@dataclass(frozen=True)
+class ImageOptions:
+    """The inputs one run needs; a plain record, not a parser."""
+
+    stage: str
+    fetch: bool
+    input_dir: Path | None
+    assets_dir: Path
+    dry_run: bool
+
+
+def run(stage: str = "all", fetch: bool = False, input_dir: Path | None = None,
+        assets_dir: Path = ASSETS, dry_run: bool = False) -> int:
+    """Run the selected stage; 0 written (or nothing to do), 1 aborted.
+
+    A missing or contradictory source is a `ValueError`: the caller decides whether that is a
+    usage error (the dispatcher exits 2) or a programming mistake (a traceback).
+    """
+    options = ImageOptions(stage=stage, fetch=fetch, input_dir=input_dir, assets_dir=assets_dir, dry_run=dry_run)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if args.fetch and args.input_dir:
-        parser.error("--fetch and --input-dir are mutually exclusive")
-    if not args.fetch and not args.input_dir:
-        parser.error("choose --fetch (live) or --input-dir <captures> (replay)")
+    if options.fetch and options.input_dir:
+        raise ValueError("--fetch and --input-dir are mutually exclusive")
+    if not options.fetch and not options.input_dir:
+        raise ValueError("choose --fetch (live) or --input-dir <captures> (replay)")
 
-    assets_dir = Path(args.assets_dir)
-    families = tuple(FAMILY_DIRS) if args.stage == "all" else (args.stage,)
+    assets_dir = Path(options.assets_dir)
+    families = tuple(FAMILY_DIRS) if options.stage == "all" else (options.stage,)
 
-    def run() -> int:
-        source = CapturedSource(Path(args.input_dir)) if args.input_dir else LiveSource()
+    def build_and_check() -> int:
+        source = CapturedSource(Path(options.input_dir)) if options.input_dir else LiveSource()
         manifest = load_manifest(manifest_path(assets_dir))
         catalog_ids = _catalog_item_ids(assets_dir / "catalog" / "items.json") if "items" in families else None
         targets = collect_targets(source, families, catalog_item_ids=catalog_ids)
@@ -733,10 +736,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             targets,
             assets_dir,
             transport=image_http_get,
-            dry_run=args.dry_run,
+            dry_run=options.dry_run,
             manifest=manifest,
         )
-        if args.dry_run:
+        if options.dry_run:
             return 0
         # Self-check before the post-build validator runs: a manifest that disagrees
         # with the bytes on disk, or a leftover file no entry claims, used to surface
@@ -761,11 +764,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     try:
-        return run()
+        return build_and_check()
     except RoneError as exc:
         LOGGER.error("%s", exc)
         return 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())

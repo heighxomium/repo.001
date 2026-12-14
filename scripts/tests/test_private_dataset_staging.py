@@ -55,14 +55,14 @@ class StagingTests(unittest.TestCase):
             send.assert_not_called()
 
     def test_changed_file_is_rejected_before_upload(self):
-        original = staging.manifest.build_manifest
+        original = staging.contract.build_manifest
 
         def build(*args):
             result = original(*args)
             (self.root / "catalog" / "heroes.json").write_bytes(b"bad")
             return result
 
-        with patch.object(staging.manifest, "build_manifest", side_effect=build), \
+        with patch.object(staging.contract, "build_manifest", side_effect=build), \
                 patch.object(staging, "storage_request") as send, self.assertRaises(staging.StagingError):
             staging.stage(self.root, ["catalog/heroes.json"], "sb_secret_test")
         send.assert_not_called()

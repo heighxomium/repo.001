@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from scripts.__main__ import main as cli
 from scripts.ci import review
 
 
@@ -47,7 +52,7 @@ class ReviewTests(unittest.TestCase):
 
     def test_missing_scanners_are_explicitly_unavailable(self):
         with patch.object(review.shutil, "which", return_value=None), \
-                patch.object(review.native_tools, "install", side_effect=review.native_tools.InstallError("blocked")):
+                patch.object(review, "install", side_effect=review.InstallError("blocked")):
             checks = review.scanner_checks({}, 10)
         self.assertEqual(len(checks), 4)
         self.assertTrue(all(x["status"] == "unavailable" for x in checks))
@@ -60,15 +65,24 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(all(call.args[0][-1] == "--version" for call in invoke.call_args_list))
 
     def test_scanners_use_local_rules_and_redaction(self):
-        pins = json.loads((review.CONFIG / "versions.json").read_text())
-        with patch.object(review.shutil, "which", side_effect=lambda name: f"/{name}"), \
-                patch.object(review, "invoke", side_effect=lambda cmd, **kw: (0, pins[cmd[0][1:]])), \
-                patch.object(review, "check", return_value={"status": "passed"}) as check:
-            review.scanner_checks({}, 10)
+        # tooling/review is local configuration and is not committed, so the pinned config this
+        # assertion needs is built here instead of being assumed to exist in the checkout.
+        pins = dict.fromkeys(review.SCANNERS, "1.2.3")
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp)
+            (config / "versions.json").write_text(json.dumps(pins), encoding="utf-8")
+            (config / "gitleaks.toml").write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
+            (config / "semgrep.yml").write_text("rules: []\n", encoding="utf-8")
+            with patch.object(review, "CONFIG", config), \
+                    patch.object(review.shutil, "which", side_effect=lambda name: f"/{name}"), \
+                    patch.object(review, "invoke", side_effect=lambda cmd, **kw: (0, pins[cmd[0][1:]])), \
+                    patch.object(review, "check", return_value={"status": "passed"}) as check:
+                review.scanner_checks({}, 10)
+            semgrep_rules = str(config / "semgrep.yml")
         commands = {call.args[0]: call.args[1] for call in check.call_args_list}
         self.assertIn("--redact=100", commands["gitleaks"])
         self.assertIn("--metrics=off", commands["semgrep"])
-        self.assertIn(str(review.CONFIG / "semgrep.yml"), commands["semgrep"])
+        self.assertIn(semgrep_rules, commands["semgrep"])
         self.assertNotIn("--config=auto", commands["semgrep"])
 
     def test_base_cannot_be_an_option(self):
@@ -117,33 +131,48 @@ class ReviewTests(unittest.TestCase):
     def test_setup_error_does_not_run_scanners(self):
         with patch.object(review, "comparison", side_effect=ValueError), \
                 patch.object(review, "scanner_checks") as scanners, contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(review.main(["--base", "missing"]), 2)
+            self.assertEqual(cli(["review", "--base", "missing"]), 2)
         scanners.assert_not_called()
+
+
+def options(arguments: list[str]):
+    """Parse a review command through the dispatcher, then validate it the way the command does.
+
+    Two stages on purpose: argparse owns the flags (scripts/__main__.py), review owns the rules
+    that need more than one flag to check. These tests cover both.
+    """
+    from scripts import __main__ as entry
+
+    namespace = entry.build_parser().parse_args(["review", *arguments])
+    values = {name: value for name, value in vars(namespace).items()
+              if name not in {"handler", "command"}}
+    return review._options(**values)
 
 
 class ReviewCliTests(unittest.TestCase):
     def parse_error(self, arguments):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
-            review.parse_args(arguments)
-        self.assertEqual(error.exception.code, 2)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises((SystemExit, ValueError)) as error:
+            options(arguments)
+        if isinstance(error.exception, SystemExit):
+            self.assertEqual(error.exception.code, 2)
 
     def test_list_and_tool_modes_need_no_base(self):
-        self.assertTrue(review.parse_args(["--list-checks"]).list_checks)
-        self.assertTrue(review.parse_args(["--check-tools"]).check_tools)
+        self.assertTrue(options(["--list-checks"]).list_checks)
+        self.assertTrue(options(["--check-tools"]).check_tools)
         self.parse_error([])
         self.parse_error(["--dry-run"])
 
     def test_selection_is_explicit_repeatable_and_validated(self):
-        args = review.parse_args(["--base", "HEAD", "--only", "ruff,assets", "--only", "node-tests"])
+        args = options(["--base", "HEAD", "--only", "ruff,assets", "--only", "node-tests"])
         self.assertEqual(args.selected, {"ruff", "assets", "node-tests"})
-        self.assertNotIn("semgrep", review.parse_args(["--base", "HEAD", "--skip", "semgrep"]).selected)
+        self.assertNotIn("semgrep", options(["--base", "HEAD", "--skip", "semgrep"]).selected)
         self.parse_error(["--base", "HEAD", "--only", "unknown"])
         self.parse_error(["--base", "HEAD", "--only", "ruff,"])
         self.parse_error(["--base", "HEAD", "--only", "ruff", "--skip", "assets"])
         self.parse_error(["--bas", "HEAD"])
 
     def test_timeout_overrides_are_bounded_and_unique(self):
-        args = review.parse_args(["--base", "HEAD", "--timeout", "120", "--check-timeout", "assets=10"])
+        args = options(["--base", "HEAD", "--timeout", "120", "--check-timeout", "assets=10"])
         self.assertEqual(args.timeouts, {"assets": 10})
         for extra in (
             ["--timeout", "0"], ["--timeout", "86401"], ["--timeout", "1.5"],
@@ -164,13 +193,13 @@ class ReviewCliTests(unittest.TestCase):
     def test_list_checks_never_launches_processes(self):
         with patch.object(review, "invoke") as invoke, patch.object(review, "comparison") as comparison, \
                 contextlib.redirect_stdout(io.StringIO()) as stdout:
-            self.assertEqual(review.main(["--list-checks", "--format", "json"]), 0)
+            self.assertEqual(cli(["review", "--list-checks", "--format", "json"]), 0)
         self.assertEqual(len(json.loads(stdout.getvalue())["checks"]), len(review.CHECKS))
         invoke.assert_not_called()
         comparison.assert_not_called()
 
     def test_partial_and_dry_runs_cannot_pass_as_complete(self):
-        args = review.parse_args(["--base", "HEAD", "--dry-run", "--only", "ruff"])
+        args = options(["--base", "HEAD", "--dry-run", "--only", "ruff"])
         with patch.object(review, "invoke") as invoke:
             results = review.execute_checks(args, {}, {})
         invoke.assert_not_called()
@@ -181,7 +210,7 @@ class ReviewCliTests(unittest.TestCase):
         self.assertEqual(review.report_exit([]), 2)
 
     def test_fail_fast_records_remaining_checks_as_skipped(self):
-        args = review.parse_args(["--base", "HEAD", "--fail-fast"])
+        args = options(["--base", "HEAD", "--fail-fast"])
         with patch.object(review, "check", return_value={"name": "diff", "status": "failed"}) as check, \
                 patch.object(review, "scanner_checks") as scanners:
             results = review.execute_checks(args, {"merge_base_sha": "a" * 40}, {})
@@ -191,7 +220,7 @@ class ReviewCliTests(unittest.TestCase):
         self.assertTrue(all(x["status"] == "skipped" for x in results[1:]))
 
     def test_per_check_timeout_reaches_executor(self):
-        args = review.parse_args(["--base", "HEAD", "--only", "assets", "--check-timeout", "assets=17"])
+        args = options(["--base", "HEAD", "--only", "assets", "--check-timeout", "assets=17"])
         with patch.object(review, "check", return_value={"name": "assets", "status": "passed"}) as check:
             review.execute_checks(args, {"merge_base_sha": "a" * 40}, {})
         self.assertEqual(check.call_args.args[-1], 17)
@@ -234,7 +263,7 @@ class ReviewCliTests(unittest.TestCase):
     def test_json_setup_error_is_machine_readable(self):
         with patch.object(review, "comparison", side_effect=ValueError("private output")), \
                 contextlib.redirect_stdout(io.StringIO()) as stdout:
-            self.assertEqual(review.main(["--base", "missing", "--format", "json"]), 2)
+            self.assertEqual(cli(["review", "--base", "missing", "--format", "json"]), 2)
         response = json.loads(stdout.getvalue())
         self.assertEqual(response["exit_code"], 2)
         self.assertNotIn("private output", stdout.getvalue())
@@ -295,17 +324,17 @@ class DrafnirBootstrapTests(unittest.TestCase):
             self.assertEqual(lock.read_text(), "in progress")
 
     def test_source_modes_need_no_base_and_require_pin(self):
-        add = review.parse_args(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
+        add = options(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
         self.assertEqual(add.add_source, "https://github.com/o/r")
-        self.assertTrue(review.parse_args(["--list-skills", "--offline"]).list_skills)
-        get = review.parse_args(["--get-skill", "skill", "--skill-source", "https://github.com/o/r",
+        self.assertTrue(options(["--list-skills", "--offline"]).list_skills)
+        get = options(["--get-skill", "skill", "--skill-source", "https://github.com/o/r",
                                  "--skill-ref", "a" * 40])
         self.assertEqual(get.get_skill, "skill")
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            review.parse_args(["--add-source", "https://github.com/o/r", "--offline"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises((SystemExit, ValueError)):
+            options(["--add-source", "https://github.com/o/r", "--offline"])
 
     def test_add_source_uses_persistent_drafnir_state(self):
-        args = review.parse_args(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
+        args = options(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
         response = {"ok": True, "provenance": {"commit_sha": "a" * 40, "source_repo": "o/r"},
                     "data": {"skills": [{"skill": "audit"}]}}
         with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
@@ -347,7 +376,7 @@ class ReviewFixRegressionTests(unittest.TestCase):
             with patch.object(review, "comparison", return_value={"head_sha": "c" * 40, "merge_base_sha": "d" * 40}), \
                     patch.object(review, "execute_checks", return_value=[result]), \
                     patch.object(review, "write_reports"), contextlib.redirect_stdout(io.StringIO()) as stdout:
-                review.main(args)
+                cli(["review", *args])
             report = json.loads(stdout.getvalue())
             self.assertIn("project_skill", report)
             if passed:
@@ -357,11 +386,155 @@ class ReviewFixRegressionTests(unittest.TestCase):
                 self.assertIsNone(report["skill"])
 
     def test_offline_is_forwarded_to_native_installer(self):
-        missing = review.native_tools.InstallError("missing")
-        with patch.object(review.shutil, "which", return_value=None), \
-                patch.object(review.native_tools, "install", side_effect=missing) as install:
+        missing = review.InstallError("missing")
+        # The pin table is local configuration (never committed), so it is supplied here; the
+        # assertion under test is that --offline reaches the installer, not that pins exist.
+        with patch.object(review, "scanner_pins", return_value={"gitleaks": "8.30.1"}), \
+                patch.object(review.shutil, "which", return_value=None), \
+                patch.object(review, "install", side_effect=missing) as install:
             review.scanner_checks({}, 10, selected={"gitleaks"}, offline=True)
         self.assertTrue(install.call_args.kwargs["offline"])
+
+
+PLATFORM_KEY = review.platform_key
+
+
+class NativeToolsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.archive = self.root / "fixture.tar.gz"
+        self.payload = b"synthetic scanner; must never execute"
+        self.make_tar([("gitleaks", self.payload, False)])
+        self.manifest = self.root / "manifest.json"
+        self.set_manifest()
+        for target, value in (("ROOT", self.root), ("MANIFEST", self.manifest)):
+            patcher = patch.object(review, target, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = patch.object(review, "platform_key", return_value="linux-amd64")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def make_tar(self, entries):
+        with tarfile.open(self.archive, "w:gz") as package:
+            for name, data, symlink in entries:
+                member = tarfile.TarInfo(name)
+                if symlink:
+                    member.type = tarfile.SYMTYPE
+                    member.linkname = "/tmp/untrusted"
+                    package.addfile(member)
+                else:
+                    member.size = len(data)
+                    package.addfile(member, io.BytesIO(data))
+
+    def set_manifest(self, digest=None):
+        self.manifest.write_text(json.dumps({"gitleaks": {"version": "8.30.1", "platforms": {
+            "linux-amd64": {"url": "https://github.com/gitleaks/gitleaks/releases/download/"
+                                    "v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+                            "sha256": digest or hashlib.sha256(self.archive.read_bytes()).hexdigest()},
+        }}}), encoding="utf-8")
+
+    def install(self, **kwargs):
+        return review.install("gitleaks", "8.30.1", timeout=10, **kwargs)
+
+    def fake_download(self, _url, destination, _timeout):
+        shutil.copyfile(self.archive, destination)
+
+    def test_download_verify_install_and_offline_reuse(self):
+        with patch.object(review, "download", side_effect=self.fake_download) as download:
+            binary = self.install()
+        self.assertEqual(binary.read_bytes(), self.payload)
+        download.assert_called_once()
+        with patch.object(review, "download") as download:
+            self.assertEqual(self.install(offline=True), binary)
+        download.assert_not_called()
+        if os.name == "posix":
+            self.assertEqual(binary.stat().st_mode & 0o777, 0o700)
+
+    def test_offline_missing_cache_never_downloads(self):
+        with patch.object(review, "download") as download, self.assertRaises(review.InstallError):
+            self.install(offline=True)
+        download.assert_not_called()
+
+    def test_checksum_mismatch_never_installs_binary(self):
+        self.set_manifest("0" * 64)
+        with patch.object(review, "download", side_effect=self.fake_download), self.assertRaises(review.InstallError):
+            self.install()
+        self.assertFalse(list((self.root / ".tooling").rglob("gitleaks")))
+        self.assertFalse(list((self.root / ".tooling").rglob("install.lock")))
+
+    def test_tampered_cached_binary_is_repaired_from_verified_archive(self):
+        with patch.object(review, "download", side_effect=self.fake_download):
+            binary = self.install()
+        binary.write_bytes(b"tampered")
+        with patch.object(review, "download") as download:
+            self.install(offline=True)
+        download.assert_not_called()
+        self.assertEqual(binary.read_bytes(), self.payload)
+
+    def test_tampered_cached_archive_is_rejected_offline(self):
+        with patch.object(review, "download", side_effect=self.fake_download):
+            binary = self.install()
+        (binary.parent / "archive").write_bytes(b"corrupt")
+        with self.assertRaises(review.InstallError):
+            self.install(offline=True)
+
+    def test_archive_does_not_extract_traversal_paths(self):
+        self.make_tar([("../../escaped", b"bad", False), ("gitleaks", self.payload, False)])
+        self.set_manifest()
+        with patch.object(review, "download", side_effect=self.fake_download):
+            binary = self.install()
+        self.assertEqual(binary.read_bytes(), self.payload)
+        self.assertFalse(list(self.root.rglob("escaped")))
+
+    def test_symlink_or_duplicate_binary_entries_are_rejected(self):
+        for entries in (
+            [("gitleaks", b"", True)],
+            [("gitleaks", self.payload, False), ("gitleaks", self.payload, False)],
+        ):
+            with self.subTest(entries=entries):
+                self.make_tar(entries)
+                with self.assertRaises(review.InstallError):
+                    review.binary_bytes(self.archive, "gitleaks", False)
+
+    def test_missing_binary_is_rejected(self):
+        self.make_tar([("README", b"not a scanner", False)])
+        with self.assertRaises(review.InstallError):
+            review.binary_bytes(self.archive, "gitleaks", False)
+
+    def test_zip_reads_only_executable(self):
+        archive = self.root / "fixture.zip"
+        with zipfile.ZipFile(archive, "w") as package:
+            package.writestr("../../escaped", "bad")
+            package.writestr("gitleaks.exe", self.payload)
+        self.assertEqual(review.binary_bytes(archive, "gitleaks", True), self.payload)
+        self.assertFalse(list(self.root.rglob("escaped")))
+
+    def test_tooling_symlink_is_rejected(self):
+        (self.root / ".tooling").symlink_to(self.root, target_is_directory=True)
+        with self.assertRaises(review.InstallError):
+            self.install()
+
+    def test_unapproved_url_is_rejected(self):
+        data = json.loads(self.manifest.read_text(encoding="utf-8"))
+        data["gitleaks"]["platforms"]["linux-amd64"]["url"] = "https://example.com/tool"
+        self.manifest.write_text(json.dumps(data), encoding="utf-8")
+        with patch.object(review, "download") as download, self.assertRaises(review.InstallError):
+            self.install()
+        download.assert_not_called()
+
+    def test_platform_normalization_and_unsupported_architecture(self):
+        with patch.object(review.platform, "system", return_value="Linux"), \
+                patch.object(review.platform, "machine", return_value="x86_64"):
+            self.assertEqual(PLATFORM_KEY(), "linux-amd64")
+        with (
+            patch.object(review.platform, "system", return_value="Linux"),
+            patch.object(review.platform, "machine", return_value="riscv64"),
+            self.assertRaises(review.InstallError),
+        ):
+            PLATFORM_KEY()
 
 
 if __name__ == "__main__":

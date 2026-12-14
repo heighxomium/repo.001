@@ -9,14 +9,12 @@ configured prefix directory so root files and sibling project folders inside
 """
 from __future__ import annotations
 
-import argparse
 import json
 import logging
 import os
 import re
 import sys
 import tempfile
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -290,68 +288,34 @@ def sync_json_assets(
     )
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Mirror validated MLBB Plus JSON datasets into the public CDN repo checkout."
-    )
-    parser.add_argument(
-        "--source",
-        type=Path,
-        default=DEFAULT_SOURCE,
-        help=f"Source Android assets directory (default: {DEFAULT_SOURCE})",
-    )
-    parser.add_argument(
-        "--target-repo",
-        type=Path,
-        help="Path to the checked-out public CDN repository (e.g. heighxomium/repo.cdn).",
-    )
-    parser.add_argument(
-        "--prefix",
-        default=DEFAULT_PREFIX,
-        help=f"Relative target directory inside --target-repo (default: {DEFAULT_PREFIX}).",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Compute and log planned changes without writing to --target-repo.",
-    )
-    parser.add_argument(
-        "--print-commit-message",
-        action="store_true",
-        help="Write the sanitized public commit message to stdout.",
-    )
-    parser.add_argument(
-        "--verbose",
-        action="store_true",
-        help="Enable verbose per-file logging to stderr.",
-    )
-    return parser
+def run(
+    source: Path | None = None,
+    target_repo: Path | None = None,
+    *,
+    prefix: str | None = None,
+    dry_run: bool = False,
+    print_commit_message: bool = False,
+    verbose: bool = False,
+) -> int:
+    """Mirror the JSON assets; 0 when the mirror matches, 1 when it could not be done.
 
-
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = _build_parser()
-    args = parser.parse_args(argv)
+    A missing target repository is a `ValueError`; the dispatcher turns that into exit 2.
+    """
     logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO,
+        level=logging.DEBUG if verbose else logging.INFO,
         format="%(levelname)s: %(message)s",
         stream=sys.stderr,
     )
-
-    if args.target_repo is None and not args.print_commit_message:
-        parser.error("Provide --target-repo to mirror datasets, or --print-commit-message.")
-
+    source = source or DEFAULT_SOURCE
+    prefix = prefix or DEFAULT_PREFIX
+    if target_repo is None and not print_commit_message:
+        raise ValueError("Provide --target-repo to mirror datasets, or --print-commit-message.")
     try:
-        if args.target_repo is not None:
-            report = sync_json_assets(
-                source_dir=args.source,
-                target_repo=args.target_repo,
-                prefix=args.prefix,
-                dry_run=args.dry_run,
-            )
-            mode = "Dry run" if report.dry_run else "Synced"
+        if target_repo is not None:
+            report = sync_json_assets(source_dir=source, target_repo=target_repo, prefix=prefix, dry_run=dry_run)
             LOGGER.info(
                 "%s %d JSON files into %s (added=%d, updated=%d, unchanged=%d, removed=%d)",
-                mode,
+                "Dry run" if report.dry_run else "Synced",
                 report.total_source,
                 report.prefix,
                 len(report.added),
@@ -359,22 +323,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 len(report.unchanged),
                 len(report.removed),
             )
-            for label, items in (
-                ("add", report.added),
-                ("update", report.updated),
-                ("remove", report.removed),
-            ):
+            for label, items in (("add", report.added), ("update", report.updated), ("remove", report.removed)):
                 for item in items:
                     LOGGER.debug("%s %s", label, item)
-
-        if args.print_commit_message:
-            sys.stdout.write(f"{build_commit_message(args.source)}\n")
+        if print_commit_message:
+            sys.stdout.write(f"{build_commit_message(source)}\n")
     except CdnSyncError as exc:
         LOGGER.error("%s", exc)
         return 1
-
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

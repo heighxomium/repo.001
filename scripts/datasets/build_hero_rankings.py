@@ -20,7 +20,6 @@ before distributing generated data.
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import logging
@@ -32,57 +31,30 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-try:  # package import (scripts.datasets.build_hero_rankings) used by the unit tests
-    from .rone_assets import (
-        RONE_ATTRIBUTION,
-        iso_utc,
-    )
-    from .rone_assets import (
-        atomic_write_json as _atomic_write_json,
-    )
-    from .rone_assets import (
-        fraction as _fraction,
-    )
-    from .rone_assets import (
-        positive_int as _positive_int,
-    )
-    from .rone_client import (  # AllowlistedRedirectHandler/_validated_base are re-exported for the tests
-        API_BASES,
-        AllowlistedRedirectHandler,
-        RoneError,
-        Transport,
-        fetch_pages,
-        http_get,
-    )
-    from .rone_client import (
-        validated_base as _validated_base,
-    )
-except ImportError:  # direct script execution: python3 -m scripts.datasets.build_hero_rankings
-    from rone_client import (
-        API_BASES,
-        AllowlistedRedirectHandler,
-        RoneError,
-        Transport,
-        fetch_pages,
-        http_get,
-    )
-    from rone_client import (
-        validated_base as _validated_base,
-    )
-
-    from rone_assets import (
-        RONE_ATTRIBUTION,
-        iso_utc,
-    )
-    from rone_assets import (
-        atomic_write_json as _atomic_write_json,
-    )
-    from rone_assets import (
-        fraction as _fraction,
-    )
-    from rone_assets import (
-        positive_int as _positive_int,
-    )
+from .rone_assets import (
+    RONE_ATTRIBUTION,
+    iso_utc,
+)
+from .rone_assets import (
+    atomic_write_json as _atomic_write_json,
+)
+from .rone_assets import (
+    fraction as _fraction,
+)
+from .rone_assets import (
+    positive_int as _positive_int,
+)
+from .rone_client import (  # AllowlistedRedirectHandler/_validated_base are re-exported for the tests
+    API_BASES,
+    AllowlistedRedirectHandler,
+    RoneError,
+    Transport,
+    fetch_pages,
+    http_get,
+)
+from .rone_client import (
+    validated_base as _validated_base,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 # Public surface of this producer. AllowlistedRedirectHandler and _validated_base are
@@ -102,10 +74,10 @@ __all__ = [
     "calculate_rankings",
     "fetch_rone_pages",
     "load_roster",
-    "main",
     "make_asset",
     "merge_ranking_document",
     "parse_rone_pages",
+    "run",
     "validate_asset",
     "write_asset_atomic",
     "write_merged_ranking_atomic",
@@ -546,47 +518,27 @@ def _load_input(path: Path) -> tuple[Mapping[str, Any], ...]:
     return tuple(pages)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    source_group = parser.add_mutually_exclusive_group(required=True)
-    source_group.add_argument(
-        "--input-json",
-        type=Path,
-        help="raw API response, compact Termux jq projection, or an array of paginated responses",
-    )
-    source_group.add_argument(
-        "--fetch",
-        action="store_true",
-        help="fetch the selected all-ranks / 7-day Rone API slice",
-    )
-    parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument(
-        "--roster",
-        type=Path,
-        default=DEFAULT_ROSTER,
-        help="heroes.json roster (default: bundled app roster)",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=DEFAULT_OUTPUT,
-        help="output JSON path (default: app assets/heroes/ranking.json)",
-    )
-    args = parser.parse_args(argv)
+def run(
+    input_json: Path | None = None,
+    *,
+    fetch: bool = False,
+    api_base: str = API_BASES[0],
+    roster: Path = DEFAULT_ROSTER,
+    output: Path = DEFAULT_OUTPUT,
+) -> int:
+    """Build the ranking asset from a captured response or a live fetch; 0 built, 1 aborted."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    if not fetch and input_json is None:
+        raise RankingBuildError("choose a source: input_json or fetch=True")
     try:
-        pages = fetch_rone_pages(args.api_base) if args.fetch else _load_input(args.input_json)
+        pages = fetch_rone_pages(api_base) if fetch else _load_input(input_json)
         rates = parse_rone_pages(pages)
-        roster_ids = load_roster(args.roster)
+        roster_ids = load_roster(roster)
         rankings = calculate_rankings(rates, roster_ids)
-        asset = make_asset(rankings, rates, generated_at=datetime.now(timezone.utc), source_base=args.api_base)
-        write_merged_ranking_atomic(args.output, asset, roster_ids)
+        asset = make_asset(rankings, rates, generated_at=datetime.now(timezone.utc), source_base=api_base)
+        write_merged_ranking_atomic(output, asset, roster_ids)
     except RankingBuildError as exc:
         LOGGER.error("ranking build aborted: %s", exc)
         return 1
-    LOGGER.info("wrote %d ranked heroes to %s.rankings (version %s)", len(rankings), args.output, asset["version"])
+    LOGGER.info("wrote %d ranked heroes to %s.rankings (version %s)", len(rankings), output, asset["version"])
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

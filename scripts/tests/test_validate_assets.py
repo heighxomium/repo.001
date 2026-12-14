@@ -44,10 +44,11 @@ class _ValidatorHarness(unittest.TestCase):
         return path
 
     def run_validator(self, strings_xml=None):
-        command = [sys.executable, str(VALIDATOR), "--assets-dir", str(self.assets_dir)]
+        # The validator is a library now: its entry point is the single dispatcher.
+        command = [sys.executable, "-m", "scripts", "validate-assets", "--assets-dir", str(self.assets_dir)]
         if strings_xml is not None:
             command += ["--strings-xml", str(strings_xml)]
-        return subprocess.run(command, check=False, capture_output=True, text=True)
+        return subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True)
 
     def assert_passes(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

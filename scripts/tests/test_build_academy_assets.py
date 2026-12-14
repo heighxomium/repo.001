@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from scripts.__main__ import main as cli
 from scripts.datasets import build_academy_assets as academy
 from scripts.datasets.rone_client import RoneError
 
@@ -640,8 +641,10 @@ class SourceTests(unittest.TestCase):
 
 class CliTests(unittest.TestCase):
     def test_requires_a_source(self):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            academy.main(["--stage", "reference"])
+        # A stage without a source is a usage error: exit 2 and one line on stderr, no traceback.
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(cli(["build-academy-assets", "--stage", "reference"]), 2)
+        self.assertIn("choose a source", errors.getvalue())
 
     def test_missing_capture_exits_non_zero_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -649,7 +652,7 @@ class CliTests(unittest.TestCase):
             (assets / "catalog").mkdir(parents=True)
             (assets / "catalog" / "heroes.json").write_text(json.dumps({"heroes": [{"id": 1}]}), encoding="utf-8")
             with self.assertLogs(academy.LOGGER, level="ERROR") as logs:
-                code = academy.main(["--stage", "reference", "--input-dir", str(Path(tmp) / "captures"),
+                code = cli(["build-academy-assets", "--stage", "reference", "--input-dir", str(Path(tmp) / "captures"),
                                      "--assets-dir", str(assets)])
             self.assertEqual(code, 1)
             self.assertIn("aborted", logs.output[0])
@@ -667,7 +670,10 @@ class CliTests(unittest.TestCase):
             (captures / "hero-lane-1.json").write_text(json.dumps(_envelope([_lane_record(("4",))])), encoding="utf-8")
             (captures / "hero-builds-1-jungle.json").write_text(
                 json.dumps(_builds_payload(4, [_build((1, 2), 0.1, 0.52)])), encoding="utf-8")
-            code = academy.main(["--stage", "heroes", "--input-dir", str(captures), "--assets-dir", str(assets)])
+            code = cli([
+                "build-academy-assets", "--stage", "heroes",
+                "--input-dir", str(captures), "--assets-dir", str(assets),
+            ])
             self.assertEqual(code, 0)
             heroes = json.loads((assets / "heroes" / "academy.json").read_text(encoding="utf-8"))["heroes"]
             self.assertEqual([hero["id"] for hero in heroes], [1, 2])
@@ -814,7 +820,7 @@ class ReleasePipelineContractTests(unittest.TestCase):
 
     def test_workflow_runs_every_writing_stage_then_the_audit_before_validating(self):
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        job = text[text.index("\n  update-datasets:\n"):text.index("\n  ci:\n")]
+        job = text[text.index("\n  assets:\n"):text.index("\n  ci:\n")]
         step_start = job.index("- name: Build Academy datasets")
         step_end = job.index("Validate bundled assets (after build)")
         block = job[step_start:step_end]

@@ -27,14 +27,11 @@ so a failed run cannot destroy the published set.
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import logging
 import os
 import shutil
-import sys
 import tempfile
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -279,84 +276,37 @@ def _prune_latest_parent(latest: Path) -> None:
         LOGGER.info("pruning stray entry from %s: %s", latest.name, entry.name)
         entry.unlink()
 
-
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Mirror the newest release APK and its release notes into the public CDN "
-            "repo's releases/latest/repo.001."
-        )
-    )
-    parser.add_argument(
-        "--source",
-        type=Path,
-        required=True,
-        help="Directory holding the built .apk (searched recursively).",
-    )
-    parser.add_argument(
-        "--target-repo",
-        type=Path,
-        required=True,
-        help="Path to the checked-out public CDN repository (e.g. heighxomium/repo.cdn).",
-    )
-    parser.add_argument(
-        "--version",
-        required=True,
-        help="Release version being published, e.g. v.2026.1207.42.1234567890.",
-    )
-    parser.add_argument(
-        "--prefix",
-        default=DEFAULT_PREFIX,
-        help=f"Relative target directory inside --target-repo (default: {DEFAULT_PREFIX}).",
-    )
-    parser.add_argument(
-        "--commit",
-        default="",
-        help="Commit the APK was built from (recorded in release-notes.md).",
-    )
-    parser.add_argument(
-        "--published-at",
-        default="",
-        help="ISO-8601 UTC timestamp for release-notes.md (recorded verbatim).",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Report what would change without writing to --target-repo.",
-    )
-    parser.add_argument(
-        "--verbose",
-        action="store_true",
-        help="Enable verbose per-file logging to stderr.",
-    )
-    return parser
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = _build_parser()
-    args = parser.parse_args(argv)
-    logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO,
-        format="%(levelname)s %(message)s",
-    )
+def run(
+    source: Path,
+    target_repo: Path,
+    *,
+    version: str,
+    prefix: str,
+    commit: str,
+    published_at: str,
+    dry_run: bool,
+    verbose: bool,
+) -> int:
+    """Mirror the newest APK and its notes; 0 mirrored or already current, 1 refused."""
+    logging.basicConfig(level=logging.DEBUG if verbose else logging.INFO,
+                        format="%(levelname)s %(message)s")
     try:
         report = mirror_release(
-            args.source,
-            args.target_repo,
-            version=args.version,
-            prefix=args.prefix,
-            commit=args.commit,
-            published_at=args.published_at,
-            dry_run=args.dry_run,
+            source,
+            target_repo,
+            version=version,
+            prefix=prefix,
+            commit=commit,
+            published_at=published_at,
+            dry_run=dry_run,
         )
     except ReleaseMirrorError as exc:
         LOGGER.error("%s", exc)
         return 1
 
-    verb = "would mirror" if report.dry_run else "mirrored"
     LOGGER.info(
         "%s %d file(s) (%d bytes) for %s into %s",
-        verb,
+        "would mirror" if report.dry_run else "mirrored",
         len(report.files),
         report.total_bytes,
         report.version,
@@ -369,7 +319,3 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not report.has_changes:
         LOGGER.info("nothing to do: %s already held exactly this release", report.prefix)
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

@@ -22,11 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-try:  # package import (scripts.datasets.rone_assets) used by the unit tests
-    from .rone_client import RoneError
-except ImportError:  # direct script execution: python3 scripts/<producer>.py
-    from rone_client import RoneError
-
+from .rone_client import RoneError
 
 # The credit Rone's hosted-API terms require wherever its data is shown: in the app, in
 # the overlay, or in a published dataset (docs/main/links.md §4, terms re-read

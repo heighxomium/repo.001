@@ -16,8 +16,8 @@ installed (for example on a laptop without a full SDK install) the check is repo
 as skipped with a warning instead of guessing; CI always has the SDK.
 
 Usage:
-  python3 -m scripts.security.hardening_lanes list [--json]
-  python3 -m scripts.security.hardening_lanes verify-apk APK [--mapping PATH]
+  python3 -m scripts hardening-lanes list [--json]
+  python3 -m scripts hardening-lanes verify-apk APK [--mapping PATH]
                                                  [--report PATH]
                                                  [--apkanalyzer PATH]
 
@@ -25,7 +25,6 @@ Exit codes: 0 = pass (warnings allowed), 1 = verification failed, 2 = usage erro
 """
 from __future__ import annotations
 
-import argparse
 import json
 import os
 import shutil
@@ -319,67 +318,31 @@ def print_lanes(as_json: bool) -> None:
         )
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="hardening_lanes.py",
-        description="List MLBB Plus release-hardening lanes and verify a signed release APK.",
-    )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+def list_lanes(as_json: bool = False) -> int:
+    """Print the lane registry; always 0, it reports rather than judges."""
+    print_lanes(as_json)
+    return 0
 
-    list_parser = subparsers.add_parser("list", help="print the lane registry")
-    list_parser.add_argument("--json", action="store_true", help="emit JSON instead of a table")
 
-    verify_parser = subparsers.add_parser("verify-apk", help="verify R8 renaming and the debuggable flag")
-    verify_parser.add_argument("apk", type=Path, help="signed release APK to inspect")
-    verify_parser.add_argument(
-        "--mapping",
-        type=Path,
-        default=None,
-        help="R8 mapping file, usually app/build/outputs/mapping/release/mapping.txt",
-    )
-    verify_parser.add_argument(
-        "--report",
-        type=Path,
-        default=None,
-        help=f"write a JSON report (default directory: {DEFAULT_REPORT_DIR})",
-    )
-    verify_parser.add_argument(
-        "--require-signer-pin",
-        action="store_true",
-        help="require a valid EXPECTED_CERT_SHA256 build input; does NOT verify APK signer or embedded pins",
-    )
-    verify_parser.add_argument(
-        "--apkanalyzer",
-        type=str,
-        default=None,
-        help="path to apkanalyzer (default: PATH or $ANDROID_HOME/cmdline-tools/latest/bin)",
-    )
-
-    arguments = parser.parse_args(argv)
-
-    if arguments.command == "list":
-        print_lanes(arguments.json)
-        return 0
-
-    apkanalyzer = _find_apkanalyzer(arguments.apkanalyzer)
-    checks, failures = verify_apk(
-        arguments.apk,
-        arguments.mapping,
-        apkanalyzer,
-        require_pin=arguments.require_signer_pin,
-    )
-    report = build_report(arguments.apk, checks, failures)
-    if arguments.report is not None:
-        write_report(arguments.report, report)
-        print(f"report: {arguments.report}")
-    for check in checks:
-        print(f"[{check.status.upper():<4}] {check.name}: {check.detail}")
+def verify(
+    apk: Path,
+    *,
+    mapping: Path | None = None,
+    report: Path | None = None,
+    require_signer_pin: bool = False,
+    apkanalyzer: str | None = None,
+) -> int:
+    """Inspect a built APK; 0 all checks passed, 1 any check failed."""
+    tool = _find_apkanalyzer(apkanalyzer)
+    checks, failures = verify_apk(apk, mapping, tool, require_pin=require_signer_pin)
+    document = build_report(apk, checks, failures)
+    if report is not None:
+        write_report(report, document)
+        print(f"report: {report}")
+    for item in checks:
+        print(f"[{item.status.upper():<4}] {item.name}: {item.detail}")
     if failures:
         print(f"\n{len(failures)} hardening check(s) failed.", file=sys.stderr)
         return 1
     print("\nAll hardening checks passed.")
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

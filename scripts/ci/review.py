@@ -2,22 +2,26 @@
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
+import urllib.error
+import urllib.request
 import uuid
+import zipfile
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-
-from scripts.ci import native_tools
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "tooling/review"
@@ -36,6 +40,9 @@ CHECKS = {
     "node-tests": "Edge Function tests",
 }
 SCANNERS = ("ruff", "gitleaks", "actionlint", "semgrep")
+# Scanners that must run from the repository's own reviewed rules, keyed by the file (under CONFIG)
+# they need. Resolved at use time so the config directory stays patchable in tests and checkouts.
+RULE_FILES = {"gitleaks": "gitleaks.toml", "semgrep": "semgrep.yml"}
 
 
 def invoke(command: list[str], *, timeout: int, env: dict[str, str], capture: bool = False) -> tuple[int, str]:
@@ -108,18 +115,32 @@ def check(name: str, command: list[str], env: dict[str, str], timeout: int) -> d
     }
 
 
-def scanner_checks(
-    env: dict[str, str], timeout: int, *, selected: set[str] | None = None, tools_only: bool = False,
-    offline: bool = False,
-) -> list[dict]:
-    pins = json.loads((CONFIG / "versions.json").read_text(encoding="utf-8"))
+def scanner_pins() -> dict[str, str]:
+    """The pinned scanner versions, or ``{}`` when the configuration is absent.
+
+    ``tooling/review/versions.json`` is local configuration and is not committed, so a clean
+    checkout has nothing to pin against. That is reported as every scanner being unavailable:
+    never a crash, and never an unpinned tool run. A file that exists but is malformed is a
+    different case and still raises, because it means someone edited a pin badly.
+    """
+    try:
+        pins = json.loads((CONFIG / "versions.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
     if not isinstance(pins, dict) or any(
         not isinstance(pins.get(name), str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", pins[name])
         for name in SCANNERS
     ):
         raise ValueError("Invalid scanner version configuration.")
+    return pins
+
+
+def scanner_checks(
+    env: dict[str, str], timeout: int, *, selected: set[str] | None = None, tools_only: bool = False,
+    offline: bool = False,
+) -> list[dict]:
     specs = {
-        "ruff": ["check", "scripts", "review.py"],
+        "ruff": ["check", "scripts", "scripts/ci/review.py"],
         "gitleaks": ["dir", ".", "--redact=100", "--no-banner", "--config", str(CONFIG / "gitleaks.toml")],
         "actionlint": ["-color", "-shellcheck=", "-pyflakes="],
         "semgrep": [
@@ -128,15 +149,23 @@ def scanner_checks(
             "--exclude", ".venv", "--exclude", ".tooling", ".",
         ],
     }
+    pins = scanner_pins()
+    if not pins:
+        return [
+            {"name": name, "status": "unavailable",
+             "detail": "Scanner version pin configuration is missing; nothing was run."}
+            for name in specs
+            if selected is None or name in selected
+        ]
     results = []
     for name, args in specs.items():
         if selected is not None and name not in selected:
             continue
         executable = shutil.which(name)
-        if not executable and name in native_tools.REPOSITORIES:
+        if not executable and name in REPOSITORIES:
             try:
-                executable = str(native_tools.install(name, pins[name], timeout=timeout, offline=offline or tools_only))
-            except native_tools.InstallError as error:
+                executable = str(install(name, pins[name], timeout=timeout, offline=offline or tools_only))
+            except InstallError as error:
                 results.append({"name": name, "status": "unavailable", "detail": str(error)})
                 continue
             except OSError:
@@ -152,6 +181,11 @@ def scanner_checks(
         if tools_only:
             results.append({"name": name, "status": "passed", "version": pins[name],
                             "detail": "Installed version matches pin; scan NOT run."})
+        elif name in RULE_FILES and not (CONFIG / RULE_FILES[name]).is_file():
+            # gitleaks/semgrep scan with the repository's own rule file. Without it the tool would
+            # either fail confusingly or, worse, run with defaults nobody reviewed.
+            results.append({"name": name, "status": "unavailable",
+                            "detail": "Local scanner rule file is missing; scan NOT run."})
         else:
             results.append({**check(name, [executable, *args], env, timeout), "version": pins[name]})
     return results
@@ -218,7 +252,7 @@ def drafnir_response(command: list[str], env: dict[str, str], timeout: int) -> d
     return response
 
 
-def source_operation(args: argparse.Namespace, env: dict[str, str]) -> dict:
+def source_operation(args: Options, env: dict[str, str]) -> dict:
     """Use Drafnir itself for persistent source registration and cached discovery."""
     timeout = args.timeouts.get("drafnir", args.timeout)
     executable = managed_drafnir(env, timeout, offline=args.offline)
@@ -359,94 +393,112 @@ def write_reports(report: dict, directory: Path | None = None) -> None:
             Path(temporary).unlink(missing_ok=True)
 
 
-def positive_seconds(value: str) -> int:
+def positive_seconds(value: str) -> float:
+    """Parse a bounded timeout; a bad value is a usage error."""
     try:
         seconds = int(value)
     except ValueError as error:
-        raise argparse.ArgumentTypeError("Expected positive whole seconds.") from error
+        raise ValueError("Expected positive whole seconds.") from error
     if not 1 <= seconds <= 86_400:
-        raise argparse.ArgumentTypeError("Timeout must be between 1 and 86400 seconds.")
+        raise ValueError("Timeout must be between 1 and 86400 seconds.")
     return seconds
 
 
-def select_checks(parser: argparse.ArgumentParser, values: list[str] | None) -> set[str]:
+def select_checks(values: list[str] | None) -> set[str]:
+    """Resolve repeated comma-separated check IDs; unknown or empty names are a usage error."""
     names = [name.strip() for value in (values or []) for name in value.split(",")]
     if any(not name or name not in CHECKS for name in names):
-        parser.error("Unknown or empty check name; use --list-checks for valid IDs.")
+        raise ValueError("Unknown or empty check name; use --list-checks for valid IDs.")
     return set(names)
 
 
-def parse_args(argv: list[str] | None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--version", action="version", version=f"review.py {VERSION}")
-    parser.add_argument("--base", help="Explicit local base revision (required for reviews); never auto-fetched")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--list-checks", action="store_true", help="List check IDs without executing anything")
-    mode.add_argument("--check-tools", action="store_true", help="Check selected scanner versions and runtimes only")
-    mode.add_argument("--add-source", metavar="URL", help="Install Drafnir and register a pinned skill source")
-    mode.add_argument("--list-skills", action="store_true", help="List skills from sources saved by Drafnir")
-    mode.add_argument("--get-skill", metavar="NAME", help="Install/use Drafnir to fetch a pinned external skill")
-    mode.add_argument("--dry-run", action="store_true", help="Plan checks without executing checks or fetching skills")
-    selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--only", action="append", metavar="IDS", help="Comma-separated check IDs; repeatable")
-    selection.add_argument("--skip", action="append", metavar="IDS", help="Explicitly skip checks; repeatable")
-    parser.add_argument("--timeout", type=positive_seconds, default=300, help="Per-check seconds (default 300)")
-    parser.add_argument("--check-timeout", action="append", default=[], metavar="ID=SECONDS",
-                        help="Override timeout for a check or drafnir; duplicate IDs rejected")
-    parser.add_argument("--fail-fast", action="store_true", help="Stop after a failed/unavailable check")
-    parser.add_argument("--offline", action="store_true",
-                        help="Forbid native tool downloads and Drafnir fetching; not an OS network sandbox")
-    parser.add_argument("--format", choices=("text", "json"), default="text", help="Console output format")
-    parser.add_argument("--output-dir", help="Report directory under ignored build/ (default build/review)")
-    parser.add_argument("--fetch-skill", action="store_true",
-                        help="Install pinned Drafnir if needed, then fetch the selected pinned skill")
-    parser.add_argument("--skill-source")
-    parser.add_argument("--skill-ref")
-    parser.add_argument("--skill-name")
-    args = parser.parse_args(argv)
-    args.selected = select_checks(parser, args.only) if args.only else set(CHECKS)
-    args.selected -= select_checks(parser, args.skip)
-    args.timeouts = {}
-    for entry in args.check_timeout:
+@dataclass(frozen=True)
+class Options:
+    """One review run's inputs. A record, not a parser: the dispatcher owns the flags."""
+
+    base: str | None
+    selected: frozenset[str]
+    timeouts: dict[str, float]
+    timeout: float
+    fail_fast: bool
+    offline: bool
+    format: str
+    output_dir: str | None
+    list_checks: bool
+    check_tools: bool
+    add_source: str | None
+    list_skills: bool
+    get_skill: str | None
+    dry_run: bool
+    fetch_skill: bool
+    skill_source: str | None
+    skill_ref: str | None
+    skill_name: str | None
+
+
+def _options(
+    *,
+    base: str | None = None,
+    list_checks: bool = False,
+    check_tools: bool = False,
+    add_source: str | None = None,
+    list_skills: bool = False,
+    get_skill: str | None = None,
+    dry_run: bool = False,
+    only: list[str] | None = None,
+    skip: list[str] | None = None,
+    timeout: float = 300,
+    check_timeout: list[str] | tuple[str, ...] = (),
+    fail_fast: bool = False,
+    offline: bool = False,
+    format: str = "text",
+    output_dir: str | None = None,
+    fetch_skill: bool = False,
+    skill_source: str | None = None,
+    skill_ref: str | None = None,
+    skill_name: str | None = None,
+) -> Options:
+    """Validate one run's inputs. Every message here is a usage error the caller reports as exit 2."""
+    selected = select_checks(only) if only else set(CHECKS)
+    selected -= select_checks(skip)
+    timeouts: dict[str, float] = {}
+    for entry in check_timeout:
         name, separator, value = entry.partition("=")
-        if not separator or name not in {*CHECKS, "drafnir"} or name in args.timeouts:
-            parser.error("--check-timeout requires a unique valid ID=SECONDS entry.")
+        if not separator or name not in {*CHECKS, "drafnir"} or name in timeouts:
+            raise ValueError("--check-timeout requires a unique valid ID=SECONDS entry.")
         try:
-            args.timeouts[name] = positive_seconds(value)
-        except argparse.ArgumentTypeError as error:
-            parser.error(str(error))
-    if args.add_source:
-        if args.offline or args.fetch_skill or args.skill_source or args.skill_name or not args.skill_ref:
-            parser.error("--add-source requires --skill-ref and conflicts with offline/other skill flags.")
-        try:
-            validate_skill(args.add_source, args.skill_ref, "source")
+            timeouts[name] = positive_seconds(value)
         except ValueError as error:
-            parser.error(str(error))
-    elif args.get_skill:
-        if args.offline or args.fetch_skill or args.skill_name or not args.skill_source or not args.skill_ref:
-            parser.error("--get-skill requires --skill-source/--skill-ref and conflicts with offline/fetch-skill.")
-        try:
-            validate_skill(args.skill_source, args.skill_ref, args.get_skill)
-        except ValueError as error:
-            parser.error(str(error))
+            raise ValueError(str(error)) from None
+    if add_source:
+        if offline or fetch_skill or skill_source or skill_name or not skill_ref:
+            raise ValueError("--add-source requires --skill-ref and conflicts with offline/other skill flags.")
+        validate_skill(add_source, skill_ref, "source")
+    elif get_skill:
+        if offline or fetch_skill or skill_name or not skill_source or not skill_ref:
+            raise ValueError("--get-skill requires --skill-source/--skill-ref and conflicts with offline/fetch-skill.")
+        validate_skill(skill_source, skill_ref, get_skill)
     else:
-        skill_args = [args.skill_source, args.skill_ref, args.skill_name]
-        if (args.fetch_skill and not all(skill_args)) or (not args.fetch_skill and any(skill_args)):
-            parser.error("--fetch-skill requires --skill-source, --skill-ref and --skill-name together")
-        if args.fetch_skill and (args.offline or args.list_checks or args.check_tools or args.list_skills):
-            parser.error("Skill fetching conflicts with offline/list/tools mode.")
-        if args.fetch_skill:
-            try:
-                validate_skill(*skill_args)
-            except ValueError as error:
-                parser.error(str(error))
-    source_mode = args.add_source or args.list_skills or args.get_skill
-    if not (args.list_checks or args.check_tools or source_mode) and not args.base:
-        parser.error("--base is required for review and dry-run modes.")
-    return args
+        skill_args = [skill_source, skill_ref, skill_name]
+        if (fetch_skill and not all(skill_args)) or (not fetch_skill and any(skill_args)):
+            raise ValueError("--fetch-skill requires --skill-source, --skill-ref and --skill-name together")
+        if fetch_skill and (offline or list_checks or check_tools or list_skills):
+            raise ValueError("Skill fetching conflicts with offline/list/tools mode.")
+        if fetch_skill:
+            validate_skill(*skill_args)
+    source_mode = add_source or list_skills or get_skill
+    if not (list_checks or check_tools or source_mode) and not base:
+        raise ValueError("--base is required for review and dry-run modes.")
+    return Options(
+        base=base, selected=frozenset(selected), timeouts=timeouts, timeout=timeout,
+        fail_fast=fail_fast, offline=offline, format=format, output_dir=output_dir,
+        list_checks=list_checks, check_tools=check_tools, add_source=add_source,
+        list_skills=list_skills, get_skill=get_skill, dry_run=dry_run,
+        fetch_skill=fetch_skill, skill_source=skill_source, skill_ref=skill_ref, skill_name=skill_name,
+    )
 
 
-def execute_checks(args: argparse.Namespace, scope: dict, env: dict[str, str]) -> list[dict]:
+def execute_checks(args: Options, scope: dict, env: dict[str, str]) -> list[dict]:
     results = []
     halted = False
     if args.fetch_skill:
@@ -475,7 +527,7 @@ def execute_checks(args: argparse.Namespace, scope: dict, env: dict[str, str]) -
                     "diff": ["git", "diff", "--check", scope["merge_base_sha"], "--"],
                     "python-tests": [sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests",
                                      "-p", "test_*.py"],
-                    "assets": [sys.executable, "-m", "scripts.validation.validate_assets"],
+                    "assets": [sys.executable, "-m", "scripts", "validate-assets"],
                     "node-tests": [shutil.which("node") or "node", "--test", *map(str, node_files)],
                 }
                 if identifier == "node-tests" and (not shutil.which("node") or not node_files):
@@ -487,8 +539,9 @@ def execute_checks(args: argparse.Namespace, scope: dict, env: dict[str, str]) -
     return results
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
+def run(**kwargs) -> int:
+    """Run one review; 0 every selected check passed, 1 a check failed, 2 it could not run."""
+    args = _options(**kwargs)
     if args.list_checks:
         if args.format == "json":
             print(json.dumps({"checks": [{"id": key, "name": value} for key, value in CHECKS.items()]}))
@@ -513,12 +566,16 @@ def main(argv: list[str] | None = None) -> int:
         directory = output_directory(args.output_dir)
         scope = ({"head_sha": "not inspected", "merge_base_sha": "not inspected"}
                  if args.check_tools else comparison(args.base))
-        if not SKILL.is_file():
-            raise ValueError("Local review skill is missing.")
         checks = execute_checks(args, scope, env)
         code = report_exit(checks)
-        project_skill = {"path": str(SKILL.relative_to(ROOT)),
-                         "sha256": hashlib.sha256(SKILL.read_bytes()).hexdigest()}
+        # The project skill is agent documentation, not a scanner. A checkout without it must still
+        # report what it could not do instead of failing the whole run as a setup error.
+        skill_bytes = SKILL.read_bytes() if SKILL.is_file() else None
+        project_skill = {
+            "path": str(SKILL.relative_to(ROOT)),
+            "sha256": hashlib.sha256(skill_bytes).hexdigest() if skill_bytes is not None else None,
+            "available": skill_bytes is not None,
+        }
         selected_skill = dict(project_skill)
         fetched = next((item for item in checks if item["name"] == "drafnir" and item["status"] == "passed"), None)
         if fetched:
@@ -557,5 +614,169 @@ def main(argv: list[str] | None = None) -> int:
     return code
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+# --- pinned native tools --------------------------------------------------------------------
+#
+# The scanners this harness installs are the harness's business: nothing else in the repository
+# downloads a binary, and splitting the installer out meant two modules to read for one rule
+# ("a tool is used only if its pinned checksum matches"). It never runs a shell installer and
+# never writes outside the review tool directory.
+
+MANIFEST = ROOT / "tooling/review/native-tools.json"
+REPOSITORIES = {"gitleaks": "gitleaks/gitleaks", "actionlint": "rhysd/actionlint"}
+MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+MAX_BINARY_BYTES = 64 * 1024 * 1024
+
+
+class InstallError(ValueError):
+    """A sanitized error safe to include in review reports."""
+
+
+def platform_key() -> str:
+    system = platform.system().lower()
+    machine = platform.machine().lower()
+    arch = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}.get(machine)
+    if system not in {"linux", "darwin", "windows"} or arch is None:
+        raise InstallError("Native scanner auto-install does not support this OS/architecture.")
+    return f"{system}-{arch}"
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download(url: str, destination: Path, timeout: int) -> None:
+    """Anonymous HTTPS download, bounded by bytes and wall time; no GitHub credentials."""
+    deadline = time.monotonic() + timeout
+    request = urllib.request.Request(url, headers={"User-Agent": "repo001-local-review"})
+    try:
+        with urllib.request.urlopen(request, timeout=min(timeout, 30)) as response, destination.open("wb") as stream:
+            total = 0
+            while True:
+                if time.monotonic() >= deadline:
+                    raise InstallError("Native scanner download timed out.")
+                block = response.read(128 * 1024)
+                if not block:
+                    break
+                total += len(block)
+                if total > MAX_ARCHIVE_BYTES:
+                    raise InstallError("Native scanner archive exceeds the download limit.")
+                stream.write(block)
+    except (OSError, urllib.error.URLError, TimeoutError) as error:
+        raise InstallError("Native scanner download failed; network policy may block release assets.") from error
+
+
+def binary_bytes(archive: Path, tool: str, windows: bool) -> bytes:
+    """Read only one bounded regular executable; never extract archive paths or links."""
+    wanted = tool + (".exe" if windows else "")
+    found = []
+    try:
+        if windows:
+            with zipfile.ZipFile(archive) as package:
+                members = package.infolist()
+                if len(members) > 256:
+                    raise InstallError("Native scanner archive has too many entries.")
+                for member in members:
+                    if member.filename != wanted:
+                        continue
+                    mode = member.external_attr >> 16
+                    if (stat.S_IFMT(mode) not in (0, stat.S_IFREG) or member.is_dir()
+                            or member.file_size > MAX_BINARY_BYTES):
+                        raise InstallError("Native scanner executable is not a bounded regular file.")
+                    with package.open(member) as stream:
+                        found.append(stream.read(MAX_BINARY_BYTES + 1))
+        else:
+            with tarfile.open(archive, mode="r|gz") as package:
+                total = 0
+                for index, member in enumerate(package):
+                    total += member.size
+                    if index >= 256 or total > 2 * MAX_ARCHIVE_BYTES:
+                        raise InstallError("Native scanner archive exceeds extraction limits.")
+                    if member.name != wanted:
+                        continue
+                    if not member.isfile() or member.size > MAX_BINARY_BYTES:
+                        raise InstallError("Native scanner executable is not a bounded regular file.")
+                    stream = package.extractfile(member)
+                    if stream is None:
+                        raise InstallError("Native scanner executable could not be read.")
+                    with stream:
+                        found.append(stream.read(MAX_BINARY_BYTES + 1))
+    except (tarfile.TarError, zipfile.BadZipFile, EOFError) as error:
+        raise InstallError("Native scanner archive is malformed.") from error
+    if len(found) != 1 or not found[0] or len(found[0]) > MAX_BINARY_BYTES:
+        raise InstallError("Native scanner archive must contain exactly one bounded executable.")
+    return found[0]
+
+
+def install(tool: str, version: str, *, timeout: int, offline: bool = False) -> Path:
+    if tool not in REPOSITORIES or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise InstallError("Unknown native scanner or invalid version.")
+    key = platform_key()
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise InstallError("Invalid native scanner manifest.")
+    spec = manifest.get(tool)
+    if not isinstance(spec, dict) or spec.get("version") != version:
+        raise InstallError("Native scanner manifest does not match version pin.")
+    platforms = spec.get("platforms")
+    if not isinstance(platforms, dict):
+        raise InstallError("Invalid native scanner platform map.")
+    entry = platforms.get(key)
+    if not isinstance(entry, dict):
+        raise InstallError("No pinned native scanner release for this platform.")
+    digest, url = entry.get("sha256"), entry.get("url")
+    system, arch = key.split("-")
+    vendor_arch = "x64" if tool == "gitleaks" and arch == "amd64" else arch
+    suffix = "zip" if system == "windows" else "tar.gz"
+    expected_url = (f"https://github.com/{REPOSITORIES[tool]}/releases/download/v{version}/"
+                    f"{tool}_{version}_{system}_{vendor_arch}.{suffix}")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or url != expected_url:
+        raise InstallError("Native scanner archive URL or checksum pin is invalid.")
+    tooling = ROOT / ".tooling"
+    directory = tooling / "review/native" / f"{tool}-{version}-{key}"
+    if tooling.is_symlink() or not directory.resolve().is_relative_to(tooling.resolve()):
+        raise InstallError("Unsafe native scanner cache directory.")
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    lock = directory / "install.lock"
+    try:
+        descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError as error:
+        raise InstallError("Native scanner cache is locked; inspect before removing stale locks.") from error
+    os.close(descriptor)
+    temporary = None
+    try:
+        archive = directory / "archive"
+        if archive.is_symlink():
+            raise InstallError("Native scanner archive must not be a symlink.")
+        if not archive.is_file() or archive.stat().st_size > MAX_ARCHIVE_BYTES or sha256(archive) != digest:
+            if offline:
+                raise InstallError("No verified native scanner archive cached; offline mode forbids downloads.")
+            descriptor, path = tempfile.mkstemp(prefix=".download-", dir=directory)
+            os.close(descriptor)
+            temporary = Path(path)
+            download(url, temporary, timeout)
+            if temporary.stat().st_size > MAX_ARCHIVE_BYTES or sha256(temporary) != digest:
+                raise InstallError("Native scanner archive checksum mismatch; nothing executed.")
+            os.replace(temporary, archive)
+        contents = binary_bytes(archive, tool, system == "windows")
+        executable = directory / (tool + (".exe" if system == "windows" else ""))
+        # Recheck executable against the independently pinned archive on every reuse.
+        if (executable.is_symlink() or not executable.is_file()
+                or sha256(executable) != hashlib.sha256(contents).hexdigest()):
+            descriptor, path = tempfile.mkstemp(prefix=".binary-", dir=directory)
+            try:
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(contents)
+                os.chmod(path, 0o700)
+                os.replace(path, executable)
+            finally:
+                Path(path).unlink(missing_ok=True)
+        executable.chmod(0o700)
+        return executable
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+        lock.unlink(missing_ok=True)

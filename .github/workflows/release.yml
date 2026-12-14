@@ -1,10 +1,27 @@
 name: Worker (Main)
 
-# Pushes and PRs run the deterministic Python test suite (PRs additionally run
-# full CI; pushes to main also mirror changed JSON datasets to the public CDN).
-# Manual dispatch exposes dataset updates and CI + public JSON sync (default off),
-# plus opt-in private CI diagnostic artifacts. Android release publication is
-# deliberately absent: no release allocator, signing-secret access, or publisher.
+# Four stages, each a precondition for the next:
+#
+#     assets  ->  ci  ->  build  ->  release
+#     datasets    the app   the app    upload: release page
+#     (test,      before   built,     and private data
+#      build,     it is    hardening  server
+#      commit,    built    verified
+#      upload)
+#
+# Nothing downstream runs once its upstream stage fails, so an invalid dataset cannot
+# reach an app build, and an app that fails its tests or its hardening gate cannot
+# reach a release page.
+#
+# What each event runs:
+#
+#   pull_request       assets (tooling tests + validator) -> ci -> build (debug APK)
+#   push to main       assets; the CDN mirror inside it runs when JSON datasets or the
+#                      sync tooling changed
+#   workflow_dispatch  whatever was ticked: assets reloads the datasets, ci/build run
+#                      the app, release uploads
+#
+# Every dispatch input is off by default: a bare dispatch tests, it publishes nothing.
 
 on:
   push:
@@ -17,7 +34,12 @@ on:
         required: true
         default: false
       ci_and_sync_cdn:
-        description: Run CI (tests, lint, debug build) and mirror validated JSON datasets to heighxomium/repo.cdn
+        description: Run ci + build (tests, lint, debug/release assembly, hardening) and mirror validated JSON datasets to heighxomium/repo.cdn
+        type: boolean
+        required: true
+        default: false
+      publish_release:
+        description: Publish the built APK/AAB to the GitHub release page and the dataset generation to the private data server (needs ci_and_sync_cdn)
         type: boolean
         required: true
         default: false
@@ -36,16 +58,31 @@ permissions:
   contents: read
 
 jobs:
-  # Moved from update-dataset.yml: runs on pushes and PRs; skipped on manual
-  # dispatch, where the selected stages run their own tests inline instead.
-  python-tests:
-    if: github.event_name != 'workflow_dispatch'
+
+  # ---------------------------------------------------------------------------
+  # Stage 1: assets — the datasets. Test the tooling, build and validate the
+  # datasets on a dispatch, commit them to main, then mirror the validated JSON to
+  # the public CDN. Every dataset decision lives in this stage; no app stage writes
+  # an asset.
+  assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 45: the image stage downloads the full icon catalogue on top of the per-hero
+    # text passes, and the CDN mirror runs after both.
+    timeout-minutes: 45
+    permissions:
+      contents: write
 
     steps:
-      - name: Check out repository
+      - name: Require dispatch from main
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run the manual dataset update from main; successful updates are committed directly to main."
+          exit 1
+
+      - name: Check out the repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -58,52 +95,14 @@ jobs:
       - name: Lint the Python tooling
         run: ruff check scripts
 
-      - name: Run Python unit tests
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
-
-      - name: Validate bundled assets
-        run: python3 -m scripts.validation.validate_assets
-
-  update-datasets:
-    # Manual dataset refresh only; contacts Rone and pushes the validated result
-    # to main (two commits: image datasets first, text datasets second — so every
-    # pushed state validates). One task covers both dataset families (docs/main/
-    # pipeline.md): the Python suite gates, then the
-    # text stages (rankings, per-hero enrichment, Academy) and the image stage
-    # (scripts/datasets/build_image_assets.py), each per-stage left-untouched on failure.
-    # Kept self-contained (its own test + validation gates) so it does not depend
-    # on the push/PR python-tests job above. 30 minutes: the image stage downloads
-    # the full icon catalogue on top of the per-hero text passes.
-    if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-
-    steps:
-      - name: Require dispatch from main
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::Run the manual dataset update from main; successful updates are committed directly to main."
-          exit 1
-
-      - name: Check out the dispatched main commit
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Run Python unit tests
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
+      - name: Run the Python unit tests
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: Validate bundled assets (pre-flight)
-        run: python3 -m scripts.validation.validate_assets
+        run: python3 -m scripts validate-assets
 
       - name: Fetch Rone all-ranks / 7-day data and build the asset
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         # Bounded, verified failure: the step keeps its own exit code visible in the
         # log and in the annotations, but one unreachable upstream must not abort the
         # whole refresh (both Rone hosts are external and have failed independently).
@@ -112,7 +111,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          if python3 -m scripts.datasets.build_hero_rankings --fetch; then
+          if python3 -m scripts build-hero-rankings --fetch; then
             echo "rankings stage: ok"
           else
             status=$?
@@ -121,42 +120,45 @@ jobs:
           fi
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: |
           set -uo pipefail
           for stage in detail matchups trends; do
             echo "::group::build_hero_enrichment --stage $stage"
-            if python3 -m scripts.datasets.build_hero_enrichment --stage "$stage" --fetch; then
+            if python3 -m scripts build-hero-enrichment --stage "$stage" --fetch; then
               echo "stage $stage: ok"
             else
               echo "::warning::stage $stage failed; its file was left untouched"
             fi
             echo "::endgroup::"
           done
-          python3 -m scripts.datasets.build_hero_enrichment --stage audit --fetch || \
+          python3 -m scripts build-hero-enrichment --stage audit --fetch || \
             echo "::warning::roster/lane audit failed; it writes no files"
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: |
           set -uo pipefail
           for stage in reference equipment buildpath heroes; do
             echo "::group::build_academy_assets --stage $stage"
-            if python3 -m scripts.datasets.build_academy_assets --stage "$stage" --fetch; then
+            if python3 -m scripts build-academy-assets --stage "$stage" --fetch; then
               echo "stage $stage: ok"
             else
               echo "::warning::academy stage $stage failed; its file was left untouched"
             fi
             echo "::endgroup::"
           done
-          python3 -m scripts.datasets.build_academy_assets --stage audit --fetch || \
+          python3 -m scripts build-academy-assets --stage audit --fetch || \
             echo "::warning::academy roster audit failed; it writes no files"
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         run: |
           set -uo pipefail
           echo "::group::build_image_assets --stage all --fetch"
-          if python3 -m scripts.datasets.build_image_assets --stage all --fetch; then
+          if python3 -m scripts build-image-assets --stage all --fetch; then
             echo "image datasets: ok"
           elif [ -f app/src/main/assets/icons/manifest.json ]; then
             # Once icons have shipped, silently skipping a broken image build would
@@ -169,11 +171,13 @@ jobs:
           echo "::endgroup::"
 
       - name: Validate bundled assets (after build)
-        run: python3 -m scripts.validation.validate_assets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        run: python3 -m scripts validate-assets
 
       # Two commits, media first: a state with icons but no icon references always
       # validates, so the text commit can never land on a broken tree.
       - name: Commit image datasets directly to main
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -191,6 +195,7 @@ jobs:
           fi
 
       - name: Commit validated dataset directly to main
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         run: |
           set -euo pipefail
           git add -- app/src/main/assets/heroes/ranking.json \
@@ -207,16 +212,111 @@ jobs:
           git commit -m "Update Rone hero datasets"
           git push origin HEAD:refs/heads/main
 
+      - name: Check out source repository
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn))
+        uses: actions/checkout@v7
+        with:
+          # When update_assets ran, mirror the freshly committed main tip.
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
+          path: source
+          fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
+          persist-credentials: false
+
+      - name: Check whether JSON datasets or sync tooling changed (push only)
+        id: scope
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: source
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            echo "Base commit unavailable locally; proceeding with idempotent CDN sync check."
+            echo "should_sync=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- ':(glob)app/src/main/assets/**/*.json' 'scripts/delivery/sync_cdn_assets.py')
+          if [ -n "$changed" ]; then
+            echo "JSON dataset or sync script changed on main; syncing public CDN."
+            echo "$changed"
+            echo "should_sync=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No JSON dataset or sync script changes on this push; skipping CDN sync."
+            echo "should_sync=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require CDN_SYNC_TOKEN secret
+        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
+        env:
+          CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
+        run: |
+          if [ -z "$CDN_SYNC_TOKEN" ]; then
+            echo "::error::Secret CDN_SYNC_TOKEN is not configured. Add a fine-grained PAT scoped only to heighxomium/repo.cdn (Contents: Read and write) in repository Actions secrets."
+            exit 1
+          fi
+
+      # Self-contained gate so unchecking CI cannot publish invalid JSON datasets.
+      - name: Validate bundled JSON assets and sync tooling
+        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
+        working-directory: source
+        run: |
+          python3 -m unittest scripts.tests.test_sync_cdn_assets
+          python3 -m scripts validate-assets
+
+      - name: Check out public CDN repository
+        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
+        uses: actions/checkout@v7
+        with:
+          repository: heighxomium/repo.cdn
+          ref: main
+          token: ${{ secrets.CDN_SYNC_TOKEN }}
+          path: cdn
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Mirror validated JSON datasets into repo.001/datasets
+        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 source/scripts/delivery/sync_cdn_assets.py \
+            --source source/app/src/main/assets \
+            --target-repo cdn \
+            --prefix repo.001/datasets \
+            --print-commit-message > "$RUNNER_TEMP/cdn-commit-msg.txt"
+
+      - name: Commit and push updated JSON datasets
+        if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
+        working-directory: cdn
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- repo.001/datasets
+          if git diff --cached --quiet; then
+            echo "Public CDN datasets are already up to date; nothing to commit."
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -F "$RUNNER_TEMP/cdn-commit-msg.txt"
+          git push origin HEAD:refs/heads/main
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: ci — the app before it is built. Kotlin unit tests and the lint pass
+  # only; assembling an installable artifact belongs to `build`, so a failing test
+  # never costs a debug assembly.
   ci:
-    needs: update-datasets
-    # PRs always get CI (update-datasets is skipped there). On manual runs, honor
-    # the CI + CDN sync checkbox, but only after a selected dataset update succeeded.
+    needs: assets
+    # A broken dataset stops the pipeline here. The app stages run for pull requests
+    # and for a dispatch that ticked ci_and_sync_cdn.
     if: >-
       always() &&
-      (needs.update-datasets.result == 'success' || needs.update-datasets.result == 'skipped') &&
+      needs.assets.result == 'success' &&
       (github.event_name == 'pull_request' || inputs.ci_and_sync_cdn)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -230,21 +330,6 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
-      # The whole Python suite, not a subset: this job is the first one to run against a
-      # freshly committed dataset (after `update_assets`), so producer tests that read the
-      # bundled sidecars must run here too (run #302: three validator tests were seed-bound
-      # and only surfaced after the first real enrichment).
-      - name: Lint the Python tooling
-        run: |
-          python3 -m pip install --disable-pip-version-check "ruff==0.17.6"
-          ruff check scripts
-
-      - name: Test producers, asset validator, CDN sync, and hardening tooling
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
-
-      - name: Validate bundled JSON & portrait assets
-        run: python3 -m scripts.validation.validate_assets
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -273,12 +358,14 @@ jobs:
       # On failure the tail of the log is echoed as workflow annotations so the error
       # is visible on the check run itself, not only in the (sometimes unreachable)
       # raw job log.
-      - name: Unit tests, lint and debug build
+      - name: Unit tests and lint
+        env:
+          TASKS: ":app:testDebugUnitTest :app:lintDebug"
         run: |
           set -o pipefail
           # `if` is errexit-exempt (this script runs under bash -e), so a failing
           # Gradle lands in the else branch instead of aborting the whole step.
-          if ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+          if ./gradlew --no-daemon $TASKS 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
             exit 0
           else
             status=$?
@@ -297,6 +384,162 @@ jobs:
           done < "$RUNNER_TEMP/gradle-errors.txt"
           exit "$status"
 
+  # ---------------------------------------------------------------------------
+  # Stage 3: build — the app is built here, hardening included. A debug APK keeps
+  # the compile signal on every pull request; a publish run also assembles the
+  # release APK and the AAB, stamps the version, and puts that APK through the
+  # hardening verifier before anything may be published.
+
+      # The same renderer `build` runs, against the reports this job actually left behind:
+      # lint findings and unit-test totals. Storage-free, and it never changes the job's
+      # conclusion (scripts/ci/ci_summary.py).
+      - name: Summarise unit tests and lint
+        if: always()
+        run: python3 -m scripts ci-summary >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: ci
+    if: always() && needs.ci.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      code: ${{ steps.version.outputs.code }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # When a dataset update ran, test the freshly committed main tip rather
+          # than the pre-update commit this run was dispatched at.
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # The tag and the versionCode come from one place, so the tag on the release page
+      # and the versionName inside the APK can never disagree. The documented shape is
+      # v.<YYYY.MMDD>.<run number>.<run id>, with versionCode = YYMMDD * 1000 + min(run, 999).
+      - name: Stamp the release version
+        id: version
+        if: inputs.publish_release
+        shell: bash
+        run: |
+          set -euo pipefail
+          run=${{ github.run_number }}
+          if [ "$run" -gt 999 ]; then run=999; fi
+          version="v.$(date -u +%Y).$(date -u +%m%d).${{ github.run_number }}.${{ github.run_id }}"
+          code=$(( 10#$(date -u +%y%m%d) * 1000 + run ))
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Stamping $version ($code)"
+
+      # The committed keystore in app/keystore/ is the public TEST key: it proves a build
+      # verifies, and nothing more. A publishable build needs the real upload key, which
+      # this repository does not store. This step materialises it from a secret and
+      # exports KEYSTORE_PATH for Gradle. Without the secret the build stays test-signed
+      # and `release` refuses to publish it.
+      - name: Prepare the release keystore
+        if: inputs.publish_release
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "No upload keystore configured; this release build will be test-signed and can never be published."
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release-upload.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.jks" >> "$GITHUB_ENV"
+          echo "Upload keystore materialised; the release build will use it."
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Pin every component the build needs for a deterministic SDK. setup-android@v4
+      # defaults to `platform-tools` only, so build-tools and the platform must be
+      # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
+      # (`android-37` does not exist). The NDK and CMake build the native integrity
+      # sentinel (app/src/main/cpp/, docs/main/hardening.md §5); the versions must match
+      # ndkVersion / the cmake version in app/build.gradle.kts.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.2.12479018 cmake;3.22.1"
+
+      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      # Debug builds need no keystore: AGP signs them with its default debug key.
+      # On failure the tail of the log is echoed as workflow annotations so the error
+      # is visible on the check run itself, not only in the (sometimes unreachable)
+      # raw job log.
+      - name: Build the app
+        env:
+          TASKS: ${{ inputs.publish_release && ':app:assembleDebug :app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+        run: |
+          set -o pipefail
+          # `if` is errexit-exempt (this script runs under bash -e), so a failing
+          # Gradle lands in the else branch instead of aborting the whole step.
+          # Only a release build carries a version stamp; an empty -PreleaseVersionName
+          # would fail Gradle's paired-input validation on a debug-only run.
+          version_args=()
+          if [ -n "${VERSION:-}" ]; then
+            version_args+=("-PreleaseVersionName=$VERSION" "-PreleaseVersionCode=$VERSION_CODE")
+          fi
+          if ./gradlew --no-daemon $TASKS ${version_args[@]+"${version_args[@]}"} 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          echo "::error::Gradle failed with exit code $status. Key log lines:"
+          {
+            # Failing unit tests, parsed from the JUnit XML Gradle leaves behind.
+            python3 -c 'import glob, xml.etree.ElementTree as ET; [print("e: TEST FAILED", tc.get("classname") + "." + tc.get("name") + ":", ((fail.get("message") or fail.text or "").strip().splitlines() or [""])[0]) for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml") for tc in ET.parse(f).getroot().iter("testcase") for fail in list(tc.iter("failure")) + list(tc.iter("error"))]' 2>/dev/null
+            # Compiler errors and task failures straight from the log.
+            grep -E '^(e: |w: |> Task .* FAILED|FAILURE:|.* FAILED$)' "$RUNNER_TEMP/gradle.log" | tail -n 12
+          } > "$RUNNER_TEMP/gradle-errors.txt" || true
+          while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}
+            escaped=${escaped//$'\r'/'%0D'}
+            echo "::error::${escaped}"
+          done < "$RUNNER_TEMP/gradle-errors.txt"
+          exit "$status"
+
+      - name: Verify the hardening lanes on the release APK
+        if: inputs.publish_release
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk=$(ls -1 app/build/outputs/apk/release/*.apk | head -1)
+          args=()
+          if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
+            # With the real certificate pinned in the build the signer check joins the
+            # gate: a test-signed APK reports the public test key and fails.
+            args+=(--require-signer-pin)
+          fi
+          python3 -m scripts hardening-lanes verify-apk "$apk" \
+            --mapping app/build/outputs/mapping/release/mapping.txt \
+            --report build/hardening/report.json "${args[@]}"
+
       # Storage-free diagnostics. The artifact upload below is opt-in because this
       # repository's artifact storage quota is exhausted (every upload annotated
       # `Failed to CreateArtifact`), so the facts a reader wants after a run — test
@@ -306,7 +549,7 @@ jobs:
       # conclusion (scripts/ci/ci_summary.py, pinned by scripts/tests/test_ci_summary.py).
       - name: Summarise tests, lint and the debug APK
         if: always()
-        run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -m scripts ci-summary >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test, lint & debug artifacts
         # Opt-in (see the upload_ci_artifacts input): with the quota exhausted this step
@@ -328,138 +571,161 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: warn
 
-  sync_cdn:
-    needs: [python-tests, update-datasets, ci]
-    # Mirrors validated JSON dataset files (main only; no *.webp images — the
-    # media lane stays a later phase) into heighxomium/repo.cdn under
-    # repo.001/datasets/. Runs after CI on manual dispatch
-    # (update-datasets -> ci -> sync_cdn -> build-release), and after
-    # python-tests on pushes to main when JSON datasets or sync tooling change.
+  # ---------------------------------------------------------------------------
+  # Stage 4: release — the two uploads. The hardening gate runs again on the exact
+  # bytes that ship, and each upload is refused rather than approximated when its
+  # prerequisites are missing.
+  release:
+    needs: build
     if: >-
       always() &&
-      (
-        (
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' &&
-          needs.python-tests.result == 'success'
-        ) ||
-        (
-          github.event_name == 'workflow_dispatch' &&
-          inputs.ci_and_sync_cdn &&
-          (
-            (inputs.update_datasets && needs.update-datasets.result == 'success') ||
-            (!inputs.update_datasets && needs.update-datasets.result == 'skipped')
-          ) &&
-          (
-            needs.ci.result == 'success'
-          )
-        )
-      )
+      needs.build.result == 'success' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.publish_release
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency:
-      group: sync-cdn
-      cancel-in-progress: false
+    timeout-minutes: 45
+    # Creating the release entry writes to this repository; the dataset upload
+    # authenticates with its own service key and needs no repository permission.
+    permissions:
+      contents: write
 
     steps:
-      - name: Require main branch
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::CDN sync only publishes merged datasets from main (current ref: ${GITHUB_REF})."
-          exit 1
-
-      - name: Check out source repository
+      - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # When update_assets ran, mirror the freshly committed main tip.
+          # When a dataset update ran, test the freshly committed main tip rather
+          # than the pre-update commit this run was dispatched at.
           ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
-          path: source
-          fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
-          persist-credentials: false
-
-      - name: Check whether JSON datasets or sync tooling changed (push only)
-        id: scope
-        if: github.event_name == 'push'
-        working-directory: source
-        shell: bash
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-            echo "Base commit unavailable locally; proceeding with idempotent CDN sync check."
-            echo "should_sync=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- ':(glob)app/src/main/assets/**/*.json' 'scripts/delivery/sync_cdn_assets.py')
-          if [ -n "$changed" ]; then
-            echo "JSON dataset or sync script changed on main; syncing public CDN."
-            echo "$changed"
-            echo "should_sync=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No JSON dataset or sync script changes on this push; skipping CDN sync."
-            echo "should_sync=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Require CDN_SYNC_TOKEN secret
-        if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
-        env:
-          CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}
-        run: |
-          if [ -z "$CDN_SYNC_TOKEN" ]; then
-            echo "::error::Secret CDN_SYNC_TOKEN is not configured. Add a fine-grained PAT scoped only to heighxomium/repo.cdn (Contents: Read and write) in repository Actions secrets."
-            exit 1
-          fi
 
       - name: Set up Python
-        if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      # Self-contained gate so unchecking CI cannot publish invalid JSON datasets.
-      - name: Validate bundled JSON assets and sync tooling
-        if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
-        working-directory: source
+      # Fail closed before spending a build. The committed keystore is the public test
+      # key, and docs/main/hardening.md §6 forbids publishing what it signs, so a release
+      # without the upload key is refused here rather than shipped and disowned later.
+      - name: Refuse to publish a test-signed build
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        shell: bash
         run: |
-          python3 -m unittest scripts.tests.test_sync_cdn_assets
-          python3 -m scripts.validation.validate_assets
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::publish_release is ticked but RELEASE_KEYSTORE_BASE64 is not configured. A release signed with the committed test key must never be published."
+            exit 1
+          fi
 
-      - name: Check out public CDN repository
-        if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
-        uses: actions/checkout@v7
-        with:
-          repository: heighxomium/repo.cdn
-          ref: main
-          token: ${{ secrets.CDN_SYNC_TOKEN }}
-          path: cdn
-          fetch-depth: 1
-          persist-credentials: true
-
-      - name: Mirror validated JSON datasets into repo.001/datasets
-        if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
+      # The committed keystore in app/keystore/ is the public TEST key: it proves a build
+      # verifies, and nothing more. A publishable build needs the real upload key, which
+      # this repository does not store. This step materialises it from a secret and
+      # exports KEYSTORE_PATH for Gradle. Without the secret the build stays test-signed
+      # and `release` refuses to publish it.
+      - name: Prepare the release keystore
+        if: inputs.publish_release
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 source/scripts/delivery/sync_cdn_assets.py \
-            --source source/app/src/main/assets \
-            --target-repo cdn \
-            --prefix repo.001/datasets \
-            --print-commit-message > "$RUNNER_TEMP/cdn-commit-msg.txt"
-
-      - name: Commit and push updated JSON datasets
-        if: github.event_name == 'workflow_dispatch' || steps.scope.outputs.should_sync == 'true'
-        working-directory: cdn
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A -- repo.001/datasets
-          if git diff --cached --quiet; then
-            echo "Public CDN datasets are already up to date; nothing to commit."
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "No upload keystore configured; this release build will be test-signed and can never be published."
             exit 0
           fi
-          git diff --cached --stat
-          git commit -F "$RUNNER_TEMP/cdn-commit-msg.txt"
-          git push origin HEAD:refs/heads/main
+          umask 077
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release-upload.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.jks" >> "$GITHUB_ENV"
+          echo "Upload keystore materialised; the release build will use it."
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Pin every component the build needs for a deterministic SDK. setup-android@v4
+      # defaults to `platform-tools` only, so build-tools and the platform must be
+      # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
+      # (`android-37` does not exist). The NDK and CMake build the native integrity
+      # sentinel (app/src/main/cpp/, docs/main/hardening.md §5); the versions must match
+      # ndkVersion / the cmake version in app/build.gradle.kts.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.2.12479018 cmake;3.22.1"
+
+      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      # Built from the same commit as `build`, with the version `build` stamped. The
+      # bundle is deterministic for a given commit and pinned toolchain, and the artifact
+      # storage quota on this account cannot be relied on to carry files between jobs, so
+      # the publication build happens here — and the gate below re-runs on the exact bytes
+      # that get published rather than on a sibling job's output.
+      - name: Build the artifacts to publish
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          VERSION_CODE: ${{ needs.build.outputs.code }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease \
+            -PreleaseVersionName="$VERSION" -PreleaseVersionCode="$VERSION_CODE" \
+            2>&1 | tee "$RUNNER_TEMP/gradle.log"
+
+      - name: Verify the hardening lanes on the exact bytes being published
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk=$(ls -1 app/build/outputs/apk/release/*.apk | head -1)
+          args=()
+          if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
+            # With the real certificate pinned in the build the signer check joins the
+            # gate: a test-signed APK reports the public test key and fails.
+            args+=(--require-signer-pin)
+          fi
+          python3 -m scripts hardening-lanes verify-apk "$apk" \
+            --mapping app/build/outputs/mapping/release/mapping.txt \
+            --report build/hardening/report.json "${args[@]}"
+
+      - name: Publish the release page entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(ls -1 app/build/outputs/apk/release/*.apk | head -1)
+          aab=$(ls -1 app/build/outputs/bundle/release/*.aab | head -1)
+          # The AAB is a store package, not a side-loadable build, so both ship here and
+          # the release page is the one place a version can be downloaded from.
+          gh release create "$VERSION" "$apk" "$aab" \
+            --title "$VERSION" \
+            --target "$GITHUB_SHA" \
+            --generate-notes
+
+      # The private data server is the authenticated endpoint the app reads a generation
+      # from. Publishing uploads the validated dataset, reads every byte back, commits it
+      # and then activates it with a compare-and-swap on the epoch; a failure leaves the
+      # previous generation active.
+      - name: Publish the dataset generation to the private data server
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_SECRET_KEY:-}" ] || [ -z "${SUPABASE_URL:-}" ]; then
+            echo "::error::publish_release is ticked but SUPABASE_URL and SUPABASE_SECRET_KEY are not configured."
+            exit 1
+          fi
+          python3 -m scripts publish-private-dataset --confirm-publish \
+            --actor "ci:github-actions:${{ github.run_id }}"

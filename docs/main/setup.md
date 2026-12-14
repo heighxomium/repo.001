@@ -47,7 +47,7 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 | `KEY_ALIAS` | defaults to `upload` |
 | `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. Derive it with `keytool -list -v -keystore <jks> -alias <alias> \| awk -F': ' '/SHA256:/{print $2}' \| tr -d ':' \| tr -d ' '` |
 
-Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` Android release job is removed. No source workflow consumes Android signing secrets or publishes Android releases. Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
+Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` release job is gone; its replacement is the `release` stage, which publishes only after `ci`, `build` and `hardening-lanes verify-apk` have passed and refuses to run without the upload keystore (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`). It never signs with the committed test key. Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
 
 `CDN_SYNC_TOKEN` is used only for the separate public JSON dataset sync. Optional private CI diagnostic artifacts remain opt-in; they are not production release publication.
 
@@ -77,12 +77,12 @@ These commands build locally; signing still uses the documented local test-key f
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 402 tests in 16 modules: client, producers, validator, attribution sync, CDN sync, hardening gate, sentinel host build
-python3 -m scripts.validation.validate_assets                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, CDN sync, review harness, sentinel
+python3 -m scripts validate-assets                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
-python3 -m scripts.security.hardening_lanes list                  # lane table
-python3 -m scripts.security.hardening_lanes verify-apk app/build/outputs/apk/release/<apk> \
+python3 -m scripts hardening-lanes list                  # lane table
+python3 -m scripts hardening-lanes verify-apk app/build/outputs/apk/release/<apk> \
     --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json
 ```
 
@@ -90,7 +90,7 @@ The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` 
 
 Where the Kotlin side is edited without a JDK, the insurance is to copy an existing test's call shape rather than recall an API. Three traps, all paid for in CI time. **Imports, in both directions:** `assertExists()` and `assertDoesNotExist()` are **members** of `SemanticsNodeInteraction` and take no import, while `assertIsDisplayed()`, `performScrollTo()` and `assertContentDescriptionContains()` are extensions in `androidx.compose.ui.test` and do. Importing a top-level function that is really a member is an unresolved reference, and *calling* an extension without importing it is the same error from the other side — the first took the whole `ci` job down on 2026-12-09, the second did it again on 2026-12-11, and neither runs a single test. **Clicks that never land:** `performClick()` injects a tap at the node's coordinates and does **not** scroll, so a node below the fold in Robolectric's small window is clicked in the empty and its callback never fires — the assertion that catches it is the one on the callback, not the one on the node (`HomeScreenInputsTest`, 2026-12-11). Scroll first whenever the node is not certainly visible: `onNodeWithTag(tag).performScrollTo().performClick()`.
 
-`release.yml` runs the same commands on every push and PR (`python-tests`, `ci`) and the full chain on manual dispatch ([`pipeline.md` §2](pipeline.md#2-running-a-refresh)).
+`release.yml` runs the same commands in its four stages — `assets` → `ci` → `build` → `release` — with the first two on every push and PR and the whole chain on manual dispatch ([`pipeline.md` §2](pipeline.md#2-running-a-refresh)).
 
 On the device: **Settings → HARDENING LANES** must read the expected verdict (§3); **Settings → Game datasets** lists the installed dataset versions; **Settings → Data status & troubleshooting** inspects every bundled dataset and guide version and ends with the consolidated DATA SOURCES & CREDIT block; tap any **"API source"** link (Heroes, Home's tier row, Hero Detail's cards, Item Detail's tabs) and confirm it lands on that section already expanded and scrolled to — the scroll is the one part of the arrival no unit test can assert, because Robolectric lays out no real scroll extent. Then **Home → Launch Widget** and confirm the guide bubble appears.
 
@@ -124,7 +124,7 @@ Settings → Game datasets → update downloads the current generation from the 
 
 ## Local pre-PR scanning
 
-Run `python3 review.py --base <explicit-local-revision>` after explicitly installing
+Run `python3 -m scripts review --base <explicit-local-revision>` after explicitly installing
 and activating the pinned scanner environment. This uses no GitHub Actions minutes
 and does not sign, publish or deploy. Setup, exit codes, coverage limits and optional
 commit-pinned Drafnir fetching: [`tooling/review/README.md`](../../tooling/review/README.md).

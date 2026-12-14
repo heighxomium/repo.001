@@ -19,6 +19,7 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from scripts.__main__ import main as cli
 from scripts.datasets import build_hero_enrichment as enrichment
 from scripts.datasets.build_hero_enrichment import (
     CapturedSource,
@@ -522,7 +523,7 @@ class CliTests(unittest.TestCase):
     def _run(self, *argv: str) -> tuple[int, str]:
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
-            code = enrichment.main(list(argv))
+            code = cli(["build-hero-enrichment", *argv])
         return code, stdout.getvalue()
 
     def _args(self, stage: str) -> list[str]:
@@ -570,8 +571,10 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_a_source_must_be_chosen(self) -> None:
-        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
-            enrichment.main(["--stage", "trends", "--assets-dir", str(self.assets)])
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            code = cli(["build-hero-enrichment", "--stage", "trends", "--assets-dir", str(self.assets)])
+        self.assertEqual(code, 2)
+        self.assertIn("choose a source", errors.getvalue())
 
 
 if __name__ == "__main__":

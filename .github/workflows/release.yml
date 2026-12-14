@@ -1,6 +1,6 @@
 name: Worker (Main)
 
-# Four stages, each a precondition for the next:
+# Four stages, run in this order (a dispatch can run any one of them):
 #
 #     assets  ->  ci  ->  build  ->  release
 #     datasets    the app   the app    upload: release page
@@ -9,18 +9,31 @@ name: Worker (Main)
 #      commit,    built    verified
 #      upload)
 #
-# Nothing downstream runs once its upstream stage fails, so an invalid dataset cannot
-# reach an app build, and an app that fails its tests or its hardening gate cannot
-# reach a release page.
+# Every stage is dispatchable on its own. A dispatch has one input per stage, and a
+# dispatched job never requires an earlier one to have succeeded: `needs:` orders the run,
+# it does not gate it. What a job claims is proved inside that job — `release` rebuilds the
+# artifacts it uploads and re-runs the hardening gate on those exact bytes, and refuses to
+# run without the upload keystore — so a red `ci` in the same run cannot make an upload
+# happen that nothing verified, and a green one is not a precondition for trying.
 #
 # What each event runs:
 #
-#   pull_request       assets (tooling tests + validator) -> ci -> build (debug APK)
+#   pull_request       assets (tooling tests + validator) -> ci -> build (debug APK),
+#                      each still gated on the previous one: a broken dataset stops the PR
+#                      pipeline, and a failing test stops the PR build
 #   push to main       assets: tooling tests, the validator, and nothing published
-#   workflow_dispatch  whatever was ticked: assets reloads the datasets, ci/build run
-#                      the app, release uploads
+#   workflow_dispatch  every stage whose input is ticked, in pipeline order, whatever the
+#                      other stages did
 #
-# Every dispatch input is off by default: a bare dispatch tests, it publishes nothing.
+# Input -> job (all off by default; a bare dispatch runs the assets baseline and nothing
+# else):
+#
+#   update_datasets       assets: refresh the datasets and commit them to main
+#   run_ci                ci
+#   run_build             build (debug APK; release APK/AAB too when publishing)
+#   publish_release       build, then release: the release page and the private dataset
+#                         server. `build` comes along as the pre-flight for a publish.
+#   upload_ci_artifacts   ci: attempt the artifact upload
 #
 # No stage mirrors datasets to a public repository. The only dataset publication path is
 # the authenticated private server in the `release` stage, so a dispatch cannot turn a
@@ -36,13 +49,18 @@ on:
         type: boolean
         required: true
         default: false
-      ci_and_build:
-        description: Run ci + build (tests, lint, debug/release assembly, hardening)
+      run_ci:
+        description: Run ci — Kotlin unit tests and the lint pass
+        type: boolean
+        required: true
+        default: false
+      run_build:
+        description: Run build — assemble the debug APK (and the release APK/AAB when publishing), hardening included
         type: boolean
         required: true
         default: false
       publish_release:
-        description: Publish the built APK/AAB to the GitHub release page and the dataset generation to the private data server (needs ci_and_build)
+        description: Run build + release — publish the APK/AAB to the GitHub release page and the dataset generation to the private data server
         type: boolean
         required: true
         default: false
@@ -182,12 +200,16 @@ jobs:
   # never costs a debug assembly.
   ci:
     needs: assets
-    # A broken dataset stops the pipeline here. The app stages run for pull requests
-    # and for a dispatch that ticked ci_and_build.
+    # Two paths, deliberately different. On a pull request the dataset is a precondition: a
+    # broken tree stops the pipeline here. A dispatch is independent: the stage runs when its
+    # own input is ticked (or when a later stage that wants the tests runs) and looks at no
+    # other job's result, so a red `assets` cannot keep `ci` from being dispatched.
     if: >-
       always() &&
-      needs.assets.result == 'success' &&
-      (github.event_name == 'pull_request' || inputs.ci_and_build)
+      (
+        (github.event_name == 'pull_request' && needs.assets.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && (inputs.run_ci || inputs.run_build || inputs.publish_release))
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -272,12 +294,16 @@ jobs:
 
   build:
     needs: ci
-    if: always() && needs.ci.result == 'success'
+    # Same split as `ci`: a pull request build follows a green `ci`, a dispatched build runs
+    # on its own input (or because a publish needs the pre-flight) whatever `ci` did.
+    if: >-
+      always() &&
+      (
+        (github.event_name == 'pull_request' && needs.ci.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && (inputs.run_build || inputs.publish_release))
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      code: ${{ steps.version.outputs.code }}
 
     steps:
       - name: Checkout repository
@@ -293,21 +319,13 @@ jobs:
           python-version: "3.12"
 
       # The tag and the versionCode come from one place, so the tag on the release page
-      # and the versionName inside the APK can never disagree. The documented shape is
-      # v.<YYYY.MMDD>.<run number>.<run id>, with versionCode = YYMMDD * 1000 + min(run, 999).
+      # and the versionName inside the APK can never disagree: the shared action holds the
+      # one formula, and `release` computes the same values from the same run rather than
+      # reading this job's outputs (a dispatched `release` must not depend on `build`).
       - name: Stamp the release version
         id: version
         if: inputs.publish_release
-        shell: bash
-        run: |
-          set -euo pipefail
-          run=${{ github.run_number }}
-          if [ "$run" -gt 999 ]; then run=999; fi
-          version="v.$(date -u +%Y).$(date -u +%m%d).${{ github.run_number }}.${{ github.run_id }}"
-          code=$(( 10#$(date -u +%y%m%d) * 1000 + run ))
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Stamping $version ($code)"
+        uses: ./.github/actions/release-version
 
       # The committed keystore in app/keystore/ is the public TEST key: it proves a build
       # verifies, and nothing more. A publishable build needs the real upload key, which
@@ -442,9 +460,12 @@ jobs:
   # prerequisites are missing.
   release:
     needs: build
+    # Ordering only (`needs: build` keeps a publish behind its pre-flight). The gate is the
+    # tick plus the job's own checks — keystore refusal, its own reset build, and the
+    # hardening verifier on the exact bytes it uploads — so a dispatch publishes without
+    # waiting on another job's conclusion.
     if: >-
       always() &&
-      needs.build.result == 'success' &&
       github.event_name == 'workflow_dispatch' &&
       inputs.publish_release
     runs-on: ubuntu-latest
@@ -466,6 +487,12 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      # The same shared action `build` uses, from the same run: no output of another job is
+      # read here, so this stage has no precondition beyond its own input.
+      - name: Compute the release version
+        id: version
+        uses: ./.github/actions/release-version
 
       # Fail closed before spending a build. The committed keystore is the public test
       # key, and docs/main/hardening.md §6 forbids publishing what it signs, so a release
@@ -524,15 +551,15 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      # Built from the same commit as `build`, with the version `build` stamped. The
-      # bundle is deterministic for a given commit and pinned toolchain, and the artifact
-      # storage quota on this account cannot be relied on to carry files between jobs, so
-      # the publication build happens here — and the gate below re-runs on the exact bytes
-      # that get published rather than on a sibling job's output.
+      # Built from the same commit and the same run-derived version as `build`. The bundle
+      # is deterministic for a given commit and pinned toolchain, and the artifact storage
+      # quota on this account cannot be relied on to carry files between jobs, so the
+      # publication build happens here — and the gate below re-runs on the exact bytes that
+      # get published rather than on a sibling job's output.
       - name: Build the artifacts to publish
         env:
-          VERSION: ${{ needs.build.outputs.version }}
-          VERSION_CODE: ${{ needs.build.outputs.code }}
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -553,7 +580,7 @@ jobs:
       - name: Publish the release page entry
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail

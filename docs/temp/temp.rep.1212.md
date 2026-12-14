@@ -48,40 +48,45 @@ These rounds are point-in-time reviews, not proof of current deployment state, a
 
 ## 2. Findings index
 
-| ID | Sev | Round | Area | Finding |
-|---|---|---|---|---|
-| [P4.01](#p401--datasetstoreversionstatuses-re-parses-the-whole-generation-on-every-update-card-expand) | P4 | 3 | Performance | Dataset version statuses re-parse the whole generation on every card expand |
-| [P4.02](#p402--sign-in-form-submits-blank-input-with-no-client-side-validation) | P4 | 3 | UX | Sign-in form submits blank input without client-side validation |
-| [P4.03](#p403--installed-dataset-updates-are-never-applied-in-process) | P4 | 3 | UX | Installed dataset updates are never applied in-process |
-| [P4.04](#p404--broad-r8-keep-of-the-entire-widgets-package) | P4 | 3 | Build | R8 keeps the entire widgets package with all members |
-| [P4.05](#p405--stale-internet-permission-comment) | P4 | 3 | Docs | `INTERNET` permission comment still describes an offline app |
-| [P4.06](#p406--appbutton-loading-spinner-uses-the-enabled-content-color-on-the-disabled-pill) | P4 | 3 | UI polish | Loading spinner uses enabled content color on the disabled pill |
-| [P4.07](#p407--buildgradlekts-comment-documents-the-wrong-override-property-name) | P4 | 3 | Docs | Gradle comment documents the wrong override property name |
-| [P3.01](#p301--auth-working-state-never-exits-after-success-authuistateawaitingapproval-is-unreachable) | P3 | 3 | Auth/UI | `Working` auth state never exits; `AwaitingApproval` is dead |
-| [P3.02](#p302--the-30-second-recheck-tick-can-overwrite-a-concurrent-merge-emission) | P3 | 3 | Concurrency | Recheck tick can overwrite a concurrent merge emission |
-| [P3.03](#p303--widgetoverlayservice-can-process-start-commands-before-datasnapshot-is-initialized) | P3 | 3 | Android | Overlay service can use `dataSnapshot` before initialization |
-| [P3.04](#p304--guide-load-failures-are-silent-no-log-no-diagnostics-record) | P3 | 3 | Diagnostics | Guide load failures are invisible in logs and diagnostics |
-| [P3.05](#p305--the-floating-bubble-can-be-dragged-to-the-bottom-half-but-is-only-restored-to-the-top-half) | P3 | 3 | Widget UX | Bubble drag range and restore range disagree |
-| [P3.06](#p306--large-hardcoded-english-surface-contradicts-the-localized-string-criterion) | P3 | 3 | Localization | Large hardcoded-English surface blocks any future locale |
-| [P2.01](#p201--boot-auto-start-checks-approval-before-the-asynchronous-check-can-complete) | P2 | 1 | Android | Boot auto-start races the asynchronous approval check |
-| [P2.02](#p202--locked-settings-tab-is-visible-but-its-destination-is-not-composed) | P2 | 1 | Navigation | Locked Settings tab is visible but never renders Settings |
-| [P2.03](#p203--cold-start-always-discards-the-saved-playstyle) | P2 | 3 | State | Cold start discards the saved playstyle; never re-validated |
-| [P2.04](#p204--dataset-parsing-and-index-construction-run-on-the-main-thread) | P2 | 1 | Performance | Dataset parsing and index construction run on the main thread |
-| [P2.05](#p205--password-field-is-saveable-then-discarded-during-an-unsuccessful-auth-attempt) | P2 | 1 | Privacy/UX | Password is saved in instance state, then lost on a failed attempt |
-| [P2.06](#p206--assetimage-passes-dataset-supplied-absolute-urls-to-coil) | P2 | 3 | Privacy | Dataset-supplied absolute image URLs reach Coil and the network |
-| [P2.07](#p207--dataset-downloads-are-buffered-as-whole-files-and-sets-despite-streaming-claims) | P2 | 1 | Memory | Downloads buffer whole files and sets despite streaming claims |
-| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow |
-| [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install |
-| [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery |
-| [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows |
-| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data |
-| [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread |
-| [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job |
-| [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account |
-| [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK |
-| [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror |
+**Status:** **13 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
+`9475609`. Each resolved row below names the commit that carries it and is followed, in its own
+section, by a **Status.** paragraph saying what changed, what proves it, and what could not be
+verified in the reviewing environment. P2 (12) and P1 (5, two of them conditional) remain open.
 
-**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total.
+| ID | Sev | Round | Area | Finding | Status |
+|---|---|---|---|---|---|
+| [P4.01](#p401--datasetstoreversionstatuses-re-parses-the-whole-generation-on-every-update-card-expand) | P4 | 3 | Performance | Dataset version statuses re-parse the whole generation on every card expand | **Done** · `d3886e2` |
+| [P4.02](#p402--sign-in-form-submits-blank-input-with-no-client-side-validation) | P4 | 3 | UX | Sign-in form submits blank input without client-side validation | **Done** · `d3886e2` |
+| [P4.03](#p403--installed-dataset-updates-are-never-applied-in-process) | P4 | 3 | UX | Installed dataset updates are never applied in-process | **Done** · `d3886e2` |
+| [P4.04](#p404--broad-r8-keep-of-the-entire-widgets-package) | P4 | 3 | Build | R8 keeps the entire widgets package with all members | **Done** · `d3886e2` |
+| [P4.05](#p405--stale-internet-permission-comment) | P4 | 3 | Docs | `INTERNET` permission comment still describes an offline app | **Done** · `d3886e2` |
+| [P4.06](#p406--appbutton-loading-spinner-uses-the-enabled-content-color-on-the-disabled-pill) | P4 | 3 | UI polish | Loading spinner uses enabled content color on the disabled pill | **Done** · `d3886e2` |
+| [P4.07](#p407--buildgradlekts-comment-documents-the-wrong-override-property-name) | P4 | 3 | Docs | Gradle comment documents the wrong override property name | **Done** · `d3886e2` |
+| [P3.01](#p301--auth-working-state-never-exits-after-success-authuistateawaitingapproval-is-unreachable) | P3 | 3 | Auth/UI | `Working` auth state never exits; `AwaitingApproval` is dead | **Done** · `31ec332` |
+| [P3.02](#p302--the-30-second-recheck-tick-can-overwrite-a-concurrent-merge-emission) | P3 | 3 | Concurrency | Recheck tick can overwrite a concurrent merge emission | **Done** · `31ec332` |
+| [P3.03](#p303--widgetoverlayservice-can-process-start-commands-before-datasnapshot-is-initialized) | P3 | 3 | Android | Overlay service can use `dataSnapshot` before initialization | **Done** · `31ec332` |
+| [P3.04](#p304--guide-load-failures-are-silent-no-log-no-diagnostics-record) | P3 | 3 | Diagnostics | Guide load failures are invisible in logs and diagnostics | **Done** · `31ec332` |
+| [P3.05](#p305--the-floating-bubble-can-be-dragged-to-the-bottom-half-but-is-only-restored-to-the-top-half) | P3 | 3 | Widget UX | Bubble drag range and restore range disagree | **Done** · `31ec332` |
+| [P3.06](#p306--large-hardcoded-english-surface-contradicts-the-localized-string-criterion) | P3 | 3 | Localization | Large hardcoded-English surface blocks any future locale | **Done** · `9475609` |
+| [P2.01](#p201--boot-auto-start-checks-approval-before-the-asynchronous-check-can-complete) | P2 | 1 | Android | Boot auto-start races the asynchronous approval check | **Open** |
+| [P2.02](#p202--locked-settings-tab-is-visible-but-its-destination-is-not-composed) | P2 | 1 | Navigation | Locked Settings tab is visible but never renders Settings | **Open** |
+| [P2.03](#p203--cold-start-always-discards-the-saved-playstyle) | P2 | 3 | State | Cold start discards the saved playstyle; never re-validated | **Open** |
+| [P2.04](#p204--dataset-parsing-and-index-construction-run-on-the-main-thread) | P2 | 1 | Performance | Dataset parsing and index construction run on the main thread | **Open** |
+| [P2.05](#p205--password-field-is-saveable-then-discarded-during-an-unsuccessful-auth-attempt) | P2 | 1 | Privacy/UX | Password is saved in instance state, then lost on a failed attempt | **Open** |
+| [P2.06](#p206--assetimage-passes-dataset-supplied-absolute-urls-to-coil) | P2 | 3 | Privacy | Dataset-supplied absolute image URLs reach Coil and the network | **Open** |
+| [P2.07](#p207--dataset-downloads-are-buffered-as-whole-files-and-sets-despite-streaming-claims) | P2 | 1 | Memory | Downloads buffer whole files and sets despite streaming claims | **Open** |
+| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow | **Open** |
+| [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install | **Open** |
+| [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery | **Open** |
+| [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Open** |
+| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Open** |
+| [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread | **Open** |
+| [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job | **Open** |
+| [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account | **Open** |
+| [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK | **Open** |
+| [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Open** |
+
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **13 resolved** (all of P3 and P4), **17 open**.
 
 ---
 

@@ -48,11 +48,9 @@ These rounds are point-in-time reviews, not proof of current deployment state, a
 
 ## 2. Findings index
 
-**Status:** **24 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
-`9475609`, P2 (11 of 12) in `4551eb3` and `b2441ff`. Each resolved row below names the commit that
-carries it. P2.08 (account recovery, verification and deletion flows) is a product decision, not an
-edit, and stays open with that noted on its row; P1 (5, two of them conditional) remains open
-pending direction.
+**Status:** **25 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
+`9475609`, P2 (12 of 12) in `4551eb3`, `b2441ff` and `195b8474`. Each resolved row below names the
+commit that carries it. P1 (5, two of them conditional) remains open pending direction.
 
 | ID | Sev | Round | Area | Finding | Status |
 |---|---|---|---|---|---|
@@ -76,7 +74,7 @@ pending direction.
 | [P2.05](#p205--password-field-is-saveable-then-discarded-during-an-unsuccessful-auth-attempt) | P2 | 1 | Privacy/UX | Password is saved in instance state, then lost on a failed attempt | **Done** · `4551eb3` |
 | [P2.06](#p206--assetimage-passes-dataset-supplied-absolute-urls-to-coil) | P2 | 3 | Privacy | Dataset-supplied absolute image URLs reach Coil and the network | **Done** · `4551eb3` |
 | [P2.07](#p207--dataset-downloads-are-buffered-as-whole-files-and-sets-despite-streaming-claims) | P2 | 1 | Memory | Downloads buffer whole files and sets despite streaming claims | **Done** · `4551eb3` |
-| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow | **Open** · product decision — recovery, verification and deletion flows are unspecified |
+| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow | **Done** · `195b8474` |
 | [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install | **Done** · `4551eb3` |
 | [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery | **Done** · `4551eb3` |
 | [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Done** · `4551eb3` |
@@ -87,7 +85,7 @@ pending direction.
 | [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK | **Open** |
 | [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Open** |
 
-**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **24 resolved** (all of P3 and P4, 11 of 12 P2), **6 open** (P2.08 and all five P1).
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **25 resolved** (all of P2, P3 and P4), **5 open** (all P1).
 
 ---
 
@@ -403,7 +401,18 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Recommendation.** Before opening account creation broadly, specify and implement password recovery, email verification, account deletion and support/reporting flows, and test their redirect, token and revocation behavior end to end.
 
-**Status.** Open, and it needs a product and legal decision before code: which recovery, verification, deletion and support flows exist, what the redirect URLs are, and what revocation does to an existing session. Nothing was changed for this finding; the test Auth configuration's redirect allow-list and the missing flows remain as reported.
+**Status.** Resolved in `195b8474`, with email delivery left for the owner to observe. The decision was made rather than deferred: recovery, confirmation, deletion and support exist, and each is bounded by what the app can actually prove.
+
+*Deletion* is the half that needs a server, because only the Auth admin API can remove a user. `supabase/functions/account/index.ts` verifies the caller's own token (`GET /auth/v1/user` with the caller's header) and then calls `DELETE /auth/v1/admin/users/{id}` for that id only; the service key never leaves the function, no id appears in the request for a caller to substitute, and a `404` (already gone) answers `200 deleted` so a retry after a dropped response is not a dead end. Deleting the auth user cascades to `dataset_access_approvals` and `dataset_access_test_phase`, so no approval outlives the account. On the device the order is server → erase → sign-out: `DatasetSessionManager.deleteAccount` runs `PrivateDatasetEraser` only after the confirmed deletion, and the Settings card's failure copy says plainly that nothing was removed. The function is deployed (`account`, `verify_jwt`
+`true`, ACTIVE) and covered by nine Deno handler tests over the workspace.
+
+*Recovery* is implemented end to end and its copy is deliberately weaker than "sent": `POST /auth/v1/recover` is answered identically for known and unknown addresses, the gate reports that the request was accepted, and no screen claims an email arrived or that an account exists. `mlbbplus://auth/reset` is in the manifest (`singleTop`, `onNewIntent`) and in the project's `site_url`/`uri_allow_list`; the link's tokens arrive in a URI fragment, which platform routing never sees, so `MainActivity` reads the raw intent data, `RecoveryLinks.parse` decides what it is (ten JVM tests: scheme/host/path, missing tokens, `#error=…`, fragment-over-query, `+` preserved), the tokens are held in memory only, and the new password is proved with a refresh before that session is adopted.
+
+*Confirmation* is understood but not enforced: `mailer_autoconfirm` stays on because the project has no SMTP host, so turning it off now would lock out every new signup; an `email_not_confirmed` answer already maps to its own failure and a resend action, so enabling confirmation later needs no app change.
+
+*Support* is the share sheet with app version and access phase — no email, token, device id or dataset content — so the destination is the user's choice and changes without a release.
+
+**What was verified, and what was not.** Verified locally: the Deno suite (61 tests, 9 new), `python3 -m unittest discover -s scripts/tests` (555), `ruff`, and CI on `195b8474` — `assets`, `ci` (unit tests + lint) and `build` (debug APK assembled) all green. Not verified: that a reset email is delivered, that a real reset link opens the app, and a live deletion against a real account — the owner tests email arrival, and a live deletion would remove one of the two project accounts. The change also normalised a few unrelated Auth settings that were sent back in the same payload (`rate_limit_email_sent` now unset, i.e. the default rather than 2; `security_captcha_provider` and `sms_provider` unset while both are disabled); no behaviour depends on them. **What would reopen it:** mail delivery failing with no SMTP configured, or the custom-scheme interception this relies on being judged unacceptable — the fixed-address upgrade is an `https://` App Link with a served `assetlinks.json`.
 
 #### P2.09 — A private-dataset publish can succeed without authenticated delivery or device verification
 

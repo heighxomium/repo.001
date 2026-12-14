@@ -288,28 +288,30 @@ def sync_json_assets(
     )
 
 
+# The CDN checkout the workflow places beside this tree: `actions/checkout` with
+# `repository: <owner>/repo.cdn` and `path: cdn`. The workspace layout is the interface
+# now — there is no flag to point the mirror somewhere else.
+DEFAULT_TARGET = ROOT / "cdn"
+
+
 def run(
     source: Path | None = None,
     target_repo: Path | None = None,
     *,
     prefix: str | None = None,
     dry_run: bool = False,
-    print_commit_message: bool = False,
-    verbose: bool = False,
+    print_commit_message: bool = True,
 ) -> int:
-    """Mirror the JSON assets; 0 when the mirror matches, 1 when it could not be done.
+    """Mirror the validated JSON assets into the CDN checkout; 0 when the mirror matches.
 
-    A missing target repository is a `ValueError`; the dispatcher turns that into exit 2.
+    Run with no arguments to do the script's whole job: copy every ``*.json`` under the
+    bundled assets into ``cdn/repo.001/datasets/`` and print the commit message the workflow
+    uses. ``source``/``target_repo``/``prefix`` exist for tests and for a hand run elsewhere.
     """
-    logging.basicConfig(
-        level=logging.DEBUG if verbose else logging.INFO,
-        format="%(levelname)s: %(message)s",
-        stream=sys.stderr,
-    )
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s", stream=sys.stderr)
     source = source or DEFAULT_SOURCE
     prefix = prefix or DEFAULT_PREFIX
-    if target_repo is None and not print_commit_message:
-        raise ValueError("Provide --target-repo to mirror datasets, or --print-commit-message.")
+    target_repo = target_repo if target_repo is not None else DEFAULT_TARGET
     try:
         if target_repo is not None:
             report = sync_json_assets(source_dir=source, target_repo=target_repo, prefix=prefix, dry_run=dry_run)
@@ -332,3 +334,6 @@ def run(
         LOGGER.error("%s", exc)
         return 1
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

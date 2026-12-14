@@ -47,7 +47,7 @@ jobs:
       - name: Validate the tree before touching the backend
         run: |
           python3 -m unittest discover -s scripts/tests -p 'test_*.py'
-          python3 -m scripts validate-assets
+          python3 -m scripts.validation.validate_assets
 
       - name: Read the active generation epoch
         if: ${{ inputs.mode == 'inspect' }}
@@ -57,7 +57,8 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          python3 -m scripts publish-private-dataset --inspect 2>&1 | tee "$RUNNER_TEMP/inspect.log" || status=$?
+          PUBLISH_MODE=inspect python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+            | tee "$RUNNER_TEMP/inspect.log" || status=$?
           {
             echo "### Active generation"
             echo '```'
@@ -93,14 +94,15 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          # The operator's choices reach the script through the environment: the same script,
+          # two runs (inspect, then publish the epoch it printed), never a flag surface.
+          EXPECTED_EPOCH: ${{ inputs.expected_epoch }}
+          PUBLISH_ACTOR: ci:github-actions:${{ github.run_id }}
         run: |
           set -o pipefail
           status=0
-          python3 -m scripts publish-private-dataset \
-            --confirm-publish \
-            --actor "ci:github-actions:${{ github.run_id }}" \
-            --expected-epoch "${{ inputs.expected_epoch }}" \
-            2>&1 | tee "$RUNNER_TEMP/publish.log" || status=$?
+          python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+            | tee "$RUNNER_TEMP/publish.log" || status=$?
           {
             echo "### Published generation"
             echo '```'
@@ -133,7 +135,7 @@ jobs:
         if: ${{ inputs.mode == 'publish' }}
         env:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: python3 -m scripts probe-delivery endpoint
+        run: PROBE=endpoint python3 -m scripts.probes.delivery_probes
 
       # A generation is not published until a client can actually fetch it. This walks the same
       # three routes the app uses -- /access, /manifest, /file -- and compares every byte against
@@ -151,7 +153,7 @@ jobs:
           DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
         run: |
           status=0
-          python3 -m scripts probe-delivery live 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
+          PROBE=live python3 -m scripts.probes.delivery_probes 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
           # Raw logs are not always retrievable, so the verdict also goes out as an annotation.
           verdict=$(grep -E '^(PASS|SKIP|FAIL)' "$RUNNER_TEMP/live.log" | tail -n 6 || true)
           while IFS= read -r line; do

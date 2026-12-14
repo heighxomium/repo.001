@@ -19,7 +19,6 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.__main__ import main as cli
 from scripts.datasets import build_hero_enrichment as enrichment
 from scripts.datasets.build_hero_enrichment import (
     CapturedSource,
@@ -520,14 +519,14 @@ class CliTests(unittest.TestCase):
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def _run(self, *argv: str) -> tuple[int, str]:
+    def _run(self, stage: str = "all", **kwargs) -> tuple[int, str]:
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
-            code = cli(["build-hero-enrichment", *argv])
+            code = enrichment.run(stage=stage, **kwargs)
         return code, stdout.getvalue()
 
-    def _args(self, stage: str) -> list[str]:
-        return ["--stage", stage, "--input-dir", str(self.captures), "--assets-dir", str(self.assets)]
+    def _from_captures(self, stage: str, **kwargs) -> tuple[int, str]:
+        return self._run(stage, input_dir=self.captures, assets_dir=self.assets, **kwargs)
 
     def _record(self, name: str, hero_id: int = 122) -> dict:
         document = json.loads((self.assets / "heroes" / f"{name}.json").read_text(encoding="utf-8"))
@@ -536,7 +535,7 @@ class CliTests(unittest.TestCase):
     def test_every_stage_runs_offline_from_captured_responses(self) -> None:
         for stage in ("detail", "matchups", "trends"):
             with self.subTest(stage=stage):
-                code, _ = self._run(*self._args(stage))
+                code, _ = self._from_captures(stage)
                 self.assertEqual(code, 0)
         self.assertEqual(len(self._record("skills")["combos"]), 2)
         self.assertEqual(self._record("skills")["skillOrder"], [3, 1, 2])
@@ -554,7 +553,7 @@ class CliTests(unittest.TestCase):
             path.name: path.read_bytes()
             for path in (self.assets / "heroes").glob("*.json")
         }
-        code, stdout = self._run(*self._args("audit"))
+        code, stdout = self._from_captures("audit")
         self.assertEqual(code, 0)
         report = json.loads(stdout)
         self.assertEqual(report["roster"], {"catalogue": 1, "upstream": 2})
@@ -567,14 +566,15 @@ class CliTests(unittest.TestCase):
     def test_a_missing_capture_fails_with_a_non_zero_exit_code(self) -> None:
         empty = self.tmp / "empty-captures"
         empty.mkdir()
-        code, _ = self._run("--stage", "trends", "--input-dir", str(empty), "--assets-dir", str(self.assets))
+        code, _ = self._run("trends", input_dir=empty, assets_dir=self.assets)
         self.assertEqual(code, 1)
 
-    def test_a_source_must_be_chosen(self) -> None:
-        with contextlib.redirect_stderr(io.StringIO()) as errors:
-            code = cli(["build-hero-enrichment", "--stage", "trends", "--assets-dir", str(self.assets)])
-        self.assertEqual(code, 2)
-        self.assertIn("choose a source", errors.getvalue())
+    def test_a_missing_capture_directory_is_a_failed_run_not_a_crash(self) -> None:
+        # There is no "choose a source" flag any more: the script fetches, or replays a
+        # capture directory it was given. A capture directory that does not exist is a
+        # failed stage, reported as exit 1, not a usage error.
+        code, _ = self._run("trends", input_dir=self.tmp / "nope", assets_dir=self.assets)
+        self.assertEqual(code, 1)
 
 
 if __name__ == "__main__":

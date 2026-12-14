@@ -590,5 +590,25 @@ def access_probe() -> int:
     return 0
 
 
-# The dispatcher calls these directly; the names double as the probe registry.
+# The registry; the names are the probes the workflow can name.
 PROBES = {"publisher": publisher_probe, "staging": staging_probe, "access": access_probe}
+
+def run() -> int:
+    """Run the probes this module owns; 0 when every one passed, 1 when any did not.
+
+    A workflow that runs one probe names it in ``PROBE`` (``endpoint``/``live`` here); with no
+    ``PROBE`` in the environment every probe runs, in the order of the registry.
+    """
+    requested = os.environ.get("PROBE", "").strip()
+    names = (requested,) if requested else tuple(PROBES)
+    if any(name not in PROBES for name in names):
+        raise ValueError(f"unknown probe: {requested} (choose from {', '.join(PROBES)})")
+    code = 0
+    for name in names:
+        print(f"probe: {name}", flush=True)
+        code |= PROBES[name]()
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(run())

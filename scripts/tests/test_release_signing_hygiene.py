@@ -65,9 +65,11 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
 
     def test_the_hardening_verifier_runs_on_the_published_bytes(self):
         release = job_text("release")
-        self.assertIn("hardening-lanes verify-apk", release)
-        self.assertIn("--require-signer-pin", release)
-        self.assertLess(release.index("hardening-lanes verify-apk"),
+        # The step, not a flagged command: the pin arrives as EXPECTED_CERT_SHA256, and the
+        # script requires it whenever it is set.
+        self.assertIn("python3 -m scripts.security.hardening_lanes", release)
+        self.assertIn("EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}", release)
+        self.assertLess(release.index("python3 -m scripts.security.hardening_lanes"),
                         release.index("gh release create"))
 
     def test_release_assemblies_are_confined_to_the_app_stages(self):

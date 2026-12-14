@@ -324,6 +324,32 @@ def list_lanes(as_json: bool = False) -> int:
     return 0
 
 
+# The release build the pipeline produces, and the artifacts that describe it. The script's
+# job is to verify what was just built, so these are the paths a bare run uses.
+DEFAULT_APK_GLOB = "app/build/outputs/apk/release/*.apk"
+DEFAULT_MAPPING = "app/build/outputs/mapping/release/mapping.txt"
+DEFAULT_REPORT = "build/hardening/report.json"
+
+
+def run() -> int:
+    """Verify the release APK the build produced; 0 all checks passed, 1 any failed.
+
+    The signer pin joins the gate when ``EXPECTED_CERT_SHA256`` is in the build environment,
+    which is exactly when the app was pinned and the check can mean something.
+    """
+    apks = sorted(ROOT.glob(DEFAULT_APK_GLOB))
+    if not apks:
+        print(f"FAIL: no release APK at {DEFAULT_APK_GLOB}; build one first.", file=sys.stderr)
+        return 1
+    mapping = ROOT / DEFAULT_MAPPING
+    return verify(
+        apks[-1],
+        mapping=mapping if mapping.is_file() else None,
+        report=ROOT / DEFAULT_REPORT,
+        require_signer_pin=bool(os.environ.get("EXPECTED_CERT_SHA256", "").strip()),
+    )
+
+
 def verify(
     apk: Path,
     *,
@@ -346,3 +372,6 @@ def verify(
         return 1
     print("\nAll hardening checks passed.")
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

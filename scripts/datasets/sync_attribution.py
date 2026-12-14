@@ -174,3 +174,6 @@ def run(assets_dir: Path | None = None, dry_run: bool = False) -> int:
     report = sync_assets((assets_dir or DEFAULT_ASSETS).expanduser().resolve(), dry_run=dry_run)
     sys.stdout.write(render(report, dry_run=dry_run))
     return 0 if report.clean else 1
+
+if __name__ == "__main__":
+    raise SystemExit(run())

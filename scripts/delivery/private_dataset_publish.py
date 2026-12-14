@@ -440,15 +440,35 @@ def run(
     *,
     source: Path = Path("app/src/main/assets"),
     expected_file: Path | None = None,
-    confirm: bool = False,
-    dry_run: bool = False,
+    confirm: bool = True,
     inspect: bool = False,
-    actor: str = "publisher:unknown",
+    actor: str | None = None,
     expected_epoch: int | None = None,
     generation: str | None = None,
     skip_semantic_validation: bool = False,
 ) -> int:
-    """The entry point: dry run, inspect, or one confirmed publish. 0 ok, 1 refused or failed."""
+    """Publish one generation of the bundled assets: 0 ok, 1 refused or failed.
+
+    Run with no arguments to do the script's whole job. The workflow's read-only modes come
+    from the environment, because inspecting the active epoch and then publishing it is one
+    operator step with two runs: ``PUBLISH_MODE=inspect|dry-run``, ``EXPECTED_EPOCH=<n>`` for
+    the compare-and-swap, ``PUBLISH_ACTOR=<label>`` for the audit trail.
+
+    A dry run is ``confirm=False``: there is no separate switch for it, because "publish
+    without activating" and "do not publish" are the same instruction.
+    """
+    mode = os.environ.get("PUBLISH_MODE", "").strip().lower()
+    if mode in {"inspect", "dry-run", "dry"}:
+        inspect = mode == "inspect"
+        confirm = False
+    actor = actor or os.environ.get("PUBLISH_ACTOR", "").strip() or "publisher:unknown"
+    if expected_epoch is None:
+        raw_epoch = os.environ.get("EXPECTED_EPOCH", "").strip()
+        if raw_epoch:
+            if not raw_epoch.isdigit():
+                print("FAIL: EXPECTED_EPOCH must be a whole number.", file=sys.stderr)
+                return 1
+            expected_epoch = int(raw_epoch)
     expected = (
         [line.strip() for line in expected_file.read_text(encoding="utf-8").splitlines() if line.strip()]
         if expected_file
@@ -496,3 +516,6 @@ def run(
     print("PUBLISH_SUMMARY " + json.dumps(summary, sort_keys=True))
     print(json.dumps(summary, indent=2))
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

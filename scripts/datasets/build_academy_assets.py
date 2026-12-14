@@ -45,7 +45,6 @@ import json
 import logging
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -1262,65 +1261,63 @@ def stage_audit(source: Any, roster_path: Path = DEFAULT_ROSTER) -> int:
     return 0
 
 
-@dataclass(frozen=True)
-class AcademyOptions:
-    """The inputs one run needs; a plain record, not a parser."""
-
-    stage: str
-    fetch: bool
-    input_dir: Path | None
-    api_base: str
-    assets_dir: Path
-    roster: Path | None
-    dry_run: bool
+WRITE_STAGES = ("reference", "equipment", "buildpath", "heroes")
 
 
-def run(stage: str, fetch: bool = False, input_dir: Path | None = None, api_base: str = API_BASES[0],
+def run(stage: str = "all", input_dir: Path | None = None, api_base: str = API_BASES[0],
         assets_dir: Path = ASSETS, roster: Path | None = None, dry_run: bool = False) -> int:
-    """Run the selected stage; 0 written (or nothing to do), 1 aborted.
+    """Build the Academy datasets from the Academy API: the script's whole job, in pipeline order.
 
-    A missing or contradictory source is a `ValueError`: the caller decides whether that is a
-    usage error (the dispatcher exits 2) or a programming mistake (a traceback).
+    ``all`` runs the four writing stages from one source instance and finishes with the
+    catalogue audit, which writes nothing and whose failure is a warning rather than a failed
+    run. ``input_dir`` replays captured responses instead of fetching; ``dry_run`` reports
+    without writing.
     """
-    options = AcademyOptions(
-        stage=stage, fetch=fetch, input_dir=input_dir, api_base=api_base,
-        assets_dir=assets_dir, roster=roster, dry_run=dry_run,
-    )
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    if not options.fetch and options.input_dir is None:
-        raise ValueError("choose a source: --fetch or --input-dir")
+    roster = roster if roster is not None else assets_dir / "catalog/heroes.json"
+    stages = WRITE_STAGES if stage == "all" else (stage,)
     try:
-        roster = options.roster if options.roster is not None else options.assets_dir / "catalog/heroes.json"
         roster_ids = load_roster(roster)
         patch = catalogue_patch(roster)
-        source: Any = LiveSource(options.api_base) if options.fetch else CapturedSource(options.input_dir)
-        academy_dir = options.assets_dir / "academy"
-        if options.stage == "reference":
-            stage_reference(source, reference_path=academy_dir / "reference.json", dry_run=options.dry_run)
-        elif options.stage == "equipment":
-            stage_equipment(
-                source,
-                equipment_path=academy_dir / "equipment.json",
-                catalog_items_path=options.assets_dir / "catalog/items.json",
-                dry_run=options.dry_run,
-            )
-        elif options.stage == "buildpath":
-            stage_buildpath(
-                source,
-                buildpath_path=options.assets_dir / "items/buildpath.json",
-                catalog_items_path=options.assets_dir / "catalog/items.json",
-                price_path=options.assets_dir / "items/price.json",
-                patch=patch,
-                dry_run=options.dry_run,
-            )
-        elif options.stage == "heroes":
-            stage_heroes(
-                source, roster_ids, academy_path=options.assets_dir / "heroes/academy.json",
-                dry_run=options.dry_run, patch=patch,
-            )
-        else:
-            return stage_audit(source, roster)
+        source: Any = CapturedSource(input_dir) if input_dir is not None else LiveSource(api_base)
+        academy_dir = assets_dir / "academy"
+        for current in stages:
+            if current == "reference":
+                stage_reference(source, reference_path=academy_dir / "reference.json", dry_run=dry_run)
+            elif current == "equipment":
+                stage_equipment(
+                    source,
+                    equipment_path=academy_dir / "equipment.json",
+                    catalog_items_path=assets_dir / "catalog/items.json",
+                    dry_run=dry_run,
+                )
+            elif current == "buildpath":
+                stage_buildpath(
+                    source,
+                    buildpath_path=assets_dir / "items/buildpath.json",
+                    catalog_items_path=assets_dir / "catalog/items.json",
+                    price_path=assets_dir / "items/price.json",
+                    patch=patch,
+                    dry_run=dry_run,
+                )
+            elif current == "heroes":
+                stage_heroes(
+                    source, roster_ids, academy_path=assets_dir / "heroes/academy.json",
+                    dry_run=dry_run, patch=patch,
+                )
+            elif current == "audit":
+                return stage_audit(source, roster)
+            else:
+                raise ValueError(f"unknown stage: {current}")
+        if stage == "all":
+            try:
+                stage_audit(source, roster)
+            except RoneError as exc:
+                LOGGER.warning("academy roster audit failed; it writes no files: %s", exc)
     except RoneError as exc:
-        LOGGER.error("%s stage aborted: %s", options.stage, exc)
+        LOGGER.error("%s stage aborted: %s", stage, exc)
         return 1
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

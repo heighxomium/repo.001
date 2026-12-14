@@ -1,13 +1,14 @@
-"""Guard the package layout, the single command line, and repository-relative resources.
+"""Guard the package layout: every script is a pipeline step, and nothing is a command line.
 
-The rule this file exists to protect: `scripts/` holds libraries and exactly one entry point,
-`python3 -m scripts <command>`. No module may carry a `__main__` block or import `argparse`, because
-a second command surface is how a flag drifts away from the workflows that use it.
+The rule this file exists to protect: `scripts/` has no dispatcher. A module that does work is a
+*step* — it ends with `if __name__ == "__main__": raise SystemExit(run())` so a workflow can run it
+as `python3 -m scripts.<group>.<module>`, and it takes its inputs from arguments-with-defaults and
+environment variables instead of flags. A module that only offers helpers carries no guard, and is
+listed below; adding one means choosing which of the two it is.
 """
 
 from __future__ import annotations
 
-import argparse
 import importlib
 import subprocess
 import sys
@@ -15,45 +16,111 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / "scripts"
+WORKFLOWS = ROOT / ".github/workflows"
 
-COMMANDS = [
-    "build-academy-assets", "build-hero-enrichment", "build-hero-rankings", "build-image-assets",
-    "ci-summary", "deploy-private-dataset", "fetch-api-testdata", "hardening-lanes",
-    "mirror-release-assets", "probe-delivery", "probe-storage", "publish-private-dataset",
-    "review", "sync-attribution", "sync-cdn-assets", "validate-assets",
-]
+GUARD = 'if __name__ == "__main__":\n    raise SystemExit(run())'
+
+# Steps a workflow runs, by module path. Each must be callable as `python3 -m scripts.<path>`.
+WORKFLOW_STEPS = (
+    "validation.validate_assets",
+    "datasets.build_hero_rankings",
+    "datasets.build_hero_enrichment",
+    "datasets.build_academy_assets",
+    "datasets.build_image_assets",
+    "delivery.sync_cdn_assets",
+    "delivery.deploy_private_dataset",
+    "delivery.private_dataset_publish",
+    "security.hardening_lanes",
+    "ci.ci_summary",
+)
+
+# Steps without a workflow call site: run by hand, still steps (guard, no flags).
+MANUAL_STEPS = (
+    "datasets.fetch_api_testdata",
+    "datasets.sync_attribution",
+    "probes.delivery_probes",
+    "probes.storage_probes",
+    "ci.review",
+)
+
+# Helper modules. No guard, no argv, imported by the steps above.
+LIBRARIES = (
+    "datasets.rone_client",
+    "datasets.rone_assets",
+    "delivery.private_dataset_contract",
+    "delivery.private_dataset_staging",
+    "legacy.mirror_release_assets",
+)
 
 
 def operational_modules() -> list[Path]:
     return sorted(
-        path for path in (ROOT / "scripts").rglob("*.py")
-        if "tests" not in path.parts and path.name not in {"__init__.py", "__main__.py"}
+        path for path in SCRIPTS.rglob("*.py")
+        if "tests" not in path.parts and path.name != "__init__.py"
     )
 
 
+def module_name(path: Path) -> str:
+    return path.relative_to(SCRIPTS).with_suffix("").as_posix().replace("/", ".")
+
+
 class ScriptLayoutTests(unittest.TestCase):
-    def test_root_contains_only_the_entry_point_and_package_marker(self):
-        self.assertEqual(
-            sorted(p.name for p in (ROOT / "scripts").glob("*.py")), ["__init__.py", "__main__.py"]
-        )
+    def test_root_contains_only_the_package_marker(self):
+        """There is no `python3 -m scripts <command>`: the dispatcher module is gone."""
+        self.assertEqual(sorted(p.name for p in SCRIPTS.glob("*.py")), ["__init__.py"])
+        self.assertFalse((SCRIPTS / "__main__.py").exists())
 
     def test_group_packages_exist(self):
         for group in ("datasets", "delivery", "validation", "security", "ci", "probes", "legacy"):
             with self.subTest(group=group):
-                self.assertTrue((ROOT / "scripts" / group / "__init__.py").is_file())
+                self.assertTrue((SCRIPTS / group / "__init__.py").is_file())
 
-    def test_no_module_is_a_command_line(self):
-        """The dispatcher is the only place that reads argv or defines a flag."""
+    def test_every_step_ends_in_the_step_guard(self):
+        for name in (*WORKFLOW_STEPS, *MANUAL_STEPS):
+            path = SCRIPTS / Path(name.replace(".", "/") + ".py")
+            with self.subTest(step=name):
+                self.assertTrue(path.is_file())
+                source = path.read_text(encoding="utf-8")
+                self.assertTrue(source.rstrip().endswith(GUARD), "a step must end with its guard")
+                self.assertIn("\ndef run(", source, "a step exposes one entry point: run()")
+
+    def test_no_module_parses_arguments(self):
         for path in operational_modules():
             source = path.read_text(encoding="utf-8")
             with self.subTest(module=path.relative_to(ROOT).as_posix()):
-                self.assertNotIn(
-                    'if __name__ == "__main__"', source,
-                    "modules are libraries; run them through `python3 -m scripts <command>`",
-                )
-                self.assertNotIn(
-                    "import argparse", source, "argument parsing belongs in scripts/__main__.py"
-                )
+                self.assertNotIn("import argparse", source, "a step takes no flags")
+                self.assertNotIn('if __name__ == "__main__"', source.replace(GUARD, ""), "the guard is the only one")
+
+    def test_only_the_listed_modules_are_libraries(self):
+        """A new module must be declared a step or a library; silence is not a third option."""
+        steps = {*WORKFLOW_STEPS, *MANUAL_STEPS}
+        for path in operational_modules():
+            name = module_name(path)
+            if name in steps or name in LIBRARIES:
+                continue
+            self.fail(f"{name} is neither a step nor a listed library")
+
+    def test_the_workflows_call_their_steps_by_module_path(self):
+        workflows = {path.name: path.read_text(encoding="utf-8") for path in WORKFLOWS.glob("*.yml")}
+        haystack = "\n".join(workflows.values())
+        for step in WORKFLOW_STEPS:
+            with self.subTest(step=step):
+                self.assertIn(f"python3 -m scripts.{step}", haystack)
+
+    def test_no_workflow_uses_the_old_subcommand_form(self):
+        for path in WORKFLOWS.glob("*.yml"):
+            source = path.read_text(encoding="utf-8")
+            with self.subTest(workflow=path.name):
+                self.assertNotIn("python3 -m scripts ", source, "`scripts` has no subcommands")
+                self.assertNotIn("python -m scripts ", source)
+                self.assertNotIn("scripts/__main__", source)
+
+    def test_the_package_is_not_runnable_as_a_command_line(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "scripts"], cwd=ROOT, capture_output=True, text=True, timeout=60
+        )
+        self.assertNotEqual(result.returncode, 0)
 
     def test_resource_roots_still_point_to_the_repository(self):
         # Import only inert modules, never the live probes.
@@ -72,56 +139,6 @@ class ScriptLayoutTests(unittest.TestCase):
         self.assertTrue(contract.CONTRACT_PATH.is_file())
         self.assertTrue(contract.FIXTURE_ROOT.is_dir())
         self.assertTrue(contract.expected_bundled_paths())
-
-    def test_every_command_is_reachable_and_prints_usage(self):
-        from scripts import __main__ as entry
-
-        parser = entry.build_parser()
-        declared = next(
-            action for action in parser._actions if isinstance(action, argparse._SubParsersAction)
-        ).choices
-        self.assertEqual(sorted(declared), sorted(COMMANDS))
-        for name in COMMANDS:
-            with self.subTest(command=name):
-                result = subprocess.run(
-                    [sys.executable, "-m", "scripts", name, "--help"], cwd=ROOT,
-                    capture_output=True, text=True, timeout=60,
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("usage:", result.stdout)
-
-    def test_a_command_is_required(self):
-        result = subprocess.run(
-            [sys.executable, "-m", "scripts"], cwd=ROOT, capture_output=True, text=True, timeout=60
-        )
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("usage:", result.stderr)
-
-    def test_dispatcher_choices_match_the_modules_that_define_them(self):
-        """The dispatcher holds the choices so it can reject a wrong one without importing."""
-        from scripts import __main__ as entry
-        from scripts.ci import review
-        from scripts.datasets import build_academy_assets, build_hero_enrichment, build_image_assets
-        from scripts.probes import delivery_probes, storage_probes
-
-        self.assertEqual(entry.ACADEMY_STAGES, build_academy_assets.STAGES)
-        self.assertEqual(entry.ENRICHMENT_STAGES, build_hero_enrichment.STAGES)
-        self.assertEqual(entry.IMAGE_STAGES, build_image_assets.STAGES)
-        self.assertEqual(sorted(entry.STORAGE_PROBES), sorted(storage_probes.PROBES))
-        self.assertEqual(sorted(entry.DELIVERY_PROBES), sorted(delivery_probes.PROBES))
-        self.assertEqual(sorted(entry.CHECK_IDS), sorted(review.CHECKS))
-
-    def test_top_level_help_has_no_side_effects(self):
-        """`--help` lists commands without importing them: no validator run, no network, no writes."""
-        result = subprocess.run(
-            [sys.executable, "-m", "scripts", "--help"], cwd=ROOT,
-            capture_output=True, text=True, timeout=60,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("validate-assets", result.stdout)
-        # The asset validator prints one line per family; its absence proves nothing ran.
-        self.assertNotIn("All checks passed", result.stdout + result.stderr)
-        self.assertEqual(result.stderr, "")
 
 
 if __name__ == "__main__":

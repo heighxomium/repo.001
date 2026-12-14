@@ -46,4 +46,4 @@ jobs:
           TEST_APPROVED_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           TEST_UNAPPROVED_EMAIL: heighxomium@gmail.com
           TEST_UNAPPROVED_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-        run: python3 -m scripts probe-storage access
+        run: PROBE=access python3 -m scripts.probes.storage_probes

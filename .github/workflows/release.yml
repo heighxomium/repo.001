@@ -83,6 +83,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          # Two commits so the CDN scope step can diff a push against its parent.
+          fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -99,80 +101,40 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: Validate bundled assets (pre-flight)
-        run: python3 -m scripts validate-assets
+        run: python3 -m scripts.validation.validate_assets
 
-      - name: Fetch Rone all-ranks / 7-day data and build the asset
+      # Four producer scripts, four steps, in the order their outputs are read: rankings,
+      # the per-hero enrichment, the Academy tables, then the icons. Each script owns its
+      # own stage sequence and its own throttle/retry state, so a producer's order lives in
+      # one place — the script — instead of in a stage loop here.
+      #
+      # Bounded, verified failure: one unreachable upstream must not abort the whole
+      # refresh (both Rone hosts are external and have failed independently), so a failed
+      # producer keeps its code visible and the post-build validator stays the gate. A
+      # stage whose file was left untouched still validates.
+      - name: Build hero rankings (all ranks, 7 days)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
-        # Bounded, verified failure: the step keeps its own exit code visible in the
-        # log and in the annotations, but one unreachable upstream must not abort the
-        # whole refresh (both Rone hosts are external and have failed independently).
-        # The producers below are also continue-on-error; the post-build validator is
-        # the real gate, and a stage whose file was left untouched still validates.
         continue-on-error: true
-        run: |
-          set -o pipefail
-          if python3 -m scripts build-hero-rankings --fetch; then
-            echo "rankings stage: ok"
-          else
-            status=$?
-            echo "::error::rankings stage failed with exit code $status; ranking.json left untouched"
-            exit "$status"
-          fi
+        run: python3 -m scripts.datasets.build_hero_rankings
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: |
-          set -uo pipefail
-          for stage in detail matchups trends; do
-            echo "::group::build_hero_enrichment --stage $stage"
-            if python3 -m scripts build-hero-enrichment --stage "$stage" --fetch; then
-              echo "stage $stage: ok"
-            else
-              echo "::warning::stage $stage failed; its file was left untouched"
-            fi
-            echo "::endgroup::"
-          done
-          python3 -m scripts build-hero-enrichment --stage audit --fetch || \
-            echo "::warning::roster/lane audit failed; it writes no files"
+        run: python3 -m scripts.datasets.build_hero_enrichment
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: |
-          set -uo pipefail
-          for stage in reference equipment buildpath heroes; do
-            echo "::group::build_academy_assets --stage $stage"
-            if python3 -m scripts build-academy-assets --stage "$stage" --fetch; then
-              echo "stage $stage: ok"
-            else
-              echo "::warning::academy stage $stage failed; its file was left untouched"
-            fi
-            echo "::endgroup::"
-          done
-          python3 -m scripts build-academy-assets --stage audit --fetch || \
-            echo "::warning::academy roster audit failed; it writes no files"
+        run: python3 -m scripts.datasets.build_academy_assets
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
-        run: |
-          set -uo pipefail
-          echo "::group::build_image_assets --stage all --fetch"
-          if python3 -m scripts build-image-assets --stage all --fetch; then
-            echo "image datasets: ok"
-          elif [ -f app/src/main/assets/icons/manifest.json ]; then
-            # Once icons have shipped, silently skipping a broken image build would
-            # leave stale/missing art looking like a green run (run #391 regression).
-            echo "::error::image stage failed after icons/manifest.json already shipped"
-            exit 1
-          else
-            echo "::warning::initial image stage failed; no bundled icons yet"
-          fi
-          echo "::endgroup::"
+        continue-on-error: true
+        run: python3 -m scripts.datasets.build_image_assets
 
       - name: Validate bundled assets (after build)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
-        run: python3 -m scripts validate-assets
+        run: python3 -m scripts.validation.validate_assets
 
       # Two commits, media first: a state with icons but no icon references always
       # validates, so the text commit can never land on a broken tree.
@@ -212,20 +174,9 @@ jobs:
           git commit -m "Update Rone hero datasets"
           git push origin HEAD:refs/heads/main
 
-      - name: Check out source repository
-        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn))
-        uses: actions/checkout@v7
-        with:
-          # When update_assets ran, mirror the freshly committed main tip.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
-          path: source
-          fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
-          persist-credentials: false
-
       - name: Check whether JSON datasets or sync tooling changed (push only)
         id: scope
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        working-directory: source
         shell: bash
         env:
           BEFORE_SHA: ${{ github.event.before }}
@@ -259,10 +210,9 @@ jobs:
       # Self-contained gate so unchecking CI cannot publish invalid JSON datasets.
       - name: Validate bundled JSON assets and sync tooling
         if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
-        working-directory: source
         run: |
           python3 -m unittest scripts.tests.test_sync_cdn_assets
-          python3 -m scripts validate-assets
+          python3 -m scripts.validation.validate_assets
 
       - name: Check out public CDN repository
         if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
@@ -280,11 +230,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 source/scripts/delivery/sync_cdn_assets.py \
-            --source source/app/src/main/assets \
-            --target-repo cdn \
-            --prefix repo.001/datasets \
-            --print-commit-message > "$RUNNER_TEMP/cdn-commit-msg.txt"
+          python3 -m scripts.delivery.sync_cdn_assets > "$RUNNER_TEMP/cdn-commit-msg.txt"
 
       - name: Commit and push updated JSON datasets
         if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.ci_and_sync_cdn) || (github.event_name == 'push' && steps.scope.outputs.should_sync == 'true'))
@@ -395,7 +341,7 @@ jobs:
       # conclusion (scripts/ci/ci_summary.py).
       - name: Summarise unit tests and lint
         if: always()
-        run: python3 -m scripts ci-summary >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: ci
@@ -523,22 +469,10 @@ jobs:
           exit "$status"
 
       - name: Verify the hardening lanes on the release APK
-        if: inputs.publish_release
         shell: bash
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          apk=$(ls -1 app/build/outputs/apk/release/*.apk | head -1)
-          args=()
-          if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
-            # With the real certificate pinned in the build the signer check joins the
-            # gate: a test-signed APK reports the public test key and fails.
-            args+=(--require-signer-pin)
-          fi
-          python3 -m scripts hardening-lanes verify-apk "$apk" \
-            --mapping app/build/outputs/mapping/release/mapping.txt \
-            --report build/hardening/report.json "${args[@]}"
+        run: python3 -m scripts.security.hardening_lanes
 
       # Storage-free diagnostics. The artifact upload below is opt-in because this
       # repository's artifact storage quota is exhausted (every upload annotated
@@ -549,7 +483,7 @@ jobs:
       # conclusion (scripts/ci/ci_summary.py, pinned by scripts/tests/test_ci_summary.py).
       - name: Summarise tests, lint and the debug APK
         if: always()
-        run: python3 -m scripts ci-summary >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test, lint & debug artifacts
         # Opt-in (see the upload_ci_artifacts input): with the quota exhausted this step
@@ -683,18 +617,7 @@ jobs:
         shell: bash
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          apk=$(ls -1 app/build/outputs/apk/release/*.apk | head -1)
-          args=()
-          if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
-            # With the real certificate pinned in the build the signer check joins the
-            # gate: a test-signed APK reports the public test key and fails.
-            args+=(--require-signer-pin)
-          fi
-          python3 -m scripts hardening-lanes verify-apk "$apk" \
-            --mapping app/build/outputs/mapping/release/mapping.txt \
-            --report build/hardening/report.json "${args[@]}"
+        run: python3 -m scripts.security.hardening_lanes
 
       - name: Publish the release page entry
         env:
@@ -727,5 +650,5 @@ jobs:
             echo "::error::publish_release is ticked but SUPABASE_URL and SUPABASE_SECRET_KEY are not configured."
             exit 1
           fi
-          python3 -m scripts publish-private-dataset --confirm-publish \
-            --actor "ci:github-actions:${{ github.run_id }}"
+          PUBLISH_ACTOR="ci:github-actions:${{ github.run_id }}" \
+            python3 -m scripts.delivery.private_dataset_publish

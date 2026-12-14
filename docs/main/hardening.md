@@ -31,13 +31,13 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 
 `app/proguard-rules.pro` keeps the reflection entry points only: `MainActivity`, `WidgetOverlayService`, `ui.widgets.**` (the overlay is created from a Service, not referenced from the manifest), the `@Serializable` navigation routes and their `Companion`/`$serializer` members (Navigation Compose `hasRoute`/`toRoute` under R8), `kotlin.Metadata`, `Signature`, and RootBeer's native `RootBeerNative`; `-dontwarn` for optional compression/ASM libraries that ship inside Coil. `org.json` needs no rules.
 
-`verify-apk` (`scripts/security/hardening_lanes.py`) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so` or `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal), and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
+`verify()` (`scripts/security/hardening_lanes.py`, run as a step) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so` or `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal), and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
 
 ### Pinning the expected signer
 
 - `BuildConfig.EXPECTED_CERT_SHA256` is the SHA-256 of the certificate the app expects to be **installed** with; it comes from the `EXPECTED_CERT_SHA256` environment variable at build time and defaults to `UNPINNED`. CI derives it with `keytool` from the upload keystore unless the optional `EXPECTED_CERT_SHA256` secret is set. With Play App Signing, set that secret to Google's app-signing certificate fingerprint because the upload key is not the installed signer.
 - `BuildConfig.INTERNAL_TEST_CERT_SHA256` is derived from the committed `app/keystore/mlbb-test-release.jks`, so a build signed with that key is labelled instead of trusted.
-- Installed certificate ≠ pin → `SignerKind.SIGNING_KEY_MISMATCH` → `IntegrityVerdict.RESIGNED_BUILD` ("Modified copy") and the launch gate (§5) crashes the app before the first frame. Test key → `TEST_SIGNED` ("Test-signed build"). Unpinned → `UPLOAD_KEY` (no claim; `verify-apk --require-signer-pin` fails such a release when signing secrets exist).
+- Installed certificate ≠ pin → `SignerKind.SIGNING_KEY_MISMATCH` → `IntegrityVerdict.RESIGNED_BUILD` ("Modified copy") and the launch gate (§5) crashes the app before the first frame. Test key → `TEST_SIGNED` ("Test-signed build"). Unpinned → `UPLOAD_KEY` (no claim; with `EXPECTED_CERT_SHA256` set, the hardening step fails such a release).
 - **The pin is the installed certificate, not the upload key.** With Play App Signing, Google re-signs with the app-signing certificate; pin that fingerprint (Play Console → Setup → App integrity → App signing certificate) or every legitimate install reads *Modified copy*.
 
 ## 2. RootBeer — applied
@@ -69,7 +69,7 @@ Verdict precedence (`IntegrityPolicy`): `REPACKAGED_BUILD` → `RESIGNED_BUILD` 
 - It parses the APK Signing Block (v2/v3) of the running `base.apk` itself (EOCD → signing block → first certificate) and hashes it against the pin; no `PackageManager`.
 - `/proc/self/cmdline` must equal the application id CMake compiled in (`-DSENTINEL_APP_PACKAGE`, `com.mlbb.plus` for release, `com.mlbb.plus.debug` for debug; a `:process` suffix is accepted), so a renamed package dies even unpinned.
 - The pin is XOR-masked with a keystream seeded from `versionName`/`versionCode`, so the bytes a patcher would overwrite differ every release.
-- `Sentinel.arm()` refuses to run a build that cannot load its own sentinel, and `verify-apk` requires the `.so` entry under **both** ARM ABIs (`lib/arm64-v8a/` and `lib/armeabi-v7a/`) — deleting the library, or shipping it for one ABI only, is not a bypass.
+- `Sentinel.arm()` refuses to run a build that cannot load its own sentinel, and `verify()` requires the `.so` entry under **both** ARM ABIs (`lib/arm64-v8a/` and `lib/armeabi-v7a/`) — deleting the library, or shipping it for one ABI only, is not a bypass.
 - Failure policy mirrors Kotlin: fail open on anything ambiguous (no signing block, unreadable file, unpinned build), fail closed only when a check ran cleanly and disagreed; the committed test certificate is report-only here too.
 - The parser compiles for the host (`-DSENTINEL_HOST_TEST`) and `scripts/tests/test_sentinel_compiles.py` tests it against synthetic APKs with a real signing-block layout.
 
@@ -93,13 +93,13 @@ What actually protects the release, in order of value:
 2. **Everything is client-side.** An attacker who edits `classes.dex` keeps their edits; there is no server to disagree. The Play Integrity verdict (§4) is the only check that cannot be patched out, because the decision is made off-device — and it is deferred until a backend exists.
 3. **R8 + the verify gate.** Not a wall, but a speed bump that removes context, and it fails releases loudly when someone turns minification off.
 
-If an optional lane is ever enabled, its opt-in steps belong here rather than in a separate temp file, and step 4 of §6 (archive the mapping, re-run `verify-apk` on the **final signed** artifact) becomes mandatory.
+If an optional lane is ever enabled, its opt-in steps belong here rather than in a separate temp file, and step 4 of §6 (archive the mapping, re-run the hardening step on the **final signed** artifact) becomes mandatory.
 
 ## 6. Release checklist
 
-1. `python3 -m scripts hardening-lanes list` — confirm no lane silently changed status.
+1. Confirm no lane silently changed status: `list_lanes()` in `scripts/security/hardening_lanes.py` prints the registry (`python3 -c "from scripts.security.hardening_lanes import list_lanes; list_lanes()"`).
 2. `./gradlew :app:assembleRelease` with the upload-key secrets set (or knowingly test-signed).
-3. `python3 -m scripts hardening-lanes verify-apk <apk> --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json --require-signer-pin` (the flag only when the signing certificate is pinned; the `build` and `release` stages do exactly this).
+3. `python3 -m scripts.security.hardening_lanes` — one step, no flags: it finds the release APK, uses `app/build/outputs/mapping/release/mapping.txt` and `build/hardening/report.json` if present, and requires the signer pin whenever `EXPECTED_CERT_SHA256` is set (the `build` and `release` stages run exactly this).
 4. If an optional post-build step was used: archive its mapping next to the APK and re-run step 3 on the **final signed** artifact.
 5. Install and open **Settings → HARDENING LANES**: upload-key build → *Verified* (or *Device unverified* on a rooted test phone); test-signed → *Test-signed build*.
 6. Publish `sha256sum <apk>` next to the download.

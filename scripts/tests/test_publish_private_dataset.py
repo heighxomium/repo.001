@@ -9,7 +9,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.__main__ import main as cli
 from scripts.delivery import private_dataset_contract as contract
 from scripts.delivery import private_dataset_publish as publish
 
@@ -382,19 +381,23 @@ class CliTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def _run(self, *arguments):
+    def _run(self, **kwargs):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            code = cli(["publish-private-dataset", *arguments])
+            code = publish.run(**kwargs)
         return code, buffer.getvalue()
 
-    def test_a_dry_run_prints_a_machine_readable_summary_and_succeeds(self):
-        code, output = self._run(
-            "--source", str(self.root),
-            "--expected-file", str(self.root / "expected.txt"),
-            "--dry-run",
-            "--skip-semantic-validation",
+    def _dry_run(self, **kwargs):
+        return self._run(
+            source=self.root,
+            expected_file=self.root / "expected.txt",
+            confirm=False,
+            skip_semantic_validation=True,
+            **kwargs,
         )
+
+    def test_a_dry_run_prints_a_machine_readable_summary_and_succeeds(self):
+        code, output = self._dry_run()
         self.assertEqual(code, 0)
         line = next(line for line in output.splitlines() if line.startswith("PUBLISH_SUMMARY "))
         summary = json.loads(line[len("PUBLISH_SUMMARY "):])
@@ -412,33 +415,57 @@ class CliTests(unittest.TestCase):
         # be requiring a secret to run a read-only check. It must work with the key empty or absent.
         for environment in ({"SUPABASE_SECRET_KEY": ""}, {"SUPABASE_SECRET_KEY": "not-a-secret"}):
             with self.subTest(environment=environment), patch.dict(os.environ, environment):
-                code, output = self._run(
-                    "--source", str(self.root),
-                    "--expected-file", str(self.root / "expected.txt"),
-                    "--dry-run",
-                    "--skip-semantic-validation",
-                )
+                code, output = self._dry_run()
                 self.assertEqual(code, 0)
                 self.assertIn("PUBLISH_SUMMARY ", output)
 
     def test_a_confirmed_publish_without_a_key_refuses(self):
         with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
             code, output = self._run(
-                "--source", str(self.root),
-                "--expected-file", str(self.root / "expected.txt"),
-                "--confirm-publish",
-                "--skip-semantic-validation",
+                source=self.root,
+                expected_file=self.root / "expected.txt",
+                confirm=True,
+                skip_semantic_validation=True,
             )
         self.assertEqual(code, 1)
         self.assertNotIn("PUBLISH_SUMMARY ", output)
 
-    def test_choosing_both_dry_run_and_publish_is_rejected(self):
-        with self.assertRaises(SystemExit):
-            self._run("--dry-run", "--confirm-publish")
+    def _run_capturing_both(self, **kwargs):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = publish.run(**kwargs)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_the_environment_selects_the_read_only_modes(self):
+        """The workflow's mode input reaches the script as PUBLISH_MODE, not as a flag.
+
+        `dry-run` validates and prints the plan without a key; `inspect` reads the active epoch
+        and needs one. Same script, same call, different environment.
+        """
+        with patch.dict(os.environ, {"PUBLISH_MODE": "dry-run"}):
+            code, out, _ = self._run_capturing_both(
+                source=self.root, expected_file=self.root / "expected.txt",
+                skip_semantic_validation=True,
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("PUBLISH_SUMMARY ", out)
+
+        with patch.dict(os.environ, {"PUBLISH_MODE": "inspect", "SUPABASE_SECRET_KEY": ""}):
+            code, _, err = self._run_capturing_both(skip_semantic_validation=True)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL", err)
+
+    def test_an_expected_epoch_comes_from_the_environment(self):
+        with patch.dict(os.environ, {"EXPECTED_EPOCH": "not-a-number"}):
+            code, _, err = self._run_capturing_both(
+                source=self.root, expected_file=self.root / "expected.txt", confirm=True,
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("EXPECTED_EPOCH", err)
 
     def test_inspect_without_a_key_refuses(self):
         with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
-            code, output = self._run("--inspect", "--skip-semantic-validation")
+            code, output = self._run(inspect=True, skip_semantic_validation=True)
         self.assertEqual(code, 1)
         self.assertNotIn("PUBLISH_SUMMARY ", output)
 

@@ -16,18 +16,19 @@ APP_SOURCES = ROOT / "app/src/main"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.__main__ import main as cli
 from scripts.delivery.sync_cdn_assets import (
     DEFAULT_PREFIX,
     DEFAULT_REPO_NAME,
     DEFAULT_REPO_OWNER,
     DEFAULT_REPO_REF,
     DEFAULT_SOURCE,
+    DEFAULT_TARGET,
     CdnSyncError,
     build_commit_message,
     sync_json_assets,
     validate_prefix,
 )
+from scripts.delivery.sync_cdn_assets import run as cdn_run
 
 DATASET_STORE_KT = ROOT / "app" / "src" / "main" / "java" / "com" / "mlbb" / "plus" / "ui" / "model" / "DatasetStore.kt"
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
@@ -213,28 +214,20 @@ class SyncCdnAssetsTests(unittest.TestCase):
         _write_text(self.source / "patches" / "latest.json", '{"version": "2.2.23\\nInjected: header"}\n')
         self.assertEqual(build_commit_message(self.source), "Sync MLBB Plus JSON datasets")
 
-    def test_cli_sync_and_print_commit_message(self) -> None:
+    def test_run_syncs_and_prints_the_commit_message(self) -> None:
         self._seed_sample_source()
         stdout = io.StringIO()
         with (
             self.assertLogs("scripts.delivery.sync_cdn_assets", level="INFO") as logs,
             contextlib.redirect_stdout(stdout),
         ):
-            code = cli([
-                    "sync-cdn-assets", "--source", str(self.source),
-                    "--target-repo", str(self.cdn),
-                    "--print-commit-message",
-                ])
+            code = cdn_run(source=self.source, target_repo=self.cdn, print_commit_message=True)
         self.assertEqual(code, 0)
         self.assertEqual(stdout.getvalue(), "Sync MLBB Plus JSON datasets (patch 2.2.23)\n")
         self.assertTrue(any("Synced 3 JSON files" in line for line in logs.output))
 
         with self.assertLogs("scripts.delivery.sync_cdn_assets", level="ERROR") as err_logs:
-            bad_code = cli([
-                "sync-cdn-assets", "--source", str(self.source),
-                "--target-repo", str(self.cdn),
-                "--prefix", "../escape",
-            ])
+            bad_code = cdn_run(source=self.source, target_repo=self.cdn, prefix="../escape")
         self.assertEqual(bad_code, 1)
         self.assertTrue(any("invalid path segment" in line for line in err_logs.output))
 
@@ -294,9 +287,19 @@ class CrossLayerContractTests(unittest.TestCase):
         release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn(f"repository: {DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}", release_workflow)
         self.assertIn(f"ref: {DEFAULT_REPO_REF}", release_workflow)
-        self.assertIn(f"--prefix {DEFAULT_PREFIX}", release_workflow)
+        self.assertIn("path: cdn", release_workflow)
+        self.assertIn("python3 -m scripts.delivery.sync_cdn_assets", release_workflow)
         self.assertIn(f"git add -A -- {DEFAULT_PREFIX}", release_workflow)
         self.assertIn("CDN_SYNC_TOKEN: ${{ secrets.CDN_SYNC_TOKEN }}", release_workflow)
+        # The prefix and the source are the script's own defaults now that it is a script and
+        # not a flagged command; the workflow may not spell them out a second time.
+        self.assertNotIn("--prefix", release_workflow)
+        # The script's defaults, which the workflow now relies on: the CDN checkout beside
+        # this tree, the documented prefix, and the commit-message sentence it prints.
+        self.assertEqual(DEFAULT_TARGET.name, "cdn")
+        self.assertEqual(DEFAULT_TARGET.parent.name, "repo.001")
+        self.assertEqual(DEFAULT_PREFIX, "repo.001/datasets")
+        self.assertTrue(build_commit_message(DEFAULT_SOURCE).startswith("Sync MLBB Plus JSON datasets (patch "))
 
     def test_the_private_delivery_function_is_the_only_dataset_endpoint(self) -> None:
         # One endpoint, one contract: every dataset request goes through the authenticated

@@ -521,17 +521,18 @@ def _load_input(path: Path) -> tuple[Mapping[str, Any], ...]:
 def run(
     input_json: Path | None = None,
     *,
-    fetch: bool = False,
     api_base: str = API_BASES[0],
     roster: Path = DEFAULT_ROSTER,
     output: Path = DEFAULT_OUTPUT,
 ) -> int:
-    """Build the ranking asset from a captured response or a live fetch; 0 built, 1 aborted."""
+    """Build the ranking asset; 0 built, 1 aborted.
+
+    The Rone API is the source. ``input_json`` replays a captured response instead, which is
+    how the tests and an offline comparison run; there is no flag to choose between them.
+    """
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    if not fetch and input_json is None:
-        raise RankingBuildError("choose a source: input_json or fetch=True")
     try:
-        pages = fetch_rone_pages(api_base) if fetch else _load_input(input_json)
+        pages = _load_input(input_json) if input_json is not None else fetch_rone_pages(api_base)
         rates = parse_rone_pages(pages)
         roster_ids = load_roster(roster)
         rankings = calculate_rankings(rates, roster_ids)
@@ -542,3 +543,6 @@ def run(
         return 1
     LOGGER.info("wrote %d ranked heroes to %s.rankings (version %s)", len(rankings), output, asset["version"])
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

@@ -66,7 +66,7 @@ app/
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
   src/test/                     47 JVM test files, 300 test methods (JUnit 4 + Robolectric)
-scripts/                        Python 3 stdlib libraries + one command line (`python3 -m scripts <command>`); see scripts/readme.md
+scripts/                        Python 3 stdlib pipeline steps (`python3 -m scripts.<group>.<module>`) and their libraries; see scripts/readme.md
   datasets/                     Rone client/helpers, capture, producers, attribution
   delivery/                     Public JSON sync, private datasets, Edge Function bundle/deploy
   validation/                   Asset/attribution validation

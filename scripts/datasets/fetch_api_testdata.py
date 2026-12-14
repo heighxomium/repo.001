@@ -243,20 +243,13 @@ def run(
     out: str = "test",
     heroes: tuple[int, ...] = DEFAULT_HERO_IDS,
     only: str | None = None,
-    verbose: bool = False,
-    quiet: bool = False,
 ) -> int:
-    """Crawl the documented API surface; 0 complete, 1 the crawl failed."""
+    """Crawl the documented API surface into ``out``; 0 complete, 1 the crawl failed.
 
-    # Per-request logging is the default: a failed CI run must say which request
-    # failed, with which parameters, against which host. --quiet trims it back
-    # to warnings and errors; --verbose adds the absolute target of each write.
-    if verbose:
-        level = logging.DEBUG
-    elif quiet:
-        level = logging.WARNING
-    else:
-        level = logging.INFO
+    Per-request logging is fixed at INFO: a failed run must say which request failed, with
+    which parameters, against which host.
+    """
+    level = logging.INFO
     logging.basicConfig(level=level, format="%(levelname)s %(message)s", force=True)
     out_root = Path(out)
     if not out_root.is_absolute():
@@ -298,3 +291,6 @@ def run(
     for warning in warnings:
         LOGGER.warning("%s", warning)
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

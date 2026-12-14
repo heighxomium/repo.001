@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.__main__ import main as cli
+from scripts.datasets import sync_attribution as attribution
 from scripts.datasets.rone_assets import LEGACY_RONE_ATTRIBUTIONS, RONE_ATTRIBUTION, atomic_write_json
 from scripts.datasets.sync_attribution import (
     is_credit_key,
@@ -206,31 +206,31 @@ class DryRunTests(SyncHarness):
 class ExitCodeTests(SyncHarness):
     def test_a_clean_tree_exits_zero(self):
         self.write("academy/reference.json", {"attribution": RONE_ATTRIBUTION})
-        self.assertEqual(cli(["sync-attribution", "--assets-dir", str(self.assets)]), 0)
+        self.assertEqual(attribution.run(self.assets), 0)
 
     def test_a_stale_credit_is_fixed_and_exits_zero(self):
         self.write("academy/reference.json", {"attribution": LEGACY})
-        self.assertEqual(cli(["sync-attribution", "--assets-dir", str(self.assets)]), 0)
+        self.assertEqual(attribution.run(self.assets), 0)
         document = json.loads((self.assets / "academy/reference.json").read_text(encoding="utf-8"))
         self.assertEqual(document["attribution"], RONE_ATTRIBUTION)
 
     def test_an_unparsable_file_exits_one(self):
         (self.assets / "broken.json").write_text("{\"attribution\": ", encoding="utf-8")
-        self.assertEqual(cli(["sync-attribution", "--assets-dir", str(self.assets)]), 1)
+        self.assertEqual(attribution.run(self.assets), 1)
 
     def test_an_unrecognised_provider_credit_exits_one(self):
         self.write("heroes/ranking.json", {"attribution": "Rone Arena API provided this"})
-        self.assertEqual(cli(["sync-attribution", "--assets-dir", str(self.assets)]), 1)
+        self.assertEqual(attribution.run(self.assets), 1)
 
     def test_a_missing_directory_exits_one(self):
-        self.assertEqual(cli(["sync-attribution", "--assets-dir", str(self.assets / "nope")]), 1)
+        self.assertEqual(attribution.run(self.assets / "nope"), 1)
 
     def test_the_report_names_the_file_and_the_field(self):
         """stdout is the report contract, so it has to say what changed and where."""
         self.write("heroes/ranking.json", {"trendMeta": {"trendAttribution": LEGACY}})
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            self.assertEqual(cli(["sync-attribution", "--assets-dir", str(self.assets), "--dry-run"]), 0)
+            self.assertEqual(attribution.run(self.assets, dry_run=True), 0)
         report = buffer.getvalue()
         self.assertIn("heroes/ranking.json :: trendMeta.trendAttribution", report)
         self.assertIn("would rewrite", report)

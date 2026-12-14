@@ -72,6 +72,22 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         self.assertLess(release.index("python3 -m scripts.security.hardening_lanes"),
                         release.index("gh release create"))
 
+    def test_the_build_job_verifies_hardening_only_when_it_builds_a_release(self):
+        """A pull request builds a debug APK only, so the release-APK gate must not run there.
+
+        This guard was lost once, when the flagged CLI call became a plain script step: the
+        verifier then looked for a release APK the debug-only build never produces and took the
+        whole `build` job down (run 49218596374). `hardening_lanes` has no "nothing to check"
+        mode on purpose -- the release job still fails hard when its APK is missing.
+        """
+        build = job_text("build")
+        start = build.index("- name: Verify the hardening lanes on the release APK")
+        rest = build[start:]
+        following = rest.find("\n      - name: ", 1)
+        step = rest if following == -1 else rest[:following]
+        self.assertIn("if: inputs.publish_release", step)
+        self.assertIn("python3 -m scripts.security.hardening_lanes", step)
+
     def test_release_assemblies_are_confined_to_the_app_stages(self):
         for task in (":assembleRelease", ":bundleRelease"):
             for stage in ("assets", "ci"):

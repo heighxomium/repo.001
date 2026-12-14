@@ -20,7 +20,9 @@ Help MLBB players make clearer, faster in-match decisions by presenting useful, 
 - **Make information actionable:** rotations, objectives, timings, builds, counters and team composition over walls of text.
 - **Work offline for core reference:** hero, item, patch, guide and Academy datasets are bundled in the APK.
 - **Explain uncertainty:** measured statistical trends are labelled with their source, scope and date and are never presented as guaranteed outcomes.
-- **Stay lightweight:** one Android module, Compose UI, bundled JSON, a focused dependency set, no backend.
+- **Stay lightweight:** one Android module, Compose UI, bundled JSON, and one backend -- a Supabase
+  project whose Edge function does nothing but serve the private dataset generation to an approved
+  account. Every reference surface works offline from the bundled data.
 
 ## 3. Vision
 

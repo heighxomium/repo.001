@@ -100,13 +100,30 @@ On the device: **Settings → HARDENING LANES** must read the expected verdict (
 | `SYSTEM_ALERT_WINDOW` ("Display over other apps") | the floating guide is a `WindowManager` overlay | Home → **Enable Widget** or Settings → first card opens the system screen; `MainActivity.launchWidget`, `JetOverlay` and `WidgetBootReceiver` all refuse to show without it |
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` | the overlay runs as a `specialUse` foreground service with a notification on its own channel | declared but never requested at runtime, so on Android 13+ the service notification stays hidden until the user enables notifications for the app in system settings; the overlay itself is unaffected |
 | `RECEIVE_BOOT_COMPLETED` | `WidgetBootReceiver` restarts the overlay after reboot when *Auto start from background* is on | Settings → Background start |
-| `INTERNET` | `DatasetUpdater` only (CDN mirror) | — |
+| `INTERNET` | sign-in and the authenticated dataset download (`DatasetAuthClient`, `DatasetUpdater`
+→ the project's Edge function); nothing else in the app makes a request | — |
 
 Autostart and battery-optimisation screens differ per OEM; **Home** (hint card) and **Settings → Autostart / Background start** deep-link to the right page for MIUI/HyperOS, ColorOS, FuntouchOS, EMUI, One UI, OxygenOS and ZenUI (`BackgroundStartSettings.kt`) and fall back to the app's own details page. `allowBackup="false"` plus `backup_rules.xml` / `data_extraction_rules.xml` exclude everything, so preferences and dataset generations never leave the device through backup or device transfer.
 
 ## 6. Dataset updates without a new release
 
-Settings → Game datasets → update downloads the current generation from the public CDN mirror (`heighxomium/repo.cdn` via jsDelivr at a pinned commit), validates it and installs it atomically; the previous generation stays on disk for rollback. The Download log under the card is plain text for bug reports. No account, no key, no Rone endpoint is contacted from the device ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--datasetstore)).
+The app ships a complete dataset in the APK, so every reference surface works offline at first launch.
+A newer generation is downloaded only when the user is signed in **and** their account is approved:
+Settings → Game datasets → update asks the project's Edge function for the manifest, pulls every file
+from it, verifies each size and digest, validates the whole set against the bundled assets, and only
+then switches the active generation. The previous generation stays on disk for rollback, and any
+failure — a denial, a revocation, an outage, one bad byte — leaves the installed set untouched. The
+Download log under the card is plain text for bug reports.
+
+There is no public URL in this path: the request carries the account's own session token, the server
+refuses unsigned and unapproved callers, and a guard in `scripts/tests/test_sync_cdn_assets.py` fails
+the build if an unauthenticated dataset URL reappears in the app
+([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)).
+
+`sync_cdn` in the release workflow still publishes a public copy to `heighxomium/repo.cdn`. That is a
+separate publisher-side mirror kept until the private path has been verified on devices; the app does
+not read it. The private-delivery rules are in [`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
+and `docs/temp/private-dataset-contract.md`.
 
 ## 7. Troubleshooting
 

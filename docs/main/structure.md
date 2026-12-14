@@ -3,13 +3,15 @@
 ## 1. System overview
 
 ```
-upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (app/src/main/assets) ──commit──▶ CDN mirror (heighxomium/repo.cdn via jsDelivr)
-                                                              │                                      │
-                                                              ▼                                      ▼
-                                                     APK: bundled generation            Settings ▸ update all ▸ DatasetUpdater
-                                                              │                                      │
-                                                              └──────────────▶ DatasetStore ◀──────────┘
-                                                                      (active generation, else bundled)
+upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (app/src/main/assets) ──commit──▶ APK: bundled generation
+                                                                                                        │
+                     publish-private-dataset ──▶ Edge function (/access /manifest /file)              ▼
+                                        ▲                                    │              DatasetStore (active generation, else bundled)
+                                        │                                    ▼                          ▲
+                                        └──────── session token ── Settings ▸ update all ▸ DatasetUpdater ┘
+                                                                    (approved account only)
+
+CDN mirror (heighxomium/repo.cdn)   ← publisher side only; the app no longer reads it
                                                                                  │
                                                                                  ▼
                                                                AssetGameDataRepository
@@ -22,7 +24,7 @@ upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (ap
 
 Two hard boundaries:
 
-- **Producers never run on the device, and the device never calls a third-party API.** The only runtime network client is `DatasetUpdater`, which talks to the project's own CDN mirror (GitHub branch-ref lookup → jsDelivr at a pinned commit; `raw.githubusercontent.com` as fallback host).
+- **Producers never run on the device, and the device never calls a third-party API.** The runtime network clients are the account gate (`DatasetAuthClient` → Supabase Auth) and `DatasetUpdater` → `PrivateDatasetInstaller`, which asks the project's own Edge function for the active generation and fetches every file from it with the account's session token. There is no public dataset URL in the client: `scripts/tests/test_sync_cdn_assets.py` fails the build if one reappears.
 - **All data is immutable after load.** `AssetGameDataRepository` publishes one `GameDataSnapshot`; the activity passes that captured snapshot into screens and the service uses the shared repository for launch-time guide validation. `GameData` remains a compatibility facade, not a production screen/service data source.
 
 ## 2. Repository map
@@ -104,7 +106,7 @@ test/                           captured Rone API responses for study — see te
 
 | Concern | Where it lives | Rule |
 |---|---|---|
-| Network | `DatasetUpdater` only | GitHub API branch-ref → jsDelivr (pinned commit) → fallback host; retries, byte caps, plain-text log lines |
+| Network | `DatasetAuthClient` (sign-in, refresh) and `DatasetUpdater` → `PrivateDatasetInstaller` (generation download) | the project's own Supabase project only; session token, approval required, per-file and aggregate byte caps, plain-text log lines |
 | Persistence | `DatasetStore` generations; `SharedPreferences` for guide mode and background-start | no database, no DataStore |
 | Background work | `WidgetOverlayService` (foreground), `WidgetBootReceiver` | only the overlay |
 | Native code | `security/Sentinel` ↔ `libsentinel.so` | tamper check only; no business logic |

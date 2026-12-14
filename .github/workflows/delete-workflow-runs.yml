@@ -1,13 +1,42 @@
 name: Delete Workflow Runs
+
+# Destructive and manual only: this deletes run history, which GitHub does not undo.
+#
+# Two guardrails, because the third-party action runs with a write token (P2.11):
+#   - the action is pinned to a reviewed commit, so its code cannot change without a diff here;
+#   - the token is scoped to `actions: write`, which is all it needs, instead of the default
+#     broad token.
+# The confirmation input keeps a mis-dispatch from being a single click.
+
 on:
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "delete" to confirm: run history is permanently removed'
+        type: string
+        required: true
+
+permissions:
+  actions: write
+
+concurrency:
+  group: delete-workflow-runs
+  cancel-in-progress: false
 
 jobs:
   Start:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
+      - name: Refuse without confirmation
+        if: ${{ inputs.confirm != 'delete' }}
+        run: |
+          echo "::error::type delete in the confirm field to run this workflow; nothing was deleted."
+          exit 1
+
       - name: Delete workflow runs
-        uses: Mattraks/delete-workflow-runs@main
+        # v2.1.1, pinned: a mutable @main would let the action's code change under this workflow.
+        uses: Mattraks/delete-workflow-runs@93cc6b310f2e1f16ade2cf51be59f08a95475721
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}

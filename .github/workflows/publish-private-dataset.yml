@@ -9,6 +9,16 @@ name: Publish private dataset
 #   2. publish  -- uploads every file, reads each one back, writes the manifest last, records the
 #                  generation row, then activates it. Nothing becomes visible until activation, and
 #                  a failure before it leaves the previous generation active.
+#   3. rollback -- re-activates the retained predecessor through the same CAS-guarded call, for a
+#                  publish whose post-activation delivery sweep failed. It records the event as
+#                  `rollback` and keeps the epoch monotonic.
+#
+# A publish is not "done" when this run is green. Two proofs are required and both are enforced:
+# the authenticated delivery sweep below runs with LIVE_SWEEP_STRICT=1, so a missing approved or
+# unapproved test account fails the job instead of printing SKIP and passing; and a device install
+# check (sign in, download, render) must be recorded separately, because no runner can do it. The
+# job is attached to the `private-dataset-publish` environment so a required reviewer can be
+# configured in repository settings.
 #
 # This workflow never runs on a schedule or on push: a dataset generation is a reviewed artifact,
 # and the public publish step (`sync_cdn` in the release workflow) must not be removed until a
@@ -18,9 +28,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "inspect (read-only) or publish (upload and activate)"
+        description: "inspect (read-only), publish (upload and activate) or rollback"
         type: choice
-        options: [inspect, publish]
+        options: [inspect, publish, rollback]
         required: true
         default: inspect
       expected_epoch:
@@ -35,6 +45,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Registry environments can require reviewers; the guard lives in settings, not in this file,
+    # but naming it here is what makes an approval gate possible at all.
+    environment: private-dataset-publish
     steps:
       - uses: actions/checkout@v7
         with:
@@ -128,6 +141,31 @@ jobs:
           fi
           exit "$status"
 
+      - name: Roll back to the retained predecessor
+        if: ${{ inputs.mode == 'rollback' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          PUBLISH_MODE: rollback
+          PUBLISH_ACTOR: ci:github-actions:${{ github.run_id }}:rollback
+        run: |
+          set -o pipefail
+          status=0
+          python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+            | tee "$RUNNER_TEMP/rollback.log" || status=$?
+          {
+            echo "### Rollback"
+            echo '```'
+            grep -E '^(FAIL|PUBLISH_SUMMARY|\{|  ")' "$RUNNER_TEMP/rollback.log" | tail -n 15
+            echo '```'
+            if [ "$status" -eq 0 ]; then
+              echo "The predecessor is active again. A device that already fetched the bad generation may hold it until its next check."
+            else
+              echo "Rollback failed (exit $status); the pointer was not changed by this run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
       # The activation is only meaningful if the endpoint serves it, so confirm through the same
       # route a device uses: an unauthenticated request must still be refused, which proves the
       # function is up and still enforcing authorization after the activation.
@@ -139,9 +177,11 @@ jobs:
 
       # A generation is not published until a client can actually fetch it. This walks the same
       # three routes the app uses -- /access, /manifest, /file -- and compares every byte against
-      # the manifest the publisher just wrote. It needs an approved account; without one it skips
-      # rather than claiming a pass, and then the device check below is the only remaining proof.
-      - name: Fetch the published generation the way a device would
+      # the manifest the publisher just wrote. It needs an approved account *and* an unapproved one
+      # (for the denial check); under LIVE_SWEEP_STRICT=1 either one missing is a failure, and the
+      # PASS lines name exactly the checks that ran. The device install check stays manual: run it
+      # and record the result before treating the publish as complete.
+      - name: Fetch the published generation the way a device would (required)
         if: ${{ inputs.mode == 'publish' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -151,6 +191,9 @@ jobs:
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           TEST_UNAPPROVED_EMAIL: ${{ secrets.TEST_UNAPPROVED_EMAIL }}
           DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
+          # This step is the publish's own proof of delivery. Skipping is not an acceptable outcome
+          # here, so a missing test account fails the job instead of passing it (P2.09).
+          LIVE_SWEEP_STRICT: "1"
         run: |
           status=0
           PROBE=live python3 -m scripts.probes.delivery_probes 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
@@ -160,3 +203,19 @@ jobs:
             [ -n "$line" ] && echo "::notice title=Delivery::${line//\%/%25}"
           done <<< "$verdict"
           exit "$status"
+
+      # A failed publish or sweep leaves whatever it reached: activation is not undone here, because
+      # silently moving the pointer during a failure is worse than saying how to move it.
+      - name: Say how to recover from a failed publish
+        if: ${{ failure() && inputs.mode == 'publish' }}
+        run: |
+          {
+            echo "### Publish did not complete"
+            echo ""
+            echo "The dataset is *not* verified end to end by this run. If activation had already"
+            echo "happened, the new generation is live: re-run this workflow with mode=rollback to"
+            echo "put the retained predecessor back, then fix and publish again."
+            echo ""
+            echo "A green publish is still not proof on a device: sign in on an Android build,"
+            echo "download the generation, open a guide, and record the result."
+          } >> "$GITHUB_STEP_SUMMARY"

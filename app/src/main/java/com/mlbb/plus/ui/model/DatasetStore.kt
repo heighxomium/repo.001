@@ -172,28 +172,57 @@ object DatasetStore {
     }
 
     /**
-     * Validate and install a full generation. The active pointer changes only after every file
-     * downloaded and parsed successfully, so a partial network failure leaves the prior set intact.
+     * Validate and install a full generation held in memory.
+     *
+     * Kept for callers and tests that already have the bytes; it stages them once and hands the
+     * directory to [installGeneration], so there is exactly one install path and no second copy of
+     * the payload in a different representation (P2.07).
      */
     fun installGeneration(context: Context, downloaded: Map<String, ByteArray>) {
         require(downloaded.keys == allPaths.toSet()) { "Dataset response was incomplete." }
         val root = File(context.filesDir, DIRECTORY).apply { mkdirs() }
+        val incoming = File(root, "incoming-${UUID.randomUUID()}")
+        check(incoming.mkdirs()) { "Could not create dataset staging directory." }
+        try {
+            downloaded.forEach { (path, bytes) ->
+                require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "Invalid size for $path." }
+                File(incoming, path).apply { parentFile?.mkdirs() }.writeBytes(bytes)
+            }
+            installGeneration(context, incoming)
+        } finally {
+            incoming.deleteRecursively()
+        }
+    }
+
+    /**
+     * Validate and install a generation already staged on disk, one file at a time.
+     *
+     * The downloader streams each response straight into [stagedDirectory] and hashes it on the
+     * way, so the install never needs the whole generation in the heap (P2.07: the contract allows
+     * a 128 MiB aggregate, which is not something an app can buffer twice). Validation still reads
+     * the staged files once, and on success the tree is *renamed* into its generation slot -- the
+     * active pointer changes only after every file parsed and cross-referenced, so a partial
+     * download leaves the previous set intact.
+     *
+     * The directory is consumed: on success it no longer exists (it became the generation). A
+     * caller that owns it must clean up whatever remains after a failure.
+     */
+    fun installGeneration(context: Context, stagedDirectory: File) {
+        val root = File(context.filesDir, DIRECTORY).apply { mkdirs() }
         val previous = activeGeneration(root)
         val generation = "set-${UUID.randomUUID()}"
-        val staging = File(root, "staging-${UUID.randomUUID()}")
-        check(staging.mkdirs()) { "Could not create dataset staging directory." }
+        val generationDir = File(root, generation)
         val pointerTemp = File(root, "$ACTIVE_GENERATION.tmp")
-
         try {
+            val stagedFiles = stagedDirectory.walkTopDown()
+                .filter { it.isFile }
+                .associateBy { it.relativeTo(stagedDirectory).invariantSeparatorsPath }
+            require(stagedFiles.keys == allPaths.toSet()) { "Dataset response was incomplete." }
             val parsedDatasets = LinkedHashMap<String, JSONObject>()
             allPaths.forEach { path ->
-                val bytes = requireNotNull(downloaded[path])
-                require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "Invalid size for $path." }
-                val json = JSONObject(bytes.toString(Charsets.UTF_8))
-                parsedDatasets[path] = json
-                val destination = File(staging, path)
-                destination.parentFile?.mkdirs()
-                destination.writeBytes(bytes)
+                val file = requireNotNull(stagedFiles[path])
+                require(file.length() in 1..MAX_FILE_BYTES.toLong()) { "Invalid size for $path." }
+                parsedDatasets[path] = JSONObject(file.readText())
             }
             files.forEach { group ->
                 val roots = group.paths.associateWith { path -> requireNotNull(parsedDatasets[path]) }
@@ -201,8 +230,7 @@ object DatasetStore {
             }
             validateCrossReferences(parsedDatasets)
 
-            val stagedGeneration = File(root, generation)
-            check(staging.renameTo(stagedGeneration)) { "Could not stage the downloaded datasets." }
+            check(stagedDirectory.renameTo(generationDir)) { "Could not stage the downloaded datasets." }
             pointerTemp.writeText(generation)
             val activePointer = File(root, ACTIVE_GENERATION).toPath()
             try {
@@ -217,8 +245,7 @@ object DatasetStore {
             }
             runCatching { cleanupGenerations(root, keep = setOfNotNull(generation, previous)) }
         } catch (error: Exception) {
-            staging.deleteRecursively()
-            File(root, generation).deleteRecursively()
+            generationDir.deleteRecursively()
             pointerTemp.delete()
             throw error
         }

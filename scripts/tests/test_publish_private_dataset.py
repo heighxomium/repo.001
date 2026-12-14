@@ -61,6 +61,16 @@ class FakePublisher:
         self.calls.append("commit_generation")
         self._maybe_fail("commit_generation")
 
+    def active_pointer(self):
+        self.calls.append("active_pointer")
+        self._maybe_fail("active_pointer")
+        return {
+            "generation": "g-active",
+            "previous1": "g-previous",
+            "previous2": None,
+            "generation_epoch": self.epoch,
+        }
+
     def activate(self, generation, actor, expected_epoch):
         self.calls.append(f"activate {generation} {expected_epoch}")
         self._maybe_fail("activate")
@@ -462,6 +472,52 @@ class CliTests(unittest.TestCase):
             )
         self.assertEqual(code, 1)
         self.assertIn("EXPECTED_EPOCH", err)
+
+    def test_rollback_reactivates_the_retained_predecessor(self):
+        """A publish that activated but failed its sweep has one defined way back (P2.09)."""
+        fake = FakePublisher(epoch=7)
+        with patch.object(publish.Publisher, "from_env", return_value=fake), patch.dict(
+            os.environ, {"PUBLISH_MODE": "rollback", "PUBLISH_ACTOR": "ci:test"}
+        ):
+            code, out = self._run(skip_semantic_validation=True)
+        self.assertEqual(code, 0)
+        # The same CAS-guarded call, with the epoch it just read: a pointer that moved in between
+        # is refused rather than overwritten.
+        self.assertIn("activate g-previous 7", fake.calls)
+        summary = json.loads(out.split("PUBLISH_SUMMARY ", 1)[1].splitlines()[0])
+        self.assertEqual(summary["action"], "rollback")
+        self.assertEqual(summary["generation"], "g-previous")
+        self.assertEqual(summary["replaced"], "g-active")
+
+    def test_rollback_without_a_retained_predecessor_fails(self):
+        fake = FakePublisher()
+        fake.active_pointer = lambda: {
+            "generation": "g-active",
+            "previous1": None,
+            "generation_epoch": 2,
+        }
+        with patch.object(publish.Publisher, "from_env", return_value=fake), patch.dict(
+            os.environ, {"PUBLISH_MODE": "rollback"}
+        ):
+            code, _, err = self._run_capturing_both(skip_semantic_validation=True)
+        self.assertEqual(code, 1)
+        self.assertIn("no retained predecessor", err)
+        self.assertFalse(any(call.startswith("activate ") for call in fake.calls))
+
+    def test_an_unknown_mode_is_refused_before_any_request(self):
+        """`PUBLISH_MODE=publsh` used to fall through to a real publish."""
+        fake = FakePublisher()
+        with patch.object(publish.Publisher, "from_env", return_value=fake), patch.dict(
+            os.environ, {"PUBLISH_MODE": "publsh"}
+        ):
+            code, _, err = self._run_capturing_both(
+                source=self.root,
+                expected_file=self.root / "expected.txt",
+                skip_semantic_validation=True,
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("unknown PUBLISH_MODE", err)
+        self.assertEqual(fake.calls, [])
 
     def test_inspect_without_a_key_refuses(self):
         with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):

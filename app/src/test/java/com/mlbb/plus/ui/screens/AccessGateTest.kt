@@ -151,6 +151,18 @@ class AccessGateTest {
     }
 
     @Test
+    fun theSignInFormStaysMountedAndDisabledWhileARequestRuns() {
+        // P2.05: the card used to be removed from composition the moment `authWorking` flipped,
+        // which discarded what the user had typed -- a failed attempt came back to two empty
+        // fields. It is now disabled in place, so the form and its input survive the round trip.
+        setGate(signedOut.copy(authWorking = true))
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).assertIsNotEnabled()
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).assertIsNotEnabled()
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).assertIsNotEnabled()
+    }
+
+    @Test
     fun anErrorMessageIsShownWithoutAnyTokenText() {
         setGate(signedOut.copy(authMessageRes = R.string.auth_error_wrong_credentials))
         composeRule.onNodeWithText("did not work", substring = true, useUnmergedTree = true).assertExists()

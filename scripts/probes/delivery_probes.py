@@ -457,7 +457,8 @@ def check_files(config: Config, token: str, generation: str, entries: list[dict]
     return total
 
 
-def check_refusals(config: Config, token: str, active: str) -> None:
+def check_refusals(config: Config, token: str, active: str) -> bool:
+    """Every refusal the endpoint promises; returns whether the unapproved-account one ran."""
     status, _, _ = call(config, f"/file/{'g-' + '0' * 32}/" + "heroes/build.json", token)
     if status != 404:
         raise LiveTestFailure(f"An inactive generation returned HTTP {status}, expected 404.")
@@ -465,11 +466,13 @@ def check_refusals(config: Config, token: str, active: str) -> None:
         status, _, _ = call(config, path, None)
         if status != 401:
             raise LiveTestFailure(f"An unsigned request to {path} returned HTTP {status}, expected 401.")
-    if config.unapproved:
-        other = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
-        status, _, _ = call(config, "/access", other)
-        if status != 403:
-            raise LiveTestFailure(f"The unapproved account got HTTP {status}, expected 403.")
+    if not config.unapproved:
+        return False
+    other = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
+    status, _, _ = call(config, "/access", other)
+    if status != 403:
+        raise LiveTestFailure(f"The unapproved account got HTTP {status}, expected 403.")
+    return True
 
 
 def run_live(config: Config, token: str) -> None:
@@ -479,17 +482,46 @@ def run_live(config: Config, token: str) -> None:
     print(f"PASS /manifest: {len(entries)} files, canonical, matching the active generation", flush=True)
     total = check_files(config, token, generation, entries)
     print(f"PASS /file: {len(entries)} files, {total} bytes, every digest and local copy matched", flush=True)
-    check_refusals(config, token, generation)
-    print("PASS refusals: inactive generation, unsigned and unapproved callers all denied", flush=True)
+    tested_unapproved = check_refusals(config, token, generation)
+    # One line per check that actually ran. The single line this replaced claimed all three
+    # refusals had been tested even when the unapproved account was not configured, so a PASS could
+    # describe a check that never happened (P2.09).
+    print("PASS refusals: an inactive generation and unsigned callers were denied", flush=True)
+    if tested_unapproved:
+        print("PASS refusals: the unapproved account was denied", flush=True)
+    else:
+        print("SKIP refusals: no unapproved test account is configured, so that denial was not tested", flush=True)
 
 
 def live_probe() -> int:
-    """Sign in and sweep the active generation: access, manifest, every file, every refusal."""
+    """Sign in and sweep the active generation: access, manifest, every file, every refusal.
+
+    A skip is right for a scheduled or advisory run and wrong for the run that just activated a
+    generation: there, "no account configured" means the only end-to-end proof of delivery did not
+    happen, and a green step would say otherwise. ``LIVE_SWEEP_STRICT=1`` -- set by the publish
+    workflow -- turns each skip into a failure, including the unapproved-account denial, so a PASS
+    cannot stand for a check that did not run (P2.09).
+    """
+    strict = os.environ.get("LIVE_SWEEP_STRICT", "").strip() == "1"
     try:
         config = Config.from_env()
         if not config.accounts:
+            if strict:
+                print(
+                    "FAIL: this run requires the authenticated delivery sweep, but no approved"
+                    " test account is configured (TEST_APPROVED_EMAIL/TEST_PASSWORD).",
+                    file=sys.stderr,
+                )
+                return 1
             print("SKIP account checks: no approved test password is configured.", flush=True)
             return 0
+        if strict and not config.unapproved:
+            print(
+                "FAIL: this run requires the unapproved-account denial check, but no unapproved"
+                " test account is configured (TEST_UNAPPROVED_EMAIL/TEST_PASSWORD).",
+                file=sys.stderr,
+            )
+            return 1
         run_live(config, sign_in(config, config.approved_email, config.approved_password, "Approved user"))
     except LiveTestFailure as error:
         print(f"FAIL: {error}", file=sys.stderr)

@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,7 +25,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import com.mlbb.plus.ui.widgets.JetOverlay
 import com.mlbb.plus.ui.widgets.FloatingGuide
@@ -39,7 +43,17 @@ import com.mlbb.plus.ui.widgets.FloatingGuide
 class WidgetOverlayService : Service() {
 
     private var overlayInitialized = false
-    private lateinit var dataSnapshot: GameDataSnapshot
+
+    /**
+     * The guide snapshot this run renders, published as state because the load is asynchronous.
+     *
+     * It starts empty (the value a locked app already handles) and is replaced once the repository
+     * finishes parsing on [Dispatchers.IO] (P2.04). The Compose content collects it, so an overlay
+     * that opened before the load landed re-renders with the guides instead of keeping an empty
+     * snapshot for the life of the service.
+     */
+    private val snapshot = MutableStateFlow(GameDataSnapshot())
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /**
      * Access gate for the overlay (contract §8.3). The widget is a protected surface: it renders
@@ -73,34 +87,35 @@ class WidgetOverlayService : Service() {
             }
         )
 
-        // Bind the snapshot before the approval decision, never after it. stopSelf() does not
-        // cancel a start request the framework has already queued, so onStartCommand can run after
-        // this method returned early -- and a recheck completing in between can make that start
-        // pass its own approval check (P3.03). Loading here is safe while locked (the repository
-        // holds asset data, not protected data) and it is the only assignment, so the field is
-        // never read uninitialized.
-        bindSnapshot()
         if (!runtime.isApprovedNow()) {
             // Starting without a fresh approval (e.g. a sticky restart after the approval aged
             // out while the device was asleep) must not render anything dataset-derived.
+            // `stopSelf()` does not cancel a start request the framework has already queued, so
+            // `onStartCommand` re-checks the gate itself (P3.03).
             stopSelf()
             return
         }
-        if (currentRoleType !in RoleTypes.typesFor(currentRole, dataSnapshot.guides)) {
-            updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole, dataSnapshot.guides))
-            getSystemService(NotificationManager::class.java)
-                ?.notify(NOTIFICATION_ID, buildNotification(currentRole, currentRoleType))
+        // The load reads and parses every dataset file and rebuilds its indexes; doing that here
+        // blocked the service's main thread through the first overlay frame (P2.04). It runs on IO
+        // and publishes the snapshot back to the main dispatcher, where [snapshot] is collected.
+        serviceScope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                val repository = GameDataRepositories.default
+                repository.load(this@WidgetOverlayService)
+                repository.snapshot
+            }
+            snapshot.value = loaded
+            ensureRoleType()
         }
     }
 
-    /**
-     * Loads the shared repository and retains one consistent guide snapshot for this service run.
-     * The service can start without MainActivity; this is the only place the snapshot is bound.
-     */
-    private fun bindSnapshot() {
-        val repository = GameDataRepositories.default
-        repository.load(this)
-        dataSnapshot = repository.snapshot
+    /** Keeps the remembered role type legal for the guides that actually loaded. */
+    private fun ensureRoleType() {
+        val guides = snapshot.value.guides
+        if (currentRoleType in RoleTypes.typesFor(currentRole, guides)) return
+        updateRole(currentRole, RoleTypes.defaultTypeFor(currentRole, guides))
+        getSystemService(NotificationManager::class.java)
+            ?.notify(NOTIFICATION_ID, buildNotification(currentRole, currentRoleType))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -124,9 +139,10 @@ class WidgetOverlayService : Service() {
         val requestedRole = intent?.getStringExtra(EXTRA_ROLE) ?: currentRole
         val role = requestedRole.takeIf { it in RoleTypes.roles } ?: "Roam"
         val requestedType = intent?.getStringExtra(EXTRA_ROLE_TYPE) ?: currentRoleType
-        val validTypes = RoleTypes.typesFor(role, dataSnapshot.guides)
+        val guides = snapshot.value.guides
+        val validTypes = RoleTypes.typesFor(role, guides)
         val roleType = requestedType.takeIf { it in validTypes }
-            ?: RoleTypes.defaultTypeFor(role, dataSnapshot.guides)
+            ?: RoleTypes.defaultTypeFor(role, guides)
         updateRole(role, roleType)
         markRunning(true)
 
@@ -136,12 +152,15 @@ class WidgetOverlayService : Service() {
         if (!overlayInitialized) {
             JetOverlay.initialize(application) {
                 overlayContent {
+                    // Collected, not captured: the load may still be in flight when the overlay
+                    // first appears, and the guide must follow the snapshot when it lands.
+                    val data by snapshot.collectAsState()
                     MLBBPlusTheme {
                         FloatingGuide(
                             role = currentRole,
                             roleType = currentRoleType,
                             onBack = { stopSelf() },
-                            guideFiles = dataSnapshot.guides
+                            guideFiles = data.guides
                         )
                     }
                 }
@@ -159,7 +178,7 @@ class WidgetOverlayService : Service() {
      */
     private fun startAccessWatch() {
         if (accessJob != null) return
-        accessJob = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
+        accessJob = serviceScope.launch {
             runtime.uiAccess.collect { state ->
                 if (!state.permitsProtectedContent) {
                     // Locked: hide first (never leave the guide visible), then stop the service.
@@ -175,6 +194,7 @@ class WidgetOverlayService : Service() {
     override fun onDestroy() {
         accessJob?.cancel()
         accessJob = null
+        serviceScope.cancel()
         markRunning(false)
         JetOverlay.hide()
         stopForeground(STOP_FOREGROUND_REMOVE)

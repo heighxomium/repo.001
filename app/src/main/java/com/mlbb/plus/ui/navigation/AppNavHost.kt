@@ -15,10 +15,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.LoadingState
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.screens.AccessGate
 import com.mlbb.plus.ui.screens.LockedDestination
 import com.mlbb.plus.ui.screens.HeroDetailScreen
 import com.mlbb.plus.ui.screens.HeroesScreen
@@ -71,6 +73,8 @@ internal fun AppNavHost(
     onRetryAccess: () -> Unit,
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
+    /** False until the repository has published its first snapshot; only Home shows it. */
+    isDataReady: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
@@ -97,22 +101,38 @@ internal fun AppNavHost(
         popExitTransition = { ExitTransition.None }
     ) {
         composable<AppRoute.HomeRoute> {
-            HomeScreen(
-                selectedRole = uiState.selectedRole,
-                guide = dataSnapshot.guides[uiState.selectedRole],
-                patchVersion = dataSnapshot.patchNotes.shortVersion,
-                heroesById = dataSnapshot.heroesById,
-                onRoleChange = callbacks.onRoleChange,
-                selectedRoleType = uiState.selectedRoleType,
-                onRoleTypeChange = callbacks.onRoleTypeChange,
-                overlayGranted = uiState.overlayGranted,
-                overlayRunning = uiState.overlayRunning,
-                onLaunchWidget = callbacks.onLaunchWidget,
-                onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
-                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
-                onOpenDataStatus = callbacks.onOpenDataStatus,
-                hasDatasetAccess = canShowDataset
-            )
+            // Home is the one destination that keeps working while locked, so it carries the gate
+            // itself (P2.02). The graph stays composed either way, which is what makes the
+            // Settings tab offered by the shell a destination that actually exists.
+            when {
+                !canShowDataset -> AccessGate(
+                    access = access,
+                    onSignIn = onSignIn,
+                    onSignUp = onSignUp,
+                    onSignOut = onSignOut,
+                    onRetryAccess = onRetryAccess
+                )
+
+                !isDataReady -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    LoadingState()
+                }
+
+                else -> HomeScreen(
+                    selectedRole = uiState.selectedRole,
+                    guide = dataSnapshot.guides[uiState.selectedRole],
+                    patchVersion = dataSnapshot.patchNotes.shortVersion,
+                    heroesById = dataSnapshot.heroesById,
+                    onRoleChange = callbacks.onRoleChange,
+                    selectedRoleType = uiState.selectedRoleType,
+                    onRoleTypeChange = callbacks.onRoleTypeChange,
+                    overlayGranted = uiState.overlayGranted,
+                    overlayRunning = uiState.overlayRunning,
+                    onLaunchWidget = callbacks.onLaunchWidget,
+                    onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                    onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
+                    onOpenDataStatus = callbacks.onOpenDataStatus
+                )
+            }
         }
 
         composable<AppRoute.HeroesRoute> {

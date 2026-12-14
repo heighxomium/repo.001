@@ -6,7 +6,9 @@ Both subcommands are judged by what a real run would report, so the refusals (a 
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import sys
@@ -321,6 +323,40 @@ class LiveSweepTests(unittest.TestCase):
         with patch.dict(os.environ, {"SUPABASE_URL": ""}, clear=True), \
                 self.assertRaises(probe.LiveTestFailure):
             probe.Config.from_env()
+
+    def test_a_missing_account_skips_by_default_and_fails_when_required(self):
+        """P2.09: the publish workflow must not accept "no account" as a green sweep."""
+        with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
+            self.assertEqual(probe.live_probe(), 0)
+        with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+                                     "LIVE_SWEEP_STRICT": "1"}, clear=True), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(probe.live_probe(), 1)
+        self.assertIn("requires the authenticated delivery sweep", err.getvalue())
+
+    def test_a_strict_sweep_refuses_to_skip_the_unapproved_denial(self):
+        environment = {
+            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "TEST_APPROVED_EMAIL": "approved@example.test",
+            "TEST_PASSWORD": "secret",
+            "LIVE_SWEEP_STRICT": "1",
+        }
+        with patch.dict(os.environ, environment, clear=True), \
+                patch.object(probe, "sign_in", side_effect=AssertionError("no network expected")), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(probe.live_probe(), 1)
+        self.assertIn("unapproved-account denial check", err.getvalue())
+
+    def test_the_refusal_line_names_only_checks_that_ran(self):
+        """A PASS here used to cover the unapproved denial even when it was never tested."""
+        service = FakeService()
+        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            probe.run_live(self.config, "token-ok")
+        text = out.getvalue()
+        self.assertIn("PASS refusals: an inactive generation and unsigned callers were denied", text)
+        self.assertIn("SKIP refusals: no unapproved test account is configured", text)
+        self.assertNotIn("PASS refusals: the unapproved account was denied", text)
 
     def test_a_plain_http_origin_is_refused(self):
         with patch.dict(os.environ, {"SUPABASE_URL": "http://project.supabase.co",

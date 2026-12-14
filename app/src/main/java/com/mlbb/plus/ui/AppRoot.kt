@@ -2,7 +2,6 @@ package com.mlbb.plus.ui
 
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,8 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.components.LoadingState
-import com.mlbb.plus.ui.screens.AccessGate
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppNavHost
@@ -219,42 +215,30 @@ internal fun MLBBPlusApp(
             canShowProtectedTabs = canShowDataset,
             snackbarHostState = snackbarHostState
         ) { padding ->
-            // A locked app shows the sign-in / access screens, never a dataset screen. The
-            // LoadingState branch keeps the existing "repository has not produced a snapshot"
-            // case; while locked dataSnapshot is empty and isDataReady is false, so it is only
-            // reached for a transient approved-but-not-yet-loaded frame.
-            if (!canShowDataset) {
-                AccessGate(
-                    access = access,
-                    onSignIn = onSignIn,
-                    onSignUp = onSignUp,
-                    onSignOut = onSignOut,
-                    onRetryAccess = onRetryAccess
-                )
-            } else if (!uiState.isDataReady) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    LoadingState()
-                }
-            } else {
-                AppNavHost(
-                    navController = navController,
-                    navigator = navigator,
-                    dataSnapshot = dataSnapshot,
-                    uiState = uiState,
-                    callbacks = callbacks,
-                    access = access,
-                    onSignIn = onSignIn,
-                    onSignUp = onSignUp,
-                    onSignOut = onSignOut,
-                    onRetryAccess = onRetryAccess,
-                    openDataStatusRequest = openDataStatusRequest,
-                    onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .consumeWindowInsets(padding)
-                )
-            }
+            // The graph is composed whatever the access state (P2.02). Replacing it with the gate
+            // while locked meant the Settings tab the shell offers led nowhere -- and it also made
+            // the per-destination lock layer unreachable, since `AppNavHost` only composed when
+            // the session was already approved. Home renders the gate itself while locked; every
+            // protected destination renders the lock screen instead of its content.
+            AppNavHost(
+                navController = navController,
+                navigator = navigator,
+                dataSnapshot = dataSnapshot,
+                uiState = uiState,
+                callbacks = callbacks,
+                access = access,
+                onSignIn = onSignIn,
+                onSignUp = onSignUp,
+                onSignOut = onSignOut,
+                onRetryAccess = onRetryAccess,
+                openDataStatusRequest = openDataStatusRequest,
+                onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
+                isDataReady = uiState.isDataReady,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+            )
         }
     }
 }

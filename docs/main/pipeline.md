@@ -1,15 +1,27 @@
 # Data pipeline: from upstream APIs to the device
 
 ```
-Rone Arena API ──▶ scripts/build_*.py ──▶ validate_assets.py ──▶ commit to main ──▶ sync_cdn_assets.py ──▶ heighxomium/repo.cdn (main)
- (laptop or CI)     atomic sidecar write       (offline checks)      (6 files)            (JSON only)             repo.001/datasets/<path>
-                                                                                                                    │
-                                             Settings ▸ Game datasets ▸ update all ──▶ DatasetUpdater ──▶ jsDelivr @<commit>  (fallback raw.githubusercontent.com)
+Rone Arena API ──▶ scripts/build_*.py ──▶ validate_assets.py ──▶ commit to main ──▶ embedded in the APK
+ (laptop or CI)     atomic sidecar write       (offline checks)      (6 files)            │
+                                                                                         │  bundled: works offline
+                                                                                         ▼
+                              publish-private-dataset (manual) ──▶ private generation ──▶ Supabase Edge function
+                                     scripts/delivery/private_dataset_publish.py         (/access /manifest /file)
+                                                                                                 │  session token,
+                                                                                                 │  approval required
+                     Settings ▸ Game datasets ▸ update ──▶ DatasetUpdater ──▶ PrivateDatasetInstaller ────────────┘
                                                                           │
-                                                       DatasetStore.requireNotOlderThanInstalled → validateDataset → installGeneration
+                                            DatasetStore: verify every digest → validate the whole set → activate one generation
+
+sync_cdn_assets.py ──▶ heighxomium/repo.cdn (main)   [publisher-side mirror; the app no longer reads it]
 ```
 
-The split is deliberate: **the network side of the pipeline lives in Python, on a laptop or in GitHub Actions, never in the app.** The app's only runtime request is to the project's own CDN mirror, and only on an explicit user tap.
+The split is deliberate: **the network side of the pipeline lives in Python, on a laptop or in GitHub
+Actions, never in the app.** The app makes exactly two kinds of request, both to the project's own
+Supabase project and both on an explicit user action: sign-in/refresh through Supabase Auth, and the
+dataset download through the Edge function. There is no public dataset URL in the client, and an
+unauthenticated one is a build failure (`scripts/tests/test_sync_cdn_assets.py`). Every reference
+surface still renders from the bundled generation while locked, offline or denied.
 
 ## 1. Producers (`scripts/`)
 
@@ -86,9 +98,9 @@ Offline, deterministic, run on laptop, in the `assets`, `ci` and `build` stages.
 
 Warnings (do not fail) — on the current bundled generation there are two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the UI renders the tinted-tile fallback). The relation-spelling and shared-guide-fact rules report nothing: the bundled generation is clean on both. The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
 
-## 4. CDN mirror
+## 4. CDN mirror (publisher-side; not an app path)
 
-`heighxomium/repo.cdn` (`main`) is a public repository that mirrors the validated JSON datasets under `repo.001/datasets/<same path as assets>`. `python3 -m scripts.delivery.sync_cdn_assets` runs with its own defaults — the bundled `app/src/main/assets` as the source, a `cdn/` checkout beside this repository, and the `repo.001/datasets` prefix — copies only `*.json`, prunes empty directories and deletions strictly inside the prefix, and prints a commit message on stdout; the workflow commits and pushes with `secrets.CDN_SYNC_TOKEN` (a fine-grained token scoped to `repo.cdn`, Contents read/write). The job is serialised (`concurrency: sync-cdn`). Images are **not** mirrored — a generation is JSON only, so portraits and emblems always come from the APK.
+`heighxomium/repo.cdn` (`main`) is a public repository that mirrors the validated JSON datasets under `repo.001/datasets/<same path as assets>`. **The app does not read it any more** — in-app updates go through the authenticated private path in §5, and the mirror is kept only until that path has been verified on devices (finding P1.05 in `docs/temp/temp.rep.1212.md`). `python3 -m scripts.delivery.sync_cdn_assets` runs with its own defaults — the bundled `app/src/main/assets` as the source, a `cdn/` checkout beside this repository, and the `repo.001/datasets` prefix — copies only `*.json`, prunes empty directories and deletions strictly inside the prefix, and prints a commit message on stdout; the workflow commits and pushes with `secrets.CDN_SYNC_TOKEN` (a fine-grained token scoped to `repo.cdn`, Contents read/write). The job is serialised (`concurrency: sync-cdn`). Images are **not** mirrored — a generation is JSON only, so portraits and emblems always come from the APK.
 
 ### 4.1 Android release distribution
 
@@ -96,17 +108,30 @@ The legacy `build-release` job is gone: its version allocator, its external publ
 
 See the [publisher and embedded-pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
 
-## 5. In-app update (`DatasetUpdater` → `DatasetStore`)
+## 5. In-app update (`DatasetUpdater` → `PrivateDatasetInstaller` → `DatasetStore`)
 
-Triggered only by the user: Settings ▸ Game datasets ▸ update. Sequence:
+Triggered only by the user: Settings ▸ Game datasets ▸ update — and refused unless the access state is
+approved *at that moment*. Sequence (`ui/model/access/PrivateDatasetInstaller.kt`):
 
-1. `fetchCurrentCommitSha` — `GET https://api.github.com/repos/heighxomium/repo.cdn/git/ref/heads/main` (≈400 bytes; the commits endpoint is avoided because it grows past the size guard). The SHA must match the commit pattern or the update fails.
-2. For every path in the `DatasetStore` manifest: `downloadWithRetry` — primary `https://cdn.jsdelivr.net/gh/heighxomium/repo.cdn@<sha>/repo.001/datasets/<path>`, fallback `https://raw.githubusercontent.com/heighxomium/repo.cdn/<sha>/repo.001/datasets/<path>`. 3 attempts per file, 15 s connect/read timeouts, 8 MB per-file cap, `Untrusted dataset URL` unless the address starts with the allowed prefix; transient I/O errors and 5xx/404 retry, deterministic errors fail fast.
-3. `requireNotOlderThanInstalled` — every group's downloaded version must not be older than the installed one.
-4. Validation and install (`validateDataset`, `validateCrossReferences`, `uniqueIds`, `requireIdReferences`), a new generation directory under `filesDir/mlbb-datasets/`, then the `active-generation` marker is switched; the previous generation stays for rollback; stale `staging-*` directories are removed.
-5. Every step appends a `DatasetLogLine` to the plain-text **Download log** in the card, so a bug report can include the whole trace.
+1. `GET /access` with the account's own session token. `401` is unavailable, `403` is a denial
+   (revocation additionally deletes the app-owned generations once the answer is confirmed).
+2. `GET /manifest` — pinned to one generation id; it must name **exactly** the app's expected set
+   (no missing, extra or duplicate path), a `g-…` id, a size and a SHA-256 per file, and stay inside
+   the contract's per-file and aggregate limits.
+3. `GET /file/<generation>/<path>` for every entry, carrying that same generation. Each response
+   streams straight into a staging file under a byte budget and is hashed while it is written, so a
+   short, long, wrong or cancelled transfer is discarded without holding the file in memory.
+4. The staged directory is validated (`validateDataset`, `validateCrossReferences`, `uniqueIds`,
+   `requireIdReferences`) and *renamed* into `filesDir/mlbb-datasets/`; the `active-generation`
+   marker is switched last, so a failure anywhere keeps the previous set. The previous generation
+   stays on disk for rollback and stale `staging-*` directories are removed.
+5. Every step appends a `DatasetLogLine` to the plain-text **Download log** in the card, so a bug
+   report can include the whole trace.
 
-Nothing is downloaded in the background; `WidgetBootReceiver` and the overlay never touch the network.
+Nothing is downloaded in the background; `WidgetBootReceiver` and the overlay never touch the
+network. Publishing is the manual `publish-private-dataset` workflow, whose post-activation sweep now
+fails (rather than skipping) when the approved or unapproved test account is missing, and which has a
+`rollback` mode that re-activates the retained predecessor (finding P2.09).
 
 ## 6. Ranking block
 

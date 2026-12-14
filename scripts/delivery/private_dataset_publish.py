@@ -225,6 +225,25 @@ class Publisher:
                 f"{method} request failed ({type(error).__name__}); the outcome may be unknown."
             ) from None
 
+    def active_pointer(self) -> dict:
+        """The pointer row: active generation, its two retained predecessors, and the epoch."""
+        status, body = self._send(
+            "GET",
+            "/rest/v1/dataset_active_generation"
+            "?select=generation,previous1,previous2,generation_epoch&limit=1",
+        )
+        if status != 200:
+            raise PublishError(f"Could not read the active generation pointer (HTTP {status}).")
+        rows = _json(body)
+        if not isinstance(rows, list):
+            raise PublishError("Active generation pointer response was malformed.")
+        if not rows:
+            return {}
+        row = rows[0]
+        if not isinstance(row, dict):
+            raise PublishError("Active generation pointer response was malformed.")
+        return row
+
     def current_epoch(self) -> int:
         status, body = self._send(
             "GET", "/rest/v1/dataset_active_generation?select=generation_epoch&limit=1"
@@ -305,6 +324,47 @@ class Publisher:
         if isinstance(rows, list) and rows and isinstance(rows[0], dict):
             return rows[0]
         return {}
+
+
+def rollback(publisher: Publisher, actor: str) -> int:
+    """Put the active generation's predecessor back (contract §7.4).
+
+    A publish that activates a generation but fails its post-activation delivery sweep leaves the
+    new generation serving. This is the defined way back: the retained predecessor is re-activated
+    through the same CAS-guarded RPC, which records the event as `rollback` and keeps the epoch
+    monotonic, so a pointer that moved underneath the operator is refused instead of overwritten.
+    """
+    try:
+        pointer = publisher.active_pointer()
+    except PublishError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    previous = pointer.get("previous1")
+    epoch = pointer.get("generation_epoch")
+    if not isinstance(previous, str) or not previous:
+        print(
+            "FAIL: the active generation has no retained predecessor, so there is nothing to "
+            "roll back to. Publish a known-good generation instead.",
+            file=sys.stderr,
+        )
+        return 1
+    if not isinstance(epoch, int) or epoch < 1:
+        print("FAIL: the active pointer reported no usable epoch.", file=sys.stderr)
+        return 1
+    try:
+        result = publisher.activate(previous, actor, epoch)
+    except PublishError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    summary = {
+        "action": "rollback",
+        "generation": result.get("generation", previous),
+        "replaced": pointer.get("generation"),
+        "epoch": result.get("generation_epoch", epoch + 1),
+    }
+    print("PUBLISH_SUMMARY " + json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, indent=2))
+    return 0
 
 
 def _json(body: bytes) -> object:
@@ -458,6 +518,14 @@ def run(
     without activating" and "do not publish" are the same instruction.
     """
     mode = os.environ.get("PUBLISH_MODE", "").strip().lower()
+    # An unknown mode must not fall through to "publish": a typo would then do the destructive
+    # thing. Only these names are modes; anything else is refused before a request is made.
+    if mode not in {"", "publish", "inspect", "dry-run", "dry", "rollback"}:
+        print(
+            f"FAIL: unknown PUBLISH_MODE '{mode}' (choose from publish, inspect, dry-run, rollback).",
+            file=sys.stderr,
+        )
+        return 1
     if mode in {"inspect", "dry-run", "dry"}:
         inspect = mode == "inspect"
         confirm = False
@@ -495,6 +563,9 @@ def run(
             return 1
         print(json.dumps({"active_epoch": epoch, "expected_paths": len(expected)}, indent=2))
         return 0
+    if mode == "rollback":
+        assert publisher is not None
+        return rollback(publisher, actor)
     try:
         result = publish(
             source,

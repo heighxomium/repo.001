@@ -47,7 +47,7 @@ jobs:
       - name: Validate the tree before touching the backend
         run: |
           python3 -m unittest discover -s scripts/tests -p 'test_*.py'
-          python3 -m scripts.validation.validate_assets
+          python3 -m scripts validate-assets
 
       - name: Read the active generation epoch
         if: ${{ inputs.mode == 'inspect' }}
@@ -57,7 +57,7 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          python3 -m scripts.delivery.private_dataset_publish --inspect 2>&1 | tee "$RUNNER_TEMP/inspect.log" || status=$?
+          python3 -m scripts publish-private-dataset --inspect 2>&1 | tee "$RUNNER_TEMP/inspect.log" || status=$?
           {
             echo "### Active generation"
             echo '```'
@@ -96,7 +96,7 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          python3 -m scripts.delivery.private_dataset_publish \
+          python3 -m scripts publish-private-dataset \
             --confirm-publish \
             --actor "ci:github-actions:${{ github.run_id }}" \
             --expected-epoch "${{ inputs.expected_epoch }}" \
@@ -133,7 +133,7 @@ jobs:
         if: ${{ inputs.mode == 'publish' }}
         env:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: python3 -m scripts.probes.delivery_probes endpoint
+        run: python3 -m scripts probe-delivery endpoint
 
       # A generation is not published until a client can actually fetch it. This walks the same
       # three routes the app uses -- /access, /manifest, /file -- and compares every byte against
@@ -151,7 +151,7 @@ jobs:
           DATASET_GENERATION: ${{ steps.publish.outputs.generation }}
         run: |
           status=0
-          python3 -m scripts.probes.delivery_probes live 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
+          python3 -m scripts probe-delivery live 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
           # Raw logs are not always retrievable, so the verdict also goes out as an annotation.
           verdict=$(grep -E '^(PASS|SKIP|FAIL)' "$RUNNER_TEMP/live.log" | tail -n 6 || true)
           while IFS= read -r line; do

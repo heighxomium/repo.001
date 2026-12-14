@@ -19,12 +19,11 @@ churn the ranking and matchup rows as well. This rewrites the credit and nothing
 * a credit that mentions Rone but is neither current nor a known legacy sentence is
   reported and fails the run — an unknown variant gets read, not guessed at.
 
-Run: python3 -m scripts.datasets.sync_attribution [--assets-dir PATH] [--dry-run]
+Run: python3 -m scripts sync-attribution [--assets-dir PATH] [--dry-run]
 Exit 0 when every asset carries the current credit, 1 otherwise.
 """
 from __future__ import annotations
 
-import argparse
 import json
 import sys
 from collections.abc import Iterator
@@ -32,10 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-try:  # package import (scripts.datasets.sync_attribution) used by the unit tests
-    from .rone_assets import LEGACY_RONE_ATTRIBUTIONS, RONE_ATTRIBUTION, atomic_write_json
-except ImportError:  # direct script execution: python3 -m scripts.datasets.sync_attribution
-    from rone_assets import LEGACY_RONE_ATTRIBUTIONS, RONE_ATTRIBUTION, atomic_write_json
+from .rone_assets import LEGACY_RONE_ATTRIBUTIONS, RONE_ATTRIBUTION, atomic_write_json
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ASSETS = ROOT / "app" / "src" / "main" / "assets"
@@ -173,18 +169,8 @@ def render(report: SyncReport, *, dry_run: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ASSETS,
-                        help=f"asset directory to scan (default: {DEFAULT_ASSETS})")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="report what would change without writing any file")
-    args = parser.parse_args(argv)
-
-    report = sync_assets(args.assets_dir.expanduser().resolve(), dry_run=args.dry_run)
-    sys.stdout.write(render(report, dry_run=args.dry_run))
+def run(assets_dir: Path | None = None, dry_run: bool = False) -> int:
+    """Rewrite the credit in ``assets_dir``; 0 clean, 1 something still disagrees."""
+    report = sync_assets((assets_dir or DEFAULT_ASSETS).expanduser().resolve(), dry_run=dry_run)
+    sys.stdout.write(render(report, dry_run=dry_run))
     return 0 if report.clean else 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

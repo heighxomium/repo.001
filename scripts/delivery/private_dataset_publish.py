@@ -5,13 +5,13 @@ and fully testable) and the HTTP calls (``Publisher``) so the ordering rules -- 
 activation before every byte is read back, commit before activate, CAS on the epoch -- are pinned
 by offline tests rather than trusted to a live run.
 
-This module is also the CLI (``python3 -m scripts.delivery.private_dataset_publish``):
+This module is also the CLI (``python3 -m scripts publish-private-dataset``):
 
     # validate only: prints the generation, count, bytes and manifest digest; uploads nothing
-    python3 -m scripts.delivery.private_dataset_publish --source app/src/main/assets --dry-run
+    python3 -m scripts publish-private-dataset --source app/src/main/assets --dry-run
 
     # publish: stage, read back every byte, commit, then activate with a CAS on the epoch
-    python3 -m scripts.delivery.private_dataset_publish --source app/src/main/assets \
+    python3 -m scripts publish-private-dataset --source app/src/main/assets \
         --confirm-publish --actor ci:github-actions --expected-epoch 3
 
 The expected set is read from ``DatasetStore.kt`` (the client's own manifest) unless
@@ -24,7 +24,6 @@ generation in place and reports the exact, non-secret object names of any quaran
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
@@ -430,48 +429,42 @@ def semantic_validator(assets: Path):
         if root.resolve() != assets.resolve():
             # Only the bundled tree has the validator's cross-reference knowledge.
             return
-        code = validate_assets.main(["--assets-dir", str(root)])
+        code = validate_assets.validate(root)
         if code:
             raise PublishError("Semantic validation failed; refusing to publish.")
 
     return validate
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", type=Path, default=Path("app/src/main/assets"))
-    parser.add_argument("--expected-file", type=Path, help="newline-separated expected paths")
-    parser.add_argument("--confirm-publish", action="store_true", help="upload, commit and activate")
-    parser.add_argument("--dry-run", action="store_true", help="validate and print the plan only")
-    parser.add_argument("--actor", default="publisher:unknown", help="audit label (not a secret)")
-    parser.add_argument("--expected-epoch", type=int, help="refuse if the active epoch differs")
-    parser.add_argument("--generation", help="fixed generation id (testing only)")
-    parser.add_argument("--skip-semantic-validation", action="store_true")
-    parser.add_argument(
-        "--inspect",
-        action="store_true",
-        help="read the active generation epoch and pointer, writing nothing (needs credentials)",
-    )
-    args = parser.parse_args(argv)
-
-    if sum(bool(flag) for flag in (args.confirm_publish, args.dry_run, args.inspect)) > 1:
-        parser.error("Choose one of --dry-run, --inspect or --confirm-publish.")
+def run(
+    *,
+    source: Path = Path("app/src/main/assets"),
+    expected_file: Path | None = None,
+    confirm: bool = False,
+    dry_run: bool = False,
+    inspect: bool = False,
+    actor: str = "publisher:unknown",
+    expected_epoch: int | None = None,
+    generation: str | None = None,
+    skip_semantic_validation: bool = False,
+) -> int:
+    """The entry point: dry run, inspect, or one confirmed publish. 0 ok, 1 refused or failed."""
     expected = (
-        [line.strip() for line in args.expected_file.read_text(encoding="utf-8").splitlines() if line.strip()]
-        if args.expected_file
+        [line.strip() for line in expected_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if expected_file
         else default_expected()
     )
     if not expected:
         print("FAIL: the expected set is empty.", file=sys.stderr)
         return 1
+    publisher = None
     try:
         publisher = Publisher.from_env()
     except PublishError as error:
-        publisher = None
-        if args.confirm_publish or args.inspect:
+        if confirm or inspect:
             print(f"FAIL: {error}", file=sys.stderr)
             return 1
-    if args.inspect:
+    if inspect:
         # Read-only: the operator needs the current epoch to pass --expected-epoch, and guessing it
         # (or omitting the CAS) is how a publish overwrites a generation someone else activated.
         assert publisher is not None
@@ -484,32 +477,22 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         result = publish(
-            args.source,
+            source,
             expected,
             publisher,
-            actor=args.actor,
-            confirm=args.confirm_publish,
-            expected_epoch=args.expected_epoch,
-            semantic_validator=None if args.skip_semantic_validation else semantic_validator(args.source),
-            generation=args.generation,
+            actor=actor,
+            confirm=confirm,
+            expected_epoch=expected_epoch,
+            semantic_validator=None if skip_semantic_validation else semantic_validator(source),
+            generation=generation,
         )
     except PublishError as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
     # `Result.summary` is a field holding the plan's counts; calling it raised TypeError, so a
-    # successful dry run printed no summary at all and exited 1 (the CLI's failure path never
-    # returned, so its own tests -- which never went through main() -- did not catch it).
-    summary = {
-        "activated": result.activated,
-        "dry_run": result.dry_run,
-        "epoch": result.epoch,
-        **result.summary,
-    }
+    # successful dry run printed no summary at all and exited 1.
+    summary = {"activated": result.activated, "dry_run": result.dry_run, "epoch": result.epoch, **result.summary}
     # A stable, machine-readable line so a workflow can show the result without parsing prose.
     print("PUBLISH_SUMMARY " + json.dumps(summary, sort_keys=True))
     print(json.dumps(summary, indent=2))
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

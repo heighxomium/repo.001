@@ -24,9 +24,9 @@ credential attached.
 
 Usage::
 
-    python3 -m scripts.probes.storage_probes publisher
-    python3 -m scripts.probes.storage_probes staging
-    python3 -m scripts.probes.storage_probes access
+    python3 -m scripts probe-storage publisher
+    python3 -m scripts probe-storage staging
+    python3 -m scripts probe-storage access
 
 Exit codes per subcommand: 0 every check passed, 1 a check failed, 2 the probe could not run.
 """
@@ -199,7 +199,8 @@ def run_publisher(secret: str, publishable: str) -> None:
                 raise ProbeFailure(f"{error} Inspect test-only object {name}.") from None
 
 
-def main_publisher() -> int:
+def publisher_probe() -> int:
+    """Upload/read/deny/delete one synthetic object with the service key."""
     try:
         run_publisher(os.environ.get("SUPABASE_SECRET_KEY", ""), os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""))
     except ProbeFailure as error:
@@ -211,7 +212,8 @@ def main_publisher() -> int:
 # --- staging probe --------------------------------------------------------------------------
 
 
-def main_staging() -> int:
+def staging_probe() -> int:
+    """Stage two synthetic files through the real staging code, then remove exactly them."""
     secret = os.environ.get("SUPABASE_SECRET_KEY", "")
     created: list[str] = []
     generation = ""
@@ -578,7 +580,8 @@ def run_access(config: Config, access_state: str = "approved") -> None:
     print("Access test complete. Each run uses new sessions; existing sessions and app integrity are not tested.")
 
 
-def main_access() -> int:
+def access_probe() -> int:
+    """Download as approved, unapproved and unsigned callers; optional revocation diagnostics."""
     try:
         run_access(Config.from_env(), os.environ.get("TEST_ACCESS_STATE", "approved"))
     except ProbeFailure as error:
@@ -587,22 +590,5 @@ def main_access() -> int:
     return 0
 
 
-# --- entry point ----------------------------------------------------------------------------
-
-PROBES = {"publisher": main_publisher, "staging": main_staging, "access": main_access}
-
-
-def main(argv: list[str] | None = None) -> int:
-    arguments = list(sys.argv[1:] if argv is None else argv)
-    if not arguments or arguments[0] in {"-h", "--help"}:
-        print(__doc__)
-        return 0 if arguments else 2
-    name = arguments[0]
-    if name not in PROBES:
-        print(f"error: unknown probe {name!r}; choose one of {', '.join(PROBES)}", file=sys.stderr)
-        return 2
-    return PROBES[name]()
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+# The dispatcher calls these directly; the names double as the probe registry.
+PROBES = {"publisher": publisher_probe, "staging": staging_probe, "access": access_probe}

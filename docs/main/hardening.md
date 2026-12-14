@@ -97,9 +97,9 @@ If an optional lane is ever enabled, its opt-in steps belong here rather than in
 
 ## 6. Release checklist
 
-1. `python3 -m scripts.security.hardening_lanes list` — confirm no lane silently changed status.
+1. `python3 -m scripts hardening-lanes list` — confirm no lane silently changed status.
 2. `./gradlew :app:assembleRelease` with the upload-key secrets set (or knowingly test-signed).
-3. `python3 -m scripts.security.hardening_lanes verify-apk <apk> --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json --require-signer-pin` (the flag only when the signing secrets were present; CI does exactly this).
+3. `python3 -m scripts hardening-lanes verify-apk <apk> --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json --require-signer-pin` (the flag only when the signing secrets were present; CI does exactly this).
 4. If an optional post-build step was used: archive its mapping next to the APK and re-run step 3 on the **final signed** artifact.
 5. Install and open **Settings → HARDENING LANES**: upload-key build → *Verified* (or *Device unverified* on a rooted test phone); test-signed → *Test-signed build*.
 6. Publish `sha256sum <apk>` next to the download.

@@ -33,14 +33,14 @@ Checks (offline, no network):
     five lanes: the overlay reads them per lane, so a drift changes the tracker by role
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
-Run: python3 -m scripts.validation.validate_assets [--assets-dir PATH] [--strings-xml PATH]
+Run: python3 -m scripts validate-assets [--assets-dir PATH] [--strings-xml PATH]
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
-import argparse
 import ast
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -57,36 +57,35 @@ DEFAULT_STRINGS_XML = ROOT / "app" / "src" / "main" / "res" / "values" / "string
 BUILD_ONLY_ASSET_JSON_PATHS = frozenset({"icons/manifest.json"})
 
 
-def _arguments(argv: list[str] | None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Validate bundled MLBB Plus JSON assets and portrait paths.")
-    parser.add_argument(
-        "--assets-dir",
-        type=Path,
-        default=DEFAULT_ASSETS,
-        help=f"asset directory to validate (default: {DEFAULT_ASSETS})",
-    )
-    parser.add_argument(
-        "--strings-xml",
-        type=Path,
-        default=DEFAULT_STRINGS_XML,
-        help=f"string resources holding the consolidated provider credit (default: {DEFAULT_STRINGS_XML})",
-    )
-    return parser.parse_args(argv)
-
-
-_args = _arguments(sys.argv[1:] if __name__ == "__main__" else [])
-ASSETS = _args.assets_dir.expanduser().resolve()
-STRINGS_XML = _args.strings_xml.expanduser().resolve()
+# The checks below run as a module body, so the two inputs arrive through the environment: that is
+# what lets `validate` point a fresh interpreter at another tree without a second entry point. An
+# import (for BUILD_ONLY_ASSET_JSON_PATHS, or from the publisher) validates the bundled defaults.
+ASSETS = Path(os.environ.get("MLBB_ASSETS_DIR") or DEFAULT_ASSETS).expanduser().resolve()
+STRINGS_XML = Path(os.environ.get("MLBB_STRINGS_XML") or DEFAULT_STRINGS_XML).expanduser().resolve()
 failures = []
 warnings = []
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Run every check in a fresh subprocess so module-level state never accumulates."""
-    command = [sys.executable, str(Path(__file__).resolve())]
-    if argv:
-        command.extend(argv)
-    return subprocess.call(command)
+def validate(assets_dir: Path | None = None, strings_xml: Path | None = None) -> int:
+    """Run every check in a fresh interpreter so module-level state never accumulates.
+
+    The body above runs on import, which is fine for one run per process and wrong for two: the
+    counters, the parsed catalogues and `failures` would carry over. A subprocess is also what
+    makes an explicit `--assets-dir` safe, because the tree is chosen before any of it executes.
+    """
+    environment = dict(os.environ)
+    if assets_dir is not None:
+        environment["MLBB_ASSETS_DIR"] = str(Path(assets_dir).expanduser())
+    if strings_xml is not None:
+        environment["MLBB_STRINGS_XML"] = str(Path(strings_xml).expanduser())
+    command = [sys.executable, "-c", _RUN_CHECKS]
+    return subprocess.call(command, env=environment, cwd=str(ROOT))
+
+
+_RUN_CHECKS = (
+    "import sys; from scripts.validation import validate_assets as v; "
+    "raise SystemExit(1 if v.failures else 0)"
+)
 
 # Logical dataset name -> path relative to assets/ (datasets are split into
 # per-concern files; the manifest check below verifies DatasetStore.files
@@ -1689,8 +1688,6 @@ for w in warnings:
 
 if failures:
     print(f"\n{len(failures)} failure(s), {len(warnings)} warning(s)")
-    if __name__ == "__main__":
-        sys.exit(1)
     _FAILED = True
 else:
     print(f"\nAll checks passed ({len(warnings)} warning(s)).")

@@ -335,7 +335,7 @@ class LiveSweepTests(unittest.TestCase):
             import io
             buffer = io.StringIO()
             with patch("sys.stdout", buffer):
-                self.assertEqual(probe.main_live(), 0)
+                self.assertEqual(probe.live_probe(), 0)
         self.assertIn("SKIP account checks", buffer.getvalue())
 
 

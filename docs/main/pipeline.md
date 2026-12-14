@@ -41,15 +41,15 @@ Flags the producers accept (not every script has every one): `--fetch` (network;
 **Laptop** (repo root, Python 3.12, no extra packages):
 
 ```bash
-python3 -m scripts.datasets.build_hero_rankings --fetch                 # rankings block
-python3 -m scripts.datasets.build_hero_enrichment --stage detail   --fetch
-python3 -m scripts.datasets.build_hero_enrichment --stage matchups --fetch
-python3 -m scripts.datasets.build_hero_enrichment --stage trends   --fetch
-python3 -m scripts.datasets.build_hero_enrichment --stage audit    --fetch   # report only
-python3 -m scripts.datasets.build_academy_assets  --stage reference --fetch
-python3 -m scripts.datasets.build_academy_assets  --stage equipment --fetch
-python3 -m scripts.datasets.build_academy_assets  --stage heroes    --fetch
-python3 -m scripts.validation.validate_assets                               # must pass before committing
+python3 -m scripts build-hero-rankings --fetch                 # rankings block
+python3 -m scripts build-hero-enrichment --stage detail   --fetch
+python3 -m scripts build-hero-enrichment --stage matchups --fetch
+python3 -m scripts build-hero-enrichment --stage trends   --fetch
+python3 -m scripts build-hero-enrichment --stage audit    --fetch   # report only
+python3 -m scripts build-academy-assets  --stage reference --fetch
+python3 -m scripts build-academy-assets  --stage equipment --fetch
+python3 -m scripts build-academy-assets  --stage heroes    --fetch
+python3 -m scripts validate-assets                               # must pass before committing
 python3 -m unittest discover -s scripts/tests -p "test_*.py"           # tooling tests
 ```
 

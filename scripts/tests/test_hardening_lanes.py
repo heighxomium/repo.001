@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.__main__ import main as cli
 from scripts.security import hardening_lanes as hardening
 
 DOC = ROOT / "docs" / "main" / "hardening.md"
@@ -147,7 +148,7 @@ class LaneRegistryTests(unittest.TestCase):
     def test_list_json_matches_registry(self):
         output = StringIO()
         with redirect_stdout(output):
-            self.assertEqual(hardening.main(["list", "--json"]), 0)
+            self.assertEqual(cli(["hardening-lanes", "list", "--json"]), 0)
         listed = json.loads(output.getvalue())
         self.assertEqual([lane["id"] for lane in listed], [lane["id"] for lane in hardening.LANES])
         self.assertEqual(listed[0]["status_label"], "Applied")
@@ -321,7 +322,7 @@ class VerifyApkTests(unittest.TestCase):
         build — so the streams are swallowed here.
         """
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
-            return hardening.main(list(args))
+            return cli(["hardening-lanes", *args])
 
     def test_cli_require_signer_pin_exit_code(self):
         apk = make_apk(self.root / "app.apk")

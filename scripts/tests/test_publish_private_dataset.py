@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts.__main__ import main as cli
 from scripts.delivery import private_dataset_contract as contract
 from scripts.delivery import private_dataset_publish as publish
 
@@ -384,7 +385,7 @@ class CliTests(unittest.TestCase):
     def _run(self, *arguments):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            code = publish.main(list(arguments))
+            code = cli(["publish-private-dataset", *arguments])
         return code, buffer.getvalue()
 
     def test_a_dry_run_prints_a_machine_readable_summary_and_succeeds(self):

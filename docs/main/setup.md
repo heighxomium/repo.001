@@ -77,12 +77,12 @@ These commands build locally; signing still uses the documented local test-key f
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # 402 tests in 16 modules: client, producers, validator, attribution sync, CDN sync, hardening gate, sentinel host build
-python3 -m scripts.validation.validate_assets                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, CDN sync, review harness, sentinel
+python3 -m scripts validate-assets                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
-python3 -m scripts.security.hardening_lanes list                  # lane table
-python3 -m scripts.security.hardening_lanes verify-apk app/build/outputs/apk/release/<apk> \
+python3 -m scripts hardening-lanes list                  # lane table
+python3 -m scripts hardening-lanes verify-apk app/build/outputs/apk/release/<apk> \
     --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json
 ```
 
@@ -124,7 +124,7 @@ Settings → Game datasets → update downloads the current generation from the 
 
 ## Local pre-PR scanning
 
-Run `python3 -m scripts.ci.review --base <explicit-local-revision>` after explicitly installing
+Run `python3 -m scripts review --base <explicit-local-revision>` after explicitly installing
 and activating the pinned scanner environment. This uses no GitHub Actions minutes
 and does not sign, publish or deploy. Setup, exit codes, coverage limits and optional
 commit-pinned Drafnir fetching: [`tooling/review/README.md`](../../tooling/review/README.md).

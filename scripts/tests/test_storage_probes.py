@@ -118,7 +118,7 @@ class SyntheticStagingTests(unittest.TestCase):
 
         with patch.object(probe.staging, "stage", side_effect=self._stage(created)), \
                 patch.object(probe.staging, "discard", side_effect=fake_discard):
-            self.assertEqual(probe.main_staging(), 0)
+            self.assertEqual(probe.staging_probe(), 0)
 
         self.assertEqual(discarded["generation"], self.generation)
         # Only the recorded objects are passed on, and everything that was created is included.
@@ -128,7 +128,7 @@ class SyntheticStagingTests(unittest.TestCase):
         created = [f"datasets/{self.generation}/files/sample/one.json"]
         with patch.object(probe.staging, "stage", side_effect=self._stage(created)), \
                 patch.object(probe.staging, "discard", return_value=[created[0]]):
-            self.assertEqual(probe.main_staging(), 1)
+            self.assertEqual(probe.staging_probe(), 1)
 
     def test_cleanup_that_cannot_run_is_a_failure(self):
         created = [f"datasets/{self.generation}/files/sample/one.json"]
@@ -138,7 +138,7 @@ class SyntheticStagingTests(unittest.TestCase):
 
         with patch.object(probe.staging, "stage", side_effect=self._stage(created)), \
                 patch.object(probe.staging, "discard", side_effect=boom):
-            self.assertEqual(probe.main_staging(), 1)
+            self.assertEqual(probe.staging_probe(), 1)
 
     def test_a_failed_stage_rolls_back_what_it_wrote(self):
         created = [
@@ -159,7 +159,7 @@ class SyntheticStagingTests(unittest.TestCase):
         with patch.object(probe.staging, "stage", side_effect=failing_stage), \
                 patch.object(probe.staging, "discard", side_effect=fake_discard):
             # The stage failed, so the probe exits non-zero -- but it must not leave orphans.
-            self.assertEqual(probe.main_staging(), 1)
+            self.assertEqual(probe.staging_probe(), 1)
         self.assertEqual(rolled_back["names"], created)
 
     def test_a_failed_stage_that_cannot_roll_back_says_so(self):
@@ -175,7 +175,7 @@ class SyntheticStagingTests(unittest.TestCase):
 
         with patch.object(probe.staging, "stage", side_effect=failing_stage), \
                 patch.object(probe.staging, "discard", side_effect=boom):
-            self.assertEqual(probe.main_staging(), 1)
+            self.assertEqual(probe.staging_probe(), 1)
 
 
 class SupabaseAccessTests(unittest.TestCase):

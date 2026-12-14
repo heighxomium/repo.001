@@ -36,65 +36,38 @@ distributing generated data.
 """
 from __future__ import annotations
 
-import argparse
 import json
 import logging
-import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-try:  # package import (scripts.datasets.build_hero_enrichment) used by the unit tests
-    from .build_hero_rankings import load_roster
-    from .rone_assets import (
-        RONE_ATTRIBUTION,
-        TREND_RATE_DECIMALS,
-        atomic_write_json,
-        bump_updated,
-        envelope_records,
-        fraction,
-        iso_utc,
-        load_json_document,
-        load_sidecar,
-        overlay_by_id,
-        positive_int,
-        record_ids,
-        rounded,
-        signed_fraction,
-    )
-    from .rone_client import (
-        API_BASES,
-        MIN_REQUEST_INTERVAL_SECONDS,
-        RoneError,
-        fetch_pages,
-    )
-except ImportError:  # direct script execution: python3 -m scripts.datasets.build_hero_enrichment
-    from build_hero_rankings import load_roster
-    from rone_client import (
-        API_BASES,
-        MIN_REQUEST_INTERVAL_SECONDS,
-        RoneError,
-        fetch_pages,
-    )
-
-    from rone_assets import (
-        RONE_ATTRIBUTION,
-        TREND_RATE_DECIMALS,
-        atomic_write_json,
-        bump_updated,
-        envelope_records,
-        fraction,
-        iso_utc,
-        load_json_document,
-        load_sidecar,
-        overlay_by_id,
-        positive_int,
-        record_ids,
-        rounded,
-        signed_fraction,
-    )
+from .build_hero_rankings import load_roster
+from .rone_assets import (
+    RONE_ATTRIBUTION,
+    TREND_RATE_DECIMALS,
+    atomic_write_json,
+    bump_updated,
+    envelope_records,
+    fraction,
+    iso_utc,
+    load_json_document,
+    load_sidecar,
+    overlay_by_id,
+    positive_int,
+    record_ids,
+    rounded,
+    signed_fraction,
+)
+from .rone_client import (
+    API_BASES,
+    MIN_REQUEST_INTERVAL_SECONDS,
+    RoneError,
+    fetch_pages,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "app/src/main/assets"
@@ -878,50 +851,54 @@ def stage_audit(source: Any, roster_path: Path = DEFAULT_ROSTER) -> int:
     return 0
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--stage", choices=STAGES, required=True, help="which stage to run")
-    parser.add_argument("--fetch", action="store_true", help="fetch from the documented Rone hosts")
-    parser.add_argument(
-        "--input-dir",
-        type=Path,
-        help="read captured responses from this directory instead of the network",
+@dataclass(frozen=True)
+class EnrichmentOptions:
+    """The inputs one run needs; a plain record, not a parser."""
+
+    stage: str
+    fetch: bool
+    input_dir: Path | None
+    api_base: str
+    assets_dir: Path
+    roster: Path | None
+    dry_run: bool
+
+
+def run(stage: str, fetch: bool = False, input_dir: Path | None = None, api_base: str = API_BASES[0],
+        assets_dir: Path = ASSETS, roster: Path | None = None, dry_run: bool = False) -> int:
+    """Run the selected stage; 0 written (or nothing to do), 1 aborted.
+
+    A missing or contradictory source is a `ValueError`: the caller decides whether that is a
+    usage error (the dispatcher exits 2) or a programming mistake (a traceback).
+    """
+    options = EnrichmentOptions(
+        stage=stage, fetch=fetch, input_dir=input_dir, api_base=api_base,
+        assets_dir=assets_dir, roster=roster, dry_run=dry_run,
     )
-    parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument(
-        "--assets-dir",
-        type=Path,
-        default=ASSETS,
-        help="asset directory to read and write (default: the bundled app assets)",
-    )
-    parser.add_argument("--roster", type=Path, help="heroes.json roster (default: <assets-dir>/catalog/heroes.json)")
-    parser.add_argument("--dry-run", action="store_true", help="report what would change without writing any file")
-    args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    if not args.fetch and args.input_dir is None:
-        parser.error("choose a source: --fetch or --input-dir")
+    if not options.fetch and options.input_dir is None:
+        raise ValueError("choose a source: --fetch or --input-dir")
     try:
-        roster = args.roster if args.roster is not None else args.assets_dir / "catalog/heroes.json"
+        roster = options.roster if options.roster is not None else options.assets_dir / "catalog/heroes.json"
         roster_ids = load_roster(roster)
-        source = LiveSource(args.api_base) if args.fetch else CapturedSource(args.input_dir)
-        if args.stage == "audit":
+        source = LiveSource(options.api_base) if options.fetch else CapturedSource(options.input_dir)
+        if options.stage == "audit":
             return stage_audit(source, roster)
-        heroes_dir = args.assets_dir / "heroes"
+        heroes_dir = options.assets_dir / "heroes"
         # `all` runs the three write stages from one source instance (S1): one
         # operator invocation, one throttle/retry state, one summary per stage.
-        stages = ("detail", "matchups", "trends") if args.stage == "all" else (args.stage,)
+        stages = ("detail", "matchups", "trends") if options.stage == "all" else (options.stage,)
         for stage in stages:
             if stage == "detail":
-                stage_detail(source, roster_ids, skills_path=heroes_dir / "skills.json", dry_run=args.dry_run)
+                stage_detail(source, roster_ids, skills_path=heroes_dir / "skills.json", dry_run=options.dry_run)
             elif stage == "matchups":
-                stage_matchups(source, roster_ids, synergies_path=heroes_dir / "synergies.json", dry_run=args.dry_run)
+                stage_matchups(
+                    source, roster_ids, synergies_path=heroes_dir / "synergies.json",
+                    dry_run=options.dry_run,
+                )
             else:
-                stage_trends(source, roster_ids, ranking_path=heroes_dir / "ranking.json", dry_run=args.dry_run)
+                stage_trends(source, roster_ids, ranking_path=heroes_dir / "ranking.json", dry_run=options.dry_run)
     except RoneError as exc:
-        LOGGER.error("%s stage aborted: %s", args.stage, exc)
+        LOGGER.error("%s stage aborted: %s", options.stage, exc)
         return 1
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

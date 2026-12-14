@@ -40,52 +40,32 @@ write records the target does not contain, and replaces files atomically.
 """
 from __future__ import annotations
 
-import argparse
 import html
 import json
 import logging
 import re
-import sys
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-try:  # package import (scripts.datasets.build_academy_assets) used by the unit tests
-    from .build_hero_rankings import load_roster
-    from .rone_assets import (
-        RONE_ATTRIBUTION,
-        atomic_write_json,
-        bump_updated,
-        envelope_record_data,
-        envelope_records,
-        fraction,
-        iso_utc,
-        load_json_document,
-        load_sidecar,
-        overlay_by_id,
-        positive_int,
-        rounded,
-    )
-    from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
-except ImportError:  # direct script execution: python3 -m scripts.datasets.build_academy_assets
-    from build_hero_rankings import load_roster
-    from rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
-
-    from rone_assets import (
-        RONE_ATTRIBUTION,
-        atomic_write_json,
-        bump_updated,
-        envelope_record_data,
-        envelope_records,
-        fraction,
-        iso_utc,
-        load_json_document,
-        load_sidecar,
-        overlay_by_id,
-        positive_int,
-        rounded,
-    )
+from .build_hero_rankings import load_roster
+from .rone_assets import (
+    RONE_ATTRIBUTION,
+    atomic_write_json,
+    bump_updated,
+    envelope_record_data,
+    envelope_records,
+    fraction,
+    iso_utc,
+    load_json_document,
+    load_sidecar,
+    overlay_by_id,
+    positive_int,
+    rounded,
+)
+from .rone_client import API_BASES, MIN_REQUEST_INTERVAL_SECONDS, RoneError, fetch_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "app/src/main/assets"
@@ -1282,67 +1262,65 @@ def stage_audit(source: Any, roster_path: Path = DEFAULT_ROSTER) -> int:
     return 0
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+@dataclass(frozen=True)
+class AcademyOptions:
+    """The inputs one run needs; a plain record, not a parser."""
+
+    stage: str
+    fetch: bool
+    input_dir: Path | None
+    api_base: str
+    assets_dir: Path
+    roster: Path | None
+    dry_run: bool
+
+
+def run(stage: str, fetch: bool = False, input_dir: Path | None = None, api_base: str = API_BASES[0],
+        assets_dir: Path = ASSETS, roster: Path | None = None, dry_run: bool = False) -> int:
+    """Run the selected stage; 0 written (or nothing to do), 1 aborted.
+
+    A missing or contradictory source is a `ValueError`: the caller decides whether that is a
+    usage error (the dispatcher exits 2) or a programming mistake (a traceback).
+    """
+    options = AcademyOptions(
+        stage=stage, fetch=fetch, input_dir=input_dir, api_base=api_base,
+        assets_dir=assets_dir, roster=roster, dry_run=dry_run,
     )
-    parser.add_argument("--stage", choices=STAGES, required=True, help="which stage to run")
-    parser.add_argument("--fetch", action="store_true", help="fetch from the documented Rone hosts")
-    parser.add_argument(
-        "--input-dir",
-        type=Path,
-        help="read captured responses from this directory instead of the network",
-    )
-    parser.add_argument("--api-base", choices=API_BASES, default=API_BASES[0], help="documented Rone HTTPS host")
-    parser.add_argument(
-        "--assets-dir",
-        type=Path,
-        default=ASSETS,
-        help="asset directory to read and write (default: the bundled app assets)",
-    )
-    parser.add_argument("--roster", type=Path, help="heroes.json roster (default: <assets-dir>/catalog/heroes.json)")
-    parser.add_argument("--dry-run", action="store_true", help="report what would change without writing any file")
-    args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    if not args.fetch and args.input_dir is None:
-        parser.error("choose a source: --fetch or --input-dir")
+    if not options.fetch and options.input_dir is None:
+        raise ValueError("choose a source: --fetch or --input-dir")
     try:
-        roster = args.roster if args.roster is not None else args.assets_dir / "catalog/heroes.json"
+        roster = options.roster if options.roster is not None else options.assets_dir / "catalog/heroes.json"
         roster_ids = load_roster(roster)
         patch = catalogue_patch(roster)
-        source: Any = LiveSource(args.api_base) if args.fetch else CapturedSource(args.input_dir)
-        academy_dir = args.assets_dir / "academy"
-        if args.stage == "reference":
-            stage_reference(source, reference_path=academy_dir / "reference.json", dry_run=args.dry_run)
-        elif args.stage == "equipment":
+        source: Any = LiveSource(options.api_base) if options.fetch else CapturedSource(options.input_dir)
+        academy_dir = options.assets_dir / "academy"
+        if options.stage == "reference":
+            stage_reference(source, reference_path=academy_dir / "reference.json", dry_run=options.dry_run)
+        elif options.stage == "equipment":
             stage_equipment(
                 source,
                 equipment_path=academy_dir / "equipment.json",
-                catalog_items_path=args.assets_dir / "catalog/items.json",
-                dry_run=args.dry_run,
+                catalog_items_path=options.assets_dir / "catalog/items.json",
+                dry_run=options.dry_run,
             )
-        elif args.stage == "buildpath":
+        elif options.stage == "buildpath":
             stage_buildpath(
                 source,
-                buildpath_path=args.assets_dir / "items/buildpath.json",
-                catalog_items_path=args.assets_dir / "catalog/items.json",
-                price_path=args.assets_dir / "items/price.json",
+                buildpath_path=options.assets_dir / "items/buildpath.json",
+                catalog_items_path=options.assets_dir / "catalog/items.json",
+                price_path=options.assets_dir / "items/price.json",
                 patch=patch,
-                dry_run=args.dry_run,
+                dry_run=options.dry_run,
             )
-        elif args.stage == "heroes":
+        elif options.stage == "heroes":
             stage_heroes(
-                source, roster_ids, academy_path=args.assets_dir / "heroes/academy.json",
-                dry_run=args.dry_run, patch=patch,
+                source, roster_ids, academy_path=options.assets_dir / "heroes/academy.json",
+                dry_run=options.dry_run, patch=patch,
             )
         else:
             return stage_audit(source, roster)
     except RoneError as exc:
-        LOGGER.error("%s stage aborted: %s", args.stage, exc)
+        LOGGER.error("%s stage aborted: %s", options.stage, exc)
         return 1
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

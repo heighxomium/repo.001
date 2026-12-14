@@ -41,7 +41,6 @@ Neither value is ever printed, logged or placed in a URL: the key travels only i
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
@@ -201,30 +200,23 @@ def check(rebuild_body: bytes) -> int:
     return EXIT_DRIFT
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--build", action="store_true", help="write the bundle and print its path")
-    mode.add_argument("--check", action="store_true", help="compare the rebuild with what is deployed (default)")
-    mode.add_argument("--print", dest="print_body", action="store_true", help="write the rebuild to stdout")
-    mode.add_argument("--deploy", action="store_true", help="print the body to deploy plus a summary")
-    arguments = parser.parse_args(argv)
-
+def run(*, build: bool = False, print_body: bool = False, deploy: bool = False) -> int:
+    """Bundle, then build/write/compare/deploy-print; see the module docstring for the contract."""
     try:
-        if arguments.build:
+        if build:
             path = bundle()
             print(f"built {path.relative_to(ROOT)} ({path.stat().st_size} bytes)")
             return EXIT_MATCH
         body = rebuild()
-        if arguments.print_body:
+        if print_body:
             sys.stdout.buffer.write(body)
             return EXIT_MATCH
-        if arguments.deploy:
+        if deploy:
             sys.stdout.buffer.write(body)
             print(
                 f"\ndeploy {FUNCTION_SLUG}: {len(body)} bytes, sha256 {digest(body)}\n"
                 "This script cannot call the connector; deploy this exact body through it, then\n"
-                "run `python3 -m scripts.delivery.deploy_private_dataset --check` to confirm zero drift.",
+                "run `python3 -m scripts deploy-private-dataset --check` to confirm zero drift.",
                 file=sys.stderr,
             )
             return EXIT_MATCH
@@ -232,7 +224,3 @@ def main(argv: list[str] | None = None) -> int:
     except DeployError as error:
         print(f"error: {error}", file=sys.stderr)
         return EXIT_UNKNOWN
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

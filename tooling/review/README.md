@@ -1,6 +1,6 @@
 # Local review tooling configuration
 
-`scripts/ci/review.py` and `scripts/ci/native_tools.py` read their configuration from this
+`scripts/ci/review.py` reads its configuration from this
 directory. **None of it is committed.** A checkout without these files still runs: every check
 that cannot be configured reports `unavailable` and the run exits `2` (incomplete), never `0`.
 
@@ -9,7 +9,7 @@ that cannot be configured reports `unavailable` and the run exits `2` (incomplet
 | `versions.json` | `review.scanner_pins()` | Pinning `ruff`, `gitleaks`, `actionlint`, `semgrep` |
 | `gitleaks.toml` | the `gitleaks` invocation | Local secret rules |
 | `semgrep.yml` | the `semgrep` invocation | Local static rules |
-| `native-tools.json` | `native_tools.install()` | Checksum-pinned downloads of `gitleaks`/`actionlint` |
+| `native-tools.json` | `review.install()` | Checksum-pinned downloads of `gitleaks`/`actionlint` |
 
 ## `versions.json`
 

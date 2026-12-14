@@ -482,7 +482,7 @@ Proceed with the detailed endpoint/manifest and Android state-machine specificat
 > This is a reference record, not new verification or approval. Original status statements,
 > line-number citations and proposed workflows describe their original point in time.
 
-> **Script-layout update:** operational scripts now live in responsibility-based packages. Use `python3 -m scripts.security.hardening_lanes` for APK checks and `python3 -m scripts.validation.validate_assets` for asset validation. Old flat paths are removed; external runner workflows must update before adopting this source revision. See `scripts/readme.md`.
+> **Script-layout update:** operational scripts now live in responsibility-based packages. Use `python3 -m scripts hardening-lanes` for APK checks and `python3 -m scripts validate-assets` for asset validation. Old flat paths are removed; external runner workflows must update before adopting this source revision. See `scripts/readme.md`.
 
 <a id="archive-repo-runner-build-implementation-public-reporunner-builder-for-private-repo001-apk-releases"></a>
 ### Public `repo.runner` builder for private `repo.001` APK releases
@@ -685,7 +685,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! python3 -m scripts.validation.validate_assets > "$RUNNER_TEMP/assets.log" 2>&1; then
+          if ! python3 -m scripts validate-assets > "$RUNNER_TEMP/assets.log" 2>&1; then
             echo "::error::Asset validation failed; full logs are withheld from the public runner."
             exit 1
           fi
@@ -803,7 +803,7 @@ jobs:
               echo "::error::APK signature verification failed."
               exit 1
             }
-          python3 -m scripts.security.hardening_lanes verify-apk "$apk_path" \
+          python3 -m scripts hardening-lanes verify-apk "$apk_path" \
             --mapping "$mapping_path" \
             --apkanalyzer "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" \
             --report "$PWD/build/hardening/report.json" \
@@ -914,6 +914,6 @@ External runner preparation, protected branch/reviewer setup, safe version alloc
 
 - `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`: 540 tests passed, including structural version-input and private-release regression guards.
 - Ruff 0.17.6: `ruff check scripts` passed.
-- `python3 -m scripts.validation.validate_assets`: passed with the existing nine warnings.
+- `python3 -m scripts validate-assets`: passed with the existing nine warnings.
 - Workflow YAML parsed; every inline shell script passed `bash -n` without execution. The `sync_cdn` job was verified byte-for-byte unchanged from the base commit.
 - No JDK/Android SDK is available in the local workspace, so Gradle configuration, Android compilation and embedded APK metadata were **not** validated here. Run reviewed non-publishing CI before enabling release publication; the regression guards are structural, not a substitute for compiling the Gradle script.

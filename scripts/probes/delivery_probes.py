@@ -29,8 +29,8 @@ or a signed URL: only a classified verdict.
 
 Usage::
 
-    python3 -m scripts.probes.delivery_probes endpoint
-    python3 -m scripts.probes.delivery_probes live
+    python3 -m scripts probe-delivery endpoint
+    python3 -m scripts probe-delivery live
 
 Exit codes: ``endpoint`` 0 all refusals as expected, 1 a wrong answer, 2 the probe could not run.
 ``live`` 0 every executed check passed, 1 a check failed, 2 the test could not run.
@@ -181,7 +181,8 @@ def run_endpoint(publishable: str) -> list[str]:
     return problems
 
 
-def main_endpoint() -> int:
+def endpoint_probe() -> int:
+    """Check the deployed function's refusal shape with a publishable key and no session."""
     publishable = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
     if not PUBLISHABLE_PATTERN.fullmatch(publishable):
         print(
@@ -482,7 +483,8 @@ def run_live(config: Config, token: str) -> None:
     print("PASS refusals: inactive generation, unsigned and unapproved callers all denied", flush=True)
 
 
-def main_live() -> int:
+def live_probe() -> int:
+    """Sign in and sweep the active generation: access, manifest, every file, every refusal."""
     try:
         config = Config.from_env()
         if not config.accounts:
@@ -496,22 +498,5 @@ def main_live() -> int:
     return 0
 
 
-# --- entry point ----------------------------------------------------------------------------
-
-PROBES = {"endpoint": main_endpoint, "live": main_live}
-
-
-def main(argv: list[str] | None = None) -> int:
-    arguments = list(sys.argv[1:] if argv is None else argv)
-    if not arguments or arguments[0] in {"-h", "--help"}:
-        print(__doc__)
-        return 0 if arguments else 2
-    name = arguments[0]
-    if name not in PROBES:
-        print(f"error: unknown probe {name!r}; choose one of {', '.join(PROBES)}", file=sys.stderr)
-        return 2
-    return PROBES[name]()
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+# The dispatcher calls these directly; the names double as the probe registry.
+PROBES = {"endpoint": endpoint_probe, "live": live_probe}

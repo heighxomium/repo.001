@@ -47,23 +47,15 @@ test/README.md for provenance and provider terms.
 """
 from __future__ import annotations
 
-import argparse
 import logging
-import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-try:  # package import (scripts.datasets.fetch_api_testdata) used by the unit tests
-    from .build_academy_assets import TIMELINE_DAYS, merge_pages, project_hero_lanes
-    from .rone_assets import atomic_write_json
-    from .rone_client import API_BASES, RoneError, fetch_pages
-except ImportError:  # direct script execution: python3 -m scripts.datasets.fetch_api_testdata
-    from build_academy_assets import TIMELINE_DAYS, merge_pages, project_hero_lanes
-    from rone_client import API_BASES, RoneError, fetch_pages
-
-    from rone_assets import atomic_write_json
+from .build_academy_assets import TIMELINE_DAYS, merge_pages, project_hero_lanes
+from .rone_assets import atomic_write_json
+from .rone_client import API_BASES, RoneError, fetch_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -100,24 +92,6 @@ Fetcher = Callable[[str, Mapping[str, Any]], Mapping[str, Any]]
 Writer = Callable[[Path, Mapping[str, Any]], None]
 
 LOGGER = logging.getLogger("fetch_api_testdata")
-
-
-def parse_hero_ids(raw: str) -> tuple[int, ...]:
-    """Parse a comma-separated id list, rejecting duplicates and non-ids."""
-    ids: list[int] = []
-    for raw_chunk in raw.split(","):
-        chunk = raw_chunk.strip()
-        if not chunk:
-            continue
-        if not chunk.isdigit():
-            raise argparse.ArgumentTypeError(f"hero id must be a positive integer, got {chunk!r}")
-        hero_id = int(chunk)
-        if hero_id in ids:
-            raise argparse.ArgumentTypeError(f"duplicate hero id {hero_id}")
-        ids.append(hero_id)
-    if not ids:
-        raise argparse.ArgumentTypeError("at least one hero id is required")
-    return tuple(ids)
 
 
 def _log_params(params: Mapping[str, Any]) -> str:
@@ -265,68 +239,41 @@ def crawl(
     return warnings, stats["written"]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Fetch the documented Rone Arena API surface into test/ for study."
-    )
-    parser.add_argument(
-        "--out",
-        default="test",
-        help="output root (relative paths resolve against the repository root; default: test)",
-    )
-    parser.add_argument(
-        "--heroes",
-        type=parse_hero_ids,
-        default=DEFAULT_HERO_IDS,
-        help="comma-separated hero ids (default: 126,95,116,127,133)",
-    )
-    parser.add_argument(
-        "--only",
-        choices=SECTIONS,
-        default=None,
-        help="fetch a single section (roster, heroes or academy); default: all",
-    )
-    verbosity = parser.add_mutually_exclusive_group()
-    verbosity.add_argument(
-        "-v",
-        "--verbose",
-        action="store_true",
-        help="debug logging: adds the absolute path of every file written",
-    )
-    verbosity.add_argument(
-        "-q",
-        "--quiet",
-        action="store_true",
-        help="warnings and errors only (no per-request lines)",
-    )
-    args = parser.parse_args(argv)
+def run(
+    out: str = "test",
+    heroes: tuple[int, ...] = DEFAULT_HERO_IDS,
+    only: str | None = None,
+    verbose: bool = False,
+    quiet: bool = False,
+) -> int:
+    """Crawl the documented API surface; 0 complete, 1 the crawl failed."""
 
     # Per-request logging is the default: a failed CI run must say which request
     # failed, with which parameters, against which host. --quiet trims it back
     # to warnings and errors; --verbose adds the absolute target of each write.
-    if args.verbose:
+    if verbose:
         level = logging.DEBUG
-    elif args.quiet:
+    elif quiet:
         level = logging.WARNING
     else:
         level = logging.INFO
     logging.basicConfig(level=level, format="%(levelname)s %(message)s", force=True)
-    out_root = Path(args.out)
+    out_root = Path(out)
     if not out_root.is_absolute():
         out_root = ROOT / out_root
-    sections = (args.only,) if args.only else SECTIONS
+    sections = (only,) if only else SECTIONS
 
     LOGGER.info(
         "crawl start: sections=%s heroes=%s out=%s hosts=%s log_level=%s",
         ",".join(sections),
-        ",".join(str(hero_id) for hero_id in args.heroes),
+        ",".join(str(hero_id) for hero_id in heroes),
         out_root,
         ",".join(API_BASES),
         logging.getLevelName(level),
     )
 
     try:
-        warnings, written_files = crawl(out_root, args.heroes, sections, default_fetch)
+        warnings, written_files = crawl(out_root, heroes, sections, default_fetch)
     except RoneError as exc:
         # The failing request was already logged with its path and parameters
         # by crawl(); repeat the reason here so the last line of the job log is
@@ -339,11 +286,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         LOGGER.error("crawl aborted: %s: %s", type(exc).__name__, _describe(exc))
         raise
 
-    section_label = args.only or "roster+heroes+academy"
+    section_label = only or "roster+heroes+academy"
     LOGGER.info(
         "crawl complete: section=%s heroes=%s out=%s warnings=%d files=%d",
         section_label,
-        ",".join(str(hero_id) for hero_id in args.heroes),
+        ",".join(str(hero_id) for hero_id in heroes),
         out_root,
         len(warnings),
         written_files,
@@ -351,7 +298,3 @@ def main(argv: Sequence[str] | None = None) -> int:
     for warning in warnings:
         LOGGER.warning("%s", warning)
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

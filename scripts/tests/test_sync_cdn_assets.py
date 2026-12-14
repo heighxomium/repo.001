@@ -16,6 +16,7 @@ APP_SOURCES = ROOT / "app/src/main"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.__main__ import main as cli
 from scripts.delivery.sync_cdn_assets import (
     DEFAULT_PREFIX,
     DEFAULT_REPO_NAME,
@@ -24,7 +25,6 @@ from scripts.delivery.sync_cdn_assets import (
     DEFAULT_SOURCE,
     CdnSyncError,
     build_commit_message,
-    main,
     sync_json_assets,
     validate_prefix,
 )
@@ -220,8 +220,8 @@ class SyncCdnAssetsTests(unittest.TestCase):
             self.assertLogs("scripts.delivery.sync_cdn_assets", level="INFO") as logs,
             contextlib.redirect_stdout(stdout),
         ):
-            code = main([
-                    "--source", str(self.source),
+            code = cli([
+                    "sync-cdn-assets", "--source", str(self.source),
                     "--target-repo", str(self.cdn),
                     "--print-commit-message",
                 ])
@@ -230,8 +230,8 @@ class SyncCdnAssetsTests(unittest.TestCase):
         self.assertTrue(any("Synced 3 JSON files" in line for line in logs.output))
 
         with self.assertLogs("scripts.delivery.sync_cdn_assets", level="ERROR") as err_logs:
-            bad_code = main([
-                "--source", str(self.source),
+            bad_code = cli([
+                "sync-cdn-assets", "--source", str(self.source),
                 "--target-repo", str(self.cdn),
                 "--prefix", "../escape",
             ])

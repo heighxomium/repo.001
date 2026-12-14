@@ -65,9 +65,9 @@ internal fun SettingsScreen(
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
     /**
-     * The access state, or null for the reduced view. Settings is reachable while locked, but it
-     * must not show dataset health, per-file versions, the update control or the open-signup test
-     * notice then -- those all describe data the user cannot see (contract §8.3).
+     * The access state. Settings is reachable while locked, and only an approved state shows
+     * dataset health, per-file versions or the update control -- those describe data the user
+     * cannot see (contract §8.3). Null means "no access information", which is locked.
      */
     access: DatasetAccessUiState? = null,
     onSignOut: () -> Unit = {}
@@ -114,7 +114,10 @@ private fun SettingsContent(
     onRunIntegrityChecks: () -> Unit,
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
-    /** Null or approved renders the dataset sections; anything else renders the locked card. */
+    /**
+     * The access state. Only an explicit approval renders the dataset sections; null (no state
+     * supplied) renders the locked card, so forgetting to pass this fails closed (P2.02).
+     */
     access: DatasetAccessUiState? = null,
     onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -367,8 +370,15 @@ private fun SettingsContent(
                 onRunAgain = onRunIntegrityChecks
             )
 
-            SectionLabel("DATASETS")
-            DatasetUpdateCard()
+            // Fail closed on a missing access state (P2.02): the updater names files and a
+            // generation, so "no access information" is treated as locked rather than as an
+            // approved preview. The default parameter exists for previews and for tests that hand
+            // in a state explicitly, not as an implicit approval.
+            val datasetVisible = access != null && access.permitsProtectedContent
+            if (datasetVisible) {
+                SectionLabel("DATASETS")
+                DatasetUpdateCard()
+            }
 
             SectionLabel("HELP")
             AppCard(
@@ -406,7 +416,7 @@ private fun SettingsContent(
                 }
             }
 
-            if (access == null || access.permitsProtectedContent) {
+            if (datasetVisible) {
                 DataFilesSection(
                     dataSnapshot = dataSnapshot,
                     openRequest = openDataStatusRequest

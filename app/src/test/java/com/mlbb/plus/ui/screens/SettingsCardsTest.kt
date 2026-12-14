@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +34,10 @@ class SettingsCardsTest {
                 SettingsScreen(
                     dataSnapshot = GameDataSnapshot(),
                     overlayGranted = false,
-                    onOverlayGrantedChange = {}
+                    onOverlayGrantedChange = {},
+                    // These tests are about the dataset-facing cards, so they say they have the
+                    // access those cards now require (P2.02 is fail-closed on a missing state).
+                    access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true)
                 )
             }
         }
@@ -83,7 +87,10 @@ class SettingsCardsTest {
                 SettingsScreen(
                     dataSnapshot = GameDataSnapshot(),
                     overlayGranted = false,
-                    onOverlayGrantedChange = {}
+                    onOverlayGrantedChange = {},
+                    // These tests are about the dataset-facing cards, so they say they have the
+                    // access those cards now require (P2.02 is fail-closed on a missing state).
+                    access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true)
                 )
             }
         }

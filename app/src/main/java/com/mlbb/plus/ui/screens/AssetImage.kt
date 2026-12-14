@@ -26,12 +26,33 @@ import com.mlbb.plus.ui.components.roleColor
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 
-private fun assetModel(imageFromJson: String, fallbackPath: String): String {
-    val path = imageFromJson.ifBlank { fallbackPath }.trim()
-    if (path.startsWith("http://") || path.startsWith("https://") ||
-        path.startsWith("file://") || path.startsWith("content://")
-    ) return path
-    val clean = path.removePrefix("/")
+/**
+ * True when [value] is a path into the bundled asset tree, and nothing else.
+ *
+ * A dataset string is data, not a loader instruction: it may name a file inside this app's own
+ * assets, and it may not name a scheme, an authority, a data blob or a parent-directory hop. This
+ * is the client-side half of contract §8.4/§11 ("`AssetImage` is restricted to bundled-relative or
+ * app-private file models so a dataset string cannot reach an arbitrary scheme or host"); the
+ * producer validates its own hosts, but a downloaded generation never goes through that check.
+ */
+internal fun isBundledAssetPath(value: String): Boolean {
+    val path = value.trim()
+    if (path.isEmpty()) return false
+    if (path.contains("://") || path.startsWith("//") || path.startsWith("data:")) return false
+    return path.split('/').none { it == ".." }
+}
+
+/**
+ * The only model this screen hands to Coil: a `file:///android_asset/…` path.
+ *
+ * A rejected dataset value falls back to the bundled default for its record rather than being
+ * passed through, so a `https://tracker.example/x.png` (P2.06) cannot turn every portrait render
+ * into a request to a host the dataset chose — the row shows the same tinted initial a missing
+ * asset already shows.
+ */
+internal fun assetModel(imageFromJson: String, fallbackPath: String): String {
+    val candidate = if (isBundledAssetPath(imageFromJson)) imageFromJson else fallbackPath
+    val clean = candidate.trim().removePrefix("/")
     return "file:///android_asset/$clean"
 }
 

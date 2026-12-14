@@ -61,6 +61,17 @@ class AppViewModel(
     private var integrityChecks: IntegrityChecks? = null
 
     /**
+     * The saved playstyle while it could not be validated, or null.
+     *
+     * A cold start loads preferences before any dataset exists (`MainActivity` loads on the first
+     * approved emission, always after `onCreate`), so `RoleTypes.typesFor(...)` is empty and there
+     * is nothing to check a saved archetype against. Keeping the unvalidated value here -- instead
+     * of collapsing it to `""` and forgetting it -- is what lets [revalidateSelection] adopt it
+     * once the guides arrive (P2.03).
+     */
+    private var unvalidatedSavedRoleType: String? = null
+
+    /**
      * Root detection and the debugger probes do package-manager and disk I/O, so they
      * run on [Dispatchers.IO] and land in state on the main dispatcher. Repeated calls
      * are ignored while a run is in flight, so a fast resume/resume sequence cannot
@@ -105,7 +116,14 @@ class AppViewModel(
         val validTypes = RoleTypes.typesFor(validRole, guides)
         val defaultType = RoleTypes.defaultTypeFor(validRole, guides)
         val savedType = prefs.getString(KEY_LAST_ROLE_TYPE, defaultType) ?: defaultType
-        val validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()
+        // No guides yet (a cold start): keep the saved value as-is and re-validate later. With
+        // guides, an unknown value is still replaced by that role's first archetype.
+        val validType = when {
+            savedType.isBlank() -> validTypes.firstOrNull().orEmpty()
+            validTypes.isEmpty() -> savedType.also { unvalidatedSavedRoleType = it }
+            savedType in validTypes -> savedType
+            else -> validTypes.firstOrNull().orEmpty()
+        }
         val autoStart = prefs.getBoolean(KEY_AUTO_START, false)
         val autoStartFromBackground = prefs.getBoolean(KEY_AUTO_START_FROM_BACKGROUND, false)
         _uiState.update {
@@ -163,9 +181,45 @@ class AppViewModel(
         }
     }
 
+    /**
+     * Re-reads the data summary and re-validates the remembered playstyle against the guides.
+     *
+     * The second half is the P2.03 fix: `loadPreferences` runs before the dataset exists, and
+     * nothing else re-ran the validation, so a cold start kept the blank sentinel and the overlay
+     * opened the wrong archetype. This runs on the first approved emission, right after the
+     * repository load, and again after any refresh.
+     */
     fun refreshDataState() {
         val summary = appStateDataProvider.currentSummary()
         _uiState.update { it.withDataSummary(summary) }
+        revalidateSelection()
+    }
+
+    /**
+     * Adopts the saved playstyle once the guides make it checkable, and keeps the selection legal.
+     *
+     * Order of preference: the value the user chose this session, then the saved value that could
+     * not be validated at load time, then the role's first archetype -- so a remembered choice
+     * beats a default and a default beats a blank.
+     */
+    private fun revalidateSelection() {
+        val guides = appStateDataProvider.currentGuides()
+        if (guides.isEmpty()) return
+        val state = _uiState.value
+        val validTypes = RoleTypes.typesFor(state.selectedRole, guides)
+        if (validTypes.isEmpty()) return
+        val saved = unvalidatedSavedRoleType
+        val nextType = when {
+            state.selectedRoleType in validTypes -> state.selectedRoleType
+            saved != null && saved in validTypes -> saved
+            else -> validTypes.firstOrNull().orEmpty()
+        }
+        // Guides exist and produced a legal value, so the saved one has been dealt with: either it
+        // was adopted as `nextType` or the generation no longer carries it.
+        if (saved != null) unvalidatedSavedRoleType = null
+        if (nextType != state.selectedRoleType) {
+            _uiState.update { it.copy(selectedRoleType = nextType) }
+        }
     }
 
     private fun persistRole(context: Context, role: String, roleType: String) {

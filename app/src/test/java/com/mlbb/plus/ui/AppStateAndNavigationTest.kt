@@ -152,6 +152,81 @@ class AppStateAndNavigationTest {
     }
 
     @Test
+    fun `a saved playstyle survives a cold start and is validated once the guides arrive`() {
+        // P2.03: on a cold start the preferences are read before the dataset exists, so there is
+        // nothing to validate the remembered archetype against. It used to collapse to "" and stay
+        // that way until the user re-picked one -- Home showed the blank sentinel and the overlay
+        // opened the wrong archetype -- because nothing re-ran the validation when the data landed.
+        context.getSharedPreferences(AppViewModel.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(AppViewModel.KEY_LAST_ROLE, "Roam")
+            .putString(AppViewModel.KEY_LAST_ROLE_TYPE, "initiator")
+            .commit()
+
+        var guides: Map<String, GuideFile> = emptyMap()
+        val provider = object : GameDataAppStateProvider {
+            override fun currentSummary() = GameDataSummary(guides.isNotEmpty(), 0, 0, "")
+            override fun currentGuides() = guides
+        }
+        val viewModel = AppViewModel(appStateDataProvider = provider)
+
+        viewModel.loadPreferences(context)
+        assertEquals(
+            "an unvalidatable saved archetype must be kept, not blanked",
+            "initiator",
+            viewModel.uiState.value.selectedRoleType
+        )
+
+        guides = mapOf(
+            "Roam" to GuideFile(
+                role = "Roam",
+                assetName = "test_roam_guide.json",
+                types = listOf(
+                    GuideType(id = "initiator", label = "Initiator"),
+                    GuideType(id = "support", label = "Support")
+                )
+            )
+        )
+        viewModel.refreshDataState()
+        assertEquals(
+            "the remembered archetype wins once it can be checked",
+            "initiator",
+            viewModel.uiState.value.selectedRoleType
+        )
+    }
+
+    @Test
+    fun `a saved archetype the guides do not contain is replaced when they arrive`() {
+        context.getSharedPreferences(AppViewModel.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(AppViewModel.KEY_LAST_ROLE, "Roam")
+            .putString(AppViewModel.KEY_LAST_ROLE_TYPE, "retired_archetype")
+            .commit()
+
+        var guides: Map<String, GuideFile> = emptyMap()
+        val provider = object : GameDataAppStateProvider {
+            override fun currentSummary() = GameDataSummary(guides.isNotEmpty(), 0, 0, "")
+            override fun currentGuides() = guides
+        }
+        val viewModel = AppViewModel(appStateDataProvider = provider)
+        viewModel.loadPreferences(context)
+
+        guides = mapOf(
+            "Roam" to GuideFile(
+                role = "Roam",
+                assetName = "test_roam_guide.json",
+                types = listOf(GuideType(id = "support", label = "Support"))
+            )
+        )
+        viewModel.refreshDataState()
+        assertEquals(
+            "a value the new generation does not carry still falls back to its first archetype",
+            "support",
+            viewModel.uiState.value.selectedRoleType
+        )
+    }
+
+    @Test
     fun `viewModel falls back safely for unknown persisted role or type`() {
         context.getSharedPreferences(AppViewModel.PREFS_NAME, Context.MODE_PRIVATE)
             .edit()

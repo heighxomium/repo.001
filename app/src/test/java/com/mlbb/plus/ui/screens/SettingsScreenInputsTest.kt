@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.model.Hero
@@ -78,7 +79,8 @@ class SettingsScreenInputsTest {
                 SettingsScreen(
                     dataSnapshot = snapshot,
                     overlayGranted = false,
-                    onOverlayGrantedChange = {}
+                    onOverlayGrantedChange = {},
+                    access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true)
                 )
             }
         }
@@ -99,6 +101,9 @@ class SettingsScreenInputsTest {
                     dataSnapshot = GameDataSnapshot(),
                     overlayGranted = false,
                     onOverlayGrantedChange = {},
+                    // These tests are about the dataset-facing cards, so they say they have the
+                    // access those cards now require (P2.02 is fail-closed on a missing state).
+                    access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true),
                     openDataStatusRequest = openDataStatusRequest,
                     onOpenDataStatusConsumed = onConsumed
                 )

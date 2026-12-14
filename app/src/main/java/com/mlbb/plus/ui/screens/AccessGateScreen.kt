@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -99,8 +100,11 @@ internal fun AccessGate(
         ) {
             Column(Modifier.widthIn(max = AppDimens.MaxContentWidth)) {
                 StatusCard(access = access, onRetryAccess = onRetryAccess, onSignOut = onSignOut)
-                if (access.requiresSignIn && !access.authWorking) {
-                    SignInCard(onSignIn = onSignIn, onSignUp = onSignUp)
+                if (access.requiresSignIn) {
+                    // Kept mounted while a request runs, and disabled instead of removed
+                    // (P2.05): unmounting the card threw away what the user typed, so a failed
+                    // sign-in came back to two empty fields and had to be retyped.
+                    SignInCard(onSignIn = onSignIn, onSignUp = onSignUp, working = access.authWorking)
                 }
                 if (access.authWorking) {
                     AppCard {
@@ -175,13 +179,23 @@ private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, 
 }
 
 @Composable
-private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, String) -> Unit) {
+private fun SignInCard(
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    working: Boolean = false
+) {
+    // The address is saved across configuration changes because it is not a secret and retyping it
+    // is the annoying half. The password deliberately is not (P2.05): `rememberSaveable` writes to
+    // Android's saved instance state, which outlives a rotation and a process restore, and the
+    // encrypted session store promises a password is never persisted. What the user typed stays in
+    // memory while the card is mounted, which is why the card is now kept mounted while a request
+    // runs instead of being unmounted on the first emission of `authWorking`.
     var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     // The same predicate the manager pre-checks with (validCredentials): an empty or malformed
     // pair cannot be submitted, so the failure is refused before it costs a round trip instead of
-    // arriving back as an error card. Distinct from the *saving* of the password (P2.05).
-    val canSubmit = validCredentials(email, password)
+    // arriving back as an error card.
+    val canSubmit = validCredentials(email, password) && !working
     AppCard(modifier = Modifier.testTag(AccessGateTags.SIGN_IN).padding(top = AppDimens.Space16)) {
         SectionHeader(title = stringResource(R.string.access_sign_in_title))
         // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
@@ -195,6 +209,7 @@ private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, St
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
+            enabled = !working,
             label = { Text(stringResource(R.string.access_email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -203,6 +218,7 @@ private fun SignInCard(onSignIn: (String, String) -> Unit, onSignUp: (String, St
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
+            enabled = !working,
             label = { Text(stringResource(R.string.access_password)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),

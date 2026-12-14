@@ -1,375 +1,546 @@
-# Drafnir-guided exhaustive review
+# Drafnir-guided review — consolidated findings register
 
-**Review date:** 2026-12-12 (UTC)
+**Review rounds:** 2026-12-12 (rounds 1–2) and 2026-12-13 (round 3)
 **Repository:** `heighxomium/repo.001`
-**Review baseline:** `559ad0febad421efd916343ebf1b8d59665cdb30` (`main`)
-**Review branch:** `arena/7e15527b-repo-001`
 
-## Executive summary
+| Round | Date | Baseline | Review branch | Coverage |
+|---|---|---|---|---|
+| 1 | 2026-12-12 | `559ad0febad421efd916343ebf1b8d59665cdb30` (`main`) | `arena/7e15527b-repo-001` | Whole repository: app, backend, datasets, CI/release, docs |
+| 2 | 2026-12-12 | `559ad0f...` (`main`) | `arena/7e15527b-repo-001` | Second pass: access/navigation, session/auth, install path, workflows, live-mirror metadata |
+| 3 | 2026-12-13 | `e26d65e` (`main`) | `arena/eb5c6fd4-repo-001` | `app/` only: 85 main Kotlin files (19,395 lines) plus manifest, Gradle, ProGuard and backup rules |
 
-At review start, the branch was exactly at the same commit as `main`, with a clean worktree and no branch-specific diff. Accordingly, this is a review of the **existing baseline**, not a claim that this report branch introduced the findings. This PR adds only this report.
+**What this revision changed:** editorial only. The three review rounds were merged into one register, deduplicated, renumbered and rewritten for consistent structure, and re-sorted so that the least severe findings come first and the release-blocking findings come last. No finding, citation, verification result or limitation was added, dropped or re-graded. All sourced line references still describe the revision each round reviewed.
 
-The most important follow-ups are:
-
-1. **Returning-user launch can block or fail:** session restoration makes a synchronous Auth refresh from `MainActivity.onCreate` on Android's main thread.
-2. **A privileged workflow interpolates an untrusted string into shell:** `expected_epoch` is a `workflow_dispatch` string substituted directly into a `run:` script that receives the Supabase service key.
-3. **The current access policy is still test-phase:** new signups are automatically approved and Auth email auto-confirmation is enabled. This is clearly disclosed as temporary, but is a release blocker if access is meant to be restricted.
-4. **Bundled dataset bytes are not confidential:** protected JSON remains in the APK and can be extracted without signing in. The repository's private-dataset contract already records this limitation.
-5. **Some locked-state and boot flows do not match their stated behavior:** the locked Settings tab is visible but never renders Settings, and the boot receiver checks approval immediately after starting an asynchronous check.
-6. **The public dataset mirror can be repopulated:** the public `repo.cdn` tree was recently cleared, but the active main-branch workflow still copies all bundled JSON assets back to that public path on qualifying pushes or manual dispatch.
-7. **A private-data publish can be green without live client verification:** the authenticated delivery sweep exits successfully when test-account credentials are absent, and no device-check step is enforced by that workflow.
-
-The database and Storage read-only checks did **not** find direct client-role grants to the six `dataset_*` tables or public Storage-object policies. The bucket is private. The local delivery handler verifies the caller through Supabase Auth and checks approval before using its service role; deployed `verify_jwt=false` is not, by itself, evidence of an auth bypass. Byte-for-byte parity between the active deployed bundle and the reviewed local source was not checked.
-
-No product code was changed and no Supabase writes were made during this review.
-
-**Severity key:** P1 = release/security blocker or broad failure; P2 = important user-facing, operational or security issue; P3 = lower-impact follow-up. A conditional P1 is a blocker only if the stated confidentiality/product requirement applies.
-
-## Scope and method
-
-Drafnir was installed and used to guide the review. The review applied its guidance across Compose UI/UX, accessibility, Android/Kotlin, security and privacy, storage/networking, data validation, backend authorization, testing, CI/release, documentation, provenance and licensing.
-
-Reviewed areas included:
-
-- Compose screens, shell/navigation, access gate, settings and dataset update UI; data presentation and accessibility-related labels.
-- Android session persistence, access coordinator, runtime initialization, dataset installer/store, repository loading, foreground service and boot receiver.
-- Supabase Auth configuration, Edge Function handlers, SQL migrations, RLS/direct grants, Storage bucket/policies, active-generation metadata and object counts.
-- Dataset publisher/validator, bundled assets and warnings, workflows/actions, signing/build configuration, and the current setup/pipeline/product documentation.
-
-Supabase checks were read-only. No credential was used in a request or copied into this report/workspace. A read-only secrets-inventory connector response contained only opaque hash-like placeholder fields (including for the URL field); I did not use or persist them, and did not inspect the underlying credentials. Account passwords were not retrieved. Account findings below use aggregate counts only; no live sign-in or dataset download was attempted.
-
-## Findings
-
-### P1 — Session restoration performs network I/O synchronously on the main thread
-
-**Evidence:** `MainActivity.onCreate` calls `DatasetRuntime.get()` (`app/src/main/java/com/mlbb/plus/ui/MainActivity.kt:50`). First initialization calls `session.restore()` synchronously (`ui/model/access/DatasetRuntime.kt:107`); `restore()` directly calls `auth.refresh()` (`DatasetSessionManager.kt:56-65`). The Auth client performs blocking `HttpURLConnection` writes and reads with 10-second connect and 20-second read timeouts (`DatasetAuthClient.kt:49-53,87-120`). This call is not wrapped in `Dispatchers.IO`; the error handler catches `IOException`, not a main-thread network exception. The app targets Android SDK 36 (`app/build.gradle.kts:30-31`).
-
-**Impact:** On a cold launch with a saved refresh token, the UI thread can block for the network timeout or Android can throw `NetworkOnMainThreadException`, taking down the launch. This can also affect whichever main-thread component first initializes the runtime (the Activity, boot receiver or service). `retry()` can also reach a synchronous refresh when the token is near expiry (`DatasetRuntime.kt:137-139`, `DatasetSessionManager.kt:127-148`).
-
-**Recommendation:** Make runtime initialization non-blocking and perform restore/refresh on IO; keep the app locked while it runs and publish the result asynchronously. Add a regression test that verifies restoration and expiry refresh never execute network calls on the main dispatcher.
-
-### P1 — `expected_epoch` permits shell injection in the secret-bearing publish workflow
-
-**Evidence:** `expected_epoch` is declared as an arbitrary string input (`.github/workflows/publish-private-dataset.yml:19-30`) and inserted directly into a shell script at line 102: `--expected-epoch "${{ inputs.expected_epoch }}"`. The same step exposes `SUPABASE_SECRET_KEY` to the process environment (`:90-103`). The workflow checks only that the input is non-empty, not that it is decimal digits (`:81-88`).
-
-**Impact:** A user allowed to dispatch the workflow can supply shell metacharacters or a newline that becomes executable shell text in a job holding the Supabase service key. This is avoidable command injection in a privileged publishing path, even though the workflow is manual-only.
-
-**Recommendation:** Pass the input through a step environment variable rather than embedding it in `run:` text, then validate it against an anchored decimal-only expression before invoking the publisher. Keep the existing compare-and-swap epoch check.
-
-### P1 — Test-phase signup policy currently grants approval to every new account (release gate)
-
-**Evidence:** The live Auth configuration has signup and email/password auth enabled, with `mailer_autoconfirm=true`; the signup approval trigger inserts `approved` for every new `auth.users` row (`supabase/migrations/20261212000200_dataset_signup_approval_trigger.sql:1-28`). The client itself labels this test phase and says that email is not confirmed as an identity (`AccessGateScreen.kt:178-184`, `strings.xml:181`).
-
-**Impact:** While this configuration remains active, anyone who can create an account is automatically authorized to the private delivery API. An Auth row with `email_confirmed_at` set is not evidence of an independently verified address when mailer auto-confirmation is on. The current state is consistent with the documented test phase, not an unexplained configuration drift; it must not be treated as a production approval policy.
-
-**Recommendation:** Before any general release, disable automatic approval and auto-confirmation, define the trusted approval/revocation process, configure production redirect URLs, and verify the deployed trigger and Auth settings. Keep the test-phase warning in the UI until those gates are complete.
-
-### P1 — APK-bundled datasets remain extractable without account approval (conditional confidentiality blocker)
-
-**Evidence:** The private-dataset contract explicitly says the dataset JSON and artwork remain under `app/src/main/assets` and that a UI gate cannot make those bytes private (`docs/temp/temp.rep.1212.md#archive-private-dataset-contract:205-207`). `DatasetStore.open()` falls back to the APK asset when no usable downloaded override exists (`app/src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt:98-102`). The current asset validator reports the Kotlin manifest's 74 protected paths matching disk.
-
-**Impact:** A person who obtains the APK can extract the bundled JSON without using the access gate, Supabase account or Edge Function. The account system protects in-app presentation/download routes, not confidentiality of those packaged bytes. This is an acknowledged limitation, but it conflicts with any requirement that the dataset itself be private.
-
-**Recommendation:** Decide whether the data is intended to be confidential. If yes, do not ship those records in the APK and remove bundled fallback for protected content; verify the produced APK contents as a release gate. If offline access is intentionally retained, document that the gate is product access control rather than data secrecy.
-
-### P2 — Boot auto-start checks approval before the asynchronous check can complete
-
-**Evidence:** On boot, `WidgetBootReceiver` calls `DatasetRuntime.get(...).isApprovedNow()` and returns immediately if false (`app/src/main/java/com/mlbb/plus/ui/WidgetBootReceiver.kt:25-40`). A newly initialized coordinator starts locked; restoring a saved session starts an asynchronous access check in the runtime's background scope (`DatasetRuntime.kt:68-89,107-108`; `DatasetSessionManager.kt:163-180`). The receiver does not wait for or observe that answer before returning.
-
-**Impact:** After a reboot or process death, the receiver will normally see `Checking` rather than a fresh approval and exit, so the configured “Auto start from background” behavior is not reliable. At best this is a race against network completion; the service never gets a chance to perform its own recheck when the receiver exits first.
-
-**Recommendation:** Rework boot startup so a bounded asynchronous restore/check can complete before the launch decision (using a platform-appropriate worker/service handoff), then start the overlay only after a fresh approval. Otherwise remove or clarify the setting's reboot guarantee. Add a cold-process boot test.
-
-### P2 — Locked Settings tab is visible but its destination is not composed
-
-**Evidence:** The shell intentionally offers Home and Settings while locked (`ui/navigation/AppShell.kt:53-58`; `ui/navigation/AccessGate.kt:18-28`). The Settings screen documents a reduced locked view (`ui/screens/SettingsScreen.kt:67-73`). However, `AppRoot` replaces the entire `AppNavHost` with `AccessGate` whenever access is not approved (`ui/AppRoot.kt:221-257`), so selecting Settings cannot display `SettingsScreen`.
-
-There is also a latent fail-open default in the Settings component: `DatasetUpdateCard()` is rendered unconditionally (`SettingsScreen.kt:370-372`), and `access == null || access.permitsProtectedContent` exposes data files when `access` is null (`:409-413`), despite the KDoc saying null is the reduced view. The current root lock branch prevents this component from being reached while locked, so this is **not a currently reachable dataset leak**, but it must be corrected if the promised reduced Settings route is restored.
-
-**Impact:** The user sees a Settings tab that does not open Settings while signed out/denied/unavailable. In particular, non-dataset controls and support/troubleshooting that are supposed to remain available are inaccessible in that state.
-
-**Recommendation:** Keep the safe Home/Settings routes composed while locked and gate dataset sections, diagnostics and updater behind an explicit approved state (fail closed for null). Add an integration Compose test that taps Settings while signed out, denied and unavailable.
-
-### P2 — Dataset parsing/index construction runs on the main thread
-
-**Evidence:** `MainActivity`'s default `lifecycleScope.launch` collector calls `gameDataRepository.load()` directly after approval (`ui/MainActivity.kt:55-63`). The repository synchronously reads and parses datasets and builds several indexes (`ui/model/GameDataRepository.kt:52-99`). The foreground service also calls `repository.load(this)` from `onCreate` (`ui/WidgetOverlayService.kt:82-86`).
-
-**Impact:** The first approved frame and a cold overlay start can synchronously read and parse the JSON set on the UI/service main thread. The current data set is small, but the work grows with records/files and can cause launch or frame jank.
-
-**Recommendation:** Move repository loading/indexing to an injected IO dispatcher, then publish the immutable snapshot back to the main state owner. Measure cold-start and overlay-start time on a low-end device.
-
-### P2 — Dataset downloads are buffered as whole files/sets despite streaming claims
-
-**Evidence:** `PrivateDatasetInstaller` creates a staging directory but does not write file responses into it; instead, it collects each verified file into a `ByteArray`, retains the complete set in a `LinkedHashMap`, then passes it to `DatasetStore.installGeneration()` (`ui/model/access/PrivateDatasetInstaller.kt:67-94,104-124`). The store then holds parsed `JSONObject`s while writing another staging copy (`ui/model/DatasetStore.kt:143-167`). The contract permits up to 128 MiB aggregate (`PrivateDatasetContract.kt:21-27,141-155`). On the server, `_shared/backend.ts:getObject()` retains incoming chunks and assembles a second full `Uint8Array` before the response is wrapped as a `Blob` (`supabase/functions/_shared/backend.ts:312-372,455-463`). This is not end-to-end streaming as described in `docs/temp/temp.rep.1212.md#archive-private-dataset-contract:161`.
-
-**Impact:** Current generation size is about 2.07 MB, so this is not an observed current-memory failure. But the accepted contract ceiling is 128 MiB, and client-side byte arrays, copies, parsed objects and staged files can multiply peak memory on low-RAM Android devices; the Edge Function also buffers each object up to its 8 MiB per-file limit.
-
-**Recommendation:** Stream each file to a bounded app-private staging file while hashing, validate from staged files, and avoid duplicating the entire generation in memory. On the server, hash and size-check incrementally and stream only after verification, or tighten documented/accepted limits to measured safe bounds.
-
-### P2 — Password field is saveable, then is discarded during an unsuccessful auth attempt
-
-**Evidence:** `SignInCard` stores both email and password with `rememberSaveable` (`ui/screens/AccessGateScreen.kt:172-175`). When `authWorking` becomes true, `AccessGate` removes the card from composition (`:99-104`); on an error it is recreated. The password field is submitted directly from that saved state (`:194-215`).
-
-**Impact:** A password can be placed in Android saved-instance state for configuration/process restoration, even though the encrypted session store intentionally documents that it never persists a password. Conversely, once a request starts, the form is unmounted and a failed sign-in/signup can return with empty fields, forcing re-entry. This is a privacy and UX inconsistency, not evidence of a password being placed in the app's regular backup.
-
-**Recommendation:** Do not save the password with `rememberSaveable`; keep the form mounted but disabled while the request runs, preserve only the email if desired, and clear the password deliberately after success or on leaving the gate.
-
-### P2 — Account lifecycle is incomplete for a general release
-
-**Evidence:** The app exposes sign-up, sign-in, refresh and sign-out only (`ui/model/access/DatasetAuthClient.kt:30-35`; `AccessGateScreen.kt:172-216`). No password-recovery/reset or account-deletion flow was found. The private delivery plan itself calls out signup, email verification, reset, logout, refresh and account recovery as flows to define (`docs/temp/todo.md#archive-private-dataset-delivery-plan:76`).
-
-**Impact:** A user who loses a password has no in-app recovery route; the product also has no account deletion path. This is acceptable only as an explicitly limited test phase, not a complete consumer account system. The current test Auth configuration's localhost site URL and empty redirect allow-list also need production configuration before email-link recovery is introduced.
-
-**Recommendation:** Before opening account creation broadly, specify and implement password recovery, email verification, account deletion and support/reporting flows; test their redirect, token and revocation behavior end to end.
-
-### P2 — Current app-update documentation misstates private delivery; the separate public mirror still exists
-
-**Evidence:** `docs/main/overview.md:23` says “no backend”; `docs/main/setup.md:102-104` says app updates come from a public CDN with no account/key; `docs/main/pipeline.md:7-12,105-115` conflates the public build-time mirror with the runtime client and says the app never contacts a backend. `strings.xml:81` says the update card fetches public JSON. Current app code uses the authenticated private installer (`ui/model/DatasetUpdater.kt:21-32,49-79`) and Supabase Auth/Edge delivery. The `sync_cdn` publisher job is a distinct path and remains active; see the second-pass addendum below.
-
-**Impact:** Maintainers and users following the main docs receive incorrect security, setup, recovery and operational guidance. The stale copy also undermines the current account gate by implying app updates are public and account-free, while the still-active CI mirror is not clearly separated from that client flow.
-
-**Recommendation:** Update the canonical overview/setup/pipeline and in-app explainer to distinguish private runtime delivery from any explicitly authorized build-time mirror. Document account approval, the offline bundled-data limitation, test-phase policy and failure behavior; mark obsolete client CDN instructions as superseded without misrepresenting the separate publisher job.
-
-### P2 — Third-party action is mutable in a destructive workflow; cleanup scopes are broad
-
-**Evidence:** `.github/workflows/delete-workflow-runs.yml:9-15` runs `Mattraks/delete-workflow-runs@main` with `github.token`, `retain_days: 0`, and no explicit least-privilege `permissions` block. `.github/workflows/delete-branches.yml:6-7,18-34` grants `contents: write` and deletes every branch except `main` on manual dispatch.
-
-**Impact:** The action's code can change without a repository diff, while the workflow performs destructive cleanup. A mistaken branch-cleanup dispatch can remove every non-main branch, including active work branches. These are manual-only tools, so this is a guardrail/supply-chain risk rather than an automatic deletion path.
-
-**Recommendation:** Pin the third-party action to a reviewed full commit SHA, declare only the required token permissions, and add an explicit target/confirmation or allowlist to branch cleanup. Keep the destructive scope visible in the dispatch UI and run summary.
-
-### P2 — Rone attribution is intentionally one tap away from data, not beside it
-
-**Evidence:** `docs/main/links.md:50-53` records that the hosted terms call for visible credit wherever data appears, while the app now consolidates the full credit in Settings and uses a small “API source” link at data surfaces. The same document records this as an explicit owner decision and says the terms' short form (“Data: Rone Arena API”) is the fallback if the provider reads the clause strictly.
-
-**Impact:** This is a known policy decision, not an unnoticed implementation regression. However, the current one-tap-away placement may not satisfy the quoted “wherever shown” clause; the report cannot establish provider consent or provide legal advice.
-
-**Recommendation:** Obtain written confirmation that the consolidated placement is acceptable, or restore the permitted short source credit beside each relevant surface. Re-review if the app adds ads, sales, sponsorship or paid access, which the repository says require written permission.
-
-## Design decisions / operational follow-ups
-
-- **Version rollback semantics need one source of truth.** `DatasetStore.requireNotOlderThanInstalled()` still rejects older dataset dates and has tests, but the current private path (`DatasetUpdater.updateAll()` → `PrivateDatasetInstaller.update()` → `installGeneration()`) never calls it. The main pipeline guide still promises this guard, while the private-generation backend explicitly supports pointer rollback. Decide whether a server rollback is allowed to downgrade an installed client; then either restore the guard and document its interaction with rollback, or remove/update the obsolete promise and test the intended behavior.
-- **Storage retention is accumulating.** The live private bucket contained 749 objects under `datasets/%` across 14 generation prefixes: nine complete prefixes with 75 objects each (74 data files plus manifest), one 62-object prefix, and four 3-object partial prefixes. The active pointer names the active generation plus two predecessors, so 11 prefixes are outside those three pointer IDs. The contract intentionally disables garbage collection pending retention gates; no objects were deleted. Reconcile these prefixes and the in-flight grace period before enabling a reviewed cleanup job.
-- **Bucket-level upload cap is unset.** The private `default` bucket's `file_size_limit` is null. Publisher/backend/client checks currently enforce their own 8 MiB per-file and 128 MiB aggregate contract, so this is defense-in-depth rather than an observed public-write path. Consider setting the Storage limit to the contract's per-file bound.
-- **Data warnings are non-fatal but user-visible in edge cases.** `scripts/validate_assets.py` passed with nine warnings: recommended talents `Inspiration` and `Weapon Master` are absent from Academy's talent list; seven legacy item portraits (`4106`–`4112`) are not claimed by the icon manifest; and equipment icons `2010`, `2210`, `3011` are unfetched and use the documented tile fallback. The Kotlin 74-path dataset manifest matches disk, hero/item image paths resolve, and the relation/cross-reference checks passed. Confirm whether the two recommendations are stale names and whether the seven legacy files should be kept or removed.
-- **Test-only server surfaces remain deployed.** At review time, `dataset-access` v1 and `dataset-test-download` v1 were active alongside `dataset-delivery` v3, all with gateway JWT verification disabled. The reviewed local delivery handler independently verifies bearer tokens via Supabase Auth and checks approval; the old test-download handler serves only the fixed `default/test.txt` object. Deployed-bundle parity was not checked. Retire legacy test endpoints and tables before release if they are no longer needed, and retain the custom-auth check if gateway verification remains off.
-
-## Read-only live backend/account snapshot
-
-Checked on 2026-12-12 against the connected Supabase project; these are point-in-time observations, not a substitute for a production access review.
-
-- Auth, database, REST and Storage health checks reported healthy. Email/password sign-in and signup are enabled; `mailer_autoconfirm` is true, `site_url` is localhost, and the redirect allow-list is empty (test-phase configuration).
-- Two Auth users were present and both had `email_confirmed_at`; the authoritative approval table had one `approved` row and zero `revoked` rows. Auto-confirm means the confirmation timestamp must not be read as proof of identity.
-- RLS was enabled on the six reviewed `dataset_*` tables. The direct privilege query found privileges only for `service_role`; no `PUBLIC`, `anon` or `authenticated` table grants were found. The activation function's `EXECUTE` privilege was also service-role-only.
-- The `default` Storage bucket was private and had no `storage.objects` policies in the queried schema. Its `file_size_limit` was unset. No direct client Storage read was identified in the live bucket policy state.
-- The active generation was `g-16f5516f8b88448f923431be7fdc5c49`, epoch 9, committed, with 74 files / 2,073,661 data bytes. The active pointer retained two previous generations. Storage contained 749 `datasets/%` objects; see the retention follow-up above.
-- No credential was used in a request or copied into this report/workspace. The read-only secrets-inventory connector response contained only opaque hash-like placeholders; no underlying credential was inspected or used. Live account login, live download/denial probes and deployment-bundle byte-for-byte parity checks were not performed in this review.
-
-## Verification performed and limits
-
-**Passed locally:**
-
-- Python dataset/tooling suite: **533 tests passed**.
-- Edge Function suite under Node: **52 tests passed**.
-- Ruff: **all checks passed**.
-- Asset validation: **passed with the nine warnings listed above**.
-
-**Not completed:**
-
-- Android Gradle tests, lint and debug APK build (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) could not start because this environment has no Java/JDK (`JAVA_HOME` unset and no `java` executable). Therefore Compose integration behavior, Android thread-policy behavior and APK contents were not device/build-verified here.
-- No live Supabase sign-in, live file transfer, boot/reboot test, low-memory install test, accessibility-service audit or Play/release validation was run.
-
-## Overall assessment
-
-The reviewed backend source has several strong controls: service-role-only table grants, a private Storage bucket, explicit caller verification and per-request approval checks, immutable generation manifests, path and size bounds, hash verification, and denial-by-default access-state handling. Deployed bundle parity still needs verification. The highest risks are at the integration/release edges: the synchronous startup refresh, the privileged workflow input interpolation, the intentionally open test-phase approval policy, and the fact that protected bytes are still shipped in the APK. The UI/navigation, operational docs and account lifecycle should be addressed before broad external onboarding.
-
-## Second-pass addendum (2026-12-12)
-
-This follow-up used Drafnir guidance from `security-hardening`, `jetpack-compose-ui`, `performance-and-accessibility`, `testing`, `networking-and-offline-data`, `ci-secrets-and-tokens`, `secrets-and-private-data-access` and `private-repo-access`. It revisited the app's access/navigation and tracker widgets, auth/session and update/install path, Compose semantics/resources/tests, Supabase migrations and delivery function, publish/live-test scripts, and release/CDN workflows. Candidate observations were compared against the findings above; the following two are distinct from the existing report.
-
-### P1 (conditional) — The active workflow can republish the cleared dataset mirror
-
-**Evidence:** The public `heighxomium/repo.cdn` repository's current `main` commit `0f653b57c9dac4942abcc5112bcad29b6dcf966c` (“Delete repo.001/datasets directory”, 2026-12-12 15:49 UTC) removes 75 files from the current tree, but the parent commit remains reachable, so the deletion does not erase historical copies. The `Worker (Main)` workflow is still active. Its `sync_cdn` job (`.github/workflows/release.yml:346-371`) runs after successful Python tests on pushes to `main`; the scope step selects it when any `app/src/main/assets/**/*.json` or `scripts/sync_cdn_assets.py` path changes (`:395-417`). The manual `ci_and_sync_cdn` option can also run it (`:361-371`). The job then calls `scripts/sync_cdn_assets.py` on the bundled asset directory with the public `repo.001/datasets` prefix and commits/pushes the result (`:435-480`). The sync utility copies every non-hidden `*.json` under that source; 75 such files remain in the checked-out app assets. Its validation checks JSON/data correctness, not whether a file is authorized for public distribution.
-
-**Impact:** A qualifying future dataset/tooling push or an explicit CI+sync dispatch can recreate the public dataset tree after its current-head deletion, without a separate privacy classification or confirmation. This is a distinct exposure path from the already-reported APK-bundled copy. If protected data is intended to be confidential, the current mirror deletion is not a durable control; historical blobs are already public as well. This is conditional on the private-data requirement applying—the repository's test-phase contract still documents the bundled-data limitation.
-
-**Recommendation:** If public dataset mirroring is no longer authorized, disable the JSON sync trigger/job and its manual release option before considering the mirror retired; preserve the separate APK/release-notes mirror if that remains intended. Add a workflow-level regression guard against reintroducing dataset publishing. Treat historical public commits as already disclosed; do not imply that deleting the current tree recalls them. If the JSON mirror is intentionally retained during testing, state plainly that its contents are public and non-confidential.
-
-### P2 — A private-dataset publish can succeed without authenticated delivery or device verification
-
-**Evidence:** In `.github/workflows/publish-private-dataset.yml`, `mode=publish` activates the generation first (`:90-127`), then runs the authenticated live sweep (`:138-160`). `scripts/test_private_dataset_live.py:327-337` prints `SKIP account checks` and returns exit code 0 if approved-account credentials are absent, so the GitHub step remains successful on that path. Even with an approved account configured, `check_refusals` checks the unapproved account only when `config.unapproved` is true (`:301-313`), while `run()` prints that inactive, unsigned **and unapproved** callers were all denied unconditionally (`:316-324`). The workflow contains no device-check step after this sweep; its “verify a device” text is advisory, while `docs/temp/temp.rep.1212.md#archive-private-dataset-contract:282-286` says a device check is still required and that the live sweep may skip.
-
-**Impact:** A green publish workflow does not necessarily prove that an approved client can fetch the just-activated generation, that an unapproved account is rejected, or that Android can install/render it. If the post-activation sweep fails, the workflow has no automatic rollback; the new generation remains active until an operator switches the pointer. The current presence of the test-account secrets and the outcome of any particular live-account branch were not inspected, so this is a conditional gate weakness, not a claim that a specific run skipped.
-
-**Recommendation:** For `mode=publish`, require the approved and unapproved test-account configuration and fail (not succeed) when either check is skipped; emit separate outcomes so a `PASS` cannot imply an unexecuted denial test. Make the required Android device/install check an explicit protected approval or verifiable step before treating publication as complete, and define rollback if any post-activation verification fails.
-
-### Second-pass verification and limits
-
-- Read-only GitHub metadata confirmed the workflow is active and the public mirror's current-head deletion; the latest main workflow run (`48989966821`) did not republish data because its change-scope check found no dataset/tooling change. The republish behavior above is therefore a reachable path, not an observed new publication in that run.
-- The expanded frontend review covered auth/access navigation, tracker/mini widgets, settings, Compose semantics/resources and related tests; no additional distinct UI defect was validated for this addendum.
-- Supabase function/project metadata and source remained read-only; no backend data or product code was changed. Deployed function byte-for-byte parity with this checkout remains unverified.
-- Focused offline Python tests passed: `scripts.tests.test_private_dataset_live` (31 tests) and `scripts.tests.test_sync_cdn_assets` (14 tests). The first pins the skip-and-exit-zero behavior; neither test executes the GitHub Actions workflow or verifies a real Android device. `git diff --check` also passed. The earlier full Python/Edge/Ruff/asset results and their limitations remain as recorded above; Android Gradle verification still cannot run here without Java. The latest PR run (`48997135404`) did not start `python-tests` because of failed payments/spending-limit restrictions; `ci` was skipped, so this is an infrastructure block, not a test failure.
-
-## Third-pass addendum (2026-12-13) — exhaustive `app/` review
-
-This third pass is a Drafnir skill-driven review of the `app/` directory alone, run on 2026-12-13 from branch `arena/eb5c6fd4-repo-001` (base `e26d65e`). Drafnir skills were fetched from `Heighxomium/repo.cdn` (47 indexed, 24 applied as criteria across Compose UI/UX, accessibility, Android/Kotlin, security/privacy, storage/networking, data validation and testing). Scope: all 85 main Kotlin files (19,395 lines) plus `AndroidManifest.xml`, `app/build.gradle.kts`, `proguard-rules.pro` and backup rules; the 56 unit-test files under `app/src/test` were consulted for coverage gaps. Every candidate below was checked against everything recorded above — the original findings, the second-pass addendum and the consolidated contract — and each is new; the second-pass note that "no additional distinct UI defect was validated" is superseded for this scope. The severity key above is reused, extended here with **P4** for cosmetic/minor items. Verification is static only: no Java/JDK is available in this environment, so the Gradle build and unit tests could not run — the same limitation recorded above. Each code finding cites exact file:line, and the behavioral ones carry a suggested regression test.
-
-### P2 — Cold start always discards the saved playstyle; the state is never re-validated after the dataset loads
-
-**Evidence:** `MainActivity.kt:66` calls `appViewModel.loadPreferences(this)` inside `onCreate`, before the dataset is loaded — the approval collector that runs `gameDataRepository.load()` only fires on a later `Approved` emission, and a cold start always begins in `Checking`. `AppViewModel.kt:105-108` then computes `validTypes = RoleTypes.typesFor(validRole, currentGuides())` against an empty guide map, so `validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()` evaluates to `""`: the saved `last_role_type` is dropped from state on every cold start (the preference file itself is not overwritten). `refreshDataState()` (`AppViewModel.kt:152-155`) only applies the data summary and never re-validates `selectedRoleType`; `AppRoot.kt:115-116` also calls `loadPreferences`, but it early-returns on `preferencesLoaded` (`AppViewModel.kt:100`), which `MainActivity` already set. Nothing else calls the re-validating `selectRole`/`selectRoleType` until the user touches a dropdown or chip. Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the view model with a provider whose `currentGuides()` already returns fixture guides before `loadPreferences` runs, and no test asserts `selectedRoleType` after a late guide load.
-
-**Impact:** Until the user re-picks a playstyle, every cold start shows the blank sentinel (`—`) in Home's Playstyle dropdown instead of the remembered archetype; the briefing falls back to `guide.types.firstOrNull()`, so the user sees a different archetype's win conditions and picks than the one they chose; and auto-start / Launch Widget passes `roleType=""`, which `WidgetOverlayService.kt:113-117` resolves to the first archetype — the overlay can open a different playstyle than the one saved. This contradicts the documented behavior "last position/playstyle remembered" (`docs/temp/history.md:16`).
-
-**Recommendation:** Re-run validation when data becomes ready (e.g. in `refreshDataState()` or an `AppRoot` effect keyed on `isDataReady && preferencesLoaded`), or invoke `loadPreferences` after the first successful load. Add a regression test with a provider that returns `emptyMap()` first and guides only after a later load.
-
-### P2 — `AssetImage` passes dataset-supplied absolute URLs to Coil, contradicting the contract's §8.4 claim
-
-**Evidence:** `ui/screens/AssetImage.kt:29-38` — `assetModel()` explicitly returns any `http://`, `https://`, `file://`, `content://` string unchanged; only other strings become `file:///android_asset/…`. `HeroImage` (`:76`) and `ItemImage` (`:97`) feed it `hero.image` / `item.image` raw, and those fields are parsed without any scheme or host validation (`JsonLoader.kt:421-422`, `:559`). `DatasetStore.validate` checks versions, dates, id parity and cross-references but never inspects `image`/`portrait` values, and no test pins scheme handling. The consolidated contract §8.4 above states the opposite: *"`AssetImage` is restricted to bundled-relative or app-private file models (§11) so a dataset string cannot reach an arbitrary scheme/host."*
-
-**Impact:** A downloaded generation (or a future producer bug) carrying `"image": "https://tracker.example/x.png"` makes every render of that record issue a network request from the client — leaking usage/IP to a dataset-chosen host and breaking the offline, no-beacon posture — while `file://`/`content://` values read arbitrary local URIs into the UI. Today's bundled assets contain only relative paths and `scripts/datasets/build_image_assets.py` validates `https` hosts at build time, so this is an absent client-side control rather than an observed live defect.
-
-**Recommendation:** Enforce the contract in `assetModel()` (allow only bundled-relative paths for dataset-supplied fields, or an explicit host allowlist if remote images are intended) and add a unit test pinning rejected schemes; alternatively amend §8.4/§11 and the contract record above to describe the actual pass-through.
-
-### P3 — Auth `Working` state never exits after success; `AuthUiState.AwaitingApproval` is unreachable
-
-**Evidence:** `DatasetSessionManager.kt:80`, `:99` and `:177` set `AuthUiState.Working` (signIn, signUp and `adopt()` during `restore()`). The only other writers are failures (`Error`, `:77`, `:85-89`, `:96`, `:104-108`) and sign-out (`SignedOut`, `:60`, `:118`, `:186`); on the success path nothing ever replaces `Working`. `DatasetRuntime.kt:73-81` maps it to `authWorking`, and `screens/AccessGateScreen.kt:104-112` renders the "Contacting the server…" spinner card whenever `authWorking` is true (`:101` also hides the sign-in form). `DatasetSessionManager.kt:18` declares `data object AwaitingApproval : AuthUiState`, which is referenced nowhere in `app/src` — a state clearly meant for "signed in, waiting for the approval answer" is dead. No test drives `DatasetSessionManager` (grep of `app/src/test` for it is empty); `AccessGatingTest` passes `authWorking` as an explicit literal.
-
-**Impact:** After any successful auth operation, `authWorking` stays true for the life of the process unless an error or sign-out occurs. Whenever the approval answer is `DENIED` or `UNAVAILABLE` (revoked account, offline), the locked screen shows a permanent spinner next to the denial/unavailable card and keeps the sign-in form hidden. Retry and Sign-out remain usable, so this is misleading UI rather than a functional block.
-
-**Recommendation:** Set a terminal non-working state when the post-success check completes (`AwaitingApproval` while it is in flight), and add a test asserting `authWorking == false` after a successful signIn+check for Approved, Denied and Unavailable outcomes.
-
-### P3 — The 30-second recheck tick can clobber a concurrent merge emission
-
-**Evidence:** `DatasetRuntime.kt` runs two coroutines on `Dispatchers.Default`, i.e. concurrently: the `combine(coordinator.state, session.authState)` collector (`:73-81`) writes the fully merged value, while the freshness tick (`:86-92`, every `RECHECK_INTERVAL_MILLIS = 30_000`, `DatasetAccessCoordinator.kt:48`) does `val current = uiAccess.value; uiAccess.value = current.copy(phase = phaseOfAccess(coordinator.snapshot()))`. If the tick reads `current` before a merge write and writes after it, the merged `authWorking`/`authMessage` are reverted to pre-merge values. The phase itself re-derives on the next tick, but `authWorking`/`authMessage` only heal on the next coordinator/auth emission — which, in the stuck-`Working` case above, never comes.
-
-**Impact:** A rare interleaving (microsecond read→write window) that can keep the sign-in card hidden or the spinner shown incorrectly until an unrelated access emission; with the `Working` fix above the blast radius shrinks to one tick.
-
-**Recommendation:** Derive the tick from the same merge function (re-run `mergeAccessUiState` with the current coordinator snapshot and auth state) instead of `copy(phase=…)`, or serialize both writers on one dispatcher.
-
-### P3 — `WidgetOverlayService` can process start commands before `dataSnapshot` is initialized
-
-**Evidence:** `WidgetOverlayService.kt:42` declares `private lateinit var dataSnapshot`. `onCreate` returns early with `stopSelf()` when `!runtime.isApprovedNow()` (`:76-80`), before the assignment at `:86`. `onStartCommand` re-checks approval independently (`:104-107`); `stopSelf()` during `onCreate` does not cancel the already-queued start request, so if the background recheck flips approval to current between the two checks, `onStartCommand` proceeds to `dataSnapshot.guides` (`:115`, `:132`) and throws `UninitializedPropertyAccessException`.
-
-**Impact:** Narrow window (framework dispatch gap versus a recheck completing on another thread), but the crash path is real and the service fails to start the overlay until a later attempt. Distinct from the boot-receiver race above, which concerns the receiver returning before any answer exists.
-
-**Recommendation:** Assign `dataSnapshot` unconditionally (it is just `repository.snapshot`, safe when locked) or guard `onStartCommand` with `::dataSnapshot.isInitialized` (stop and return otherwise), and add a test that drives onCreate-not-approved → onStartCommand-approved.
-
-### P3 — Guide load failures are silent: no log, no diagnostics record
-
-**Evidence:** `model/Guides.kt:204-393` — `GuideLoader.load` wraps the whole parse in `runCatching { … }.getOrNull()` (`:393`) with no `onFailure`, no `Log` and no `DatasetDiagnosticsCollector` record, unlike `JsonLoader`, which logs and records (`JsonLoader.kt:508`, `:731`).
-
-**Impact:** A corrupt `guides/<role>/meta.json` silently drops the whole role guide. The Home missing-guide card appears, but the Settings diagnostics card never explains why and logcat is empty — the exact invisibility the diagnostics feature was built to remove.
-
-**Recommendation:** Route failures into `Log.e` plus `diagnostics.recordFileFailure("guides/<role>/…", …)` the way `JsonLoader` does, threading the collector through `GuideLoader.loadAll`.
-
-### P3 — The floating bubble can be dragged to the bottom half but is only ever restored to the top half
-
-**Evidence:** The drag (`widgets/JetOverlay.kt:304`, `moveWindow`) clamps `params.x` only for the expanded card; `params.y` has no clamp, so the bubble can be dropped anywhere, and `:288-292` persists that full position (`ScreenProfiles.kt:79` documents the y fraction as running 0 to 1). Restore clamps instead: `clampedOffset` (`:85-86`) applies `y.coerceIn(0, screenHeightPx / 2)` on every `show()` (`:492`) and rotation (`:495-496`).
-
-**Impact:** A bubble the user drags to the bottom jumps to the vertical middle after every overlay restart, service restart, or rotation into an orientation with a saved spot — contradicting both the save semantics and the overview's promise that the bubble "drags anywhere, docks to remembered positions per orientation" (`docs/main/overview.md:57`).
-
-**Recommendation:** Either clamp the drag to the range the restore enforces or restore with `0..height - bubbleHeight`; document the chosen range in `ScreenProfiles` and add a save→restore round-trip test.
-
-### P3 — Large hardcoded-English surface contradicts the localized-string criterion
-
-**Evidence:** 166 `R.string.` call sites coexist with at least 30 single-line `text = "` literals plus many hardcoded labels and content descriptions, for example: `SecuritySection.kt` ("SECURITY & INTEGRITY", "Checking…", "Run checks again", the `signalLabel`/`signerLine` verdict strings), `PatchNotesScreen.kt` (`PatchTab` labels, "Highlights", "HERO CHANGES (…)", "Testing Only"), `KnowledgeBaseScreen.kt` ("Knowledge Base", "Tap Back for all topics", "Topic X of Y"), `ItemsScreen.kt` (`ItemSort` labels), `Guides.kt:386` (`buffsLabel` "Blessings"/"Retribution"), the `DatasetUpdateCard`/`SettingsSections`/`HomeSections`/`HeroesScreen` chips, sorts and filters, and auth error strings held as literals in `DatasetSessionManager.kt:77-108`. Only `res/values/strings.xml` exists (no other locale; `values-night` holds themes only), so nothing is currently untranslated — but any future locale cannot cover this surface, and two copy systems must be maintained.
-
-**Impact:** The app is only partially localized against the review criterion "no hardcoded user-visible strings"; a future locale would silently miss Settings/Home/AccessGate/Heroes chrome, patch/KB copy and accessibility descriptions. Nothing recorded above covers localization.
-
-**Recommendation:** Decide one strategy (document English-only, or migrate user-visible literals to `strings.xml`, starting with Settings/Home/AccessGate/Heroes chrome and all `contentDescription`s, and move auth copy out of `DatasetSessionManager`).
-
-### P4 — `DatasetStore.versionStatuses()` re-parses the whole generation on every update-card expand
-
-**Evidence:** `DatasetStore.kt:104-126` reads each of the nine primary files in full and then reads and parses every sidecar just to extract `updated`; triggered from `DatasetUpdateCard.kt:76` on every expand of the update card (on `Dispatchers.IO`, so not a jank issue).
-
-**Impact:** Roughly the entire ~2 MB generation is re-read and re-parsed per expand, growing with the generation; wasteful but not a correctness bug.
-
-**Recommendation:** Read only the date key (stream scan) or cache the parsed `updated` per path behind a file-mtime guard.
-
-### P4 — Sign-in form submits blank input without client-side validation
-
-**Evidence:** `AccessGateScreen.kt:171-215` passes raw `email`/`password` to `onSignIn`/`onSignUp`, and the submit button is never disabled for empty fields. Pre-check messages exist (`DatasetSessionManager.kt:77`, `:96`), so an empty form produces an error card rather than bad handling. Distinct from the `rememberSaveable` password P2 above, which concerns saving rather than validation.
-
-**Recommendation:** Disable submit until `email.isNotBlank() && password.length >= 6` (mirroring the regex), or validate inline before dispatch.
-
-### P4 — Installed dataset updates are never applied in-process
-
-**Evidence:** `DatasetUpdateCard` reports an installed generation and instructs the user to force-stop to apply it; `GameDataRepository.load()` early-returns when already loaded, and nothing reloads the repository after `PrivateDatasetInstaller.update()` succeeds during the session.
-
-**Impact:** Disclosed in the UI rather than hidden, but the app downloads, validates and commits a new generation and then keeps rendering the old one until process death.
-
-**Recommendation:** Make the choice deliberate — reload on the next approval emission, or expose an explicit "restart to apply" action instead of a force-stop instruction.
-
-### P4 — Broad R8 keep of the entire widgets package
-
-**Evidence:** `proguard-rules.pro:8` has `-keep class com.mlbb.plus.ui.widgets.** { *; }` (all classes, all members). `JetOverlay`/`OverlayLifecycleOwner` are instantiated statically from `WidgetOverlayService`, which is itself kept (`:5`), so R8 would trace them; the navigation `@Serializable` keeps are appropriately targeted.
-
-**Impact:** Renaming and member shrinking are forfeited across the overlay package (size and reverse-engineering surface), against the narrow-keeps criterion; not recorded above.
-
-**Recommendation:** Verify with an R8 run (impossible here without Java), narrow to classes actually created reflectively if any, and keep the comment honest about why each keep exists.
-
-### P4 — Stale `INTERNET` permission comment
-
-**Evidence:** `AndroidManifest.xml:11-12` — "Optional user-triggered refresh for the bundled JSON datasets. Core app use stays offline." Since private delivery, every launch requires network (session restore, access check, approval recheck, updater).
-
-**Recommendation:** Update the comment to state that networking is required every launch (consistent with the stale-docs findings above).
-
-### P4 — `AppButton` loading spinner uses the enabled content color on the disabled pill
-
-**Evidence:** `components/AppComponents.kt:98-113` — the gold gradient is applied only when `enabled && !loading`; otherwise Material 3's default disabled container paints, while the loading spinner is hardcoded `color = MaterialTheme.colorScheme.onPrimary` (the enabled content color) instead of the disabled content color.
-
-**Impact:** Spinner/text contrast on the grey disabled pill is off-token, worst in light theme; cosmetic.
-
-### P4 — `build.gradle.kts` comment documents the wrong override property name
-
-**Evidence:** `app/build.gradle.kts:175` says override with `-PdatsetApiBase=...` (missing an "a"); the property actually read at `:176` is `datasetApiBase`, so anyone copying the comment gets a silent no-op.
-
-**Recommendation:** Fix the comment typo.
-
-### Addendum to the locked-Settings P2 (same root cause — not a new finding)
-
-**Evidence:** The locked-Settings P2 above records that `AppRoot` replaces the entire `AppNavHost` with `AccessGate` while locked (`AppRoot.kt:226-239`). Consequences it does not spell out, all confirmed: `AppNavHost.kt:80-88` computes `canShowDataset` and builds a `LockedDestinationSlot`, and every protected destination wraps content in `Protected(canShowDataset, locked)` — but `AppNavHost` only composes when `canShowDataset` is already true, so it is a constant `true` inside and the `Protected`/`LockedDestination` machinery (including its KDoc "restored back stacks and deep links land here too", `AccessGateScreen.kt:221-224`) can never fire in production. `HomeScreen.kt:62` declares `hasDatasetAccess: Boolean = true` and never reads it (single occurrence in main; no test references it either).
-
-**Impact:** No security hole — the shell gate is strictly stronger — but comments claim a per-destination enforcement (the contract §8.3 wording in `AppNavHost.kt:77-79`) that cannot occur, and the dead layer will confuse the fix for the P2 above: when Home/Settings are kept composed while locked, this layer must become real or be deleted deliberately.
-
-### Candidates reviewed and excluded as already documented
-
-| Candidate | Why excluded |
-|---|---|
-| `PrivateDatasetInstaller` dead staging directory + all-files-in-memory buffering | The whole-file-buffering P2 above records it verbatim |
-| `rememberSaveable` password, sign-in card unmount during auth | The password P2 above |
-| Main-thread session restore / dataset parsing in Activity and service | The session-restore P1 and parsing P2 above |
-| Boot-receiver approval race | The boot-receiver P2 above |
-| Locked Settings tab not composed; `access == null` fail-open in Settings | The locked-Settings P2 above (new detail recorded separately above) |
-| Updater log lines as a logging concern | Documented rationale in the updater |
-| POST_NOTIFICATIONS never requested | Documented in setup/history |
-| `WidgetBootReceiver` roleType default | Service fallback at `WidgetOverlayService.kt:113-117` |
-| Atomic install, whole-file buffering, APK-bundle fallback, stale docs vs private delivery, mutable third-party action pin, Rone attribution | Listed P2s / second-pass items above |
-| `retry()` reaching a synchronous refresh on the main thread | Recorded in the session-restore P1 evidence |
-
-### Candidates investigated and retracted
-
-- `HeroDetailScreen.academyMeta` "dead variable" — it gates the API source link (`HeroDetailScreen.kt:665-669`); used.
-- `AppButton` "transparent container when disabled" — M3 `disabledContainerColor` still paints; only the gradient is skipped (residual contrast nit recorded as P4 above).
-- Bottom-bar taps while locked crashing navigation — the bottom bar is part of `AppShell`, which is not composed while locked; no path exists.
-- `KnowledgeBaseScreen.entries.first()` crash — `KnowledgeBaseData.entries` is a compile-time non-empty list.
-
-### Third-pass verification and limits
-
-- Static review only — no Java/JDK in the environment, so the Gradle build and the 56 unit-test files could not be executed; this is the same limitation recorded above. The behavioral findings (playstyle restore, stuck `Working` state, service `lateinit` race, bubble round-trip) are each reproducible with a focused test as described in their recommendations.
-- The playstyle-restore and stuck-`Working` findings are masked by current tests (guides injected pre-load; `authWorking` passed as a literal), noted in their evidence.
-- No product code, workflows or Supabase resources were changed or written during this pass; only this document is updated.
-
+**No product code, workflow or Supabase resource was changed during any round, and no Supabase write was made.** A read-only secrets inventory returned opaque hash-like placeholders only (including for the URL field); they were not used, persisted or inspected.
 
 ---
 
-## Consolidation index — 2026-12-12
+## 1. How to read this document
 
-The following references preserve the complete test-phase cross-component contract and the source publisher/pin audit. Distinguish contract requirements from deployment observations: the original exhaustive review and later audits are point-in-time evidence, not guarantees that every issue is resolved. The pin-audit observations precede later review-tool fixes.
+### 1.1 Ordering
+
+Findings are grouped by severity and presented **from minor upward** — P4 first, P1 last — so that the register builds toward the items that block a release. The index in §2 lists every finding in the same order. Within a severity band, entries are ordered by breadth of user or security impact, not by round.
+
+The two highest-severity confidentiality items are **conditional**: they are blockers only if the dataset is meant to be treated as confidential. Their condition is stated in the finding itself.
+
+### 1.2 Severity key
+
+| Level | Meaning |
+|---|---|
+| **P1** | Release or security blocker, or broad failure. |
+| **P1 (conditional)** | A blocker only if the stated confidentiality or product requirement applies. |
+| **P2** | Important user-facing, operational or security issue. |
+| **P3** | Lower-impact follow-up; wrong or misleading behavior with a contained blast radius. |
+| **P4** | Cosmetic or minor: maintainability, polish, documentation nits. |
+
+### 1.3 Identifier and source conventions
+
+- Every finding has a stable identifier of the form `<severity>.<nn>` (for example `P2.07`). Cross-references elsewhere in this document use those identifiers.
+- **Round** records which review produced the finding: 1, 2 or 3 per the table above. Items marked *1 + 3* were identified independently in two rounds and merged here.
+- **Evidence** cites `path:line` against the revision that round reviewed. **Impact** states what breaks or degrades. **Recommendation** states the fix; behavioral findings also carry a suggested regression test.
+- Archive material in Appendix C is preserved verbatim and is not part of the register's ordering.
+
+### 1.4 Status of the evidence
+
+These rounds are point-in-time reviews, not proof of current deployment state, and a review-tool finding is not an owner decision. Contract requirements recorded in Appendix C describe intended cross-component agreement; they do not demonstrate that the implementation satisfies them. Byte-for-byte parity between the deployed bundle and this checkout was never verified, so all client/backend conclusions describe the reviewed source.
+
+---
+
+## 2. Findings index
+
+| ID | Sev | Round | Area | Finding |
+|---|---|---|---|---|
+| [P4.01](#p401--datasetstoreversionstatuses-re-parses-the-whole-generation-on-every-update-card-expand) | P4 | 3 | Performance | Dataset version statuses re-parse the whole generation on every card expand |
+| [P4.02](#p402--sign-in-form-submits-blank-input-with-no-client-side-validation) | P4 | 3 | UX | Sign-in form submits blank input without client-side validation |
+| [P4.03](#p403--installed-dataset-updates-are-never-applied-in-process) | P4 | 3 | UX | Installed dataset updates are never applied in-process |
+| [P4.04](#p404--broad-r8-keep-of-the-entire-widgets-package) | P4 | 3 | Build | R8 keeps the entire widgets package with all members |
+| [P4.05](#p405--stale-internet-permission-comment) | P4 | 3 | Docs | `INTERNET` permission comment still describes an offline app |
+| [P4.06](#p406--appbutton-loading-spinner-uses-the-enabled-content-color-on-the-disabled-pill) | P4 | 3 | UI polish | Loading spinner uses enabled content color on the disabled pill |
+| [P4.07](#p407--buildgradlekts-comment-documents-the-wrong-override-property-name) | P4 | 3 | Docs | Gradle comment documents the wrong override property name |
+| [P3.01](#p301--auth-working-state-never-exits-after-success-authuistateawaitingapproval-is-unreachable) | P3 | 3 | Auth/UI | `Working` auth state never exits; `AwaitingApproval` is dead |
+| [P3.02](#p302--the-30-second-recheck-tick-can-overwrite-a-concurrent-merge-emission) | P3 | 3 | Concurrency | Recheck tick can overwrite a concurrent merge emission |
+| [P3.03](#p303--widgetoverlayservice-can-process-start-commands-before-datasnapshot-is-initialized) | P3 | 3 | Android | Overlay service can use `dataSnapshot` before initialization |
+| [P3.04](#p304--guide-load-failures-are-silent-no-log-no-diagnostics-record) | P3 | 3 | Diagnostics | Guide load failures are invisible in logs and diagnostics |
+| [P3.05](#p305--the-floating-bubble-can-be-dragged-to-the-bottom-half-but-is-only-restored-to-the-top-half) | P3 | 3 | Widget UX | Bubble drag range and restore range disagree |
+| [P3.06](#p306--large-hardcoded-english-surface-contradicts-the-localized-string-criterion) | P3 | 3 | Localization | Large hardcoded-English surface blocks any future locale |
+| [P2.01](#p201--boot-auto-start-checks-approval-before-the-asynchronous-check-can-complete) | P2 | 1 | Android | Boot auto-start races the asynchronous approval check |
+| [P2.02](#p202--locked-settings-tab-is-visible-but-its-destination-is-not-composed) | P2 | 1 | Navigation | Locked Settings tab is visible but never renders Settings |
+| [P2.03](#p203--cold-start-always-discards-the-saved-playstyle) | P2 | 3 | State | Cold start discards the saved playstyle; never re-validated |
+| [P2.04](#p204--dataset-parsing-and-index-construction-run-on-the-main-thread) | P2 | 1 | Performance | Dataset parsing and index construction run on the main thread |
+| [P2.05](#p205--password-field-is-saveable-then-discarded-during-an-unsuccessful-auth-attempt) | P2 | 1 | Privacy/UX | Password is saved in instance state, then lost on a failed attempt |
+| [P2.06](#p206--assetimage-passes-dataset-supplied-absolute-urls-to-coil) | P2 | 3 | Privacy | Dataset-supplied absolute image URLs reach Coil and the network |
+| [P2.07](#p207--dataset-downloads-are-buffered-as-whole-files-and-sets-despite-streaming-claims) | P2 | 1 | Memory | Downloads buffer whole files and sets despite streaming claims |
+| [P2.08](#p208--account-lifecycle-is-incomplete-for-a-general-release) | P2 | 1 | Product | No password recovery or account deletion flow |
+| [P2.09](#p209--a-private-dataset-publish-can-succeed-without-authenticated-delivery-or-device-verification) | P2 | 2 | Release gate | A green publish does not prove delivery or device install |
+| [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery |
+| [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows |
+| [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data |
+| [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread |
+| [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job |
+| [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account |
+| [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK |
+| [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror |
+
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total.
+
+---
+
+## 3. Review scope and method
+
+Drafnir was installed and used to guide all three rounds. Round 1 applied its guidance across Compose UI/UX, accessibility, Android/Kotlin, security and privacy, storage/networking, data validation, backend authorization, testing, CI/release, documentation, provenance and licensing. Round 2 used the `security-hardening`, `jetpack-compose-ui`, `performance-and-accessibility`, `testing`, `networking-and-offline-data`, `ci-secrets-and-tokens`, `secrets-and-private-data-access` and `private-repo-access` skills. Round 3 ran skill-driven over `app/` alone, with 47 skills indexed and 24 applied as criteria across Compose UI/UX, accessibility, Android/Kotlin, security/privacy, storage/networking, data validation and testing; every candidate was checked against everything already recorded in rounds 1–2 before being listed as new.
+
+**Areas reviewed**
+
+- Compose screens, shell and navigation, access gate, settings and dataset-update UI; data presentation and accessibility labels.
+- Android session persistence, access coordinator, runtime initialization, dataset installer/store, repository loading, foreground service and boot receiver.
+- Supabase Auth configuration, Edge Function handlers, SQL migrations, RLS and direct grants, Storage bucket/policies, active-generation metadata and object counts.
+- Dataset publisher and validator, bundled assets and warnings, workflows and actions, signing/build configuration, and the setup/pipeline/product documentation.
+- Round 3 additionally consulted the 56 unit-test files under `app/src/test` for coverage gaps, and re-checked the tracker and mini widgets, Compose semantics and resources.
+
+**Read-only posture.** Supabase checks were read-only and no credential was used in a request or copied into this report or workspace. Account passwords were not retrieved; account observations are aggregate counts only. No live sign-in or dataset download was attempted in rounds 1 and 2, and round 2/3 GitHub inspection was limited to read-only metadata. Live account login, live denial probes and deployment-bundle parity checks remain unperformed.
+
+**Limits shared by every round.** No Java/JDK exists in this environment (`JAVA_HOME` unset, no `java` executable), so the Android Gradle build and unit tests could not run. Round 3's findings are therefore static only. Behavioral findings each name the focused test that would demonstrate them; the playstyle-restore and stuck-`Working` defects are currently masked by their own tests.
+
+---
+
+## 4. Verification performed
+
+### 4.1 Passed
+
+| Check | Result |
+|---|---|
+| Python dataset/tooling suite | **533 tests passed** |
+| Edge Function suite (Node) | **52 tests passed** |
+| Ruff | all checks passed |
+| Asset validation (`scripts/validate_assets.py`) | passed with **9 warnings** (see O.4) |
+| Focused offline Python tests, round 2 | `test_private_dataset_live` (31), `test_sync_cdn_assets` (14) |
+| `git diff --check` | passed |
+| Round 1/2 GitHub metadata | workflow active; mirror current-head deletion confirmed; latest `main` run `48989966821` did not republish data |
+
+### 4.2 Not completed
+
+- **Android Gradle tests, lint and debug APK build** (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) never started — no Java/JDK. Compose integration behavior, Android thread-policy behavior and APK contents are therefore **not** build-verified here.
+- No live Supabase sign-in, live file transfer, boot/reboot test, low-memory install test, accessibility-service audit or Play/release validation was run.
+- Deployed function byte-for-byte parity with this checkout remains unverified, in all rounds.
+- Round 2's PR run `48997135404` did not start `python-tests` because of failed payments/spending-limit restrictions, and `ci` was skipped: an infrastructure block, not a test failure.
+
+---
+
+## 5. Findings
+
+### 5.1 P4 — Minor and cosmetic
+
+#### P4.01 — `DatasetStore.versionStatuses()` re-parses the whole generation on every update-card expand
+
+**Severity:** P4 · **Round:** 3 · **Area:** performance
+
+**Evidence.** `ui/model/DatasetStore.kt:104-126` reads each of the nine primary dataset files in full and then reads and parses every sidecar just to extract `updated`. It is triggered from `components/DatasetUpdateCard.kt:76` on every expansion of the update card.
+
+**Impact.** Roughly the entire ~2 MB generation is re-read and re-parsed per expand, and the cost grows with the generation. This runs on `Dispatchers.IO`, so it is waste rather than jank.
+
+**Recommendation.** Read only the date key (streaming scan), or cache the parsed `updated` value per path behind a file-mtime guard.
+
+#### P4.02 — Sign-in form submits blank input with no client-side validation
+
+**Severity:** P4 · **Round:** 3 · **Area:** UX
+
+**Evidence.** `ui/screens/AccessGateScreen.kt:171-215` passes raw `email` and `password` to `onSignIn`/`onSignUp`, and the submit button is never disabled for empty fields. Pre-check messages exist (`ui/model/access/DatasetSessionManager.kt:77`, `:96`), so an empty form produces an error card rather than bad request handling. Distinct from P2.05, which concerns saving the password rather than validating it.
+
+**Impact.** A blank submit reaches the network layer and returns an error card, so the user spends a round trip learning what the form could have rejected locally.
+
+**Recommendation.** Disable submit until `email.isNotBlank() && password.length >= 6` (mirroring the existing regex), or validate inline before dispatch.
+
+#### P4.03 — Installed dataset updates are never applied in-process
+
+**Severity:** P4 · **Round:** 3 · **Area:** UX
+
+**Evidence.** `DatasetUpdateCard` reports an installed generation and instructs the user to force-stop to apply it. `GameDataRepository.load()` early-returns once loaded, and nothing reloads the repository after `PrivateDatasetInstaller.update()` succeeds during a session.
+
+**Impact.** Disclosed in the UI rather than hidden, but the app downloads, validates and commits a new generation and then keeps rendering the old one until process death.
+
+**Recommendation.** Make the choice deliberate: reload on the next approval emission, or expose an explicit "restart to apply" action instead of a force-stop instruction.
+
+#### P4.04 — Broad R8 keep of the entire widgets package
+
+**Severity:** P4 · **Round:** 3 · **Area:** build and hardening
+
+**Evidence.** `app/proguard-rules.pro:8` contains `-keep class com.mlbb.plus.ui.widgets.** { *; }` — all classes, all members. `JetOverlay` and `OverlayLifecycleOwner` are instantiated statically from `WidgetOverlayService`, which is itself kept (`:5`), so R8 would trace them; the navigation `@Serializable` keeps are appropriately targeted.
+
+**Impact.** Renaming and member shrinking are forfeited across the overlay package (artifact size and reverse-engineering surface), against the narrow-keeps criterion.
+
+**Recommendation.** Verify with an R8 run (not possible in this environment), narrow the rule to classes actually created reflectively if any exist, and keep the comment honest about why each keep is present.
+
+#### P4.05 — Stale `INTERNET` permission comment
+
+**Severity:** P4 · **Round:** 3 · **Area:** documentation in code
+
+**Evidence.** `AndroidManifest.xml:11-12` reads "Optional user-triggered refresh for the bundled JSON datasets. Core app use stays offline." Since private delivery, every launch requires network access: session restore, access check, approval recheck and updater.
+
+**Impact.** No runtime effect, but the comment tells maintainers the app works offline when every launch now depends on the network.
+
+**Recommendation.** State that networking is required on every launch, consistent with P2.10 and the other stale-documentation items.
+
+#### P4.06 — `AppButton` loading spinner uses the enabled content color on the disabled pill
+
+**Severity:** P4 · **Round:** 3 · **Area:** UI polish
+
+**Evidence.** `components/AppComponents.kt:98-113` applies the gold gradient only when `enabled && !loading`; otherwise Material 3's default disabled container paints. The loading spinner, however, is hardcoded `color = MaterialTheme.colorScheme.onPrimary` — the enabled content color — instead of the disabled content color.
+
+**Impact.** Spinner and text contrast on the grey disabled pill is off-token, worst in light theme. Cosmetic.
+
+#### P4.07 — `build.gradle.kts` comment documents the wrong override property name
+
+**Severity:** P4 · **Round:** 3 · **Area:** documentation in code
+
+**Evidence.** `app/build.gradle.kts:175` suggests overriding with `-PdatsetApiBase=...` (missing an "a"); the property actually read at `:176` is `datasetApiBase`.
+
+**Impact.** Anyone who copies the comment sets a property nothing reads, so the intended endpoint override silently does nothing.
+
+**Recommendation.** Fix the comment typo.
+
+### 5.2 P3 — Lower-impact follow-ups
+
+#### P3.01 — Auth `Working` state never exits after success; `AuthUiState.AwaitingApproval` is unreachable
+
+**Severity:** P3 · **Round:** 3 · **Area:** auth UI state machine
+
+**Evidence.** `ui/model/access/DatasetSessionManager.kt:80`, `:99` and `:177` set `AuthUiState.Working` (sign-in, sign-up, and `adopt()` during `restore()`). The only other writers are failures (`Error` at `:77`, `:85-89`, `:96`, `:104-108`) and sign-out (`SignedOut` at `:60`, `:118`, `:186`); on the success path nothing ever replaces `Working`. `ui/model/access/DatasetRuntime.kt:73-81` maps it to `authWorking`, and `ui/screens/AccessGateScreen.kt:104-112` renders the "Contacting the server…" spinner card whenever `authWorking` is true (`:101` also hides the sign-in form). `DatasetSessionManager.kt:18` declares `data object AwaitingApproval : AuthUiState`, which is referenced nowhere in `app/src` — the state evidently meant for "signed in, waiting for the approval answer" is dead. No test drives `DatasetSessionManager` (grep of `app/src/test` is empty); `AccessGatingTest` passes `authWorking` as an explicit literal.
+
+**Impact.** After any successful auth operation, `authWorking` stays true for the life of the process unless an error or sign-out occurs. Whenever the approval answer is `DENIED` or `UNAVAILABLE` (revoked account, offline), the locked screen shows a permanent spinner beside the denial or unavailable card and keeps the sign-in form hidden. Retry and Sign out remain usable, so this misleads rather than blocks.
+
+**Recommendation.** Set a terminal non-working state when the post-success check completes (`AwaitingApproval` while it is in flight), and add a test asserting `authWorking == false` after a successful sign-in and check for the Approved, Denied and Unavailable outcomes.
+
+#### P3.02 — The 30-second recheck tick can overwrite a concurrent merge emission
+
+**Severity:** P3 · **Round:** 3 · **Area:** concurrency
+
+**Evidence.** `DatasetRuntime.kt` runs two coroutines concurrently on `Dispatchers.Default`: the `combine(coordinator.state, session.authState)` collector (`:73-81`), which writes the fully merged value, and the freshness tick (`:86-92`, every `RECHECK_INTERVAL_MILLIS = 30_000`, `DatasetAccessCoordinator.kt:48`), which executes `val current = uiAccess.value; uiAccess.value = current.copy(phase = phaseOfAccess(coordinator.snapshot()))`. If the tick reads `current` before a merge write and writes after it, the merged `authWorking` and `authMessage` revert to pre-merge values. The phase re-derives on the next tick, but `authWorking` and `authMessage` only heal on the next coordinator or auth emission — which, in the stuck-`Working` case above, never comes.
+
+**Impact.** A rare interleaving (a microsecond read→write window) that can keep the sign-in card hidden, or the spinner wrongly shown, until an unrelated access emission. Fixing P3.01 shrinks the blast radius to a single tick.
+
+**Recommendation.** Derive the tick from the same merge function (re-run `mergeAccessUiState` with the current coordinator snapshot and auth state) instead of `copy(phase = …)`, or serialize both writers on one dispatcher.
+
+#### P3.03 — `WidgetOverlayService` can process start commands before `dataSnapshot` is initialized
+
+**Severity:** P3 · **Round:** 3 · **Area:** Android service lifecycle
+
+**Evidence.** `ui/WidgetOverlayService.kt:42` declares `private lateinit var dataSnapshot`. `onCreate` returns early with `stopSelf()` when `!runtime.isApprovedNow()` (`:76-80`), before the assignment at `:86`. `onStartCommand` re-checks approval independently (`:104-107`), and `stopSelf()` during `onCreate` does not cancel the already-queued start request; if the background recheck flips approval to current between the two checks, `onStartCommand` proceeds to `dataSnapshot.guides` (`:115`, `:132`) and throws `UninitializedPropertyAccessException`.
+
+**Impact.** A narrow window (framework dispatch gap versus a recheck completing on another thread), but the crash path is real and the overlay fails to start until a later attempt. Distinct from the boot-receiver race in P2.01, which concerns the receiver returning before any answer exists.
+
+**Recommendation.** Assign `dataSnapshot` unconditionally (it is just `repository.snapshot`, safe when locked), or guard `onStartCommand` with `::dataSnapshot.isInitialized` and stop-and-return otherwise. Add a test that drives onCreate-not-approved → onStartCommand-approved.
+
+#### P3.04 — Guide load failures are silent: no log, no diagnostics record
+
+**Severity:** P3 · **Round:** 3 · **Area:** diagnostics
+
+**Evidence.** `ui/model/Guides.kt:204-393` — `GuideLoader.load` wraps the whole parse in `runCatching { … }.getOrNull()` (`:393`) with no `onFailure`, no `Log` call and no `DatasetDiagnosticsCollector` record, unlike `JsonLoader`, which logs and records (`JsonLoader.kt:508`, `:731`).
+
+**Impact.** A corrupt `guides/<role>/meta.json` silently drops the whole role guide. The Home missing-guide card appears, but the Settings diagnostics card never explains why and logcat stays empty — exactly the invisibility the diagnostics feature was built to remove.
+
+**Recommendation.** Route failures into `Log.e` and `diagnostics.recordFileFailure("guides/<role>/…", …)` the way `JsonLoader` does, threading the collector through `GuideLoader.loadAll`.
+
+#### P3.05 — The floating bubble can be dragged to the bottom half but is only restored to the top half
+
+**Severity:** P3 · **Round:** 3 · **Area:** widget UX
+
+**Evidence.** The drag (`ui/widgets/JetOverlay.kt:304`, `moveWindow`) clamps `params.x` only for the expanded card; `params.y` has no clamp, so the bubble can be dropped anywhere, and `:288-292` persists that full position (`ScreenProfiles.kt:79` documents the y fraction as running from 0 to 1). Restore clamps instead: `clampedOffset` (`:85-86`) applies `y.coerceIn(0, screenHeightPx / 2)` on every `show()` (`:492`) and on rotation (`:495-496`).
+
+**Impact.** A bubble dragged to the bottom jumps to the vertical middle after every overlay restart, service restart, or rotation into an orientation with a saved spot — contradicting both the save semantics and the overview's promise that the bubble "drags anywhere, docks to remembered positions per orientation" (`docs/main/overview.md:57`).
+
+**Recommendation.** Either clamp the drag to the range the restore enforces, or restore with `0..height - bubbleHeight`. Document the chosen range in `ScreenProfiles` and add a save→restore round-trip test.
+
+#### P3.06 — Large hardcoded-English surface contradicts the localized-string criterion
+
+**Severity:** P3 · **Round:** 3 · **Area:** localization
+
+**Evidence.** 166 `R.string.` call sites coexist with at least 30 single-line `text = "` literals plus many hardcoded labels and content descriptions — for example `SecuritySection.kt` ("SECURITY & INTEGRITY", "Checking…", "Run checks again", the `signalLabel`/`signerLine` verdict strings), `PatchNotesScreen.kt` (`PatchTab` labels, "Highlights", "HERO CHANGES (…)", "Testing Only"), `KnowledgeBaseScreen.kt` ("Knowledge Base", "Tap Back for all topics", "Topic X of Y"), `ItemsScreen.kt` (`ItemSort` labels), `Guides.kt:386` (`buffsLabel` "Blessings"/"Retribution"), the `DatasetUpdateCard`/`SettingsSections`/`HomeSections`/`HeroesScreen` chips, sorts and filters, and auth error strings held as literals in `DatasetSessionManager.kt:77-108`. Only `res/values/strings.xml` exists (no other locale; `values-night` holds themes only), so nothing is currently untranslated — but any future locale cannot cover this surface, and two copy systems must be maintained.
+
+**Impact.** The app is only partially localized against the review criterion "no hardcoded user-visible strings". A future locale would silently miss Settings/Home/AccessGate/Heroes chrome, patch and knowledge-base copy, and accessibility descriptions.
+
+**Recommendation.** Decide one strategy: document English-only, or migrate user-visible literals to `strings.xml`, starting with the Settings/Home/AccessGate/Heroes chrome and all `contentDescription`s, and move auth copy out of `DatasetSessionManager`.
+
+### 5.3 P2 — Important
+
+#### P2.01 — Boot auto-start checks approval before the asynchronous check can complete
+
+**Severity:** P2 · **Round:** 1 · **Area:** Android boot path
+
+**Evidence.** On boot, `ui/WidgetBootReceiver.kt:25-40` calls `DatasetRuntime.get(...).isApprovedNow()` and returns immediately if false. A newly initialized coordinator starts locked; restoring a saved session starts an asynchronous access check in the runtime's background scope (`DatasetRuntime.kt:68-89`, `107-108`; `DatasetSessionManager.kt:163-180`). The receiver neither waits for nor observes that answer before returning.
+
+**Impact.** After a reboot or process death the receiver normally sees `Checking` rather than a fresh approval and exits, so the configured "Auto start from background" behavior is unreliable. At best this is a race against network completion: the service never gets the chance to perform its own recheck, because the receiver exits first.
+
+**Recommendation.** Rework boot startup so a bounded asynchronous restore and check can complete before the launch decision (a platform-appropriate worker or service handoff), then start the overlay only after a fresh approval. Otherwise remove the setting or stop promising a reboot guarantee. Add a cold-process boot test.
+
+#### P2.02 — Locked Settings tab is visible but its destination is not composed
+
+**Severity:** P2 · **Round:** 1 · **Area:** navigation and access gate
+
+**Evidence.** The shell intentionally offers Home and Settings while locked (`ui/navigation/AppShell.kt:53-58`; `ui/navigation/AccessGate.kt:18-28`), and `ui/screens/SettingsScreen.kt:67-73` documents a reduced locked view. However, `AppRoot` replaces the entire `AppNavHost` with `AccessGate` whenever access is not approved (`ui/AppRoot.kt:221-257`), so selecting Settings cannot display `SettingsScreen`.
+
+There is also a latent fail-open default inside the Settings component: `DatasetUpdateCard()` renders unconditionally (`SettingsScreen.kt:370-372`), and `access == null || access.permitsProtectedContent` exposes data files when `access` is null (`:409-413`), despite the KDoc saying null means the reduced view. The current root lock branch prevents this component from being reached while locked, so this is **not a currently reachable dataset leak** — but it must be corrected if the promised reduced Settings route is restored.
+
+**Impact.** The user sees a Settings tab that does not open Settings while signed out, denied or unavailable. Non-dataset controls, support and troubleshooting that are meant to remain available are inaccessible in that state.
+
+**Recommendation.** Keep the safe Home/Settings routes composed while locked and gate dataset sections, diagnostics and the updater behind an explicit approved state (fail closed on null). Add an integration Compose test that taps Settings while signed out, denied and unavailable.
+
+> **Note — dead per-destination safety layer (same root cause, not a separate finding).** Confirmed consequences of the root gate (`AppRoot.kt:226-239`): `AppNavHost.kt:80-88` computes `canShowDataset` and builds a `LockedDestinationSlot`, and every protected destination wraps content in `Protected(canShowDataset, locked)` — but `AppNavHost` only composes when `canShowDataset` is already true, so the value is a constant `true` inside and the `Protected`/`LockedDestination` machinery (including its KDoc "restored back stacks and deep links land here too", `AccessGateScreen.kt:221-224`) can never fire in production. `HomeScreen.kt:62` declares `hasDatasetAccess: Boolean = true` and never reads it (single occurrence in main; no test references it either). There is no security hole — the shell gate is strictly stronger — but comments claim a per-destination enforcement (the contract §8.3 wording at `AppNavHost.kt:77-79`) that cannot occur, and the dead layer will confuse the fix above: once Home/Settings stay composed while locked, this layer must either become real or be deleted deliberately.
+
+#### P2.03 — Cold start always discards the saved playstyle
+
+**Severity:** P2 · **Round:** 3 · **Area:** state restoration
+
+**Evidence.** `MainActivity.kt:66` calls `appViewModel.loadPreferences(this)` inside `onCreate`, before the dataset is loaded — the approval collector that runs `gameDataRepository.load()` only fires on a later `Approved` emission, and a cold start always begins in `Checking`. `AppViewModel.kt:105-108` then computes `validTypes = RoleTypes.typesFor(validRole, currentGuides())` against an empty guide map, so `validType = savedType.takeIf { it in validTypes } ?: validTypes.firstOrNull().orEmpty()` evaluates to `""`: the saved `last_role_type` is dropped from state on every cold start (the preference file itself is not overwritten). `refreshDataState()` (`AppViewModel.kt:152-155`) applies only the data summary and never re-validates `selectedRoleType`; `AppRoot.kt:115-116` also calls `loadPreferences`, but it early-returns on `preferencesLoaded` (`AppViewModel.kt:100`), which `MainActivity` already set. Nothing else calls the re-validating `selectRole`/`selectRoleType` until the user touches a dropdown or chip.
+
+Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the view model with a provider whose `currentGuides()` already returns fixture guides before `loadPreferences` runs, and no test asserts `selectedRoleType` after a late guide load.
+
+**Impact.** Until the user re-picks a playstyle, every cold start shows the blank sentinel (`—`) in Home's Playstyle dropdown instead of the remembered archetype. The briefing falls back to `guide.types.firstOrNull()`, so the user sees a different archetype's win conditions and picks than the one they chose; auto-start and the Launch Widget pass `roleType=""`, which `WidgetOverlayService.kt:113-117` resolves to the first archetype — the overlay can open a different playstyle than the saved one. This contradicts the documented behavior "last position/playstyle remembered" (`docs/temp/history.md:16`).
+
+**Recommendation.** Re-run validation when data becomes ready (for example in `refreshDataState()`, or an `AppRoot` effect keyed on `isDataReady && preferencesLoaded`), or invoke `loadPreferences` after the first successful load. Add a regression test using a provider that returns `emptyMap()` first and guides only after a later load.
+
+#### P2.04 — Dataset parsing and index construction run on the main thread
+
+**Severity:** P2 · **Round:** 1 · **Area:** performance
+
+**Evidence.** `MainActivity`'s default `lifecycleScope.launch` collector calls `gameDataRepository.load()` directly after approval (`ui/MainActivity.kt:55-63`). The repository synchronously reads and parses datasets and builds several indexes (`ui/model/GameDataRepository.kt:52-99`). The foreground service also calls `repository.load(this)` from `onCreate` (`ui/WidgetOverlayService.kt:82-86`).
+
+**Impact.** The first approved frame and a cold overlay start can synchronously read and parse the whole JSON set on the UI or service main thread. The current data set is small, but the work grows with records and files and can cause launch or frame jank.
+
+**Recommendation.** Move repository loading and indexing to an injected IO dispatcher, then publish the immutable snapshot back to the main state owner. Measure cold-start and overlay-start time on a low-end device.
+
+#### P2.05 — Password field is saveable, then discarded during an unsuccessful auth attempt
+
+**Severity:** P2 · **Round:** 1 · **Area:** privacy and UX
+
+**Evidence.** `SignInCard` stores both email and password with `rememberSaveable` (`ui/screens/AccessGateScreen.kt:172-175`). When `authWorking` becomes true, `AccessGate` removes the card from composition (`:99-104`); on error it is recreated. The password field is submitted directly from that saved state (`:194-215`).
+
+**Impact.** A password can be placed in Android saved-instance state for configuration or process restoration, even though the encrypted session store deliberately documents that it never persists a password. Conversely, once a request starts the form is unmounted, so a failed sign-in or sign-up can return with empty fields and force re-entry. This is a privacy and UX inconsistency, not evidence that the password reaches the app's regular backup.
+
+**Recommendation.** Do not save the password with `rememberSaveable`. Keep the form mounted but disabled while the request runs, preserve only the email if desired, and clear the password deliberately after success or on leaving the gate.
+
+#### P2.06 — `AssetImage` passes dataset-supplied absolute URLs to Coil
+
+**Severity:** P2 · **Round:** 3 · **Area:** privacy and network egress
+
+**Evidence.** `ui/screens/AssetImage.kt:29-38` — `assetModel()` explicitly returns any `http://`, `https://`, `file://` or `content://` string unchanged; only other strings become `file:///android_asset/…`. `HeroImage` (`:76`) and `ItemImage` (`:97`) feed it `hero.image` and `item.image` raw, and those fields are parsed without any scheme or host validation (`JsonLoader.kt:421-422`, `:559`). `DatasetStore.validate` checks versions, dates, id parity and cross-references but never inspects `image` or `portrait` values, and no test pins scheme handling. This contradicts the consolidated contract §8.4, which states the opposite: *"`AssetImage` is restricted to bundled-relative or app-private file models (§11) so a dataset string cannot reach an arbitrary scheme/host."*
+
+**Impact.** A downloaded generation (or a future producer bug) carrying `"image": "https://tracker.example/x.png"` makes every render of that record issue a network request from the client — leaking usage and IP to a dataset-chosen host and breaking the offline, no-beacon posture — while `file://` or `content://` values read arbitrary local URIs into the UI. Today's bundled assets contain only relative paths and `scripts/datasets/build_image_assets.py` validates `https` hosts at build time, so this is an absent client-side control rather than an observed live defect.
+
+**Recommendation.** Enforce the contract in `assetModel()` — allow only bundled-relative paths for dataset-supplied fields, or an explicit host allowlist if remote images are intended — and add a unit test pinning rejected schemes. Alternatively, amend §8.4/§11 and the contract record to describe the actual pass-through.
+
+#### P2.07 — Dataset downloads are buffered as whole files and sets despite streaming claims
+
+**Severity:** P2 · **Round:** 1 · **Area:** memory and streaming
+
+**Evidence.** `PrivateDatasetInstaller` creates a staging directory but never writes file responses into it. Instead it collects each verified file into a `ByteArray`, retains the complete set in a `LinkedHashMap`, then passes it to `DatasetStore.installGeneration()` (`ui/model/access/PrivateDatasetInstaller.kt:67-94`, `104-124`). The store then holds parsed `JSONObject`s while writing another staging copy (`ui/model/DatasetStore.kt:143-167`). The contract permits up to 128 MiB aggregate (`PrivateDatasetContract.kt:21-27`, `141-155`). On the server, `_shared/backend.ts:getObject()` retains incoming chunks and assembles a second full `Uint8Array` before the response is wrapped as a `Blob` (`supabase/functions/_shared/backend.ts:312-372`, `455-463`). This is not the end-to-end streaming the contract's §6.2 describes (`archive private-dataset-contract`, §6.2).
+
+**Impact.** Current generation size is about 2.07 MB, so this is not an observed current-memory failure. But the accepted contract ceiling is 128 MiB, and client-side byte arrays, copies, parsed objects and staged files can multiply peak memory on low-RAM Android devices; the Edge Function also buffers each object up to its 8 MiB per-file limit.
+
+**Recommendation.** Stream each file to a bounded app-private staging file while hashing, validate from staged files, and avoid duplicating the whole generation in memory. On the server, hash and size-check incrementally and stream only after verification, or tighten the documented and accepted limits to measured safe bounds.
+
+#### P2.08 — Account lifecycle is incomplete for a general release
+
+**Severity:** P2 · **Round:** 1 · **Area:** product and support
+
+**Evidence.** The app exposes sign-up, sign-in, refresh and sign-out only (`ui/model/access/DatasetAuthClient.kt:30-35`; `AccessGateScreen.kt:172-216`). No password-recovery/reset or account-deletion flow was found. The private delivery plan itself lists signup, email verification, reset, logout, refresh and account recovery as flows to define (`docs/temp/todo.md#archive-private-dataset-delivery-plan`, line 76 of the original plan).
+
+**Impact.** A user who loses a password has no in-app recovery route, and there is no account deletion path. That is acceptable only as an explicitly limited test phase, not as a complete consumer account system. The test Auth configuration's localhost site URL and empty redirect allow-list also need production values before email-link recovery can exist.
+
+**Recommendation.** Before opening account creation broadly, specify and implement password recovery, email verification, account deletion and support/reporting flows, and test their redirect, token and revocation behavior end to end.
+
+#### P2.09 — A private-dataset publish can succeed without authenticated delivery or device verification
+
+**Severity:** P2 · **Round:** 2 · **Area:** release gate
+
+**Evidence.** In `.github/workflows/publish-private-dataset.yml`, `mode=publish` activates the generation first (`:90-127`) and then runs the authenticated live sweep (`:138-160`). `scripts/test_private_dataset_live.py:327-337` prints `SKIP account checks` and returns exit code 0 when approved-account credentials are absent, so the GitHub step stays green on that path. Even with an approved account configured, `check_refusals` tests the unapproved account only when `config.unapproved` is true (`:301-313`), while `run()` prints that inactive, unsigned **and unapproved** callers were all denied unconditionally (`:316-324`). The workflow contains no device-check step after the sweep — its "verify a device" text is advisory — although the contract's verification matrix (§11) says a device check is still required and that the live sweep may skip.
+
+**Impact.** A green publish workflow does not necessarily prove that an approved client can fetch the just-activated generation, that an unapproved account is rejected, or that Android can install and render it. If the post-activation sweep fails, the workflow has no automatic rollback; the new generation stays active until an operator switches the pointer. The presence of the test-account secrets and the outcome of any particular live-account run were not inspected, so this is a conditional gate weakness, not a claim that a specific run skipped checks.
+
+**Recommendation.** For `mode=publish`, require the approved *and* unapproved test-account configuration and fail (not succeed) when either check is skipped; emit separate outcomes so a `PASS` cannot imply an unexecuted denial test. Make the Android device/install check an explicit protected approval or verifiable step before publication is treated as complete, and define rollback for any failed post-activation verification.
+
+#### P2.10 — Current app-update documentation misstates private delivery
+
+**Severity:** P2 · **Round:** 1 · **Area:** documentation
+
+**Evidence.** `docs/main/overview.md:23` says "no backend"; `docs/main/setup.md:102-104` says app updates come from a public CDN with no account or key; `docs/main/pipeline.md:7-12`, `105-115` conflates the public build-time mirror with the runtime client and says the app never contacts a backend; `strings.xml:81` says the update card fetches public JSON. Current code uses the authenticated private installer (`ui/model/DatasetUpdater.kt:21-32`, `49-79`) with Supabase Auth and Edge delivery. The `sync_cdn` publisher job is a distinct path and remains active — see P1.05.
+
+**Impact.** Maintainers and users following the canonical docs receive incorrect security, setup, recovery and operational guidance. The stale copy also undermines the current account gate by implying that app updates are public and account-free, while the still-active CI mirror is not clearly separated from that client flow.
+
+**Recommendation.** Update the canonical overview, setup and pipeline documents plus the in-app explainer to distinguish private runtime delivery from any explicitly authorized build-time mirror. Document account approval, the offline bundled-data limitation, test-phase policy and failure behavior, and mark obsolete client CDN instructions as superseded without misrepresenting the separate publisher job.
+
+#### P2.11 — Third-party action is mutable in a destructive workflow; cleanup scopes are broad
+
+**Severity:** P2 · **Round:** 1 · **Area:** supply chain and CI guardrails
+
+**Evidence.** `.github/workflows/delete-workflow-runs.yml:9-15` runs `Mattraks/delete-workflow-runs@main` with `github.token`, `retain_days: 0`, and no explicit least-privilege `permissions` block. `.github/workflows/delete-branches.yml:6-7`, `18-34` grants `contents: write` and deletes every branch except `main` on manual dispatch.
+
+**Impact.** The action's code can change without a repository diff, while the workflow performs destructive cleanup. A mistaken branch-cleanup dispatch can remove every non-main branch, including active work branches. Both are manual-only tools, so this is a guardrail and supply-chain risk rather than an automatic deletion path.
+
+**Recommendation.** Pin the third-party action to a reviewed full commit SHA, declare only the required token permissions, and add an explicit target/confirmation or allowlist to branch cleanup. Keep the destructive scope visible in the dispatch UI and run summary.
+
+#### P2.12 — Rone attribution is intentionally one tap away from data, not beside it
+
+**Severity:** P2 · **Round:** 1 · **Area:** licensing and attribution
+
+**Evidence.** `docs/main/links.md:50-53` records that the hosted terms call for visible credit wherever data appears, while the app now consolidates the full credit in Settings and uses a small "API source" link at data surfaces. The same document records this as an explicit owner decision and names the terms' short form ("Data: Rone Arena API") as the fallback if the provider reads the clause strictly.
+
+**Impact.** This is a known policy decision, not an unnoticed implementation regression. However, the current one-tap-away placement may not satisfy the quoted "wherever shown" clause; this report cannot establish provider consent and does not provide legal advice.
+
+**Recommendation.** Obtain written confirmation that the consolidated placement is acceptable, or restore the permitted short source credit beside each relevant surface. Re-review if the app adds ads, sales, sponsorship or paid access, which the repository says require written permission.
+
+### 5.4 P1 — Critical and release-blocking
+
+#### P1.01 — Session restoration performs network I/O synchronously on the main thread
+
+**Severity:** P1 · **Round:** 1 · **Area:** Android startup
+
+**Evidence.** `MainActivity.onCreate` calls `DatasetRuntime.get()` (`app/src/main/java/com/mlbb/plus/ui/MainActivity.kt:50`). First initialization calls `session.restore()` synchronously (`ui/model/access/DatasetRuntime.kt:107`), and `restore()` directly calls `auth.refresh()` (`DatasetSessionManager.kt:56-65`). The Auth client performs blocking `HttpURLConnection` writes and reads with 10-second connect and 20-second read timeouts (`DatasetAuthClient.kt:49-53`, `87-120`). The call is not wrapped in `Dispatchers.IO`, and the error handler catches `IOException` rather than a main-thread network exception. The app targets Android SDK 36 (`app/build.gradle.kts:30-31`).
+
+**Impact.** On a cold launch with a saved refresh token, the UI thread can block for the network timeout, or Android can throw `NetworkOnMainThreadException` and take down the launch. This can also affect whichever main-thread component initializes the runtime first — the Activity, the boot receiver or the service. `retry()` can also reach a synchronous refresh when the token is near expiry (`DatasetRuntime.kt:137-139`, `DatasetSessionManager.kt:127-148`).
+
+**Recommendation.** Make runtime initialization non-blocking: perform restore and refresh on IO, keep the app locked while it runs, and publish the result asynchronously. Add a regression test asserting that restoration and expiry refresh never execute network calls on the main dispatcher.
+
+#### P1.02 — `expected_epoch` permits shell injection in the secret-bearing publish workflow
+
+**Severity:** P1 · **Round:** 1 · **Area:** CI security
+
+**Evidence.** `expected_epoch` is declared as an arbitrary string input (`.github/workflows/publish-private-dataset.yml:19-30`) and interpolated directly into a shell script at line 102 — `--expected-epoch "${{ inputs.expected_epoch }}"`. The same step exposes `SUPABASE_SECRET_KEY` to the process environment (`:90-103`). The workflow checks only that the input is non-empty, never that it is decimal digits (`:81-88`).
+
+**Impact.** A user allowed to dispatch the workflow can supply shell metacharacters or a newline that becomes executable shell text in a job holding the Supabase service key. This is avoidable command injection in a privileged publishing path, even though the workflow is manual-only.
+
+**Recommendation.** Pass the input through a step environment variable rather than embedding it in `run:` text, then validate it against an anchored decimal-only expression before invoking the publisher. Keep the existing compare-and-swap epoch check.
+
+#### P1.03 — Test-phase signup policy grants approval to every new account
+
+**Severity:** P1 · **Round:** 1 · **Area:** access control (release gate)
+
+**Evidence.** The live Auth configuration has signup and email/password auth enabled with `mailer_autoconfirm=true`; the signup approval trigger inserts `approved` for every new `auth.users` row (`supabase/migrations/20261212000200_dataset_signup_approval_trigger.sql:1-28`). The client itself labels this a test phase and states that email is not confirmed as an identity (`AccessGateScreen.kt:178-184`, `strings.xml:181`).
+
+**Impact.** While this configuration is active, anyone who can create an account is automatically authorized to the private delivery API. With mailer auto-confirmation on, an Auth row with `email_confirmed_at` set is not evidence of an independently verified address. The current state matches the documented test phase rather than unexplained configuration drift, but it must never be treated as a production approval policy.
+
+**Recommendation.** Before any general release, disable automatic approval and auto-confirmation, define the trusted approval and revocation process, configure production redirect URLs, and verify the deployed trigger and Auth settings. Keep the test-phase warning in the UI until those gates are complete.
+
+#### P1.04 — APK-bundled datasets remain extractable without account approval
+
+**Severity:** P1 (conditional) · **Round:** 1 + 3 · **Area:** confidentiality
+
+**Evidence.** The private-dataset contract explicitly says the dataset JSON and artwork remain under `app/src/main/assets` and that a UI gate cannot make those bytes private (archive contract §8.4). `DatasetStore.open()` falls back to the APK asset when no usable downloaded override exists (`app/src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt:98-102`). The current asset validator reports the Kotlin manifest's 74 protected paths matching disk.
+
+**Impact.** Anyone who obtains the APK can extract the bundled JSON without using the access gate, a Supabase account or the Edge Function. The account system protects in-app presentation and download routes, not the confidentiality of packaged bytes. This is an acknowledged limitation, but it conflicts with any requirement that the dataset itself be private.
+
+**Recommendation.** Decide whether the data is meant to be confidential. If yes: do not ship those records in the APK, remove the bundled fallback for protected content, and verify produced APK contents as a release gate. If offline access is deliberately retained, document that the gate is product access control rather than data secrecy.
+
+#### P1.05 — The active workflow can republish the cleared dataset mirror
+
+**Severity:** P1 (conditional) · **Round:** 2 · **Area:** confidentiality
+
+**Evidence.** The public `heighxomium/repo.cdn` repository's current `main` commit `0f653b57c9dac4942abcc5112bcad29b6dcf966c` ("Delete repo.001/datasets directory", 2026-12-12 15:49 UTC) removes 75 files from the current tree, but the parent commit remains reachable, so the deletion does not erase historical copies. The `Worker (Main)` workflow is still active. Its `sync_cdn` job (`.github/workflows/release.yml:346-371`) runs after successful Python tests on pushes to `main`; the scope step selects it whenever any `app/src/main/assets/**/*.json` or `scripts/sync_cdn_assets.py` path changes (`:395-417`). The manual `ci_and_sync_cdn` option can also run it (`:361-371`). The job then calls `scripts/sync_cdn_assets.py` on the bundled asset directory with the public `repo.001/datasets` prefix and commits and pushes the result (`:435-480`). The sync utility copies every non-hidden `*.json` under that source, and 75 such files remain in the checked-out app assets. Its validation checks JSON and data correctness, not whether a file is authorized for public distribution.
+
+**Impact.** A qualifying future dataset or tooling push, or an explicit CI+sync dispatch, can recreate the public dataset tree after its current-head deletion, with no separate privacy classification or confirmation. This is a distinct exposure path from the APK-bundled copy in P1.04. If protected data is meant to be confidential, the current mirror deletion is not a durable control — and the historical blobs are already public. Conditional on the private-data requirement applying; the test-phase contract still documents the bundled-data limitation.
+
+**Recommendation.** If public dataset mirroring is no longer authorized, disable the JSON sync trigger, job and manual release option *before* considering the mirror retired; preserve the separate APK/release-notes mirror if that is still intended. Add a workflow-level regression guard against reintroducing dataset publishing. Treat the historical public commits as already disclosed and do not imply that deleting the current tree recalls them. If the JSON mirror is intentionally retained during testing, state plainly that its contents are public and non-confidential.
+
+---
+
+## 6. Open decisions and operational follow-ups
+
+These are not defects to fix but decisions to record and operational work to schedule. They are listed in the order a release should resolve them.
+
+### O.1 — Version rollback semantics need one source of truth
+
+`DatasetStore.requireNotOlderThanInstalled()` still rejects older dataset dates and has tests, but the current private path (`DatasetUpdater.updateAll()` → `PrivateDatasetInstaller.update()` → `installGeneration()`) never calls it. `docs/main/pipeline.md` still promises this guard, while the private-generation backend explicitly supports pointer rollback. Decide whether a server rollback may downgrade an installed client; then either restore the guard and document its interaction with rollback, or remove the obsolete promise and test the intended behavior.
+
+### O.2 — Storage retention is accumulating
+
+The live private bucket contained 749 objects under `datasets/%` across 14 generation prefixes: nine complete prefixes of 75 objects each (74 data files plus manifest), one 62-object prefix, and four 3-object partial prefixes. The active pointer names the active generation plus two predecessors, so 11 prefixes fall outside those three pointer IDs. The contract intentionally disables garbage collection pending retention gates, and no objects were deleted. Reconcile these prefixes and the in-flight grace period before enabling a reviewed cleanup job.
+
+### O.3 — Bucket-level upload cap is unset
+
+The private `default` bucket's `file_size_limit` is null. Publisher, backend and client checks each enforce the 8 MiB per-file and 128 MiB aggregate contract, so this is defense-in-depth rather than an observed public-write path. Consider setting the Storage limit to the contract's per-file bound.
+
+### O.4 — Data warnings are non-fatal but user-visible in edge cases
+
+`scripts/validate_assets.py` passed with nine warnings: recommended talents `Inspiration` and `Weapon Master` are absent from Academy's talent list; seven legacy item portraits (`4106`–`4112`) are not claimed by the icon manifest; and equipment icons `2010`, `2210`, `3011` are unfetched and use the documented tile fallback. The Kotlin 74-path dataset manifest matches disk, hero and item image paths resolve, and the relation and cross-reference checks passed. Confirm whether the two recommendations are stale names and whether the seven legacy files should be kept or removed.
+
+### O.5 — Test-only server surfaces remain deployed
+
+At review time `dataset-access` v1 and `dataset-test-download` v1 were active alongside `dataset-delivery` v3, all with gateway JWT verification disabled. The reviewed local delivery handler independently verifies bearer tokens through Supabase Auth and checks approval; the old test-download handler serves only the fixed `default/test.txt` object. Deployed-bundle parity was not checked. Retire legacy test endpoints and tables before release if they are no longer needed, and retain the custom-auth check if gateway verification remains off.
+
+---
+
+## 7. Point-in-time backend and account snapshot (2026-12-12)
+
+Checked against the connected Supabase project on 2026-12-12. These are point-in-time observations, not a substitute for a production access review.
+
+| Area | Observation |
+|---|---|
+| Health | Auth, database, REST and Storage health checks all reported healthy. |
+| Auth configuration | Email/password sign-in and signup enabled; `mailer_autoconfirm` true; `site_url` localhost; redirect allow-list empty (test-phase configuration). |
+| Accounts | Two Auth users present, both with `email_confirmed_at`; the authoritative approval table held one `approved` row and zero `revoked` rows. Auto-confirm means the confirmation timestamp must not be read as proof of identity. |
+| Database privileges | RLS enabled on the six reviewed `dataset_*` tables. The direct privilege query found privileges only for `service_role` — no `PUBLIC`, `anon` or `authenticated` table grants. The activation function's `EXECUTE` privilege was also service-role-only. |
+| Storage | The `default` bucket was private with no `storage.objects` policies in the queried schema, and its `file_size_limit` was unset. No direct client Storage read was identified in the live bucket policy state. |
+| Active generation | `g-16f5516f8b88448f923431be7fdc5c49`, epoch 9, committed, 74 files / 2,073,661 data bytes. The active pointer retained two previous generations. |
+| Retention | 749 `datasets/%` objects — see O.2. |
+| Credential handling | No credential was used in a request or copied into this report or workspace. The read-only secrets-inventory response contained only opaque hash-like placeholders; no underlying credential was inspected or used. |
+
+**Not performed:** live account login, live download and denial probes, and deployment-bundle byte-for-byte parity checks.
+
+---
+
+## 8. Controls that held up
+
+The reviewed backend source has several strong controls that the review did not find a way around:
+
+- table privileges granted only to `service_role`, with RLS enabled and no client-role policies on the six `dataset_*` tables;
+- a private Storage bucket with no object policies for client roles;
+- explicit caller verification inside the delivery function, plus a per-request approval check — deployed `verify_jwt=false` is not, by itself, evidence of an auth bypass;
+- immutable generation manifests, with path and size bounds enforced server-side;
+- hash verification of transferred bytes, and denial-by-default access-state handling in the client.
+
+What those controls do **not** establish is parity: the active deployed bundle has never been compared byte-for-byte with this checkout. **Is the deployed bundle identical to this source?** Until that is answered, every backend conclusion here describes source, not the running deployment.
+
+---
+
+## 9. Overall assessment
+
+The highest risks sit at the integration and release edges rather than in the data plane: a synchronous network refresh on the launch path (P1.01), a privileged workflow that interpolates an untrusted dispatch string into shell (P1.02), a deliberately open test-phase approval policy (P1.03), and protected bytes that still ship inside the APK (P1.04) with an active CI mirror that can republish them publicly (P1.05). Two of those five are conditional on the dataset being intended as confidential — that classification decision is the single gating question for the rest.
+
+Below that line, the P2 band is dominated by product and operational readiness rather than exploitability: the boot auto-start race, the locked Settings destination, the discarded playstyle, main-thread parsing, whole-generation memory buffering, an incomplete account lifecycle, a green publish that does not prove delivery, stale canonical documentation, mutable destructive CI, and an attribution placement that may not satisfy the quoted terms. The P3 and P4 bands are contained defects and polish: misleading auth UI state, a concurrency window, one service crash path, silent guide failures, a widget position round-trip, missing string extraction, and small build and documentation nits.
+
+**Recommended sequence:** (1) classify the dataset as confidential or not, which decides P1.04 and P1.05; (2) fix the launch-path network call and the workflow interpolation, which are unconditional and cheap; (3) close the test-phase approval and account-lifecycle gaps before any broad onboarding; (4) correct the canonical documentation and the publish gate so that operator belief matches system behavior; (5) work the P2 UI and performance band, then P3 and P4. Steps 3 and 4 — approval policy, account lifecycle, documentation and the publish gate — are what must land before broad external onboarding.
+
+---
+
+## Appendix A — Candidates reviewed and excluded as already documented
+
+| Candidate | Why excluded |
+|---|---|
+| `PrivateDatasetInstaller` dead staging directory and all-files-in-memory buffering | Recorded verbatim in P2.07 |
+| `rememberSaveable` password; sign-in card unmounted during auth | Recorded in P2.05 |
+| Main-thread session restore; dataset parsing in Activity and service | Recorded in P1.01 and P2.04 |
+| Boot-receiver approval race | Recorded in P2.01 |
+| Locked Settings tab not composed; `access == null` fail-open in Settings | Recorded in P2.02 (the dead per-destination layer is noted separately there) |
+| Updater log lines as a logging concern | Documented rationale in the updater |
+| POST_NOTIFICATIONS never requested | Documented in setup and history |
+| `WidgetBootReceiver` roleType default | Service fallback at `WidgetOverlayService.kt:113-117` |
+| Atomic install, whole-file buffering, APK-bundle fallback, stale docs versus private delivery, mutable third-party action pin, Rone attribution | Listed as P2 items and round-2 items above |
+| `retry()` reaching a synchronous refresh on the main thread | Recorded in the P1.01 evidence |
+
+## Appendix B — Candidates investigated and retracted
+
+- `HeroDetailScreen.academyMeta` "dead variable" — it gates the API source link (`HeroDetailScreen.kt:665-669`); it is used.
+- `AppButton` "transparent container when disabled" — the Material 3 `disabledContainerColor` still paints; only the gradient is skipped (the residual contrast nit is P4.06).
+- Bottom-bar taps while locked crashing navigation — the bottom bar is part of `AppShell`, which is not composed while locked; no such path exists.
+- `KnowledgeBaseScreen.entries.first()` crash — `KnowledgeBaseData.entries` is a compile-time non-empty list.
+
+---
+
+## Appendix C — Consolidated reference records
+
+Preserved from `private-dataset-contract.md` and `release-publisher-pin-audit.md` during the documentation consolidation on 2026-12-12. They retain the complete test-phase cross-component contract and the source publisher/pin audit. Distinguish contract requirements from deployment observations: these are point-in-time evidence, not guarantees that every issue is resolved, and the pin-audit observations precede later review-tool fixes.
 
 - [private-dataset-contract.md](#archive-private-dataset-contract)
 - [release-publisher-pin-audit.md](#archive-release-publisher-pin-audit)
-
 
 <a id="archive-private-dataset-contract"></a>
 ## Consolidated record: `private-dataset-contract.md`

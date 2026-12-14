@@ -40,7 +40,6 @@ reported as one line, no traceback). Nothing prints a secret. Nothing prompts.
 | `scripts.datasets.sync_attribution` | Rewrites the provider credit in generated assets to the exact sentence the terms require; idempotent, prints what it changed. | **manual** |
 | `scripts.probes.storage_probes` | Storage probes: `PROBE=publisher\|staging\|access`; empty runs all three in registry order. | **manual, live** |
 | `scripts.probes.delivery_probes` | Delivery probes: `PROBE=endpoint\|live`; empty runs both. | **manual, live** |
-| `scripts.ci.review` | The local pre-PR review harness. `REVIEW_BASE` selects the baseline (default `origin/main`). | **manual** |
 
 A manual step is still a step: it has the same guard and the same "no flags" rule, it just has no
 workflow call site. Running one with no arguments is the whole instruction.
@@ -53,7 +52,7 @@ workflow call site. Running one with no arguments is the whole instruction.
 | `delivery/` | `private_dataset_contract`, `private_dataset_staging`, `private_dataset_publish`, `deploy_private_dataset`, `sync_cdn_assets` | The private-dataset contract *and its manifest builder*, staging, publishing, Edge Function bundle/drift-check/deploy, and the public JSON mirror |
 | `validation/` | `validate_assets` | Cross-reference, manifest-sync and attribution checks over `app/src/main/assets` |
 | `security/` | `hardening_lanes` | Hardening registry and signed-APK verification |
-| `ci/` | `ci_summary`, `review` | Job summary, and the local pre-PR review harness *including the pinned native-tool installer it needs* |
+| `ci/` | `ci_summary` | The `ci` job's storage-free job summary |
 | `probes/` | `storage_probes`, `delivery_probes` | Explicit live probes, selected with `PROBE=<name>`. Never part of unit-test discovery |
 | `legacy/` | `mirror_release_assets` | Historical public APK mirror; a library, no active workflow calls it |
 
@@ -97,7 +96,6 @@ its exit codes and its safety rules in its docstring.
 | Module | What it does |
 |---|---|
 | `ci_summary.py` | Renders the `ci` job's diagnostics as a GitHub Actions job summary. Reads only; always exits 0. |
-| `review.py` | The local pre-PR harness: diff whitespace, ruff, gitleaks, actionlint, semgrep, the offline Python tests, the asset validator and the Edge Function node tests — plus `install()`, which fetches checksum-pinned scanner binaries without a shell installer or a system write. Skills can be listed, fetched and rendered; fetched scripts are never executed. |
 
 ### `probes/` — live, configuration-gated, never part of unit-test discovery
 
@@ -112,7 +110,7 @@ its exit codes and its safety rules in its docstring.
 |---|---|
 | `mirror_release_assets.py` | Historical public APK mirror. No active workflow calls it; kept because the releases it published are still pinned by users. |
 
-### `tests/` — 25 offline modules, no network, no device, no live project
+### `tests/` — 24 offline modules, no network, no device, no live project
 
 | Area | Modules |
 |---|---|
@@ -121,7 +119,7 @@ its exit codes and its safety rules in its docstring.
 | Delivery | `test_private_dataset_contract` (cross-language vectors plus the manifest builder), `test_private_dataset_staging`, `test_publish_private_dataset`, `test_sync_cdn_assets` |
 | Probes | `test_storage_probes`, `test_delivery_probes` |
 | Validation and hardening | `test_validate_assets`, `test_hardening_lanes` |
-| CI | `test_ci_summary`, `test_review` (harness orchestration plus the pinned-tool installer) |
+| CI | `test_ci_summary` |
 | Legacy | `test_mirror_release_assets` |
 
 Tests call a step's `run()` directly, and the layout test proves every step the workflow names exists
@@ -140,7 +138,5 @@ toolchain.
   encoding are one contract; a separate manifest module only re-declared and re-wrapped them.
 - **`deploy_private_dataset` bundles, checks and deploys.** Bundling and drift checking must agree on
   which bytes are under test, so they cannot disagree.
-- **`review` installs its own scanners.** The pinned-tool installer has one consumer; splitting it out
-  meant two modules to read for one rule ("a tool is used only if its pinned checksum matches").
 - **Probes are grouped by the surface they probe, not by script.** Each keeps its own exit codes and
   its own environment gating.

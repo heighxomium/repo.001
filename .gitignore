@@ -31,5 +31,5 @@ secrets.txt
 *.zip
 .tooling
 
-# Local review/scanner environment (install explicitly; never commit packages).
+# Local Python environment (install explicitly; never commit packages).
 .venv/

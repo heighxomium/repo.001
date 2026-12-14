@@ -41,7 +41,6 @@ MANUAL_STEPS = (
     "datasets.sync_attribution",
     "probes.delivery_probes",
     "probes.storage_probes",
-    "ci.review",
 )
 
 # Helper modules. No guard, no argv, imported by the steps above.

@@ -71,7 +71,7 @@ scripts/                        Python 3 stdlib pipeline steps (`python3 -m scri
   delivery/                     Public JSON sync, private datasets, Edge Function bundle/deploy
   validation/                   Asset/attribution validation
   security/                     Hardening lanes and APK checks
-  ci/                           Storage-free CI summary and the local review harness
+  ci/                           Storage-free CI summary
   probes/                       Explicit live probes (not offline test discovery)
   legacy/                       Historical migration/public mirror (not automated)
   tests/                        Offline unit and contract tests

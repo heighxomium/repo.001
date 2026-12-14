@@ -328,7 +328,7 @@ class Result:
 def publish(
     source: Path,
     expected: list[str] | None,
-    publisher: Publisher,
+    publisher: Publisher | None,
     *,
     actor: str,
     confirm: bool,
@@ -336,16 +336,22 @@ def publish(
     semantic_validator=None,
     generation: str | None = None,
 ) -> Result:
-    """Validate, stage, verify, commit and (when confirmed) activate one generation."""
+    """Validate, stage, verify, commit and (when confirmed) activate one generation.
+
+    A dry run (``confirm=False``) needs no publisher at all: it authorizes nothing and writes
+    nothing, so requiring a service key to run it would be requiring a secret for a read-only
+    check. The key is required exactly where it is used -- on the confirmed path.
+    """
     if not actor or len(actor) > 128:
         raise PublishError("An actor label is required (1-128 characters).")
-    if not SECRET_PATTERN.fullmatch(publisher.secret):
+    if confirm and (publisher is None or not SECRET_PATTERN.fullmatch(publisher.secret)):
         raise PublishError("SUPABASE_SECRET_KEY is missing or is not a secret API key.")
     built = plan(source, expected, generation)
     if semantic_validator is not None:
         semantic_validator(source.resolve())
     if not confirm:
         return Result(built.generation, 0, False, True, built.summary())
+    assert publisher is not None  # narrowed by the confirm guard above
     observed = publisher.current_epoch()
     if expected_epoch is not None and observed != expected_epoch:
         raise PublishError(f"Refusing: the active epoch is {observed}, not the expected {expected_epoch}.")

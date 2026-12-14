@@ -159,6 +159,20 @@ class PublishSequenceTests(unittest.TestCase):
         self.assertFalse(result.activated)
         self.assertEqual(publisher.calls, [])
 
+    def test_a_dry_run_needs_no_publisher_but_a_publish_does(self):
+        # The key is a capability, and a dry run uses none of it: it plans and reports only. The
+        # confirmed path is where the secret must exist, so that is where it is demanded.
+        result = publish.publish(
+            self.root, self.expected, None, actor="test", confirm=False, generation=GENERATION
+        )
+        self.assertTrue(result.dry_run)
+        self.assertEqual(result.summary["file_count"], len(self.expected))
+        with self.assertRaises(publish.PublishError) as caught:
+            publish.publish(
+                self.root, self.expected, None, actor="test", confirm=True, generation=GENERATION
+            )
+        self.assertIn("SUPABASE_SECRET_KEY", str(caught.exception))
+
     def test_successful_publish_order_is_file_readback_then_manifest_then_commit_then_activate(self):
         publisher = FakePublisher(epoch=3)
         result = publish.publish(self.root, self.expected, publisher, actor="test", confirm=True, generation=GENERATION)
@@ -360,8 +374,9 @@ class CliTests(unittest.TestCase):
         (self.root / "catalog").mkdir()
         (self.root / "catalog" / "heroes.json").write_bytes(b'{"heroes":[]}')
         (self.root / "expected.txt").write_text("catalog/heroes.json\n", encoding="utf-8")
-        # A publish always proves the key, even when nothing is uploaded: keep a well-formed dummy
-        # so these tests exercise the command line rather than credential plumbing.
+        # A confirmed publish proves the key; a dry run needs no key at all, which its own test
+        # below covers by emptying this. Keep a well-formed dummy here so these tests exercise the
+        # command line rather than credential plumbing.
         patcher = patch.dict(os.environ, {"SUPABASE_SECRET_KEY": "sb_secret_test_only_0000"})
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -391,17 +406,19 @@ class CliTests(unittest.TestCase):
         # Still no network: a dry run never touches the transport.
         self.assertEqual(summary["total_bytes"], len(b'{"heroes":[]}'))
 
-    def test_a_dry_run_reports_a_missing_key_instead_of_crashing(self):
-        # The key is checked even for a dry run, so a broken secret surfaces before an upload.
-        with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
-            code, output = self._run(
-                "--source", str(self.root),
-                "--expected-file", str(self.root / "expected.txt"),
-                "--dry-run",
-                "--skip-semantic-validation",
-            )
-        self.assertEqual(code, 1)
-        self.assertNotIn("PUBLISH_SUMMARY ", output)
+    def test_a_dry_run_needs_no_key_at_all(self):
+        # A dry run authorizes nothing and writes nothing, so requiring a service key for it would
+        # be requiring a secret to run a read-only check. It must work with the key empty or absent.
+        for environment in ({"SUPABASE_SECRET_KEY": ""}, {"SUPABASE_SECRET_KEY": "not-a-secret"}):
+            with self.subTest(environment=environment), patch.dict(os.environ, environment):
+                code, output = self._run(
+                    "--source", str(self.root),
+                    "--expected-file", str(self.root / "expected.txt"),
+                    "--dry-run",
+                    "--skip-semantic-validation",
+                )
+                self.assertEqual(code, 0)
+                self.assertIn("PUBLISH_SUMMARY ", output)
 
     def test_a_confirmed_publish_without_a_key_refuses(self):
         with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):

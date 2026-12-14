@@ -32,7 +32,7 @@ ignore = [
 [lint.per-file-ignores]
 # Tests bootstrap sys.path to <repo root> before importing `scripts.*`. That import has to
 # stay below the bootstrap, so E402 is structural here, not sloppy ordering.
-"scripts/probes/test_*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
+"scripts/probes/*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
 "scripts/tests/test_*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
 
 

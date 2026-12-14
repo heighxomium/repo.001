@@ -1,4 +1,4 @@
-"""The single source of truth for the private dataset contract (schema 1).
+"""The single source of truth for the private dataset contract (schema 1), and its manifest builder.
 
 Every constant here is mirrored by the TypeScript backend, the Edge Function tests and the
 Kotlin client. ``scripts/testdata/private-dataset/contract.json`` is the cross-language test
@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import stat
 from pathlib import Path
 
 SCHEMA_VERSION = 1
@@ -167,3 +169,91 @@ def expected_bundled_paths() -> list[str]:
         return sorted(validate_path(path) for path in paths)
     except ContractError:
         return []
+
+
+# --- manifest building ----------------------------------------------------------------------
+#
+# Building a manifest (hashing a directory tree into contract §4's document) lives here because it
+# is the same contract: the limits, the path grammar and the canonical encoding are shared, and a
+# second module only meant the same helpers were re-declared and re-wrapped. This part writes
+# nothing, publishes nothing, authenticates nobody and validates no dataset semantics; the caller
+# must first validate the complete expected set.
+
+
+class ManifestError(ContractError):
+    """A manifest input violates the private generation contract.
+
+    Subclasses [ContractError] so a caller that catches either name keeps working.
+    """
+
+
+def _manifest_error(operation):
+    """Run ``operation`` and re-raise a contract violation as a [ManifestError]."""
+    try:
+        return operation()
+    except ContractError:
+        raise ManifestError("Invalid dataset path or generation.") from None
+
+
+def _measure(root_fd: int, path: str) -> tuple[int, str]:
+    """Open each component without following symlinks; hash the bounded file."""
+    parent_fd = os.dup(root_fd)
+    try:
+        segments = path.split("/")
+        for segment in segments[:-1]:
+            child = os.open(segment, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+            os.close(parent_fd)
+            parent_fd = child
+        file_fd = os.open(segments[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent_fd)
+        try:
+            info = os.fstat(file_fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size <= 0 or info.st_size > MAX_FILE_BYTES:
+                raise ManifestError("Dataset is not a nonempty regular file within the size limit.")
+            digest = hashlib.sha256()
+            size = 0
+            while True:
+                chunk = os.read(file_fd, 64 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX_FILE_BYTES:
+                    raise ManifestError("Dataset exceeds the file size limit.")
+                digest.update(chunk)
+            if size != info.st_size or os.fstat(file_fd).st_mtime_ns != info.st_mtime_ns:
+                raise ManifestError("Dataset changed while hashing.")
+            return size, digest.hexdigest()
+        finally:
+            os.close(file_fd)
+    except OSError:
+        raise ManifestError("Dataset could not be safely opened.") from None
+    finally:
+        os.close(parent_fd)
+
+
+def build_manifest(root: Path, generation: str, expected_paths: list[str]) -> dict:
+    """Hash an explicit expected set; the caller owns semantic and set validation."""
+    _manifest_error(lambda: validate_generation(generation))
+    if not isinstance(expected_paths, (list, tuple)) or not expected_paths or len(expected_paths) > MAX_FILES:
+        raise ManifestError("Invalid dataset count.")
+    paths = [_manifest_error(lambda path=path: validate_path(path)) for path in expected_paths]
+    if len(paths) != len(set(paths)):
+        raise ManifestError("Duplicate dataset path.")
+    try:
+        root_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError:
+        raise ManifestError("Dataset root could not be safely opened.") from None
+    entries = []
+    total = 0
+    try:
+        for path in sorted(paths):
+            size, digest = _measure(root_fd, path)
+            total += size
+            if total > MAX_TOTAL_BYTES:
+                raise ManifestError("Dataset set exceeds aggregate size limit.")
+            entries.append({"path": path, "size": size, "sha256": digest})
+    finally:
+        os.close(root_fd)
+    result = {"schema_version": SCHEMA_VERSION, "generation": generation, "files": entries}
+    if len(encode_manifest(result)) > MAX_MANIFEST_BYTES:
+        raise ManifestError("Manifest exceeds size limit.")
+    return result

@@ -62,7 +62,7 @@ class ReviewTests(unittest.TestCase):
     def test_scanners_use_local_rules_and_redaction(self):
         # tooling/review is local configuration and is not committed, so the pinned config this
         # assertion needs is built here instead of being assumed to exist in the checkout.
-        pins = {name: "1.2.3" for name in review.SCANNERS}
+        pins = dict.fromkeys(review.SCANNERS, "1.2.3")
         with tempfile.TemporaryDirectory() as temp:
             config = Path(temp)
             (config / "versions.json").write_text(json.dumps(pins), encoding="utf-8")

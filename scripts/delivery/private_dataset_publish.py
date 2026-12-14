@@ -5,16 +5,31 @@ and fully testable) and the HTTP calls (``Publisher``) so the ordering rules -- 
 activation before every byte is read back, commit before activate, CAS on the epoch -- are pinned
 by offline tests rather than trusted to a live run.
 
+This module is also the CLI (``python3 -m scripts.delivery.private_dataset_publish``):
+
+    # validate only: prints the generation, count, bytes and manifest digest; uploads nothing
+    python3 -m scripts.delivery.private_dataset_publish --source app/src/main/assets --dry-run
+
+    # publish: stage, read back every byte, commit, then activate with a CAS on the epoch
+    python3 -m scripts.delivery.private_dataset_publish --source app/src/main/assets \
+        --confirm-publish --actor ci:github-actions --expected-epoch 3
+
+The expected set is read from ``DatasetStore.kt`` (the client's own manifest) unless
+``--expected-file`` supplies a newline-separated list. Never pass credentials on the command line:
+``SUPABASE_URL`` and ``SUPABASE_SECRET_KEY`` come from the environment.
+
 What a successful ``publish`` does NOT do: delete anything, write a public copy, or activate a
 generation whose bytes were not read back from Storage. A failure leaves the previous active
 generation in place and reports the exact, non-secret object names of any quarantine prefix.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import re
+import sys
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -23,7 +38,7 @@ from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from scripts.delivery import private_dataset_contract as contract
-from scripts.delivery import private_dataset_manifest as manifest_module
+from scripts.validation import validate_assets
 from scripts.validation.validate_assets import BUILD_ONLY_ASSET_JSON_PATHS as BUILD_ONLY_ASSET_JSON
 
 DEFAULT_ORIGIN = "https://gtevquouqrbubcimpnmn.supabase.co"
@@ -133,7 +148,7 @@ def plan(source: Path, expected: list[str] | None, generation: str | None = None
     generation = generation or new_generation()
     try:
         contract.validate_generation(generation)
-        built = manifest_module.build_manifest(root, generation, paths)
+        built = contract.build_manifest(root, generation, paths)
     except contract.ContractError:
         raise PublishError("The manifest could not be built from the expected set.") from None
     if built["generation"] != generation:
@@ -393,3 +408,102 @@ def origin_from_env(name: str = "SUPABASE_URL") -> str:
     if origin.scheme != "https" or not ORIGIN_PATTERN.fullmatch(f"{origin.scheme}://{origin.netloc}"):
         raise PublishError(f"{name} must be an HTTPS project origin on supabase.co.")
     return f"{origin.scheme}://{origin.netloc}"
+
+
+# --- command line ---------------------------------------------------------------------------
+
+
+def default_expected() -> list[str]:
+    return contract.expected_bundled_paths()
+
+
+def semantic_validator(assets: Path):
+    """Reuse the repository's asset validator over the same tree the publisher uploads."""
+
+    def validate(root: Path) -> None:
+        if root.resolve() != assets.resolve():
+            # Only the bundled tree has the validator's cross-reference knowledge.
+            return
+        code = validate_assets.main(["--assets-dir", str(root)])
+        if code:
+            raise PublishError("Semantic validation failed; refusing to publish.")
+
+    return validate
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--source", type=Path, default=Path("app/src/main/assets"))
+    parser.add_argument("--expected-file", type=Path, help="newline-separated expected paths")
+    parser.add_argument("--confirm-publish", action="store_true", help="upload, commit and activate")
+    parser.add_argument("--dry-run", action="store_true", help="validate and print the plan only")
+    parser.add_argument("--actor", default="publisher:unknown", help="audit label (not a secret)")
+    parser.add_argument("--expected-epoch", type=int, help="refuse if the active epoch differs")
+    parser.add_argument("--generation", help="fixed generation id (testing only)")
+    parser.add_argument("--skip-semantic-validation", action="store_true")
+    parser.add_argument(
+        "--inspect",
+        action="store_true",
+        help="read the active generation epoch and pointer, writing nothing (needs credentials)",
+    )
+    args = parser.parse_args(argv)
+
+    if sum(bool(flag) for flag in (args.confirm_publish, args.dry_run, args.inspect)) > 1:
+        parser.error("Choose one of --dry-run, --inspect or --confirm-publish.")
+    expected = (
+        [line.strip() for line in args.expected_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if args.expected_file
+        else default_expected()
+    )
+    if not expected:
+        print("FAIL: the expected set is empty.", file=sys.stderr)
+        return 1
+    try:
+        publisher = Publisher.from_env()
+    except PublishError as error:
+        publisher = None
+        if args.confirm_publish or args.inspect:
+            print(f"FAIL: {error}", file=sys.stderr)
+            return 1
+    if args.inspect:
+        # Read-only: the operator needs the current epoch to pass --expected-epoch, and guessing it
+        # (or omitting the CAS) is how a publish overwrites a generation someone else activated.
+        assert publisher is not None
+        try:
+            epoch = publisher.current_epoch()
+        except PublishError as error:
+            print(f"FAIL: {error}", file=sys.stderr)
+            return 1
+        print(json.dumps({"active_epoch": epoch, "expected_paths": len(expected)}, indent=2))
+        return 0
+    try:
+        result = publish(
+            args.source,
+            expected,
+            publisher,
+            actor=args.actor,
+            confirm=args.confirm_publish,
+            expected_epoch=args.expected_epoch,
+            semantic_validator=None if args.skip_semantic_validation else semantic_validator(args.source),
+            generation=args.generation,
+        )
+    except PublishError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    # `Result.summary` is a field holding the plan's counts; calling it raised TypeError, so a
+    # successful dry run printed no summary at all and exited 1 (the CLI's failure path never
+    # returned, so its own tests -- which never went through main() -- did not catch it).
+    summary = {
+        "activated": result.activated,
+        "dry_run": result.dry_run,
+        "epoch": result.epoch,
+        **result.summary,
+    }
+    # A stable, machine-readable line so a workflow can show the result without parsing prose.
+    print("PUBLISH_SUMMARY " + json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

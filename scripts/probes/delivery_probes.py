@@ -1,32 +1,49 @@
 #!/usr/bin/env python3
-"""End-to-end proof that a real device receives the dataset CI published (contract §11).
+"""Live probes of the deployed ``dataset-delivery`` Edge Function.
 
-The published generation is only meaningful if the deployed function serves it, and until this
-script existed nothing exercised `/access`, `/manifest` or `/file` against live data: the
-deployment probe only checked refusals, and the older `test_supabase_storage_access.py` drives
-the retired `dataset-test-download` route.
+One module, two subcommands, one bounded HTTP layer. Neither probe prints a token, a response body
+or a signed URL: only a classified verdict.
 
-What it checks with the SAME session throughout:
+``endpoint``  the *shape* of the endpoint's answers, using only cases whose correct answer is a
+              refusal, so it needs no approved account and never touches a generation. Safe to run
+              before the first publish: it answers "does the deployed bundle enforce the
+              contract?" separately from "is there data?".
 
-* `/access` reports the generation this run published, at epoch >= 1
-* `/manifest` is a valid manifest for that generation and is in canonical form
-* every listed file downloads at exactly its recorded size and SHA-256, and is byte-identical to
-  the checked-in file, so the served copy is the reviewed copy
-* an inactive generation, an unsigned caller and an unapproved account are all refused
+              Cases (all expected to refuse): unsigned request -> 401; a publishable key used as a
+              bearer token -> 401; a malformed Authorization header -> 401; an unsigned /file
+              request -> 401; a path traversal in /file -> 401 or 403 (never 200, never 5xx); an
+              unknown route -> 404/405-class answer, never 200. Every answer must also carry
+              ``Cache-Control: no-store``, because a proxy must not hand one account's answer to
+              another; a missing header is a failure.
 
-Configuration is environment only. Nothing secret is printed: no token, no response body, no
-signed URL. `TEST_APPROVED_PASSWORD` may be empty to skip the account checks, which is the
-default in CI because a public repository should not depend on a stored password to verify
-delivery; run it locally with credentials for the full sweep.
+``live``      end-to-end proof that a real device receives the generation CI published (contract
+              §11), using the SAME session throughout: ``/access`` reports the generation this run
+              published at epoch >= 1; ``/manifest`` is a valid manifest for that generation;
+              every listed file downloads at exactly its recorded size and SHA-256 and is
+              byte-identical to the checked-in file, so the served copy is the reviewed copy; an
+              inactive generation, an unsigned caller and an unapproved account are all refused.
 
-Exit codes: 0 all executed checks pass, 1 a check failed, 2 the test could not run.
+              Configuration is environment only. ``TEST_APPROVED_PASSWORD`` may be empty to skip
+              the account checks, which is the CI default because a public repository should not
+              depend on a stored password; run it locally with credentials for the full sweep.
+
+Usage::
+
+    python3 -m scripts.probes.delivery_probes endpoint
+    python3 -m scripts.probes.delivery_probes live
+
+Exit codes: ``endpoint`` 0 all refusals as expected, 1 a wrong answer, 2 the probe could not run.
+``live`` 0 every executed check passed, 1 a check failed, 2 the test could not run.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import sys
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -34,12 +51,17 @@ from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 TIMEOUT_SECONDS = 20.0
-MAX_METADATA_BYTES = 256 * 1024
 # The project origin is not a secret -- it is baked into the app's build config -- so it has the
 # same default as the publisher's. Only the keys are configuration.
 DEFAULT_ORIGIN = "https://gtevquouqrbubcimpnmn.supabase.co"
 FUNCTION = "/functions/v1/dataset-delivery"
 SCHEMA_VERSION = 1
+MAX_PROBE_BODY = 64 * 1024
+MAX_METADATA_BYTES = 256 * 1024
+
+
+class ProbeError(RuntimeError):
+    """The probe could not run (not a verdict about the endpoint)."""
 
 
 class LiveTestFailure(Exception):
@@ -47,8 +69,144 @@ class LiveTestFailure(Exception):
 
 
 class NoRedirect(HTTPRedirectHandler):
+    """A credential must never follow a 30x to another origin."""
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+# --- endpoint probe: refusal shape ----------------------------------------------------------
+
+
+@dataclass
+class Answer:
+    status: int
+    cache_control: str
+    body: bytes
+
+    def classified(self) -> str:
+        """A short, safe description of the body: never echo it (it may reflect request state)."""
+        try:
+            document = json.loads(self.body)
+        except (ValueError, UnicodeDecodeError):
+            return "non-json"
+        if isinstance(document, dict):
+            # Report only the discriminator fields the contract defines.
+            keys = [key for key in ("error", "code", "message", "statusCode") if key in document]
+            return "json{" + ",".join(keys) + "}" if keys else "json{}"
+        return "json[]" if isinstance(document, list) else "json"
+
+
+def request(path: str, token: str | None = None, headers: dict[str, str] | None = None) -> Answer:
+    url = DEFAULT_ORIGIN + path
+    merged = {"Accept": "application/json", "User-Agent": "dataset-delivery-probe/1"}
+    if headers:
+        merged.update(headers)
+    if token:
+        merged["Authorization"] = token
+    opening = urllib.request.Request(url, headers=merged, method="GET")
+    opener = urllib.request.build_opener(NoRedirect())
+    try:
+        with opener.open(opening, timeout=TIMEOUT_SECONDS) as response:
+            body = response.read(MAX_PROBE_BODY + 1)
+            if len(body) > MAX_PROBE_BODY:
+                raise ProbeError("the endpoint answered with an oversized body")
+            return Answer(response.status, response.headers.get("Cache-Control", ""), body)
+    except urllib.error.HTTPError as error:
+        try:
+            body = error.read(MAX_PROBE_BODY + 1)
+            return Answer(error.code, error.headers.get("Cache-Control", ""), body[:MAX_PROBE_BODY])
+        finally:
+            error.close()
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        raise ProbeError(f"the endpoint could not be reached: {type(error).__name__}") from error
+
+
+def is_refusal(status: int) -> bool:
+    return 400 <= status < 500
+
+
+def has_no_store(cache_control: str) -> bool:
+    """True only for a literal `no-store` directive.
+
+    A substring test would accept `no-store-not`, which is not a cache directive at all; split on
+    commas and compare each token (dropping any `=value`) so only the real directive counts.
+    """
+    for directive in cache_control.split(","):
+        name = directive.split("=", 1)[0].strip().lower()
+        if name == "no-store":
+            return True
+    return False
+
+
+def check(label: str, answer: Answer, *, allowed: tuple[int, ...]) -> list[str]:
+    """Return the failures for one case (empty means it behaved)."""
+    problems: list[str] = []
+    if answer.status not in allowed:
+        problems.append(f"{label}: got HTTP {answer.status}, expected one of {allowed} ({answer.classified()})")
+    if not has_no_store(answer.cache_control):
+        problems.append(f"{label}: Cache-Control was {answer.cache_control!r}, expected no-store")
+    return problems
+
+
+# A publishable/anon key presented as a bearer token must never be accepted as a user session.
+PUBLISHABLE_PATTERN = re.compile(r"^sb_(publishable|anon)_[A-Za-z0-9_.-]{8,}$")
+
+
+def run_endpoint(publishable: str) -> list[str]:
+    """Run every refusal case; return the list of problems found."""
+    problems: list[str] = []
+    token = f"Bearer {publishable}"
+    problems += check("unsigned /access", request(f"{FUNCTION}/access"), allowed=(401,))
+    problems += check(
+        "publishable key as bearer",
+        request(f"{FUNCTION}/access", token=token),
+        allowed=(401,),
+    )
+    problems += check(
+        "malformed authorization",
+        request(f"{FUNCTION}/access", headers={"Authorization": "not-a-scheme"}),
+        allowed=(401,),
+    )
+    problems += check("unsigned /manifest", request(f"{FUNCTION}/manifest"), allowed=(401,))
+    problems += check(
+        "unsigned /file with traversal",
+        request(f"{FUNCTION}/file/g-0123456789abcdef0123456789abcdef/..%2f..%2fsecret.json"),
+        allowed=(401, 403, 404),
+    )
+    unknown = request(f"{FUNCTION}/not-a-route")
+    problems += check("unknown route", unknown, allowed=(401, 403, 404, 405))
+    if unknown.status == 200:
+        problems.append("unknown route answered 200")
+    return problems
+
+
+def main_endpoint() -> int:
+    publishable = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+    if not PUBLISHABLE_PATTERN.fullmatch(publishable):
+        print(
+            "error: SUPABASE_PUBLISHABLE_KEY is missing or is not a publishable key",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        problems = run_endpoint(publishable)
+    except ProbeError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    if problems:
+        for problem in problems:
+            print(f"FAIL {problem}", file=sys.stderr)
+        return 1
+    print(
+        "PASS: /access, /manifest and /file refuse unsigned and non-user credentials, "
+        "a traversal attempt is refused, an unknown route is refused, and every answer carries "
+        "Cache-Control: no-store."
+    )
+    return 0
+
+
+# --- live probe: authenticated delivery -----------------------------------------------------
 
 
 def _password(name: str) -> str:
@@ -98,9 +256,9 @@ class Config:
 
 def _request(url: str, headers: dict[str, str], limit: int,
              body: bytes | None = None) -> tuple[int, bytes, dict[str, str]]:
-    request = Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
+    req = Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
     try:
-        with build_opener(NoRedirect()).open(request, timeout=TIMEOUT_SECONDS) as response:
+        with build_opener(NoRedirect()).open(req, timeout=TIMEOUT_SECONDS) as response:
             return response.status, response.read(limit + 1), dict(response.headers)
     except HTTPError as error:
         try:
@@ -313,7 +471,7 @@ def check_refusals(config: Config, token: str, active: str) -> None:
             raise LiveTestFailure(f"The unapproved account got HTTP {status}, expected 403.")
 
 
-def run(config: Config, token: str) -> None:
+def run_live(config: Config, token: str) -> None:
     generation, epoch = check_access(config, token)
     print(f"PASS /access: {generation} at epoch {epoch}", flush=True)
     entries = check_manifest(config, token, generation)
@@ -324,13 +482,13 @@ def run(config: Config, token: str) -> None:
     print("PASS refusals: inactive generation, unsigned and unapproved callers all denied", flush=True)
 
 
-def main() -> int:
+def main_live() -> int:
     try:
         config = Config.from_env()
         if not config.accounts:
             print("SKIP account checks: no approved test password is configured.", flush=True)
             return 0
-        run(config, sign_in(config, config.approved_email, config.approved_password, "Approved user"))
+        run_live(config, sign_in(config, config.approved_email, config.approved_password, "Approved user"))
     except LiveTestFailure as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
@@ -338,5 +496,22 @@ def main() -> int:
     return 0
 
 
+# --- entry point ----------------------------------------------------------------------------
+
+PROBES = {"endpoint": main_endpoint, "live": main_live}
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if not arguments or arguments[0] in {"-h", "--help"}:
+        print(__doc__)
+        return 0 if arguments else 2
+    name = arguments[0]
+    if name not in PROBES:
+        print(f"error: unknown probe {name!r}; choose one of {', '.join(PROBES)}", file=sys.stderr)
+        return 2
+    return PROBES[name]()
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

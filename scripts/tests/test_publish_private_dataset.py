@@ -11,7 +11,6 @@ from unittest.mock import patch
 
 from scripts.delivery import private_dataset_contract as contract
 from scripts.delivery import private_dataset_publish as publish
-from scripts.delivery import publish_private_dataset as cli
 
 GENERATION = "g-" + "c" * 32
 DEFAULT_ORIGIN_UNDER_TEST = "https://project.supabase.co"
@@ -370,7 +369,7 @@ class CliTests(unittest.TestCase):
     def _run(self, *arguments):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            code = cli.main(list(arguments))
+            code = publish.main(list(arguments))
         return code, buffer.getvalue()
 
     def test_a_dry_run_prints_a_machine_readable_summary_and_succeeds(self):

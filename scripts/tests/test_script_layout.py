@@ -25,7 +25,7 @@ class ScriptLayoutTests(unittest.TestCase):
         for module in (
             "datasets.rone_client", "datasets.build_hero_rankings", "datasets.build_hero_enrichment",
             "datasets.build_academy_assets", "datasets.fetch_api_testdata", "datasets.sync_attribution",
-            "delivery.sync_cdn_assets", "delivery.build_private_dataset_function",
+            "delivery.sync_cdn_assets",
             "delivery.deploy_private_dataset", "security.hardening_lanes",
         ):
             with self.subTest(module=module):
@@ -44,7 +44,7 @@ class ScriptLayoutTests(unittest.TestCase):
             "datasets.build_hero_rankings", "datasets.build_hero_enrichment",
             "datasets.build_academy_assets", "datasets.build_image_assets",
             "datasets.fetch_api_testdata", "datasets.sync_attribution",
-            "delivery.sync_cdn_assets", "delivery.publish_private_dataset",
+            "delivery.sync_cdn_assets", "delivery.private_dataset_publish",
             "security.hardening_lanes", "ci.ci_summary", "validation.validate_assets",
         ):
             with self.subTest(module=module):

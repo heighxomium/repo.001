@@ -20,7 +20,6 @@ from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from scripts.delivery import private_dataset_contract as contract
-from scripts.delivery import private_dataset_manifest as manifest
 
 ORIGIN = "https://gtevquouqrbubcimpnmn.supabase.co"
 BUCKET = "default"
@@ -220,7 +219,7 @@ def stage(
         raise StagingError("Missing or invalid Supabase secret key.")
     generation = "g-" + uuid.uuid4().hex
     try:
-        built = manifest.build_manifest(root, generation, expected_paths)
+        built = contract.build_manifest(root, generation, expected_paths)
         root_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
             for entry in built["files"]:

@@ -37,10 +37,10 @@ jobs:
       - name: Install esbuild
         run: npm install -g esbuild
       - name: Build the private dataset function bundle
-        run: python3 -m scripts.delivery.build_private_dataset_function
+        run: python3 -m scripts.delivery.deploy_private_dataset --build
       - name: Confirm the bundle is byte-stable
         run: |
           sha256sum build/private-dataset/dataset-delivery.ts
           cp build/private-dataset/dataset-delivery.ts /tmp/first-bundle.ts
-          python3 -m scripts.delivery.build_private_dataset_function
+          python3 -m scripts.delivery.deploy_private_dataset --build
           cmp /tmp/first-bundle.ts build/private-dataset/dataset-delivery.ts

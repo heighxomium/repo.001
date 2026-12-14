@@ -17,7 +17,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.__main__ import main as cli
 from scripts.datasets import build_academy_assets as academy
 from scripts.datasets.rone_client import RoneError
 
@@ -639,21 +638,15 @@ class SourceTests(unittest.TestCase):
 # CLI
 # --------------------------------------------------------------------------- #
 
-class CliTests(unittest.TestCase):
-    def test_requires_a_source(self):
-        # A stage without a source is a usage error: exit 2 and one line on stderr, no traceback.
-        with contextlib.redirect_stderr(io.StringIO()) as errors:
-            self.assertEqual(cli(["build-academy-assets", "--stage", "reference"]), 2)
-        self.assertIn("choose a source", errors.getvalue())
-
+class ScriptTests(unittest.TestCase):
     def test_missing_capture_exits_non_zero_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             assets = Path(tmp) / "assets"
             (assets / "catalog").mkdir(parents=True)
             (assets / "catalog" / "heroes.json").write_text(json.dumps({"heroes": [{"id": 1}]}), encoding="utf-8")
             with self.assertLogs(academy.LOGGER, level="ERROR") as logs:
-                code = cli(["build-academy-assets", "--stage", "reference", "--input-dir", str(Path(tmp) / "captures"),
-                                     "--assets-dir", str(assets)])
+                code = academy.run(stage="reference", input_dir=Path(tmp) / "captures",
+                                   assets_dir=assets)
             self.assertEqual(code, 1)
             self.assertIn("aborted", logs.output[0])
             self.assertFalse((assets / "academy").exists())
@@ -670,10 +663,7 @@ class CliTests(unittest.TestCase):
             (captures / "hero-lane-1.json").write_text(json.dumps(_envelope([_lane_record(("4",))])), encoding="utf-8")
             (captures / "hero-builds-1-jungle.json").write_text(
                 json.dumps(_builds_payload(4, [_build((1, 2), 0.1, 0.52)])), encoding="utf-8")
-            code = cli([
-                "build-academy-assets", "--stage", "heroes",
-                "--input-dir", str(captures), "--assets-dir", str(assets),
-            ])
+            code = academy.run(stage="heroes", input_dir=captures, assets_dir=assets)
             self.assertEqual(code, 0)
             heroes = json.loads((assets / "heroes" / "academy.json").read_text(encoding="utf-8"))["heroes"]
             self.assertEqual([hero["id"] for hero in heroes], [1, 2])
@@ -818,18 +808,29 @@ class ReleasePipelineContractTests(unittest.TestCase):
     def relative_outputs(self):
         return sorted(path.relative_to(academy.ROOT).as_posix() for path in self.OUTPUT_PATHS)
 
-    def test_workflow_runs_every_writing_stage_then_the_audit_before_validating(self):
+    def test_workflow_runs_every_producer_script_before_validating_and_committing(self):
+        """One script per step, in the order their outputs are read, then the gate.
+
+        The workflow no longer spells the stage order out in a `--stage` loop: each producer
+        owns its own sequence, so a step is one invocation and the order here is the order the
+        datasets are read in.
+        """
         text = self.WORKFLOW.read_text(encoding="utf-8")
         job = text[text.index("\n  assets:\n"):text.index("\n  ci:\n")]
-        step_start = job.index("- name: Build Academy datasets")
-        step_end = job.index("Validate bundled assets (after build)")
-        block = job[step_start:step_end]
-        stages = re.search(r"for stage in ([a-z ]+); do", block)
-        self.assertIsNotNone(stages, block)
-        writing_stages = [stage for stage in academy.STAGES if stage != "audit"]
-        self.assertEqual(stages.group(1).split(), writing_stages)
-        self.assertIn('--stage audit --fetch', block)
-        self.assertLess(step_start, job.index("git add --"))
+        producers = (
+            "scripts.datasets.build_hero_rankings",
+            "scripts.datasets.build_hero_enrichment",
+            "scripts.datasets.build_academy_assets",
+            "scripts.datasets.build_image_assets",
+        )
+        validated = job.index("Validate bundled assets (after build)")
+        positions = [job.index(f"python3 -m {script}") for script in producers]
+        self.assertEqual(positions, sorted(positions), "producers run out of pipeline order")
+        self.assertLess(positions[-1], validated)
+        self.assertLess(validated, job.index("git add --"))
+        # The stage selection lives in the scripts, not in the workflow.
+        self.assertNotIn("--stage", job)
+        self.assertEqual(job.count("python3 -m scripts.datasets."), len(producers))
 
     def test_workflow_declares_the_merged_dataset_task(self):
         # Academy (and image) updates are part of the merged update_datasets task;

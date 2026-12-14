@@ -397,8 +397,11 @@ def positive_seconds(value: str) -> float:
     """Parse a bounded timeout; a bad value is a usage error."""
     try:
         seconds = int(value)
-    except ValueError as error:
+    except (TypeError, ValueError) as error:
         raise ValueError("Expected positive whole seconds.") from error
+    if isinstance(value, float) and not value.is_integer():
+        # `int(1.5)` is 1; a truncating timeout is a typo, not an instruction.
+        raise ValueError("Expected positive whole seconds.")
     if not 1 <= seconds <= 86_400:
         raise ValueError("Timeout must be between 1 and 86400 seconds.")
     return seconds
@@ -461,6 +464,9 @@ def _options(
     """Validate one run's inputs. Every message here is a usage error the caller reports as exit 2."""
     selected = select_checks(only) if only else set(CHECKS)
     selected -= select_checks(skip)
+    # The whole-run timeout arrives as a keyword argument now, so a value that used to be
+    # rejected by argparse (`--timeout 0`, `1.5`) must still be rejected here.
+    timeout = positive_seconds(timeout)
     timeouts: dict[str, float] = {}
     for entry in check_timeout:
         name, separator, value = entry.partition("=")
@@ -487,8 +493,11 @@ def _options(
         if fetch_skill:
             validate_skill(*skill_args)
     source_mode = add_source or list_skills or get_skill
+    # The base is what the diff checks compare against. Bare `python3 -m scripts.ci.review`
+    # reviews the working tree against the merge base with main, which is the question a
+    # pre-PR review asks; REVIEW_BASE overrides it for a different baseline.
     if not (list_checks or check_tools or source_mode) and not base:
-        raise ValueError("--base is required for review and dry-run modes.")
+        base = os.environ.get("REVIEW_BASE", "").strip() or "origin/main"
     return Options(
         base=base, selected=frozenset(selected), timeouts=timeouts, timeout=timeout,
         fail_fast=fail_fast, offline=offline, format=format, output_dir=output_dir,
@@ -780,3 +789,6 @@ def install(tool: str, version: str, *, timeout: int, offline: bool = False) -> 
         if temporary is not None:
             temporary.unlink(missing_ok=True)
         lock.unlink(missing_ok=True)
+
+if __name__ == "__main__":
+    raise SystemExit(run())

@@ -31,15 +31,15 @@ Consumed **only** by `scripts/` producers at build time ([`pipeline.md`](pipelin
 | Group | Endpoint | Producer stage | Output |
 |---|---|---|---|
 | Heroes | `GET /api/heroes/rank` (all ranks, 7 days) | `build_hero_rankings.py` | `heroes/ranking.json` → `rankings` |
-| Heroes | `/api/heroes/{id}`, `/api/heroes/{id}/skill-combos` | `build_hero_enrichment.py --stage detail` | `heroes/skills.json` (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`) |
-| Heroes | `/api/heroes/{id}/stats`, `/api/heroes/{id}/counters` | `--stage matchups` | `heroes/synergies.json` (measured `counters` / `counteredBy` / `synergies`, `winRateDelta`, provenance) |
-| Heroes | `/api/heroes/{id}/trends` | `--stage trends` | `heroes/ranking.json` rows (`trendDays`, `patchTrend`) |
-| Heroes | `/api/heroes`, `/api/heroes/positions`, `/api/heroes/{id}/relations` | `--stage audit` and validator cross-checks | nothing written |
+| Heroes | `/api/heroes/{id}`, `/api/heroes/{id}/skill-combos` | `detail` stage of `build_hero_enrichment.py` | `heroes/skills.json` (`skills[].skillId/cdCost/tags`, `skillOrder`, `combos`) |
+| Heroes | `/api/heroes/{id}/stats`, `/api/heroes/{id}/counters` | `matchups` stage of `build_hero_enrichment.py` | `heroes/synergies.json` (measured `counters` / `counteredBy` / `synergies`, `winRateDelta`, provenance) |
+| Heroes | `/api/heroes/{id}/trends` | `trends` stage of `build_hero_enrichment.py` | `heroes/ranking.json` rows (`trendDays`, `patchTrend`) |
+| Heroes | `/api/heroes`, `/api/heroes/positions`, `/api/heroes/{id}/relations` | `audit` stage of `build_hero_enrichment.py` and validator cross-checks | nothing written |
 | Heroes — **not used** | `/api/heroes/{id}/compatibility` (byte-identical to `stats`) | — | — |
-| Academy | `/api/academy/meta/version`, `/roles`, `/spells`, `/emblems` | `build_academy_assets.py --stage reference` | `academy/reference.json` |
-| Academy | `/api/academy/equipment`, `/api/academy/equipment/expanded` | `--stage equipment` | `academy/equipment.json` |
-| Academy | `/api/academy/heroes/{id}/lane`, `/heroes/{id}/builds?lane=`, `/heroes/{id}/win-rate/timeline` | `--stage heroes` | `heroes/academy.json` |
-| Academy | `/api/academy/heroes/catalog` | `--stage audit` | nothing written |
+| Academy | `/api/academy/meta/version`, `/roles`, `/spells`, `/emblems` | `reference` stage of `build_academy_assets.py` | `academy/reference.json` |
+| Academy | `/api/academy/equipment`, `/api/academy/equipment/expanded` | `equipment` stage of `build_academy_assets.py` | `academy/equipment.json` |
+| Academy | `/api/academy/heroes/{id}/lane`, `/heroes/{id}/builds?lane=`, `/heroes/{id}/win-rate/timeline` | `heroes` stage of `build_academy_assets.py` | `heroes/academy.json` |
+| Academy | `/api/academy/heroes/catalog` | `audit` stage of `build_academy_assets.py` | nothing written |
 | Academy — **not used** | `/api/academy/heroes`, `/heroes/{id}/stats`, `/counters`, `/teammates`, `/trends` (duplicate the Heroes list endpoints) | — | — |
 | Academy — **excluded** | `/api/academy/ranks`, `/ranks/{rank_id}` | removed from the app on request; the validator refuses a leftover file | — |
 

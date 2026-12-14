@@ -693,41 +693,25 @@ def manifest_orphans(assets_dir: Path, manifest: Mapping[str, Any], families: Se
 
 
 # --------------------------------------------------------------------------- #
-# CLI
+# The script's job
 # --------------------------------------------------------------------------- #
 
 
-@dataclass(frozen=True)
-class ImageOptions:
-    """The inputs one run needs; a plain record, not a parser."""
-
-    stage: str
-    fetch: bool
-    input_dir: Path | None
-    assets_dir: Path
-    dry_run: bool
-
-
-def run(stage: str = "all", fetch: bool = False, input_dir: Path | None = None,
+def run(stage: str = "all", input_dir: Path | None = None,
         assets_dir: Path = ASSETS, dry_run: bool = False) -> int:
-    """Run the selected stage; 0 written (or nothing to do), 1 aborted.
+    """Build the bundled image datasets from the API's icon URLs; 0 written, 1 aborted.
 
-    A missing or contradictory source is a `ValueError`: the caller decides whether that is a
-    usage error (the dispatcher exits 2) or a programming mistake (a traceback).
+    ``all`` builds every family. ``input_dir`` replays captured responses instead of fetching
+    (tests, offline comparisons); ``dry_run`` reports without writing.
     """
-    options = ImageOptions(stage=stage, fetch=fetch, input_dir=input_dir, assets_dir=assets_dir, dry_run=dry_run)
-
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if options.fetch and options.input_dir:
-        raise ValueError("--fetch and --input-dir are mutually exclusive")
-    if not options.fetch and not options.input_dir:
-        raise ValueError("choose --fetch (live) or --input-dir <captures> (replay)")
-
-    assets_dir = Path(options.assets_dir)
-    families = tuple(FAMILY_DIRS) if options.stage == "all" else (options.stage,)
+    assets_dir = Path(assets_dir)
+    families = tuple(FAMILY_DIRS) if stage == "all" else (stage,)
+    if stage != "all" and stage not in FAMILY_DIRS:
+        raise ValueError(f"unknown stage: {stage}")
 
     def build_and_check() -> int:
-        source = CapturedSource(Path(options.input_dir)) if options.input_dir else LiveSource()
+        source = CapturedSource(Path(input_dir)) if input_dir else LiveSource()
         manifest = load_manifest(manifest_path(assets_dir))
         catalog_ids = _catalog_item_ids(assets_dir / "catalog" / "items.json") if "items" in families else None
         targets = collect_targets(source, families, catalog_item_ids=catalog_ids)
@@ -736,10 +720,10 @@ def run(stage: str = "all", fetch: bool = False, input_dir: Path | None = None,
             targets,
             assets_dir,
             transport=image_http_get,
-            dry_run=options.dry_run,
+            dry_run=dry_run,
             manifest=manifest,
         )
-        if options.dry_run:
+        if dry_run:
             return 0
         # Self-check before the post-build validator runs: a manifest that disagrees
         # with the bytes on disk, or a leftover file no entry claims, used to surface
@@ -768,3 +752,6 @@ def run(stage: str = "all", fetch: bool = False, input_dir: Path | None = None,
     except RoneError as exc:
         LOGGER.error("%s", exc)
         return 1
+
+if __name__ == "__main__":
+    raise SystemExit(run())

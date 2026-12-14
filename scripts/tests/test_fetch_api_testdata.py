@@ -15,7 +15,6 @@ from unittest import mock
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.__main__ import main as cli
 from scripts.datasets import fetch_api_testdata as crawler
 from scripts.datasets.rone_client import RoneError
 
@@ -72,19 +71,6 @@ class ParseTests(unittest.TestCase):
     def test_default_hero_ids_are_the_study_set(self) -> None:
         # Suyou, Yu Zhong, Julian, Lukas, Hirara
         self.assertEqual(crawler.DEFAULT_HERO_IDS, (126, 95, 116, 127, 133))
-
-    def test_hero_ids_are_parsed_and_validated_once(self) -> None:
-        """The ids are the dispatcher's business now: one parser, one set of rules."""
-        from scripts import __main__ as entry
-
-        self.assertEqual(entry._hero_ids("126, 95,116"), (126, 95, 116))
-        for bad in ("126,126", "abc", " , ", "0"):
-            with self.subTest(value=bad), self.assertRaises(Exception):
-                entry._hero_ids(bad)
-
-
-class EndpointPathTests(unittest.TestCase):
-    """Guards the routing mistake that failed the first crawl (HTTP 404)."""
 
     def test_teammates_is_an_academy_route_not_a_heroes_route(self) -> None:
         # GET /api/heroes/<id>/teammates is 404; the route is
@@ -243,47 +229,29 @@ class LoggingTests(unittest.TestCase):
         self.assertEqual(len(writer.files), 3)
 
 
-class MainTests(unittest.TestCase):
+class ScriptTests(unittest.TestCase):
+    """The script's own job: log at INFO, crawl, and report the outcome as an exit code."""
+
     def test_logging_is_verbose_by_default(self) -> None:
         with (
             mock.patch.object(crawler.logging, "basicConfig") as basic,
             mock.patch.object(crawler, "crawl", return_value=([], 0)),
         ):
-            cli(["fetch-api-testdata"])
+            crawler.run()
         self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.INFO)
 
-    def test_quiet_flag_reduces_logging_to_warnings_and_errors(self) -> None:
-        with (
-            mock.patch.object(crawler.logging, "basicConfig") as basic,
-            mock.patch.object(crawler, "crawl", return_value=([], 0)),
-        ):
-            cli(["fetch-api-testdata", "-q"])
-        self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.WARNING)
-
-    def test_verbose_flag_asks_for_debug_detail(self) -> None:
-        with (
-            mock.patch.object(crawler.logging, "basicConfig") as basic,
-            mock.patch.object(crawler, "crawl", return_value=([], 0)),
-        ):
-            cli(["fetch-api-testdata", "-v"])
-        self.assertEqual(basic.call_args.kwargs["level"], crawler.logging.DEBUG)
-
-    def test_main_returns_zero_after_a_successful_crawl(self) -> None:
+    def test_run_returns_zero_after_a_successful_crawl(self) -> None:
         with mock.patch.object(crawler, "crawl", return_value=([], 3)) as crawl:
-            code = cli(["fetch-api-testdata", "--out", "test", "--heroes", "126", "--only", "roster"])
+            code = crawler.run(out="test", heroes=(126,), only="roster")
         self.assertEqual(code, 0)
         _out_root, hero_ids, sections, _fetch = crawl.call_args.args
         self.assertEqual(hero_ids, (126,))
         self.assertEqual(sections, ("roster",))
 
-    def test_main_returns_one_when_a_required_endpoint_fails(self) -> None:
+    def test_run_returns_one_when_a_required_endpoint_fails(self) -> None:
         with mock.patch.object(crawler, "crawl", side_effect=RoneError("boom")):
-            code = cli(["fetch-api-testdata"])
+            code = crawler.run()
         self.assertEqual(code, 1)
-
-    def test_main_rejects_a_malformed_hero_list(self) -> None:
-        with self.assertRaises(SystemExit):
-            cli(["fetch-api-testdata", "--heroes", "126,abc"])
 
 
 if __name__ == "__main__":

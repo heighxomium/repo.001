@@ -27,31 +27,30 @@ The split is deliberate: **the network side of the pipeline lives in Python, on 
 | | `audit` | Academy `heroes/catalog` | nothing — id parity report |
 | `sync_cdn_assets.py` | — | local assets directory | copies `*.json` into a checkout of `heighxomium/repo.cdn` under `repo.001/datasets/`; never binaries, never outside the prefix |
 | `validate_assets.py` | — | bundled assets | offline checks (§3); exit status is the gate |
-| `hardening_lanes.py` | `list`, `verify-apk` | release APK, R8 mapping | hardening gate — see [`hardening.md`](hardening.md) |
+| `hardening_lanes.py` | `run()` (verify), `list_lanes()` | release APK, R8 mapping | hardening gate — see [`hardening.md`](hardening.md) |
 
 Every producer writes through the same two shared modules, so the rules cannot drift between scripts:
 
 - **`rone_client.py`** — the only HTTP code: documented HTTPS hosts only (primary `arena.fastapicloud.dev/api`, mirror `arena.rone.dev/api`), a `User-Agent` naming the tool (`MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact via repository)` — Rone asks for a contact address in it, see [`links.md` §4](links.md#4-attribution-obligations)), bounded response bodies, bounded retries that honour `Retry-After` (429 and 503 are retried), 503 failover to the alternate base **read from the body's `alternative_endpoint`** when it names a documented host, redirects restricted to the documented hosts, and a throttle inside the published 50 requests / 10 s per-IP limit. Transport and sleep are injectable, so the unit tests run offline.
 - **`rone_assets.py`** — the sidecar contract: an envelope (`version`, `updated`, container array), records joined to the catalogue by numeric id, deterministic serialisation (sorted keys, fixed float formatting), and atomic replacement (write to a temp file in the same directory, then rename). A failed stage leaves the previous file untouched. Field validators raise the same error type as the client; a writer refuses to edit a document it does not understand.
 
-Flags the producers accept (not every script has every one): `--fetch` (network; without it the script only reports what it would change), `--input-json` / `--input-dir` (replay a captured response), `--dry-run`, `--api-base`, `--assets-dir`, `--roster`, `--output`; `--stage` selects the stage where a script has more than one. `--help` lists the exact set.
+A producer is a step, not a command: it takes no flags and runs every stage it owns, in order, in one pass. The stages exist as functions on the module (`STAGES`, and one `stage_*` per entry), so a single stage can be re-run by importing it — that is a debugging move, not an interface. Inputs that used to be flags are now either the module's defaults or environment variables (`MLBB_ASSETS_DIR`, `PUBLISH_MODE`, `PROBE`, …), and the workflow decides *when* a producer runs.
 
 ## 2. Running a refresh
 
 **Laptop** (repo root, Python 3.12, no extra packages):
 
 ```bash
-python3 -m scripts build-hero-rankings --fetch                 # rankings block
-python3 -m scripts build-hero-enrichment --stage detail   --fetch
-python3 -m scripts build-hero-enrichment --stage matchups --fetch
-python3 -m scripts build-hero-enrichment --stage trends   --fetch
-python3 -m scripts build-hero-enrichment --stage audit    --fetch   # report only
-python3 -m scripts build-academy-assets  --stage reference --fetch
-python3 -m scripts build-academy-assets  --stage equipment --fetch
-python3 -m scripts build-academy-assets  --stage heroes    --fetch
-python3 -m scripts validate-assets                               # must pass before committing
-python3 -m unittest discover -s scripts/tests -p "test_*.py"           # tooling tests
+python3 -m scripts.datasets.build_hero_rankings     # rankings block
+python3 -m scripts.datasets.build_hero_enrichment   # detail, matchups, trends, audit
+python3 -m scripts.datasets.build_academy_assets    # reference, equipment, build paths, tables
+python3 -m scripts.datasets.build_image_assets      # icons (+ icons/manifest.json)
+python3 -m scripts.validation.validate_assets       # must pass before committing
+python3 -m unittest discover -s scripts/tests -p "test_*.py"   # tooling tests
 ```
+
+Each line is one step and does its whole job; there is nothing to pass. These are the same four
+commands the `assets` stage of `release.yml` runs, in the same order.
 
 Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push triggers the CDN sync (§4).
 
@@ -61,12 +60,12 @@ Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.jso
 |---|---|---|
 | `assets` | the datasets: tooling tests, the validator, the producer stages, the commit to `main`, and the JSON mirror to `repo.cdn` | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets`; the mirror on a push that changed JSON datasets |
 | `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs, or a dispatch with `ci_and_sync_cdn` |
-| `build` | the app built, hardening included: debug APK always, release APK + AAB and the `hardening-lanes verify-apk` gate on a publish run | after `ci` succeeded |
+| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | after `ci` succeeded |
 | `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | only a dispatch with `publish_release` |
 
 A stage that fails stops the pipeline: an invalid dataset cannot reach an app build, and an app that fails its tests or its hardening gate cannot reach a release page. Every dispatch input is off by default, so a bare dispatch tests and publishes nothing.
 
-Publishing is refused rather than approximated: `release` exits non-zero unless the upload keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD`/`KEY_PASSWORD`/`KEY_ALIAS`) is configured, because the committed keystore is the public test key and a test-signed APK must never ship ([`hardening.md` §6](hardening.md#6-release-checklist)). With the real certificate pinned (`EXPECTED_CERT_SHA256`), `verify-apk --require-signer-pin` joins the gate. Local version overrides are documented in [setup.md](setup.md#release-version-inputs).
+Publishing is refused rather than approximated: `release` exits non-zero unless the upload keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD`/`KEY_PASSWORD`/`KEY_ALIAS`) is configured, because the committed keystore is the public test key and a test-signed APK must never ship ([`hardening.md` §6](hardening.md#6-release-checklist)). With the real certificate pinned (`EXPECTED_CERT_SHA256` set), `hardening_lanes` requires the signer pin on top of the lane checks. Local version overrides are documented in [setup.md](setup.md#release-version-inputs).
 
 ## 3. Validator (`validate_assets.py`)
 
@@ -83,13 +82,13 @@ Offline, deterministic, run on laptop, in the `assets`, `ci` and `build` stages.
 - the five lanes' shared guide blocks (`meta.objectives`, `meta.battle_spells`, `meta.objective_timers`, `meta.how_to_use`) diverging from each other: a patch that moves the Turtle cap or rewords Lord's reward changes every lane at once, so those copies are diffed leaf by leaf and up to four differing paths are named;
 - `heroes/ranking.json` tier snapshot or `rankings` rows that do not resolve against the hero catalogue;
 - when present: Rone enrichment keys that are not measured (`winRateDelta` must come from a measured sample, `combos`, `skillOrder` well-formed);
-- provider-credit drift ([`links.md`](links.md) §4): an asset field that names Rone but is not the sentence in `scripts/datasets/rone_assets.py`, a superseded wording surviving **anywhere** in the assets (a list element counts), a producer that restates the sentence instead of importing it, a consolidated `strings.xml` credit block that drifts / stops naming MLBBDex, the wiki or CC BY-SA / loses the `api_source_link` label, or **any other** string resource that names the provider. `scripts/datasets/sync_attribution.py` fixes the asset side; it is idempotent and rewrites nothing else in a file. `--strings-xml PATH` points the credit rules at a copy (the test harness uses it).
+- provider-credit drift ([`links.md`](links.md) §4): an asset field that names Rone but is not the sentence in `scripts/datasets/rone_assets.py`, a superseded wording surviving **anywhere** in the assets (a list element counts), a producer that restates the sentence instead of importing it, a consolidated `strings.xml` credit block that drifts / stops naming MLBBDex, the wiki or CC BY-SA / loses the `api_source_link` label, or **any other** string resource that names the provider. `scripts/datasets/sync_attribution.py` fixes the asset side; it is idempotent and rewrites nothing else in a file. `MLBB_STRINGS_XML` points the credit rules at a copy (the test harness uses it); `MLBB_ASSETS_DIR` does the same for the asset tree.
 
 Warnings (do not fail) — on the current bundled generation there are two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the UI renders the tinted-tile fallback). The relation-spelling and shared-guide-fact rules report nothing: the bundled generation is clean on both. The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
 
 ## 4. CDN mirror
 
-`heighxomium/repo.cdn` (`main`) is a public repository that mirrors the validated JSON datasets under `repo.001/datasets/<same path as assets>`. `sync_cdn_assets.py --source app/src/main/assets --target-repo <checkout> --prefix repo.001/datasets --print-commit-message` copies only `*.json`, prunes empty directories and deletions strictly inside the prefix, and prints a commit message; the workflow commits and pushes with `secrets.CDN_SYNC_TOKEN` (a fine-grained token scoped to `repo.cdn`, Contents read/write). The job is serialised (`concurrency: sync-cdn`). Images are **not** mirrored — a generation is JSON only, so portraits and emblems always come from the APK.
+`heighxomium/repo.cdn` (`main`) is a public repository that mirrors the validated JSON datasets under `repo.001/datasets/<same path as assets>`. `python3 -m scripts.delivery.sync_cdn_assets` runs with its own defaults — the bundled `app/src/main/assets` as the source, a `cdn/` checkout beside this repository, and the `repo.001/datasets` prefix — copies only `*.json`, prunes empty directories and deletions strictly inside the prefix, and prints a commit message on stdout; the workflow commits and pushes with `secrets.CDN_SYNC_TOKEN` (a fine-grained token scoped to `repo.cdn`, Contents read/write). The job is serialised (`concurrency: sync-cdn`). Images are **not** mirrored — a generation is JSON only, so portraits and emblems always come from the APK.
 
 ### 4.1 Android release distribution
 

@@ -33,7 +33,8 @@ Checks (offline, no network):
     five lanes: the overlay reads them per lane, so a drift changes the tracker by role
   - Warns when a guide declares meta.latest=true but is pinned to an older patch
 
-Run: python3 -m scripts validate-assets [--assets-dir PATH] [--strings-xml PATH]
+Run: python3 -m scripts.validation.validate_assets
+     (MLBB_ASSETS_DIR / MLBB_STRINGS_XML select another tree)
 Exit 0 = pass, 1 = fail (prints each failure; warnings never fail the run).
 """
 import ast
@@ -1691,3 +1692,11 @@ if failures:
     _FAILED = True
 else:
     print(f"\nAll checks passed ({len(warnings)} warning(s)).")
+
+def run() -> int:
+    """The step: validate the bundled tree and report the outcome as an exit code."""
+    return validate()
+
+
+if __name__ == "__main__":
+    raise SystemExit(run())

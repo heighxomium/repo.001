@@ -201,7 +201,15 @@ def check(rebuild_body: bytes) -> int:
 
 
 def run(*, build: bool = False, print_body: bool = False, deploy: bool = False) -> int:
-    """Bundle, then build/write/compare/deploy-print; see the module docstring for the contract."""
+    """Build the deployable bundle, then report drift against what is deployed.
+
+    Run with no arguments to do the script's whole job: write ``build/private-dataset/
+    dataset-delivery.ts`` (deterministic for a given esbuild version and input, so two runs
+    parse to the same bytes) and, when the service credentials are in the environment,
+    compare it with the deployed body. Without credentials it still builds and says so,
+    because building is the half that works offline. ``build``/``print_body``/``deploy`` stay
+    for a library caller that wants only one half.
+    """
     try:
         if build:
             path = bundle()
@@ -216,11 +224,20 @@ def run(*, build: bool = False, print_body: bool = False, deploy: bool = False) 
             print(
                 f"\ndeploy {FUNCTION_SLUG}: {len(body)} bytes, sha256 {digest(body)}\n"
                 "This script cannot call the connector; deploy this exact body through it, then\n"
-                "run `python3 -m scripts deploy-private-dataset --check` to confirm zero drift.",
+                "run this script again to confirm zero drift.",
                 file=sys.stderr,
             )
+            return EXIT_MATCH
+        path = bundle()
+        print(f"built {path.relative_to(ROOT)} ({path.stat().st_size} bytes)")
+        if not (os.environ.get("SUPABASE_URL", "").strip() and os.environ.get("SUPABASE_SECRET_KEY", "").strip()):
+            print("no SUPABASE_URL/SUPABASE_SECRET_KEY in the environment; the drift check did not run",
+                  file=sys.stderr)
             return EXIT_MATCH
         return check(body)
     except DeployError as error:
         print(f"error: {error}", file=sys.stderr)
         return EXIT_UNKNOWN
+
+if __name__ == "__main__":
+    raise SystemExit(run())

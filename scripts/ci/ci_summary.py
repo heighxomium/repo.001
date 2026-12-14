@@ -260,3 +260,6 @@ def run(repo_root: Path | None = None, output: Path | None = None) -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(markdown, encoding="utf-8")
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

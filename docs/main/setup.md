@@ -10,7 +10,7 @@
 | CMake | 3.22.1 | same |
 | Gradle | 9.3.1 | via the committed wrapper (`./gradlew`) — do not use a system Gradle |
 | Python | 3.12, standard library only | `scripts/` producers, validator, tooling tests (not needed to build the APK) |
-| `apkanalyzer` (cmdline-tools) | latest | optional; `hardening_lanes.py verify-apk` skips the `debuggable` check without it |
+| `apkanalyzer` (cmdline-tools) | latest | optional; `hardening_lanes.py` skips the `debuggable` check without it |
 
 Android Studio (any release that supports AGP 9.1) or the command line both work. `local.properties` must point at the SDK (`sdk.dir=…`); it is git-ignored. `gradle.properties` sets `-Xmx4g`, parallel execution, configuration cache and 4 workers — lower them on a small machine.
 
@@ -47,7 +47,7 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 | `KEY_ALIAS` | defaults to `upload` |
 | `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. Derive it with `keytool -list -v -keystore <jks> -alias <alias> \| awk -F': ' '/SHA256:/{print $2}' \| tr -d ':' \| tr -d ' '` |
 
-Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` release job is gone; its replacement is the `release` stage, which publishes only after `ci`, `build` and `hardening-lanes verify-apk` have passed and refuses to run without the upload keystore (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`). It never signs with the committed test key. Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
+Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` release job is gone; its replacement is the `release` stage, which publishes only after `ci`, `build` and the hardening step have passed and refuses to run without the upload keystore (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`). It never signs with the committed test key. Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
 
 `CDN_SYNC_TOKEN` is used only for the separate public JSON dataset sync. Optional private CI diagnostic artifacts remain opt-in; they are not production release publication.
 
@@ -78,12 +78,11 @@ These commands build locally; signing still uses the documented local test-key f
 
 ```bash
 python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, CDN sync, review harness, sentinel
-python3 -m scripts validate-assets                        # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
+python3 -m scripts.validation.validate_assets            # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
-python3 -m scripts hardening-lanes list                  # lane table
-python3 -m scripts hardening-lanes verify-apk app/build/outputs/apk/release/<apk> \
-    --mapping app/build/outputs/mapping/release/mapping.txt --report build/hardening/report.json
+python3 -c "from scripts.security.hardening_lanes import list_lanes; list_lanes()"   # lane table
+python3 -m scripts.security.hardening_lanes              # verify the release APK (uses the mapping/report if present)
 ```
 
 The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../temp/history.md#archive-technical-decisions) records how a check that cannot run is reported instead.
@@ -118,13 +117,14 @@ Settings → Game datasets → update downloads the current generation from the 
 | Release APK crashes at launch on an honest phone | the sentinel aborted: the APK was re-signed or renamed after build, or `EXPECTED_CERT_SHA256` does not match the installed certificate (Play App Signing re-signs — pin the app-signing certificate) |
 | Settings reads *Modified copy* | same as above; it is the diagnostic for a signer mismatch |
 | Overlay does not appear | "Display over other apps" is off, or the OEM killed the foreground service — enable autostart / disable battery optimisation for the app |
-| `verify-apk` warns that the `debuggable` check was skipped | `apkanalyzer` is not installed; CI installs `cmdline-tools;latest` before the gate |
+| The hardening step warns that the `debuggable` check was skipped | `apkanalyzer` is not installed; CI installs `cmdline-tools;latest` before the gate |
 | Gradle OOM | raise `-Xmx` in `gradle.properties` or disable parallel workers |
-| A stage of the dataset refresh failed in CI | the stage is a warning and its file is left untouched; re-run the dispatch or run the stage locally with `--fetch` ([`pipeline.md`](pipeline.md)) |
+| A stage of the dataset refresh failed in CI | the step is a warning and its file is left untouched; re-run the dispatch, or run the step locally ([`pipeline.md`](pipeline.md)) |
 
 ## Local pre-PR scanning
 
-Run `python3 -m scripts review --base <explicit-local-revision>` after explicitly installing
+Run `python3 -m scripts.ci.review` (with `REVIEW_BASE=<revision>` if you want a baseline other
+than `origin/main`) after explicitly installing
 and activating the pinned scanner environment. This uses no GitHub Actions minutes
 and does not sign, publish or deploy. Setup, exit codes, coverage limits and optional
 commit-pinned Drafnir fetching: [`tooling/review/README.md`](../../tooling/review/README.md).

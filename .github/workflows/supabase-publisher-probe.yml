@@ -21,7 +21,7 @@ jobs:
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: python3 -m scripts probe-storage publisher
+        run: PROBE=publisher python3 -m scripts.probes.storage_probes
       - name: Probe synthetic generation staging and cleanup
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -29,7 +29,7 @@ jobs:
         # always retrievable; the step still fails on the probe's exit code.
         run: |
           set -o pipefail
-          python3 -m scripts probe-storage staging 2>&1 | tee "$RUNNER_TEMP/staging-probe.log"
+          PROBE=staging python3 -m scripts.probes.storage_probes 2>&1 | tee "$RUNNER_TEMP/staging-probe.log"
 
       - name: Summarise the staging probe
         if: always()
@@ -53,4 +53,4 @@ jobs:
       - name: Probe the delivery endpoint's refusals
         env:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: python3 -m scripts probe-delivery endpoint
+        run: PROBE=endpoint python3 -m scripts.probes.delivery_probes

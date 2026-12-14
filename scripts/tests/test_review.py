@@ -17,7 +17,6 @@ import zipfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from scripts.__main__ import main as cli
 from scripts.ci import review
 
 
@@ -131,75 +130,79 @@ class ReviewTests(unittest.TestCase):
     def test_setup_error_does_not_run_scanners(self):
         with patch.object(review, "comparison", side_effect=ValueError), \
                 patch.object(review, "scanner_checks") as scanners, contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(cli(["review", "--base", "missing"]), 2)
+            self.assertEqual(review.run(base="missing"), 2)
         scanners.assert_not_called()
 
 
-def options(arguments: list[str]):
-    """Parse a review command through the dispatcher, then validate it the way the command does.
+def options(**kwargs):
+    """Validate one review's inputs the way the script does, without a command line.
 
-    Two stages on purpose: argparse owns the flags (scripts/__main__.py), review owns the rules
-    that need more than one flag to check. These tests cover both.
+    The script takes keyword arguments now, so the rules that used to be split between
+    argparse and review live in one place: review's own validator.
     """
-    from scripts import __main__ as entry
-
-    namespace = entry.build_parser().parse_args(["review", *arguments])
-    values = {name: value for name, value in vars(namespace).items()
-              if name not in {"handler", "command"}}
-    return review._options(**values)
+    return review._options(**kwargs)
 
 
-class ReviewCliTests(unittest.TestCase):
-    def parse_error(self, arguments):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises((SystemExit, ValueError)) as error:
-            options(arguments)
-        if isinstance(error.exception, SystemExit):
-            self.assertEqual(error.exception.code, 2)
+class ReviewOptionTests(unittest.TestCase):
+    def parse_error(self, settings):
+        with self.assertRaises(ValueError):
+            options(**settings)
 
     def test_list_and_tool_modes_need_no_base(self):
-        self.assertTrue(options(["--list-checks"]).list_checks)
-        self.assertTrue(options(["--check-tools"]).check_tools)
-        self.parse_error([])
-        self.parse_error(["--dry-run"])
+        self.assertTrue(options(list_checks=True).list_checks)
+        self.assertTrue(options(check_tools=True).check_tools)
+        self.assertIsNone(options(list_checks=True).base)
+
+    def test_a_bare_run_reviews_against_origin_main(self):
+        # The step a developer runs by hand ("what did I break before I open a PR?") must not
+        # need any input at all; REVIEW_BASE exists for a different baseline in CI.
+        self.assertEqual(options().base, "origin/main")
+        self.assertEqual(options(dry_run=True).base, "origin/main")
+        self.assertEqual(options(base="HEAD").base, "HEAD")
+        with patch.dict(os.environ, {"REVIEW_BASE": "origin/release"}):
+            self.assertEqual(options().base, "origin/release")
+        with patch.dict(os.environ, {"REVIEW_BASE": "  "}):
+            self.assertEqual(options().base, "origin/main")
 
     def test_selection_is_explicit_repeatable_and_validated(self):
-        args = options(["--base", "HEAD", "--only", "ruff,assets", "--only", "node-tests"])
+        args = options(base="HEAD", only=["ruff,assets", "node-tests"])
         self.assertEqual(args.selected, {"ruff", "assets", "node-tests"})
-        self.assertNotIn("semgrep", options(["--base", "HEAD", "--skip", "semgrep"]).selected)
-        self.parse_error(["--base", "HEAD", "--only", "unknown"])
-        self.parse_error(["--base", "HEAD", "--only", "ruff,"])
-        self.parse_error(["--base", "HEAD", "--only", "ruff", "--skip", "assets"])
-        self.parse_error(["--bas", "HEAD"])
+        self.assertNotIn("semgrep", options(base="HEAD", skip=["semgrep"]).selected)
+        self.parse_error({"base": "HEAD", "only": ["unknown"]})
+        self.parse_error({"base": "HEAD", "only": ["ruff,"]})
+        # A narrowing pair, not a conflict: `skip` subtracts from `only`.
+        self.assertEqual(options(base="HEAD", only=["ruff,assets"], skip=["assets"]).selected, {"ruff"})
 
     def test_timeout_overrides_are_bounded_and_unique(self):
-        args = options(["--base", "HEAD", "--timeout", "120", "--check-timeout", "assets=10"])
+        args = options(base="HEAD", timeout=120, check_timeout=["assets=10"])
         self.assertEqual(args.timeouts, {"assets": 10})
-        for extra in (
-            ["--timeout", "0"], ["--timeout", "86401"], ["--timeout", "1.5"],
-            ["--check-timeout", "other=2"], ["--check-timeout", "ruff=-1"],
-            ["--check-timeout", "ruff=2", "--check-timeout", "ruff=3"],
+        for settings in (
+            {"timeout": 0}, {"timeout": 86401}, {"timeout": 1.5},
+            {"check_timeout": ["other=2"]}, {"check_timeout": ["ruff=-1"]},
+            {"check_timeout": ["ruff=2", "ruff=3"]},
         ):
-            self.parse_error(["--base", "HEAD", *extra])
+            self.parse_error({"base": "HEAD", **settings})
 
     def test_conflicting_fetch_modes_fail_before_any_execution(self):
-        fetch = ["--fetch-skill", "--skill-source", "https://github.com/o/r",
-                 "--skill-ref", "a" * 40, "--skill-name", "skill"]
-        self.parse_error(["--base", "HEAD", "--offline", *fetch])
-        self.parse_error(["--check-tools", *fetch])
-        self.parse_error(["--base", "HEAD", "--fetch-skill"])
-        self.parse_error(["--base", "HEAD", "--skill-name", "skill"])
-        self.parse_error(["--base", "HEAD", *fetch[:-3], "main", "--skill-name", "skill"])
+        fetch = {"base": "HEAD", "fetch_skill": True, "skill_source": "https://github.com/o/r",
+                 "skill_ref": "a" * 40, "skill_name": "skill"}
+        self.parse_error({**fetch, "offline": True})
+        self.parse_error({**fetch, "check_tools": True})
+        self.parse_error({"base": "HEAD", "fetch_skill": True})
+        self.parse_error({"base": "HEAD", "skill_name": "skill"})
+        self.parse_error({"base": "HEAD", "fetch_skill": True, "skill_source": "https://github.com/o/r",
+                          "skill_name": "skill"})
 
     def test_list_checks_never_launches_processes(self):
         with patch.object(review, "invoke") as invoke, patch.object(review, "comparison") as comparison, \
                 contextlib.redirect_stdout(io.StringIO()) as stdout:
-            self.assertEqual(cli(["review", "--list-checks", "--format", "json"]), 0)
+            self.assertEqual(review.run(list_checks=True, format="json"), 0)
         self.assertEqual(len(json.loads(stdout.getvalue())["checks"]), len(review.CHECKS))
         invoke.assert_not_called()
         comparison.assert_not_called()
 
     def test_partial_and_dry_runs_cannot_pass_as_complete(self):
-        args = options(["--base", "HEAD", "--dry-run", "--only", "ruff"])
+        args = options(base="HEAD", dry_run=True, only=["ruff"])
         with patch.object(review, "invoke") as invoke:
             results = review.execute_checks(args, {}, {})
         invoke.assert_not_called()
@@ -210,7 +213,7 @@ class ReviewCliTests(unittest.TestCase):
         self.assertEqual(review.report_exit([]), 2)
 
     def test_fail_fast_records_remaining_checks_as_skipped(self):
-        args = options(["--base", "HEAD", "--fail-fast"])
+        args = options(base="HEAD", fail_fast=True)
         with patch.object(review, "check", return_value={"name": "diff", "status": "failed"}) as check, \
                 patch.object(review, "scanner_checks") as scanners:
             results = review.execute_checks(args, {"merge_base_sha": "a" * 40}, {})
@@ -220,7 +223,7 @@ class ReviewCliTests(unittest.TestCase):
         self.assertTrue(all(x["status"] == "skipped" for x in results[1:]))
 
     def test_per_check_timeout_reaches_executor(self):
-        args = options(["--base", "HEAD", "--only", "assets", "--check-timeout", "assets=17"])
+        args = options(base="HEAD", only=["assets"], check_timeout=["assets=17"])
         with patch.object(review, "check", return_value={"name": "assets", "status": "passed"}) as check:
             review.execute_checks(args, {"merge_base_sha": "a" * 40}, {})
         self.assertEqual(check.call_args.args[-1], 17)
@@ -263,7 +266,7 @@ class ReviewCliTests(unittest.TestCase):
     def test_json_setup_error_is_machine_readable(self):
         with patch.object(review, "comparison", side_effect=ValueError("private output")), \
                 contextlib.redirect_stdout(io.StringIO()) as stdout:
-            self.assertEqual(cli(["review", "--base", "missing", "--format", "json"]), 2)
+            self.assertEqual(review.run(base="missing", format="json"), 2)
         response = json.loads(stdout.getvalue())
         self.assertEqual(response["exit_code"], 2)
         self.assertNotIn("private output", stdout.getvalue())
@@ -324,17 +327,16 @@ class DrafnirBootstrapTests(unittest.TestCase):
             self.assertEqual(lock.read_text(), "in progress")
 
     def test_source_modes_need_no_base_and_require_pin(self):
-        add = options(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
+        add = options(add_source="https://github.com/o/r", skill_ref="a" * 40)
         self.assertEqual(add.add_source, "https://github.com/o/r")
-        self.assertTrue(options(["--list-skills", "--offline"]).list_skills)
-        get = options(["--get-skill", "skill", "--skill-source", "https://github.com/o/r",
-                                 "--skill-ref", "a" * 40])
+        self.assertTrue(options(list_skills=True, offline=True).list_skills)
+        get = options(get_skill="skill", skill_source="https://github.com/o/r", skill_ref="a" * 40)
         self.assertEqual(get.get_skill, "skill")
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises((SystemExit, ValueError)):
-            options(["--add-source", "https://github.com/o/r", "--offline"])
+        with self.assertRaises(ValueError):
+            options(add_source="https://github.com/o/r", offline=True)
 
     def test_add_source_uses_persistent_drafnir_state(self):
-        args = options(["--add-source", "https://github.com/o/r", "--skill-ref", "a" * 40])
+        args = options(add_source="https://github.com/o/r", skill_ref="a" * 40)
         response = {"ok": True, "provenance": {"commit_sha": "a" * 40, "source_repo": "o/r"},
                     "data": {"skills": [{"skill": "audit"}]}}
         with tempfile.TemporaryDirectory() as temp, patch.object(review, "ROOT", Path(temp)), \
@@ -368,15 +370,15 @@ class ReviewFixRegressionTests(unittest.TestCase):
                 self.assertEqual(process.returncode, 1)
 
     def test_external_skill_is_selected_and_failure_does_not_fall_back(self):
-        args = ["--base", "HEAD", "--format", "json", "--fetch-skill",
-                "--skill-source", "https://github.com/o/r", "--skill-ref", "a" * 40, "--skill-name", "audit"]
+        args = {"base": "HEAD", "format": "json", "fetch_skill": True,
+                "skill_source": "https://github.com/o/r", "skill_ref": "a" * 40, "skill_name": "audit"}
         for passed in (True, False):
             result = {"name": "drafnir", "status": "passed" if passed else "failed",
                       "skill_path": "build/review/external/SKILL.md", "sha256": "b" * 64, "commit_sha": "a" * 40}
             with patch.object(review, "comparison", return_value={"head_sha": "c" * 40, "merge_base_sha": "d" * 40}), \
                     patch.object(review, "execute_checks", return_value=[result]), \
                     patch.object(review, "write_reports"), contextlib.redirect_stdout(io.StringIO()) as stdout:
-                cli(["review", *args])
+                review.run(**args)
             report = json.loads(stdout.getvalue())
             self.assertIn("project_skill", report)
             if passed:

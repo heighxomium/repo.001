@@ -2,6 +2,7 @@
 """Regression tests for validate_assets.py's cross-asset and guide-content checks."""
 import ast
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -44,11 +45,14 @@ class _ValidatorHarness(unittest.TestCase):
         return path
 
     def run_validator(self, strings_xml=None):
-        # The validator is a library now: its entry point is the single dispatcher.
-        command = [sys.executable, "-m", "scripts", "validate-assets", "--assets-dir", str(self.assets_dir)]
+        # The script takes no flags: another tree is selected through the environment, which is
+        # how the workflow's single invocation and this one run the same code.
+        environment = dict(os.environ, MLBB_ASSETS_DIR=str(self.assets_dir))
         if strings_xml is not None:
-            command += ["--strings-xml", str(strings_xml)]
-        return subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True)
+            environment["MLBB_STRINGS_XML"] = str(strings_xml)
+        command = [sys.executable, "-m", "scripts.validation.validate_assets"]
+        return subprocess.run(command, cwd=ROOT, env=environment, check=False,
+                              capture_output=True, text=True)
 
     def assert_passes(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

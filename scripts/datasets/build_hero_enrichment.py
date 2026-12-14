@@ -40,7 +40,6 @@ import json
 import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -851,54 +850,48 @@ def stage_audit(source: Any, roster_path: Path = DEFAULT_ROSTER) -> int:
     return 0
 
 
-@dataclass(frozen=True)
-class EnrichmentOptions:
-    """The inputs one run needs; a plain record, not a parser."""
-
-    stage: str
-    fetch: bool
-    input_dir: Path | None
-    api_base: str
-    assets_dir: Path
-    roster: Path | None
-    dry_run: bool
+WRITE_STAGES = ("detail", "matchups", "trends")
 
 
-def run(stage: str, fetch: bool = False, input_dir: Path | None = None, api_base: str = API_BASES[0],
+def run(stage: str = "all", input_dir: Path | None = None, api_base: str = API_BASES[0],
         assets_dir: Path = ASSETS, roster: Path | None = None, dry_run: bool = False) -> int:
-    """Run the selected stage; 0 written (or nothing to do), 1 aborted.
+    """Enrich the sidecars from the Rone API: the script's whole job, in pipeline order.
 
-    A missing or contradictory source is a `ValueError`: the caller decides whether that is a
-    usage error (the dispatcher exits 2) or a programming mistake (a traceback).
+    ``all`` runs the three writing stages from one source instance — one throttle/retry state,
+    one summary per stage — and finishes with the roster audit, which writes nothing and whose
+    failure is a warning rather than a failed run. ``input_dir`` replays captured responses
+    instead of fetching (tests, offline comparisons); ``dry_run`` reports without writing.
     """
-    options = EnrichmentOptions(
-        stage=stage, fetch=fetch, input_dir=input_dir, api_base=api_base,
-        assets_dir=assets_dir, roster=roster, dry_run=dry_run,
-    )
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    if not options.fetch and options.input_dir is None:
-        raise ValueError("choose a source: --fetch or --input-dir")
+    roster = roster if roster is not None else assets_dir / "catalog/heroes.json"
+    stages = WRITE_STAGES if stage == "all" else (stage,)
     try:
-        roster = options.roster if options.roster is not None else options.assets_dir / "catalog/heroes.json"
         roster_ids = load_roster(roster)
-        source = LiveSource(options.api_base) if options.fetch else CapturedSource(options.input_dir)
-        if options.stage == "audit":
+        source = CapturedSource(input_dir) if input_dir is not None else LiveSource(api_base)
+        if stage == "audit":
             return stage_audit(source, roster)
-        heroes_dir = options.assets_dir / "heroes"
-        # `all` runs the three write stages from one source instance (S1): one
-        # operator invocation, one throttle/retry state, one summary per stage.
-        stages = ("detail", "matchups", "trends") if options.stage == "all" else (options.stage,)
-        for stage in stages:
-            if stage == "detail":
-                stage_detail(source, roster_ids, skills_path=heroes_dir / "skills.json", dry_run=options.dry_run)
-            elif stage == "matchups":
+        heroes_dir = assets_dir / "heroes"
+        for current in stages:
+            if current == "detail":
+                stage_detail(source, roster_ids, skills_path=heroes_dir / "skills.json", dry_run=dry_run)
+            elif current == "matchups":
                 stage_matchups(
                     source, roster_ids, synergies_path=heroes_dir / "synergies.json",
-                    dry_run=options.dry_run,
+                    dry_run=dry_run,
                 )
+            elif current == "trends":
+                stage_trends(source, roster_ids, ranking_path=heroes_dir / "ranking.json", dry_run=dry_run)
             else:
-                stage_trends(source, roster_ids, ranking_path=heroes_dir / "ranking.json", dry_run=options.dry_run)
+                raise ValueError(f"unknown stage: {current}")
+        if stage == "all":
+            try:
+                stage_audit(source, roster)
+            except RoneError as exc:
+                LOGGER.warning("roster/lane audit failed; it writes no files: %s", exc)
     except RoneError as exc:
-        LOGGER.error("%s stage aborted: %s", options.stage, exc)
+        LOGGER.error("%s stage aborted: %s", stage, exc)
         return 1
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(run())

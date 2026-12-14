@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.__main__ import main as cli
 from scripts.security import hardening_lanes as hardening
 
 DOC = ROOT / "docs" / "main" / "hardening.md"
@@ -148,7 +147,7 @@ class LaneRegistryTests(unittest.TestCase):
     def test_list_json_matches_registry(self):
         output = StringIO()
         with redirect_stdout(output):
-            self.assertEqual(cli(["hardening-lanes", "list", "--json"]), 0)
+            self.assertEqual(hardening.list_lanes(as_json=True), 0)
         listed = json.loads(output.getvalue())
         self.assertEqual([lane["id"] for lane in listed], [lane["id"] for lane in hardening.LANES])
         self.assertEqual(listed[0]["status_label"], "Applied")
@@ -314,28 +313,28 @@ class VerifyApkTests(unittest.TestCase):
         self.assertEqual(failures, [])
 
     @staticmethod
-    def run_cli(*args: str) -> int:
-        """Run the CLI with its human-facing output captured.
+    def verify_quietly(apk, **kwargs) -> int:
+        """Verify an APK with its human-facing output captured.
 
-        The [PASS]/[FAIL] lines the CLI prints are its interface, but in a test run
+        The [PASS]/[FAIL] lines the verifier prints are its interface, but in a test run
         they land in CI logs where a deliberate [FAIL] fixture looks like a broken
         build — so the streams are swallowed here.
         """
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
-            return cli(["hardening-lanes", *args])
+            return hardening.verify(apk, **kwargs)
 
-    def test_cli_require_signer_pin_exit_code(self):
+    def test_require_signer_pin_exit_code(self):
         apk = make_apk(self.root / "app.apk")
         with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": "UNPINNED"}):
-            self.assertEqual(self.run_cli("verify-apk", str(apk), "--require-signer-pin"), 1)
+            self.assertEqual(self.verify_quietly(apk, require_signer_pin=True), 1)
         with mock.patch.dict(os.environ, {"EXPECTED_CERT_SHA256": "cd" * 32}):
-            self.assertEqual(self.run_cli("verify-apk", str(apk), "--require-signer-pin"), 0)
+            self.assertEqual(self.verify_quietly(apk, require_signer_pin=True), 0)
 
-    def test_cli_verify_apk_exit_codes(self):
+    def test_verify_apk_exit_codes(self):
         apk = make_apk(self.root / "app.apk")
-        self.assertEqual(self.run_cli("verify-apk", str(apk)), 0)
+        self.assertEqual(self.verify_quietly(apk), 0)
         broken = make_apk(self.root / "broken.apk", entries=("AndroidManifest.xml",))
-        self.assertEqual(self.run_cli("verify-apk", str(broken)), 1)
+        self.assertEqual(self.verify_quietly(broken), 1)
 
 
 if __name__ == "__main__":

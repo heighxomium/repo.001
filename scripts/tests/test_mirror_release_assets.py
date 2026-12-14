@@ -301,10 +301,11 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         # The mirror is the last thing the `assets` stage does; scope to those steps so
         # "never mirrors app/build/outputs" keeps meaning "the sync publishes datasets,
         # never the app".
-        start = text.index("- name: Check out source repository")
+        start = text.index("- name: Require CDN_SYNC_TOKEN")
         sync = text[start:text.index("\n  ci:\n", start)]
         self.assertIn("repository: heighxomium/repo.cdn", sync)
-        self.assertIn("python3 source/scripts/delivery/sync_cdn_assets.py", sync)
+        # One invocation, no flags: the script's defaults are the source tree and the prefix.
+        self.assertIn("python3 -m scripts.delivery.sync_cdn_assets", sync)
         self.assertIn("git add -A -- repo.001/datasets", sync)
         self.assertNotIn("app/build/outputs", sync)
 

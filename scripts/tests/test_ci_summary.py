@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.__main__ import main as cli
+from scripts.ci import ci_summary as summary
 from scripts.ci.ci_summary import (
     APK_DIR,
     LINT_REPORT,
@@ -213,19 +213,19 @@ class RenderTests(SummaryHarness):
 class MainContractTests(SummaryHarness):
     def test_main_returns_zero_with_nothing_on_disk(self):
         output = self.root / "summary.md"
-        self.assertEqual(cli(["ci-summary", "--repo-root", str(self.root), "--output", str(output)]), 0)
+        self.assertEqual(summary.run(self.root, output), 0)
         self.assertIn("## CI diagnostics", output.read_text(encoding="utf-8"))
 
     def test_main_creates_a_missing_output_parent(self):
         output = self.root / "nested" / "dir" / "summary.md"
-        self.assertEqual(cli(["ci-summary", "--repo-root", str(self.root), "--output", str(output)]), 0)
+        self.assertEqual(summary.run(self.root, output), 0)
         self.assertTrue(output.is_file())
 
     def test_main_returns_zero_when_a_run_failed(self):
         """A red build must stay red for its own reasons, not for the summary's."""
         self.write_results(JUNIT_SUITE)
         output = self.root / "summary.md"
-        self.assertEqual(cli(["ci-summary", "--repo-root", str(self.root), "--output", str(output)]), 0)
+        self.assertEqual(summary.run(self.root, output), 0)
         self.assertIn("1 failed", output.read_text(encoding="utf-8"))
 
 
@@ -240,7 +240,7 @@ class WorkflowWiringTests(unittest.TestCase):
         end = self.workflow.index("      - name: Upload test, lint & debug artifacts", start)
         step = self.workflow[start:end]
         self.assertIn("if: always()", step)
-        self.assertIn("python3 -m scripts ci-summary", step)
+        self.assertIn("python3 -m scripts.ci.ci_summary", step)
         self.assertIn('"$GITHUB_STEP_SUMMARY"', step)
 
     def test_the_artifact_upload_is_opt_in_and_still_cannot_fail_the_job(self):

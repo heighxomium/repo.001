@@ -40,8 +40,9 @@ COPY_PATTERNS = (
     re.compile(r'\bSectionLabel\(\s*"((?:[^"\\]|\\.)*)"'),
 )
 
-#: Not copy: decorative descriptions and separator-only text.
-NON_COPY = re.compile(r'^[\s•!·×→—\-–]*$')
+#: Not copy: decorative descriptions and separator-only text (bullets, arrows, dashes).
+_SEPARATORS = "\u2022\u00b7\u00d7\u2192\u2014\u2013"
+NON_COPY = re.compile(f"^[\\s!{_SEPARATORS}-]*$")
 
 #: Hardcoded literals still in the tree after the P3.06 migration. Lower it when copy moves out.
 #:

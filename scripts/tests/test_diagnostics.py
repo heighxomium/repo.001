@@ -54,7 +54,7 @@ class CrashHandlerTests(unittest.TestCase):
     def test_the_handler_is_armed_only_for_a_build_that_ships(self):
         source = APPLICATION.read_text(encoding="utf-8")
         self.assertIn("CrashLog.install(this)", source)
-        line = next(l for l in source.splitlines() if "CrashLog.install" in l)
+        line = next(row for row in source.splitlines() if "CrashLog.install" in row)
         self.assertIn("BuildConfig.DEBUG", line, "a debug crash is already on the developer's logcat")
         # And after the integrity gate: a refused build dies before it can record anything.
         self.assertLess(source.index("IntegrityGuard.assertUntampered"), source.index("CrashLog.install"))

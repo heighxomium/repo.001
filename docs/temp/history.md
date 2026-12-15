@@ -760,6 +760,57 @@ release job still proving its own bytes. `test_build_academy_assets.py` (the `up
 and `test_release_signing_hygiene.py` (the hardening step's `if:`) follow. `pipeline.md` §2 carries
 the control table.
 
+### 2026-12-15 (evening) — the release finally pins the signer, from the keystore it already has
+
+Explaining the hardening (§1 of [`../main/hardening.md`](../main/hardening.md)) turned up a hole the
+owner had already tried to close the wrong way: they had set `RELEASE_KEYSTORE_BASE64`,
+`STORE_PASSWORD`, `KEY_PASSWORD` and `KEY_ALIAS` in GitHub, and asked whether that replaced `keytool`.
+It does not. Those secrets *sign* the build and satisfy the release job's refusal to publish a
+test-signed APK; the check that catches a repackaged copy is armed by `EXPECTED_CERT_SHA256` alone,
+which is compiled into `BuildConfig` and into the native sentinel. Nothing in the repository ever
+computed it — `grep -rn keytool .github/ scripts/` returned no hits, and two documents claimed CI
+derived it anyway. So every release built so far shipped `UNPINNED`: `SENTINEL_HAS_PIN=0` compiles the
+signer comparison out, `SignerKind.resolve` returns `UPLOAD_KEY` for any non-test signature, and the
+hardening step's pin check was skipped — leaving only the renamed-package check, which a repackager
+who keeps the package id walks straight past.
+
+Two questions settled the shape. Distribution is **sideload from the release page**, so the certificate
+that signs the APK is the certificate that gets installed and the upload keystore is the right source.
+Enforcement is **derive the pin in CI when the secret is absent** rather than requiring another secret,
+so the owner's existing secrets are enough and a forgotten secret can no longer mean an unpinned
+release.
+
+`scripts/security/pin_signer.py` is that step, and it follows the `scripts/` convention (`run(env)`,
+no `argparse`). Resolution is `EXPECTED_CERT_SHA256` → the keystore (`KEYSTORE_PATH` + `STORE_PASSWORD`
++ `KEY_ALIAS`, alias `upload`) → a warning and exit 0. It normalises to 64 upper-case hex digits
+(colons and case are irrelevant downstream — `hex_equals`, `ignoreCase` and the gate all compare
+loosely) and refuses anything else with `::error::` and exit 1: a supplied-but-wrong pin is a mistake
+worth failing on, while no pin at all is the honest `UNPINNED` state. The value is written to
+`$GITHUB_ENV`, so `build` and `release` each run it immediately after `Prepare the release keystore`
+and before their build, and the build steps no longer read the secret themselves. That removal is
+load-bearing: a step-level `EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}` resolves to an
+empty string when the secret is unset and would have overwritten the derived pin back to `UNPINNED`.
+
+`keystore` was the reason this could be missed twice — the pins of interest are the certificate's
+SHA-256, which only `keytool` prints, and `keytool` ships with the JDK the workflow already installs.
+The step also tries `-storepass:env STORE_PASSWORD` before the literal `-storepass`, so the password
+never lands in the runner's process list, and falls back rather than failing when the older form is
+rejected.
+
+Guarded in `scripts/tests/test_pin_signer.py` (14 tests — normalisation, secret-beats-keystore with the
+`keytool` runner asserted as never called, the `-storepass:env` → `-storepass` fallback, an unreadable
+keystore, a missing `SHA256:` line, `$GITHUB_ENV` export vs stdout, and the invalid-pin failure) and in
+`scripts/tests/test_release_signing_hygiene.py` (the pin step runs before the build in both jobs, gated
+on `publish_release == 'yes'`, and each job reads the secret exactly once — inside that step).
+`hardening.md` §1 and `setup.md` §3 now name the script instead of asserting a derivation that did not
+exist, and §1's Play App Signing warning is narrowed to what it is: an override for a distribution this
+app does not use, since one pin is compiled into native code and cannot branch per install.
+
+Still open, and unchanged by this: `_pinned_signer_cert()` in the hardening step validates the pin's
+syntax only, so a wrong-but-valid fingerprint still passes CI and crashes honest installs at launch.
+The real defence remains the signing key itself.
+
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

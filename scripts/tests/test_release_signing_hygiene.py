@@ -72,6 +72,44 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         self.assertLess(release.index("python3 -m scripts.security.hardening_lanes"),
                         release.index("gh release create"))
 
+    def test_the_signer_pin_is_resolved_before_the_release_build(self):
+        """The keystore signs; only the pin arms the check.
+
+        With the keystore secrets alone a release builds `UNPINNED`: `SENTINEL_HAS_PIN=0`
+        compiles the signer comparison out and the gate's pin check never runs. `pin_signer`
+        derives the certificate fingerprint from the materialised upload keystore when the
+        explicit secret is absent, so the pin reaches Gradle before the build reads it.
+        """
+        for stage, build_step in (("build", "Build the app"),
+                                  ("release", "Build the artifacts to publish")):
+            with self.subTest(stage=stage):
+                job = job_text(stage)
+                self.assertIn("python3 -m scripts.security.pin_signer", job)
+                pin = job.index("- name: Pin the installed signer")
+                following = job.find("\n      - name: ", pin + 1)
+                step = job[pin:following] if following != -1 else job[pin:]
+                self.assertIn("if: inputs.publish_release == 'yes'", step)
+                self.assertLess(pin, job.index(build_step))
+
+    def test_the_derived_pin_reaches_every_later_step_unopposed(self):
+        """Only the pin step may read the secret; anything else would restore UNPINNED.
+
+        The value is carried forward through `$GITHUB_ENV`. A step-level
+        `EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}` — the shape this
+        workflow used to have — would overwrite the derived pin with an empty string on
+        every run where the secret is unset, which is the default state now that the pin is
+        a fallback rather than a prerequisite.
+        """
+        for stage in ("build", "release"):
+            with self.subTest(stage=stage):
+                job = job_text(stage)
+                self.assertEqual(
+                    job.count("EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}"), 1)
+                pin = job.index("- name: Pin the installed signer")
+                following = job.find("\n      - name: ", pin + 1)
+                self.assertIn("EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}",
+                              job[pin:following] if following != -1 else job[pin:])
+
     def test_the_build_job_verifies_hardening_only_when_it_builds_a_release(self):
         """A pull request builds a debug APK only, so the release-APK gate must not run there.
 

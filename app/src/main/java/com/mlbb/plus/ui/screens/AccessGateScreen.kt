@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
@@ -86,6 +88,8 @@ internal object AccessGateTags {
     const val PASSWORD = "access_password"
     const val SUBMIT = "access_submit"
     const val SIGN_OUT = "access_sign_out"
+    /** The one-line support entry for a locked device, which has no Settings tab to ask from. */
+    const val HELP = "access_help"
     const val RETRY = "access_retry"
     const val FORGOT = "access_forgot"
 
@@ -136,6 +140,10 @@ private val SupabaseGreen = Color(0xFF3ECF8E)
  * Sign-in, sign-up, the access status, a retry action and sign-out. It never renders a hero, an
  * item, a guide, a count or a link into a protected destination, and it never claims an email is
  * verified: signup uses the temporary open policy (contract §9), which the copy says plainly.
+ *
+ * While locked this screen is the whole app (no shell, no Settings tab), so it also carries the
+ * two Settings surfaces a locked-out user still needs: the two-step delete-account card for a
+ * signed-in account, and one "Need help?" line opening the same support report.
  */
 @Composable
 internal fun AccessGate(
@@ -262,8 +270,9 @@ internal fun AccessGate(
                         modifier = Modifier.padding(top = AppDimens.Space16)
                     )
                 }
-                // Recovery failures are reported here; deletion failures belong to Settings, where
-                // the action was taken, so one surface never explains the other one's error.
+                // Recovery failures are reported here; deletion failures are reported by the
+                // delete card itself, on Settings and on this gate alike, so one surface never
+                // explains the other one's error.
                 if (account is AccountUiState.Failed && account.failure.reportedByRecovery) {
                     AppCard(modifier = Modifier.padding(top = AppDimens.Space16)) {
                         Text(
@@ -282,6 +291,22 @@ internal fun AccessGate(
                         )
                     }
                 }
+                // Closed-gate relocation: with no shell there is no Settings tab while locked, so
+                // the surfaces only reachable there move here. A signed-in (even if unapproved or
+                // denied) account keeps the same two-step delete card Settings shows; the reset
+                // flow owns the account area while it runs, so the card steps aside for it, the
+                // way the sign-in form does. Everyone locked gets the one-line help entry.
+                if (access.signedIn && !accountTakesOver) {
+                    DeleteAccountCard(
+                        account = account,
+                        actions = accountActions,
+                        modifier = Modifier.padding(top = AppDimens.Space16)
+                    )
+                }
+                NeedHelpLine(
+                    accessLabel = stringResource(access.labelRes),
+                    modifier = Modifier.padding(top = AppDimens.Space8)
+                )
                 PoweredByFooter(modifier = Modifier.padding(top = AppDimens.Space24))
             }
         }
@@ -348,6 +373,30 @@ private fun PoweredByFooter(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Hairline(Modifier.weight(1f))
+    }
+}
+
+/**
+ * The locked device's one-line route to help: the same diagnostics report Settings offers
+ * (`settings_support_*` strings, [supportChooserIntent]), reduced to a single line because the
+ * gate is a lock screen, not a settings page. Someone who cannot sign in at all has no other
+ * surface to ask from while the shell is withheld.
+ */
+@Composable
+private fun NeedHelpLine(accessLabel: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val subject = stringResource(R.string.settings_support_subject, BuildConfig.VERSION_NAME)
+    val report = stringResource(
+        R.string.settings_support_template,
+        BuildConfig.VERSION_NAME,
+        accessLabel
+    )
+    val chooser = stringResource(R.string.settings_support_chooser)
+    TextButton(
+        onClick = { context.startActivity(supportChooserIntent(subject, report, chooser)) },
+        modifier = modifier.testTag(AccessGateTags.HELP)
+    ) {
+        Text(stringResource(R.string.access_need_help))
     }
 }
 

@@ -10,7 +10,9 @@ properties matter most and are pinned here:
   truncated XML file is skipped instead of raising.
 
 The workflow wiring is pinned too, because the whole point is that the summary step
-runs when the build failed and the upload step no longer runs by default.
+runs even when the build failed, that both Gradle jobs (`ci` and `build`) end with it,
+and that it is now the only thing `build` reports: the artifact upload and its dispatch
+input were removed on 2026-12-15.
 """
 from __future__ import annotations
 
@@ -235,31 +237,42 @@ class WorkflowWiringTests(unittest.TestCase):
     def setUp(self) -> None:
         self.workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
 
-    def test_the_summary_step_runs_on_every_outcome_and_appends_to_the_run_summary(self):
-        start = self.workflow.index("      - name: Summarise tests, lint and the debug APK")
-        end = self.workflow.index("      - name: Upload test, lint & debug artifacts", start)
-        step = self.workflow[start:end]
-        self.assertIn("if: always()", step)
-        self.assertIn("python3 -m scripts.ci.ci_summary", step)
-        self.assertIn('"$GITHUB_STEP_SUMMARY"', step)
+    def test_both_gradle_jobs_summarise_on_every_outcome(self):
+        """`ci` and `build` each end with the renderer, so each step is bounded by the stage
+        banner that follows its job rather than by another step."""
+        banner = "  # ---------------------------------------------------------------------------"
+        for name in ("Summarise unit tests and lint", "Summarise tests, lint and the debug APK"):
+            start = self.workflow.index(f"      - name: {name}")
+            step = self.workflow[start:self.workflow.index(banner, start)]
+            self.assertIn("if: always()", step, name)
+            self.assertIn("python3 -m scripts.ci.ci_summary", step, name)
+            self.assertIn('"$GITHUB_STEP_SUMMARY"', step, name)
+        self.assertEqual(self.workflow.count("python3 -m scripts.ci.ci_summary"), 2)
 
-    def test_the_artifact_upload_is_opt_in_and_still_cannot_fail_the_job(self):
-        start = self.workflow.index("      - name: Upload test, lint & debug artifacts")
-        step = self.workflow[start:start + 1400]
-        self.assertIn("if: always() && inputs.upload_ci_artifacts", step)
-        self.assertIn("continue-on-error: true", step)
-        self.assertIn("uses: actions/upload-artifact@v7", step)
+    def test_no_artifact_is_uploaded_anywhere(self):
+        """Removed on 2026-12-15: the storage quota is exhausted, so every upload failed
+        with `Failed to CreateArtifact` and annotated a green job. Release publishing
+        reads app/build/outputs directly, so nothing needs an artifact."""
+        self.assertNotIn("actions/upload-artifact", self.workflow)
+        self.assertNotIn("actions/download-artifact", self.workflow)
+        self.assertNotIn("upload-artifact@", self.workflow)
 
-    def test_the_dispatch_input_defaults_to_off(self):
-        start = self.workflow.index("      upload_ci_artifacts:")
-        block = self.workflow[start:start + 400]
-        self.assertIn("type: boolean", block)
-        self.assertIn("default: false", block)
+    def test_the_dead_upload_input_is_gone(self):
+        """A dispatch input that controls no step is drift, not an option."""
+        self.assertNotIn("upload_ci_artifacts", self.workflow)
 
-    def test_no_other_job_uploads_an_artifact(self):
-        """Release publishing reads app/build/outputs directly; a second upload would
-        reintroduce the quota failure in the job that publishes."""
-        self.assertEqual(self.workflow.count("actions/upload-artifact"), 1)
+    def test_the_four_stage_inputs_are_the_only_dispatch_inputs(self):
+        """One input per stage, and nothing else: a fifth box must be a deliberate stage."""
+        block = self.workflow[self.workflow.index("\n    inputs:") :]
+        block = block[: block.index("\npermissions:")]
+        names = [
+            line.strip()[:-1]
+            for line in block.splitlines()
+            if line.startswith("      ")
+            and not line.startswith("       ")
+            and line.rstrip().endswith(":")
+        ]
+        self.assertEqual(names, ["update_datasets", "run_ci", "run_build", "publish_release"])
 
 
 if __name__ == "__main__":

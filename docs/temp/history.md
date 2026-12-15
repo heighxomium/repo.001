@@ -691,6 +691,31 @@ an expiry refresh does too. `AccessGatingTest.aRestoringSessionShowsTheCheckingS
 pins the merge. `structure.md` §3 gained the launch step, and the JVM test counts in
 `structure.md`, `overview.md` and `setup.md` now read 425 methods in 62 files.
 
+### 2026-12-15 — the `ci` job stops uploading artifacts
+
+The owner asked for the artifact upload to be removed from `release.yml`. It had been opt-in since
+2026-12-09 (`workflow_dispatch` input `upload_ci_artifacts`, `continue-on-error: true`) because the
+repository's artifact storage quota is exhausted and every upload ended in `Failed to CreateArtifact`
+— a red annotation on a job whose compile, tests and lint had passed, plus a dispatch box that
+existed only to try again.
+
+Removed: the `Upload test, lint & debug artifacts` step in the `build` job (the `debug-and-reports`
+bundle of debug APK, lint HTML and test reports) and the input that gated it. Nothing else changes:
+`build` still runs the app build, the hardening gate and its job summary, and `ci` still runs the
+unit tests and lint — both end with `scripts/ci/ci_summary.py`, which renders test totals and failed
+names, lint findings by severity and the debug APK's size, exits 0 on a red build, and is now the
+only place `build` reports what it produced. The debug APK stays on the ephemeral runner; the bytes
+that ship are built and uploaded by the `release` stage. The Stage 3 banner that had been left in the
+middle of `ci`'s step list now sits above `build:`, where it belongs.
+
+Guarded in `scripts/tests/test_ci_summary.py`: no `actions/upload-artifact` or
+`actions/download-artifact` anywhere in the workflow, no `upload_ci_artifacts` string, both summary
+steps still `if: always()` and still appending to `$GITHUB_STEP_SUMMARY`, and exactly four dispatch
+inputs (`update_datasets`, `run_ci`, `run_build`, `publish_release`) — a fifth box now has to be a
+deliberate stage. `pipeline.md` §2 and `setup.md` §3 say no artifact is uploaded; the 2026-12-09
+entry above is left as it was written, since it records what was true then.
+
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

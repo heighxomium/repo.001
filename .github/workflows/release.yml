@@ -33,7 +33,12 @@ name: Worker (Main)
 #   run_build             build (debug APK; release APK/AAB too when publishing)
 #   publish_release       build, then release: the release page and the private dataset
 #                         server. `build` comes along as the pre-flight for a publish.
-#   upload_ci_artifacts   ci: attempt the artifact upload
+#
+# No job uploads a build artifact. `ci` and `build` report themselves in the job summary
+# instead — test totals and failures, lint findings, the debug APK's size — because this
+# repository's artifact storage quota is exhausted and every upload failed with
+# `Failed to CreateArtifact` on a green run. `build`'s upload step and its dispatch input
+# were removed on 2026-12-15; the debug APK stays on the ephemeral runner.
 #
 # No stage mirrors datasets to a public repository. The only dataset publication path is
 # the authenticated private server in the `release` stage, so a dispatch cannot turn a
@@ -61,16 +66,6 @@ on:
         default: false
       publish_release:
         description: Run build + release — publish the APK/AAB to the GitHub release page and the dataset generation to the private data server
-        type: boolean
-        required: true
-        default: false
-      # Off by default: this repository's artifact storage quota is exhausted, so an
-      # upload fails with `Failed to CreateArtifact` on every run and annotates a green
-      # job with an error it cannot act on. The diagnostics that step published (test
-      # totals, lint findings, debug APK) go into the job summary instead, which costs
-      # no storage. Tick this only to try an upload anyway, e.g. once quota frees up.
-      upload_ci_artifacts:
-        description: Attempt to upload the CI debug APK, lint report and test reports as an artifact
         type: boolean
         required: true
         default: false
@@ -279,18 +274,18 @@ jobs:
           done < "$RUNNER_TEMP/gradle-errors.txt"
           exit "$status"
 
-  # ---------------------------------------------------------------------------
-  # Stage 3: build — the app is built here, hardening included. A debug APK keeps
-  # the compile signal on every pull request; a publish run also assembles the
-  # release APK and the AAB, stamps the version, and puts that APK through the
-  # hardening verifier before anything may be published.
-
       # The same renderer `build` runs, against the reports this job actually left behind:
       # lint findings and unit-test totals. Storage-free, and it never changes the job's
       # conclusion (scripts/ci/ci_summary.py).
       - name: Summarise unit tests and lint
         if: always()
         run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: build — the app is built here, hardening included. A debug APK keeps
+  # the compile signal on every pull request; a publish run also assembles the
+  # release APK and the AAB, stamps the version, and puts that APK through the
+  # hardening verifier before anything may be published.
 
   build:
     needs: ci
@@ -423,36 +418,18 @@ jobs:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
         run: python3 -m scripts.security.hardening_lanes
 
-      # Storage-free diagnostics. The artifact upload below is opt-in because this
-      # repository's artifact storage quota is exhausted (every upload annotated
-      # `Failed to CreateArtifact`), so the facts a reader wants after a run — test
-      # totals and failures, lint findings, the debug APK's size — are rendered into the
-      # job summary instead. It is written from whatever Gradle left behind, says so
-      # when a report is absent, and always exits 0 so it cannot change the job's
-      # conclusion (scripts/ci/ci_summary.py, pinned by scripts/tests/test_ci_summary.py).
+      # Diagnostics, and the only place this job reports them: no artifact is uploaded.
+      # The `debug-and-reports` upload that used to follow this step is gone (2026-12-15):
+      # the repository's artifact storage quota is exhausted, so `upload-artifact` failed
+      # with `Failed to CreateArtifact` on every run and annotated a green job with an error
+      # it could not act on. What a reader wants after a run — test totals and failures, lint
+      # findings, the debug APK's size — is rendered into the job summary instead. It is
+      # written from whatever Gradle left behind, says so when a report is absent, and always
+      # exits 0 so it cannot change the job's conclusion (scripts/ci/ci_summary.py, pinned by
+      # scripts/tests/test_ci_summary.py).
       - name: Summarise tests, lint and the debug APK
         if: always()
         run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload test, lint & debug artifacts
-        # Opt-in (see the upload_ci_artifacts input): with the quota exhausted this step
-        # fails on every run and annotates a job whose compile, tests and lint already
-        # passed. It stays always() + continue-on-error so that a ticked box on a red
-        # run still tries to publish what exists, and a quota failure never decides the
-        # outcome.
-        if: always() && inputs.upload_ci_artifacts
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: debug-and-reports
-          # Diagnostics only; the default 90 days spent private-repo quota on logs
-          # nobody reads once the run is green.
-          retention-days: 7
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/reports/lint-results-debug.html
-            app/build/reports/tests/testDebugUnitTest/
-          if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
   # Stage 4: release — the two uploads. The hardening gate runs again on the exact

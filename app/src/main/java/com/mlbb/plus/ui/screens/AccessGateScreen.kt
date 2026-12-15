@@ -1,17 +1,33 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,19 +38,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.screenBackground
+import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.access.AccountActions
 import com.mlbb.plus.ui.model.access.AccountNotice
@@ -46,6 +70,7 @@ import com.mlbb.plus.ui.model.access.validCredentials
 import com.mlbb.plus.ui.model.access.validEmail
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
+
 
 /** Test tags the access tests (and a UI test) use to assert which state rendered. */
 internal object AccessGateTags {
@@ -63,7 +88,16 @@ internal object AccessGateTags {
     const val SIGN_OUT = "access_sign_out"
     const val RETRY = "access_retry"
     const val FORGOT = "access_forgot"
+
+    /** The "Remember me" checkbox: whether the session survives a restart. */
+    const val REMEMBER = "access_remember"
+
+    /** The password field's eye: reveals what was typed, without leaving the field. */
+    const val REVEAL = "access_reveal"
     const val RESEND_CONFIRMATION = "access_resend_confirmation"
+
+    /** The outlined "Create account" action, the secondary action of the same form. */
+    const val SIGN_UP = "access_sign_up"
 
     /** The password-reset request card and its own field and submit. */
     const val RECOVERY = "access_recovery"
@@ -80,6 +114,22 @@ internal object AccessGateTags {
     const val NOTICE = "access_account_notice"
 }
 
+/** The gold ring the brand mark sits in, and the mark inside it. */
+private val BrandBadgeSize = 116.dp
+private val BrandMarkSize = 84.dp
+
+/** Credential fields: the card radius is too round for a 48dp field. */
+private val AuthFieldShape = RoundedCornerShape(14.dp)
+
+/**
+ * Supabase's own green, used only on the bolt in the footer.
+ *
+ * It is deliberately not a theme token: the app has no green of its own in the brand ramp, and
+ * borrowing one of the semantic colours (success) for a third party's mark would make a semantic
+ * colour mean two things. This is a brand colour, so it is written down as one.
+ */
+private val SupabaseGreen = Color(0xFF3ECF8E)
+
 /**
  * The locked application: everything the app can show without dataset content.
  *
@@ -90,8 +140,8 @@ internal object AccessGateTags {
 @Composable
 internal fun AccessGate(
     access: DatasetAccessUiState,
-    onSignIn: (String, String) -> Unit,
-    onSignUp: (String, String) -> Unit,
+    onSignIn: (String, String, Boolean) -> Unit,
+    onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     account: AccountUiState = AccountUiState.Idle,
@@ -108,26 +158,35 @@ internal fun AccessGate(
             .screenBackground()
             .testTag(AccessGateTags.ROOT)
     ) {
-        AppTopBar(
-            title = stringResource(R.string.access_title),
-            subtitle = stringResource(R.string.access_subtitle),
-            leadingIcon = AppIcons.ShieldHalved
-        )
         Column(
-            // weight(1f) bounds the scroll container to the space left under the top bar; without
-            // it the column itself is scrollable but has no viewport, and content past the first
+            // weight(1f) bounds the scroll container to the space the window gives it; without it
+            // the column itself is scrollable but has no viewport, and content past the first
             // screen is never rendered (and never reachable by a test, or a user, without a scroll
             // gesture that has nowhere to go).
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space16),
-            verticalArrangement = Arrangement.spacedBy(AppDimens.Space16),
+                .padding(horizontal = AppDimens.Space20, vertical = AppDimens.Space24),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(Modifier.widthIn(max = AppDimens.MaxContentWidth)) {
-                StatusCard(access = access, onRetryAccess = onRetryAccess, onSignOut = onSignOut)
+            Column(
+                modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                BrandBadge()
+                // The status card belongs to a *signed-in* device: it answers "what did the server
+                // say about this account". A signed-out device does not need it -- the sign-in card
+                // says the same thing in its own subtitle, and two paragraphs about access on one
+                // screen is how a lock screen starts to read like a warning.
+                if (access.signedIn) {
+                    StatusCard(
+                        access = access,
+                        onRetryAccess = onRetryAccess,
+                        onSignOut = onSignOut,
+                        modifier = Modifier.padding(top = AppDimens.Space24)
+                    )
+                }
                 when (account) {
                     // A device holding a reset link finishes the reset regardless of the access
                     // phase: it is the only screen that can make the account usable again.
@@ -185,7 +244,7 @@ internal fun AccessGate(
                     }
                 }
                 if (access.authWorking) {
-                    AppCard {
+                    AppCard(modifier = Modifier.padding(top = AppDimens.Space16)) {
                         androidx.compose.foundation.layout.Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
@@ -199,13 +258,14 @@ internal fun AccessGate(
                 if (account is AccountUiState.Sent && account.notice == AccountNotice.CONFIRMATION) {
                     NoticeCard(
                         title = null,
-                        text = stringResource(R.string.access_confirmation_sent, account.email)
+                        text = stringResource(R.string.access_confirmation_sent, account.email),
+                        modifier = Modifier.padding(top = AppDimens.Space16)
                     )
                 }
                 // Recovery failures are reported here; deletion failures belong to Settings, where
                 // the action was taken, so one surface never explains the other one's error.
                 if (account is AccountUiState.Failed && account.failure.reportedByRecovery) {
-                    AppCard {
+                    AppCard(modifier = Modifier.padding(top = AppDimens.Space16)) {
                         Text(
                             stringResource(account.failure.messageRes),
                             style = MaterialTheme.typography.bodyMedium,
@@ -214,7 +274,7 @@ internal fun AccessGate(
                     }
                 }
                 access.authMessageRes?.let { message ->
-                    AppCard {
+                    AppCard(modifier = Modifier.padding(top = AppDimens.Space16)) {
                         Text(
                             stringResource(message),
                             style = MaterialTheme.typography.bodyMedium,
@@ -222,9 +282,82 @@ internal fun AccessGate(
                         )
                     }
                 }
+                PoweredByFooter(modifier = Modifier.padding(top = AppDimens.Space24))
             }
         }
     }
+}
+
+/**
+ * The brand mark, in the gold ring a player sees before anything else: the app's own launcher
+ * foreground (the HUD hexagon) inside a circle, with a soft gold halo behind it.
+ *
+ * It replaces the top bar on this screen. A locked app that greets you with "Access / Sign in to
+ * load the game datasets" reads like an error page; the mark reads like the app, waiting.
+ */
+@Composable
+private fun BrandBadge(modifier: Modifier = Modifier) {
+    val gold = AppTheme.colors.gold
+    Box(
+        modifier = modifier
+            .size(BrandBadgeSize)
+            .clip(CircleShape)
+            .background(
+                Brush.radialGradient(
+                    listOf(gold.copy(alpha = 0.20f), gold.copy(alpha = 0.02f))
+                )
+            )
+            .border(width = 1.5.dp, color = gold.copy(alpha = 0.85f), shape = CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            // The adaptive icon's foreground layer, not the composed icon: the composed one carries
+            // the launcher background, which would paint a square inside this circle.
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.size(BrandMarkSize)
+        )
+    }
+}
+
+/**
+ * "powered by Supabase", as the sign-in mock has it: hairline, glyph, wordmark.
+ *
+ * The name is here on purpose and it is one string resource ([R.string.access_powered_by]): the
+ * backend is a Supabase project, saying so costs nothing a reader cannot see in the network tab,
+ * and swapping the wording (or dropping the line) is a one-line change if that ever stops being
+ * true. The glyph keeps Supabase's green; the text stays in the app's own muted tone.
+ */
+@Composable
+private fun PoweredByFooter(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+    ) {
+        Hairline(Modifier.weight(1f))
+        AppIcon(
+            icon = AppIcons.Bolt,
+            contentDescription = null,
+            tint = SupabaseGreen,
+            size = AppDimens.IconSizeSmall
+        )
+        Text(
+            text = stringResource(R.string.access_powered_by),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Hairline(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun Hairline(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+    )
 }
 
 /**
@@ -327,7 +460,12 @@ private fun ResetPasswordCard(actions: AccountActions, modifier: Modifier = Modi
 }
 
 @Composable
-private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, onSignOut: () -> Unit) {
+private fun StatusCard(
+    access: DatasetAccessUiState,
+    onRetryAccess: () -> Unit,
+    onSignOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val detail = when (access.phase) {
         DatasetAccessUiState.Phase.SIGNED_OUT -> R.string.access_state_signed_out_detail
         DatasetAccessUiState.Phase.CHECKING -> R.string.access_state_checking_detail
@@ -341,7 +479,7 @@ private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, 
         DatasetAccessUiState.Phase.UNAVAILABLE -> AccessGateTags.UNAVAILABLE
         else -> AccessGateTags.STATUS
     }
-    AppCard(modifier = Modifier.testTag(tag)) {
+    AppCard(modifier = modifier.testTag(tag)) {
         SectionHeader(title = stringResource(R.string.access_status_title))
         AppStatusBadge(
             text = stringResource(access.labelRes),
@@ -374,10 +512,19 @@ private fun StatusCard(access: DatasetAccessUiState, onRetryAccess: () -> Unit, 
     }
 }
 
+/**
+ * The sign-in form, laid out like a lock screen rather than a settings page: the brand mark above,
+ * one bordered card, two fields that say what they want, the two decisions ("remember me", "forgot
+ * password") on one line, and then the two actions with the primary one unmistakably first.
+ *
+ * Nothing about the *rules* changed here — the submit predicate, the saved email, the unsaved
+ * password and the test-phase notice are the same as before. The eye is the one addition that
+ * needed care: it swaps the visual transformation only, so what is typed is never copied anywhere.
+ */
 @Composable
 private fun SignInCard(
-    onSignIn: (String, String) -> Unit,
-    onSignUp: (String, String) -> Unit,
+    onSignIn: (String, String, Boolean) -> Unit,
+    onSignUp: (String, String, Boolean) -> Unit,
     working: Boolean = false,
     unconfirmed: Boolean = false,
     onForgotPassword: () -> Unit = {},
@@ -387,59 +534,116 @@ private fun SignInCard(
     // is the annoying half. The password deliberately is not (P2.05): `rememberSaveable` writes to
     // Android's saved instance state, which outlives a rotation and a process restore, and the
     // encrypted session store promises a password is never persisted. What the user typed stays in
-    // memory while the card is mounted, which is why the card is now kept mounted while a request
-    // runs instead of being unmounted on the first emission of `authWorking`.
+    // memory while the card is mounted, which is why the card is kept mounted while a request runs
+    // instead of being unmounted on the first emission of `authWorking`.
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    // Ticked by default: an unticked box would sign most people out at the next launch, and the
+    // data they came for only loads with a session. Unticking it is a choice, not the baseline.
+    var rememberMe by rememberSaveable { mutableStateOf(true) }
+    var revealed by rememberSaveable { mutableStateOf(false) }
     // The same predicate the manager pre-checks with (validCredentials): an empty or malformed
     // pair cannot be submitted, so the failure is refused before it costs a round trip instead of
     // arriving back as an error card.
     val canSubmit = validCredentials(email, password) && !working
-    AppCard(modifier = Modifier.testTag(AccessGateTags.SIGN_IN).padding(top = AppDimens.Space16)) {
-        SectionHeader(title = stringResource(R.string.access_sign_in_title))
-        // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
-        // are approved automatically, so an account is not proof of who someone is.
+    AppCard(
+        modifier = Modifier.padding(top = AppDimens.Space24).testTag(AccessGateTags.SIGN_IN),
+        // The one card on the screen gets the brand border; every other card is standard.
+        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+        contentPadding = PaddingValues(horizontal = AppDimens.Space20, vertical = AppDimens.Space24)
+    ) {
         Text(
-            text = stringResource(R.string.access_test_phase_notice),
+            text = stringResource(R.string.access_welcome_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = stringResource(R.string.access_welcome_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = AppDimens.Space8)
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space6)
         )
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
             enabled = !working,
             label = { Text(stringResource(R.string.access_email)) },
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.access_email_placeholder),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            },
+            leadingIcon = { AppIcon(AppIcons.Mail, contentDescription = null) },
             singleLine = true,
+            shape = AuthFieldShape,
+            colors = authFieldColors(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth().testTag(AccessGateTags.EMAIL)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = AppDimens.Space20)
+                .testTag(AccessGateTags.EMAIL)
         )
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
             enabled = !working,
             label = { Text(stringResource(R.string.access_password)) },
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.access_password_hint, MIN_PASSWORD_LENGTH),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            },
+            leadingIcon = { AppIcon(AppIcons.Lock, contentDescription = null) },
+            trailingIcon = {
+                IconButton(
+                    onClick = { revealed = !revealed },
+                    modifier = Modifier.testTag(AccessGateTags.REVEAL)
+                ) {
+                    AppIcon(
+                        icon = if (revealed) AppIcons.EyeOff else AppIcons.Eye,
+                        contentDescription = stringResource(
+                            if (revealed) R.string.access_password_hide else R.string.access_password_show
+                        ),
+                        size = AppDimens.IconSizeSmall
+                    )
+                }
+            },
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            shape = AuthFieldShape,
+            colors = authFieldColors(),
+            visualTransformation = if (revealed) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space8).testTag(AccessGateTags.PASSWORD)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = AppDimens.Space12)
+                .testTag(AccessGateTags.PASSWORD)
         )
-        AppButton(
-            onClick = { onSignIn(email, password) },
-            enabled = canSubmit,
-            modifier = Modifier.padding(top = AppDimens.Space12).testTag(AccessGateTags.SUBMIT)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space12),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.access_sign_in))
-        }
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(top = AppDimens.Space4),
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-        ) {
-            // Same predicate: creating the account with a pair sign-in would refuse only moves
-            // the identical rejection one round trip later.
-            TextButton(onClick = { onSignUp(email, password) }, enabled = canSubmit) {
-                Text(stringResource(R.string.access_sign_up))
-            }
+            Checkbox(
+                checked = rememberMe,
+                onCheckedChange = { rememberMe = it },
+                enabled = !working,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = MaterialTheme.colorScheme.primary,
+                    uncheckedColor = MaterialTheme.colorScheme.outline
+                ),
+                modifier = Modifier.testTag(AccessGateTags.REMEMBER)
+            )
+            Text(
+                text = stringResource(R.string.access_remember_me),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clickable(enabled = !working) { rememberMe = !rememberMe }
+            )
+            Spacer(Modifier.weight(1f))
             // Recovery needs nothing typed here beyond the address, so it is offered without
             // waiting for a valid password: someone who forgot theirs cannot produce one.
             TextButton(
@@ -447,9 +651,39 @@ private fun SignInCard(
                 enabled = !working,
                 modifier = Modifier.testTag(AccessGateTags.FORGOT)
             ) {
-                Text(stringResource(R.string.access_forgot_password))
+                Text(
+                    text = stringResource(R.string.access_forgot_password),
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
+        AppButton(
+            onClick = { onSignIn(email, password, rememberMe) },
+            enabled = canSubmit,
+            modifier = Modifier.padding(top = AppDimens.Space8).testTag(AccessGateTags.SUBMIT)
+        ) {
+            Text(stringResource(R.string.access_sign_in))
+        }
+        // Same predicate: creating the account with a pair sign-in would refuse only moves the
+        // identical rejection one round trip later.
+        AppOutlinedButton(
+            onClick = { onSignUp(email, password, rememberMe) },
+            enabled = canSubmit,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = AppDimens.Space10)
+                .testTag(AccessGateTags.SIGN_UP)
+        ) {
+            Text(stringResource(R.string.access_sign_up))
+        }
+        // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
+        // are approved automatically, so an account is not proof of who someone is.
+        Text(
+            text = stringResource(R.string.access_test_phase_notice),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = AppDimens.Space16)
+        )
         // Offered only when the server said the address itself is unconfirmed: the account exists,
         // so the useful action is another email, not a different password.
         if (unconfirmed) {
@@ -465,14 +699,27 @@ private fun SignInCard(
 }
 
 /**
+ * One look for both credential fields: the card's corner radius is too big for a 48dp field, so
+ * they get their own, and the gold only appears on the border of the field that has focus.
+ */
+@Composable
+private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f),
+    cursorColor = MaterialTheme.colorScheme.primary
+)
+
+/**
  * The body of a protected destination reached while locked: a back action and the sign-in form,
  * never the destination's content. Restored back stacks and deep links land here too.
  */
 @Composable
 internal fun LockedDestination(
     access: DatasetAccessUiState,
-    onSignIn: (String, String) -> Unit,
-    onSignUp: (String, String) -> Unit,
+    onSignIn: (String, String, Boolean) -> Unit,
+    onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     onBack: () -> Unit,

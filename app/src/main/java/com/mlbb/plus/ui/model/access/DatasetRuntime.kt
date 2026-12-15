@@ -141,9 +141,15 @@ internal object DatasetRuntime {
     fun isApprovedNow(): Boolean =
         if (::_coordinator.isInitialized) _coordinator.approvalIsCurrent() else false
 
-    fun signIn(email: String, password: String) = _sessionManager.signIn(email, password)
+    /**
+     * [remember] is the sign-in form's "Remember me": true keeps the session in the encrypted
+     * store across a restart, false ends it when the process does.
+     */
+    fun signIn(email: String, password: String, remember: Boolean = true) =
+        _sessionManager.signIn(email, password, remember)
 
-    fun signUp(email: String, password: String) = _sessionManager.signUp(email, password)
+    fun signUp(email: String, password: String, remember: Boolean = true) =
+        _sessionManager.signUp(email, password, remember)
 
     fun signOut() = _sessionManager.signOut()
 

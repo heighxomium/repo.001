@@ -71,8 +71,8 @@ internal fun AppNavHost(
     uiState: AppUiState,
     callbacks: AppScreenCallbacks,
     access: DatasetAccessUiState,
-    onSignIn: (String, String) -> Unit,
-    onSignUp: (String, String) -> Unit,
+    onSignIn: (String, String, Boolean) -> Unit,
+    onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     openDataStatusRequest: Int = 0,
@@ -289,8 +289,8 @@ private fun UnknownRecordState(icon: ImageVector, onBack: () -> Unit) {
  */
 internal fun LockedDestinationSlot(
     access: DatasetAccessUiState,
-    onSignIn: (String, String) -> Unit,
-    onSignUp: (String, String) -> Unit,
+    onSignIn: (String, String, Boolean) -> Unit,
+    onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     onBack: () -> Unit,

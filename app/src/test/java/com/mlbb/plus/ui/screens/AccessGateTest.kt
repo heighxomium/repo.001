@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,8 +37,8 @@ class AccessGateTest {
 
     private fun setGate(
         access: DatasetAccessUiState,
-        onSignIn: (String, String) -> Unit = { _, _ -> },
-        onSignUp: (String, String) -> Unit = { _, _ -> },
+        onSignIn: (String, String, Boolean) -> Unit = { _, _, _ -> },
+        onSignUp: (String, String, Boolean) -> Unit = { _, _, _ -> },
         onSignOut: () -> Unit = {},
         onRetry: () -> Unit = {},
         account: AccountUiState = AccountUiState.Idle,
@@ -92,7 +93,7 @@ class AccessGateTest {
     @Test
     fun signingInPassesExactlyWhatWasTyped() {
         var seen: Pair<String, String>? = null
-        setGate(signedOut, onSignIn = { email, password -> seen = email to password })
+        setGate(signedOut, onSignIn = { email, password, _ -> seen = email to password })
         composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
         composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
@@ -273,6 +274,56 @@ class AccessGateTest {
         composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performScrollTo().assertIsEnabled()
         composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performClick()
         assertEquals("player@example.test", resent)
+    }
+
+    @Test
+    fun rememberMeIsOnByDefaultAndTravelsWithTheSignIn() {
+        // Ticked by default (an unticked box would sign most people out at the next launch), and
+        // the choice belongs to the attempt, not to the form: it is passed with the credentials.
+        var remembered: Boolean? = null
+        setGate(signedOut, onSignIn = { _, _, remember -> remembered = remember })
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(true, remembered)
+
+        // Untick it, and the same form says so — nothing else about the request changes.
+        setGate(signedOut, onSignIn = { _, _, remember -> remembered = remember })
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.REMEMBER).performScrollTo().performClick()
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(false, remembered)
+    }
+
+    @Test
+    fun theEyeRevealsThePasswordWithoutChangingWhatIsSent() {
+        var sent: String? = null
+        setGate(signedOut, onSignIn = { _, password, _ -> sent = password })
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+
+        // The toggle says what it will do, then what it did: a content description that did not
+        // change would leave a screen-reader user with no way to tell which state they are in.
+        composeRule.onNodeWithContentDescription("Show password").assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.REVEAL).performClick()
+        composeRule.onNodeWithContentDescription("Hide password").assertExists()
+
+        // Revealing is a visual transformation: what leaves the form is what was typed.
+        composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals("secret123", sent)
+    }
+
+    @Test
+    fun theLockScreenNamesItsBrandAndItsBackend() {
+        setGate(signedOut)
+        composeRule.onNodeWithText("Welcome back!", substring = true, useUnmergedTree = true).assertExists()
+        // The footer is a string resource, so this is also the guard that it stays editable.
+        composeRule.onNodeWithText("powered by Supabase", substring = true, useUnmergedTree = true)
+            .assertExists()
     }
 
     @Test

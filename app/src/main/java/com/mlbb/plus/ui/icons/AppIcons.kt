@@ -107,6 +107,8 @@ object AppIcons {
     val HourglassHalf get() = TablerIcons.Outlined.Hourglass
     val Link get() = TablerIcons.Outlined.Link
     val Eye get() = TablerIcons.Outlined.Eye
+    val EyeOff get() = TablerIcons.Outlined.EyeOff
+    val Mail get() = TablerIcons.Outlined.Mail
 }
 
 /**

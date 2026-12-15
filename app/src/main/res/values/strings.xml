@@ -211,8 +211,6 @@
     <string name="label_average_build_win_rate">Average build win rate</string>
     <string name="label_lanes">Lanes</string>
     <!-- Private dataset access (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8) -->
-    <string name="access_title">Access</string>
-    <string name="access_subtitle">Sign in to load the game datasets</string>
     <string name="access_status_title">Access status</string>
     <string name="access_state_signed_out">Signed out</string>
     <string name="access_state_signed_out_detail">Sign in with your email and password. Heroes, items, patch notes and guides load only after the server confirms this account is approved.</string>
@@ -228,7 +226,6 @@
     <string name="access_sign_in">Sign in</string>
     <string name="access_sign_up">Create account</string>
     <string name="access_sign_out">Sign out</string>
-    <string name="access_sign_in_title">Email and password</string>
     <string name="access_email">Email</string>
     <string name="access_password">Password</string>
     <string name="access_working">Contacting the server…</string>
@@ -340,6 +337,14 @@
     <string name="account_error_delete_unavailable">The account was not deleted. Nothing was removed. Check your connection and try again.</string>
     <string name="account_error_delete_unauthorized">The session is no longer valid, so the account was not deleted. Sign in again and retry.</string>
     <string name="access_forgot_password">Forgot password?</string>
+    <string name="access_welcome_title">Welcome back!</string>
+    <string name="access_welcome_subtitle">Glad to see you again — sign in to load the game datasets.</string>
+    <string name="access_email_placeholder">player@example.com</string>
+    <string name="access_password_hint">At least %1$d characters</string>
+    <string name="access_password_show">Show password</string>
+    <string name="access_password_hide">Hide password</string>
+    <string name="access_remember_me">Remember me</string>
+    <string name="access_powered_by">powered by Supabase</string>
     <string name="access_recovery_title">Reset your password</string>
     <string name="access_recovery_body">Enter the email address this account uses. To avoid revealing which addresses exist, the server accepts the request either way; nothing here says an account was found.</string>
     <string name="access_recovery_send">Send reset link</string>

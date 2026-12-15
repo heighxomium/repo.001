@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.model
 
 import android.content.Context
 import android.os.SystemClock
+import com.mlbb.plus.Diag
 import com.mlbb.plus.ui.model.access.DatasetRuntime
 import com.mlbb.plus.ui.model.access.InstallOutcome
 import com.mlbb.plus.ui.model.access.InstallProgress
@@ -64,6 +65,10 @@ object DatasetUpdater {
             )
             DownloadLogStore.append(appContext, line)
             onLog(line)
+            // The same fact, once, on logcat: it costs nothing, and it is what is left if the ring
+            // file cannot be read back. Note it carries the text, not the whole line -- the stamp
+            // is for the human reading the file.
+            if (level == DatasetLogLine.Level.ERROR) Diag.dataset.w { text } else Diag.dataset.i { text }
         }
 
         val runtime = DatasetRuntime.get(appContext)

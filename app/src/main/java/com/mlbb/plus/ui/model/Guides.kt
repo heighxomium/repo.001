@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import com.mlbb.plus.Diag
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -404,7 +405,7 @@ object GuideLoader {
         // guides/<role>/ file drops the whole role, and without this the Home card says "missing"
         // while Settings diagnostics and logcat stay silent (P3.04).
         val path = "guides/${role.lowercase()}"
-        android.util.Log.e("GameData", "$path parse failed", failure)
+        Diag.data.e(failure) { "$path parse failed" }
         diagnostics.recordFileFailure(path, failure)
     }.getOrNull()
 }

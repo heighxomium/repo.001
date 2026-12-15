@@ -31,6 +31,10 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 
 `app/proguard-rules.pro` keeps the reflection entry points only: `MainActivity`, `WidgetOverlayService`, `ui.widgets.**` (the overlay is created from a Service, not referenced from the manifest), the `@Serializable` navigation routes and their `Companion`/`$serializer` members (Navigation Compose `hasRoute`/`toRoute` under R8), `kotlin.Metadata`, `Signature`, and RootBeer's native `RootBeerNative`; `-dontwarn` for optional compression/ASM libraries that ship inside Coil. `org.json` needs no rules.
 
+### Logging in a release build
+
+`app/proguard-rules.pro` carries one `-assumenosideeffects` rule for `android.util.Log`: `v` and `d` are deleted from a release build, messages and all, while `i`, `w` and `e` are kept. The app reaches logcat only through `Diag` (`app/src/main/java/com/mlbb/plus/Diag.kt`), which guards the debug levels with `BuildConfig.DEBUG` as well — two independent reasons a release APK does not pay for `Diag.data.d { … }`, so a build that lost the rule would still not log. The kept levels are what a player's bug report is made of; deleting them would trade a diagnostic for nothing measurable. `scripts/tests/test_diag_logging.py` pins the rule's shape (and that no other file mentions `android.util.Log`), `DiagTest` proves the tags and levels, and the proof that R8 actually removed the calls is the release `mapping.txt` that `verify()` already requires.
+
 `verify()` (`scripts/security/hardening_lanes.py`, run as a step) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so`, `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal) or `assets/integrity/bundled.sha256`, and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
 
 ### Pinning the expected signer

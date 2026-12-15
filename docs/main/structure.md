@@ -59,8 +59,11 @@ app/
                                 DatasetAccessCoordinator.kt, DatasetAccessUiState.kt, SecureSessionStore.kt,
                                 GameData.kt (compatibility facade), GameDataRepository.kt (loading, immutable snapshot),
                                 DatasetStore.kt (manifest, generations,
-                                install validation), DatasetUpdater.kt, Guides.kt, KnowledgeBase.kt,
-                                ItemBuildTree.kt, ItemUsageSummary.kt
+                                install validation), DatasetUpdater.kt, DownloadTrace.kt (the download
+                                log's line format), DownloadLogStore.kt (its bounded ring file),
+                                Guides.kt, KnowledgeBase.kt, ItemBuildTree.kt, ItemUsageSummary.kt
+        Diag.kt                 the app's only route to logcat: one tag per area (GameData, Overlay,
+                                Dataset), lambda messages, `BuildConfig.DEBUG` around v/d
         screens/                Home, Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
                                 HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its

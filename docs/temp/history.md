@@ -1006,6 +1006,34 @@ ring trim, corrupt file, level round-trip), three new `PrivateDatasetInstallerTe
 per-file reporting, nothing reported before the contract holds) and
 `scripts/tests/test_download_trace.py` (13 shape guards).
 
+### 2026-12-15 (night, later still) — one door to logcat (logging step B)
+
+Step A gave the player a log. Step B is the other audience: the developer log, which was thirteen
+`android.util.Log` calls with two vocabularies — `"GameData"` spelled out in five files and a
+`private const val TAG` in a sixth — and a release build that kept all of it.
+
+**One facade.** `Diag` (`app/src/main/java/com/mlbb/plus/Diag.kt`, ~40 lines, no dependency) has
+three areas — `data` (`GameData`), `overlay` (`Overlay`), `dataset` (`Dataset`) — and every message
+is a lambda: `Diag.data.e(failure) { "$path parse failed" }`. Fifteen call sites moved; nothing
+outside `Diag.kt` mentions `android.util.Log` any more, and a guard fails the build if that changes.
+
+**The release half is the point.** `BuildConfig.DEBUG` is a compile-time constant, so in a release
+build the debug branches fold away, and a new `-assumenosideeffects` rule for `Log.v`/`Log.d` makes
+it certain: the calls and the messages they would have built are gone from the APK. `Log.i`/`w`/`e`
+are deliberately kept — they are what a bug report is made of — and the rule says so where someone
+editing it will read it.
+
+**Why not a library.** The shortlist was Square's `logcat` (active, tiny, no stack trace for tags),
+Timber (last release 2021), Kermit (multiplatform), and kotlin-logging/Logback (JVM server-shaped;
+Log4j2 needs `MethodHandle.invoke`, Logback 1.4+ needs Java 11). None of them solves a problem this
+app has: one module, a dozen call sites, no multiplatform ambition. `Diag` is the facade that would
+make swapping one in a single-file change, which is the actual requirement.
+
+`DiagTest` proves the tags, levels, throwables and lazy messages under Robolectric;
+`scripts/tests/test_diag_logging.py` pins what a unit test cannot see — one door, lambdas not eager
+strings, `v`/`d` guarded while `i`/`w`/`e` are not, and the proguard rule that deletes exactly the
+two levels it should.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

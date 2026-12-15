@@ -8,7 +8,6 @@ import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.provider.Settings
-import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -33,6 +32,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.mlbb.plus.Diag
 import kotlin.math.roundToInt
 
 /**
@@ -145,7 +145,6 @@ class JetOverlayScope {
 // overlay.
 @SuppressLint("StaticFieldLeak")
 object JetOverlay {
-    private const val TAG = "JetOverlay"
 
     private const val PREFS = "jet_overlay_prefs"
     private const val KEY_X = "overlay_x"
@@ -213,7 +212,7 @@ object JetOverlay {
         // MainActivity checks the permission before starting the service. If it was revoked
         // since then, log why nothing appeared rather than failing silently.
         if (!Settings.canDrawOverlays(context)) {
-            Log.w(TAG, "overlay permission missing, overlay not shown")
+            Diag.overlay.w { "overlay permission missing, overlay not shown" }
             return
         }
         // getSystemService is annotated @Nullable and returns Object; an unchecked cast here
@@ -221,7 +220,7 @@ object JetOverlay {
         // real device, so a null is a platform-level fault worth reporting, not crashing on.
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
         if (wm == null) {
-            Log.e(TAG, "WINDOW_SERVICE unavailable, overlay not shown")
+            Diag.overlay.e { "WINDOW_SERVICE unavailable, overlay not shown" }
             return
         }
         windowManager = wm
@@ -262,11 +261,10 @@ object JetOverlay {
         }
         windowParams = params
         screenWidthDp = windowWidthDp(context, wm)
-        Log.i(
-            TAG,
+        Diag.overlay.i {
             "overlay shown: screen ${screenWidthDp}dp, guide card ${landscapeWidgetWidthDp(screenWidthDp)}dp " +
                 "(landscape=$landscape)"
-        )
+        }
 
         // ── Drag: a parent FrameLayout that takes over the gesture past the touch slop ──
         val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
@@ -403,7 +401,7 @@ object JetOverlay {
         } catch (e: Exception) {
             // addView throws when the overlay permission was revoked mid-flight or the window
             // type is rejected. Log it, then tear the owner down so nothing leaks.
-            Log.w(TAG, "addView failed, overlay not shown: ${e.message}")
+            Diag.overlay.w { "addView failed, overlay not shown: ${e.message}" }
             runCatching { owner.onPause() }
             runCatching { owner.onStop() }
             runCatching { owner.onDestroy() }
@@ -446,7 +444,7 @@ object JetOverlay {
         }
         runCatching { wm.addView(view, params) }
             .onSuccess { dismissRoot = view }
-            .onFailure { Log.w(TAG, "Could not show the dismiss target", it) }
+            .onFailure { Diag.overlay.w(it) { "Could not show the dismiss target" } }
     }
 
     /** Remove the trash target and disarm it. Idempotent. */
@@ -482,7 +480,7 @@ object JetOverlay {
         params.width = if (expanded) targetWidth else WindowManager.LayoutParams.WRAP_CONTENT
         trackerWindowExpanded = expanded
         runCatching { wm.updateViewLayout(root, params) }
-            .onFailure { Log.w(TAG, "Could not resize tracker window", it) }
+            .onFailure { Diag.overlay.w(it) { "Could not resize tracker window" } }
     }
 
     /**
@@ -559,7 +557,7 @@ object JetOverlay {
         } catch (e: Exception) {
             // removeView throws if the window is already gone (double hide, or the system tore
             // it down). Swallowing is correct because hide() must stay idempotent. Log it.
-            Log.w(TAG, "removeView failed during hide(): ${e.message}")
+            Diag.overlay.w { "removeView failed during hide(): ${e.message}" }
         }
         overlayRoot = null
         windowManager = null

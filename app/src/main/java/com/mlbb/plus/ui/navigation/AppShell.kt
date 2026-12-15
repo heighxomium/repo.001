@@ -23,7 +23,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -43,6 +42,10 @@ internal val NavigationRailBreakpoint = 600.dp
  * destinations own nothing but their content. [selectedTab] is answered by
  * [AppTab.owns] over the current destination's hierarchy, and [isTopLevelDestination] decides
  * whether the bottom bar shows at all (a detail screen hides it; the rail stays).
+ *
+ * There is no locked variant of the shell: `MLBBPlusApp` composes this shell (and with it the
+ * snackbar host) only while the session permits protected content, and renders the access gate
+ * alone otherwise. The tab list therefore never filters by access state here.
  */
 @Composable
 internal fun AppShell(
@@ -50,13 +53,9 @@ internal fun AppShell(
     selectedTab: (AppTab) -> Boolean,
     onTabSelected: (AppTab) -> Unit,
     snackbarHostState: SnackbarHostState,
-    /** False while the session is locked: only Home and Settings are offered (AccessGate.kt). */
-    canShowProtectedTabs: Boolean = true,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val tabs = remember(canShowProtectedTabs) {
-        if (canShowProtectedTabs) AppTab.entries else AppTab.entries.filter { tab -> tab.visibleWhileLocked() }
-    }
+    val tabs = AppTab.entries
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val useNavigationRail = maxWidth >= NavigationRailBreakpoint
         Row(Modifier.fillMaxSize()) {

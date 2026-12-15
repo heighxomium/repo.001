@@ -109,9 +109,10 @@ internal fun AppNavHost(
         popExitTransition = { ExitTransition.None }
     ) {
         composable<AppRoute.HomeRoute> {
-            // Home is the one destination that keeps working while locked, so it carries the gate
-            // itself (P2.02). The graph stays composed either way, which is what makes the
-            // Settings tab offered by the shell a destination that actually exists.
+            // Production no longer reaches this branch while locked: `MLBBPlusApp` renders the
+            // gate alone and does not compose this graph until the session is approved (closed
+            // auth flow). The branch stays as the lock layer for a graph composed directly, in
+            // which case Home carries the gate itself as it did under P2.02.
             when {
                 !canShowDataset -> AccessGate(
                     access = access,

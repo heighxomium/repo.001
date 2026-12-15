@@ -2,9 +2,12 @@ package com.mlbb.plus.ui
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,6 +43,7 @@ import com.mlbb.plus.ui.navigation.hierarchyRoutes
 import com.mlbb.plus.ui.navigation.isTopLevelDestination
 import com.mlbb.plus.ui.navigation.owns
 import com.mlbb.plus.ui.navigation.permitsProtectedContent
+import com.mlbb.plus.ui.screens.AccessGate
 import com.mlbb.plus.ui.theme.AppUiTheme
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,8 +62,13 @@ import kotlinx.coroutines.launch
  * Access (support/docs/temp/history.md#archive-private-dataset-contract §8): [access] is the single server-derived state.
  * The dataset reaches this function only through [snapshotGate], which returns an EMPTY snapshot
  * while locked, so a locked composition cannot render a hero, an item, a guide, a count or a
- * detail callback even if a screen forgot to check. The bottom bar hides protected tabs, and
- * [AppNavHost] refuses the protected destinations themselves.
+ * detail callback even if a screen forgot to check.
+ *
+ * The auth flow is closed (UX canvas ruling, 2026-12-15): only a state that permits protected
+ * content composes [AppShell] and the destination graph at all. While locked the gate below is
+ * the whole screen — no tabs, no rail, no snackbar host — and locking discards the navigation
+ * back stack above Home, so re-approval lands on Home. [AppNavHost]'s per-destination refusal
+ * remains underneath for any graph composed directly.
  */
 /** A single idle value, so a caller that does not supply an account flow allocates nothing. */
 private val IDLE_ACCOUNT: StateFlow<AccountUiState> = MutableStateFlow(AccountUiState.Idle)
@@ -193,6 +202,18 @@ internal fun MLBBPlusApp(
         )
     }
 
+    // Locking discards the back stack above Home (the closed gate's accepted cost): the graph
+    // leaves the composition while locked, and without this reset a re-approval would reopen
+    // whatever screen was open when the session went stale. Resetting as the lock lands keeps
+    // the graph set on the controller, so the navigation is valid here.
+    var wasUnlocked by remember { mutableStateOf(canShowDataset) }
+    LaunchedEffect(canShowDataset) {
+        if (!canShowDataset && wasUnlocked) {
+            navigator.resetToHome()
+        }
+        wasUnlocked = canShowDataset
+    }
+
     val callbacks = AppScreenCallbacks(
         onRoleChange = { role -> viewModel.selectRole(role, ctx) },
         onRoleTypeChange = { roleType -> viewModel.selectRoleType(roleType, ctx) },
@@ -226,40 +247,53 @@ internal fun MLBBPlusApp(
     val tabRoutes = currentDestination.hierarchyRoutes()
 
     AppUiTheme {
-        AppShell(
-            isTopLevelDestination = isTopLevelDestination(destinationRoutes),
-            selectedTab = { tab -> tab.owns(tabRoutes) },
-            onTabSelected = { tab -> navigator.selectTab(tab) },
-            // While locked the chrome offers Home and Settings only; the destinations behind the
-            // hidden tabs are refused in AppNavHost as well.
-            canShowProtectedTabs = canShowDataset,
-            snackbarHostState = snackbarHostState
-        ) { padding ->
-            // The graph is composed whatever the access state (P2.02). Replacing it with the gate
-            // while locked meant the Settings tab the shell offers led nowhere -- and it also made
-            // the per-destination lock layer unreachable, since `AppNavHost` only composed when
-            // the session was already approved. Home renders the gate itself while locked; every
-            // protected destination renders the lock screen instead of its content.
-            AppNavHost(
-                navController = navController,
-                navigator = navigator,
-                dataSnapshot = dataSnapshot,
-                uiState = uiState,
-                callbacks = callbacks,
+        // Closed auth flow: the shell (tabs/rail) and the destination graph compose only while
+        // the state permits protected content. While locked the gate is the whole screen, with
+        // its safe-drawing insets standing in for the Scaffold padding the shell used to give it.
+        if (!canShowDataset) {
+            AccessGate(
                 access = access,
                 onSignIn = onSignIn,
                 onSignUp = onSignUp,
                 onSignOut = onSignOut,
                 onRetryAccess = onRetryAccess,
-                openDataStatusRequest = openDataStatusRequest,
-                onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
                 account = account,
-                isDataReady = uiState.isDataReady,
+                accountActions = accountActions,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
             )
+        } else {
+            AppShell(
+                isTopLevelDestination = isTopLevelDestination(destinationRoutes),
+                selectedTab = { tab -> tab.owns(tabRoutes) },
+                onTabSelected = { tab -> navigator.selectTab(tab) },
+                snackbarHostState = snackbarHostState
+            ) { padding ->
+                // Only reachable while approved. The per-destination lock inside `AppNavHost`
+                // stays as the layer underneath: a graph composed directly (preview, test, or a
+                // future caller) still refuses protected destinations while locked.
+                AppNavHost(
+                    navController = navController,
+                    navigator = navigator,
+                    dataSnapshot = dataSnapshot,
+                    uiState = uiState,
+                    callbacks = callbacks,
+                    access = access,
+                    onSignIn = onSignIn,
+                    onSignUp = onSignUp,
+                    onSignOut = onSignOut,
+                    onRetryAccess = onRetryAccess,
+                    openDataStatusRequest = openDataStatusRequest,
+                    onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
+                    account = account,
+                    isDataReady = uiState.isDataReady,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .consumeWindowInsets(padding)
+                )
+            }
         }
     }
 }

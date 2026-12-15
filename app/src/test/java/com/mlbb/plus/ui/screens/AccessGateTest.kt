@@ -332,14 +332,64 @@ class AccessGateTest {
     }
 
     @Test
-    fun aDeletionFailureIsNotExplainedOnTheGate() {
-        // Deletion happens in Settings; its error belongs where the button was, so the gate does
-        // not start reporting an action the user did not take here.
+    fun aDeletionFailureIsNotExplainedOnASignedOutGate() {
+        // A signed-out device has no account to delete, so the gate offers no delete card and
+        // does not report on one. (A signed-in locked device does take the action here, and its
+        // failure is reported by the card itself — see below.)
         setGate(
             signedOut,
             account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
         )
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
         composeRule.onNodeWithText("The account was not deleted", substring = true, useUnmergedTree = true)
             .assertDoesNotExist()
+    }
+
+    @Test
+    fun aSignedOutGateStillOffersOneHelpLine() {
+        // Closed gate: there is no Settings tab to ask for help from while locked, including for
+        // someone who cannot sign in at all. One line opens the same support report Settings
+        // offers; the deletion card above deliberately does not appear without an account.
+        setGate(signedOut)
+        composeRule.onNodeWithTag(AccessGateTags.HELP).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Need help?", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun aSignedInLockedGateCarriesTheSameTwoStepDeleteFlowAsSettings() {
+        // A denied (never-approved) account has no Settings tab under the closed gate, so its
+        // only way to delete itself is this card — the same confirm-then-delete flow, with the
+        // same tags, that `AccountSectionTest` pins on Settings.
+        var deleted = 0
+        setGate(
+            DatasetAccessUiState(
+                phase = DatasetAccessUiState.Phase.DENIED,
+                signedIn = true
+            ),
+            accountActions = AccountActions(deleteAccount = { deleted++ })
+        )
+        composeRule.onNodeWithTag("settings_delete_account_confirm").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_delete_account").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(0, deleted)
+        composeRule.onNodeWithTag("settings_delete_account_confirm").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_delete_account_cancel").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(0, deleted)
+        composeRule.onNodeWithTag("settings_delete_account").assertExists()
+    }
+
+    @Test
+    fun aSignedInGateReportsItsOwnDeletionFailureOnTheCard() {
+        setGate(
+            DatasetAccessUiState(
+                phase = DatasetAccessUiState.Phase.DENIED,
+                signedIn = true
+            ),
+            account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
+        )
+        composeRule.onNodeWithTag("settings_delete_account").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithText("The account was not deleted", substring = true, useUnmergedTree = true)
+            .assertExists()
     }
 }

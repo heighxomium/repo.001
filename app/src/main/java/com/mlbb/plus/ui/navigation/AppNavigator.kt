@@ -83,4 +83,21 @@ internal class AppNavigator(
     fun back() {
         navController.popBackStack()
     }
+
+    /**
+     * Discard everything above Home, landing on Home itself.
+     *
+     * Called when the session locks: the gate replaces the whole graph, and the accepted cost of
+     * the closed auth flow is that the back stack does not survive the lock, so a later
+     * re-approval lands on Home rather than reopening the screen that was open when the session
+     * went stale. No saved state is restored for the discarded destinations.
+     */
+    fun resetToHome() {
+        navController.navigate(AppRoute.HomeRoute) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                inclusive = false
+            }
+            launchSingleTop = true
+        }
+    }
 }

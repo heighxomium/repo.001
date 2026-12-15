@@ -415,7 +415,7 @@ internal fun CollapsibleSettingsCard(
 }
 
 /**
- * The account card: deletion and a diagnostics report (P2.08).
+ * The account cards: deletion and a diagnostics report (P2.08).
  *
  * Deletion is two steps and the second one is a deliberate choice, never a swipe or a single tap:
  * it removes the account on the server, its approval row and every dataset file on this device,
@@ -427,6 +427,10 @@ internal fun CollapsibleSettingsCard(
  * a release, and the payload is only what this card names (app version and access phase). It
  * includes no email, token or dataset content, and while the app is locked the empty snapshot
  * means there is no dataset detail to include anyway.
+ *
+ * Settings shows both cards for a signed-in account. The gate reuses [DeleteAccountCard]
+ * alone (plus one support line, see `AccessGateScreen.kt`): while locked there is no Settings
+ * tab, and a signed-in but unapproved account must still be able to delete itself.
  */
 @Composable
 internal fun AccountSection(
@@ -436,12 +440,27 @@ internal fun AccountSection(
     accessLabel: String,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
+    DeleteAccountCard(account = account, actions = actions, modifier = modifier)
+    SupportCard(
+        versionName = versionName,
+        accessLabel = accessLabel,
+        modifier = modifier.padding(top = AppDimens.Space16)
+    )
+}
+
+/**
+ * The two-step delete-account card, shared by Settings and the locked gate so the confirmation
+ * flow exists exactly once. The `settings_delete_account*` tags are part of both surfaces'
+ * contract (`AccountSectionTest` pins them here; the gate tests pin them there).
+ */
+@Composable
+internal fun DeleteAccountCard(
+    account: AccountUiState,
+    actions: AccountActions,
+    modifier: Modifier = Modifier
+) {
     var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
     val deleting = account is AccountUiState.Deleting
-    val subject = stringResource(R.string.settings_support_subject, versionName)
-    val report = stringResource(R.string.settings_support_template, versionName, accessLabel)
-    val chooser = stringResource(R.string.settings_support_chooser)
 
     AppCard(modifier = modifier.testTag("settings_account")) {
         SectionHeader(title = stringResource(R.string.settings_account_title))
@@ -493,8 +512,24 @@ internal fun AccountSection(
             )
         }
     }
+}
 
-    AppCard(modifier = modifier.testTag("settings_support").padding(top = AppDimens.Space16)) {
+/**
+ * The diagnostics-report card. The gate offers the same report as a single "Need help?" line
+ * over [supportChooserIntent] instead of this whole card.
+ */
+@Composable
+internal fun SupportCard(
+    versionName: String,
+    accessLabel: String,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val subject = stringResource(R.string.settings_support_subject, versionName)
+    val report = stringResource(R.string.settings_support_template, versionName, accessLabel)
+    val chooser = stringResource(R.string.settings_support_chooser)
+
+    AppCard(modifier = modifier.testTag("settings_support")) {
         SectionHeader(title = stringResource(R.string.settings_support_title))
         Text(
             text = stringResource(R.string.settings_support_body),
@@ -502,15 +537,18 @@ internal fun AccountSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         AppButton(
-            onClick = {
-                val send = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, subject)
-                    putExtra(Intent.EXTRA_TEXT, report)
-                }
-                context.startActivity(Intent.createChooser(send, chooser))
-            },
+            onClick = { context.startActivity(supportChooserIntent(subject, report, chooser)) },
             modifier = Modifier.padding(top = AppDimens.Space12).testTag("settings_support_action")
         ) { Text(stringResource(R.string.settings_support_action)) }
     }
+}
+
+/** The one support-report share intent, built from already-resolved strings by both callers. */
+internal fun supportChooserIntent(subject: String, report: String, chooser: String): Intent {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, report)
+    }
+    return Intent.createChooser(send, chooser)
 }

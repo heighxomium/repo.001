@@ -6,9 +6,9 @@ import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.navigation.AppRoute
 import com.mlbb.plus.ui.navigation.AppTab
+import com.mlbb.plus.ui.navigation.ScreenAccess
 import com.mlbb.plus.ui.navigation.access
 import com.mlbb.plus.ui.navigation.isProtectedRoute
-import com.mlbb.plus.ui.navigation.visibleWhileLocked
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -59,12 +59,20 @@ class AccessGatingTest {
     }
 
     @Test
-    fun theChromeOffersOnlySafeTabsWhileLocked() {
-        assertTrue(AppTab.HOME.visibleWhileLocked())
-        assertTrue(AppTab.SETTINGS.visibleWhileLocked())
-        listOf(AppTab.HEROES, AppTab.ITEMS, AppTab.PATCH).forEach { tab ->
-            assertFalse("$tab is dataset-derived", tab.visibleWhileLocked())
-            assertEquals(com.mlbb.plus.ui.navigation.ScreenAccess.PROTECTED, tab.access())
+    fun onlyHomeAndSettingsAreSafeBehindTheClosedGate() {
+        // The shell is no longer filtered tab-by-tab while locked: `MLBBPlusApp` withholds the
+        // shell and the graph entirely, so no tab is visible at all (pinned by
+        // `AppRootClosedGateTest`). What stays is the classification underneath it, and the
+        // per-route lock that reads it when a graph is composed directly.
+        assertEquals(ScreenAccess.SAFE, AppTab.HOME.access())
+        assertEquals(ScreenAccess.SAFE, AppTab.SETTINGS.access())
+        listOf(
+            AppTab.HEROES to AppRoute.HeroesRoute,
+            AppTab.ITEMS to AppRoute.ItemsRoute,
+            AppTab.PATCH to AppRoute.PatchRoute
+        ).forEach { (tab, route) ->
+            assertEquals("$tab is dataset-derived", ScreenAccess.PROTECTED, tab.access())
+            assertTrue(isProtectedRoute(route))
         }
     }
 

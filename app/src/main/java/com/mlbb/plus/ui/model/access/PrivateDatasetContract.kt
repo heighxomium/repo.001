@@ -169,6 +169,12 @@ internal object PrivateDatasetContract {
         val actual = manifest.entries.map { it.path }
         val expectedSorted = expected.sorted()
         if (actual.size != actual.toSet().size) throw ContractViolation("Manifest has a duplicate path.")
+        // A duplicated path on the *expected* side is a broken caller, not a broken manifest: it
+        // cannot match a manifest that has no duplicates anyway, but saying so directly beats
+        // letting it fail as an anonymous set difference later.
+        if (expectedSorted.size != expectedSorted.toSet().size) {
+            throw ContractViolation("The expected dataset set has a duplicate path.")
+        }
         // A set comparison, not a sequence one: the manifest's ordering is already enforced where
         // it is parsed, and this function is about which files are in it. Comparing the sequences
         // made an unsorted-but-identical manifest fail with `missing [], extra []`, which reads as

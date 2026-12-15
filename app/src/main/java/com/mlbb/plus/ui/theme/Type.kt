@@ -11,8 +11,8 @@ import androidx.compose.ui.unit.sp
 //
 // System sans-serif (Roboto) for readability and font-scale
 // support up to 200%. The overlay keeps monospace ONLY for
-// timers/numbers (see MLBBPlusTheme.kt); body copy there
-// should migrate to this scale — see support/docs/main/ux-redesign.md §4.
+// timers/numbers; body copy there should migrate to this
+// scale — see MLBBPlusTheme.kt and support/docs/main/screens.md §9.
 //
 // Usage map:
 //  displaySmall  — hero/item name on detail header (20sp)
@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 //
 // Do not use fontSize < 11sp for meaningful text. The old
 // 8–10sp grid labels (Items price, hero names) must move to
-// labelSmall/bodySmall — see support/docs/main/ux-redesign.md §2.
+// labelSmall/bodySmall — see support/docs/main/screens.md §10.
 // ============================================================
 
 val AppTypography = Typography(

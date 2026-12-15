@@ -202,9 +202,10 @@ since reversed that reversal. The footer is kept exactly as it is and the remova
 documents the footer as present. (The fact that the backend is Supabase remains documented in
 `readme.md`, `setup.md` and `links.md` regardless.)
 
-**Housekeeping in the same pass:** `Type.kt` cites `support/docs/main/ux-redesign.md` §2 and §4 — a
-document that exists nowhere in this repository's history. The two comments are retargeted to
-`screens.md` or deleted.
+**Housekeeping in the same pass — done (2026-12-15):** `Type.kt` cited `support/docs/main/ux-redesign.md`
+§2 and §4 — a document that exists nowhere in this repository's history. Both comments are retargeted
+to documents that exist: the overlay-monospace note to `MLBBPlusTheme.kt` and `screens.md` §9, the
+11sp-minimum note to `screens.md` §10.
 
 ### Phase 1 — the seven confirmed defects
 

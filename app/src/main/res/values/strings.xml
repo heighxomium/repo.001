@@ -52,9 +52,9 @@
     <string name="hero_tab_builds">Builds</string>
     <string name="hero_tab_matchups">Matchups</string>
     <string name="item_tab_overview">Overview</string>
-    <string name="item_tab_build_path">Build Path</string>
+    <string name="item_tab_build_path">Build</string>
     <string name="item_tab_usage">Usage</string>
-    <string name="item_tab_hero_links">Hero Links</string>
+    <string name="item_tab_hero_links">Synergy</string>
 
     <!-- Hero detail: Matchups tab — the three relation groups of the official API (assist / strong / weak) -->
     <string name="matchups_good_with">GOOD WITH</string>
@@ -228,7 +228,6 @@
     <string name="access_sign_out">Sign out</string>
     <string name="access_email">Email</string>
     <string name="access_password">Password</string>
-    <string name="access_working">Contacting the server…</string>
     <string name="access_locked_title">Locked</string>
     <string name="access_locked_subtitle">Sign in to open this screen</string>
     <string name="settings_locked_data_notice">Dataset status, file versions and updates are hidden while this account is not approved. Sign out to try another account.</string>

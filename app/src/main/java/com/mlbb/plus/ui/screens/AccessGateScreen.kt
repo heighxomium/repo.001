@@ -13,17 +13,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.rememberBringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -34,11 +38,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +57,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
@@ -175,6 +182,7 @@ internal fun AccessGate(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(horizontal = AppDimens.Space20, vertical = AppDimens.Space24),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -249,17 +257,6 @@ internal fun AccessGate(
                             onForgotPassword = { recoveryOpen = true },
                             onResendConfirmation = { email -> accountActions.resendConfirmation(email) }
                         )
-                    }
-                }
-                if (access.authWorking) {
-                    AppCard(modifier = Modifier.padding(top = AppDimens.Space16)) {
-                        androidx.compose.foundation.layout.Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.padding(4.dp))
-                            Text(stringResource(R.string.access_working), style = MaterialTheme.typography.bodyMedium)
-                        }
                     }
                 }
                 // A new confirmation email was requested from the unconfirmed-address state.
@@ -547,7 +544,13 @@ private fun StatusCard(
             modifier = Modifier.padding(top = AppDimens.Space8),
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
-            if (access.signedIn && access.phase != DatasetAccessUiState.Phase.APPROVED) {
+            // Retry only for a check that finished badly. While CHECKING the check itself is
+            // running, so a retry beside the status would be a second signal inviting a
+            // duplicate request; APPROVED has nothing to retry.
+            if (access.signedIn &&
+                (access.phase == DatasetAccessUiState.Phase.DENIED ||
+                    access.phase == DatasetAccessUiState.Phase.UNAVAILABLE)
+            ) {
                 AppButton(onClick = onRetryAccess, modifier = Modifier.testTag(AccessGateTags.RETRY)) {
                     Text(stringResource(R.string.access_retry))
                 }
@@ -570,6 +573,7 @@ private fun StatusCard(
  * password and the test-phase notice are the same as before. The eye is the one addition that
  * needed care: it swaps the visual transformation only, so what is typed is never copied anywhere.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SignInCard(
     onSignIn: (String, String, Boolean) -> Unit,
@@ -595,6 +599,10 @@ private fun SignInCard(
     // pair cannot be submitted, so the failure is refused before it costs a round trip instead of
     // arriving back as an error card.
     val canSubmit = validCredentials(email, password) && !working
+    // With edge-to-edge the keyboard shrinks the window but nothing scrolls the focused field
+    // into view by itself, so focusing a field asks the scroll container to bring it on screen.
+    val bringIntoViewRequester = rememberBringIntoViewRequester()
+    val scope = rememberCoroutineScope()
     AppCard(
         modifier = Modifier.padding(top = AppDimens.Space24).testTag(AccessGateTags.SIGN_IN),
         // The one card on the screen gets the brand border; every other card is standard.
@@ -634,6 +642,10 @@ private fun SignInCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppDimens.Space20)
+                .bringIntoViewRequester(bringIntoViewRequester)
+                .onFocusEvent { focus ->
+                    if (focus.isFocused) scope.launch { bringIntoViewRequester.bringIntoView() }
+                }
                 .testTag(AccessGateTags.EMAIL)
         )
         OutlinedTextField(
@@ -670,6 +682,10 @@ private fun SignInCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppDimens.Space12)
+                .bringIntoViewRequester(bringIntoViewRequester)
+                .onFocusEvent { focus ->
+                    if (focus.isFocused) scope.launch { bringIntoViewRequester.bringIntoView() }
+                }
                 .testTag(AccessGateTags.PASSWORD)
         )
         Row(
@@ -709,6 +725,7 @@ private fun SignInCard(
         AppButton(
             onClick = { onSignIn(email, password, rememberMe) },
             enabled = canSubmit,
+            loading = working,
             modifier = Modifier.padding(top = AppDimens.Space8).testTag(AccessGateTags.SUBMIT)
         ) {
             Text(stringResource(R.string.access_sign_in))
@@ -727,12 +744,25 @@ private fun SignInCard(
         }
         // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
         // are approved automatically, so an account is not proof of who someone is.
-        Text(
-            text = stringResource(R.string.access_test_phase_notice),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = AppDimens.Space16)
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space16),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        ) {
+            AppIcon(
+                icon = AppIcons.TriangleExclamation,
+                contentDescription = null,
+                tint = AppTheme.colors.warning,
+                modifier = Modifier.padding(top = AppDimens.Space2),
+                size = AppDimens.IconSizeSmall
+            )
+            Text(
+                text = stringResource(R.string.access_test_phase_notice),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+        }
         // Offered only when the server said the address itself is unconfirmed: the account exists,
         // so the useful action is another email, not a different password.
         if (unconfirmed) {

@@ -1,0 +1,49 @@
+name: Android setup
+description: >-
+  The pinned Android toolchain for the app jobs: JDK 17, the SDK components, and Gradle from
+  the committed wrapper — installed identically by `ci` and `build` from this one place.
+  Components are pinned because setup-android@v4 defaults to `platform-tools` only, so the
+  platform and build-tools must be requested explicitly; `platforms;android-37.0` is the id
+  that resolves for API 37 (`android-37` does not exist). The NDK and CMake, installed only
+  when `native_components` is true, build the native integrity sentinel (`app/src/main/cpp/`,
+  support/docs/main/hardening.md §5); their versions must match `ndkVersion` / the CMake
+  version in `app/build.gradle.kts` — bump them there and here together. Unit tests and lint
+  never build native code, so `ci` runs this action with `native_components: "false"` and
+  skips the NDK/CMake download entirely. The installed SDK directory is cached between runs,
+  keyed on the pinned component set: a restore finds the components already present and
+  setup-android skips their downloads, which are the slow part of job setup.
+
+inputs:
+  native_components:
+    description: Install the pinned NDK and CMake (required to build the native sentinel)
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 17
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "17"
+
+    # The hosted runner's SDK root (ANDROID_SDK_ROOT on ubuntu-latest). Caching it whole is
+    # what makes the restore useful: setup-android sees the pinned components in place and
+    # installs nothing. The two variants (with/without NDK+CMake) cache separately so `ci`
+    # never pays to restore a native sentinel toolchain it will not use.
+    - name: Cache the Android SDK
+      uses: actions/cache@v4
+      with:
+        path: /usr/local/lib/android/sdk
+        key: android-sdk-${{ runner.os }}-37-ndk27.2.12479018-cmake3.22.1-${{ inputs.native_components }}-v1
+        restore-keys: |
+          android-sdk-${{ runner.os }}-37-ndk27.2.12479018-cmake3.22.1-${{ inputs.native_components }}-
+
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        packages: ${{ inputs.native_components == 'true' && 'platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.2.12479018 cmake;3.22.1' || 'platform-tools platforms;android-37.0 build-tools;37.0.0' }}
+
+    - name: Set up Gradle (uses the committed wrapper, 9.3.1)
+      uses: gradle/actions/setup-gradle@v5

@@ -12,6 +12,10 @@ own input only. `publish_release` is the one yes/no dropdown, default `yes`, and
 `choice` value is the string "no"/"yes" every read of it is an explicit `== 'yes'` — a bare
 `inputs.publish_release` would be truthy for "no".
 
+The same file pins the remaining workflow-shape decisions: the shared Android toolchain
+action (and `ci`'s non-native variant), the debug assembly a publish run skips, and the
+pre-flight validator's changed-assets gate.
+
 These assertions are text-based — the toolchain is the Python standard library, so there is
 no YAML parser here — and they pin the shape a reader can check by eye in the workflow.
 """
@@ -24,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/release.yml"
 VERSION_ACTION = ROOT / ".github/actions/release-version/action.yml"
+ANDROID_SETUP_ACTION = ROOT / ".github/actions/android-setup/action.yml"
 
 STAGES = ("assets", "ci", "build")
 
@@ -183,6 +188,57 @@ class DispatchIndependenceTests(unittest.TestCase):
         self.assertNotIn("\n  release:\n", workflow_text())
 
 
+class ToolchainSetupTests(unittest.TestCase):
+    def test_both_app_jobs_install_the_toolchain_from_the_shared_action(self):
+        text = workflow_text()
+        self.assertEqual(text.count("uses: ./.github/actions/android-setup"), 2)
+        for stage in ("ci", "build"):
+            with self.subTest(stage=stage):
+                # Neither job pins the toolchain itself any more; the action does.
+                block = job_block(stage)
+                self.assertNotIn("setup-java@", block)
+                self.assertNotIn("setup-android@", block)
+                self.assertNotIn("setup-gradle@", block)
+
+    def test_ci_installs_no_native_components(self):
+        # Unit tests and lint never build the native sentinel, so `ci` takes the action's
+        # non-native variant; `build` takes the default (native) one.
+        self.assertIn('native_components: "false"', job_block("ci"))
+        self.assertNotIn("native_components", job_block("build"))
+
+    def test_the_shared_action_pins_and_caches_the_sdk(self):
+        self.assertTrue(ANDROID_SETUP_ACTION.is_file())
+        action = ANDROID_SETUP_ACTION.read_text(encoding="utf-8")
+        self.assertIn("setup-java@v6", action)
+        self.assertIn("setup-android@v4", action)
+        self.assertIn("setup-gradle@v5", action)
+        self.assertIn("platforms;android-37.0 build-tools;37.0.0", action)
+        self.assertIn("ndk;27.2.12479018 cmake;3.22.1", action)
+        self.assertIn("inputs.native_components == 'true'", action)
+        self.assertIn("actions/cache@v4", action)
+        self.assertIn("path: /usr/local/lib/android/sdk", action)
+
+
+class AssetValidationGateTests(unittest.TestCase):
+    def test_preflight_validation_is_gated_on_the_validator_inputs_changing(self):
+        assets = job_block("assets")
+        self.assertIn("Decide whether the assets changed", assets)
+        self.assertIn("if: steps.asset_changes.outputs.validate == 'yes'", assets)
+        # The guard's path set is the validator's input set (validate_assets.py reads the
+        # assets tree, strings.xml, DatasetStore.kt's manifest and support/); widening what
+        # the validator reads means widening this list with it.
+        for path in ("^app/src/main/assets/", r"strings\.xml$", r"DatasetStore\.kt$", "^support/"):
+            with self.subTest(path=path):
+                self.assertIn(path, assets)
+        # Fail-safe: the default is to validate, and a missing diff basis (a dispatch, an
+        # all-zero push `before`) also validates.
+        self.assertIn("validate=yes", assets)
+        self.assertIn("0000000000000000000000000000000000000000", assets)
+        # The post-build validation after a dataset refresh is never gated.
+        after = assets.index("Validate bundled assets (after build)")
+        self.assertNotIn("steps.asset_changes", assets[after:after + 400])
+
+
 class PublishStageTests(unittest.TestCase):
     def test_the_build_job_proves_the_bytes_it_publishes(self):
         build = job_block("build")
@@ -195,6 +251,15 @@ class PublishStageTests(unittest.TestCase):
         )
         # No output of another job is read: the version is computed in this same job.
         self.assertNotIn("needs.build.outputs", build)
+
+    def test_a_publish_run_skips_the_debug_assembly(self):
+        # The release variant compiles the same sources; assembling debug too only burned
+        # minutes on a run whose shipped bytes are the release ones. A non-publish run
+        # still builds the debug APK.
+        build = job_block("build")
+        self.assertIn("':app:assembleRelease :app:bundleRelease'", build)
+        self.assertNotIn(":app:assembleDebug :app:assembleRelease", build)
+        self.assertIn("|| ':app:assembleDebug'", build)
 
     def test_one_version_formula_computed_once_in_the_build_job(self):
         text = workflow_text()

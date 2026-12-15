@@ -32,8 +32,8 @@ name: Worker (Main)
 #
 #   [x] update_datasets     assets: refresh the datasets and commit them to main   (unchecked)
 #   [x] run_ci              ci: Kotlin unit tests and the lint pass                 (unchecked)
-#   [x] run_build           build: the debug APK, plus the release APK/AAB and the
-#                           hardening gate when `publish_release` is yes            (checked)
+#   [x] run_build           build: the debug APK, or the release APK/AAB and the hardening
+#                           gate instead when `publish_release` is yes              (checked)
 #   [yes/no] publish_release  build only: its final publish steps (release page and private
 #                           dataset server). It never starts `build`; it runs inside it. (default yes)
 #
@@ -137,7 +137,41 @@ jobs:
       - name: Run the Python unit tests
         run: python3 -m unittest discover -s support/scripts/tests -t . -p 'test_*.py'
 
+      # The pre-flight validator reads only the bundled assets, `strings.xml`, the
+      # DatasetStore.kt download manifest and the tooling under `support/`
+      # (validate_assets.py's inputs). When a push/PR touches none of those, its verdict is
+      # necessarily the base commit's, so the step below is skipped; every doubt — a dispatch
+      # (no diff basis), an all-zero `before`, a failed fetch — resolves to running it. The
+      # post-build validation after a dataset refresh is never gated.
+      - name: Decide whether the assets changed
+        id: asset_changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          validate=yes
+          base=""
+          case "$EVENT_NAME" in
+            pull_request) base="$PR_BASE_SHA" ;;
+            push) base="$PUSH_BEFORE_SHA" ;;
+          esac
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
+            if git fetch --quiet --depth=1 origin "$base" &&
+               changed=$(git diff --name-only "$base" "$HEAD_SHA"); then
+              if ! printf '%s\n' "$changed" | grep -Eq '^app/src/main/assets/|^app/src/main/res/values/strings\.xml$|^app/src/main/java/com/mlbb/plus/ui/model/DatasetStore\.kt$|^support/'; then
+                validate=no
+              fi
+            fi
+          fi
+          echo "validate=$validate" >> "$GITHUB_OUTPUT"
+          echo "Pre-flight asset validation will run: $validate"
+
       - name: Validate bundled assets (pre-flight)
+        if: steps.asset_changes.outputs.validate == 'yes'
         run: python3 -m support.scripts.validation.validate_assets
 
       # Four producer scripts, four steps, in the order their outputs are read: rankings,
@@ -249,25 +283,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
+      # The shared toolchain action (JDK, pinned SDK, Gradle — versions and the SDK cache
+      # live there). Unit tests and lint never build the native sentinel, so this job takes
+      # the non-native variant and installs no NDK/CMake.
+      - name: Set up the Android toolchain (no native components)
+        uses: ./.github/actions/android-setup
         with:
-          distribution: temurin
-          java-version: "17"
-
-      # Pin every component the build needs for a deterministic SDK. setup-android@v4
-      # defaults to `platform-tools` only, so build-tools and the platform must be
-      # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
-      # (`android-37` does not exist). The NDK and CMake build the native integrity
-      # sentinel (app/src/main/cpp/, support/docs/main/hardening.md §5); the versions must match
-      # ndkVersion / the cmake version in app/build.gradle.kts.
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.2.12479018 cmake;3.22.1"
-
-      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
-        uses: gradle/actions/setup-gradle@v5
+          native_components: "false"
 
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
@@ -330,8 +352,9 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Stage 3: build — a debug APK on a relevant main push after asset validation.
-  # A publish dispatch also builds the release APK and AAB, verifies them, and then
-  # publishes them from this same job's final steps (see below).
+  # A publish dispatch builds the release APK and AAB instead (no debug assembly — the
+  # release variant compiles the same sources), verifies them, and then publishes them
+  # from this same job's final steps (see below).
   build:
     needs: [assets, ci, android_changes]
     # The dispatch branch remains independent; the publish steps below still require this
@@ -419,12 +442,6 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.jks" >> "$GITHUB_ENV"
           echo "Upload keystore materialised; the release build will use it."
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-
       # The pin is compiled into BuildConfig and into libsentinel.so, so it has to be right
       # *here*, not at publish time. `pin_signer` prefers the explicit secret — the only
       # correct source when the installed signer is Play's app-signing certificate rather
@@ -440,30 +457,23 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: python3 -m support.scripts.security.pin_signer
 
-      # Pin every component the build needs for a deterministic SDK. setup-android@v4
-      # defaults to `platform-tools` only, so build-tools and the platform must be
-      # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
-      # (`android-37` does not exist). The NDK and CMake build the native integrity
-      # sentinel (app/src/main/cpp/, support/docs/main/hardening.md §5); the versions must match
-      # ndkVersion / the cmake version in app/build.gradle.kts.
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.2.12479018 cmake;3.22.1"
-
-      - name: Set up Gradle (uses the committed wrapper, 9.3.1)
-        uses: gradle/actions/setup-gradle@v5
+      # The shared toolchain action (JDK, pinned SDK incl. NDK/CMake for the native
+      # sentinel, Gradle; versions and the SDK cache live there).
+      - name: Set up the Android toolchain
+        uses: ./.github/actions/android-setup
 
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      # Debug builds need no keystore: AGP signs them with its default debug key.
+      # Debug builds need no keystore: AGP signs them with its default debug key. A publish
+      # run skips the debug assembly entirely — the release tasks compile the same sources,
+      # and the job summary simply has no debug APK size to report on such a run.
       # On failure the tail of the log is echoed as workflow annotations so the error
       # is visible on the check run itself, not only in the (sometimes unreachable)
       # raw job log.
       - name: Build the app
         env:
-          TASKS: ${{ inputs.publish_release == 'yes' && ':app:assembleDebug :app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
+          TASKS: ${{ inputs.publish_release == 'yes' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}

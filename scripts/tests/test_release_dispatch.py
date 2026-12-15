@@ -2,13 +2,14 @@
 
 Every stage (`assets`, `ci`, `build`, `release`) can be run on its own from a workflow
 dispatch, and `needs:` orders the run rather than gating it — with one deliberate exception
-(2026-12-15, owner decision): `publish_release` runs `build` on the same commit and `release`
-refuses to start unless that build succeeded. The pull-request pipeline keeps its gates, so a
+(2026-12-15, owner decision): `release` refuses to start unless `build` — ticked by default —
+succeeded on the same commit. The pull-request pipeline keeps its gates, so a
 broken dataset still stops the app stages there.
 
-Each stage input is a `yes`/`no` `choice` (defaults: `publish_release` yes, the rest no) and
-every read of one is an explicit `== 'yes'` — a bare `inputs.x` in a condition would be
-truthy for the string "no".
+`assets`, `ci` and `build` are checkboxes (defaults off, off, on) and each stage runs from its
+own input only. `release` is the one yes/no dropdown, default `yes`, and because a `choice`
+value is the string "no"/"yes" every read of it is an explicit `== 'yes'` — a bare
+`inputs.publish_release` would be truthy for "no".
 
 These assertions are text-based — the toolchain is the Python standard library, so there is
 no YAML parser here — and they pin the shape a reader can check by eye in the workflow.
@@ -49,54 +50,66 @@ def job_if(name: str) -> str:
     return single.group(1).strip() if single else ""
 
 
-STAGE_DEFAULTS = {
-    "update_datasets": "no",
-    "run_ci": "no",
-    "run_build": "no",
-    "publish_release": "yes",
+CHECKBOX_DEFAULTS = {
+    "update_datasets": "false",
+    "run_ci": "false",
+    "run_build": "true",
 }
 
 
+def input_block(text: str, name: str) -> str:
+    match = re.search(rf"\n      {name}:\n((?:        .*\n)+)", text)
+    if match is None:
+        raise AssertionError(f"dispatch input {name} is missing")
+    return match.group(1)
+
+
 class DispatchInputTests(unittest.TestCase):
-    def test_every_stage_has_a_yes_no_dropdown(self):
+    def test_the_earlier_stages_are_checkboxes_with_pinned_defaults(self):
         text = workflow_text()
-        for name, default in STAGE_DEFAULTS.items():
+        for name, default in CHECKBOX_DEFAULTS.items():
             with self.subTest(input=name):
-                block = re.search(rf"\n      {name}:\n((?:        .*\n)+)", text)
-                self.assertIsNotNone(block, "a stage input must exist")
-                body = block.group(1)
-                self.assertIn("type: choice", body, "a dropdown, not a checkbox")
-                self.assertIn('          - "no"', body)
-                self.assertIn('          - "yes"', body)
-                self.assertIn(f'default: "{default}"', body)
-                self.assertNotIn("type: boolean", body)
+                body = input_block(text, name)
+                self.assertIn("type: boolean", body)
+                self.assertIn(f"default: {default}", body)
+                self.assertNotIn("type: choice", body)
+        # `build` is what `release` relies on, so it starts checked; the other two do not.
+        self.assertIn("default: true", input_block(text, "run_build"))
+
+    def test_the_release_stage_is_the_one_dropdown(self):
+        text = workflow_text()
+        self.assertEqual(text.count("type: choice"), 1, "only release is a yes/no dropdown")
+        body = input_block(text, "publish_release")
+        self.assertIn("type: choice", body)
+        self.assertIn('          - "no"', body)
+        self.assertIn('          - "yes"', body)
+        self.assertIn('default: "yes"', body)
         # The combined flag is gone: an input that promised two stages at once is how a
         # single stage stopped being dispatchable.
         for retired in ("ci_and_sync_cdn:", "ci_and_build:"):
             with self.subTest(retired=retired):
                 self.assertNotIn(retired, text)
 
-    def test_no_condition_reads_a_choice_as_truthiness(self):
-        """`inputs.x` is the string "no" or "yes" now, so a bare read is always truthy."""
-        text = workflow_text()
-        for name in STAGE_DEFAULTS:
-            with self.subTest(input=name):
-                self.assertNotRegex(
-                    text,
-                    rf"inputs\.{name}(?! == 'yes')",
-                    "every read of a choice input must be `== 'yes'`",
-                )
+    def test_every_read_of_the_dropdown_is_an_explicit_yes(self):
+        """A `choice` value is the string "no"/"yes", so a bare read is truthy for "no"."""
+        self.assertNotRegex(
+            workflow_text(),
+            r"inputs\.publish_release(?! == 'yes')",
+            "every read of the release dropdown must be `== 'yes'`",
+        )
 
     def test_a_dispatch_runs_the_stage_its_input_names(self):
-        self.assertIn("inputs.run_ci == 'yes'", job_if("ci"), "ci runs from its own input")
+        self.assertIn("inputs.run_ci", job_if("ci"), "ci runs from its own input")
         build_if = job_if("build")
-        self.assertIn("inputs.run_build == 'yes'", build_if, "build runs from its own input")
-        self.assertIn(
-            "inputs.publish_release == 'yes'", build_if, "a publish pulls its pre-flight build in"
-        )
+        self.assertIn("inputs.run_build", build_if, "build runs from its own input")
         self.assertIn(
             "inputs.publish_release == 'yes'", job_if("release"), "release runs from its own input"
         )
+        # `release` no longer drags `build` in: the build checkbox owns that stage, and the
+        # release job only waits for it.
+        self.assertNotIn("inputs.publish_release", build_if)
+        self.assertNotIn("inputs.publish_release", job_if("ci"))
+        self.assertNotIn("inputs.run_build", job_if("ci"), "ci is its own box, not a build side effect")
 
 
 class DispatchIndependenceTests(unittest.TestCase):

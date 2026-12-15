@@ -9,13 +9,13 @@ name: Worker (Main)
 #      commit,    built    verified
 #      upload)
 #
-# Every stage is dispatchable on its own. A dispatch has one input per stage — a yes/no
-# dropdown, not a checkbox — and `needs:` orders the run rather than gating it, with one
-# deliberate exception (2026-12-15): `publish_release` runs `build` on the same commit and
-# `release` requires that build to have succeeded, so no upload can start off a red build.
-# Even then a job proves what it claims inside itself — `release` rebuilds the artifacts it
-# uploads and re-runs the hardening gate on those exact bytes, and refuses to run without
-# the upload keystore — so a green `build` is a precondition for trying, never the evidence.
+# Every stage is dispatchable on its own and runs from its own input only: `assets`, `ci` and
+# `build` are checkboxes, `release` is the one yes/no dropdown, and it is the one stage gated
+# on another job (owner decision, 2026-12-15) — `release` refuses to start unless `build`
+# succeeded on the same commit, which is why `build` is checked by default. Even then a job
+# proves what it claims inside itself: `release` rebuilds the artifacts it uploads and re-runs
+# the hardening gate on those exact bytes, and refuses to run without the upload keystore — so
+# a green `build` is a precondition for trying, never the evidence.
 #
 # What each event runs:
 #
@@ -23,21 +23,23 @@ name: Worker (Main)
 #                      each still gated on the previous one: a broken dataset stops the PR
 #                      pipeline, and a failing test stops the PR build
 #   push to main       assets: tooling tests, the validator, and nothing published
-#   workflow_dispatch  every stage whose dropdown says yes, in pipeline order, whatever the
-#                      other stages did (a publish additionally needs its build to pass)
+#   workflow_dispatch  each stage whose own input is set, in pipeline order, whatever the
+#                      other stages did; `release` additionally needs `build` to have passed
 #
-# Input -> job. Each one is a `yes`/`no` choice so the value is read as a string, never as
-# truthiness (`inputs.x == 'yes'` everywhere below). Defaults: `publish_release` is `yes`,
-# the other three are `no` — so a dispatch with the form untouched builds the app and
-# publishes a release (the keystore refusal still stops a publish that cannot be signed),
-# and choosing `yes` for `update_datasets`/`run_ci`/`run_build` adds or isolates those stages.
+# Input -> job, one input per stage:
 #
-#   update_datasets       assets: refresh the datasets and commit them to main
-#   run_ci                ci
-#   run_build             build (debug APK; release APK/AAB too when publishing)
-#   publish_release       build, then release: the release page and the private dataset
-#                         server. `build` runs first as the pre-flight its successor is
-#                         gated on.
+#   [x] update_datasets     assets: refresh the datasets and commit them to main   (unchecked)
+#   [x] run_ci              ci: Kotlin unit tests and the lint pass                 (unchecked)
+#   [x] run_build           build: the debug APK, plus the release APK/AAB and the
+#                           hardening gate when `publish_release` is yes            (checked)
+#   [yes/no] publish_release  release only: the release page and the private dataset
+#                           server. It never starts `build`; it waits for it.       (default yes)
+#
+# So a dispatch with the form untouched builds the app and publishes it (the keystore
+# refusal still stops a publish that cannot be signed), and unticking `run_build` while
+# leaving `publish_release` on `yes` leaves `release` skipped rather than publishing
+# something nothing built. Because `publish_release` is a `choice`, its value is the string
+# "no"/"yes" and every read of it is `== 'yes'`; the three checkboxes stay booleans.
 #
 # No job uploads a build artifact. `ci` and `build` report themselves in the job summary
 # instead — test totals and failures, lint findings, the debug APK's size — because this
@@ -56,30 +58,23 @@ on:
     inputs:
       update_datasets:
         description: Python tests + update the datasets (text and images) and commit to main
-        type: choice
-        options:
-          - "no"
-          - "yes"
-        default: "no"
+        type: boolean
         required: true
+        default: false
       run_ci:
         description: Run ci — Kotlin unit tests and the lint pass
-        type: choice
-        options:
-          - "no"
-          - "yes"
-        default: "no"
+        type: boolean
         required: true
+        default: false
       run_build:
         description: Run build — assemble the debug APK (and the release APK/AAB when publishing), hardening included
-        type: choice
-        options:
-          - "no"
-          - "yes"
-        default: "no"
+        type: boolean
         required: true
+        default: true
+      # The only dropdown: release runs alone and will not start unless the build stage
+      # passed, so `run_build` above is on by default to give it something to rely on.
       publish_release:
-        description: Run build + release — publish the APK/AAB to the GitHub release page and the dataset generation to the private data server
+        description: Run release — publish the APK/AAB to the GitHub release page and the dataset generation to the private data server (requires the build stage)
         type: choice
         options:
           - "no"
@@ -108,7 +103,7 @@ jobs:
 
     steps:
       - name: Require dispatch from main
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes' && github.ref != 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets && github.ref != 'refs/heads/main'
         run: |
           echo "::error::Run the manual dataset update from main; successful updates are committed directly to main."
           exit 1
@@ -145,33 +140,33 @@ jobs:
       # producer keeps its code visible and the post-build validator stays the gate. A
       # stage whose file was left untouched still validates.
       - name: Build hero rankings (all ranks, 7 days)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: python3 -m scripts.datasets.build_hero_rankings
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: python3 -m scripts.datasets.build_hero_enrichment
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: python3 -m scripts.datasets.build_academy_assets
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: python3 -m scripts.datasets.build_image_assets
 
       - name: Validate bundled assets (after build)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         run: python3 -m scripts.validation.validate_assets
 
       # Two commits, media first: a state with icons but no icon references always
       # validates, so the text commit can never land on a broken tree.
       - name: Commit image datasets directly to main
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -189,7 +184,7 @@ jobs:
           fi
 
       - name: Commit validated dataset directly to main
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         run: |
           set -euo pipefail
           git add -- app/src/main/assets/heroes/ranking.json \
@@ -213,14 +208,14 @@ jobs:
   ci:
     needs: assets
     # Two paths, deliberately different. On a pull request the dataset is a precondition: a
-    # broken tree stops the pipeline here. A dispatch is independent: the stage runs when its
-    # own input says yes (or when a later stage that wants the tests runs) and looks at no
-    # other job's result, so a red `assets` cannot keep `ci` from being dispatched.
+    # broken tree stops the pipeline here. A dispatch is independent: the stage runs from its
+    # own checkbox and looks at no other job's result, so a red `assets` cannot keep `ci` from
+    # being dispatched. Ticking `ci` is the only way to run the tests on a dispatch.
     if: >-
       always() &&
       (
         (github.event_name == 'pull_request' && needs.assets.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && (inputs.run_ci == 'yes' || inputs.run_build == 'yes' || inputs.publish_release == 'yes'))
+        (github.event_name == 'workflow_dispatch' && inputs.run_ci)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -231,7 +226,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes') && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -307,12 +302,13 @@ jobs:
   build:
     needs: ci
     # Same split as `ci`: a pull request build follows a green `ci`, a dispatched build runs
-    # on its own input (or because a publish needs the pre-flight) whatever `ci` did.
+    # from its own checkbox — on by default, because the release stage refuses to publish
+    # without it — whatever `ci` did.
     if: >-
       always() &&
       (
         (github.event_name == 'pull_request' && needs.ci.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && (inputs.run_build == 'yes' || inputs.publish_release == 'yes'))
+        (github.event_name == 'workflow_dispatch' && inputs.run_build)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -323,7 +319,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes') && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -478,7 +474,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes') && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7

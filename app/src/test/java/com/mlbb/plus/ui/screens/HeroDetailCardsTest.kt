@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshot
@@ -67,6 +68,9 @@ class HeroDetailCardsTest {
     // row, composed only once scrolled into view; bring each card on screen before
     // asserting on or tapping it.
     private fun scrollToNode(tag: String) {
+        // performScrollToNode searches forward from the current position, so start at
+        // the top every time; the target may be above where the last action left us.
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToIndex(0)
         composeRule.onNodeWithTag("hero_detail_list").performScrollToNode(hasTestTag(tag))
     }
 
@@ -89,6 +93,7 @@ class HeroDetailCardsTest {
         composeRule.onNodeWithContentDescription("Expand hero lore", useUnmergedTree = true).assertExists()
 
         // Open skills only: lore stays collapsed, the two cards are independent.
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
         composeRule.onNodeWithTag("hero_lore_body").assertDoesNotExist()
@@ -101,6 +106,7 @@ class HeroDetailCardsTest {
         composeRule.onNodeWithText("Source: Mobile Legends Wiki (Fandom)", useUnmergedTree = true).assertExists()
 
         // Close skills again; the body leaves composition, the card header stays.
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
         composeRule.onNodeWithTag("hero_skills_card").assertExists()
@@ -116,8 +122,9 @@ class HeroDetailCardsTest {
             }
         }
 
-        scrollToNode("hero_lore_toggle")
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
+        scrollToNode("hero_lore_toggle")
         composeRule.onNodeWithTag("hero_lore_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
@@ -130,6 +137,7 @@ class HeroDetailCardsTest {
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
 
         // And a restore after closing stays closed.
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
         restoration.emulateSavedInstanceStateRestore()

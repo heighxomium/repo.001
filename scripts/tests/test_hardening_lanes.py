@@ -55,6 +55,7 @@ def make_apk(
         "resources.arsc",
         "lib/arm64-v8a/libsentinel.so",
         "lib/armeabi-v7a/libsentinel.so",
+        "assets/integrity/bundled.sha256",
     ),
 ) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
@@ -207,6 +208,23 @@ class VerifyApkTests(unittest.TestCase):
         checks, failures = hardening.verify_apk(apk, None, None)
         self.assertEqual(checks[1].status, "fail")
         self.assertIn("libsentinel.so", failures[0])
+
+    def test_missing_asset_manifest_is_a_failure(self):
+        # Without `integrity/bundled.sha256` the app reports NOT_CHECKED at every launch, so a
+        # copy with edited data would still look hardened. The gate refuses to ship that.
+        apk = make_apk(
+            self.root / "app.apk",
+            entries=(
+                "AndroidManifest.xml",
+                "classes.dex",
+                "resources.arsc",
+                "lib/arm64-v8a/libsentinel.so",
+                "lib/armeabi-v7a/libsentinel.so",
+            ),
+        )
+        checks, failures = hardening.verify_apk(apk, None, None)
+        self.assertEqual(checks[1].status, "fail")
+        self.assertIn("assets/integrity/bundled.sha256", failures[0])
 
     def test_arm64_only_apk_fails_the_universal_gate(self):
         # The release output is universal (arm64-v8a + armeabi-v7a); an artifact that

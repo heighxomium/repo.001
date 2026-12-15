@@ -110,6 +110,11 @@ APK_REQUIRED_ENTRIES = (
     "resources.arsc",
     "lib/arm64-v8a/libsentinel.so",
     "lib/armeabi-v7a/libsentinel.so",
+    # The bundled-data check is only as good as the manifest it reads (docs/main/hardening.md
+    # §1): an APK without it reports NOT_CHECKED at every launch, i.e. it silently has no
+    # second check while the app still looks hardened. Deleting the manifest is the cheapest
+    # possible patch of that check, so the gate refuses the artifact.
+    "assets/integrity/bundled.sha256",
 )
 # `EXPECTED_CERT_SHA256` is baked into BuildConfig from this build environment variable. Its
 # default ("UNPINNED") means the installed app cannot tell a re-signed copy from the real
@@ -235,7 +240,9 @@ def verify_apk(
         Check(
             "apk entries",
             "fail" if missing else "pass",
-            f"missing {', '.join(missing)}" if missing else "AndroidManifest.xml, classes.dex, resources.arsc present",
+            f"missing {', '.join(missing)}"
+            if missing
+            else "AndroidManifest.xml, classes.dex, resources.arsc, both sentinels and the asset manifest present",
         )
     )
 

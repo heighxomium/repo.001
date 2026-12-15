@@ -75,10 +75,9 @@ internal fun SecuritySection(
             running -> ext.info
             verdict.isFullyVerified -> ext.success
             verdict == IntegrityVerdict.DEVICE_UNVERIFIED -> ext.warning
-            // Re-signed and repackaged copies are findings about the build itself, not
-            // about the phone, so they get the strongest tint.
-            verdict == IntegrityVerdict.RESIGNED_BUILD ||
-                verdict == IntegrityVerdict.REPACKAGED_BUILD -> MaterialTheme.colorScheme.error
+            // Re-signed, repackaged and edited-data copies are findings about the build
+            // itself, not about the phone, so they get the strongest tint.
+            verdict.isBuildFinding -> MaterialTheme.colorScheme.error
             verdict == IntegrityVerdict.PENDING -> ext.info
             // Test-signed, debug and unreadable-signature builds: informational, not an error.
             else -> ext.info
@@ -139,6 +138,39 @@ internal fun SecuritySection(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
             )
+        }
+
+        // Loud, and above the fold. A copy whose bundled files were edited keeps running
+        // (`IntegrityGuard` refuses only what no honest install can produce), so this card is
+        // the only place its owner can find out. The address is plain selectable text rather
+        // than a link: the app opens no external intents at all today, and a hardened build is
+        // the last place to add one.
+        if (verdict.isBuildFinding) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(AppShapes.Card)
+                    .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f))
+                    .padding(AppDimens.Space12)
+                    .testTag("settings_security_official_warning"),
+                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+            ) {
+                Text(
+                    text = stringResource(R.string.security_official_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+                Text(
+                    text = stringResource(R.string.security_official_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.security_official_download),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         if (expanded) {
@@ -284,6 +316,7 @@ private fun HardeningLaneRow(
 @StringRes
 internal fun signalLabelRes(signal: IntegritySignal): Int = when (signal) {
     IntegritySignal.SIGNER -> R.string.security_signal_signer
+    IntegritySignal.BUNDLED_DATA -> R.string.security_signal_bundled_data
     IntegritySignal.ROOT -> R.string.security_signal_root
     IntegritySignal.DEBUG_ENABLED -> R.string.security_signal_debug_build
     IntegritySignal.DEBUGGER -> R.string.security_signal_debugger

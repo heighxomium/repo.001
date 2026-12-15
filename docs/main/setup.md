@@ -83,6 +83,8 @@ python3 -m scripts.validation.validate_assets            # bundled JSON + portra
 ./gradlew :app:lintDebug                                 # Android lint
 python3 -c "from scripts.security.hardening_lanes import list_lanes; list_lanes()"   # lane table
 python3 -m scripts.security.hardening_lanes              # verify the release APK (uses the mapping/report if present)
+python3 -m scripts.security.asset_digests                # bundled assets still match integrity/bundled.sha256
+ASSET_DIGESTS_WRITE=1 python3 -m scripts.security.asset_digests   # regenerate that manifest after a data change
 ```
 
 The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../temp/history.md#archive-technical-decisions) records how a check that cannot run is reported instead.

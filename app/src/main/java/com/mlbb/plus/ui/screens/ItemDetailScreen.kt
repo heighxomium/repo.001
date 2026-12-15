@@ -2,6 +2,10 @@ package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,8 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -122,450 +124,468 @@ fun ItemDetailScreen(
             onBack = onBack
         )
 
-        Column(
+        // LazyColumn so the tab row pins (stickyHeader) while the header card and
+        // tab content scroll under it; the tab index stays rememberSaveable.
+        LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .widthIn(max = AppDimens.MaxContentWidth)
                 .fillMaxWidth()
-                .align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState())
-                .padding(AppDimens.Space16),
+                .align(Alignment.CenterHorizontally),
+            contentPadding = PaddingValues(AppDimens.Space16),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {
-            AppCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-                ) {
-                    Surface(
-                        modifier = Modifier.size(72.dp),
-                        shape = AppShapes.Card,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            item(key = "item_header") {
+                AppCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
                     ) {
-                        AssetImage(
-                            item = item,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                            contentDescription = item.name
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                        Surface(
+                            modifier = Modifier.size(72.dp),
+                            shape = AppShapes.Card,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Text(
-                                text = item.name,
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
+                            AssetImage(
+                                item = item,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                contentDescription = item.name
                             )
-                            item.recipeTierBadge?.let { badge ->
-                                AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                            ) {
+                                Text(
+                                    text = item.name,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                item.recipeTierBadge?.let { badge ->
+                                    AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
+                                }
                             }
-                        }
-                        if (item.category.isNotBlank()) {
+                            if (item.category.isNotBlank()) {
+                                Text(
+                                    text = item.category,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Text(
-                                text = item.category,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = listOfNotNull(item.recipeTierText, item.priceLabel()).joinToString(" • "),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
                             )
-                        }
-                        Text(
-                            text = listOfNotNull(item.recipeTierText, item.priceLabel()).joinToString(" • "),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        if (item.priceNote.isNotBlank()) {
-                            Text(
-                                text = item.priceNote,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            if (item.priceNote.isNotBlank()) {
+                                Text(
+                                    text = item.priceNote,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            PrimaryTabRow(
-                selectedTabIndex = selectedTab.ordinal,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clip(AppShapes.Card)
-            ) {
-                ItemDetailTab.entries.forEach { tab ->
-                    Tab(
-                        selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
-                        text = {
-                            Text(
-                                text = stringResource(tab.labelRes),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1
+            }
+            // Pinned while scrolling: the solid backdrop keeps scrolling content
+            // from showing through the tab row's rounded corners underneath it.
+            stickyHeader {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
+                    PrimaryTabRow(
+                        selectedTabIndex = selectedTab.ordinal,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clip(AppShapes.Card)
+                    ) {
+                        ItemDetailTab.entries.forEach { tab ->
+                            Tab(
+                                selected = selectedTab == tab,
+                                onClick = { selectedTab = tab },
+                                text = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                modifier = Modifier.testTag("item_tab_${tab.name.lowercase()}")
                             )
-                        },
-                        modifier = Modifier.testTag("item_tab_${tab.name.lowercase()}")
-                    )
+                        }
+                    }
+
                 }
             }
+            item(key = "item_content") {
+                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
+                    when (selectedTab) {
+                        ItemDetailTab.OVERVIEW -> {
+                            val hasOverviewContent = item.statsDetailed.isNotEmpty() ||
+                                item.stats.isNotEmpty() ||
+                                item.description.isNotBlank() ||
+                                !item.passiveDescription.isNullOrBlank() ||
+                                !item.activeDescription.isNullOrBlank() ||
+                                relatedItems.isNotEmpty() ||
+                                item.category.equals("Movement", ignoreCase = true) ||
+                                (academyEntry?.hasDetails == true && (item.statsDetailed.isEmpty() || item.passiveDescription.isNullOrBlank()))
 
-            when (selectedTab) {
-                ItemDetailTab.OVERVIEW -> {
-                    val hasOverviewContent = item.statsDetailed.isNotEmpty() ||
-                        item.stats.isNotEmpty() ||
-                        item.description.isNotBlank() ||
-                        !item.passiveDescription.isNullOrBlank() ||
-                        !item.activeDescription.isNullOrBlank() ||
-                        relatedItems.isNotEmpty() ||
-                        item.category.equals("Movement", ignoreCase = true) ||
-                        (academyEntry?.hasDetails == true && (item.statsDetailed.isEmpty() || item.passiveDescription.isNullOrBlank()))
-
-                    if (!hasOverviewContent) {
-                        EmptyState(
-                            icon = AppIcons.LayerGroup,
-                            titleRes = R.string.state_empty_title,
-                            messageRes = R.string.state_empty_message
-                        )
-                    } else {
-                        if (item.statsDetailed.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "STATS")
-                                item.statsDetailed.forEach { stat ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Text(
-                                            text = stat.stat,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = stat.value,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            }
-                        } else if (item.stats.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "STATS")
-                                item.stats.forEach { line ->
-                                    Text(
-                                        text = "• $line",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-                        }
-
-                        if (item.description.isNotBlank()) {
-                            AppCard {
-                                SectionHeader(title = "OVERVIEW")
-                                Text(
-                                    text = item.description,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                            if (!hasOverviewContent) {
+                                EmptyState(
+                                    icon = AppIcons.LayerGroup,
+                                    titleRes = R.string.state_empty_title,
+                                    messageRes = R.string.state_empty_message
                                 )
-                            }
-                        }
-
-                        if (!item.passiveDescription.isNullOrBlank()) {
-                            AppCard {
-                                SectionHeader(title = item.passiveName?.takeIf { it.isNotBlank() }?.uppercase() ?: "UNIQUE PASSIVE")
-                                Text(
-                                    text = item.passiveDescription,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        if (!item.activeDescription.isNullOrBlank()) {
-                            AppCard {
-                                SectionHeader(title = item.activeName?.takeIf { it.isNotBlank() }?.uppercase() ?: "ACTIVE SKILL")
-                                Text(
-                                    text = item.activeDescription,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        // Academy equipment text fills the gaps the catalogue sidecars leave: stats when
-                        // none are published, the full passive blocks when the catalogue has none.
-                        val showAcademyStats = academyEntry != null && academyEntry.stats.isNotEmpty() &&
-                            item.statsDetailed.isEmpty() && item.stats.isEmpty()
-                        val showAcademyPassives = academyEntry != null && academyEntry.passives.isNotEmpty() &&
-                            item.passiveDescription.isNullOrBlank()
-                        val academyType = academyEntry?.typeName?.takeIf { it.isNotBlank() }
-                        if (showAcademyStats || showAcademyPassives || academyType != null) {
-                            AppCard {
-                                SectionHeader(title = "EQUIPMENT DATA")
-                                // The Academy table's provider credit moved to Settings →
-                                // Data status & troubleshooting; this opens it.
-                                if (academy.catalogue.attribution.isNotBlank()) {
-                                    ApiSourceLink(
-                                        onOpenDataStatus = onOpenDataStatus,
-                                        modifier = Modifier.testTag("item_equipment_api_source")
-                                    )
-                                }
-                                academyType?.let { type ->
-                                    FlowRow(
-                                        modifier = Modifier.padding(bottom = AppDimens.Space8),
-                                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
-                                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
-                                    ) {
-                                        AppStatusBadge(text = type, color = MaterialTheme.colorScheme.secondary)
-                                        academyEntry.buildsFromIds
-                                            .ifEmpty { listOf(academyEntry.buildsFromId).filter { it > 0 } }
-                                            .mapNotNull { academy.catalogue[it]?.name }
-                                            .joinToString(", ")
-                                            .takeIf { it.isNotBlank() }
-                                            ?.let { base ->
-                                                AppStatusBadge(
-                                                    text = stringResource(R.string.badge_upgrade_of, base),
+                            } else {
+                                if (item.statsDetailed.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "STATS")
+                                        item.statsDetailed.forEach { stat ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    text = stat.stat,
+                                                    style = MaterialTheme.typography.bodyMedium,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
+                                                Text(
+                                                    text = stat.value,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
                                             }
+                                        }
+                                    }
+                                } else if (item.stats.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "STATS")
+                                        item.stats.forEach { line ->
+                                            Text(
+                                                text = "• $line",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
                                     }
                                 }
-                                if (showAcademyStats) {
-                                    academyEntry.stats.forEach { line ->
+
+                                if (item.description.isNotBlank()) {
+                                    AppCard {
+                                        SectionHeader(title = "OVERVIEW")
                                         Text(
-                                            text = "• $line",
+                                            text = item.description,
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                 }
-                                if (showAcademyPassives) {
-                                    Column(
-                                        modifier = Modifier.padding(top = AppDimens.Space8),
-                                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-                                    ) {
-                                        academyEntry.passives.forEach { passive ->
-                                            Text(
-                                                text = passive,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                                if (!item.passiveDescription.isNullOrBlank()) {
+                                    AppCard {
+                                        SectionHeader(title = item.passiveName?.takeIf { it.isNotBlank() }?.uppercase() ?: "UNIQUE PASSIVE")
+                                        Text(
+                                            text = item.passiveDescription,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+
+                                if (!item.activeDescription.isNullOrBlank()) {
+                                    AppCard {
+                                        SectionHeader(title = item.activeName?.takeIf { it.isNotBlank() }?.uppercase() ?: "ACTIVE SKILL")
+                                        Text(
+                                            text = item.activeDescription,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+
+                                // Academy equipment text fills the gaps the catalogue sidecars leave: stats when
+                                // none are published, the full passive blocks when the catalogue has none.
+                                val showAcademyStats = academyEntry != null && academyEntry.stats.isNotEmpty() &&
+                                    item.statsDetailed.isEmpty() && item.stats.isEmpty()
+                                val showAcademyPassives = academyEntry != null && academyEntry.passives.isNotEmpty() &&
+                                    item.passiveDescription.isNullOrBlank()
+                                val academyType = academyEntry?.typeName?.takeIf { it.isNotBlank() }
+                                if (showAcademyStats || showAcademyPassives || academyType != null) {
+                                    AppCard {
+                                        SectionHeader(title = "EQUIPMENT DATA")
+                                        // The Academy table's provider credit moved to Settings →
+                                        // Data status & troubleshooting; this opens it.
+                                        if (academy.catalogue.attribution.isNotBlank()) {
+                                            ApiSourceLink(
+                                                onOpenDataStatus = onOpenDataStatus,
+                                                modifier = Modifier.testTag("item_equipment_api_source")
                                             )
+                                        }
+                                        academyType?.let { type ->
+                                            FlowRow(
+                                                modifier = Modifier.padding(bottom = AppDimens.Space8),
+                                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
+                                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                                            ) {
+                                                AppStatusBadge(text = type, color = MaterialTheme.colorScheme.secondary)
+                                                academyEntry.buildsFromIds
+                                                    .ifEmpty { listOf(academyEntry.buildsFromId).filter { it > 0 } }
+                                                    .mapNotNull { academy.catalogue[it]?.name }
+                                                    .joinToString(", ")
+                                                    .takeIf { it.isNotBlank() }
+                                                    ?.let { base ->
+                                                        AppStatusBadge(
+                                                            text = stringResource(R.string.badge_upgrade_of, base),
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                            }
+                                        }
+                                        if (showAcademyStats) {
+                                            academyEntry.stats.forEach { line ->
+                                                Text(
+                                                    text = "• $line",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                        if (showAcademyPassives) {
+                                            Column(
+                                                modifier = Modifier.padding(top = AppDimens.Space8),
+                                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                            ) {
+                                                academyEntry.passives.forEach { passive ->
+                                                    Text(
+                                                        text = passive,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (item.category.equals("Movement", ignoreCase = true)) {
+                                    BootEnchantmentsCard(academy = academy, items = items)
+                                }
+
+                                if (relatedItems.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "RELATED ITEMS")
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(relatedItems, key = { it.id }) { rel ->
+                                                LinkedItemTile(item = rel, onClick = { onItemClick(rel) })
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
 
-                        if (item.category.equals("Movement", ignoreCase = true)) {
-                            BootEnchantmentsCard(academy = academy, items = items)
-                        }
-
-                        if (relatedItems.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "RELATED ITEMS")
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(relatedItems, key = { it.id }) { rel ->
-                                        LinkedItemTile(item = rel, onClick = { onItemClick(rel) })
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                ItemDetailTab.BUILD_PATH -> {
-                    if (componentTree.isEmpty() && buildsIntoItems.isEmpty()) {
-                        EmptyState(
-                            icon = AppIcons.LayerGroup,
-                            titleRes = R.string.state_empty_title,
-                            messageRes = R.string.state_empty_message
-                        )
-                    } else {
-                        AppCard(modifier = Modifier.testTag("item_build_path_card")) {
-                            SectionHeader(
-                                title = "BUILD PATH",
-                                subtitle = if (item.buildComponents.isNotEmpty()) {
-                                    "Live upgrade graph • tap a component to open it"
-                                } else {
-                                    "Components combine into this item; tap one to open it"
-                                }
-                            )
-                            if (componentTree.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.item_base_tier_note),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ItemDetailTab.BUILD_PATH -> {
+                            if (componentTree.isEmpty() && buildsIntoItems.isEmpty()) {
+                                EmptyState(
+                                    icon = AppIcons.LayerGroup,
+                                    titleRes = R.string.state_empty_title,
+                                    messageRes = R.string.state_empty_message
                                 )
                             } else {
-                                BuildTreeRows(
-                                    nodes = componentTree,
-                                    depth = 0,
-                                    onItemClick = onItemClick
-                                )
-                            }
-                        }
-
-                        if (buildsIntoItems.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "BUILDS INTO")
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(buildsIntoItems, key = { it.id }) { target ->
-                                        LinkedItemTile(item = target, onClick = { onItemClick(target) })
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                ItemDetailTab.USAGE -> {
-                    if (buildUses.isEmpty()) {
-                        EmptyState(
-                            icon = AppIcons.Hammer,
-                            titleRes = R.string.state_empty_title,
-                            messageRes = R.string.state_empty_message
-                        )
-                    } else {
-                        val heroCount = remember(buildUses) { buildUses.map { it.hero.id }.distinct().size }
-                        // What the measured builds say about this item as a whole, before the per-lane bands.
-                        AppCard(modifier = Modifier.testTag("item_usage_summary")) {
-                            SectionHeader(
-                                title = "MEASURED USAGE",
-                                subtitle = stringResource(R.string.item_usage_subtitle)
-                            )
-                            LabelValueRow(
-                                label = stringResource(R.string.label_builds),
-                                value = buildUses.size.toString()
-                            )
-                            LabelValueRow(
-                                label = stringResource(R.string.label_heroes),
-                                value = heroCount.toString()
-                            )
-                            buildWinRate?.let {
-                                LabelValueRow(
-                                    label = stringResource(R.string.label_average_build_win_rate),
-                                    value = percentText(it)
-                                )
-                            }
-                            LabelValueRow(
-                                label = stringResource(R.string.label_lanes),
-                                value = buildsByLane.keys.joinToString(", ")
-                            )
-                        }
-                        // Heroes that build it, banded by lane; one tile per hero per lane.
-                        buildsByLane.forEach { (lane, summaries) ->
-                            val laneBuilds = summaries.flatMap { it.builds }
-                            val laneRates = laneBuilds.map { it.winRate }.filter { it > 0f }
-                            val laneAverage = laneRates.takeIf { it.isNotEmpty() }?.average()?.toFloat()
-                            AppCard {
-                                SectionHeader(
-                                    title = "BUILT BY • ${lane.uppercase()}",
-                                    subtitle = listOfNotNull(
-                                        "${summaries.size} hero${if (summaries.size == 1) "" else "es"}",
-                                        "${laneBuilds.size} build${if (laneBuilds.size == 1) "" else "s"}",
-                                        laneAverage?.let { "${percentText(it)} avg build WR" }
-                                    ).joinToString(" • ")
-                                )
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(summaries, key = { "${lane}:${it.hero.id}" }) { summary ->
-                                        HeroBuildTile(
-                                            summary = summary,
-                                            onClick = { onHeroClick(summary.hero) }
+                                AppCard(modifier = Modifier.testTag("item_build_path_card")) {
+                                    SectionHeader(
+                                        title = "BUILD PATH",
+                                        subtitle = if (item.buildComponents.isNotEmpty()) {
+                                            "Live upgrade graph • tap a component to open it"
+                                        } else {
+                                            "Components combine into this item; tap one to open it"
+                                        }
+                                    )
+                                    if (componentTree.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.item_base_tier_note),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        BuildTreeRows(
+                                            nodes = componentTree,
+                                            depth = 0,
+                                            onItemClick = onItemClick
                                         )
                                     }
                                 }
+
+                                if (buildsIntoItems.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "BUILDS INTO")
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(buildsIntoItems, key = { it.id }) { target ->
+                                                LinkedItemTile(item = target, onClick = { onItemClick(target) })
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
-                        if (academy.reference.attribution.isNotBlank()) {
-                            ApiSourceLink(
-                                onOpenDataStatus = onOpenDataStatus,
-                                modifier = Modifier.testTag("item_usage_api_source")
-                            )
-                        }
-                    }
-                }
 
-                ItemDetailTab.HERO_LINKS -> {
-                    val hasLinks = synergyHeroes.isNotEmpty() || matchupHeroes.isNotEmpty() ||
-                        badMatchupHeroes.isNotEmpty() || goodAgainstItems.isNotEmpty() || badAgainstItems.isNotEmpty()
-
-                    if (!hasLinks) {
-                        EmptyState(
-                            icon = AppIcons.UserGroup,
-                            titleRes = R.string.state_empty_title,
-                            messageRes = R.string.state_empty_message
-                        )
-                    } else {
-                        AppCard {
-                            SectionHeader(title = "HERO SYNERGIES")
-                            if (synergyHeroes.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.item_no_synergy),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ItemDetailTab.USAGE -> {
+                            if (buildUses.isEmpty()) {
+                                EmptyState(
+                                    icon = AppIcons.Hammer,
+                                    titleRes = R.string.state_empty_title,
+                                    messageRes = R.string.state_empty_message
                                 )
                             } else {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(synergyHeroes, key = { it.id }) { hero ->
-                                        LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
+                                val heroCount = remember(buildUses) { buildUses.map { it.hero.id }.distinct().size }
+                                // What the measured builds say about this item as a whole, before the per-lane bands.
+                                AppCard(modifier = Modifier.testTag("item_usage_summary")) {
+                                    SectionHeader(
+                                        title = "MEASURED USAGE",
+                                        subtitle = stringResource(R.string.item_usage_subtitle)
+                                    )
+                                    LabelValueRow(
+                                        label = stringResource(R.string.label_builds),
+                                        value = buildUses.size.toString()
+                                    )
+                                    LabelValueRow(
+                                        label = stringResource(R.string.label_heroes),
+                                        value = heroCount.toString()
+                                    )
+                                    buildWinRate?.let {
+                                        LabelValueRow(
+                                            label = stringResource(R.string.label_average_build_win_rate),
+                                            value = percentText(it)
+                                        )
                                     }
+                                    LabelValueRow(
+                                        label = stringResource(R.string.label_lanes),
+                                        value = buildsByLane.keys.joinToString(", ")
+                                    )
+                                }
+                                // Heroes that build it, banded by lane; one tile per hero per lane.
+                                buildsByLane.forEach { (lane, summaries) ->
+                                    val laneBuilds = summaries.flatMap { it.builds }
+                                    val laneRates = laneBuilds.map { it.winRate }.filter { it > 0f }
+                                    val laneAverage = laneRates.takeIf { it.isNotEmpty() }?.average()?.toFloat()
+                                    AppCard {
+                                        SectionHeader(
+                                            title = "BUILT BY • ${lane.uppercase()}",
+                                            subtitle = listOfNotNull(
+                                                "${summaries.size} hero${if (summaries.size == 1) "" else "es"}",
+                                                "${laneBuilds.size} build${if (laneBuilds.size == 1) "" else "s"}",
+                                                laneAverage?.let { "${percentText(it)} avg build WR" }
+                                            ).joinToString(" • ")
+                                        )
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(summaries, key = { "${lane}:${it.hero.id}" }) { summary ->
+                                                HeroBuildTile(
+                                                    summary = summary,
+                                                    onClick = { onHeroClick(summary.hero) }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (academy.reference.attribution.isNotBlank()) {
+                                    ApiSourceLink(
+                                        onOpenDataStatus = onOpenDataStatus,
+                                        modifier = Modifier.testTag("item_usage_api_source")
+                                    )
                                 }
                             }
                         }
 
-                        AppCard {
-                            SectionHeader(title = "EFFECTIVE AGAINST")
-                            if (matchupHeroes.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.item_no_matchups),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ItemDetailTab.HERO_LINKS -> {
+                            val hasLinks = synergyHeroes.isNotEmpty() || matchupHeroes.isNotEmpty() ||
+                                badMatchupHeroes.isNotEmpty() || goodAgainstItems.isNotEmpty() || badAgainstItems.isNotEmpty()
+
+                            if (!hasLinks) {
+                                EmptyState(
+                                    icon = AppIcons.UserGroup,
+                                    titleRes = R.string.state_empty_title,
+                                    messageRes = R.string.state_empty_message
                                 )
                             } else {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(matchupHeroes, key = { it.id }) { hero ->
-                                        LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
+                                AppCard {
+                                    SectionHeader(title = "HERO SYNERGIES")
+                                    if (synergyHeroes.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.item_no_synergy),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(synergyHeroes, key = { it.id }) { hero ->
+                                                LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
+                                            }
+                                        }
                                     }
                                 }
-                            }
-                        }
 
-                        if (badMatchupHeroes.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "BAD AGAINST HEROES")
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(badMatchupHeroes, key = { it.id }) { hero ->
-                                        LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
+                                AppCard {
+                                    SectionHeader(title = "EFFECTIVE AGAINST")
+                                    if (matchupHeroes.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.item_no_matchups),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(matchupHeroes, key = { it.id }) { hero ->
+                                                LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
+                                            }
+                                        }
                                     }
                                 }
-                            }
-                        }
 
-                        if (goodAgainstItems.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "GOOD AGAINST ITEMS")
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(goodAgainstItems, key = { it.id }) { linked ->
-                                        LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
+                                if (badMatchupHeroes.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "BAD AGAINST HEROES")
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(badMatchupHeroes, key = { it.id }) { hero ->
+                                                LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
+                                            }
+                                        }
                                     }
                                 }
-                            }
-                        }
 
-                        if (badAgainstItems.isNotEmpty()) {
-                            AppCard {
-                                SectionHeader(title = "BAD AGAINST ITEMS")
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                    items(badAgainstItems, key = { it.id }) { linked ->
-                                        LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
+                                if (goodAgainstItems.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "GOOD AGAINST ITEMS")
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(goodAgainstItems, key = { it.id }) { linked ->
+                                                LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (badAgainstItems.isNotEmpty()) {
+                                    AppCard {
+                                        SectionHeader(title = "BAD AGAINST ITEMS")
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+                                            items(badAgainstItems, key = { it.id }) { linked ->
+                                                LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
+                                            }
+                                        }
                                     }
                                 }
                             }

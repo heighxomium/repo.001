@@ -23,7 +23,7 @@ the list a release should work through.
 environment variable, never interpolated into `run:`) and P1.05 (`539c731`, PR #127: the public dataset
 mirror is retired and guarded against reintroduction).
 
-**Open — 2 findings and 5 operational decisions:**
+**Open — 2 findings and 6 operational decisions:**
 
 | Id | What | Gates |
 |---|---|---|
@@ -34,6 +34,7 @@ mirror is retired and guarded against reintroduction).
 | O.3 | Bucket-level upload cap is unset | defence in depth |
 | O.4 | Data warnings are non-fatal but user-visible | data hygiene |
 | O.5 | Test-only server surfaces remain deployed | a release |
+| O.6 | Test credentials are readable in the recordings shared for review | rotating them |
 
 ### P1.03 — Test-phase signup policy grants approval to every new account
 
@@ -138,6 +139,141 @@ bundle parity was never checked.
 
 - [ ] retire the test endpoints and tables if they are no longer needed, keep the custom-auth check
       while gateway verification stays off, and record a deployed-vs-source parity check.
+
+### O.6 — Test credentials appear in the recordings shared for review
+
+Raised 2026-12-15 by the screen-recording review that produced the UX canvas below; it is not part of
+the retired register. The sign-in screens in both recordings show a working email and password in
+readable text, and the files were handed to an outside service. Whoever holds the recording holds a
+usable account, whether or not the access check would still approve it.
+
+- [ ] sign in with the recorded credentials, confirm the account exists and is still approved;
+- [ ] change the password, or delete the account and create a replacement for the next recording;
+- [ ] record the sign-in screen with the eye toggle untouched from now on, and prefer an address that
+      is obviously a test address.
+
+---
+
+## UX canvas — the 2026-12-15 recording review
+
+**Source:** an outside UI/UX review of two screen recordings (a ~5-minute walkthrough and a ~1-minute
+login focus), scored UI 6.6 / UX 6.1 / overall 6.4. **Scope taken:** the seven defects the review gets
+right (`Phase 1`) plus the structural work on Home, the detail headers, the Knowledge Base and Settings
+(`Phase 2`). Compare, Save/Copy, Recent/Favorites, motion and screenshot tests are deferred, not
+rejected. **No application code has changed for this canvas**; it is the plan the next PRs implement.
+
+**How to read it.** A recording is not a measurement. Every claim below was checked against source and
+is marked **confirmed** (the code behaves as described), **partly** (the instinct is right, the
+description is not) or **refuted** (do not spend a PR). Sizes and contrast ratios are quoted from
+`Color.kt`, `Type.kt` and `Dimens.kt`, not from the video.
+
+### The "redesign" the review asks for is already in the repository
+
+Its "New Design System" chapter is, almost line for line, the system already in the repository: ink
+navy `#0B0E14` with gold `#FFD45A` and the WCAG ratios written into the file (body ≈ 15:1, secondary
+≈ 8:1); a sans scale at 16/24 and 14/20 with nothing below 11sp for meaningful text; 16dp page padding,
+12dp card gap, 16dp card radius, 48dp minimum touch target. `Type.kt` says what the review says. So
+there is **no new palette, typeface or spacing scale** in this plan — the failures are (a) components
+that opt out of the tokens locally and (b) structure, which no token can fix.
+
+The one number worth stealing from the review is its task test, not its score: *find Masha's EXP build
+in under 20 seconds*. That is measurable, and it is what Phase 2 exists to move.
+
+### Rulings taken with the owner (2026-12-15)
+
+**The auth flow becomes closed.** Today the sign-in screen renders inside `HomeRoute` and the shell
+offers the two SAFE tabs, so a locked device sees Home and Settings in its chrome; that is a documented
+design (`AccessGate.kt`, contract §8.3), and it is the "2 tabs versus 5 tabs" and "bottom bar on auth"
+observation in the review. It changes: `AppRoot` composes `AppShell` only when the state permits
+protected content, so a locked app has no tabs, no rail and no snackbar host, and the gate is the whole
+screen. `AppShell`'s `canShowProtectedTabs` goes away with it.
+
+What has to move, because Settings stops being reachable while locked:
+
+| Surface | Who needed it | Where it goes |
+|---|---|---|
+| Delete account | a signed-in but never-approved or denied user, who has no other way to delete | an account sheet on the gate, reusing the confirm/cancel flow and `AccountSectionTest` |
+| Help & support (`settings_support_*`) | someone who cannot sign in at all | one "Need help?" line on the gate |
+
+Accepted cost, to be written down rather than glossed: a hard-stale session (60s) now returns to the
+gate and **discards the navigation back stack**, so re-approval lands on Home rather than the open
+screen. Sign-out already lives on the gate (`access_sign_out`). `AppShellLockTest` and
+`AccessGatingTest.theChromeOffersOnlySafeTabsWhileLocked` pin the opposite rule and are rewritten; the
+per-route protection assertions are unaffected and keep passing.
+
+**The "powered by Supabase" footer is removed.** It was a mock requirement and a standing instruction;
+both are now reversed. Deleting it removes `PoweredByFooter`, `SupabaseGreen`, the only use of
+`AppIcons.Bolt` and `R.string.access_powered_by`. The fact that the backend is Supabase stays in
+`readme.md`, `setup.md` and `links.md`; `screens.md` gets a dated line recording the removal.
+
+**Housekeeping in the same pass:** `Type.kt` cites `support/docs/main/ux-redesign.md` §2 and §4 — a
+document that exists nowhere in this repository's history. The two comments are retargeted to
+`screens.md` or deleted.
+
+### Phase 1 — the seven confirmed defects
+
+| # | Defect, as the code has it | Fix | Where |
+|---|---|---|---|
+| 1 | Detail tabs scroll away: `PrimaryTabRow` sits inside the scrolling column, and there is no `stickyHeader` anywhere in the UI | convert both detail bodies to `LazyColumn` and pin the tab row with `stickyHeader`; the tab index is already `rememberSaveable` | `HeroDetailScreen.kt:206`, `ItemDetailScreen.kt:196` |
+| 2 | Tab labels cut mid-word: fixed 4-tab row at ~82dp/tab, `Build Path` and `Hero Links` need ~70dp at 14sp minus 32dp of padding, `maxLines = 1` | shorten the two long labels (`Build`, `Synergy`), keep `maxLines = 1` with an explicit ellipsis, and move to a scrollable tab row the moment a fifth tab appears | `strings.xml:55,57`, both detail screens |
+| 3 | 4-column grid truncating names: `Adaptive(72.dp)` yields 4 columns at 360dp, tiles are 76dp with a 12sp single-line name and an 11sp win rate | `Adaptive(104.dp)` (3 columns), name at `maxLines = 2`, keep the 11sp number; same change for items | `HeroesScreen.kt:419`, `ItemsScreen.kt:370`, `HeroesListSections.kt:200-240` |
+| 4 | The test-phase notice is the smallest text on the lock screen: `labelSmall`, tracked, `onSurfaceVariant` — and it is the disclosure that signup proves nothing about identity | `bodyMedium` on `onSurface` with the warning icon; same tag, so the existing test still finds it | `AccessGateScreen.kt:687` |
+| 5 | Two signals during an access check: the status card offers Retry for every phase that is not APPROVED (CHECKING included) while a second card shows a spinner | Retry only for DENIED and UNAVAILABLE; drop the separate working card, since the submit button already renders its own spinner | `AccessGateScreen.kt:246-256,502` |
+| 6 | Delete account wears the gold primary: the component set has no destructive variant, so the action that cannot be undone looks like the one that updates datasets | new destructive button (red outline or red label, never a gold fill, per the one-primary rule), keep the existing two-step confirm | `SettingsSections.kt:475`, `AppComponents.kt` |
+| 7 | The login form does not follow the keyboard: the screen scrolls, but with `enableEdgeToEdge()` and `adjustResize` nothing pads for the IME or brings the focused field into view, which is what the reported ghost and clip look like | `imePadding()` on the scroll container plus a bring-into-view request on the focused field; verify on a device, because this one cannot be proven in Robolectric | `AccessGateScreen.kt:164-178` |
+
+### Phase 2 — structure, in two PRs
+
+**Home and the detail headers.** The role guide becomes accordions by phase (Early, Mid, Teamfight,
+Warding, Mistakes) with a three-bullet TLDR on top. The copy needs no authoring: `GuideTimelineStep`
+already carries `phase`, `checklist`, `vision`, `dont` and `decision`, and `GuideNote`/`MechanicsCard`
+carry the rules of thumb, so the TLDR is a selection over fields that exist. Hero and item detail get a
+summary card above the tabs — portrait, name, role/lane, then win/pick/ban as three large numbers — and
+a TLDR that is derived from skill priority and the measured rates rather than written by hand. The
+selectors stay as they are: they are popup menus, so the "expands inline and pushes the page" note is a
+video artifact.
+
+**The Knowledge Base, Settings and patch notes.** Articles get the same accordion treatment, and their
+tables stop being 130dp columns in a horizontal scroll — below 600dp they become stacked step cards,
+reusing the wide/narrow split the screen already has. Settings grows an **Advanced** disclosure that
+shelters the download log and the integrity detail, so the player-facing view keeps the plain-language
+cards it already has. Patch notes get a full-width 48dp expand row; scroll restoration is verified on a
+device before anything is changed for it, because `rememberScrollState` is saveable and may already
+survive.
+
+### Claims that were checked and refuted
+
+| Claim | What the code says |
+|---|---|
+| Body copy is 11–12sp pixel type | sans at 16/24 and 14/20 with measured contrast; no custom font is bundled. The small text is confined to `bodySmall`/`labelSmall` in specific components, and Phase 1 fixes the one place where it carries a disclosure |
+| Search scrolls away on the explorers | search and chips sit in a fixed column above the scrolling grid (`HeroesScreen.kt:186-225`) |
+| Dropdowns expand inline and push the page | `ExposedDropdownMenuBox` popup (`AppComponents.kt:382`) |
+| There is no list view | toggle exists, default is GRID (`HeroesScreen.kt:98`) |
+| Delete account has no confirmation | two-step inline confirm (`SettingsSections.kt:459-473`); only its styling is wrong |
+| BUFF/NERF rely on colour alone | `AppStatusBadge` carries a text label and a leading icon by design |
+
+**Partly true, and handled above rather than dismissed:** "Sign in and Create account compete" (both
+are full-width and stacked; the destructive/secondary hierarchy work covers it); "the eye toggle is
+small" (the target is a 48dp `IconButton`, the glyph is 18dp — a glyph problem, not a target problem);
+"Forgot password hierarchy is inverted" (Back is already a text button; the real defect is the grey
+disabled primary with no hint, fixed by an inline hint in Phase 1's form pass).
+
+### Not in this batch
+
+Compare heroes, Save/Copy build, Recent/Favorites, Demo Mode, haptics and motion, and screenshot tests.
+Each is a feature or a new subsystem — persisted user state, or a visual-regression harness — rather
+than a fix, and Compare's value depends on the grid being scannable first. Demo Mode is the strongest of
+them and is recorded above as O.6's long-term answer.
+
+### How each PR is proven
+
+No screenshot harness exists, so "it looks right" cannot be asserted in CI; every claim in this canvas
+is either an arithmetic fact about the layout or something a Robolectric test can pin. The proof per PR
+is: existing compose tests still pass (31 files), one new test per defect where a test can exist
+(`AppShellLockTest` and the gate tests rewritten for the closed flow, a tab-label test over the new
+short-form function, an access-state test asserting Retry is absent while CHECKING, a destructive-button
+semantics test), `screens.md` updated in the same PR, and the subjective half verified by recording the
+task test again — *find Masha's EXP build*, timed.
 
 ---
 

@@ -74,7 +74,12 @@ data class IntegrityPolicy(
     val debuggerAttached: Boolean,
     val nativeDebuggerTracer: Boolean,
     /** False when the process's package name is not the one this code was built into. */
-    val packagedAsBuilt: Boolean = true
+    val packagedAsBuilt: Boolean = true,
+    /**
+     * False when a bundled file no longer hashes to the digest the build recorded for it
+     * ([BundledAssets]). Independent of [signer]: the digest check reads bytes, not keys.
+     */
+    val bundledDataIntact: Boolean = true
 ) {
     /** Rooted or debugger-visible devices are reported as unverified. */
     val deviceUntrusted: Boolean
@@ -87,6 +92,11 @@ data class IntegrityPolicy(
         // or "device only". Same for a re-signed copy of a pinned release.
         !packagedAsBuilt -> IntegrityVerdict.REPACKAGED_BUILD
         signer == SignerKind.SIGNING_KEY_MISMATCH -> IntegrityVerdict.RESIGNED_BUILD
+        // Edited files in a build that is otherwise the app: the data is not what shipped,
+        // whatever the signature says. Refused at launch? No — see [IntegrityGuard], which
+        // refuses only what no honest install can produce, and a data mismatch can also come
+        // from a manifest that was regenerated stale. It is reported loudly instead.
+        !bundledDataIntact -> IntegrityVerdict.DATA_TAMPERED
         signer == SignerKind.NON_RELEASE -> IntegrityVerdict.DEBUG_BUILD
         signer == SignerKind.TEST_KEY -> IntegrityVerdict.TEST_SIGNED
         signer == SignerKind.UNKNOWN -> IntegrityVerdict.UNKNOWN_SIGNER
@@ -128,16 +138,28 @@ enum class IntegrityVerdict(@StringRes val labelRes: Int, @StringRes val detailR
         R.string.security_verdict_repackaged_build_label,
         R.string.security_verdict_repackaged_build_detail
     ),
+    DATA_TAMPERED(
+        R.string.security_verdict_data_tampered_label,
+        R.string.security_verdict_data_tampered_detail
+    ),
     PENDING(R.string.security_verdict_pending_label, R.string.security_verdict_pending_detail)
     ;
 
     /** True only when every check that can pass on a real store build passed. */
     val isFullyVerified: Boolean
         get() = this == VERIFIED
+
+    /**
+     * True for findings about the build itself rather than about the phone. The Settings card
+     * says so in the strongest colour and prints the release-page address (`SecuritySection`).
+     * A rooted or debugger-visible device is not one of these: the app is still the app.
+     */
+    val isBuildFinding: Boolean
+        get() = this == RESIGNED_BUILD || this == REPACKAGED_BUILD || this == DATA_TAMPERED
 }
 
 /** Which check contributed to the verdict, for the Settings diagnostics list. */
-enum class IntegritySignal { SIGNER, ROOT, DEBUG_ENABLED, DEBUGGER, NATIVE_TRACER }
+enum class IntegritySignal { SIGNER, BUNDLED_DATA, ROOT, DEBUG_ENABLED, DEBUGGER, NATIVE_TRACER }
 
 /**
  * The verdict plus the individual observations that produced it, so Settings can
@@ -153,7 +175,15 @@ data class IntegrityReport(
     val isFullyVerified: Boolean get() = verdict.isFullyVerified
 
     companion object {
-        fun from(policy: IntegrityPolicy, rootEvidence: List<String>): IntegrityReport {
+        /**
+         * [bundledEvidence] names the file that disagreed, when there was one. Kept out of
+         * [IntegrityPolicy] so the decision stays a few booleans a JVM test can build.
+         */
+        fun from(
+            policy: IntegrityPolicy,
+            rootEvidence: List<String>,
+            bundledEvidence: String? = null
+        ): IntegrityReport {
             val findings = buildList {
                 when (policy.signer) {
                     SignerKind.TEST_KEY -> add(
@@ -166,6 +196,14 @@ data class IntegrityReport(
                         Finding(IntegritySignal.SIGNER, "signing certificate does not match the pinned expected signer")
                     )
                     SignerKind.UPLOAD_KEY, SignerKind.NON_RELEASE -> Unit
+                }
+                if (!policy.bundledDataIntact) {
+                    add(
+                        Finding(
+                            IntegritySignal.BUNDLED_DATA,
+                            bundledEvidence ?: "bundled data does not match the build manifest"
+                        )
+                    )
                 }
                 if (!policy.packagedAsBuilt) {
                     add(Finding(IntegritySignal.SIGNER, "package name does not match the built application id"))

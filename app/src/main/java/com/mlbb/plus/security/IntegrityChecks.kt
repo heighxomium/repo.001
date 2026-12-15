@@ -32,7 +32,9 @@ class IntegrityChecks(
     /** Test seam: `IntegrityConfig.pinnedSignerSha256`, blank when nothing was pinned. */
     private val pinnedSignerSha256: () -> String = { IntegrityConfig.pinnedSignerSha256 },
     /** Test seam: `IntegrityConfig.buildKind`; release in production, false for debug builds. */
-    private val isRelease: () -> Boolean = { IntegrityConfig.buildKind == IntegrityConfig.BuildKind.RELEASE }
+    private val isRelease: () -> Boolean = { IntegrityConfig.buildKind == IntegrityConfig.BuildKind.RELEASE },
+    /** Test seam: the bundled-data check; the real one hashes every asset once per process. */
+    private val readBundledData: (Context) -> BundledAssets.Result = BundledAssets::verify
 ) {
 
     private val appContext = context.applicationContext
@@ -62,7 +64,26 @@ class IntegrityChecks(
         } else {
             detectRootEvidence()
         }
-        val report = IntegrityReport.from(policy.copy(rootIndicated = rootEvidence.isNotEmpty()), rootEvidence)
+        // The bundled-data check re-reads every asset (~10 MB), so it runs only where its answer
+        // can matter: a debug build is informational anyway, and a copy already refused on its
+        // signer or package name is not going to be excused by its data being intact too.
+        val bundled = if (
+            signer == SignerKind.NON_RELEASE ||
+            signer == SignerKind.SIGNING_KEY_MISMATCH ||
+            !policy.packagedAsBuilt
+        ) {
+            BundledAssets.Result(BundledAssets.State.NOT_CHECKED)
+        } else {
+            readBundledData(appContext)
+        }
+        val report = IntegrityReport.from(
+            policy.copy(
+                rootIndicated = rootEvidence.isNotEmpty(),
+                bundledDataIntact = bundled.state != BundledAssets.State.MODIFIED
+            ),
+            rootEvidence,
+            bundled.detail.takeIf { it.isNotEmpty() }
+        )
         persist(report)
         return report
     }

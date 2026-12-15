@@ -31,7 +31,7 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 
 `app/proguard-rules.pro` keeps the reflection entry points only: `MainActivity`, `WidgetOverlayService`, `ui.widgets.**` (the overlay is created from a Service, not referenced from the manifest), the `@Serializable` navigation routes and their `Companion`/`$serializer` members (Navigation Compose `hasRoute`/`toRoute` under R8), `kotlin.Metadata`, `Signature`, and RootBeer's native `RootBeerNative`; `-dontwarn` for optional compression/ASM libraries that ship inside Coil. `org.json` needs no rules.
 
-`verify()` (`scripts/security/hardening_lanes.py`, run as a step) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so` or `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal), and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
+`verify()` (`scripts/security/hardening_lanes.py`, run as a step) proves R8 actually ran on a given artifact: it requires renaming evidence in `app/build/outputs/mapping/release/mapping.txt` for `com.mlbb.plus.*` classes, refuses an APK missing `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, `lib/arm64-v8a/libsentinel.so`, `lib/armeabi-v7a/libsentinel.so` (both ARM ABIs — the release is universal) or `assets/integrity/bundled.sha256`, and refuses `android:debuggable="true"` (read with `apkanalyzer`; reported as skipped when the tool is absent). It never modifies the APK.
 
 ### Pinning the expected signer
 
@@ -39,6 +39,18 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 - `BuildConfig.INTERNAL_TEST_CERT_SHA256` is derived from the committed `app/keystore/mlbb-test-release.jks`, so a build signed with that key is labelled instead of trusted.
 - Installed certificate ≠ pin → `SignerKind.SIGNING_KEY_MISMATCH` → `IntegrityVerdict.RESIGNED_BUILD` ("Modified copy") and the launch gate (§5) crashes the app before the first frame. Test key → `TEST_SIGNED` ("Test-signed build"). Unpinned → `UPLOAD_KEY` (no claim; with `EXPECTED_CERT_SHA256` set, the hardening step fails such a release).
 - **The pin is the installed certificate, not necessarily the upload key.** This app is distributed by sideloading from the release page, so the upload certificate *is* the installed signer and the CI-derived pin is correct as it stands. Play App Signing would break that: Google re-signs with the app-signing certificate, so the derived pin would mark every legitimate Play install *Modified copy*. There is no per-install branching to fall back on — the pin is one value compiled into native code — so a Play build needs the `EXPECTED_CERT_SHA256` secret set to Google's app-signing fingerprint (Play Console → Setup → App integrity → App signing certificate). Set the secret only for a build that will actually be distributed that way; it always wins over the derived value.
+
+### Checking the bundled data
+
+The pin answers "who signed this APK". It says nothing about whether an *unpinned* copy — an older release, or one whose signer check was patched out — still holds the files it shipped with.
+
+`scripts/security/asset_digests.py` writes `app/src/main/assets/integrity/bundled.sha256`: one `<sha256>  <path>` line per file under `assets/`, sorted, in the shape `sha256sum` prints, with the manifest itself excluded. `BundledAssets.verify` reads it once per process on `Dispatchers.IO`, hashes every listed file and reports the first disagreement — `IntegritySignal.BUNDLED_DATA` → `DATA_TAMPERED` ("Modified data files"). `IntegrityChecks` skips the check for debug builds and for copies already refused on their signer or package name, where the answer cannot change the verdict.
+
+- The manifest is **committed**, and CI *verifies* it (the `Verify the bundled asset digests` step in both `build` and `release`, before Gradle runs) instead of rewriting it: a stale manifest would mark every honest install as modified, so staleness has to fail the build. Regenerate deliberately with `ASSET_DIGESTS_WRITE=1 python3 -m scripts.security.asset_digests`; `scripts/tests/test_asset_digests.py` fails when the committed manifest and the tree disagree.
+- It fails open. A missing manifest or an unreadable asset reads `NOT_CHECKED`, never "modified": only a file that was read and disagreed is an accusation.
+- The hardening gate (`hardening_lanes.verify_apk`) refuses a release APK that does not carry `assets/integrity/bundled.sha256` at all. Deleting the manifest is the cheapest possible patch of this check, and an APK without it still looks hardened while checking nothing.
+- The Settings card says it in the strongest colour and prints the release-page address as plain text. The app opens no external intents at all, so a "download the official build" tap would be the first one — and the last place to add one is a hardened build.
+- **Its ceiling:** the manifest travels inside the same APK it describes, so anyone who rebuilds from modified source regenerates it and the check agrees. It catches the edit-after-build family — files rewritten inside a signed APK and the copy re-signed, an unpinned copy whose signer tells you nothing, a signer check patched out but the digest check not noticed, a truncated install — not an attacker who builds their own APK. That is why it is a second, independent net and not a replacement for the pin.
 
 ## 2. RootBeer — applied
 
@@ -52,14 +64,15 @@ Settings shows the three lanes a tester can read off a device — **Play Integri
 |---|---|---|
 | Signing certificate | `PackageManager.getPackageInfo(GET_SIGNING_CERTIFICATES)` → SHA-256 | `SIGNER` → `SignerKind` |
 | Package identity | `context.packageName` vs the id this code was built for | `REPACKAGED_BUILD` |
+| Bundled data | Every asset's SHA-256 vs `integrity/bundled.sha256` (`BundledAssets`, once per process on `Dispatchers.IO`) | `DATA_TAMPERED` |
 | Debug build | `ApplicationInfo.FLAG_DEBUGGABLE` | `DEBUG_ENABLED` |
 | Java debugger | `Debug.isDebuggerConnected()` | `DEBUGGER` |
 | Native tracer | `TracerPid` in `/proc/self/status` | `NATIVE_TRACER` |
 | Root | `RootDetector` evidence | `ROOT` |
 
-Verdict precedence (`IntegrityPolicy`): `REPACKAGED_BUILD` → `RESIGNED_BUILD` → `DEBUG_BUILD` → `TEST_SIGNED` → `DEVICE_UNVERIFIED` → `VERIFIED`. Labels in Settings: Repackaged copy, Modified copy, Debug build, Test-signed build, Device unverified, Verified. Only `VERIFIED` claims a clean install, and only for a pinned (or unpinned non-test) release key on a device without root/debugger indicators. The verdict is cached as an enum name in its own `SharedPreferences` file and never transmitted; probes run on `Dispatchers.IO` after the first frame because RootBeer does file and package-manager I/O.
+Verdict precedence (`IntegrityPolicy`): `REPACKAGED_BUILD` → `RESIGNED_BUILD` → `DATA_TAMPERED` → `DEBUG_BUILD` → `TEST_SIGNED` → `DEVICE_UNVERIFIED` → `VERIFIED`. Labels in Settings: Repackaged copy, Modified copy, Modified data files, Debug build, Test-signed build, Device unverified, Verified. Only `VERIFIED` claims a clean install, and only for a pinned (or unpinned non-test) release key on a device without root/debugger indicators. The verdict is cached as an enum name in its own `SharedPreferences` file and never transmitted; probes run on `Dispatchers.IO` after the first frame because RootBeer does file and package-manager I/O.
 
-**The launch gate (`IntegrityGuard.assertUntampered`).** Two build findings stop the app: a renamed package and, on a pinned build, a re-signed copy. It is called from `MLBBPlusApplication.onCreate`, twice in `MainActivity` (before `setContent` and again on the overlay path), in `WidgetOverlayService` and in `AppViewModel` on purpose — patching one call site does not disable the gate. The gate runs only the signer and package probes (one PackageManager call), fails open when a probe errors (an honest device must never be locked out), and never sees device findings.
+**The launch gate (`IntegrityGuard.assertUntampered`).** Two build findings stop the app: a renamed package and, on a pinned build, a re-signed copy. `DATA_TAMPERED` deliberately does **not** stop it: a manifest that was regenerated stale would then brick every honest install, which is a worse failure than the one it prevents, so the finding is reported in the strongest colour instead (see "Checking the bundled data" in §1). It is called from `MLBBPlusApplication.onCreate`, twice in `MainActivity` (before `setContent` and again on the overlay path), in `WidgetOverlayService` and in `AppViewModel` on purpose — patching one call site does not disable the gate. The gate runs only the signer and package probes (one PackageManager call), fails open when a probe errors (an honest device must never be locked out), and never sees device findings.
 
 ### The native sentinel (`libsentinel.so`)
 
@@ -85,7 +98,7 @@ AndResGuard (resource renaming), Obfuscapk and its maintained alternatives (LSPa
 
 **Should a packer be added? No.** It buys a few hours of an attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and XOP defaults to killing rooted devices — which contradicts the report-don't-punish design of §2/§3. What a packer cannot do is make an offline dataset private; only not shipping the data can do that (move it behind a server, with auth).
 
-The honest ceiling: R8 renames internals and strips unused code, but `strings` on `classes.dex` still finds every user-facing literal, preference key, asset path and dataset URL. The bundled JSON is *supposed* to be read, and AndResGuard renames resource *file names* without making their contents private. Nothing here is designed to keep its data secret, and nothing in it is worth stealing: no API key, no token, no licence check, no purchase flow, no server.
+The honest ceiling: R8 renames internals and strips unused code, but `strings` on `classes.dex` still finds every user-facing literal, preference key, asset path and dataset URL. The bundled JSON is *supposed* to be read, and AndResGuard renames resource *file names* without making their contents private. Nothing here is designed to keep its data secret, and nothing in it is worth stealing: no API key, no token, no licence check, no purchase flow, no server. The digest manifest (§1) catches files edited *inside a built APK*; it cannot catch a rebuild, because a rebuild regenerates the manifest along with the data.
 
 What actually protects the release, in order of value:
 
@@ -93,18 +106,19 @@ What actually protects the release, in order of value:
 2. **Everything is client-side.** An attacker who edits `classes.dex` keeps their edits; there is no server to disagree. The Play Integrity verdict (§4) is the only check that cannot be patched out, because the decision is made off-device — and it is deferred until a backend exists.
 3. **R8 + the verify gate.** Not a wall, but a speed bump that removes context, and it fails releases loudly when someone turns minification off.
 
-If an optional lane is ever enabled, its opt-in steps belong here rather than in a separate temp file, and step 4 of §6 (archive the mapping, re-run the hardening step on the **final signed** artifact) becomes mandatory.
+If an optional lane is ever enabled, its opt-in steps belong here rather than in a separate temp file, and step 5 of §6 (archive the mapping, re-run the hardening step on the **final signed** artifact) becomes mandatory.
 
 ## 6. Release checklist
 
 1. Confirm no lane silently changed status: `list_lanes()` in `scripts/security/hardening_lanes.py` prints the registry (`python3 -c "from scripts.security.hardening_lanes import list_lanes; list_lanes()"`).
-2. `python3 -m scripts.security.pin_signer` (CI runs it as the "Pin the installed signer" step), then `./gradlew :app:assembleRelease` with the upload-key secrets set (or knowingly test-signed).
-3. `python3 -m scripts.security.hardening_lanes` — one step, no flags: it finds the release APK, uses `app/build/outputs/mapping/release/mapping.txt` and `build/hardening/report.json` if present, and requires the signer pin whenever `EXPECTED_CERT_SHA256` is set (the `build` and `release` stages run exactly this).
-4. If an optional post-build step was used: archive its mapping next to the APK and re-run step 3 on the **final signed** artifact.
-5. Install and open **Settings → HARDENING LANES**: upload-key build → *Verified* (or *Device unverified* on a rooted test phone); test-signed → *Test-signed build*.
-6. Publish `sha256sum <apk>` next to the download.
-7. Real device: cold start, then start the overlay — the sentinel runs at library load, and only a real launch proves an honest build is not broken.
-8. The sentinel salt changes with every version; on a release that must invalidate patches harder, also move the redundant `assertUntampered` call sites.
+2. If a bundled asset changed, `ASSET_DIGESTS_WRITE=1 python3 -m scripts.security.asset_digests` and commit `app/src/main/assets/integrity/bundled.sha256`. CI fails a stale manifest (`Verify the bundled asset digests`), because a stale one would mark every honest install as *Modified data files*.
+3. `python3 -m scripts.security.pin_signer` (CI runs it as the "Pin the installed signer" step), then `./gradlew :app:assembleRelease` with the upload-key secrets set (or knowingly test-signed).
+4. `python3 -m scripts.security.hardening_lanes` — one step, no flags: it finds the release APK, uses `app/build/outputs/mapping/release/mapping.txt` and `build/hardening/report.json` if present, and requires the signer pin whenever `EXPECTED_CERT_SHA256` is set (the `build` and `release` stages run exactly this).
+5. If an optional post-build step was used: archive its mapping next to the APK and re-run step 4 on the **final signed** artifact.
+6. Install and open **Settings → HARDENING LANES**: upload-key build → *Verified* (or *Device unverified* on a rooted test phone); test-signed → *Test-signed build*.
+7. Publish `sha256sum <apk>` next to the download.
+8. Real device: cold start, then start the overlay — the sentinel runs at library load, and only a real launch proves an honest build is not broken.
+9. The sentinel salt changes with every version; on a release that must invalidate patches harder, also move the redundant `assertUntampered` call sites.
 
 ## Finished-APK verification boundary
 

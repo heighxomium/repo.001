@@ -121,7 +121,7 @@
     <string name="action_next">Next</string>
     <string name="patch_overlay_coverage">Overlay guide coverage</string>
     <string name="security_hardening_lanes">HARDENING LANES</string>
-    <string name="security_device_only">Runs on this device only: RootBeer root indicators, debugger and debug-build detection, and the installed signing certificate. Nothing is uploaded. A renamed or re-signed copy of the app is stopped at launch; every other result is informational.</string>
+    <string name="security_device_only">Runs on this device only: RootBeer root indicators, debugger and debug-build detection, the installed signing certificate, and the digests of the bundled data files. Nothing is uploaded. A renamed or re-signed copy of the app is stopped at launch; every other result is informational.</string>
     <string name="security_section_label">SECURITY &amp; INTEGRITY</string>
     <string name="security_expand_details">Expand security details</string>
     <string name="security_collapse_details">Collapse security details</string>
@@ -143,6 +143,11 @@
     <string name="security_verdict_resigned_build_detail">Signed with a different key than this release was built for: not the APK that was published.</string>
     <string name="security_verdict_repackaged_build_label">Repackaged copy</string>
     <string name="security_verdict_repackaged_build_detail">The app\'s package name was changed and rebuilt: not the app that was published.</string>
+    <string name="security_verdict_data_tampered_label">Modified data files</string>
+    <string name="security_verdict_data_tampered_detail">A bundled file does not match the digest this build recorded for it: the data is not the data that was published.</string>
+    <string name="security_official_title">Not the official build</string>
+    <string name="security_official_body">A file inside this app is not the one that was published. Install the official APK from the release page: anything installed from another source can be edited without the app noticing anything else.</string>
+    <string name="security_official_download">github.com/heighxomium/repo.001/releases/latest</string>
     <string name="security_verdict_pending_label">Checking…</string>
     <string name="security_verdict_pending_detail">Running the root and debugger checks.</string>
 
@@ -159,6 +164,7 @@
 
     <!-- Integrity signals and signer lines (SecuritySection) -->
     <string name="security_signal_signer">Signer</string>
+    <string name="security_signal_bundled_data">Bundled data</string>
     <string name="security_signal_root">Root</string>
     <string name="security_signal_debug_build">Debug build</string>
     <string name="security_signal_debugger">Java debugger</string>

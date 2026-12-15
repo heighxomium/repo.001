@@ -15,6 +15,11 @@ import android.content.Context
  * reaches [reason] — those are reported in Settings, not punished. Only findings about
  * the build itself are refused, because no honest install can produce them.
  *
+ * [IntegrityVerdict.DATA_TAMPERED] is a build finding that is deliberately *not* refused
+ * ([BundledAssets]): a manifest regenerated stale after an asset change would look exactly the
+ * same as an edited copy, and bricking every honest install to catch that is the worse failure.
+ * It is reported in the strongest colour instead.
+ *
  * This is deliberately the *weakest* form that satisfies "it must not run": a startup
  * check in code that ships inside the APK. An attacker who patches the check out is back
  * to the informational behaviour; nothing here can be stronger than that, and pretending

@@ -930,6 +930,40 @@ because the log is not always reachable from whatever client dispatched the run.
 checkout builds, and the next person to ask "did the deploy happen?" gets an answer from CI instead
 of from a paragraph in a history file.
 
+### 2026-12-15 (later still) — an update fetches five files at a time
+
+Step 2 of the same conversation. A generation is 75 files and the installer asked for them one
+after another, which is 75 round trips on a phone radio. It now fetches them in windows of five:
+the manifest is still pinned to one generation, every request in a window still carries that
+generation, and nothing is promoted until every window has streamed, been hashed and matched the
+size the manifest declared.
+
+**What did not change, deliberately.** The staging directory, the 64 KiB read block, the running
+SHA-256, the `entry.size` budget, the delete-on-reject, "approval expired before install", and the
+single atomic pointer switch are the same code. The window is a scheduling detail; the proof of
+what may be installed is still a complete, digest-clean set.
+
+**What had to be decided.** Three things a parallel loop forces:
+
+- *Where the approval is checked.* Once per window, from the coroutine that owns the update, not
+  once per file from five threads at a time. The predicate is shared state; one caller is cheaper to
+  reason about than five. The cost is bounded and stated: a lapse is noticed at the next window
+  boundary, with at most four more files already asked for.
+- *Which failure is reported.* Requests finish in any order, so the outcome cannot be "whichever
+  failed first". Each file returns a ranked result — revocation, unapproved, expired session,
+  missing file, bad transfer — and the window reports the strongest, which is what makes two runs
+  against the same server produce the same `InstallOutcome`.
+- *What the test fake may assume.* It recorded into `MutableList`s and one test asserted the exact
+  request order. Both are lies once requests overlap: the recorders became `CopyOnWriteArrayList`s,
+  the order assertion became a set comparison, and two new tests carry the proof instead — one that
+  peaks at three concurrent requests (pinned to a window of two, a sequential installer could never
+  get past one), and one that a lapsed approval stops the second window.
+
+`scripts/tests/test_dataset_parallel_fetch.py` pins the parts the JVM tests cannot be run from here
+to prove: the window is a named constant between 4 and 6, the fan-out is `async(Dispatchers.IO)`
+awaited inside `coroutineScope`, the promotion still happens once and last, the digest and budget
+still bound each file, and cancellation still propagates.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

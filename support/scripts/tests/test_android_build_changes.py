@@ -26,7 +26,7 @@ class AndroidBuildPathTests(unittest.TestCase):
     def test_datasets_and_unrelated_files_do_not_trigger(self):
         for path in ('app/src/main/assets/heroes/skills.json', 'app/src/main/assets/integrity/bundled.sha256',
                      'app/src/main/assets/example.kt', 'support/docs/main/pipeline.md',
-                     'support/supabase/functions/account/index.ts', '.github/readme.md'):
+                     'support/supabase/functions/account/index.ts', '.github/workflows/readme.md'):
             with self.subTest(path=path):
                 self.assertFalse(affects_android(path))
 

@@ -67,18 +67,18 @@ commands the `assets` stage of `release.yml` runs, in the same order.
 
 Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push runs the tooling tests and the validator; it publishes nothing (§4).
 
-**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages. On a pull request or a push the stages are ordered and gated; on a dispatch each stage is independent and runs on its own input, whatever the other stages did.
+**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages. Pull requests run assets and CI; relevant pushes to main run assets and then the debug build. On a dispatch each stage is independent, except that release requires a successful build.
 
 | Stage | What it owns | Runs on |
 |---|---|---|
 | `assets` | the datasets: tooling tests, the validator, the producer stages, and the commit to `main` — nothing is mirrored | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets` |
-| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs (after a green `assets`), or any dispatch with `run_ci`, `run_build` or `publish_release` |
-| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | PRs after a green `ci`, or any dispatch with `run_build` or `publish_release` |
+| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs (after a green `assets`), or a dispatch with `run_ci` |
+| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | relevant main-branch pushes after green `assets`, or a dispatch with `run_build` |
 | `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | a dispatch with `publish_release` |
 
 **Dispatch is per stage.** `needs:` orders the run; each stage's condition reads only its own input on the dispatch path and no stage pulls another in, so a red or skipped upstream stage never blocks a dispatch — ticking `ci` is the only thing that runs the tests, and ticking `build` the only thing that builds. **One stage is gated on another (2026-12-15, owner decision):** `release` refuses to start unless `needs.build.result == 'success'`, which is why the build box starts checked. That gate is a precondition for trying, never the evidence — `release` recomputes the version (the same `.github/actions/release-version` formula `build` uses, never another job's output), rebuilds the artifacts, and re-runs the hardening gate on the exact bytes it uploads, so a green `build` cannot let an unchecked upload through. `support/scripts/tests/test_release_dispatch.py` pins that `release` is the only job reading a predecessor's result on the dispatch path.
 
-On a pull request the gates stay: a broken dataset stops the pipeline at `ci`, and an app that fails its tests never reaches a `build`.
+On a pull request, a broken dataset stops the pipeline at `ci`; no APK is built. On a push to `main` (including a PR merge or direct push), the debug build runs after successful asset checks if the push changes app files other than bundled datasets, Kotlin or Gradle files, native code, resources, manifests, or build workflow/tooling. The detector compares the entire push range, including renames and deletions; missing or invalid history errs on the side of building. Dataset-only and documentation-only pushes skip the APK build. This moves packaging failure detection until after merge; a direct push does not run PR CI.
 
 The dispatch form is one control per stage, and only `release` is a dropdown:
 

@@ -111,7 +111,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
                               job[pin:following] if following != -1 else job[pin:])
 
     def test_the_build_job_verifies_hardening_only_when_it_builds_a_release(self):
-        """A pull request builds a debug APK only, so the release-APK gate must not run there.
+        """A main-push build creates only a debug APK, so the release-APK gate must not run there.
 
         This guard was lost once, when the flagged CLI call became a plain script step: the
         verifier then looked for a release APK the debug-only build never produces and took the

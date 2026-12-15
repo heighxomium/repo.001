@@ -32,6 +32,7 @@ reported as one line, no traceback). Nothing prints a secret. Nothing prompts.
 | `scripts.datasets.build_academy_assets` | Academy reference datasets: measured build usage, equipment, build paths, hero tables, then the audit. | `assets` |
 | `scripts.datasets.build_image_assets` | Icon art → bundled WebP plus `icons/manifest.json`, self-checked against the bytes. | `assets` |
 | `scripts.delivery.sync_cdn_assets` | Retired publisher-side mirror: copies validated JSON into a checkout of the public CDN repo (its own defaults are the source tree, the `cdn/` checkout and the `repo.001/datasets` prefix) and prints the commit message on stdout. No workflow calls it; keep it runnable by hand. | — (manual) |
+| `scripts.ci.android_build_changes` | Compares the main push range for Android-related changes; defaults to building if history is unavailable. | `android_changes` |
 | `scripts.ci.ci_summary` | Renders the `ci` job's diagnostics as a job summary. Reads only; always exits 0. | `ci` |
 | `scripts.security.hardening_lanes` | Verifies the release APK's hardening lanes; `EXPECTED_CERT_SHA256` pins the signing certificate when set. | `build`, `release` |
 | `scripts.delivery.deploy_private_dataset` | Bundles the Edge Function and compares it with what is deployed. | **manual** |
@@ -52,7 +53,7 @@ workflow call site. Running one with no arguments is the whole instruction.
 | `delivery/` | `private_dataset_contract`, `private_dataset_staging`, `private_dataset_publish`, `deploy_private_dataset`, `sync_cdn_assets` | The private-dataset contract *and its manifest builder*, staging, publishing, Edge Function bundle/drift-check/deploy, and the retired public JSON mirror (library only) |
 | `validation/` | `validate_assets` | Cross-reference, manifest-sync and attribution checks over `app/src/main/assets` |
 | `security/` | `hardening_lanes` | Hardening registry and signed-APK verification |
-| `ci/` | `ci_summary` | The `ci` job's storage-free job summary |
+| `ci/` | `ci_summary`, `android_build_changes` | CI summaries and post-merge Android build detection |
 | `probes/` | `storage_probes`, `delivery_probes` | Explicit live probes, selected with `PROBE=<name>`. Never part of unit-test discovery |
 | `legacy/` | `mirror_release_assets` | Historical public APK mirror; a library, no active workflow calls it |
 
@@ -95,6 +96,7 @@ its exit codes and its safety rules in its docstring.
 
 | Module | What it does |
 |---|---|
+| `android_build_changes.py` | Selects main pushes that need a debug APK; excludes dataset-only changes. |
 | `ci_summary.py` | Renders the `ci` job's diagnostics as a GitHub Actions job summary. Reads only; always exits 0. |
 
 ### `probes/` — live, configuration-gated, never part of unit-test discovery
@@ -119,7 +121,7 @@ its exit codes and its safety rules in its docstring.
 | Delivery | `test_private_dataset_contract` (cross-language vectors plus the manifest builder), `test_private_dataset_staging`, `test_publish_private_dataset`, `test_sync_cdn_assets` |
 | Probes | `test_storage_probes`, `test_delivery_probes` |
 | Validation and hardening | `test_validate_assets`, `test_hardening_lanes` |
-| CI | `test_ci_summary` |
+| CI | `test_ci_summary`, `test_android_build_changes` |
 | Legacy | `test_mirror_release_assets` |
 
 Tests call a step's `run()` directly, and the layout test proves every step the workflow names exists

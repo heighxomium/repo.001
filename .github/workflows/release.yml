@@ -19,10 +19,9 @@ name: Worker (Main)
 #
 # What each event runs:
 #
-#   pull_request       assets (tooling tests + validator) -> ci -> build (debug APK),
-#                      each still gated on the previous one: a broken dataset stops the PR
-#                      pipeline, and a failing test stops the PR build
-#   push to main       assets: tooling tests, the validator, and nothing published
+#   pull_request       assets (tooling tests + validator) -> ci (Android tests + lint)
+#   push to main       assets, then a debug build only if Android-related files changed;
+#                      datasets alone do not trigger it, and nothing is published
 #   workflow_dispatch  each stage whose own input is set, in pipeline order, whatever the
 #                      other stages did; `release` additionally needs `build` to have passed
 #
@@ -304,21 +303,37 @@ jobs:
         if: always()
         run: python3 -m support.scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
 
-  # ---------------------------------------------------------------------------
-  # Stage 3: build — the app is built here, hardening included. A debug APK keeps
-  # the compile signal on every pull request; a publish run also assembles the
-  # release APK and the AAB, stamps the version, and puts that APK through the
-  # hardening verifier before anything may be published.
+  # Inspect the entire main push range, including merge commits, squash merges and
+  # direct pushes. A missing history or failed detector forces a build, not a skip.
+  android_changes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect Android build changes across the push
+        id: detect
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: python3 -m support.scripts.ci.android_build_changes
 
+  # ---------------------------------------------------------------------------
+  # Stage 3: build — a debug APK on a relevant main push after asset validation.
+  # A publish dispatch also builds the release APK and AAB with hardening checks.
   build:
-    needs: ci
-    # Same split as `ci`: a pull request build follows a green `ci`, a dispatched build runs
-    # from its own checkbox — on by default, because the release stage refuses to publish
-    # without it — whatever `ci` did.
+    needs: [assets, ci, android_changes]
+    # The dispatch branch remains independent; release still requires a green build.
+    # On main, uncertain change detection errs on the side of performing a build.
     if: >-
       always() &&
       (
-        (github.event_name == 'pull_request' && needs.ci.result == 'success') ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.assets.result == 'success' &&
+          (needs.android_changes.result != 'success' || needs.android_changes.outputs.changed != 'false')) ||
         (github.event_name == 'workflow_dispatch' && inputs.run_build)
       )
     runs-on: ubuntu-latest
@@ -454,7 +469,7 @@ jobs:
           exit "$status"
 
       # Only a publish run builds release artifacts (`TASKS` above), so this gate belongs to
-      # that case: on a pull request there is no release APK to verify, and the step must not
+      # that case: on a main push there is no release APK to verify, and the step must not
       # turn "nothing to check" into a red build.
       - name: Verify the hardening lanes on the release APK
         if: inputs.publish_release == 'yes'

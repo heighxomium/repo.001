@@ -34,6 +34,7 @@ WORKFLOW_STEPS = (
     "security.asset_digests",
     "security.pin_signer",
     "ci.ci_summary",
+    "ci.android_build_changes",
 )
 
 # Steps without a workflow call site: run by hand, still steps (guard, no flags).

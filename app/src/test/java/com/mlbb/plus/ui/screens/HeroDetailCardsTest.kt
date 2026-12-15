@@ -8,7 +8,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.loadBundledSnapshot
@@ -63,9 +64,10 @@ class HeroDetailCardsTest {
     }
 
     // The tab content is one LazyColumn item below the header card and the pinned tab
-    // row; scroll it into composition before asserting on or tapping its cards.
-    private fun scrollToContent() {
-        composeRule.onNodeWithTag("hero_detail_list").performScrollToIndex(2)
+    // row, composed only once scrolled into view; bring each card on screen before
+    // asserting on or tapping it.
+    private fun scrollToNode(tag: String) {
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToNode(hasTestTag(tag))
     }
 
     @Test
@@ -76,7 +78,7 @@ class HeroDetailCardsTest {
             }
         }
 
-        scrollToContent()
+        scrollToNode("hero_lore_card")
 
         // Default: both headers are there, neither body is composed.
         composeRule.onNodeWithTag("hero_skills_card").assertExists()
@@ -93,6 +95,7 @@ class HeroDetailCardsTest {
         composeRule.onNodeWithContentDescription("Collapse skills", useUnmergedTree = true).assertExists()
 
         // Open lore as well, with its attribution preserved behind the toggle.
+        scrollToNode("hero_lore_toggle")
         composeRule.onNodeWithTag("hero_lore_toggle").performClick()
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
         composeRule.onNodeWithText("Source: Mobile Legends Wiki (Fandom)", useUnmergedTree = true).assertExists()
@@ -113,14 +116,14 @@ class HeroDetailCardsTest {
             }
         }
 
-        scrollToContent()
+        scrollToNode("hero_lore_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_lore_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
 
         restoration.emulateSavedInstanceStateRestore()
-        scrollToContent()
+        scrollToNode("hero_skills_body")
 
         // The saved choice comes back: skills and lore still expanded.
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
@@ -130,7 +133,7 @@ class HeroDetailCardsTest {
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
         restoration.emulateSavedInstanceStateRestore()
-        scrollToContent()
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_body").assertDoesNotExist()
         composeRule.onNodeWithTag("hero_lore_body").assertExists()
     }
@@ -172,7 +175,7 @@ class HeroDetailCardsTest {
             }
         }
 
-        scrollToContent()
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
         fourAbilityHero.skills.forEach { skill ->
@@ -194,7 +197,7 @@ class HeroDetailCardsTest {
                 HeroDetailFixtureScreen(enriched)
             }
         }
-        scrollToContent()
+        scrollToNode("hero_skills_toggle")
         composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         composeRule.onNodeWithTag("hero_skills_body").assertExists()
 

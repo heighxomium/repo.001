@@ -6,7 +6,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.Hero
@@ -78,13 +79,14 @@ class HeroDetailApiSourceTest {
     }
 
     // The tab content is one LazyColumn item below the header card and the pinned tab
-    // row; scroll it into composition before asserting on or tapping its links.
-    private fun scrollToContent() {
-        composeRule.onNodeWithTag("hero_detail_list").performScrollToIndex(2)
+    // row, composed only once scrolled into view; bring each link on screen before
+    // asserting on or tapping it.
+    private fun scrollToNode(tag: String) {
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToNode(hasTestTag(tag))
     }
 
     private fun assertLink(tag: String) {
-        scrollToContent()
+        scrollToNode(tag)
         composeRule.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
     }
 
@@ -125,12 +127,12 @@ class HeroDetailApiSourceTest {
     fun everyTapAsksForTheDataStatusSectionOnce() {
         setHero()
 
-        scrollToContent()
+        scrollToNode("hero_combos_api_source")
         composeRule.onNodeWithTag("hero_combos_api_source", useUnmergedTree = true).performClick()
         assertEquals(1, opened)
 
         openTab("stats")
-        scrollToContent()
+        scrollToNode("hero_meta_api_source")
         composeRule.onNodeWithTag("hero_meta_api_source", useUnmergedTree = true).performClick()
         assertEquals(2, opened)
     }

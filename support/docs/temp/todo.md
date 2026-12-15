@@ -12,14 +12,21 @@ The feature backlog below is a proposal, not a record of implemented features. T
 
 **Created:** 2026-12-05
 **Status:** ideas for planning; unchecked items are not implemented commitments.
-**Product constraint:** MLBB Plus is an independent, offline-first Android companion, not a desktop integration and not affiliated with Moonton. Adapt the ideas to MLBB and mobile; do not copy proprietary branding, text, or assets. Mobalytics describes a before/during/after loop, builds, matchup advice, overlays and post-game insights ([desktop feature overview](https://www.overwolf.com/app/mobalytics), [LoL app](https://mobalytics.gg/lol/glp/app-download)). Its Riot compliance claims do not establish permission for MLBB.
+**Product constraint:** MLBB Plus is an independent Android companion, not a desktop integration and not affiliated with Moonton. Adapt the ideas to MLBB and mobile; do not copy proprietary branding, text, or assets. Mobalytics describes a before/during/after loop, builds, matchup advice, overlays and post-game insights ([desktop feature overview](https://www.overwolf.com/app/mobalytics), [LoL app](https://mobalytics.gg/lol/glp/app-download)). Its Riot compliance claims do not establish permission for MLBB.
+
+*Offline-first was the constraint when this backlog was written (2026-12-05); it stopped being true on
+2026-12-15. Every reference screen now needs a signed-in, server-approved account, re-checked every
+30 seconds, and the bundled dataset is a fallback rather than an offline mode — see
+[`../main/overview.md` §5.4](../main/overview.md#54-access-decides-whether-the-data-is-shown). The
+items below that assume offline operation should be read with that in mind; nothing in this file is a
+record of implemented behaviour.*
 
 ### Baseline and design principles
 
 The repo already has hero, item, tier, build, matchup, patch and role-guide data; screens for reference; dataset updates through `DatasetStore`; and a role-aware Android overlay with guide steps, objective timing and manual enemy-spell tracking. `Hero` includes relationship IDs, matchup provenance and `hasLiveStats`; `Item` includes price and build-path information. These proposals extend those features rather than rebuilding them. Data availability varies by hero and relationship; missing data must stay missing, not become an invented recommendation.
 
 - **One floating bubble for all overlay widgets:** the existing role guide and every future overlay widget share a single entry point and lifecycle; new features must not create separate floating bubbles.
-- **Offline first:** all core proposed workflows should work with bundled or already-downloaded data. Manual input is the default, not a promise of game detection.
+- **Bundled or downloaded, never fetched per screen:** proposals should work from the bundled or an already-downloaded generation while the account's approval is current (no longer "offline first" — see the note above). Manual input is the default, not a promise of game detection.
 - **Transparent advice:** show source, patch, update date and scope when available. Existing matchup lists are statistical associations with a limited window and mixed methods, not guaranteed counters, matchup win rates or evidence for a whole team.
 - **Player control:** no automatic game actions, client modifications, hidden-state access, account credential collection or scraping as a prerequisite. The overlay must remain dismissible and avoid blocking game controls.
 - **Data ownership:** keep personal records separate from replaceable catalogue datasets, locally by default; offer delete and clear-data controls. Any later sync or recording requires explicit opt-in and a separate privacy review.

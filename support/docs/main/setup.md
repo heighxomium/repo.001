@@ -102,14 +102,13 @@ On the device: **Settings → HARDENING LANES** must read the expected verdict (
 | `SYSTEM_ALERT_WINDOW` ("Display over other apps") | the floating guide is a `WindowManager` overlay | Home → **Enable Widget** or Settings → first card opens the system screen; `MainActivity.launchWidget`, `JetOverlay` and `WidgetBootReceiver` all refuse to show without it |
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` | the overlay runs as a `specialUse` foreground service with a notification on its own channel | declared but never requested at runtime, so on Android 13+ the service notification stays hidden until the user enables notifications for the app in system settings; the overlay itself is unaffected |
 | `RECEIVE_BOOT_COMPLETED` | `WidgetBootReceiver` restarts the overlay after reboot when *Auto start from background* is on | Settings → Background start |
-| `INTERNET` | sign-in and the authenticated dataset download (`DatasetAuthClient`, `DatasetUpdater`
-→ the project's Edge function); nothing else in the app makes a request | — |
+| `INTERNET` | every launch: session restore and sign-in (`DatasetAuthClient` → Supabase Auth), the approval check and its 30-second recheck (`DatasetApiClient` → `/access`), and the dataset download (`DatasetUpdater` → the project's Edge function); nothing else in the app makes a request | — |
 
 Autostart and battery-optimisation screens differ per OEM; **Home** (hint card) and **Settings → Autostart / Background start** deep-link to the right page for MIUI/HyperOS, ColorOS, FuntouchOS, EMUI, One UI, OxygenOS and ZenUI (`BackgroundStartSettings.kt`) and fall back to the app's own details page. `allowBackup="false"` plus `backup_rules.xml` / `data_extraction_rules.xml` exclude everything, so preferences and dataset generations never leave the device through backup or device transfer.
 
 ## 6. Dataset updates without a new release
 
-The app ships a complete dataset in the APK, so every reference surface works offline at first launch.
+The app ships a complete dataset in the APK, so no screen has to download anything — but a screen is only shown to an approved account, and that approval is re-checked every 30 seconds ([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)).
 A newer generation is downloaded only when the user is signed in **and** their account is approved:
 Settings → Game datasets → update asks the project's Edge function for the manifest, pulls every file
 from it, verifies each size and digest, validates the whole set against the bundled assets, and only

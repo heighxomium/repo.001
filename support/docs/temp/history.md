@@ -1248,6 +1248,49 @@ an applied generation goes through. `DatasetUpdateCardTest` grew from 2 to 7: a 
 its log with a disabled button, a finished run offers to apply, a failed one says why and stays
 usable, and the button asks the runner rather than starting anything itself.
 
+### 2026-12-15 (night, the offline claim) — the docs stop calling the app offline-first
+
+The README opened with "MLBB Plus is an offline-first Android companion". That sentence has been
+false since the account gate landed: every screen that shows dataset content needs a signed-in
+account the backend has approved, the approval is fresh for 30 seconds and hard-stale at 60, the app
+rechecks every 30 seconds, and a timeout or transport error is `Unavailable` — locked, with a retry,
+not a fallback to the bundled data. The bundled generation is a *fallback, not an offline mode*, and
+the AndroidManifest's `INTERNET` comment had been the only page saying so.
+
+**What changed, and where.** `README.md` — the opening line and a new paragraph stating plainly that
+the app is not offline, what the data/access split is, and where the rules live.
+`overview.md` — the "offline reference library" framing in §1, the "work offline for core reference"
+mission bullet, the "every reference surface works offline" claim in §2, the "offline-first"
+principle (now "bundled, not downloaded"), and principle 8 (the app talks to Supabase Auth, `/access`
+*and* the Edge function — the old text named one client and "a user action" for all of it). New
+**§5.4 "Access decides whether the data is shown"** is the one place the numbers are written down.
+`setup.md` — the `INTERNET` row now names the approval check and its recheck, and §6 stops promising
+an offline first launch. `pipeline.md` — the diagram says "bundled: no download" instead of "works
+offline", the client section counts three kinds of request and says the third is not a user action,
+and the sentence that claimed "every reference surface still renders from the bundled generation
+while locked, offline or denied" is replaced: while locked the gate hands the composition an empty
+snapshot, so nothing dataset-derived renders at all. `structure.md` — the runtime-client boundary
+names `DatasetApiClient` and says the app has no offline mode; §3 says a device that cannot reach the
+backend never leaves the lock screen. `screens.md` — the locked screen's paragraph says
+`access_unavailable` is a lock with a retry, not a fallback. `hardening.md` — "rooted players must
+keep the offline promise" became "must keep working"; the Play Integrity lane's blocker is rewritten
+(not on Play, no service-account credential — the Supabase backend exists now); and §5's "no server /
+no secret worth stealing" became the honest version: the gate decides what the *running app* shows,
+the bytes are on the device, a rebuild can ignore the gate, and the only credential involved is the
+user's own revocable session. `PlayIntegrity.kt`'s KDoc no longer says the project "has no backend".
+
+**Two small user-facing corrections.** The Settings explainer said "The bundled datasets keep
+working offline"; it now says they need no download and that neither the bundled nor a downloaded
+generation is readable while the approval is not current. The backlog's "Product constraint:
+offline-first" line keeps its 2026-12-05 text but carries a dated note that it stopped being true on
+2026-12-15, so the proposals below it are not read as current product rules.
+
+**What was deliberately left alone.** The dated records — this file, `temp.rep.1212.md`, the plan
+sections — still say offline-first where they describe what was true when they were written; that is
+what a record is. The pipeline's own "offline" uses (deterministic checks, no-network tests) are
+correct and unchanged. No behaviour changed in this pass: `DatasetAccessCoordinator` already did
+everything the new text says, and its 30/60/30-second numbers are constants, not prose.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

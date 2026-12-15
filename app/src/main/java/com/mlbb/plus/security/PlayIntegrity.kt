@@ -5,9 +5,10 @@ package com.mlbb.plus.security
  *
  * Why it is not wired yet: the API's standard request flow needs a Play-distributed
  * install and a backend that calls Google's `decodeIntegrityToken` endpoint with a
- * service account. MLBB Plus is not on Play and has no backend, so any client-only
- * implementation would produce a verdict the app itself could have faked — exactly
- * what this lane is supposed to prevent. See support/docs/main/hardening.md.
+ * service account. MLBB Plus is not on Play, and the Supabase backend it does have
+ * keeps no service-account credential, so any client-only implementation would produce
+ * a verdict the app itself could have faked — exactly what this lane is supposed to
+ * prevent. See support/docs/main/hardening.md.
  *
  * Nothing in the app imports `com.google.android.play:integrity`; enabling the lane
  * is a build-time decision (see the doc), not a runtime flag, so no dead code ships.

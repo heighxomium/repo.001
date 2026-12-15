@@ -4,10 +4,15 @@
 
 ## 1. What MLBB Plus is
 
-MLBB Plus is a fan-made Android companion for Mobile Legends: Bang Bang. It combines an **offline reference library** with a **floating in-game guide overlay**:
+MLBB Plus is a fan-made Android companion for Mobile Legends: Bang Bang. It combines a **reference library** with a **floating in-game guide overlay**:
 
 - the main app lets players browse heroes, measured statistics, builds, items, matchups, patch notes and role guides;
 - the overlay is a shared, role-aware guide surface drawn over the game: objective timers, step plans, blessings, enemy spell and lane cooldowns.
+
+The reference library is **not offline**: every screen that shows dataset content needs a signed-in
+account that the project's backend has approved, and the app re-checks that approval every 30
+seconds ([§5.4](#54-access-decides-whether-the-data-is-shown)). The *data* is offline — it ships in
+the APK — but whether it is readable is a live decision, not a local one.
 
 The project is not affiliated with or endorsed by Moonton. Mobile Legends: Bang Bang and its assets / game data remain the property of their respective rights holders.
 
@@ -18,11 +23,13 @@ Help MLBB players make clearer, faster in-match decisions by presenting useful, 
 - **Reduce friction:** the relevant guide, hero, item and patch context is a few taps away.
 - **Support every lane:** practical role and playstyle plans for Roam, Jungle, Mid, Gold and EXP.
 - **Make information actionable:** rotations, objectives, timings, builds, counters and team composition over walls of text.
-- **Work offline for core reference:** hero, item, patch, guide and Academy datasets are bundled in the APK.
+- **Ship the data, gate the reading:** hero, item, patch, guide and Academy datasets are bundled in the APK, so no screen waits on a download — and the account gate decides whether they are shown ([§5.4](#54-access-decides-whether-the-data-is-shown)).
 - **Explain uncertainty:** measured statistical trends are labelled with their source, scope and date and are never presented as guaranteed outcomes.
 - **Stay lightweight:** one Android module, Compose UI, bundled JSON, and one backend -- a Supabase
-  project whose Edge function does nothing but serve the private dataset generation to an approved
-  account. Every reference surface works offline from the bundled data.
+  project that holds the accounts and serves the private dataset generation to an approved one.
+  Nothing is fetched to render a screen: the bundled generation is the default source, and the
+  backend answers "is this account still approved" ([§5.4](#54-access-decides-whether-the-data-is-shown))
+  plus the occasional download.
 
 ## 3. Vision
 
@@ -77,16 +84,36 @@ The contract for every file is in [`data.md`](data.md); the pipeline that produc
 
 **Data credits:** statistics (win, pick and ban rates, rankings, builds, matchups, Academy tables) — Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton. Tier list rule and lane emblems — [MLBBDex](https://mlbbdex.com) (`achedon12/mlbb`); hero and item facts cross-checked against the [Mobile Legends wiki](https://mobilelegends.fandom.com) (CC BY-SA). Full source list and terms: [`links.md`](links.md).
 
+### 5.4 Access decides whether the data is shown
+
+The app is not offline-first, and this section exists so no other page has to imply it is. At launch
+`DatasetRuntime` restores the session from the encrypted store, refreshes the token and asks the
+project's Edge function (`/access`) for a verdict; a stored "approved" is never consulted, so a cold
+start with a session begins `Checking` and locked (and without one, signed out). An approval is fresh for 30 seconds and is never shown past 60
+seconds without a successful recheck — which is why the app rechecks every 30 seconds while it runs
+-- and a timeout, a transport error, a `503` or an unreadable body is `Unavailable`: locked, but
+never treated as a revocation. Lose the network with a screen open and the app locks within a
+minute, whatever is on disk (`DatasetAccessCoordinator`, `structure.md` §3).
+
+Two consequences, both deliberate:
+
+- **The bundled generation is a fallback, not an offline mode.** It makes a download unnecessary,
+  not an account: while locked the gate hands the composition an empty snapshot, so Home shows the
+  sign-in screen and every protected destination shows the lock screen ([`screens.md`](screens.md)).
+- **The gate is an access control for the running app, not a confidentiality control.** The bundled
+  and downloaded bytes are on the device and an APK can be unpacked; the digest manifest catches
+  files edited inside a built APK, not a rebuild ([`hardening.md` §5](hardening.md#5-resource-and-native-obfuscation--not-in-the-build)).
+
 ## 6. Product principles
 
 1. **Useful before clever:** the next action is obvious; nothing decorative competes with gameplay information.
 2. **Progressive disclosure:** plain-language first, statistical detail on demand (tabs, expandable rows, sheets).
 3. **Trust through provenance:** the sources, dates, rank scope and limitations behind volatile data are consolidated in Settings → Data status & troubleshooting, one tap from the "API source" link on every screen that shows them.
-4. **Offline-first reference:** the bundled generation is complete and readable without a network.
+4. **Bundled, not downloaded:** the generation ships complete in the APK, so no screen waits on a network read; whether it is shown is the account gate's decision ([§5.4](#54-access-decides-whether-the-data-is-shown)).
 5. **One source of truth per dataset:** hero/item ids and shared metadata resolve the same way everywhere.
 6. **Protect the game experience:** the overlay is predictable, dismissible, readable and respects Android permission controls.
 7. **Patch-aware, not patch-assumptive:** stale data is identifiable; nothing implies an old build reflects the live patch.
-8. **No runtime third-party APIs:** the app's only network client is the dataset updater, which talks to the project's own authenticated Edge function.
+8. **No runtime third-party APIs:** the app talks only to its own Supabase project — Auth for the session, an Edge function for the approval verdict and for any dataset download. Producers never run on the device.
 
 ## 7. Technology stack
 

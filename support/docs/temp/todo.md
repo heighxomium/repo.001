@@ -23,18 +23,13 @@ the list a release should work through.
 environment variable, never interpolated into `run:`) and P1.05 (`539c731`, PR #127: the public dataset
 mirror is retired and guarded against reintroduction).
 
-**Status — 2 findings and 6 operational items:**
+**Status — 2 findings and 1 operational item:**
 
 | Id | What | Gates |
 |---|---|---|
 | **P1.03** | Test-phase signup approves every new account | any broad external onboarding |
 | **P1.04** | Bundled dataset bytes are extractable without approval | conditional on the confidentiality decision |
-| O.1 | Rollback policy implemented; Android test waived by owner | closed |
 | O.2 | Test cleanup completed; unattended retention is not enabled | enabling recurring cleanup |
-| O.3 | Bucket-level upload cap migration applied and verified | closed |
-| O.4 | API-derived recommendations reconciled; documented image fallbacks | closed |
-| O.5 | Test-only endpoints and tables retired; parity check waived by owner | closed |
-| O.6 | Exposed test account fixed, per owner | closed |
 
 ### P1.03 — Test-phase signup policy grants approval to every new account
 
@@ -91,17 +86,6 @@ bytes.
       protected content, and make produced-APK contents a release gate. Accept the consequence:
       a first run then requires an approved account *and* a completed download, so the app loses the
       "no download needed" behaviour described in `../main/overview.md` §5.4.
-
-### O.1 — Version rollback semantics — closed at owner request
-
-**Decision:** a user-triggered update may install an older server-selected generation. The old,
-unused `requireNotOlderThanInstalled` helper was removed so it cannot be mistaken for a gate.
-At read time the existing whole-group fallback still prefers the APK when any downloaded file in
-that group is older than its bundled twin; this can produce different sources across groups. See
-[`pipeline.md` §5](../main/pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
-and `DatasetStoreTest.rollbackCanReplaceNewerInstalledGenerationWhenNotOlderThanBundle`, plus
-`staleSidecarFallsBackToTheWholeGroup`. The owner marked this done without running the Android
-tests; the regression test is present but remains unverified in this environment.
 
 ### O.2 — Storage retention — one-off test cleanup completed; recurring cleanup open
 
@@ -160,50 +144,6 @@ environment review rules can prevent unattended execution: merging and a success
 scheduled run must be verified before marking O.2 enabled. Monitor failed/pending jobs and Storage
 inventory; unregistered or staged prefixes may accumulate and need manual investigation. Never
 delete `storage.objects` rows directly.
-
-### O.3 — Bucket-level upload cap — closed
-
-On 2026-12-15 the live `default` bucket was private and `file_size_limit` was already 8,388,608
-bytes. Migration `20261215174303_storage_upload_limit.sql` was applied and the live limit was
-verified again. The server,
-publisher and app also enforce their own bounds. The project-wide Storage limit may be lower.
-
-### O.4 — Data warnings — closed with documented fallbacks
-
-The seven portraits 4106–4112 are referenced by retired catalogue entries and are retained. The
-checked-in API-derived Academy snapshots identify the 50 heroes with unresolved curated talent
-names. Their recommendations now use the **whole first primary-lane recorded build** (emblem plus
-three talents, resolved by `giftId`); no assumption was made that `Inspiration` and `Inspire` are
-aliases. `support/scripts/datasets/reconcile_talent_recommendations.py` reproduces this from the
-snapshots and fails closed on missing or ambiguous IDs. Those snapshots are not a new live API
-fetch: the checked-in Academy reference is dated 2026-12-09 and reports game version 2.1.18.
-
-The captured equipment API identifies IDs 2010, 2210 and 3011 as removed and supplies empty icon
-URLs. Their missing artwork still uses the documented tile fallback; the seven curated portraits
-are intentionally outside the generated icon manifest. Eight non-fatal validator warnings remain.
-
-### O.5 — Test-only server surfaces — closed at owner request
-
-On 2026-12-15 the deployed `dataset-access` and `dataset-test-download` functions were deleted,
-their source/tests and obsolete workflow probe modes removed, and migration
-`20261215173520_retire_dataset_test_tables.sql` was applied to remove their two legacy tables.
-`dataset_access_approvals`, `dataset-delivery`, `account`, and the unrelated webhook were retained.
-This intentionally ends compatibility for any older client using those test endpoints. The current
-`dataset-delivery` still has gateway JWT verification off and verifies the bearer with Supabase Auth
-and checks authoritative approval in source on every request.
-
-A past `function-drift` workflow run 49508537954 succeeded on commit `94217ce`; it is not evidence
-of parity with this checkout. The live `default/test.txt` object is also absent, so the legacy
-`access-test` Storage modes that require it cannot currently pass; use the current delivery sweep
-for release verification instead. The connector's deployed body response was truncated, so an exact
-current deployed-vs-source comparison could not be made. The owner marked this item done without
-that comparison; no current parity result is claimed.
-
-### O.6 — Test credentials appear in shared recordings — closed
-
-The owner reports that the exposed account has already been fixed. The account identity and remediation
-steps were not supplied or independently verified in this session. For future recordings, leave the
-password visibility toggle untouched and prefer an obviously test-only address.
 
 ---
 
@@ -316,7 +256,7 @@ disabled primary with no hint, fixed by an inline hint in Phase 1's form pass).
 Compare heroes, Save/Copy build, Recent/Favorites, Demo Mode, haptics and motion, and screenshot tests.
 Each is a feature or a new subsystem — persisted user state, or a visual-regression harness — rather
 than a fix, and Compare's value depends on the grid being scannable first. Demo Mode is the strongest of
-them and is recorded above as O.6's long-term answer.
+them.
 
 ### How each PR is proven
 

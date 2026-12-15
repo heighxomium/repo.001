@@ -716,6 +716,37 @@ deliberate stage. `pipeline.md` §2 and `setup.md` §3 say no artifact is upload
 entry above is left as it was written, since it records what was true then.
 
 
+### 2026-12-15 (later) — the stage inputs become yes/no dropdowns, and a publish needs its build
+
+Two things the owner asked for after reading the dispatch form. `assets -> ci -> build -> release`
+is four stages, but the form exposed four *checkboxes* whose descriptions overlapped — `run_build`
+said "assemble the debug APK (and the release APK/AAB when publishing)" and `publish_release` said
+"run build + release" — so a publish looked like a fifth stage built out of the fourth.
+
+**Dropdowns, not checkboxes.** All four inputs are now `type: choice` with `options: [no, yes]`.
+That changes how they are read: a `choice` value is the *string* "no" or "yes", and a bare
+`inputs.publish_release` in an `if:`/`${{ }}` is truthy even for "no". Every read is now an explicit
+comparison — `inputs.publish_release == 'yes'`, in job conditions, step conditions and the `TASKS`
+ternary alike. Defaults are `publish_release: yes`, the other three `no`, so a dispatch with the form
+untouched runs the assets baseline and then builds and publishes a release; the `release` job's
+keystore refusal still stops a publish that cannot be signed. `test_release_dispatch.py` fails on any
+bare read, so the string cannot silently come back as a boolean.
+
+**A publish now depends on its build.** `release` gained `needs.build.result == 'success'`: a
+dispatch with `publish_release: yes` runs `build` on the same commit (already true) and the publishing
+stage refuses to start if that build failed. This is the one deliberate exception to the 2026-12-14
+"a dispatched job never waits on another job's result" rule, and it is a precondition for *trying*,
+not the evidence — `release` still recomputes the version, rebuilds the APK/AAB and re-runs the
+hardening verifier on the exact bytes it uploads, so a green `build` cannot let an unchecked upload
+through. `scripts/tests/test_release_dispatch.py` now asserts that `release` is the only job reading a
+predecessor's result on the dispatch path, and that the other three stages still read none.
+
+The double compile this leaves on a publish (`build` assembles debug + release + AAB and runs the
+hardening gate; `release` then rebuilds the release artifacts and verifies them again) is the price of
+the gate, and was kept deliberately: the alternative — publishing without a separate green build stage
+— is what the gate was added to rule out.
+
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

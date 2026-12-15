@@ -85,7 +85,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         rest = build[start:]
         following = rest.find("\n      - name: ", 1)
         step = rest if following == -1 else rest[:following]
-        self.assertIn("if: inputs.publish_release", step)
+        self.assertIn("if: inputs.publish_release == 'yes'", step)
         self.assertIn("python3 -m scripts.security.hardening_lanes", step)
 
     def test_release_assemblies_are_confined_to_the_app_stages(self):

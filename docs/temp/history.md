@@ -904,11 +904,10 @@ request, decompression when told, the length comparison gated on "not encoded", 
 budget still bounding the decompressed stream, and the live delivery probes still asking for
 `identity` so what they assert is what they received.
 
-**Still to do:** the function has to be redeployed for this to take effect (`--deploy` prints the
-bundle; the connector performs the deployment), and the app half only reaches users with the next
-release. Steps 2 (fetch 4–6 files concurrently instead of one at a time) and 3 (content-addressed
-blobs so an update downloads only what changed, and a publish stops re-uploading all 75 objects)
-are the ones that make updates cheap.
+**Still to do:** the redeploy (done later the same night — next entry) and the app half, which only
+reaches users with the next release. Step 2 — fetch 4–6 files concurrently instead of one at a
+time — is what makes an update cheap; the content-addressed-blob idea floated in the same
+conversation was dropped at the author's request, not deferred.
 
 
 ## 2. Worth noting

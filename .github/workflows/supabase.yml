@@ -5,6 +5,8 @@ name: Supabase
 #   edge-tests       the Edge Functions' Node tests, then a rebuild of the deployed esbuild
 #                    bundle and a byte-for-byte repeat, so a source edit that was never
 #                    bundled fails instead of shipping a function without the change
+#   function-drift   the same rebuild compared with the *live* function body, byte for byte,
+#                    so "merged" is not mistaken for "deployed"
 #   access-test      live account gate: approved, unapproved, unsigned, revocation, caching
 #   publisher-probe  live storage: one synthetic object round-trip, and the staging path
 #                    through the real publishing code, both cleaned up afterwards
@@ -49,6 +51,7 @@ on:
         type: choice
         options:
           - edge-tests
+          - function-drift
           - access-test
           - publisher-probe
           - publish-inspect
@@ -117,6 +120,44 @@ jobs:
           cp build/private-dataset/dataset-delivery.ts /tmp/first-bundle.ts
           python3 -m scripts.delivery.deploy_private_dataset
           cmp /tmp/first-bundle.ts build/private-dataset/dataset-delivery.ts
+
+  # ---------------------------------------------------------------------------
+  # Is the live function the one this checkout builds? The bundle is the only thing the
+  # platform runs, and deploying it is a manual step (one inline body pasted into the
+  # connector), so a merged source change proves nothing about what is deployed. The check
+  # rebuilds and compares bytes with the deployed body: 0 identical, 1 drift, 2 could not
+  # compare. Both non-zero values fail the job — "could not check" must never read as "fine" —
+  # and the script's message is repeated as an annotation, because the log is not always
+  # reachable from the client doing the dispatch.
+  function-drift:
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'function-drift'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install esbuild
+        run: npm install -g esbuild
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Compare the deployed function with this checkout
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set +e
+          output=$(python3 -m scripts.delivery.deploy_private_dataset 2>&1)
+          status=$?
+          printf '%s\n' "$output"
+          if [ "$status" -ne 0 ]; then
+            first=$(printf '%s\n' "$output" | head -n 2 | tr '\n' ' ')
+            echo "::error title=dataset-delivery is not this checkout's bundle::${first}"
+          fi
+          exit "$status"
 
   # ---------------------------------------------------------------------------
   # The account gate, proved against the live project. Dispatch-only: the run is only

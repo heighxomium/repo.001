@@ -93,7 +93,7 @@ class IntegrityTests(unittest.TestCase):
     def test_the_generation_stays_pinned_across_the_window(self):
         """Every request in a window carries the manifest's one generation."""
         self.assertIn("transport.openFile(token, generation, entry.path, entry.size)", self.source)
-        self.assertIn("fetchWindow(window, token, manifest.generation, generationDir)", self.source)
+        self.assertIn("generation = manifest.generation", self.source)
 
 
 class TestSideTests(unittest.TestCase):

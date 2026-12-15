@@ -1,6 +1,8 @@
 package com.mlbb.plus.ui.screens
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
@@ -45,6 +47,7 @@ import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.DatasetLogLine
 import com.mlbb.plus.ui.model.DatasetStore
+import com.mlbb.plus.ui.model.DownloadLogStore
 import com.mlbb.plus.ui.model.DatasetUpdater
 import com.mlbb.plus.ui.model.DatasetVersionStatus
 import com.mlbb.plus.ui.model.GameDataRepositories
@@ -76,8 +79,16 @@ internal fun DatasetUpdateCard() {
     // Lives above the expandable content so collapsing the card does not lose the log of a
     // run that is still in flight.
     val logLines = remember { mutableStateListOf<DatasetLogLine>() }
+    var logCopied by remember { mutableStateOf(false) }
 
+    // The list above only ever holds the run in progress; the file holds the last few runs. Load it
+    // when nothing is live, so the failure the player wants to report is still there after they
+    // leave the screen, rotate the phone or restart the app.
     LaunchedEffect(expanded) {
+        if (expanded && logLines.isEmpty()) {
+            val stored = withContext(Dispatchers.IO) { DownloadLogStore.read(context) }
+            if (logLines.isEmpty()) logLines.addAll(stored.takeLast(MAX_LOG_LINES))
+        }
         if (expanded && statuses.isEmpty()) {
             loadingStatus = true
             try {
@@ -97,6 +108,7 @@ internal fun DatasetUpdateCard() {
             onClick = {
                 expanded = !expanded
                 message = null
+                logCopied = false
             },
             modifier = Modifier.testTag("settings_dataset_update_toggle")
         ) {
@@ -214,12 +226,37 @@ internal fun DatasetUpdateCard() {
                 }
 
                 if (logLines.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.dataset_card_log),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.dataset_card_log),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        // A screenshot is a lossy bug report: the player cannot select text out of
+                        // the box, and a paste is what a maintainer can actually diff. Clipboard
+                        // only -- no storage permission, no share sheet, nothing to find afterwards.
+                        TextButton(
+                            onClick = {
+                                copyDownloadLog(host, logLines)
+                                logCopied = true
+                            },
+                            modifier = Modifier.testTag("settings_dataset_copy_log")
+                        ) {
+                            Text(stringResource(R.string.dataset_card_copy_log))
+                        }
+                    }
                     DatasetDownloadLog(lines = logLines)
+                    if (logCopied) {
+                        Text(
+                            text = stringResource(R.string.dataset_card_log_copied),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ext.success
+                        )
+                    }
                 }
 
                 Text(
@@ -236,6 +273,17 @@ internal fun DatasetUpdateCard() {
             }
         }
     }
+}
+
+/**
+ * Put the visible log on the clipboard as plain text, one line each. Nothing is redacted here
+ * because nothing redactable is ever written: `DownloadTrace` lines carry a path, a size, a
+ * duration and a reason, and `InstallProgress` has no field for a token or a URL.
+ */
+private fun copyDownloadLog(context: Context, lines: List<DatasetLogLine>) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    val text = lines.joinToString(separator = "\n") { it.text }
+    clipboard.setPrimaryClip(ClipData.newPlainText("MLBB Plus download log", text))
 }
 
 /** Append one log line on the main thread, dropping the oldest line past [MAX_LOG_LINES]. */

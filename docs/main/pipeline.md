@@ -147,8 +147,15 @@ approved *at that moment*. Sequence (`ui/model/access/PrivateDatasetInstaller.kt
    `requireIdReferences`) and *renamed* into `filesDir/mlbb-datasets/`; the `active-generation`
    marker is switched last, so a failure anywhere keeps the previous set. The previous generation
    stays on disk for rollback and stale `staging-*` directories are removed.
-5. Every step appends a `DatasetLogLine` to the plain-text **Download log** in the card, so a bug
-   report can include the whole trace.
+5. Every step appends a `DatasetLogLine` to the **Download log**: one line per file (position,
+   path, declared size, duration), one `start` line for the generation and one `done`/`stop` line for
+   the outcome — all stamped `mm:ss.t` from the start of the run (`DownloadTrace` decides the shape,
+   and it is the only place that does). The lines are coloured by level in the card and are also
+   appended to a bounded ring file (`DownloadLogStore`, 300 lines / 64 KB) that outlives the screen,
+   so a failure can still be reported after a retry, a rotation or a restart. **Copy log** puts the
+   visible lines on the clipboard as plain text: no permission, no share sheet, nothing left behind.
+   What a line may contain is bounded by construction — `InstallProgress` carries a path, a size, a
+   duration and a reason, and has no field for a token, a header or a URL.
 
 Nothing is downloaded in the background; `WidgetBootReceiver` and the overlay never touch the
 network. Publishing is the `publish` job of the manual [`supabase.yml`](../../.github/workflows/supabase.yml)

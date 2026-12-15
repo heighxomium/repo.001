@@ -115,7 +115,9 @@ Settings → Game datasets → update asks the project's Edge function for the m
 from it, verifies each size and digest, validates the whole set against the bundled assets, and only
 then switches the active generation. The previous generation stays on disk for rollback, and any
 failure — a denial, a revocation, an outage, one bad byte — leaves the installed set untouched. The
-Download log under the card is plain text for bug reports.
+Download log under the card is plain text for bug reports: one line per file with its size and
+duration, plus the outcome, and **Copy log** puts it on the clipboard. The last 300 lines survive the
+screen (rotation, retry, restart), because the report is written after the failure.
 
 There is no public URL in this path: the request carries the account's own session token, the server
 refuses unsigned and unapproved callers, and a guard in `scripts/tests/test_sync_cdn_assets.py` fails

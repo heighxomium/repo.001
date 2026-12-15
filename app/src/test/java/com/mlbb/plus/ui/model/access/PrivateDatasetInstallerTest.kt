@@ -225,6 +225,52 @@ class PrivateDatasetInstallerTest {
         assertTrue(store.installed.isEmpty())
     }
 
+    // --- what the install reports -----------------------------------------------------------------
+
+    @Test
+    fun everyFileIsReportedInManifestOrderWithItsSizeAndDuration() = runTest {
+        val events = mutableListOf<InstallProgress>()
+        installer().update(context) { events += it }
+
+        val started = events.first()
+        assertTrue("expected Started first, got $started", started is InstallProgress.Started)
+        started as InstallProgress.Started
+        assertEquals(generation, started.generation)
+        assertEquals(paths.size, started.files)
+        assertTrue("declared bytes must be reported", started.bytes > 0)
+
+        val files = events.drop(1).filterIsInstance<InstallProgress.FileDone>()
+        assertEquals(paths, files.map { it.path })
+        assertEquals(listOf(1, 2, 3), files.map { it.done })
+        assertEquals(setOf(paths.size), files.map { it.total }.toSet())
+        assertTrue("a clean run reports no reasons, got ${files.map { it.reason }}", files.all { it.reason == null })
+        assertTrue("every file must cost a measurable duration", files.all { it.millis >= 0 })
+        assertTrue("every file must report its declared size", files.all { it.bytes > 0 })
+    }
+
+    @Test
+    fun aFailureIsReportedAgainstTheFileItHappenedTo() = runTest {
+        transport.corruptPath = "c/three.json"
+        val events = mutableListOf<InstallProgress>()
+        installer().update(context) { events += it }
+
+        val files = events.filterIsInstance<InstallProgress.FileDone>()
+        val failed = files.single { it.reason != null }
+        assertEquals("c/three.json", failed.path)
+        assertEquals(3, failed.done)
+        // The rest of the window still reports: a log that stops mid-window is a log nobody trusts.
+        assertEquals(paths, files.map { it.path })
+        assertTrue(files.filter { it.path != "c/three.json" }.all { it.reason == null })
+    }
+
+    @Test
+    fun anImpossibleManifestReportsNothingAtAll() = runTest {
+        transport.manifestPaths = paths + "catalog/extra.json"
+        val events = mutableListOf<InstallProgress>()
+        installer().update(context) { events += it }
+        assertTrue("nothing may be reported before the contract holds: $events", events.isEmpty())
+    }
+
     // ---------------------------------------------------------------------------------------
 
     /** Records what reached the store so a test can assert nothing was installed. */

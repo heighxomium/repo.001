@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.Hero
@@ -76,8 +77,15 @@ class HeroDetailApiSourceTest {
         composeRule.onNodeWithTag("hero_tab_$tab").performScrollTo().performClick()
     }
 
+    // The tab content is one LazyColumn item below the header card and the pinned tab
+    // row; scroll it into composition before asserting on or tapping its links.
+    private fun scrollToContent() {
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToIndex(2)
+    }
+
     private fun assertLink(tag: String) {
-        composeRule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertExists()
+        scrollToContent()
+        composeRule.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -85,7 +93,7 @@ class HeroDetailApiSourceTest {
         setHero()
 
         assertLink("hero_combos_api_source")
-        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         assertLink("hero_skills_api_source")
         composeRule.onNodeWithText("Rone", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
@@ -117,11 +125,13 @@ class HeroDetailApiSourceTest {
     fun everyTapAsksForTheDataStatusSectionOnce() {
         setHero()
 
-        composeRule.onNodeWithTag("hero_combos_api_source", useUnmergedTree = true).performScrollTo().performClick()
+        scrollToContent()
+        composeRule.onNodeWithTag("hero_combos_api_source", useUnmergedTree = true).performClick()
         assertEquals(1, opened)
 
         openTab("stats")
-        composeRule.onNodeWithTag("hero_meta_api_source", useUnmergedTree = true).performScrollTo().performClick()
+        scrollToContent()
+        composeRule.onNodeWithTag("hero_meta_api_source", useUnmergedTree = true).performClick()
         assertEquals(2, opened)
     }
 }

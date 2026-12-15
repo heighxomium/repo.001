@@ -104,7 +104,8 @@ fun HeroDetailScreen(
                 .weight(1f)
                 .widthIn(max = AppDimens.MaxContentWidth)
                 .fillMaxWidth()
-                .align(Alignment.CenterHorizontally),
+                .align(Alignment.CenterHorizontally)
+                .testTag("hero_detail_list"),
             contentPadding = PaddingValues(AppDimens.Space16),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {

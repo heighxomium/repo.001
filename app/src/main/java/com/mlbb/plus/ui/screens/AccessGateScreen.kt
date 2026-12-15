@@ -21,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.relocation.rememberBringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -601,7 +600,7 @@ private fun SignInCard(
     val canSubmit = validCredentials(email, password) && !working
     // With edge-to-edge the keyboard shrinks the window but nothing scrolls the focused field
     // into view by itself, so focusing a field asks the scroll container to bring it on screen.
-    val bringIntoViewRequester = rememberBringIntoViewRequester()
+    val bringIntoViewRequester = BringIntoViewRequester()
     val scope = rememberCoroutineScope()
     AppCard(
         modifier = Modifier.padding(top = AppDimens.Space24).testTag(AccessGateTags.SIGN_IN),

@@ -206,7 +206,7 @@ class ToolchainSetupTests(unittest.TestCase):
         self.assertIn('native_components: "false"', job_block("ci"))
         self.assertNotIn("native_components", job_block("build"))
 
-    def test_the_shared_action_pins_and_caches_the_sdk(self):
+    def test_the_shared_action_pins_the_sdk_and_caches_the_native_installs(self):
         self.assertTrue(ANDROID_SETUP_ACTION.is_file())
         action = ANDROID_SETUP_ACTION.read_text(encoding="utf-8")
         self.assertIn("setup-java@v6", action)
@@ -215,8 +215,13 @@ class ToolchainSetupTests(unittest.TestCase):
         self.assertIn("platforms;android-37.0 build-tools;37.0.0", action)
         self.assertIn("ndk;27.2.12479018 cmake;3.22.1", action)
         self.assertIn("inputs.native_components == 'true'", action)
+        # Only the native installs are cached (measured: saving the whole SDK root cost
+        # ~10 minutes), and only for the native variant.
         self.assertIn("actions/cache@v4", action)
-        self.assertIn("path: /usr/local/lib/android/sdk", action)
+        self.assertIn("if: inputs.native_components == 'true'", action)
+        self.assertIn("/usr/local/lib/android/sdk/ndk/27.2.12479018", action)
+        self.assertIn("/usr/local/lib/android/sdk/cmake/3.22.1", action)
+        self.assertNotIn("path: /usr/local/lib/android/sdk\n", action)
 
 
 class AssetValidationGateTests(unittest.TestCase):

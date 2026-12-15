@@ -9,9 +9,12 @@ description: >-
   support/docs/main/hardening.md §5); their versions must match `ndkVersion` / the CMake
   version in `app/build.gradle.kts` — bump them there and here together. Unit tests and lint
   never build native code, so `ci` runs this action with `native_components: "false"` and
-  skips the NDK/CMake download entirely. The installed SDK directory is cached between runs,
-  keyed on the pinned component set: a restore finds the components already present and
-  setup-android skips their downloads, which are the slow part of job setup.
+  skips the NDK/CMake download entirely. The NDK and CMake installs — the large downloads the
+  runner image does not preinstall — are cached between runs (native variant only), keyed on
+  their pinned versions, so a restore finds them already present and setup-android skips
+  their downloads. The remaining components come with the hosted image and install in
+  seconds; caching the whole SDK directory instead measured ~10 minutes merely to save it,
+  which is why the cache holds only the two native directories.
 
 inputs:
   native_components:
@@ -28,17 +31,21 @@ runs:
         distribution: temurin
         java-version: "17"
 
-    # The hosted runner's SDK root (ANDROID_SDK_ROOT on ubuntu-latest). Caching it whole is
-    # what makes the restore useful: setup-android sees the pinned components in place and
-    # installs nothing. The two variants (with/without NDK+CMake) cache separately so `ci`
-    # never pays to restore a native sentinel toolchain it will not use.
-    - name: Cache the Android SDK
+    # Only the two native install directories, and only for the native variant: they are the
+    # large downloads the hosted image does not preinstall, so a restore is what leaves
+    # setup-android nothing to download. Everything else in the SDK root comes with the
+    # image (emulator, system images, older platforms…) and must not be cached — saving the
+    # whole root measured ~10 minutes, several times what the installs it replaces cost.
+    - name: Cache the NDK and CMake
+      if: inputs.native_components == 'true'
       uses: actions/cache@v4
       with:
-        path: /usr/local/lib/android/sdk
-        key: android-sdk-${{ runner.os }}-37-ndk27.2.12479018-cmake3.22.1-${{ inputs.native_components }}-v1
+        path: |
+          /usr/local/lib/android/sdk/ndk/27.2.12479018
+          /usr/local/lib/android/sdk/cmake/3.22.1
+        key: android-ndk-${{ runner.os }}-27.2.12479018-cmake3.22.1-v1
         restore-keys: |
-          android-sdk-${{ runner.os }}-37-ndk27.2.12479018-cmake3.22.1-${{ inputs.native_components }}-
+          android-ndk-${{ runner.os }}-27.2.12479018-cmake3.22.1-
 
     - name: Set up Android SDK
       uses: android-actions/setup-android@v4

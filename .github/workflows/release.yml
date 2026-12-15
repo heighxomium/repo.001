@@ -9,12 +9,13 @@ name: Worker (Main)
 #      commit,    built    verified
 #      upload)
 #
-# Every stage is dispatchable on its own. A dispatch has one input per stage, and a
-# dispatched job never requires an earlier one to have succeeded: `needs:` orders the run,
-# it does not gate it. What a job claims is proved inside that job — `release` rebuilds the
-# artifacts it uploads and re-runs the hardening gate on those exact bytes, and refuses to
-# run without the upload keystore — so a red `ci` in the same run cannot make an upload
-# happen that nothing verified, and a green one is not a precondition for trying.
+# Every stage is dispatchable on its own. A dispatch has one input per stage — a yes/no
+# dropdown, not a checkbox — and `needs:` orders the run rather than gating it, with one
+# deliberate exception (2026-12-15): `publish_release` runs `build` on the same commit and
+# `release` requires that build to have succeeded, so no upload can start off a red build.
+# Even then a job proves what it claims inside itself — `release` rebuilds the artifacts it
+# uploads and re-runs the hardening gate on those exact bytes, and refuses to run without
+# the upload keystore — so a green `build` is a precondition for trying, never the evidence.
 #
 # What each event runs:
 #
@@ -22,17 +23,21 @@ name: Worker (Main)
 #                      each still gated on the previous one: a broken dataset stops the PR
 #                      pipeline, and a failing test stops the PR build
 #   push to main       assets: tooling tests, the validator, and nothing published
-#   workflow_dispatch  every stage whose input is ticked, in pipeline order, whatever the
-#                      other stages did
+#   workflow_dispatch  every stage whose dropdown says yes, in pipeline order, whatever the
+#                      other stages did (a publish additionally needs its build to pass)
 #
-# Input -> job (all off by default; a bare dispatch runs the assets baseline and nothing
-# else):
+# Input -> job. Each one is a `yes`/`no` choice so the value is read as a string, never as
+# truthiness (`inputs.x == 'yes'` everywhere below). Defaults: `publish_release` is `yes`,
+# the other three are `no` — so a dispatch with the form untouched builds the app and
+# publishes a release (the keystore refusal still stops a publish that cannot be signed),
+# and choosing `yes` for `update_datasets`/`run_ci`/`run_build` adds or isolates those stages.
 #
 #   update_datasets       assets: refresh the datasets and commit them to main
 #   run_ci                ci
 #   run_build             build (debug APK; release APK/AAB too when publishing)
 #   publish_release       build, then release: the release page and the private dataset
-#                         server. `build` comes along as the pre-flight for a publish.
+#                         server. `build` runs first as the pre-flight its successor is
+#                         gated on.
 #
 # No job uploads a build artifact. `ci` and `build` report themselves in the job summary
 # instead — test totals and failures, lint findings, the debug APK's size — because this
@@ -51,24 +56,36 @@ on:
     inputs:
       update_datasets:
         description: Python tests + update the datasets (text and images) and commit to main
-        type: boolean
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
         required: true
-        default: false
       run_ci:
         description: Run ci — Kotlin unit tests and the lint pass
-        type: boolean
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
         required: true
-        default: false
       run_build:
         description: Run build — assemble the debug APK (and the release APK/AAB when publishing), hardening included
-        type: boolean
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
         required: true
-        default: false
       publish_release:
         description: Run build + release — publish the APK/AAB to the GitHub release page and the dataset generation to the private data server
-        type: boolean
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "yes"
         required: true
-        default: false
 
 permissions:
   contents: read
@@ -91,7 +108,7 @@ jobs:
 
     steps:
       - name: Require dispatch from main
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets && github.ref != 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes' && github.ref != 'refs/heads/main'
         run: |
           echo "::error::Run the manual dataset update from main; successful updates are committed directly to main."
           exit 1
@@ -128,33 +145,33 @@ jobs:
       # producer keeps its code visible and the post-build validator stays the gate. A
       # stage whose file was left untouched still validates.
       - name: Build hero rankings (all ranks, 7 days)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         continue-on-error: true
         run: python3 -m scripts.datasets.build_hero_rankings
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         continue-on-error: true
         run: python3 -m scripts.datasets.build_hero_enrichment
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         continue-on-error: true
         run: python3 -m scripts.datasets.build_academy_assets
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         continue-on-error: true
         run: python3 -m scripts.datasets.build_image_assets
 
       - name: Validate bundled assets (after build)
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         run: python3 -m scripts.validation.validate_assets
 
       # Two commits, media first: a state with icons but no icon references always
       # validates, so the text commit can never land on a broken tree.
       - name: Commit image datasets directly to main
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -172,7 +189,7 @@ jobs:
           fi
 
       - name: Commit validated dataset directly to main
-        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
+        if: github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes'
         run: |
           set -euo pipefail
           git add -- app/src/main/assets/heroes/ranking.json \
@@ -197,13 +214,13 @@ jobs:
     needs: assets
     # Two paths, deliberately different. On a pull request the dataset is a precondition: a
     # broken tree stops the pipeline here. A dispatch is independent: the stage runs when its
-    # own input is ticked (or when a later stage that wants the tests runs) and looks at no
+    # own input says yes (or when a later stage that wants the tests runs) and looks at no
     # other job's result, so a red `assets` cannot keep `ci` from being dispatched.
     if: >-
       always() &&
       (
         (github.event_name == 'pull_request' && needs.assets.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && (inputs.run_ci || inputs.run_build || inputs.publish_release))
+        (github.event_name == 'workflow_dispatch' && (inputs.run_ci == 'yes' || inputs.run_build == 'yes' || inputs.publish_release == 'yes'))
       )
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -214,7 +231,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes') && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -295,7 +312,7 @@ jobs:
       always() &&
       (
         (github.event_name == 'pull_request' && needs.ci.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && (inputs.run_build || inputs.publish_release))
+        (github.event_name == 'workflow_dispatch' && (inputs.run_build == 'yes' || inputs.publish_release == 'yes'))
       )
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -306,7 +323,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes') && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -319,7 +336,7 @@ jobs:
       # reading this job's outputs (a dispatched `release` must not depend on `build`).
       - name: Stamp the release version
         id: version
-        if: inputs.publish_release
+        if: inputs.publish_release == 'yes'
         uses: ./.github/actions/release-version
 
       # The committed keystore in app/keystore/ is the public TEST key: it proves a build
@@ -328,7 +345,7 @@ jobs:
       # exports KEYSTORE_PATH for Gradle. Without the secret the build stays test-signed
       # and `release` refuses to publish it.
       - name: Prepare the release keystore
-        if: inputs.publish_release
+        if: inputs.publish_release == 'yes'
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         shell: bash
@@ -372,7 +389,7 @@ jobs:
       # raw job log.
       - name: Build the app
         env:
-          TASKS: ${{ inputs.publish_release && ':app:assembleDebug :app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
+          TASKS: ${{ inputs.publish_release == 'yes' && ':app:assembleDebug :app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -412,7 +429,7 @@ jobs:
       # that case: on a pull request there is no release APK to verify, and the step must not
       # turn "nothing to check" into a red build.
       - name: Verify the hardening lanes on the release APK
-        if: inputs.publish_release
+        if: inputs.publish_release == 'yes'
         shell: bash
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
@@ -437,14 +454,17 @@ jobs:
   # prerequisites are missing.
   release:
     needs: build
-    # Ordering only (`needs: build` keeps a publish behind its pre-flight). The gate is the
-    # tick plus the job's own checks — keystore refusal, its own reset build, and the
-    # hardening verifier on the exact bytes it uploads — so a dispatch publishes without
-    # waiting on another job's conclusion.
+    # The one stage that is gated on another job (owner decision, 2026-12-15): a publish
+    # runs `build` on the same commit first, and this stage refuses to start unless that
+    # build passed. It is still not *trusted* to have produced the shipped bytes — the job
+    # re-checks the keystore, rebuilds, and runs the hardening verifier on the exact files
+    # it uploads — so the gate can only make a publish safer, never let an unchecked
+    # upload through.
     if: >-
       always() &&
       github.event_name == 'workflow_dispatch' &&
-      inputs.publish_release
+      inputs.publish_release == 'yes' &&
+      needs.build.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Creating the release entry writes to this repository; the dataset upload
@@ -458,7 +478,7 @@ jobs:
         with:
           # When a dataset update ran, test the freshly committed main tip rather
           # than the pre-update commit this run was dispatched at.
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets) && 'main' || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.update_datasets == 'yes') && 'main' || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -480,7 +500,7 @@ jobs:
         shell: bash
         run: |
           if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
-            echo "::error::publish_release is ticked but RELEASE_KEYSTORE_BASE64 is not configured. A release signed with the committed test key must never be published."
+            echo "::error::publish_release is yes but RELEASE_KEYSTORE_BASE64 is not configured. A release signed with the committed test key must never be published."
             exit 1
           fi
 
@@ -490,7 +510,7 @@ jobs:
       # exports KEYSTORE_PATH for Gradle. Without the secret the build stays test-signed
       # and `release` refuses to publish it.
       - name: Prepare the release keystore
-        if: inputs.publish_release
+        if: inputs.publish_release == 'yes'
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         shell: bash
@@ -582,7 +602,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${SUPABASE_SECRET_KEY:-}" ] || [ -z "${SUPABASE_URL:-}" ]; then
-            echo "::error::publish_release is ticked but SUPABASE_URL and SUPABASE_SECRET_KEY are not configured."
+            echo "::error::publish_release is yes but SUPABASE_URL and SUPABASE_SECRET_KEY are not configured."
             exit 1
           fi
           PUBLISH_ACTOR="ci:github-actions:${{ github.run_id }}" \

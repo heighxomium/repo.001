@@ -833,10 +833,14 @@ class ReleasePipelineContractTests(unittest.TestCase):
         self.assertEqual(job.count("python3 -m scripts.datasets."), len(producers))
 
     def test_workflow_declares_the_merged_dataset_task(self):
-        # Academy (and image) updates are part of the merged update_datasets task;
-        # its default is off — a bare dispatch builds, it does not fetch.
+        # Academy (and image) updates are part of the merged update_datasets task; its
+        # default is "no" — a bare dispatch builds and publishes, it does not fetch.
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        self.assertRegex(text, r"\n      update_datasets:\n(?:        .*\n)+?        default: false\n")
+        self.assertRegex(
+            text,
+            r'\n      update_datasets:\n(?:        .*\n)+?        type: choice\n'
+            r'(?:        .*\n)+?        default: "no"\n',
+        )
 
     def test_workflow_commits_every_file_the_producer_writes(self):
         text = self.WORKFLOW.read_text(encoding="utf-8")

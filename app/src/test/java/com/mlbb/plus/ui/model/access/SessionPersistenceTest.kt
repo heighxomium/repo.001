@@ -72,7 +72,7 @@ class SessionPersistenceTest {
         manager.signIn("player@example.test", "secret123", remember = false)
         awaitUntil { manager.authState.value == AuthUiState.AwaitingApproval }
         manager.recheckNow()
-        awaitUntil { auth.refreshCount >= 1 }
+        awaitUntil { auth.refreshCount.get() >= 1 }
 
         assertTrue("a refreshed token is still not a remembered session", store.saved.isEmpty())
     }

@@ -53,7 +53,7 @@ class CrashLogTest {
         val block = CrashLog.block(deep, atMillis = 0)
         val lines = block.lines().filter { it.isNotBlank() }
         assertTrue("expected at most 41 lines, got ${lines.size}", lines.size <= 41)
-        assertTrue(lines.all { it.length <= 300 }, "a stack line must stay one readable line")
+        assertTrue("a stack line must stay one readable line", lines.all { it.length <= 300 })
     }
 
     @Test

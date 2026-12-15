@@ -94,6 +94,7 @@ Header "Patch Notes" with the version and server summary; badges for Original / 
 | Game datasets (`DatasetUpdateCard`) | installed dataset versions, "update all", plain-text download log with one line per file and a **Copy log** button; the log is also kept in a bounded ring file, so the last run is still there when the card is reopened. The provider credit it used to carry moved to the Data status block below (2026-12-11) | — |
 | Data status & troubleshooting (`DataFilesSection`) | per-file versions and validity, loader diagnostics, guide picks missing from the catalogue, and the **DATA SOURCES & CREDIT** block — the prescribed provider sentence plus what Rone, MLBBDex, the wiki (CC BY-SA) and this repository's guides each supply. It is the only provider credit the app renders; every "API source" link opens it, and arriving that way expands the section and scrolls to it (`openDataStatusRequest` tick from `AppRoot`, consumed by `SettingsContent`) | `settings_data_sources_credit` |
 | Help & Knowledge Base | opens `KnowledgeBaseRoute` | — |
+| Copy diagnostics | puts one block of text on the clipboard: app version and build type, device and Android version, integrity verdict, the download log and the last crash. Clipboard only — no share sheet, no file, no upload ([`hardening.md`](hardening.md) §1) | `settings_diagnostics_card`, `settings_copy_diagnostics_button` |
 | Version | "MLBB Plus v1.0.0" | — |
 
 ## 8. Knowledge Base

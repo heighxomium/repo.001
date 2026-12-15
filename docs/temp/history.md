@@ -1034,6 +1034,39 @@ make swapping one in a single-file change, which is the actual requirement.
 strings, `v`/`d` guarded while `i`/`w`/`e` are not, and the proguard rule that deletes exactly the
 two levels it should.
 
+### 2026-12-15 (night, last) — the crash and the blob (logging step C)
+
+Steps A and B gave the player a log and the developer a door to logcat. Step C is what happens when
+the app dies: a crash on someone's phone otherwise exists only on that phone's logcat, and nothing
+here uploads anything.
+
+**The crash is written before the process goes.** `CrashLog` is armed in `MLBBPlusApplication`, after
+the integrity gate and only for a build that ships (`if (!BuildConfig.DEBUG)` — a developer's crash is
+already on their logcat, and that `Application` deliberately stays side-effect-free under Robolectric).
+The handler writes a bounded block to `filesDir/crash-log.txt` — header, message, 40 stack lines of
+300 characters, newest crash only — and then **calls the handler it replaced**, always, from a
+`finally`. Swallowing would trade a visible crash for a silent restart loop; a handler that throws
+while recording would kill the process twice, so every write sits inside a `try`. `CrashLogTest`
+proves the delegation twice: on the happy path, and with a directory where the file should be. The
+download ring also gets exactly one marker line — `!! crash  <class>: <message>` — so a run that died
+does not simply stop mid-trace; the forty-line stack stays in its own file, where the ring's trimming
+cannot evict it.
+
+**Then the blob.** `Diagnostics.text(context, verdict, atMillis)` is one bounded block (32 KiB,
+12 KiB of log tail, 8 KiB of stack head): version and build type, device and Android version, the
+integrity verdict, the download log and the last crash. It is reachable from **Settings ▸ HELP ▸ Copy
+diagnostics** and leaves by the clipboard only — no share sheet, no file, no upload, no new
+permission. It is given a context and a verdict string and nothing else, which is why it cannot leak
+the session token or the account: there is no account in scope to leak. `DiagnosticsTest` states
+that as an assertion (`@`, `token`, `Bearer`, `supabase` absent from the output) rather than a
+comment, and `scripts/tests/test_diagnostics.py` keeps the clipboard the only exit and the parameter
+list down to three.
+
+`hardening.md` §1 gained both the release-build logging rule and this crash rule, and its release
+checklist gained the one check that distinguishes the two ways a crash handler fails: crash the
+installed build on purpose and read `files/crash-log.txt` back — a silent handler shows nothing
+there *and* no crash dialog.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

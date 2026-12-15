@@ -48,10 +48,10 @@ These rounds are point-in-time reviews, not proof of current deployment state, a
 
 ## 2. Findings index
 
-**Status (updated 2026-12-15):** **27 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in
-`31ec332` and `9475609`, P2 (12 of 12) in `4551eb3`, `b2441ff` and `195b8474`, and P1.02 (`40f917c`)
-and P1.05 (`539c731`). Each resolved row below names the commit that carries it. Three remain open:
-P1.01, P1.03, and P1.04 (the last conditional on the confidentiality decision).
+**Status (updated 2026-12-15):** **28 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in
+`31ec332` and `9475609`, P2 (12 of 12) in `4551eb3`, `b2441ff` and `195b8474`, and P1.01 (`6808133`),
+P1.02 (`40f917c`) and P1.05 (`539c731`). Each resolved row below names the commit that carries it. Two
+remain open: P1.03, and P1.04 (conditional on the confidentiality decision).
 
 | ID | Sev | Round | Area | Finding | Status |
 |---|---|---|---|---|---|
@@ -80,13 +80,13 @@ P1.01, P1.03, and P1.04 (the last conditional on the confidentiality decision).
 | [P2.10](#p210--current-app-update-documentation-misstates-private-delivery) | P2 | 1 | Docs | Canonical docs still describe public, account-free delivery | **Done** · `4551eb3` |
 | [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Done** · `4551eb3` |
 | [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Done** · `b2441ff` |
-| [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread | **Open** |
+| [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread | **Done** · `6808133` |
 | [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job | **Done** · `40f917c` |
 | [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account | **Open** |
 | [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK | **Open** |
 | [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Done** · `539c731` |
 
-**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **27 resolved** (all of P2, P3 and P4, plus P1.02 and P1.05), **3 open** (P1.01, P1.03, P1.04).
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **28 resolved** (all of P2, P3 and P4, plus P1.01, P1.02 and P1.05), **2 open** (P1.03, P1.04).
 
 ---
 
@@ -465,13 +465,25 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 ### 5.4 P1 — Critical and release-blocking
 
-**Status (2026-12-15):** 2 of 5 closed — P1.02 (`40f917c`) and P1.05 (`539c731`, PR #127). Open:
-P1.01 (main-thread session restore), P1.03 (test-phase auto-approval), P1.04 (bundled bytes, pending
-the confidentiality decision).
+**Status (2026-12-15):** 3 of 5 closed — P1.01 (`6808133`), P1.02 (`40f917c`) and P1.05 (`539c731`,
+PR #127). Open: P1.03 (test-phase auto-approval) and P1.04 (bundled bytes, pending the
+confidentiality decision).
 
 #### P1.01 — Session restoration performs network I/O synchronously on the main thread
 
-**Severity:** P1 · **Round:** 1 · **Area:** Android startup
+**Severity:** P1 · **Round:** 1 · **Area:** Android startup · **Status:** **Done** · `6808133`
+
+**Fixed 2026-12-15.** `restore()` returns immediately: the Keystore read, the refresh and the
+encrypted write of the adopted session run on the runtime's scope, with the blocking parts on
+`Dispatchers.IO`. `ensureFreshToken()` is a `suspend` function and refreshes on IO; `recheckNow()` —
+the retry button's entry point — hands the freshening and the check to that scope instead of running
+them on the caller. The window the async move opened is rendered as the CHECKING lock screen
+(`AuthUiState.Restoring` merged with `signedIn = true`), so a user who already holds a session is
+never shown the sign-in form while an offline refresh fails, and nothing unlocks before a server
+answer. Guarded by `SessionRestoreThreadingTest` (5 methods): no store read, refresh or encrypted
+write on the caller's thread, no token while the answer is pending, a device with no stored session
+ending `SignedOut` without asking Auth, and an expiry refresh off the caller; `AccessGatingTest` pins
+the merge.
 
 **Evidence.** `MainActivity.onCreate` calls `DatasetRuntime.get()` (`app/src/main/java/com/mlbb/plus/ui/MainActivity.kt:50`). First initialization calls `session.restore()` synchronously (`ui/model/access/DatasetRuntime.kt:107`), and `restore()` directly calls `auth.refresh()` (`DatasetSessionManager.kt:56-65`). The Auth client performs blocking `HttpURLConnection` writes and reads with 10-second connect and 20-second read timeouts (`DatasetAuthClient.kt:49-53`, `87-120`). The call is not wrapped in `Dispatchers.IO`, and the error handler catches `IOException` rather than a main-thread network exception. The app targets Android SDK 36 (`app/build.gradle.kts:30-31`).
 

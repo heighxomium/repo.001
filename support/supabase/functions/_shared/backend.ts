@@ -1,5 +1,5 @@
 // Authorization and delivery core for the private dataset backend
-// (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6). No request handler lives here: the Edge Function
+// (support/docs/temp/history.md#archive-private-dataset-contract §6). No request handler lives here: the Edge Function
 // shell (../dataset-delivery/index.ts) wires this module to Deno.serve, and the tests call it with
 // an injected `fetch` so the real HTTP shape -- not a mock of it -- is exercised.
 //

@@ -1,17 +1,16 @@
-# Temporary documentation — four retained records
+# Temporary documentation — three retained records
 
-Only the following four files belong in this directory. Merge new history, plans, contracts and audit evidence into the appropriate retained record rather than adding another temporary document.
+Only the following three files belong in this directory. Merge new history, plans, contracts and audit evidence into the appropriate retained record rather than adding another temporary document.
 
 | File | Responsibility |
 |---|---|
 | [`history.md`](history.md) | Chronology, historical engineering records and decisions; original open roadmap |
 | [`todo.md`](todo.md) | Feature backlog and private-delivery/external-runner proposals; open gates are not completed work |
-| [`temp.rep.1212.md`](temp.rep.1212.md) | Dated review, reorganized as a severity-ordered findings register (minor P4 through critical P1), plus the complete test-phase dataset contract and publisher/pin audit references |
 | `readme.md` | This index and consolidation map |
 
-Current product behavior and operational setup are documented in [`../main/`](../main/readme.md). Historical/proposed statements in these four records do not override current source or prove deployment. The preserved normative test-phase contract defines intended cross-component agreement, not proof that the implementation satisfies every requirement.
+Current product behavior and operational setup are documented in [`../main/`](../main/readme.md). Historical/proposed statements in these three records do not override current source or prove deployment. The preserved normative test-phase contract defines intended cross-component agreement, not proof that the implementation satisfies every requirement.
 
-## Consolidation map — 2026-12-12
+## Consolidation map — 2026-12-12, extended 2026-12-15
 
 The complete bodies of the former documents are retained under explicit anchors, with headings nested and references redirected. No deployment, signing, publication, historical finding resolution, or live verification is implied by this consolidation.
 
@@ -27,12 +26,18 @@ The complete bodies of the former documents are retained under explicit anchors,
 | `private-dataset-delivery-plan.md` | [todo.md — consolidated record](todo.md#archive-private-dataset-delivery-plan) |
 | `private-dataset-implementation-spec.md` | [todo.md — consolidated record](todo.md#archive-private-dataset-implementation-spec) |
 | `repo-runner-build-implementation.md` | [todo.md — consolidated record](todo.md#archive-repo-runner-build-implementation) |
-| `private-dataset-contract.md` | [temp.rep.1212.md — consolidated record](temp.rep.1212.md#archive-private-dataset-contract) |
-| `release-publisher-pin-audit.md` | [temp.rep.1212.md — consolidated record](temp.rep.1212.md#archive-release-publisher-pin-audit) |
+| `private-dataset-contract.md` | [history.md — consolidated record](history.md#archive-private-dataset-contract) |
+| `release-publisher-pin-audit.md` | [history.md — consolidated record](history.md#archive-release-publisher-pin-audit) |
+
+The 2026-12-12 review register (`temp.rep.1212.md`) was retired on 2026-12-15. Its seven open
+findings and decisions are the first section of [`todo.md`](todo.md); its two normative records moved
+to the archive in [`history.md`](history.md); everything it had already recorded as resolved stays
+recorded by commit in `history.md`'s timeline, and the file itself is deleted rather than copied.
+The two archive rows above were repointed from it.
 
 ## Reading and maintenance rules
 
-1. Keep this folder at exactly these four Markdown files. Add a dated section and update this index for future material.
+1. Keep this folder at exactly these three Markdown files. Add a dated section and update this index for future material.
 2. Preserve original review provenance and status. A plan is not an implementation record; a mock or local test is not a device/production result.
 3. Original file/line citations refer to pre-consolidation source documents and historical revisions, not line numbers in the expanded retained files.
 4. Deleted document originals can be recovered from Git. Before consolidation they were present at commit `7b9d6b577351ce9ec7b3d7806d3cebb443602339`; for example: `git show 7b9d6b5:support/docs/temp/private-dataset-contract.md`.

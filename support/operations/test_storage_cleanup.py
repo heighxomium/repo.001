@@ -13,10 +13,9 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
 
-from support.scripts.delivery.private_dataset_publish import Publisher, PublishError
 from support.scripts.delivery import private_dataset_contract as contract
+from support.scripts.delivery.private_dataset_publish import Publisher, PublishError
 
 ID = re.compile(r'g-[0-9a-f]{32}\Z')
 LIMIT = 513
@@ -51,11 +50,14 @@ def candidate_state(publisher: Publisher, generation: str, pointer: dict) -> Non
         raise PublishError('Active pointer changed; stop and inspect before retrying')
     if generation in (current.get('generation'), current.get('previous1'), current.get('previous2')):
         raise PublishError('Refusing to remove a retained generation')
-    status, body = publisher._send('GET', f'/rest/v1/dataset_generations?select=generation,status&generation=eq.{generation}')
+    status, body = publisher._send(
+        'GET', f'/rest/v1/dataset_generations?select=generation,status&generation=eq.{generation}'
+    )
     rows = parse_json(body)
     if status != 200 or not isinstance(rows, list) or len(rows) > 1:
         raise PublishError('Could not establish generation state')
-    if rows and (not isinstance(rows[0], dict) or rows[0].get('generation') != generation or rows[0].get('status') != 'retired'):
+    if rows and (not isinstance(rows[0], dict) or rows[0].get('generation') != generation
+                 or rows[0].get('status') != 'retired'):
         raise PublishError('Generation is not retired or absent')
 
 
@@ -69,7 +71,9 @@ def list_objects(publisher: Publisher, generation: str, now: datetime) -> list[s
         if prefix in visited or len(visited) > LIMIT:
             raise PublishError('Unexpected folder tree')
         visited.add(prefix)
-        payload = json.dumps({'prefix': prefix, 'limit': 1000, 'offset': 0, 'sortBy': {'column': 'name', 'order': 'asc'}}).encode()
+        payload = json.dumps(
+            {'prefix': prefix, 'limit': 1000, 'offset': 0, 'sortBy': {'column': 'name', 'order': 'asc'}}
+        ).encode()
         status, body = publisher._send('POST', '/storage/v1/object/list/default', payload, limit=1024 * 1024)
         rows = parse_json(body)
         if status != 200 or not isinstance(rows, list) or len(rows) >= 1000:
@@ -102,10 +106,11 @@ def list_objects(publisher: Publisher, generation: str, now: datetime) -> list[s
 
 
 def cleanup(publisher: Publisher, targets: list[str], now: datetime) -> tuple[int, int]:
-    if not targets or len(targets) > 20 or len(set(targets)) != len(targets) or not all(ID.fullmatch(x) for x in targets):
+    if (not targets or len(targets) > 20 or len(set(targets)) != len(targets)
+            or not all(ID.fullmatch(x) for x in targets)):
         raise PublishError('Invalid explicit generation list')
     pointer = publisher.active_pointer()
-    if not isinstance(pointer, dict) or set(('generation', 'previous1', 'previous2', 'generation_epoch')) - set(pointer):
+    if not isinstance(pointer, dict) or {'generation', 'previous1', 'previous2', 'generation_epoch'} - set(pointer):
         raise PublishError('No valid active pointer')
     epoch = pointer['generation_epoch']
     if not isinstance(epoch, int) or isinstance(epoch, bool) or epoch < 1:
@@ -126,7 +131,9 @@ def cleanup(publisher: Publisher, targets: list[str], now: datetime) -> tuple[in
             print(f'Already empty: {generation}', flush=True)
             continue
         candidate_state(publisher, generation, pointer)
-        status, body = publisher._send('DELETE', '/storage/v1/object/default', json.dumps({'prefixes': objects}).encode(), limit=1024 * 1024)
+        status, body = publisher._send(
+            'DELETE', '/storage/v1/object/default', json.dumps({'prefixes': objects}).encode(), limit=1024 * 1024
+        )
         response = parse_json(body)
         if status != 200 or not isinstance(response, list):
             raise PublishError(f'Deletion for {generation} was not confirmed; inspect before retrying')

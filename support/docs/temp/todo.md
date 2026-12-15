@@ -133,10 +133,33 @@ manual `cleanup-test` workflow input requires explicit generation IDs and is not
 
 An age cutoff alone is not a safe in-flight lease: staging writes objects before creating its
 database row, and an abnormally long paused publisher can still race cleanup of an orphan. The
-owner accepted this risk for testing; **recurring cleanup remains disabled**. Before enabling it,
-introduce and test a publisher/cleanup coordination protocol, agree an in-flight grace period and
-recovery policy, and review a fresh inventory. Delete through the Storage API, never by deleting
-`storage.objects` rows directly.
+owner accepted that risk for the one-off test. **Recurring cleanup is not yet enabled.**
+
+A proposed recurring implementation is on the feature branch, not deployed. A fresh inventory at
+2026-12-15 18:18 UTC still showed the same three 75-object retained prefixes at epoch 9, and no
+other dataset prefixes. It is a snapshot, not permission to delete.
+
+The proposed daily job (`.github/workflows/supabase.yml`, 04:21 UTC) only acts on
+registered generations. It never automatically deletes staged, rejected, or unregistered prefixes;
+these require a separate operator-reviewed recovery/cleanup procedure. For a committed generation
+older than seven days and outside the active pointer and both predecessors, an RPC locks the same
+rows in the same order as activation and changes it to retired. Seven days after retirement, the
+job claims it again and deletes only its validated objects through the Storage API, confirms the
+prefix is empty, and records completion. Rows already retired at migration receive a fresh seven
+days. The one-day object quiet-window check also remains in force. A generation becomes
+non-activatable immediately on retirement. A publisher paused over seven days after commit can
+therefore fail closed; recover by publishing a fresh generation, not by changing retired rows back
+to committed. Partially failed Storage deletion is retried on the next run. Audit rows remain.
+
+This assumes all publishers follow the existing commit-after-verification contract and do not
+write to a generation after commit; service-role clients can bypass application protocols. Separate
+PostgreSQL integration tests exercise both orders of activation versus retirement; still review
+permissions and rollout before trusting unattended deletion. Apply the database migration and verify
+it before enabling the workflow. GitHub scheduled workflows run only from the default branch, and
+environment review rules can prevent unattended execution: merging and a successfully completed
+scheduled run must be verified before marking O.2 enabled. Monitor failed/pending jobs and Storage
+inventory; unregistered or staged prefixes may accumulate and need manual investigation. Never
+delete `storage.objects` rows directly.
 
 ### O.3 — Bucket-level upload cap — closed
 

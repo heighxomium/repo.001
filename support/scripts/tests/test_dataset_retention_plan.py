@@ -15,8 +15,10 @@ class RetentionPlanTests(unittest.TestCase):
             'pointers': [{'generation': gen('a'), 'previous1': gen('b'),
                           'previous2': gen('c'), 'generation_epoch': 9}],
             'prefixes': [
-                {'generation': gen('a'), 'objects': 75, 'status': 'retired', 'newest_object_at': '2026-11-01T00:00:00Z'},
-                {'generation': gen('d'), 'objects': 75, 'status': 'retired', 'newest_object_at': '2026-11-01T00:00:00Z'},
+                {'generation': gen('a'), 'objects': 75, 'status': 'retired',
+                 'newest_object_at': '2026-11-01T00:00:00Z'},
+                {'generation': gen('d'), 'objects': 75, 'status': 'retired',
+                 'newest_object_at': '2026-11-01T00:00:00Z'},
                 {'generation': gen('e'), 'objects': 3, 'status': None, 'newest_object_at': '2026-11-01T00:00:00Z'},
                 {'generation': gen('f'), 'objects': 3, 'status': None, 'newest_object_at': '2026-12-14T00:00:00Z'},
             ],

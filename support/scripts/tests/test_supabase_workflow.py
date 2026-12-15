@@ -1,14 +1,14 @@
 """Guard the merged Supabase workflow (`supabase.yml`).
 
-Everything that touches the hosted backend lives in one file with five jobs: the Edge
+Everything that touches the hosted backend lives in one file: the Edge
 Function tests (the only push/PR path), the deployed-function drift check, the live access
 test, the live publisher probe, and the dataset publish (`publish-inspect` / `publish` /
 `publish-rollback`).
 
 The merge must not cost the properties the four separate files had:
 
-* a job that writes to the live project is reachable only by `workflow_dispatch`, and each
-  one names its own `task` value, so a push or a pull request cannot start it;
+* other live jobs are dispatch-only; the retention job is also reachable on schedule.
+  No push or pull request may start a live mutation job;
 * the push/PR job uses no secrets (a pull request from a fork runs it);
 * the publish job keeps its `private-dataset-publish` environment (the approval gate lives
   in repository settings, but naming the environment is what makes it possible) and the
@@ -77,7 +77,7 @@ class WorkflowMergeTests(unittest.TestCase):
     def test_the_task_input_names_every_job(self):
         text = workflow_text()
         for choice in ("edge-tests", "function-drift", "access-test", "publisher-probe",
-                       "publish-inspect", "publish", "publish-rollback", "cleanup-test"):
+                       "publish-inspect", "publish", "publish-rollback", "cleanup-test", "cleanup-retention"):
             with self.subTest(choice=choice):
                 self.assertIn(f"          - {choice}\n", text)
         # The publish's CAS guard keeps its own input.
@@ -113,6 +113,16 @@ class DispatchOnlyTests(unittest.TestCase):
         text = workflow_text()
         self.assertGreaterEqual(text.count("'support/supabase/functions/**'"), 2)
         self.assertGreaterEqual(text.count("'.github/workflows/supabase.yml'"), 2)
+
+    def test_retention_is_only_scheduled_or_explicitly_dispatched(self):
+        condition = job_if("retention")
+        self.assertIn("github.event_name == 'schedule'", condition)
+        self.assertIn("github.event_name == 'workflow_dispatch'", condition)
+        self.assertIn("inputs.task == 'cleanup-retention'", condition)
+        self.assertNotIn("github.event_name == 'push'", condition)
+        self.assertNotIn("github.event_name == 'pull_request'", condition)
+        self.assertIn("environment: private-dataset-publish", job_block("retention"))
+        self.assertIn("group: private-dataset-mutation", job_block("retention"))
 
     def test_the_push_path_uses_no_secrets(self):
         """A pull request from a fork runs `edge-tests`; it must never see a secret."""

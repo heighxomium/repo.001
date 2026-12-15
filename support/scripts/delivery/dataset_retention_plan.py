@@ -9,10 +9,10 @@ an active operation. Actual garbage collection needs server-side coordination an
 """
 from __future__ import annotations
 
-import os
-import sys
 import json
+import os
 import re
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -41,7 +41,8 @@ def plan(snapshot: dict) -> dict:
     if not isinstance(prefixes, list):
         raise ValueError('Missing prefix inventory')
     pointer = pointers[0]
-    if not isinstance(pointer.get('generation_epoch'), int) or isinstance(pointer['generation_epoch'], bool) or pointer['generation_epoch'] < 1:
+    if (not isinstance(pointer.get('generation_epoch'), int) or isinstance(pointer['generation_epoch'], bool)
+            or pointer['generation_epoch'] < 1):
         raise ValueError('Invalid pointer epoch')
     retained = set()
     for key in ('generation', 'previous1', 'previous2'):

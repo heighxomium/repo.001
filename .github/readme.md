@@ -13,12 +13,12 @@ Secrets referenced by the workflows in this directory are listed below. Add them
 ## Supabase and test accounts
 
 - `SUPABASE_URL` — Supabase project origin, used by private dataset publishing, function drift checks, and live tests.
-- `SUPABASE_SECRET_KEY` — Server-side Supabase secret key used for private dataset publishing, Storage probes, function drift checks, and the manual test cleanup. It has elevated access and must never be included in the app or shared publicly.
+- `SUPABASE_SECRET_KEY` — Server-side Supabase secret key used for private dataset publishing, Storage probes, function drift checks, the manual test cleanup, and scheduled dataset retention. It has elevated access and must never be included in the app or shared publicly.
 - `SUPABASE_PUBLISHABLE_KEY` — Supabase publishable key used by live endpoint and Storage probes. It is a client-facing key, not a substitute for the server-side secret key.
 - `TEST_PASSWORD` — Shared password used by the approved and unapproved test accounts in the access probes and strict dataset delivery sweep. Both accounts must use this password for those checks to pass.
 - `TEST_UNAPPROVED_EMAIL` — Email address of the unapproved test account used by the strict dataset delivery sweep. The separate access-test job currently specifies its own test account addresses in the workflow.
 
-The Supabase publishing and test-cleanup jobs use the `private-dataset-publish` environment; make the secrets they require available at that scope or repository-wide. Other jobs that use the same secrets also need access at their own scope.
+The Supabase publishing, test-cleanup, and retention jobs use the `private-dataset-publish` environment; make the secrets they require available at that scope or repository-wide. Other jobs that use the same secrets also need access at their own scope.
 
 ## Related variables and tokens
 

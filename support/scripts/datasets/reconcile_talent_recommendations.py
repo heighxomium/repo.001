@@ -9,10 +9,10 @@ missing or ambiguous mapping fails closed. Run after reviewing the input snapsho
 """
 from __future__ import annotations
 
-import os
-import sys
 import copy
 import json
+import os
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -73,7 +73,9 @@ def run() -> int:
     def load(path: str) -> dict:
         return json.loads((ASSETS / path).read_text(encoding='utf-8'))
     try:
-        result, changed = reconcile(load('heroes/skills.json'), load('heroes/academy.json'), load('academy/reference.json'))
+        result, changed = reconcile(
+            load('heroes/skills.json'), load('heroes/academy.json'), load('academy/reference.json')
+        )
         if apply == '1' and changed:
             result['updated'] = updated
             atomic_write_json(ASSETS / 'heroes/skills.json', result)

@@ -25,7 +25,7 @@ class DatasetStoreTest {
     fun theStoreHasNoPublicDownloadRoute() {
         // The store used to expose commitRefUrl()/rawUrl()/githubRawUrl()/parseCommitSha() and the
         // app fetched dataset bytes from a public CDN with no authentication
-        // (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4). All of that is gone: the only dataset
+        // (support/docs/temp/history.md#archive-private-dataset-contract §8.4). All of that is gone: the only dataset
         // source now is the authenticated PrivateDatasetInstaller. This test states the invariant
         // for the store itself; support/scripts/tests/test_sync_cdn_assets.py asserts it for every client
         // source file, so a reintroduced public route fails the build in Python as well.

@@ -169,7 +169,7 @@ android {
   defaultConfig {
     buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
     buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$sentinelPin\"")
-    // Private dataset delivery (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6). The base URL is a
+    // Private dataset delivery (support/docs/temp/history.md#archive-private-dataset-contract §6). The base URL is a
     // fixed HTTPS project origin, never caller-supplied, and no credential is embedded: the
     // client only ever sends the signed-in user's own access token. Override with
     // -PdatasetApiBase=... only for a separate staging project.

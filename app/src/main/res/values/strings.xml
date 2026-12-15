@@ -210,7 +210,7 @@
     <string name="label_heroes">Heroes</string>
     <string name="label_average_build_win_rate">Average build win rate</string>
     <string name="label_lanes">Lanes</string>
-    <!-- Private dataset access (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8) -->
+    <!-- Private dataset access (support/docs/temp/history.md#archive-private-dataset-contract §8) -->
     <string name="access_status_title">Access status</string>
     <string name="access_state_signed_out">Signed out</string>
     <string name="access_state_signed_out_detail">Sign in with your email and password. Heroes, items, patch notes and guides load only after the server confirms this account is approved.</string>

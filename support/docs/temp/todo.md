@@ -6,7 +6,140 @@
 **Revert commit:** `0f2ecd5`. Its tree is identical to `466dc0c`'s tree, except for one file (see *The exception*).
 **Head before the revert:** `b79b574` (checkpoint 4).
 
-The feature backlog below is a proposal, not a record of implemented features. The later sections preserve the original change canvas and historical verification notes. For current product and architecture documentation, see [`../main/`](../main/).
+The first section is **live open work** (the part of the 2026-12-12 review that is not done yet); everything after it is a proposal, not a record of implemented features, and the later sections preserve the original change canvas and historical verification notes. For current product and architecture documentation, see [`../main/`](../main/).
+
+## Open work — the live items in this file (2026-12-15)
+
+The 2026-12-12 review register (`temp.rep.1212.md`) was retired on 2026-12-15. Everything it listed as
+resolved is recorded by commit in the timeline of [`history.md`](history.md); its two normative
+records moved into that file's consolidated archive
+([`#archive-private-dataset-contract`](history.md#archive-private-dataset-contract) and
+[`#archive-release-publisher-pin-audit`](history.md#archive-release-publisher-pin-audit)); and what was
+**still open** is below. That is the only part of the register that was still actionable, and it is
+the list a release should work through.
+
+**Closed before the register was retired — 28 of its 30 findings:** all of P2, P3 and P4, plus P1.01
+(`6808133`: session restore off the main thread), P1.02 (`40f917c`: a workflow input is passed as an
+environment variable, never interpolated into `run:`) and P1.05 (`539c731`, PR #127: the public dataset
+mirror is retired and guarded against reintroduction).
+
+**Open — 2 findings and 5 operational decisions:**
+
+| Id | What | Gates |
+|---|---|---|
+| **P1.03** | Test-phase signup approves every new account | any broad external onboarding |
+| **P1.04** | Bundled dataset bytes are extractable without approval | conditional on the confidentiality decision |
+| O.1 | Version rollback semantics have no single source of truth | a server rollback |
+| O.2 | Storage retention is accumulating | enabling any cleanup job |
+| O.3 | Bucket-level upload cap is unset | defence in depth |
+| O.4 | Data warnings are non-fatal but user-visible | data hygiene |
+| O.5 | Test-only server surfaces remain deployed | a release |
+
+### P1.03 — Test-phase signup policy grants approval to every new account
+
+**Priority:** P1 · access control (release gate) · **open.**
+
+**Evidence.** Signup and email/password auth are enabled with `mailer_autoconfirm=true`, and
+`support/supabase/migrations/20261212000200_dataset_signup_approval_trigger.sql` inserts `approved`
+for every new `auth.users` row. The trigger keeps three properties worth not losing when it is
+replaced: it fires on `INSERT` only (so a sign-in or a metadata edit can never re-approve an
+account), it is `ON CONFLICT DO NOTHING` (so an explicit `revoked` row always wins), and it is
+`SECURITY DEFINER` with `EXECUTE` granted to nobody but its owner and `service_role`.
+
+**Impact.** While this is live, anyone who can create an account is authorised to the private
+delivery API, and with auto-confirmation on, `email_confirmed_at` is not evidence that an address
+belongs to the person using it. The client says so plainly (`access_test_phase_notice`), which is
+what makes it a documented test phase rather than drift — but it must not survive into a release.
+
+**To close it:**
+
+- [ ] add a migration that drops the `dataset_on_signup_approval` trigger and function, so a new
+      account has no approval row and therefore no access;
+- [ ] turn `mailer_autoconfirm` off, and decide whether signup stays open at all;
+- [ ] write down the trusted approval and revocation process (who approves, on what evidence, how a
+      revocation is issued and how quickly it takes effect);
+- [ ] set the production `site_url` and the `mlbbplus://auth/reset` allow-list entry
+      ([`../main/setup.md` §7](../main/setup.md#7-accounts-recovery-confirmation-and-deletion));
+- [ ] verify the deployed trigger and Auth settings against the migration list, and only then remove
+      `access_test_phase_notice` from the sign-in card.
+
+### P1.04 — APK-bundled datasets remain extractable without account approval
+
+**Priority:** P1, conditional on the dataset being meant as confidential · **open — one decision left.**
+
+**Evidence.** The dataset JSON and artwork ship in `app/src/main/assets`, and `DatasetStore.open()`
+falls back to the APK asset whenever no usable downloaded generation exists. The asset validator
+keeps the Kotlin manifest's 74 protected paths matching disk.
+
+**Impact.** Anyone holding the APK can read the bundled bytes without an account, the Edge function
+or the gate. The account system protects in-app presentation and the download routes; it does not
+make packaged bytes private.
+
+**What is already done (2026-12-15).** The documentation half of the recommendation is in place:
+[`../../../README.md`](../../../README.md), [`../main/overview.md` §5.4](../main/overview.md#54-access-decides-whether-the-data-is-shown)
+and [`../main/hardening.md` §5](../main/hardening.md#5-resource-and-native-obfuscation--not-in-the-build)
+now state that the gate is product access control for the running app, not confidentiality for the
+bytes.
+
+**To close it:**
+
+- [ ] decide whether the dataset is confidential.
+- [ ] **If it is not:** record the decision here and close the finding as an accepted, documented
+      limitation — nothing else is needed.
+- [ ] **If it is:** stop shipping the protected records in the APK, remove the bundled fallback for
+      protected content, and make produced-APK contents a release gate. Accept the consequence:
+      a first run then requires an approved account *and* a completed download, so the app loses the
+      "no download needed" behaviour described in `../main/overview.md` §5.4.
+
+### O.1 — Version rollback semantics need one source of truth
+
+`DatasetStore.requireNotOlderThanInstalled()` still rejects older dataset dates and has tests, but the
+private path (`DatasetUpdater.updateAll()` → `PrivateDatasetInstaller.update()` → `installGeneration()`)
+never calls it, while `../main/pipeline.md` still promises the guard and the backend deliberately
+supports pointer rollback.
+
+- [ ] decide whether a server rollback may downgrade an installed client, then either call the guard
+      from the private path and document how it interacts with rollback, or delete the promise from
+      the docs and test the behaviour that is actually intended.
+
+### O.2 — Storage retention is accumulating
+
+As observed on 2026-12-12: 749 objects under `datasets/%` across 14 generation prefixes — nine complete
+prefixes of 75 objects, one of 62, and four partial prefixes of 3 — while the active pointer names only
+the active generation and its two predecessors. The contract disables garbage collection pending
+retention gates, and nothing was deleted.
+
+- [ ] reconcile the orphaned prefixes and the in-flight grace period, then enable a reviewed cleanup
+      job.
+
+### O.3 — Bucket-level upload cap is unset
+
+The private `default` bucket's `file_size_limit` is null. Publisher, backend and client each enforce the
+8 MiB per-file and 128 MiB aggregate bounds, so this is defence in depth rather than an observed
+write path.
+
+- [ ] set the Storage limit to the contract's per-file bound.
+
+### O.4 — Data warnings are non-fatal but user-visible in edge cases
+
+`validate_assets` passes with nine warnings: recommended talents `Inspiration` and `Weapon Master` are
+absent from the Academy talent list; seven legacy item portraits (`4106`–`4112`) are not claimed by the
+icon manifest; equipment icons `2010`, `2210`, `3011` are unfetched and use the documented tile fallback.
+
+- [ ] confirm whether the two talent names are stale, and whether the seven legacy files should be kept
+      or removed.
+
+### O.5 — Test-only server surfaces remain deployed
+
+At review time `dataset-access` v1 and `dataset-test-download` v1 were active alongside
+`dataset-delivery` v3, all with gateway JWT verification off. The delivery function verifies bearer
+tokens itself; the test-download handler serves only the fixed `default/test.txt` object. Deployed
+bundle parity was never checked.
+
+- [ ] retire the test endpoints and tables if they are no longer needed, keep the custom-auth check
+      while gateway verification stays off, and record a deployed-vs-source parity check.
+
+---
 
 ## Proposed feature backlog: Mobalytics-inspired MLBB companion
 
@@ -494,7 +627,7 @@ Proceed with the detailed endpoint/manifest and Android state-machine specificat
 <a id="archive-repo-runner-build-implementation-public-reporunner-builder-for-private-repo001-apk-releases"></a>
 ### Public `repo.runner` builder for private `repo.001` APK releases
 
-**Superseding source-side update:** the legacy release input/job/allocator/publisher are now removed entirely on this branch. Earlier default-off and legacy-publication descriptions below are historical; see [the current audit](temp.rep.1212.md#archive-release-publisher-pin-audit). The YAML remains undeployed design material.
+**Superseding source-side update:** the legacy release input/job/allocator/publisher are now removed entirely on this branch. Earlier default-off and legacy-publication descriptions below are historical; see [the current audit](history.md#archive-release-publisher-pin-audit). The YAML remains undeployed design material.
 
 **Status:** source-repository preparation implemented on this branch; external release workflow remains an **unapproved blueprint, not ready to deploy**. No runner workflow, secrets, settings, tags or releases are changed by this work. The YAML below is historical design material, not a production-ready template: its version-code allocator can collide and it still needs actual APK signer/metadata verification, tag validation and verified action SHA pins before use.
 

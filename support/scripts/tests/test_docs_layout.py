@@ -28,10 +28,10 @@ class DocumentationLocationTests(unittest.TestCase):
 
 
 class TemporaryDocsTests(unittest.TestCase):
-    def test_only_the_four_retained_documents_exist(self):
+    def test_only_the_three_retained_documents_exist(self):
         self.assertEqual(
             sorted(path.name for path in (ROOT / "support/docs/temp").iterdir()),
-            ["history.md", "readme.md", "temp.rep.1212.md", "todo.md"],
+            ["history.md", "readme.md", "todo.md"],
         )
 
     def test_consolidation_links_target_existing_explicit_anchors(self):

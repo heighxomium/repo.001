@@ -24,5 +24,11 @@ class MLBBPlusApplication : Application() {
         super.onCreate()
         Sentinel.arm()
         IntegrityGuard.assertUntampered(this)
+        // A crash on a player's phone is otherwise only on that phone's logcat. Armed after the
+        // gate (a refused build dies before it can record anything) and only for a build that is
+        // not debuggable: a developer's crash is already on their own logcat, and this class has
+        // to stay side-effect-free under Robolectric. The handler always delegates, so Android's
+        // own crash handling is untouched either way.
+        if (!BuildConfig.DEBUG) CrashLog.install(this)
     }
 }

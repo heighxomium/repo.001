@@ -188,6 +188,10 @@
     <string name="settings_battery_steps">On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.</string>
     <string name="settings_kb_title">Help &amp; Knowledge Base</string>
     <string name="settings_kb_subtitle">Meta, hero tiers, rotation, CC matrix, battle spell CDs &amp; objective timers</string>
+    <string name="settings_diagnostics_title">Copy diagnostics</string>
+    <string name="settings_diagnostics_subtitle">App version, device, integrity verdict, the download log and the last crash — as text you can paste into a report</string>
+    <string name="settings_diagnostics_copy">Copy</string>
+    <string name="settings_diagnostics_copied">Copied to the clipboard.</string>
     <string name="settings_version">MLBB Plus v%1$s</string>
     <string name="settings_data_status_title">Data status &amp; troubleshooting</string>
     <string name="settings_data_status_subtitle">Inspect bundled JSON datasets and guide versions</string>

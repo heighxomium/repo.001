@@ -64,6 +64,10 @@ app/
                                 Guides.kt, KnowledgeBase.kt, ItemBuildTree.kt, ItemUsageSummary.kt
         Diag.kt                 the app's only route to logcat: one tag per area (GameData, Overlay,
                                 Dataset), lambda messages, `BuildConfig.DEBUG` around v/d
+        CrashLog.kt             the last crash, written to crash-log.txt before the process dies, then
+                                handed to the handler it replaced
+        Diagnostics.kt          the bounded clipboard blob a bug report is made of (version, device,
+                                integrity verdict, download log, last crash)
         screens/                Home, Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
                                 HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its

@@ -1,5 +1,8 @@
 package com.mlbb.plus.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -17,10 +20,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -33,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.BuildConfig
+import com.mlbb.plus.Diagnostics
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
@@ -425,6 +431,8 @@ private fun SettingsContent(
                 }
             }
 
+            DiagnosticsCard(verdict = integrityReport?.let { report -> "${report.verdict}/${report.signer}" })
+
             if (datasetVisible) {
                 DataFilesSection(
                     dataSnapshot = dataSnapshot,
@@ -463,4 +471,65 @@ private fun SettingsContent(
             )
         }
     }
+}
+
+
+/**
+ * Copy the whole diagnostic picture in one tap.
+ *
+ * It sits in Settings ▸ HELP because that is where a player looks when something is wrong, and it
+ * copies rather than shares or uploads: the app makes no third-party request, so the report travels
+ * the way the player chooses to send it. The block itself is `Diagnostics.text`, which is bounded
+ * and cannot reach the session token or the account identity — it is given a verdict string, not an
+ * account.
+ */
+@Composable
+private fun DiagnosticsCard(verdict: String?) {
+    val context = LocalContext.current
+    var copied by remember { mutableStateOf(false) }
+    AppCard(modifier = Modifier.testTag("settings_diagnostics_card")) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconTile(icon = AppIcons.CircleInfo, size = 40.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                Text(
+                    text = stringResource(R.string.settings_diagnostics_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.settings_diagnostics_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(
+                onClick = {
+                    copyDiagnostics(context, verdict)
+                    copied = true
+                },
+                modifier = Modifier.testTag("settings_copy_diagnostics_button")
+            ) {
+                Text(stringResource(R.string.settings_diagnostics_copy))
+            }
+        }
+        if (copied) {
+            Text(
+                text = stringResource(R.string.settings_diagnostics_copied),
+                style = MaterialTheme.typography.labelSmall,
+                color = AppTheme.colors.success
+            )
+        }
+    }
+}
+
+/** Put the diagnostics block on the clipboard. No permission, no intent, no file to find later. */
+private fun copyDiagnostics(context: Context, verdict: String?) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(
+        ClipData.newPlainText("MLBB Plus diagnostics", Diagnostics.text(context, verdict))
+    )
 }

@@ -1,4 +1,8 @@
-"""Keep the GitHub Actions secret inventory in sync with workflow references."""
+"""Keep the GitHub Actions secret inventory in sync with workflow references.
+
+The inventory lives beside the workflows it describes, in
+``.github/workflows/readme.md``.
+"""
 import re
 import unittest
 from pathlib import Path

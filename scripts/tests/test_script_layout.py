@@ -31,6 +31,7 @@ WORKFLOW_STEPS = (
     "delivery.deploy_private_dataset",
     "delivery.private_dataset_publish",
     "security.hardening_lanes",
+    "security.pin_signer",
     "ci.ci_summary",
 )
 

@@ -362,6 +362,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # The pin is compiled into BuildConfig and into libsentinel.so, so it has to be right
+      # *here*, not at publish time. `pin_signer` prefers the explicit secret — the only
+      # correct source when the installed signer is Play's app-signing certificate rather
+      # than the upload key — and otherwise reads the fingerprint out of the upload keystore
+      # this job materialised, so a sideloaded release is pinned instead of silently shipping
+      # UNPINNED. It exports EXPECTED_CERT_SHA256 for the steps below, and a value that is not
+      # a SHA-256 fails the job rather than pinning something no install can match.
+      - name: Pin the installed signer
+        if: inputs.publish_release == 'yes'
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: python3 -m scripts.security.pin_signer
+
       # Pin every component the build needs for a deterministic SDK. setup-android@v4
       # defaults to `platform-tools` only, so build-tools and the platform must be
       # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
@@ -391,7 +406,6 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
         run: |
           set -o pipefail
           # `if` is errexit-exempt (this script runs under bash -e), so a failing
@@ -427,8 +441,6 @@ jobs:
       - name: Verify the hardening lanes on the release APK
         if: inputs.publish_release == 'yes'
         shell: bash
-        env:
-          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
         run: python3 -m scripts.security.hardening_lanes
 
       # Diagnostics, and the only place this job reports them: no artifact is uploaded.
@@ -527,6 +539,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # The pin is compiled into BuildConfig and into libsentinel.so, so it has to be right
+      # *here*, not at publish time. `pin_signer` prefers the explicit secret — the only
+      # correct source when the installed signer is Play's app-signing certificate rather
+      # than the upload key — and otherwise reads the fingerprint out of the upload keystore
+      # this job materialised, so a sideloaded release is pinned instead of silently shipping
+      # UNPINNED. It exports EXPECTED_CERT_SHA256 for the steps below, and a value that is not
+      # a SHA-256 fails the job rather than pinning something no install can match.
+      - name: Pin the installed signer
+        if: inputs.publish_release == 'yes'
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: python3 -m scripts.security.pin_signer
+
       # Pin every component the build needs for a deterministic SDK. setup-android@v4
       # defaults to `platform-tools` only, so build-tools and the platform must be
       # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
@@ -556,7 +583,6 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
         shell: bash
         run: |
           set -o pipefail
@@ -566,8 +592,6 @@ jobs:
 
       - name: Verify the hardening lanes on the exact bytes being published
         shell: bash
-        env:
-          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
         run: python3 -m scripts.security.hardening_lanes
 
       - name: Publish the release page entry

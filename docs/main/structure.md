@@ -109,6 +109,9 @@ test/                           captured Rone API responses for study — see te
 - `installGeneration` → validates every group (`validateDataset`: schema version, required arrays, unique ids, cross-references, Academy id parity with the catalogue), writes a new generation directory atomically, then makes it active; the previous generation stays on disk for rollback.
 - `open` → active generation first, bundled second; `pathUsableAgainstBundled` guards against a generation that lacks a file the bundled set has.
 
+The transfer itself is `PrivateDatasetInstaller` + `DatasetApiClient`: the manifest is fetched first and every file request carries that one generation, each file streams into a staging directory under a byte budget and a running SHA-256, and only a complete, digest-clean set is promoted. File bodies are gzipped **only when the client asks** (`Accept-Encoding: gzip`, honoured by the Edge function, `q=0` respected): the transport is `HttpURLConnection`, which decompresses nothing by itself, so an unconditional encoding would break every installed copy that predates the change. A compressed response carries `Vary: Accept-Encoding` and no `Content-Length` — the header would be the compressed size while the manifest's `size` is the file's — and the installer's digest plus its `entry.size` budget are what actually bound and prove the bytes, decompressed.
+
+
 ## 5. Runtime boundaries
 
 | Concern | Where it lives | Rule |

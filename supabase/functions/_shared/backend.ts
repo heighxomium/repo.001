@@ -437,7 +437,37 @@ async function routeManifest(config: BackendConfig): Promise<Outcome> {
   };
 }
 
-async function routeFile(config: BackendConfig, rawTarget: string): Promise<Outcome> {
+/**
+ * True when the caller has asked for a gzipped body, honouring `q=0` as a refusal.
+ *
+ * Compression is opt-in, never automatic. The Android client's transport is
+ * `HttpURLConnection`, which does not decompress anything: a body it did not ask for arrives as
+ * compressed bytes, fails the manifest digest and fails the update. Every installed copy built
+ * before 2026-12 sends no `Accept-Encoding` here and therefore keeps receiving exactly the bytes
+ * and the `Content-Length` it has always received.
+ */
+function acceptsGzip(acceptEncoding: string | null): boolean {
+  if (acceptEncoding === null) return false;
+  for (const part of acceptEncoding.split(",")) {
+    const [rawName, ...parameters] = part.trim().toLowerCase().split(";");
+    const name = rawName.trim();
+    if (name !== "gzip" && name !== "*") continue;
+    const quality = parameters.map((parameter) => parameter.trim()).find((parameter) => parameter.startsWith("q="));
+    if (quality === undefined) return true;
+    const value = Number(quality.slice(2));
+    // An unparseable q is treated as "no": refusing to compress is always safe, and a client
+    // that meant to accept a gzip body still gets a correct, if larger, response.
+    if (Number.isFinite(value) && value > 0) return true;
+  }
+  return false;
+}
+
+/** The object's bytes, gzipped on the fly. Verification happened on the raw bytes, not these. */
+function gzipStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
+  return new Blob([bytes as unknown as ArrayBuffer]).stream().pipeThrough(new CompressionStream("gzip"));
+}
+
+async function routeFile(config: BackendConfig, rawTarget: string, acceptEncoding: string | null): Promise<Outcome> {
   let generation: string;
   let path: string;
   try {
@@ -464,8 +494,18 @@ async function routeFile(config: BackendConfig, rawTarget: string): Promise<Outc
   if (object.bytes.byteLength !== entry.size) return unavailable("object");
   if ((await sha256Hex(object.bytes)) !== entry.sha256) return unavailable("object");
   const headers = baseHeaders("application/json");
-  headers.set("Content-Length", String(entry.size));
   headers.set("X-Dataset-Generation", generation);
+  // The stored bytes differ by encoding, so a cache must key on the request that selected one.
+  headers.set("Vary", "Accept-Encoding");
+  if (acceptsGzip(acceptEncoding)) {
+    // Compressed only after the size and digest checks above, so what is verified is always the
+    // object's own bytes. `Content-Length` is deliberately absent: the compressed length is not
+    // known until the stream ends, and the client's real check is the manifest digest, which it
+    // computes over the decompressed body.
+    headers.set("Content-Encoding", "gzip");
+    return { status: 200, code: "approved", headers, body: "", stream: gzipStream(object.bytes) };
+  }
+  headers.set("Content-Length", String(entry.size));
   return { status: 200, code: "approved", headers, body: "", stream: new Blob([object.bytes as unknown as ArrayBuffer]).stream() };
 }
 
@@ -517,7 +557,9 @@ export async function handle(route: Route, headers: Headers): Promise<Outcome> {
   try {
     if (route.path === "/access") return await routeAccess(config);
     if (route.path === "/manifest") return await routeManifest(config);
-    if (route.path.startsWith("/file/")) return await routeFile(config, route.path.slice("/file/".length));
+    if (route.path.startsWith("/file/")) {
+      return await routeFile(config, route.path.slice("/file/".length), headers.get("accept-encoding"));
+    }
     return notFound();
   } catch {
     return unavailable("object");

@@ -277,9 +277,9 @@ class AccessGateTest {
     }
 
     @Test
-    fun rememberMeIsOnByDefaultAndTravelsWithTheSignIn() {
-        // Ticked by default (an unticked box would sign most people out at the next launch), and
-        // the choice belongs to the attempt, not to the form: it is passed with the credentials.
+    fun rememberMeIsTickedByDefaultAndTravelsWithTheSignIn() {
+        // Ticked by default: an unticked box would sign most people out at the next launch, and
+        // the choice belongs to the attempt, not to the form — it is passed with the credentials.
         var remembered: Boolean? = null
         setGate(signedOut, onSignIn = { _, _, remember -> remembered = remember })
         composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
@@ -287,8 +287,13 @@ class AccessGateTest {
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(true, remembered)
+    }
 
-        // Untick it, and the same form says so — nothing else about the request changes.
+    @Test
+    fun untickingRememberMeIsWhatTheFormPassesOn() {
+        // The same form, one click away from the default: the box exists, it can be unticked, and
+        // the value that leaves with the credentials is the unticked one.
+        var remembered: Boolean? = null
         setGate(signedOut, onSignIn = { _, _, remember -> remembered = remember })
         composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
         composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")

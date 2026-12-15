@@ -122,13 +122,13 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check "ruff==0.17.6"
 
       - name: Lint the Python tooling
-        run: ruff check scripts
+        run: ruff check support
 
       - name: Run the Python unit tests
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+        run: python3 -m unittest discover -s support/scripts/tests -t . -p 'test_*.py'
 
       - name: Validate bundled assets (pre-flight)
-        run: python3 -m scripts.validation.validate_assets
+        run: python3 -m support.scripts.validation.validate_assets
 
       # Four producer scripts, four steps, in the order their outputs are read: rankings,
       # the per-hero enrichment, the Academy tables, then the icons. Each script owns its
@@ -142,26 +142,26 @@ jobs:
       - name: Build hero rankings (all ranks, 7 days)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m scripts.datasets.build_hero_rankings
+        run: python3 -m support.scripts.datasets.build_hero_rankings
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m scripts.datasets.build_hero_enrichment
+        run: python3 -m support.scripts.datasets.build_hero_enrichment
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m scripts.datasets.build_academy_assets
+        run: python3 -m support.scripts.datasets.build_academy_assets
 
       - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m scripts.datasets.build_image_assets
+        run: python3 -m support.scripts.datasets.build_image_assets
 
       - name: Validate bundled assets (after build)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
-        run: python3 -m scripts.validation.validate_assets
+        run: python3 -m support.scripts.validation.validate_assets
 
       # The datasets just changed, so the manifest that describes them did too. Regenerate it
       # here, in the stage that owns asset writes, and commit it with them: `build` and
@@ -171,7 +171,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         env:
           ASSET_DIGESTS_WRITE: "1"
-        run: python3 -m scripts.security.asset_digests
+        run: python3 -m support.scripts.security.asset_digests
 
       # Two commits, media first: a state with icons but no icon references always
       # validates, so the text commit can never land on a broken tree.
@@ -299,10 +299,10 @@ jobs:
 
       # The same renderer `build` runs, against the reports this job actually left behind:
       # lint findings and unit-test totals. Storage-free, and it never changes the job's
-      # conclusion (scripts/ci/ci_summary.py).
+      # conclusion (support/scripts/ci/ci_summary.py).
       - name: Summarise unit tests and lint
         if: always()
-        run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -m support.scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # Stage 3: build — the app is built here, hardening included. A debug APK keeps
@@ -342,7 +342,7 @@ jobs:
       # CI fails here instead, before anything is built; `test_asset_digests.py` catches the same
       # staleness on a pull request, and `ASSET_DIGESTS_WRITE=1` regenerates after a data change.
       - name: Verify the bundled asset digests
-        run: python3 -m scripts.security.asset_digests
+        run: python3 -m support.scripts.security.asset_digests
 
       # The tag and the versionCode come from one place, so the tag on the release page
       # and the versionName inside the APK can never disagree: the shared action holds the
@@ -393,7 +393,7 @@ jobs:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: python3 -m scripts.security.pin_signer
+        run: python3 -m support.scripts.security.pin_signer
 
       # Pin every component the build needs for a deterministic SDK. setup-android@v4
       # defaults to `platform-tools` only, so build-tools and the platform must be
@@ -459,7 +459,7 @@ jobs:
       - name: Verify the hardening lanes on the release APK
         if: inputs.publish_release == 'yes'
         shell: bash
-        run: python3 -m scripts.security.hardening_lanes
+        run: python3 -m support.scripts.security.hardening_lanes
 
       # Diagnostics, and the only place this job reports them: no artifact is uploaded.
       # The `debug-and-reports` upload that used to follow this step is gone (2026-12-15):
@@ -468,11 +468,11 @@ jobs:
       # it could not act on. What a reader wants after a run — test totals and failures, lint
       # findings, the debug APK's size — is rendered into the job summary instead. It is
       # written from whatever Gradle left behind, says so when a report is absent, and always
-      # exits 0 so it cannot change the job's conclusion (scripts/ci/ci_summary.py, pinned by
-      # scripts/tests/test_ci_summary.py).
+      # exits 0 so it cannot change the job's conclusion (support/scripts/ci/ci_summary.py, pinned by
+      # support/scripts/tests/test_ci_summary.py).
       - name: Summarise tests, lint and the debug APK
         if: always()
-        run: python3 -m scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -m support.scripts.ci.ci_summary >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # Stage 4: release — the two uploads. The hardening gate runs again on the exact
@@ -516,7 +516,7 @@ jobs:
       # CI fails here instead, before anything is built; `test_asset_digests.py` catches the same
       # staleness on a pull request, and `ASSET_DIGESTS_WRITE=1` regenerates after a data change.
       - name: Verify the bundled asset digests
-        run: python3 -m scripts.security.asset_digests
+        run: python3 -m support.scripts.security.asset_digests
 
       # The same shared action `build` uses, from the same run: no output of another job is
       # read here, so this stage has no precondition beyond its own input.
@@ -577,7 +577,7 @@ jobs:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: python3 -m scripts.security.pin_signer
+        run: python3 -m support.scripts.security.pin_signer
 
       # Pin every component the build needs for a deterministic SDK. setup-android@v4
       # defaults to `platform-tools` only, so build-tools and the platform must be
@@ -617,7 +617,7 @@ jobs:
 
       - name: Verify the hardening lanes on the exact bytes being published
         shell: bash
-        run: python3 -m scripts.security.hardening_lanes
+        run: python3 -m support.scripts.security.hardening_lanes
 
       - name: Publish the release page entry
         env:
@@ -651,4 +651,4 @@ jobs:
             exit 1
           fi
           PUBLISH_ACTOR="ci:github-actions:${{ github.run_id }}" \
-            python3 -m scripts.delivery.private_dataset_publish
+            python3 -m support.scripts.delivery.private_dataset_publish

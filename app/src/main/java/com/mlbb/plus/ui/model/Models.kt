@@ -41,7 +41,7 @@ object RoleTypes {
 
 /** Media-dataset icon path (docs/main/data.md "Media datasets"): ids map to
  *  `icons/<family>/<id>.webp`; an unpublished id (0) maps to null and the UI
- *  falls back to its tinted tile. Produced by scripts/datasets/build_image_assets.py. */
+ *  falls back to its tinted tile. Produced by support/scripts/datasets/build_image_assets.py. */
 fun mediaIconPath(family: String, id: Int): String? = if (id > 0) "icons/$family/$id.webp" else null
 
 data class HeroSkill(
@@ -49,7 +49,7 @@ data class HeroSkill(
     val type: String = "",
     val description: String = "",
     // Rone enrichment (heroes/skills.json). Optional keys: a generation built
-    // before scripts/datasets/build_hero_enrichment.py ran leaves these at their defaults.
+    // before support/scripts/datasets/build_hero_enrichment.py ran leaves these at their defaults.
     val skillId: Int = 0,
     val cdCost: String = "",
     val tags: List<String> = emptyList()
@@ -140,14 +140,14 @@ data class Hero(
     val patchVersion: String = FALLBACK_PATCH_VERSION,
     val status: String = "live",
     // Rone enrichment: every field below is optional and defaults to "absent", so a
-    // generation built before scripts/datasets/build_hero_enrichment.py ran still parses.
+    // generation built before support/scripts/datasets/build_hero_enrichment.py ran still parses.
     val combos: List<HeroCombo> = emptyList(),
     val skillOrder: List<Int> = emptyList(),
     /** Measured win-rate delta per listed hero ID, as a signed fraction (+0.039 = +3.9 pp). */
     val winRateDelta: Map<Int, Float> = emptyMap(),
     val trendDays: List<HeroTrendDay> = emptyList(),
     // From the generated Rone rankings block in heroes/ranking.json (`rankings.heroes[]`),
-    // which is refreshed by scripts/datasets/build_hero_rankings.py and overlays the tier snapshot.
+    // which is refreshed by support/scripts/datasets/build_hero_rankings.py and overlays the tier snapshot.
     val compositeRank: Int = 0,
     val winRateRank: Int = 0,
     val metaScore: Float = 0f,
@@ -155,7 +155,7 @@ data class Hero(
     val lowSample: Boolean = false,
     /** True when the loaded dataset carries measured rates for this hero. */
     val hasTrackedData: Boolean = false,
-    // Academy enrichment (heroes/academy.json, scripts/datasets/build_academy_assets.py). Every field is
+    // Academy enrichment (heroes/academy.json, support/scripts/datasets/build_academy_assets.py). Every field is
     // optional and defaults to absent, so a generation built before that producer ran still parses.
     /** Lanes published by the Academy lane endpoint, as display labels ("Jungle"). */
     val academyLanes: List<String> = emptyList(),

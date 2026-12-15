@@ -23,7 +23,7 @@ upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (ap
 
 Two hard boundaries:
 
-- **Producers never run on the device, and the device never calls a third-party API.** The runtime network clients are the account gate (`DatasetAuthClient` → Supabase Auth) and `DatasetUpdater` → `PrivateDatasetInstaller`, which asks the project's own Edge function for the active generation and fetches every file from it with the account's session token. There is no public dataset URL in the client: `scripts/tests/test_sync_cdn_assets.py` fails the build if one reappears.
+- **Producers never run on the device, and the device never calls a third-party API.** The runtime network clients are the account gate (`DatasetAuthClient` → Supabase Auth) and `DatasetUpdater` → `PrivateDatasetInstaller`, which asks the project's own Edge function for the active generation and fetches every file from it with the account's session token. There is no public dataset URL in the client: `support/scripts/tests/test_sync_cdn_assets.py` fails the build if one reappears.
 - **All data is immutable after load.** `AssetGameDataRepository` publishes one `GameDataSnapshot`; the activity passes that captured snapshot into screens and the service uses the shared repository for launch-time guide validation. `GameData` remains a compatibility facade, not a production screen/service data source.
 
 ## 2. Repository map
@@ -79,25 +79,38 @@ app/
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
   src/test/                     62 JVM test files, 425 test methods (JUnit 4 + Robolectric)
-scripts/                        Python 3 stdlib pipeline steps (`python3 -m scripts.<group>.<module>`) and their libraries; see scripts/readme.md
-  datasets/                     Rone client/helpers, capture, producers, attribution
-  delivery/                     Public JSON sync, private datasets, Edge Function bundle/deploy
-  validation/                   Asset/attribution validation
-  security/                     Hardening lanes and APK checks
-  ci/                           Storage-free CI summary
-  probes/                       Explicit live probes (not offline test discovery)
-  legacy/                       Historical migration/public mirror (not automated)
-  tests/                        Offline unit and contract tests
-  testdata/                     Shared contract vectors, fixtures, JNI stub
+support/                        everything that is not the app: the pipeline, the backend
+                                sources and the captured API set (a package, so every step is a
+                                module path: `python3 -m support.scripts.<group>.<module>`)
+  scripts/                      Python 3 stdlib pipeline steps and their libraries; see
+                                support/scripts/readme.md
+    datasets/                   Rone client/helpers, capture, producers, attribution
+    delivery/                   Public JSON sync, private datasets, Edge Function bundle/deploy
+    validation/                 Asset/attribution validation
+    security/                   Hardening lanes and APK checks
+    ci/                         Storage-free CI summary
+    probes/                     Explicit live probes (not offline test discovery)
+    legacy/                     Historical migration/public mirror (not automated)
+    tests/                      Offline unit and contract tests
+    testdata/                   Shared contract vectors, fixtures, JNI stub
+  supabase/                     the backend as Supabase reads it: functions/ (Edge functions in
+                                TypeScript + Deno), migrations/ (SQL), and the function tests run by
+                                supabase.yml
+  test/                         captured Rone API responses for study — see support/test/README.md
 .github/workflows/              release.yml (assets > ci > build > release: data refresh + app build;
                                 publishes a release only with the upload key, and no dataset
                                 mirror) and supabase.yml (edge-function tests on push/PR under
-                                supabase/functions/**, plus the dispatch-only deployed-function
+                                support/supabase/functions/**, plus the dispatch-only deployed-function
                                 drift check, access test, publisher probe and dataset
                                 publish/rollback)
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
-test/                           captured Rone API responses for study — see test/README.md
 ```
+
+`support/` is a Python package (`support/__init__.py`), which is what makes every pipeline step a
+module path — `python3 -m support.scripts.security.asset_digests` — and what lets a test import
+`support.scripts.security.pin_signer` without a `sys.path` dance. Moving it one level down moved the
+`parents[N]` chains with it; the offline suite (662 tests) and the Kotlin contract test both locate
+their fixtures through it, so a stale path fails a test rather than a build.
 
 ## 3. Startup and data loading
 
@@ -137,7 +150,7 @@ The transfer itself is `PrivateDatasetInstaller` + `DatasetApiClient`: the manif
 
 | Suite | Command | Covers |
 |---|---|---|
-| Python | `python3 -m unittest discover -s scripts/tests -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, the dataset-sync library, hardening gate |
+| Python | `python3 -m unittest discover -s support/scripts/tests -t . -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, the dataset-sync library, hardening gate |
 | Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 48 files, 307 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
@@ -146,14 +159,14 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 
 | To change… | Touch | Also |
 |---|---|---|
-| A dataset's shape | producer stage in `scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `scripts/validation/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
+| A dataset's shape | producer stage in `support/scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `support/scripts/validation/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
 | A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, `JsonLoader` | never make it required for the first release; the public mirror is retired, so nothing else republishes it |
 | A screen's layout | the screen file and its `<Feature>Sections.kt` sibling, shared components in `components/` or `screens/AcademyComponents.kt` | keep test tags; keep absent-safe rendering |
 | A tier / status / recipe rule | `ui/model/HeroTier.kt` or `CatalogStatus.kt`, the readers in `JsonLoader.kt`, the call sites that read `tierValue` / `statusValue` / `recipeTierValue` | `TypedDataContractTest` parity assertions; never invent a band or an availability the producer did not publish |
 | A destination or a tab | `ui/navigation/AppRoute.kt`, `AppNavHost.kt`, `AppNavigator.kt`, `AppNavigationState.kt`, `AppShell.kt` | `AppStateAndNavigationTest`, `AppNavigationStateTest`, `AppShellTest`; keep the `nav_tab_*` tags |
 | An icon | `ui/icons/AppIcons.kt` | update [`icons.md`](icons.md) |
 | The overlay | `ui/widgets/*`, `WidgetOverlayService`, `FloatingGuideSettings` | `FloatingGuideTest`, `GuideCardLayoutTest`, `WidgetModeLayoutTest` |
-| Hardening | `security/*`, `app/build.gradle.kts`, `scripts/security/hardening_lanes.py` | [`hardening.md`](hardening.md) lane table |
+| Hardening | `security/*`, `app/build.gradle.kts`, `support/scripts/security/hardening_lanes.py` | [`hardening.md`](hardening.md) lane table |
 | CI / release | `.github/workflows/release.yml` | [`pipeline.md`](pipeline.md), [`setup.md`](setup.md) |
 
 ## 8. Known implementation boundaries

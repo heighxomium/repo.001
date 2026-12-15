@@ -300,7 +300,7 @@ internal object JsonLoader {
 
     /**
      * Read `heroes/ranking.json` -> `rankings.heroes[]`. Returns an empty block when the file
-     * has no rankings (a generation produced before scripts/datasets/build_hero_rankings.py ran) or when
+     * has no rankings (a generation produced before support/scripts/datasets/build_hero_rankings.py ran) or when
      * it cannot be parsed: the tier snapshot parsed by [loadHeroes] then stays authoritative,
      * which is the documented fallback rather than a crash. Since schema v2 the producer folds
      * the block's rows into the snapshot's `heroes[]`, so a block with `generatedAt` but no
@@ -444,7 +444,7 @@ internal object JsonLoader {
                             lore = o.optStr("lore"),
                             loreFirstParagraph = o.optStrNonBlank("loreFirstParagraph", o.optStr("lore")),
                             tierUpdated = o.optStr("tierUpdated"), tierSource = o.optStr("tierSource"),
-                            // Schema v2 ranking rows: scripts/datasets/build_hero_rankings.py folds the
+                            // Schema v2 ranking rows: support/scripts/datasets/build_hero_rankings.py folds the
                             // Rone `rankings` block's rows into the tier snapshot, so the rank
                             // fields ride on the row itself (0/false = no ranking coverage).
                             metaScore = o.optDouble("score", 0.0).toFloat(),
@@ -479,7 +479,7 @@ internal object JsonLoader {
                 }.onFailure { diagnostics.recordRecordFailure(HEROES_CATALOG, "index $i", it) }
             }
             // heroes/ranking.json also carries the generated Rone `rankings` block (produced by
-            // scripts/datasets/build_hero_rankings.py). Overlay it by id: it is fresher than the bundled
+            // support/scripts/datasets/build_hero_rankings.py). Overlay it by id: it is fresher than the bundled
             // tier snapshot and adds the composite score/rank the snapshot does not have. When it
             // is absent — a generation downloaded before that producer ran — the snapshot stands.
             val rankings = loadRoneRankings(context, diagnostics)

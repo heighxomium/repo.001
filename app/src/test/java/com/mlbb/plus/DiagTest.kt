@@ -17,7 +17,7 @@ import org.robolectric.shadows.ShadowLog
  * built when it is going to be written.
  *
  * The release half of this — that `Log.v`/`Log.d` are gone from a release APK — is a proguard rule
- * and can only be proved by a release build; `scripts/tests/test_diag_logging.py` pins the rule's
+ * and can only be proved by a release build; `support/scripts/tests/test_diag_logging.py` pins the rule's
  * shape, and `docs/main/hardening.md` says where the proof lives.
  */
 @RunWith(RobolectricTestRunner::class)

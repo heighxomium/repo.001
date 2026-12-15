@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 /**
  * The Kotlin half of the cross-language contract suite (docs/temp/temp.rep.1212.md#archive-private-dataset-contract).
  *
- * The vectors are NOT duplicated here: the same `scripts/testdata/private-dataset/contract.json`
+ * The vectors are NOT duplicated here: the same `support/scripts/testdata/private-dataset/contract.json`
  * and `manifest.json` drive the Python and the TypeScript suites, so a rule that one language
  * relaxes shows up as a failure in this test rather than as an Android client that accepts a
  * manifest the backend would never have produced.
@@ -37,16 +37,16 @@ class PrivateDatasetContractTest {
             File(".."),
             File("../..")
         )
-        candidates.firstOrNull { File(it, "scripts/testdata/private-dataset/contract.json").isFile }
-            ?: error("Could not locate scripts/testdata/private-dataset/contract.json")
+        candidates.firstOrNull { File(it, "support/scripts/testdata/private-dataset/contract.json").isFile }
+            ?: error("Could not locate support/scripts/testdata/private-dataset/contract.json")
     }
 
     private val contract: JSONObject by lazy {
-        JSONObject(File(root, "scripts/testdata/private-dataset/contract.json").readText())
+        JSONObject(File(root, "support/scripts/testdata/private-dataset/contract.json").readText())
     }
 
     private val manifestJson: JSONObject by lazy {
-        JSONObject(File(root, "scripts/testdata/private-dataset/contract.json").readText())
+        JSONObject(File(root, "support/scripts/testdata/private-dataset/contract.json").readText())
             .getJSONObject("manifest")
     }
 
@@ -112,7 +112,7 @@ class PrivateDatasetContractTest {
     @Test
     fun theSharedManifestParsesAndRoundTrips() {
         val expected = manifestJson
-        val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
+        val body = File(root, "support/scripts/testdata/private-dataset/manifest.json").readText()
         val manifest = PrivateDatasetContract.parseManifest(body, expected.getString("generation"))
         assertEquals(expected.getString("generation"), manifest.generation)
         assertEquals(expected.getInt("file_count"), manifest.entries.size)
@@ -126,7 +126,7 @@ class PrivateDatasetContractTest {
     @Test
     fun manifestRequiresTheExactExpectedSet() {
         val expected = manifestJson
-        val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
+        val body = File(root, "support/scripts/testdata/private-dataset/manifest.json").readText()
         val manifest = PrivateDatasetContract.parseManifest(body)
         val paths = manifest.entries.map { it.path }
         PrivateDatasetContract.requireExactSet(manifest, paths)
@@ -148,7 +148,7 @@ class PrivateDatasetContractTest {
 
     @Test
     fun aManifestForAnotherGenerationIsRefused() {
-        val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
+        val body = File(root, "support/scripts/testdata/private-dataset/manifest.json").readText()
         assertViolation("pinned generation mismatch") {
             PrivateDatasetContract.parseManifest(body, "g-ffffffffffffffffffffffffffffffff")
         }
@@ -156,7 +156,7 @@ class PrivateDatasetContractTest {
 
     @Test
     fun everyMalformedManifestShapeIsRefused() {
-        val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
+        val body = File(root, "support/scripts/testdata/private-dataset/manifest.json").readText()
         val valid = JSONObject(body)
         val cases = listOf(
             "unknown top-level key" to JSONObject(valid.toString()).put("extra", 1),
@@ -203,7 +203,7 @@ class PrivateDatasetContractTest {
 
     @Test
     fun manifestOverTheByteBudgetIsRefusedBeforeParsing() {
-        val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
+        val body = File(root, "support/scripts/testdata/private-dataset/manifest.json").readText()
         // Comfortably past the bound without allocating megabytes in a unit test.
         val oversized = body + " ".repeat(PrivateDatasetContract.MAX_MANIFEST_BYTES + 1)
         assertViolation("oversized manifest") { PrivateDatasetContract.parseManifest(oversized) }
@@ -223,10 +223,10 @@ class PrivateDatasetContractTest {
 
     @Test
     fun fixtureFilesMatchTheirRecordedDigests() {
-        val body = File(root, "scripts/testdata/private-dataset/manifest.json").readText()
+        val body = File(root, "support/scripts/testdata/private-dataset/manifest.json").readText()
         val manifest = PrivateDatasetContract.parseManifest(body)
         manifest.entries.forEach { entry ->
-            val file = File(root, "scripts/testdata/private-dataset/fixtures/${entry.path}")
+            val file = File(root, "support/scripts/testdata/private-dataset/fixtures/${entry.path}")
             assertTrue("${entry.path} is missing", file.isFile)
             assertEquals("${entry.path} size", entry.size, file.length())
             assertEquals(

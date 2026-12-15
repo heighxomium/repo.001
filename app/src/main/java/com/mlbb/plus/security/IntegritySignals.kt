@@ -53,7 +53,7 @@ object IntegritySignals {
      *
      * This reads the package manager's record, not [BuildConfig.DEBUG]: a rebuilt APK
      * that flips the flag to attach a debugger shows up here even though its own build
-     * config claims otherwise. The release gate (`scripts/security/hardening_lanes.py`) checks
+     * config claims otherwise. The release gate (`support/scripts/security/hardening_lanes.py`) checks
      * the same flag with apkanalyzer before an APK is published.
      */
     fun isDebuggable(context: Context): Boolean = runCatching {

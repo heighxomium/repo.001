@@ -1,4 +1,4 @@
-# Ruff config for the Python producers, validators and tests in scripts/.
+# Ruff config for the Python producers, validators and tests in support/scripts/.
 #
 # House conventions encoded here: stdlib-only modules, type hints on public functions,
 # `logging` in producers, and `print` only where stdout *is* the report contract
@@ -30,11 +30,11 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-# Tests bootstrap sys.path to <repo root> before importing `scripts.*`. That import has to
+# Tests bootstrap sys.path to <repo root> before importing `support.scripts.*`. That import has to
 # stay below the bootstrap, so E402 is structural here, not sloppy ordering.
-"scripts/probes/*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
-"scripts/tests/test_*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
+"support/scripts/probes/*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
+"support/scripts/tests/test_*.py" = ["B017", "BLE001", "PLW1510", "RUF012", "E402"]
 
 
 [lint.isort]
-known-first-party = ["scripts", "rone_assets"]
+known-first-party = ["support", "rone_assets"]

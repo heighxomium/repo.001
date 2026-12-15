@@ -14,7 +14,7 @@ name: Supabase
 #
 # Triggers
 #
-#   push / pull_request   edge-tests only, and only when supabase/functions/** changed
+#   push / pull_request   edge-tests only, and only when support/supabase/functions/** changed
 #   workflow_dispatch     the job the `task` input names, whatever the other jobs are doing
 #
 # Everything that writes to the live project is dispatch-only. Three of these jobs either
@@ -38,11 +38,11 @@ name: Supabase
 on:
   push:
     paths:
-      - 'supabase/functions/**'
+      - 'support/supabase/functions/**'
       - '.github/workflows/supabase.yml'
   pull_request:
     paths:
-      - 'supabase/functions/**'
+      - 'support/supabase/functions/**'
       - '.github/workflows/supabase.yml'
   workflow_dispatch:
     inputs:
@@ -101,7 +101,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test edge functions
-        run: node --experimental-strip-types --test supabase/functions/tests/*.test.mjs
+        run: node --experimental-strip-types --test support/supabase/functions/tests/*.test.mjs
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -113,12 +113,12 @@ jobs:
       - name: Install esbuild
         run: npm install -g esbuild
       - name: Build the private dataset function bundle
-        run: python3 -m scripts.delivery.deploy_private_dataset
+        run: python3 -m support.scripts.delivery.deploy_private_dataset
       - name: Confirm the bundle is byte-stable
         run: |
           sha256sum build/private-dataset/dataset-delivery.ts
           cp build/private-dataset/dataset-delivery.ts /tmp/first-bundle.ts
-          python3 -m scripts.delivery.deploy_private_dataset
+          python3 -m support.scripts.delivery.deploy_private_dataset
           cmp /tmp/first-bundle.ts build/private-dataset/dataset-delivery.ts
 
   # ---------------------------------------------------------------------------
@@ -150,7 +150,7 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           set +e
-          output=$(python3 -m scripts.delivery.deploy_private_dataset 2>&1)
+          output=$(python3 -m support.scripts.delivery.deploy_private_dataset 2>&1)
           status=$?
           printf '%s\n' "$output"
           if [ "$status" -ne 0 ]; then
@@ -186,7 +186,7 @@ jobs:
           TEST_APPROVED_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           TEST_UNAPPROVED_EMAIL: heighxomium@gmail.com
           TEST_UNAPPROVED_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-        run: PROBE=access python3 -m scripts.probes.storage_probes
+        run: PROBE=access python3 -m support.scripts.probes.storage_probes
 
   # ---------------------------------------------------------------------------
   # The storage side, proved with synthetic objects only. Dispatch-only because it writes to
@@ -206,7 +206,7 @@ jobs:
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: PROBE=publisher python3 -m scripts.probes.storage_probes
+        run: PROBE=publisher python3 -m support.scripts.probes.storage_probes
       - name: Probe synthetic generation staging and cleanup
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -214,7 +214,7 @@ jobs:
         # always retrievable; the step still fails on the probe's exit code.
         run: |
           set -o pipefail
-          PROBE=staging python3 -m scripts.probes.storage_probes 2>&1 | tee "$RUNNER_TEMP/staging-probe.log"
+          PROBE=staging python3 -m support.scripts.probes.storage_probes 2>&1 | tee "$RUNNER_TEMP/staging-probe.log"
 
       - name: Summarise the staging probe
         if: always()
@@ -238,7 +238,7 @@ jobs:
       - name: Probe the delivery endpoint's refusals
         env:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: PROBE=endpoint python3 -m scripts.probes.delivery_probes
+        run: PROBE=endpoint python3 -m support.scripts.probes.delivery_probes
 
   # ---------------------------------------------------------------------------
   # The dataset generation. `publish-inspect` is read-only and prints the epoch the publish
@@ -265,8 +265,8 @@ jobs:
 
       - name: Validate the tree before touching the backend
         run: |
-          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
-          python3 -m scripts.validation.validate_assets
+          python3 -m unittest discover -s support/scripts/tests -t . -p 'test_*.py'
+          python3 -m support.scripts.validation.validate_assets
 
       - name: Read the active generation epoch
         if: ${{ inputs.task == 'publish-inspect' }}
@@ -276,7 +276,7 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          PUBLISH_MODE=inspect python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+          PUBLISH_MODE=inspect python3 -m support.scripts.delivery.private_dataset_publish 2>&1 \
             | tee "$RUNNER_TEMP/inspect.log" || status=$?
           {
             echo "### Active generation"
@@ -320,7 +320,7 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+          python3 -m support.scripts.delivery.private_dataset_publish 2>&1 \
             | tee "$RUNNER_TEMP/publish.log" || status=$?
           {
             echo "### Published generation"
@@ -357,7 +357,7 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          python3 -m scripts.delivery.private_dataset_publish 2>&1 \
+          python3 -m support.scripts.delivery.private_dataset_publish 2>&1 \
             | tee "$RUNNER_TEMP/rollback.log" || status=$?
           {
             echo "### Rollback"
@@ -379,7 +379,7 @@ jobs:
         if: ${{ inputs.task == 'publish' }}
         env:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: PROBE=endpoint python3 -m scripts.probes.delivery_probes
+        run: PROBE=endpoint python3 -m support.scripts.probes.delivery_probes
 
       # A generation is not published until a client can actually fetch it. This walks the same
       # three routes the app uses -- /access, /manifest, /file -- and compares every byte against
@@ -402,7 +402,7 @@ jobs:
           LIVE_SWEEP_STRICT: "1"
         run: |
           status=0
-          PROBE=live python3 -m scripts.probes.delivery_probes 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
+          PROBE=live python3 -m support.scripts.probes.delivery_probes 2>&1 | tee "$RUNNER_TEMP/live.log" || status=$?
           # Raw logs are not always retrievable, so the verdict also goes out as an annotation.
           verdict=$(grep -E '^(PASS|SKIP|FAIL)' "$RUNNER_TEMP/live.log" | tail -n 6 || true)
           while IFS= read -r line; do

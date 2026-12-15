@@ -68,7 +68,7 @@ class GameDataSnapshotTest {
      * map and the game, not about a lane — and the overlay reads them per lane, so a drift
      * changes what the tracker counts depending on the role the player picked. Four lanes
      * carried the pre-audit cap of 3 against Roam's audited 4 until 2026-12-09. This is the
-     * app-side twin of the guide shared-facts rule in scripts/validation/validate_assets.py.
+     * app-side twin of the guide shared-facts rule in support/scripts/validation/validate_assets.py.
      */
     @Test
     fun everyLaneGuideAgreesOnTheSharedObjectiveAndSpellFacts() {

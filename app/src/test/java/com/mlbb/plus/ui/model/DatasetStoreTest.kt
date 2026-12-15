@@ -27,7 +27,7 @@ class DatasetStoreTest {
         // app fetched dataset bytes from a public CDN with no authentication
         // (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4). All of that is gone: the only dataset
         // source now is the authenticated PrivateDatasetInstaller. This test states the invariant
-        // for the store itself; scripts/tests/test_sync_cdn_assets.py asserts it for every client
+        // for the store itself; support/scripts/tests/test_sync_cdn_assets.py asserts it for every client
         // source file, so a reintroduced public route fails the build in Python as well.
         val source = java.io.File(
             "src/main/java/com/mlbb/plus/ui/model/DatasetStore.kt"

@@ -93,7 +93,7 @@
          "API source" link that opens that section. Owner decision 2026-12-11; docs/main/
          links.md §4 records how this diverges from the "visible credit wherever its data
          is shown" reading of Rone's hosted-API terms.
-         The credit sentence is RONE_ATTRIBUTION in scripts/datasets/rone_assets.py, which the
+         The credit sentence is RONE_ATTRIBUTION in support/scripts/datasets/rone_assets.py, which the
          producers stamp into the datasets' own attribution fields; validate_assets.py
          fails if settings_data_sources_credit drifts from it. -->
     <string name="api_source_link">API source</string>

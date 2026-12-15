@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
  * The media-icon path convention (docs/main/data.md "Media datasets"): the
  * datasets carry only ids, and each model derives its bundled icon path from
  * them. Unpublished ids (0) must stay null-safe so a generation built before
- * scripts/datasets/build_image_assets.py ran renders with the tinted-tile fallback.
+ * support/scripts/datasets/build_image_assets.py ran renders with the tinted-tile fallback.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])

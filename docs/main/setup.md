@@ -9,7 +9,7 @@
 | NDK | 27.2.12479018 | builds `libsentinel.so` (pinned in `app/build.gradle.kts` and in CI) |
 | CMake | 3.22.1 | same |
 | Gradle | 9.3.1 | via the committed wrapper (`./gradlew`) — do not use a system Gradle |
-| Python | 3.12, standard library only | `scripts/` producers, validator, tooling tests (not needed to build the APK) |
+| Python | 3.12, standard library only | `support/scripts/` producers, validator, tooling tests (not needed to build the APK) |
 | `apkanalyzer` (cmdline-tools) | latest | optional; `hardening_lanes.py` skips the `debuggable` check without it |
 
 Android Studio (any release that supports AGP 9.1) or the command line both work. `local.properties` must point at the SDK (`sdk.dir=…`); it is git-ignored. `gradle.properties` sets `-Xmx4g`, parallel execution, configuration cache and 4 workers — lower them on a small machine.
@@ -45,7 +45,7 @@ The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2
 | `KEYSTORE_PATH` | path to the upload keystore; when unset the build signs with the **committed test key** `app/keystore/mlbb-test-release.jks` (password and alias `mlbb-test`, public on purpose) |
 | `STORE_PASSWORD`, `KEY_PASSWORD` | keystore and key passwords |
 | `KEY_ALIAS` | defaults to `upload` |
-| `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. `python3 -m scripts.security.pin_signer` derives it from `KEYSTORE_PATH`/`STORE_PASSWORD`/`KEY_ALIAS` when the variable is absent and writes it to `$GITHUB_ENV`, so CI never needs `keytool` invoked by hand; the variable itself always wins and is the only correct source for a Play-signed build (see [`hardening.md` §1](hardening.md#pinning-the-expected-signer)) |
+| `EXPECTED_CERT_SHA256` | the SHA-256 of the certificate the app expects to be *installed* with, baked into `BuildConfig.EXPECTED_CERT_SHA256` and into the native sentinel; `UNPINNED` when unset. `python3 -m support.scripts.security.pin_signer` derives it from `KEYSTORE_PATH`/`STORE_PASSWORD`/`KEY_ALIAS` when the variable is absent and writes it to `$GITHUB_ENV`, so CI never needs `keytool` invoked by hand; the variable itself always wins and is the only correct source for a Play-signed build (see [`hardening.md` §1](hardening.md#pinning-the-expected-signer)) |
 
 Behaviour that follows from these: a local build signed with the test key reads **Test-signed build** in Settings (`INTERNAL_TEST_CERT_SHA256` is derived from the committed test keystore at configuration time); a pinned build whose installed certificate differs reads **Modified copy** and crashes at launch; an unpinned build only refuses a renamed package. The legacy `release.yml` release job is gone; its replacement is the `release` stage, which refuses to run without the upload keystore (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`), pins the signer from that keystore when `EXPECTED_CERT_SHA256` is unset, and re-runs the hardening gate on the exact bytes it uploads. It never signs with the committed test key. Stages are dispatchable independently, and a publish additionally waits for the `build` stage on the same commit to pass (2026-12-15) — but what it publishes is still proved inside it: keystore refusal, its own rebuild, its own verifier ([`pipeline.md` §2](pipeline.md#2-running-a-refresh)). Local builds can still use `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`; absent overrides, local release builds use the public test key. Never distribute that key as a production identity. Existing remote secrets were not changed.
 
@@ -77,14 +77,14 @@ These commands build locally; signing still uses the documented local test-key f
 ## 4. Verify
 
 ```bash
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, dataset-sync library, sentinel
-python3 -m scripts.validation.validate_assets            # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
+python3 -m unittest discover -s support/scripts/tests -t . -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, dataset-sync library, sentinel
+python3 -m support.scripts.validation.validate_assets            # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
 ./gradlew :app:testDebugUnitTest                         # 425 JVM test methods in 62 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
 python3 -c "from scripts.security.hardening_lanes import list_lanes; list_lanes()"   # lane table
-python3 -m scripts.security.hardening_lanes              # verify the release APK (uses the mapping/report if present)
-python3 -m scripts.security.asset_digests                # bundled assets still match integrity/bundled.sha256
-ASSET_DIGESTS_WRITE=1 python3 -m scripts.security.asset_digests   # regenerate that manifest after a data change
+python3 -m support.scripts.security.hardening_lanes              # verify the release APK (uses the mapping/report if present)
+python3 -m support.scripts.security.asset_digests                # bundled assets still match integrity/bundled.sha256
+ASSET_DIGESTS_WRITE=1 python3 -m support.scripts.security.asset_digests   # regenerate that manifest after a data change
 ```
 
 The two Gradle gates need a JDK, and `ruff` needs installing (`python3 -m venv` + `pip install ruff==0.17.6`; PEP 668 only blocks system-wide installs). Both are cheap to run and both have caught real regressions, so neither should be skipped where the environment allows it — [`TD-010`](../temp/history.md#archive-technical-decisions) records how a check that cannot run is reported instead.
@@ -120,7 +120,7 @@ duration, plus the outcome, and **Copy log** puts it on the clipboard. The last 
 screen (rotation, retry, restart), because the report is written after the failure.
 
 There is no public URL in this path: the request carries the account's own session token, the server
-refuses unsigned and unapproved callers, and a guard in `scripts/tests/test_sync_cdn_assets.py` fails
+refuses unsigned and unapproved callers, and a guard in `support/scripts/tests/test_sync_cdn_assets.py` fails
 the build if an unauthenticated dataset URL reappears in the app
 ([`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)).
 
@@ -160,6 +160,13 @@ be treated as a credential. Moving to an `https://` App Link (a served `assetlin
 verified host) is the upgrade path; nothing in the app assumes the scheme beyond the constant
 `RECOVERY_REDIRECT` and the manifest filter.
 
+**Where the backend lives.** The Edge functions and the SQL migrations are `support/supabase/functions/`
+and `support/supabase/migrations/` — not a root `supabase/`. Nothing here calls the Supabase CLI
+(deploying is `python3 -m support.scripts.delivery.deploy_private_dataset`, which bundles the function
+and calls the Management API), but a laptop that does wants `supabase --workdir support …`, because
+the CLI looks for `./supabase` in the current directory. `support/supabase/README.md` says the same
+thing next to the code.
+
 **Email confirmation.** The project currently runs with `mailer_autoconfirm` on, so sign-up returns a
 session and no confirmation is required. The client still understands the other configuration: a
 sign-in rejected with `email_not_confirmed`, or a sign-up answered without a session, becomes
@@ -167,7 +174,7 @@ sign-in rejected with `email_not_confirmed`, or a sign-up answered without a ses
 (`POST /auth/v1/resend`). Turning autoconfirm off needs no app change, only mail delivery.
 
 **Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
-(`supabase/functions/account/`) with the session token. The function asks Auth who that token belongs
+(`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs
 to and deletes only that id through the admin API; the service-role key never leaves the server, and
 there is no id in the request for a caller to substitute. Deleting the auth user cascades to
 `dataset_access_approvals` and `dataset_access_test_phase`, so no approval outlives the account. The

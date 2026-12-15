@@ -6,8 +6,8 @@ import java.security.MessageDigest
 /**
  * The client's copy of the private dataset contract, schema 1.
  *
- * Mirrors `scripts/delivery/private_dataset_contract.py` and `supabase/functions/_shared/contract.ts`.
- * [PrivateDatasetContractTest] loads `scripts/testdata/private-dataset/contract.json` from the
+ * Mirrors `support/scripts/delivery/private_dataset_contract.py` and `support/supabase/functions/_shared/contract.ts`.
+ * [PrivateDatasetContractTest] loads `support/scripts/testdata/private-dataset/contract.json` from the
  * repository and asserts this file agrees with the same vectors the other two languages do, so a
  * drift between client, publisher and backend fails a test instead of failing an install.
  *
@@ -27,7 +27,7 @@ internal object PrivateDatasetContract {
     const val MAX_RESPONSE_BYTES = 256 * 1024
 
     /**
-     * The generation id pattern exactly as `scripts/testdata/private-dataset/contract.json` spells
+     * The generation id pattern exactly as `support/scripts/testdata/private-dataset/contract.json` spells
      * it, so the vectors can assert it character for character against the Python and TypeScript
      * copies. The anchors are part of the contract text; [Regex] applies them through `matches`.
      */
@@ -163,7 +163,7 @@ internal object PrivateDatasetContract {
      * The install set. A generation is only installable when it is EXACTLY this set: no missing,
      * extra or duplicate path (contract §8.1, and the plan's "reject rather than install a
      * partial set" rule). [expected] is `DatasetStore.allPaths`, which
-     * scripts/validation/validate_assets.py already pins against the bundled assets.
+     * support/scripts/validation/validate_assets.py already pins against the bundled assets.
      */
     fun requireExactSet(manifest: Manifest, expected: Collection<String>) {
         val actual = manifest.entries.map { it.path }

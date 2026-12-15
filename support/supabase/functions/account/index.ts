@@ -10,8 +10,8 @@
 // request body and no way for a caller to name someone else's account: the only id used is the one
 // the token proved.
 //
-// Deleting the auth user cascades to every row keyed on it (`dataset_access_approvals`,
-// `dataset_access_test_phase`), so approval state cannot outlive the account. A 404 from the admin
+// Deleting the auth user cascades to its `dataset_access_approvals` row, so approval state
+// cannot outlive the account. A 404 from the admin
 // API means the account is already gone, which is the same end state, so it answers 200: the call
 // is idempotent and a retry after a dropped response cannot fail forever.
 //

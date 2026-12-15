@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.model
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -264,15 +265,30 @@ class DatasetStoreTest {
     }
 
     @Test
-    fun olderRemoteDatasetIsRejectedBeforeInstall() {
-        val older = bundledDatasetBytes().toMutableMap()
-        val roam = org.json.JSONObject(older.getValue("guides/roam/meta.json").toString(Charsets.UTF_8))
-        roam.getJSONObject("meta").put("updated", "2020-01-01")
-        older["guides/roam/meta.json"] = roam.toString().toByteArray()
+    fun rollbackCanReplaceNewerInstalledGenerationWhenNotOlderThanBundle() {
+        val path = "guides/roam/meta.json"
+        fun generation(date: String) = bundledDatasetBytes().toMutableMap().apply {
+            val meta = org.json.JSONObject(getValue(path).toString(Charsets.UTF_8))
+            meta.getJSONObject("meta").put("updated", date)
+            put(path, meta.toString().toByteArray())
+        }
+        val newer = generation("2099-01-01")
+        val previous = generation("2098-01-01")
+        assertEquals(newer.getValue(path).size, previous.getValue(path).size)
+        fun pinActiveFileTime() {
+            val root = File(app.filesDir, "mlbb-datasets")
+            val active = File(root, "active-generation").readText().trim()
+            assertTrue(File(root, "$active/$path").setLastModified(1_700_000_000_000L))
+        }
+        DatasetStore.installGeneration(app, newer)
+        pinActiveFileTime()
+        assertEquals("2099-01-01", DatasetStore.versionStatuses(app).single { it.fileName == "roam_guide.json" }.updated)
 
-        runCatching { DatasetStore.requireNotOlderThanInstalled(app, older) }
-            .onSuccess { error("A dated source rollback must be rejected.") }
-        assertTrue(DatasetStore.versionStatuses(app).none { it.isDownloadedOverride })
+        DatasetStore.installGeneration(app, previous)
+        pinActiveFileTime() // same length and timestamp must still miss the status cache
+        val rolledBack = DatasetStore.versionStatuses(app).single { it.fileName == "roam_guide.json" }
+        assertTrue(rolledBack.isDownloadedOverride)
+        assertEquals("2098-01-01", rolledBack.updated)
     }
 
     @Test

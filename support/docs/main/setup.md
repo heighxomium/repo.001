@@ -176,7 +176,7 @@ sign-in rejected with `email_not_confirmed`, or a sign-up answered without a ses
 (`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs
 to and deletes only that id through the admin API; the service-role key never leaves the server, and
 there is no id in the request for a caller to substitute. Deleting the auth user cascades to
-`dataset_access_approvals` and `dataset_access_test_phase`, so no approval outlives the account. The
+`dataset_access_approvals`, so no approval outlives the account. The
 app erases the downloaded dataset **only after** the server answers; a failure says nothing was
 removed and leaves the device as it was. A 404 from the admin API (account already gone) answers
 `deleted`, so a retry after a dropped response is not a permanent failure.

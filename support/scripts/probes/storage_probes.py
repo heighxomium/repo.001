@@ -19,7 +19,7 @@ credential attached.
 
 ``access``     download ``default/test.txt`` as an approved, an unapproved and an unsigned caller,
                and (with ``TEST_ACCESS_STATE``) re-use one session across a revocation, compare
-               cache behaviour, or probe the retired ``dataset-test-download`` function. Needs
+               cache behaviour. Needs
                ``SUPABASE_URL``, ``SUPABASE_PUBLISHABLE_KEY`` and both test accounts.
 
 Usage::
@@ -439,111 +439,14 @@ def test_cache_diagnostics(config: Config, approved: str) -> None:
     raise ProbeFailure("No fresh-session denial within ten minutes. Restore approval and verify revocation.")
 
 
-def function_download(config: Config, token: str | None) -> tuple[int, bytes]:
-    headers = {"apikey": config.publishable_key, "Cache-Control": "no-cache"}
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    return request(config.url + "/functions/v1/dataset-test-download", headers)
-
-
-def test_function(config: Config, approved: str, mode: str) -> None:
-    unapproved = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
-    for label, token, expected in (("approved", approved, 200), ("unapproved", unapproved, 403),
-                                   ("unsigned-in", None, 401)):
-        status, body = function_download(config, token)
-        if status != expected or (expected == 200 and not body):
-            raise ProbeFailure(f"Function {label} check failed (HTTP {status}, expected {expected}).")
-        print(f"PASS function {label}: HTTP {status}", flush=True)
-    # Cache hits may survive policy removal. A fresh query gives an additional control,
-    # not proof that every prior URL or cached response is inaccessible.
-    for label, cache_bust in (("direct same URL", False), ("direct cache-busted", True)):
-        status, body = download(config, approved, cache_bust=cache_bust)
-        if status == 200 and body:
-            print(f"WARNING {label}: still accessible (HTTP 200); bypass is not closed.", flush=True)
-        elif clearly_denied(status, body) and status != 401:
-            print(f"PASS {label}: denied (HTTP {status}); cached URLs may differ.", flush=True)
-        else:
-            raise ProbeFailure(f"Unexpected direct Storage response (HTTP {status}).")
-    if mode == "function_approved":
-        return
-    expiry = token_expiry(approved)
-    if expiry <= time.time() + 60:
-        raise ProbeFailure("Session expires too soon to test revocation.")
-    print("READY: Revoke approval now; function requests will reuse the SAME session.", flush=True)
-    started = time.monotonic()
-    while time.monotonic() - started < 600:
-        time.sleep(5)
-        if time.time() + 10 >= expiry:
-            raise ProbeFailure("Session is expiring; revocation result is inconclusive.")
-        status, body = function_download(config, approved)
-        if status == 403:
-            print(f"PASS function same-session revocation: HTTP 403 after {int(time.monotonic() - started)} seconds.",
-                  flush=True)
-            print("Restore approval, then rerun function_approved.", flush=True)
-            return
-        if status != 200 or not body:
-            raise ProbeFailure(f"Function revocation result inconclusive (HTTP {status}).")
-    raise ProbeFailure("Timed out waiting for function denial. Restore approval.")
-
-
-def access_response(config: Config, token: str | None) -> tuple[int, str]:
-    headers = {"apikey": config.publishable_key, "Cache-Control": "no-cache"}
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    status, body = request(config.url + "/functions/v1/dataset-access", headers)
-    try:
-        value = json.loads(body).get("status")
-    except (ValueError, AttributeError, TypeError):
-        raise ProbeFailure("Access endpoint returned invalid JSON.") from None
-    if not isinstance(value, str):
-        raise ProbeFailure("Access endpoint returned an invalid status.")
-    return status, value
-
-
-def test_access_endpoint(config: Config, approved: str, mode: str) -> None:
-    unapproved = sign_in(config, config.unapproved_email, config.unapproved_password, "Unapproved user")
-    for label, token, expected in (
-        ("approved", approved, (200, "approved")),
-        ("unapproved", unapproved, (403, "not_approved")),
-        ("unsigned-in", None, (401, "unauthorized")),
-    ):
-        if access_response(config, token) != expected:
-            raise ProbeFailure(f"Access endpoint {label} check failed.")
-        print(f"PASS access {label}: HTTP {expected[0]}", flush=True)
-    if mode == "access_approved":
-        return
-    expiry = token_expiry(approved)
-    if expiry <= time.time() + 60:
-        raise ProbeFailure("Session expires too soon to test revocation.")
-    print("READY: Set test-phase approval to revoked; requests reuse the SAME session.", flush=True)
-    started = time.monotonic()
-    while time.monotonic() - started < 600:
-        time.sleep(5)
-        if time.time() + 10 >= expiry:
-            raise ProbeFailure("Session expiring; result inconclusive.")
-        status = access_response(config, approved)
-        if status == (403, "access_revoked"):
-            print(f"PASS explicit same-session revocation after {int(time.monotonic() - started)} seconds.",
-                  flush=True)
-            print("Restore test-phase approval and rerun access_approved.", flush=True)
-            return
-        if status != (200, "approved"):
-            raise ProbeFailure("Access revocation result inconclusive; restore test-phase approval.")
-    raise ProbeFailure("Timed out waiting for revocation; restore test-phase approval.")
-
-
 def run_access(config: Config, access_state: str = "approved") -> None:
     if access_state not in (
         "approved", "revoked", "existing_session", "cache_diagnostics",
-        "function_approved", "function_existing_session", "direct_denied",
-        "access_approved", "access_existing_session",
+        "direct_denied",
     ):
         raise ProbeFailure("Invalid expected access state.")
     # Each workflow run creates new sessions; this does not test an existing JWT.
     approved = sign_in(config, config.approved_email, config.approved_password, "Approved user")
-    if access_state in ("access_approved", "access_existing_session"):
-        test_access_endpoint(config, approved, access_state)
-        return
     if access_state == "direct_denied":
         for cache_bust in (False, True):
             status, body = download(config, approved, cache_bust=cache_bust)
@@ -551,9 +454,6 @@ def run_access(config: Config, access_state: str = "approved") -> None:
                 raise ProbeFailure(f"Direct Storage not clearly denied (HTTP {status}).")
         print("PASS direct Storage denied for the new session, with and without a query parameter.")
         print("This does not establish that earlier cached sessions or URLs are denied.")
-        return
-    if access_state in ("function_approved", "function_existing_session"):
-        test_function(config, approved, access_state)
         return
     if access_state == "cache_diagnostics":
         test_cache_diagnostics(config, approved)

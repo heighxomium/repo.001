@@ -23,18 +23,18 @@ the list a release should work through.
 environment variable, never interpolated into `run:`) and P1.05 (`539c731`, PR #127: the public dataset
 mirror is retired and guarded against reintroduction).
 
-**Open — 2 findings and 6 operational decisions:**
+**Status — 2 findings and 6 operational items:**
 
 | Id | What | Gates |
 |---|---|---|
 | **P1.03** | Test-phase signup approves every new account | any broad external onboarding |
 | **P1.04** | Bundled dataset bytes are extractable without approval | conditional on the confidentiality decision |
-| O.1 | Version rollback semantics have no single source of truth | a server rollback |
-| O.2 | Storage retention is accumulating | enabling any cleanup job |
-| O.3 | Bucket-level upload cap is unset | defence in depth |
-| O.4 | Data warnings are non-fatal but user-visible | data hygiene |
-| O.5 | Test-only server surfaces remain deployed | a release |
-| O.6 | Test credentials are readable in the recordings shared for review | rotating them |
+| O.1 | Rollback policy implemented; Android test waived by owner | closed |
+| O.2 | Test cleanup completed; unattended retention is not enabled | enabling recurring cleanup |
+| O.3 | Bucket-level upload cap migration applied and verified | closed |
+| O.4 | API-derived recommendations reconciled; documented image fallbacks | closed |
+| O.5 | Test-only endpoints and tables retired; parity check waived by owner | closed |
+| O.6 | Exposed test account fixed, per owner | closed |
 
 ### P1.03 — Test-phase signup policy grants approval to every new account
 
@@ -92,65 +92,95 @@ bytes.
       a first run then requires an approved account *and* a completed download, so the app loses the
       "no download needed" behaviour described in `../main/overview.md` §5.4.
 
-### O.1 — Version rollback semantics need one source of truth
+### O.1 — Version rollback semantics — closed at owner request
 
-`DatasetStore.requireNotOlderThanInstalled()` still rejects older dataset dates and has tests, but the
-private path (`DatasetUpdater.updateAll()` → `PrivateDatasetInstaller.update()` → `installGeneration()`)
-never calls it, while `../main/pipeline.md` still promises the guard and the backend deliberately
-supports pointer rollback.
+**Decision:** a user-triggered update may install an older server-selected generation. The old,
+unused `requireNotOlderThanInstalled` helper was removed so it cannot be mistaken for a gate.
+At read time the existing whole-group fallback still prefers the APK when any downloaded file in
+that group is older than its bundled twin; this can produce different sources across groups. See
+[`pipeline.md` §5](../main/pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
+and `DatasetStoreTest.rollbackCanReplaceNewerInstalledGenerationWhenNotOlderThanBundle`, plus
+`staleSidecarFallsBackToTheWholeGroup`. The owner marked this done without running the Android
+tests; the regression test is present but remains unverified in this environment.
 
-- [ ] decide whether a server rollback may downgrade an installed client, then either call the guard
-      from the private path and document how it interacts with rollback, or delete the promise from
-      the docs and test the behaviour that is actually intended.
+### O.2 — Storage retention — one-off test cleanup completed; recurring cleanup open
 
-### O.2 — Storage retention is accumulating
+On 2026-12-15 the live inventory still contained 749 objects in 14 generation prefixes. The active
+pointer at epoch 9 named three complete committed generations (75 objects each); six other complete
+prefixes correspond to retired rows (450 objects); five prefixes have no generation row (one has 62
+objects and four have 3 each, 74 objects total). All observed objects were last updated on 2026-12-12.
+These observations are a snapshot, not a deletion list: a new publisher or rollback may race it.
 
-As observed on 2026-12-12: 749 objects under `datasets/%` across 14 generation prefixes — nine complete
-prefixes of 75 objects, one of 62, and four partial prefixes of 3 — while the active pointer names only
-the active generation and its two predecessors. The contract disables garbage collection pending
-retention gates, and nothing was deleted.
+A read-only snapshot query (`support/supabase/queries/dataset_retention_inventory.sql`) and a
+fail-closed offline review tool now classify retained, recent, retired and orphan prefixes:
 
-- [ ] reconcile the orphaned prefixes and the in-flight grace period, then enable a reviewed cleanup
-      job.
+```bash
+DATASET_INVENTORY_JSON=inventory.json python3 -m support.scripts.delivery.dataset_retention_plan
+```
 
-### O.3 — Bucket-level upload cap is unset
+The review threshold is seven days after the newest object update; it is **not** a deletion grace
+guarantee or proof of retirement time. The live query was verified on 2026-12-15; all non-retained
+prefixes were younger than seven days. The tool never deletes or authorizes deletion.
 
-The private `default` bucket's `file_size_limit` is null. Publisher, backend and client each enforce the
-8 MiB per-file and 128 MiB aggregate bounds, so this is defence in depth rather than an observed
-write path.
+At the owner's request, a **one-off test cleanup** ran via GitHub Actions run 49609480619 on
+2026-12-15. It explicitly targeted the 11 non-retained prefixes, rechecked the pointer, state and
+24-hour quiet window before each deletion, and used the Storage API. The job completed successfully.
+A subsequent independent database inventory found **225 objects in exactly three prefixes** — the
+active generation and its two retained predecessors — with the pointer unchanged at epoch 9.
+Compared with the preceding 749-object snapshot, 524 objects were removed. Generation and audit
+rows were retained. The one-off command is `support/operations/test_storage_cleanup.py`; the
+manual `cleanup-test` workflow input requires explicit generation IDs and is not scheduled.
 
-- [ ] set the Storage limit to the contract's per-file bound.
+An age cutoff alone is not a safe in-flight lease: staging writes objects before creating its
+database row, and an abnormally long paused publisher can still race cleanup of an orphan. The
+owner accepted this risk for testing; **recurring cleanup remains disabled**. Before enabling it,
+introduce and test a publisher/cleanup coordination protocol, agree an in-flight grace period and
+recovery policy, and review a fresh inventory. Delete through the Storage API, never by deleting
+`storage.objects` rows directly.
 
-### O.4 — Data warnings are non-fatal but user-visible in edge cases
+### O.3 — Bucket-level upload cap — closed
 
-`validate_assets` passes with nine warnings: recommended talents `Inspiration` and `Weapon Master` are
-absent from the Academy talent list; seven legacy item portraits (`4106`–`4112`) are not claimed by the
-icon manifest; equipment icons `2010`, `2210`, `3011` are unfetched and use the documented tile fallback.
+On 2026-12-15 the live `default` bucket was private and `file_size_limit` was already 8,388,608
+bytes. Migration `20261215174303_storage_upload_limit.sql` was applied and the live limit was
+verified again. The server,
+publisher and app also enforce their own bounds. The project-wide Storage limit may be lower.
 
-- [ ] confirm whether the two talent names are stale, and whether the seven legacy files should be kept
-      or removed.
+### O.4 — Data warnings — closed with documented fallbacks
 
-### O.5 — Test-only server surfaces remain deployed
+The seven portraits 4106–4112 are referenced by retired catalogue entries and are retained. The
+checked-in API-derived Academy snapshots identify the 50 heroes with unresolved curated talent
+names. Their recommendations now use the **whole first primary-lane recorded build** (emblem plus
+three talents, resolved by `giftId`); no assumption was made that `Inspiration` and `Inspire` are
+aliases. `support/scripts/datasets/reconcile_talent_recommendations.py` reproduces this from the
+snapshots and fails closed on missing or ambiguous IDs. Those snapshots are not a new live API
+fetch: the checked-in Academy reference is dated 2026-12-09 and reports game version 2.1.18.
 
-At review time `dataset-access` v1 and `dataset-test-download` v1 were active alongside
-`dataset-delivery` v3, all with gateway JWT verification off. The delivery function verifies bearer
-tokens itself; the test-download handler serves only the fixed `default/test.txt` object. Deployed
-bundle parity was never checked.
+The captured equipment API identifies IDs 2010, 2210 and 3011 as removed and supplies empty icon
+URLs. Their missing artwork still uses the documented tile fallback; the seven curated portraits
+are intentionally outside the generated icon manifest. Eight non-fatal validator warnings remain.
 
-- [ ] retire the test endpoints and tables if they are no longer needed, keep the custom-auth check
-      while gateway verification stays off, and record a deployed-vs-source parity check.
+### O.5 — Test-only server surfaces — closed at owner request
 
-### O.6 — Test credentials appear in the recordings shared for review
+On 2026-12-15 the deployed `dataset-access` and `dataset-test-download` functions were deleted,
+their source/tests and obsolete workflow probe modes removed, and migration
+`20261215173520_retire_dataset_test_tables.sql` was applied to remove their two legacy tables.
+`dataset_access_approvals`, `dataset-delivery`, `account`, and the unrelated webhook were retained.
+This intentionally ends compatibility for any older client using those test endpoints. The current
+`dataset-delivery` still has gateway JWT verification off and verifies the bearer with Supabase Auth
+and checks authoritative approval in source on every request.
 
-Raised 2026-12-15 by the screen-recording review that produced the UX canvas below; it is not part of
-the retired register. The sign-in screens in both recordings show a working email and password in
-readable text, and the files were handed to an outside service. Whoever holds the recording holds a
-usable account, whether or not the access check would still approve it.
+A past `function-drift` workflow run 49508537954 succeeded on commit `94217ce`; it is not evidence
+of parity with this checkout. The live `default/test.txt` object is also absent, so the legacy
+`access-test` Storage modes that require it cannot currently pass; use the current delivery sweep
+for release verification instead. The connector's deployed body response was truncated, so an exact
+current deployed-vs-source comparison could not be made. The owner marked this item done without
+that comparison; no current parity result is claimed.
 
-- [ ] sign in with the recorded credentials, confirm the account exists and is still approved;
-- [ ] change the password, or delete the account and create a replacement for the next recording;
-- [ ] record the sign-in screen with the eye toggle untouched from now on, and prefer an address that
-      is obviously a test address.
+### O.6 — Test credentials appear in shared recordings — closed
+
+The owner reports that the exposed account has already been fixed. The account identity and remediation
+steps were not supplied or independently verified in this session. For future recordings, leave the
+password visibility toggle untouched and prefer an obviously test-only address.
 
 ---
 

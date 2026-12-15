@@ -26,8 +26,8 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Fatal",
+          "Bargain Hunter",
           "Quantum Charge"
         ]
       },
@@ -280,10 +280,10 @@
       ],
       "id": 4,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Tank",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Vitality",
+          "Festival of Blood",
           "Impure Rage"
         ]
       },
@@ -366,8 +366,8 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Rupture",
+          "Weapons Master",
           "Lethal Ignition"
         ]
       },
@@ -968,10 +968,10 @@
       ],
       "id": 12,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Fighter",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Fatal",
+          "Bargain Hunter",
           "Quantum Charge"
         ]
       },
@@ -1056,10 +1056,10 @@
       ],
       "id": 13,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Assassin",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Rupture",
+          "Weapons Master",
           "Quantum Charge"
         ]
       },
@@ -1223,10 +1223,10 @@
       ],
       "id": 15,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Rupture",
+          "Wilderness Blessing",
           "Lethal Ignition"
         ]
       },
@@ -1476,10 +1476,10 @@
       ],
       "id": 18,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Assassin",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Fatal",
+          "Bargain Hunter",
           "Quantum Charge"
         ]
       },
@@ -1910,9 +1910,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Inspire",
+          "Wilderness Blessing",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -2081,9 +2081,9 @@
       ],
       "id": 25,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
+          "Rupture",
           "Bargain Hunter",
           "Lethal Ignition"
         ]
@@ -2525,11 +2525,11 @@
       ],
       "id": 30,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Assassin",
         "talents": [
-          "Weapon Master",
-          "Swift",
-          "Quantum Charge"
+          "Thrill",
+          "Seasoned Hunter",
+          "Killing Spree"
         ]
       },
       "recommendedSpells": [
@@ -2611,10 +2611,10 @@
       ],
       "id": 31,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Fighter",
         "talents": [
-          "Weapon Master",
           "Swift",
+          "Bargain Hunter",
           "Quantum Charge"
         ]
       },
@@ -2780,9 +2780,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Inspire",
+          "Festival of Blood",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -3033,9 +3033,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Rupture",
+          "Wilderness Blessing",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -3203,9 +3203,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Rupture",
+          "Wilderness Blessing",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -3375,10 +3375,10 @@
       ],
       "id": 40,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Fighter",
         "talents": [
-          "Weapon Master",
           "Swift",
+          "Festival of Blood",
           "Quantum Charge"
         ]
       },
@@ -3549,11 +3549,11 @@
       ],
       "id": 42,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Rupture",
+          "Seasoned Hunter",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -3637,10 +3637,10 @@
       ],
       "id": 43,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Assassin",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Fatal",
+          "Bargain Hunter",
           "Quantum Charge"
         ]
       },
@@ -3898,11 +3898,11 @@
       ],
       "id": 46,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Rupture",
+          "Weapons Master",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -4238,9 +4238,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Rupture",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -4417,10 +4417,10 @@
       ],
       "id": 52,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Rupture",
+          "Weapons Master",
           "Lethal Ignition"
         ]
       },
@@ -4478,8 +4478,8 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Fatal",
+          "Weapons Master",
           "Quantum Charge"
         ]
       },
@@ -4823,11 +4823,11 @@
       ],
       "id": 57,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "All",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Inspire",
+          "Festival of Blood",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -5088,9 +5088,9 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
           "Swift",
-          "Quantum Charge"
+          "Bargain Hunter",
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -5172,9 +5172,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Thrill",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -5513,10 +5513,10 @@
       ],
       "id": 65,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Fighter",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Thrill",
+          "Festival of Blood",
           "Quantum Charge"
         ]
       },
@@ -5596,10 +5596,10 @@
       ],
       "id": 66,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Rupture",
+          "Weapons Master",
           "Lethal Ignition"
         ]
       },
@@ -5770,11 +5770,11 @@
       ],
       "id": 68,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Assassin",
         "talents": [
-          "Inspiration",
+          "Rupture",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -5997,9 +5997,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Thrill",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -6172,9 +6172,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Inspire",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -6341,8 +6341,8 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Rupture",
+          "Pull Yourself Together",
           "Lethal Ignition"
         ]
       },
@@ -6426,9 +6426,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Inspire",
+          "Weapons Master",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -6682,11 +6682,11 @@
       ],
       "id": 79,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Assassin",
         "talents": [
-          "Weapon Master",
-          "Swift",
-          "Quantum Charge"
+          "Thrill",
+          "Festival of Blood",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -6806,10 +6806,10 @@
       ],
       "id": 81,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Support",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Inspire",
+          "Festival of Blood",
           "Impure Rage"
         ]
       },
@@ -7233,7 +7233,7 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Inspire",
           "Bargain Hunter",
           "Lethal Ignition"
         ]
@@ -7492,9 +7492,9 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
           "Swift",
-          "Quantum Charge"
+          "Bargain Hunter",
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -7664,9 +7664,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Inspire",
+          "Wilderness Blessing",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -7889,9 +7889,9 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
-          "Swift",
-          "Quantum Charge"
+          "Thrill",
+          "Weapons Master",
+          "War Cry"
         ]
       },
       "recommendedSpells": [
@@ -8082,8 +8082,8 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
+          "Rupture",
+          "Weapons Master",
           "Lethal Ignition"
         ]
       },
@@ -8424,10 +8424,10 @@
       ],
       "id": 100,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Fighter",
         "talents": [
-          "Weapon Master",
-          "Swift",
+          "Rupture",
+          "Tenacity",
           "Quantum Charge"
         ]
       },
@@ -8507,11 +8507,11 @@
       ],
       "id": 101,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "All",
         "talents": [
-          "Inspiration",
+          "Agility",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -8859,9 +8859,9 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
           "Swift",
-          "Quantum Charge"
+          "Weapons Master",
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -9002,11 +9002,11 @@
       ],
       "id": 107,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "Fighter",
         "talents": [
-          "Inspiration",
+          "Swift",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -9265,9 +9265,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Inspire",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -9608,9 +9608,9 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
           "Swift",
-          "Quantum Charge"
+          "Bargain Hunter",
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -9696,9 +9696,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Inspire",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -10049,9 +10049,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
+          "Rupture",
           "Bargain Hunter",
-          "Lethal Ignition"
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -10221,9 +10221,9 @@
       "recommendedEmblem": {
         "emblem": "Marksman",
         "talents": [
-          "Weapon Master",
-          "Swift",
-          "Quantum Charge"
+          "Thrill",
+          "Weapons Master",
+          "War Cry"
         ]
       },
       "recommendedSpells": [
@@ -10528,11 +10528,11 @@
       ],
       "id": 125,
       "recommendedEmblem": {
-        "emblem": "Mage",
+        "emblem": "All",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Agility",
+          "Wilderness Blessing",
+          "Brave Smite"
         ]
       },
       "recommendedSpells": [
@@ -10880,9 +10880,9 @@
       "recommendedEmblem": {
         "emblem": "Mage",
         "talents": [
-          "Inspiration",
-          "Bargain Hunter",
-          "Lethal Ignition"
+          "Inspire",
+          "Wilderness Blessing",
+          "Impure Rage"
         ]
       },
       "recommendedSpells": [
@@ -10965,11 +10965,11 @@
       ],
       "id": 130,
       "recommendedEmblem": {
-        "emblem": "Marksman",
+        "emblem": "Fighter",
         "talents": [
-          "Weapon Master",
           "Swift",
-          "Quantum Charge"
+          "Bargain Hunter",
+          "Weakness Finder"
         ]
       },
       "recommendedSpells": [
@@ -11261,6 +11261,6 @@
       ]
     }
   ],
-  "updated": "2026-12-06",
+  "updated": "2026-12-15",
   "version": "2.2.23-tier-2026-11-23"
 }

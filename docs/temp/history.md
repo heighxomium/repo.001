@@ -1067,6 +1067,31 @@ checklist gained the one check that distinguishes the two ways a crash handler f
 installed build on purpose and read `files/crash-log.txt` back — a silent handler shows nothing
 there *and* no crash dialog.
 
+### 2026-12-15 (night, closing the loop) — what the first green ci found
+
+Three PRs merged today without `ci` ever running. `assets` failed first, on a Python lint error
+that predated them (`ruff check scripts`, twelve findings: shebangs without executable bits, an
+ambiguous `l`, an unused import, a nested `with`), and on a pull request `ci` requires `assets` to
+succeed — so `:app:compileDebugKotlin` had not run since the dataset steps landed. The first
+pipeline that reached it reported, in order:
+
+1. `PrivateDatasetInstaller.fetchWindow` never compiled: `minByOrNull { it.rank }` over
+   `mapNotNull { it.outcome }`, but the rank lives on `FileOutcome`. Selecting over the files
+   rather than over their outcomes is what the rank was always for.
+2. `CrashLogTest` had one `assertTrue(condition, "message")` — JUnit 4 wants the message first.
+3. Four failing tests, none of them from today's logging work and all of them latent since steps
+   2/3: a `bytes()` literal that read 2.4 MB where 2_411_230 bytes is 2.3 MB (now the live
+   dataset's 2411.3 KiB); `requireExactSet` comparing sequences, so an *identical* but unsorted
+   manifest failed with `missing [], extra []` — a message that names no problem; and two
+   `BundledAssetsTest` expectations in the wrong pair order (the parser is right: sha256sum writes
+   digest first).
+4. Then, one round later, the set comparison quietly accepting a duplicated *expected* path, which
+   the existing test caught. It now has its own violation.
+
+The lesson is in the ordering: a red tooling lane does not mean "the tests are fine, just the
+linters are cross", it means nothing downstream ran. `assets → ci → build` is a chain for exactly
+this reason, and the three logging PRs are the demonstration.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

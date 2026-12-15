@@ -2,12 +2,12 @@
 """Render the `ci` job's diagnostics as a GitHub Actions job summary.
 
 Why this exists: the private repository's artifact storage quota is exhausted, so
-`actions/upload-artifact` fails with `Failed to CreateArtifact` on every run and the
-debug APK, lint report and test reports it names are not retrievable by anyone. The
+`actions/upload-artifact` failed with `Failed to CreateArtifact` on every run and the
+debug APK, lint report and test reports it named were not retrievable by anyone. The
 job summary is the storage-free channel for exactly that information — it is written
 into the run itself, costs no quota, and is readable on the check-run page without a
-download. The upload step stays in the workflow behind a dispatch input for the day
-the quota frees up; this script is what a green or red run reports either way.
+download. The upload step is gone from the workflow (2026-12-15); this script is now
+the only place the `ci` and `build` jobs report what they produced.
 
 Sources, all of which are optional (a job that failed before Gradle ran has none):
   - ``app/build/test-results/testDebugUnitTest/*.xml`` — JUnit XML per class
@@ -237,10 +237,9 @@ def render_markdown(
     lines.append("")
 
     lines += [
-        "_No artifact is uploaded by default: this repository's artifact storage quota is "
-        "exhausted, so `upload-artifact` fails without changing the job's outcome. Dispatch "
-        "the workflow with `upload_ci_artifacts` to attempt one anyway; the full Gradle log "
-        "stays on the job page._",
+        "_No artifact is uploaded: this repository's artifact storage quota is exhausted, so "
+        "`upload-artifact` failed on every run and the step was removed. This summary and the "
+        "full Gradle log on the job page are the diagnostics a run leaves behind._",
         "",
     ]
     return "\n".join(lines)

@@ -126,7 +126,7 @@ fun ItemImage(
 }
 
 /**
- * Loads a bundled dataset icon (`icons/<family>/<id>.webp`, docs/main/data.md
+ * Loads a bundled dataset icon (`icons/<family>/<id>.webp`, support/docs/main/data.md
  * "Media datasets") and falls back to a tinted initial tile when the icon is
  * absent or fails to decode — the image generation is optional, so a generation
  * built before support/scripts/datasets/build_image_assets.py ran never breaks a row.

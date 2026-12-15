@@ -42,7 +42,7 @@ class HeroesScreenInputsTest {
      * This screen is built from provider data in both layouts — the tier list, plus the measured
      * rates in List — so the pointer to the credit sits above the results, not at the end of a
      * scroll nobody may reach. The credit itself is consolidated in Settings → Data status &
-     * troubleshooting (owner decision 2026-12-11, docs/main/links.md §4): the screen names no
+     * troubleshooting (owner decision 2026-12-11, support/docs/main/links.md §4): the screen names no
      * provider, and tapping the link asks for that section.
      */
     @Test

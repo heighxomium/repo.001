@@ -158,7 +158,7 @@ approved *at that moment*. Sequence (`ui/model/access/PrivateDatasetInstaller.kt
    duration and a reason, and has no field for a token, a header or a URL.
 
 Nothing is downloaded in the background; `WidgetBootReceiver` and the overlay never touch the
-network. Publishing is the `publish` job of the manual [`supabase.yml`](../../.github/workflows/supabase.yml)
+network. Publishing is the `publish` job of the manual [`supabase.yml`](../../../.github/workflows/supabase.yml)
 workflow (`task=publish`, after `task=publish-inspect` printed the epoch it must pass back); its
 post-activation sweep fails rather than skipping when the approved or unapproved test account is
 missing, and `task=publish-rollback` re-activates the retained predecessor (finding P2.09).

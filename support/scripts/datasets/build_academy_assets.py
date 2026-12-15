@@ -335,7 +335,7 @@ def project_equipment(
     (name only) are kept: a build's item ids are resolved through this table by
     id, so a name-only record still lets the app label the item.
 
-    Schema v2 (docs/main/data.md): `targetequipid` is a
+    Schema v2 (support/docs/main/data.md): `targetequipid` is a
     semicolon-delimited list of the items this one **builds into** (checked
     against the curated build trees) — it used to be stored as a scalar
     `buildsFromId`, semantically inverted, and every `;`-bearing value parsed

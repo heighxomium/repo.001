@@ -118,7 +118,7 @@ fun HeroesScreen(
             .sortedWith(compareBy({ laneOrder(it) }, { it }))
         listOf("All") + heroLanes
     }
-    // The filter offers exactly the bands the ranking producer publishes (docs/main/data.md).
+    // The filter offers exactly the bands the ranking producer publishes (support/docs/main/data.md).
     val tiers = remember { listOf("All") + TierBand.published.map { it.label } }
     // Band sizes from the tier snapshot; shown on the tier chips so the filter doubles as a distribution.
     val tierCounts = remember(allHeroes) { allHeroes.groupingBy { it.tierValue.display }.eachCount() }
@@ -339,7 +339,7 @@ fun HeroesScreen(
             // layout, the measured rates in List — so the pointer to the credit sits above
             // the results rather than at the end of a scroll the reader may never reach.
             // The credit itself lives in Settings → Data status & troubleshooting, which
-            // this link opens (docs/main/links.md §4).
+            // this link opens (support/docs/main/links.md §4).
             ApiSourceLink(
                 onOpenDataStatus = onOpenDataStatus,
                 modifier = Modifier.testTag("heroes_api_source")

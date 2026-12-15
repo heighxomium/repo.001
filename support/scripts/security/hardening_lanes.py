@@ -2,7 +2,7 @@
 """Release hardening lanes for MLBB Plus: registry and signed-APK verification.
 
 The LANES registry is the machine-readable copy of the lane table in
-docs/main/hardening.md. `test_hardening_lanes.py` fails when the documentation and
+support/docs/main/hardening.md. `test_hardening_lanes.py` fails when the documentation and
 this file drift apart, so the table is the single place a release engineer checks.
 
 `verify-apk` is the release gate used by .github/workflows/release.yml. It inspects
@@ -39,7 +39,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_REPORT_DIR = ROOT / "build" / "hardening"
 
-# Keep in sync with the table in docs/main/hardening.md (enforced by the tests).
+# Keep in sync with the table in support/docs/main/hardening.md (enforced by the tests).
 LANES: tuple[dict[str, str], ...] = (
     {
         "id": "r8",
@@ -53,14 +53,14 @@ LANES: tuple[dict[str, str], ...] = (
         "tool": "AndResGuard",
         "stage": "build (opt-in)",
         "status": "optional",
-        "where": "opt-in steps in docs/main/hardening.md (not declared in the build)",
+        "where": "opt-in steps in support/docs/main/hardening.md (not declared in the build)",
     },
     {
         "id": "obfuscapk",
         "tool": "Obfuscapk",
         "stage": "post-build",
         "status": "optional",
-        "where": "runbook in docs/main/hardening.md",
+        "where": "runbook in support/docs/main/hardening.md",
     },
     {
         "id": "rootbeer",
@@ -88,7 +88,7 @@ LANES: tuple[dict[str, str], ...] = (
         "tool": "O-MVLL / dProtect",
         "stage": "native build",
         "status": "not-applicable",
-        "where": "no C/C++ sources yet; guidance in docs/main/hardening.md",
+        "where": "no C/C++ sources yet; guidance in support/docs/main/hardening.md",
     },
 )
 
@@ -99,7 +99,7 @@ STATUS_LABELS = {
     "not-applicable": "Not applicable",
 }
 
-# The native sentinel is part of the launch gate (docs/main/hardening.md §5): a release
+# The native sentinel is part of the launch gate (support/docs/main/hardening.md §5): a release
 # without it is either broken or deliberately stripped of its checks, and both must fail
 # the gate rather than ship. The release is universal (arm64-v8a + armeabi-v7a), so the
 # sentinel must exist under both ABIs — an artifact that dropped one of them is not the
@@ -110,7 +110,7 @@ APK_REQUIRED_ENTRIES = (
     "resources.arsc",
     "lib/arm64-v8a/libsentinel.so",
     "lib/armeabi-v7a/libsentinel.so",
-    # The bundled-data check is only as good as the manifest it reads (docs/main/hardening.md
+    # The bundled-data check is only as good as the manifest it reads (support/docs/main/hardening.md
     # §1): an APK without it reports NOT_CHECKED at every launch, i.e. it silently has no
     # second check while the app still looks hardened. Deleting the manifest is the cheapest
     # possible patch of that check, so the gate refuses the artifact.

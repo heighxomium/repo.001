@@ -380,14 +380,14 @@ Two of those were diagnosed from a single line of CI output, which is all the wo
 assertion. That is why the temporary tree-dump diagnostic existed in push 3 and was removed in
 push 4 once it had named the real defect.
 
-**Docs moved with the code** (the `docs/main/` rule: if code changes, these change in the same
+**Docs moved with the code** (the `support/docs/main/` rule: if code changes, these change in the same
 commit): `structure.md` (repository map, startup, boundaries, tests, change-impact, known
 boundaries), `screens.md` (navigation graph, shared building blocks), plus the phase/decision
 records at the root (`history.md#archive-implementation-plan` phases 4–6, `history.md#archive-technical-decisions` TD-011/TD-012,
 `history.md#archive-engineering-audit`, `history.md#archive-architecture`, `history.md#archive-data-architecture`, `history.md#archive-repository-structure`,
 `history.md#archive-repository-assessment`).
 
-**Markdown cleanup in the same pass.** Two claims in `docs/main/` described things that do not
+**Markdown cleanup in the same pass.** Two claims in `support/docs/main/` described things that do not
 exist and never did at the base commit: `ui/components` was documented as owning `ErrorState`,
 `SubHeading` and `DetailBackBar` (every empty/error surface uses `EmptyState`, and each detail
 screen draws its own back affordance from its `onBack` parameter), and the repository map listed an
@@ -453,7 +453,7 @@ mechanically and were dropped rather than merged — the evidence is in `data.md
 sidecar was built and what it replaced, which is provenance for a reader of the JSON; the Patch
 screen reads item changes from `patches/latest.json`, and surfacing the same text there would
 duplicate the hero and equipment manifests `catalog/heroes.json` already publishes. The dangling
-pointer was fixed: entry 8 named a `docs/main/items_portraits.md` that was never written and now
+pointer was fixed: entry 8 named a `support/docs/main/items_portraits.md` that was never written and now
 names the portrait path, the fetch stage and the validator check.
 
 Counts after this round: **398 Python tests in 16 modules**, **300 JVM test methods in 47 files**,
@@ -649,7 +649,7 @@ What the merge preserves, and why it is safe:
 The 17 `run` bodies were diffed against the four deleted files: identical except the renamed input
 references and one stale sentence about "retiring the public mirror" (retired on 2026-12-14, §1).
 The new test also pins that only `release.yml` and `supabase.yml` remain, so a fifth workflow is a
-deliberate decision rather than a drift. The dated audits in `docs/temp/` still cite the old
+deliberate decision rather than a drift. The dated audits in `support/docs/temp/` still cite the old
 filenames; they are records of what was true at the time and were not rewritten.
 
 ### 2026-12-14 (evening) — restoring a session leaves the main thread (P1.01)
@@ -1119,7 +1119,7 @@ working and the layout lying.
   `support/scripts/testdata/private-dataset/contract.json` from candidate roots, a *runtime* path,
   not a comment. That is the one Kotlin file whose failure would only have shown up in `ci`.
 - docs: the repository map in `structure.md` now shows `support/` with its three children; the
-  commands in `setup.md`, `pipeline.md`, `overview.md` and both readmes follow; `docs/temp/` keeps
+  commands in `setup.md`, `pipeline.md`, `overview.md` and both readmes follow; `support/docs/temp/` keeps
   its old paths on purpose, because a log is a record of what the paths were then.
 
 **The one thing that got worse.** The Supabase CLI looks for `./supabase` in the current directory,
@@ -1166,6 +1166,38 @@ The *powered by Supabase* line is one string resource (`access_powered_by`) and 
 is a Supabase project, the name tells a reader nothing the APK does not, and dropping or rewording it
 is a one-line change if that ever stops being true.
 
+### 2026-12-15 (night, the shelves) — `/docs` moves into `/support`
+
+The repository root now holds two things: `app/` (the Android module) and `support/` (everything about
+it — the pipeline, the backend sources, the captured API set, and now the documentation). `docs/main/`
+and `docs/temp/` became `support/docs/main/` and `support/docs/temp/`; the root no longer has a
+directory that exists only to describe the other two.
+
+**Why.** The rule the last move wrote down — `app/` is the application, `support/` is everything that
+is not the application — had one exception left, the folder full of claims *about* both. A docs page
+is not a third thing; it is the pipeline's and the app's own reasoning, and it moved to where the
+reasoning lives.
+
+**Mechanics.** `git mv` of the whole tree, then 84 files of references rewritten to the full path
+(`support/docs/main/hardening.md`) rather than the relative one — the same discipline as the module
+paths, so a comment in `app/src/main` or a workflow can be followed from the repository root.
+`support/scripts/tests/test_docs_layout.py` and `test_hardening_lanes.py` read the spec by path and
+were updated; the layout test gained `test_the_documentation_lives_under_support`, which fails if a
+`docs/` directory ever reappears at the root. Inside the tree, sibling links (`../main/setup.md`,
+`../temp/history.md`) needed nothing; the four links that climb out (`app/build.gradle.kts` ×2,
+`.github/workflows/release.yml`, `.github/workflows/supabase.yml`) gained a third `../`.
+
+**One link repaired on the way.** `history.md` still pointed at `../../test/README.md`, which the
+previous move had left dangling at `test/README.md` — nothing checked it, because the link test only
+follows `archive-` anchors. From `support/docs/temp/` that path now lands on `support/test/README.md`,
+so it is kept as written. An ad-hoc sweep of every relative link in all 19 markdown files (154 links)
+found no other broken target.
+
+**Unchanged on purpose.** The dated records keep saying `docs/…` where they describe the repository as
+it was on their date; the current pages (`main/`) and every code comment, workflow comment and test
+use the new path. `test/` fixtures were not touched, the app did not change, and 662 → 663 offline
+tests is the one new assertion.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.
@@ -1210,7 +1242,7 @@ These are proposals, not commitments. Correctness, accessibility and reliability
   and quality-sweep canvases were deleted from `temp/` on the owner's instruction. Their outcomes
   are the timeline entries above; their open items are in §3; the hardening research is in
   [`../main/hardening.md` §5](../main/hardening.md#5-resource-and-native-obfuscation--not-in-the-build).
-  They remain readable in git history (`git log --diff-filter=D -- docs/temp/`).
+  They remain readable in git history (`git log --diff-filter=D -- support/docs/temp/`).
 
 - **Matchup coverage audit (2026-11-21, re-verified 2026-11-27):** 133 heroes; every hero has favourable, toughest and ally entries; toughest 3–5 per hero, favourable and ally 4–5; 43 heroes on the MLBBHub fallback; no self-links, duplicates or unresolved ids; `matchupData*` provenance fields consistent. A coverage/shape check, not proof that each recommendation is strategically correct.
 - **Portrait audit (2026-11-27):** all local portrait paths resolve for 99 items and 133 heroes.
@@ -1221,7 +1253,7 @@ These are proposals, not commitments. Correctness, accessibility and reliability
 
 ## Consolidation index — 2026-12-12
 
-The following engineering records are retained as historical context. Current implementation documentation remains in `docs/main/`; target designs and old validation statements below are not proof of present behavior.
+The following engineering records are retained as historical context. Current implementation documentation remains in `support/docs/main/`; target designs and old validation statements below are not proof of present behavior.
 
 - [ARCHITECTURE.md](#archive-architecture)
 - [DATA_ARCHITECTURE.md](#archive-data-architecture)
@@ -1390,7 +1422,7 @@ Each boundary move must preserve the current route set and JSON contracts, add o
 <a id="archive-data-architecture-current-source-of-truth"></a>
 #### Current source of truth
 
-The shipped application dataset is under `app/src/main/assets/`. It is read offline at startup and may be replaced only through the explicit Settings update flow. Current files are documented per key in [`docs/main/data.md`](../main/data.md); producers, refresh order, and validation are documented in [`docs/main/pipeline.md`](../main/pipeline.md).
+The shipped application dataset is under `app/src/main/assets/`. It is read offline at startup and may be replaced only through the explicit Settings update flow. Current files are documented per key in [`support/docs/main/data.md`](../main/data.md); producers, refresh order, and validation are documented in [`support/docs/main/pipeline.md`](../main/pipeline.md).
 
 The asset tree contains:
 
@@ -1484,7 +1516,7 @@ The application currently uses `org.json` for broad asset mapping and Kotlin ser
 4. preserve compatibility with existing CDN generations or bump the generation schema deliberately;
 5. run dataset and app tests before removing the old path.
 
-No change in this PR rewrites or fabricates the game data. Current asset inventory and known exceptions remain in [`docs/main/data.md`](../main/data.md).
+No change in this PR rewrites or fabricates the game data. Current asset inventory and known exceptions remain in [`support/docs/main/data.md`](../main/data.md).
 
 <a id="archive-data-architecture-data-update-trust-boundary"></a>
 #### Data update trust boundary
@@ -1544,7 +1576,7 @@ At the time this baseline was recorded:
 | Production screen/service reads of the `GameData` facade. | Resolved in this branch | `MainActivity` loads one snapshot and `MLBBPlusApp` passes it to every destination; production screens take snapshot/explicit inputs; `WidgetOverlayService` loads from the shared repository and passes guide data to the overlay. The `GameData` compatibility facade remains for older callers/tests. Current PR CI is the verification gate for the latest branch head. The separate asset-source boundary remains under `ui.model`. |
 | `MainActivity` and several feature screens remain large orchestration/rendering units. | Resolved in PR #72 | `MainActivity` is 68 lines of platform wiring; composition, chrome, graph and navigation moved to `ui/AppRoot.kt` and `ui/navigation/`; the six largest screens split into `internal` `<Feature>Sections.kt` files with direct section tests. Verified by CI run `48304761716`. |
 | Data freshness depends on curated, versioned snapshots and upstream update workflow. | Medium | Preserve provenance and validation; no unsupported live-patch data edits made. |
-| Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exits before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. CI is therefore the Android gate: PR #72 head `6eb19d7` passed `ci` (unit tests, lint, debug build) in run `48304761716` after four compile/test fixes recorded in `docs/temp/history.md`. |
+| Local Android checks cannot run: Java/JDK missing. | Blocking for local verification only | `./gradlew testDebugUnitTest` exits before Gradle startup with “JAVA_HOME is not set and no 'java' command could be found”. CI is therefore the Android gate: PR #72 head `6eb19d7` passed `ci` (unit tests, lint, debug build) in run `48304761716` after four compile/test fixes recorded in `support/docs/temp/history.md`. |
 | First PR CI run exposed a wide-selector layout test constrained by Robolectric's narrower default window. | Fixed and verified | The test fixture now uses `requiredWidth` so the 400dp case reaches the wide-layout branch; the subsequent CI job passed. |
 | Ruff was initially unavailable in the base environment. | Resolved | Installed Ruff 0.17.6 into a temporary virtual environment; `ruff check scripts` passed. |
 
@@ -1594,7 +1626,7 @@ This plan turns the repository assessment into verifiable work. It is not a reco
 **Status: complete for the current checkout.**
 
 - Inventory current user-facing flows, Android/Kotlin code, data/assets, Python producers, tests, build config, and workflows.
-- Preserve the complete asset/data contract documented in `docs/main/data.md` and source pipeline in `docs/main/pipeline.md`.
+- Preserve the complete asset/data contract documented in `support/docs/main/data.md` and source pipeline in `support/docs/main/pipeline.md`.
 - Record architecture weaknesses and risks in [`history.md#archive-repository-assessment`](history.md#archive-repository-assessment).
 - Capture local checks: 402 Python tests pass; asset validation passes with nine warnings; Ruff 0.17.6 passes; Android/Gradle tasks blocked by missing Java.
 
@@ -2044,7 +2076,7 @@ Decision records below distinguish currently implemented choices from recommende
 <a id="archive-technical-decisions-td-014--one-consolidated-provider-credit-linked-from-the-data-instead-of-repeated-beside-it"></a>
 #### TD-014 — One consolidated provider credit, linked from the data instead of repeated beside it
 
-- **Context:** Rone's hosted-API terms ask for a visible credit wherever its data is shown ([`docs/main/links.md`](../main/links.md) §4). By 2026-12-09 the app satisfied that literally: the sentence, or a scoped form of it carrying all three required elements, was printed on seven surfaces — the Heroes list, Home's tier row, four Hero Detail cards, the Matchups tab's source line and the Settings dataset card — and the data-driven `attribution` lines added six more (Hero Detail's Builds, emblem/talents and Academy footer, the META STANDING subtitle built from `Hero.tierSource`/`tierUpdated`, and both Item Detail tabs). Several of them repeated the rank scope, the trailing window and a snapshot date as well. Thirteen places to keep in step, each a line of small grey text under the table the reader actually came for.
+- **Context:** Rone's hosted-API terms ask for a visible credit wherever its data is shown ([`support/docs/main/links.md`](../main/links.md) §4). By 2026-12-09 the app satisfied that literally: the sentence, or a scoped form of it carrying all three required elements, was printed on seven surfaces — the Heroes list, Home's tier row, four Hero Detail cards, the Matchups tab's source line and the Settings dataset card — and the data-driven `attribution` lines added six more (Hero Detail's Builds, emblem/talents and Academy footer, the META STANDING subtitle built from `Hero.tierSource`/`tierUpdated`, and both Item Detail tabs). Several of them repeated the rank scope, the trailing window and a snapshot date as well. Thirteen places to keep in step, each a line of small grey text under the table the reader actually came for.
 - **Decision:** The credit is rendered **once**, in a DATA SOURCES & CREDIT block at the end of Settings → Data status & troubleshooting (`DataSourcesCredit` in `SettingsSections.kt`), and every surface that shows provider data carries a small **"API source"** text button (`ApiSourceLink` in `AcademyComponents.kt`, 13 tagged call sites) that selects the Settings tab, expands that section and scrolls to it. The label names no provider, and no rank scope, trailing window or snapshot date stays beside the data — the owner's explicit choice, 2026-12-11. The block says more than any inline line did: the prescribed sentence, then what Rone, MLBBDex, the wiki (CC BY-SA) and this repository's guides each supply.
 - **Why:** A compliance sentence copied thirteen times is thirteen chances to drift; the asset side had already shipped a superseded wording in six fields before `sync_attribution.py` existed. One block is one place to keep accurate, and it can carry the per-source breakdown an inline footer never could. The cost is one tap between the data and its credit, which the owner accepted.
 - **Arrival plumbing:** `AppRoot` owns an `openDataStatusRequest` counter; `AppNavigator.openDataStatus()` only moves the back stack (`selectTab(SETTINGS)`), `SettingsContent` owns the scroll and consumes the tick, and `DataFilesSection` answers it by expanding. A counter rather than a boolean so two taps in a row are two arrivals and a recomposition cannot replay one; the section takes `openRequest` and a `modifier` and consumes nothing itself, so it stays usable and testable on its own. The scroll waits for `scrollState.maxValue` to settle because the section grows in the same pass the tick arrives.

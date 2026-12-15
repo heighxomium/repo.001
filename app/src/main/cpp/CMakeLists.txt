@@ -1,4 +1,4 @@
-# Native integrity sentinel (libsentinel.so) — see docs/main/hardening.md §5.
+# Native integrity sentinel (libsentinel.so) — see support/docs/main/hardening.md §5.
 #
 # Intentionally tiny and dependency-free: one source file, libc only, so the
 # build has nothing to fetch and the library has nothing to narrate. The define

@@ -8,7 +8,7 @@ import com.mlbb.plus.R
  * `app/keystore/` has a public password, so a test-signed release cannot vouch for
  * anything — anyone can rebuild an APK with the same key. Only a build signed with
  * the private upload key (KEYSTORE_PATH secrets in CI) can reach [IntegrityVerdict.VERIFIED].
- * See docs/main/hardening.md for the signing lanes.
+ * See support/docs/main/hardening.md for the signing lanes.
  */
 enum class SignerKind {
     /** Signed with the developer's private upload key. */

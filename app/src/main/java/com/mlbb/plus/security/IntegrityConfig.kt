@@ -10,7 +10,7 @@ import com.mlbb.plus.BuildConfig
  * runtime lookup too. [BuildConfig.INTERNAL_TEST_CERT_SHA256] is the SHA-256 of the
  * committed test key (`app/keystore/mlbb-test-release.jks`), so a release built with
  * the real upload key (`KEYSTORE_PATH` secrets) is distinguishable from a test-signed
- * sideload. See docs/main/hardening.md.
+ * sideload. See support/docs/main/hardening.md.
  */
 object IntegrityConfig {
 

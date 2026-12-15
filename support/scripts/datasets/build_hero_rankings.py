@@ -429,7 +429,7 @@ def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Seque
 RANKING_SIBLING_KEYS = ("version", "updated", "tierSnapshot", "heroes")
 
 # Row keys the block's `heroes[]` rows fold into the tier snapshot (schema v2 —
-# "merge the duplicated ranking rows", docs/main/data.md): rates and tier
+# "merge the duplicated ranking rows", support/docs/main/data.md): rates and tier
 # overwrite the snapshot's values (the app already displayed the block's fresher
 # ones through the loader overlay), and the rank-only fields join them.
 MERGED_RANKING_FIELDS = ("winRate", "pickRate", "banRate", "tier", "score", "adjustedScore",

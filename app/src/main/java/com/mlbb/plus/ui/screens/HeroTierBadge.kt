@@ -24,7 +24,7 @@ import com.mlbb.plus.ui.theme.AppTheme
  * Its vocabulary is [HeroTier] rather than a caller-formatted string: the band decides the tint
  * and the label, so a screen cannot pass "S tier (maybe)" and get a chip that claims otherwise.
  * Moved out of `ui.components` because the tier bands are ranking-producer data, not a design
- * primitive (`docs/main/screens.md`).
+ * primitive (`support/docs/main/screens.md`).
  */
 @Composable
 internal fun HeroTierBadge(tier: HeroTier, modifier: Modifier = Modifier) {

@@ -282,7 +282,7 @@ Drafnir was installed and used to guide all three rounds. Round 1 applied its gu
 
 **Evidence.** The drag (`ui/widgets/JetOverlay.kt:304`, `moveWindow`) clamps `params.x` only for the expanded card; `params.y` has no clamp, so the bubble can be dropped anywhere, and `:288-292` persists that full position (`ScreenProfiles.kt:79` documents the y fraction as running from 0 to 1). Restore clamps instead: `clampedOffset` (`:85-86`) applies `y.coerceIn(0, screenHeightPx / 2)` on every `show()` (`:492`) and on rotation (`:495-496`).
 
-**Impact.** A bubble dragged to the bottom jumps to the vertical middle after every overlay restart, service restart, or rotation into an orientation with a saved spot — contradicting both the save semantics and the overview's promise that the bubble "drags anywhere, docks to remembered positions per orientation" (`docs/main/overview.md:57`).
+**Impact.** A bubble dragged to the bottom jumps to the vertical middle after every overlay restart, service restart, or rotation into an orientation with a saved spot — contradicting both the save semantics and the overview's promise that the bubble "drags anywhere, docks to remembered positions per orientation" (`support/docs/main/overview.md:57`).
 
 **Recommendation.** Either clamp the drag to the range the restore enforces, or restore with `0..height - bubbleHeight`. Document the chosen range in `ScreenProfiles` and add a save→restore round-trip test.
 
@@ -338,7 +338,7 @@ There is also a latent fail-open default inside the Settings component: `Dataset
 
 Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the view model with a provider whose `currentGuides()` already returns fixture guides before `loadPreferences` runs, and no test asserts `selectedRoleType` after a late guide load.
 
-**Impact.** Until the user re-picks a playstyle, every cold start shows the blank sentinel (`—`) in Home's Playstyle dropdown instead of the remembered archetype. The briefing falls back to `guide.types.firstOrNull()`, so the user sees a different archetype's win conditions and picks than the one they chose; auto-start and the Launch Widget pass `roleType=""`, which `WidgetOverlayService.kt:113-117` resolves to the first archetype — the overlay can open a different playstyle than the saved one. This contradicts the documented behavior "last position/playstyle remembered" (`docs/temp/history.md:16`).
+**Impact.** Until the user re-picks a playstyle, every cold start shows the blank sentinel (`—`) in Home's Playstyle dropdown instead of the remembered archetype. The briefing falls back to `guide.types.firstOrNull()`, so the user sees a different archetype's win conditions and picks than the one they chose; auto-start and the Launch Widget pass `roleType=""`, which `WidgetOverlayService.kt:113-117` resolves to the first archetype — the overlay can open a different playstyle than the saved one. This contradicts the documented behavior "last position/playstyle remembered" (`support/docs/temp/history.md:16`).
 
 **Recommendation.** Re-run validation when data becomes ready (for example in `refreshDataState()`, or an `AppRoot` effect keyed on `isDataReady && preferencesLoaded`), or invoke `loadPreferences` after the first successful load. Add a regression test using a provider that returns `emptyMap()` first and guides only after a later load.
 
@@ -396,7 +396,7 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Severity:** P2 · **Round:** 1 · **Area:** product and support
 
-**Evidence.** The app exposes sign-up, sign-in, refresh and sign-out only (`ui/model/access/DatasetAuthClient.kt:30-35`; `AccessGateScreen.kt:172-216`). No password-recovery/reset or account-deletion flow was found. The private delivery plan itself lists signup, email verification, reset, logout, refresh and account recovery as flows to define (`docs/temp/todo.md#archive-private-dataset-delivery-plan`, line 76 of the original plan).
+**Evidence.** The app exposes sign-up, sign-in, refresh and sign-out only (`ui/model/access/DatasetAuthClient.kt:30-35`; `AccessGateScreen.kt:172-216`). No password-recovery/reset or account-deletion flow was found. The private delivery plan itself lists signup, email verification, reset, logout, refresh and account recovery as flows to define (`support/docs/temp/todo.md#archive-private-dataset-delivery-plan`, line 76 of the original plan).
 
 **Impact.** A user who loses a password has no in-app recovery route, and there is no account deletion path. That is acceptable only as an explicitly limited test phase, not as a complete consumer account system. The test Auth configuration's localhost site URL and empty redirect allow-list also need production values before email-link recovery can exist.
 
@@ -431,7 +431,7 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Severity:** P2 · **Round:** 1 · **Area:** documentation
 
-**Evidence.** `docs/main/overview.md:23` says "no backend"; `docs/main/setup.md:102-104` says app updates come from a public CDN with no account or key; `docs/main/pipeline.md:7-12`, `105-115` conflates the public build-time mirror with the runtime client and says the app never contacts a backend; `strings.xml:81` says the update card fetches public JSON. Current code uses the authenticated private installer (`ui/model/DatasetUpdater.kt:21-32`, `49-79`) with Supabase Auth and Edge delivery. The `sync_cdn` publisher job is a distinct path and remains active — see P1.05.
+**Evidence.** `support/docs/main/overview.md:23` says "no backend"; `support/docs/main/setup.md:102-104` says app updates come from a public CDN with no account or key; `support/docs/main/pipeline.md:7-12`, `105-115` conflates the public build-time mirror with the runtime client and says the app never contacts a backend; `strings.xml:81` says the update card fetches public JSON. Current code uses the authenticated private installer (`ui/model/DatasetUpdater.kt:21-32`, `49-79`) with Supabase Auth and Edge delivery. The `sync_cdn` publisher job is a distinct path and remains active — see P1.05.
 
 **Impact.** Maintainers and users following the canonical docs receive incorrect security, setup, recovery and operational guidance. The stale copy also undermines the current account gate by implying that app updates are public and account-free, while the still-active CI mirror is not clearly separated from that client flow.
 
@@ -455,13 +455,13 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 **Severity:** P2 · **Round:** 1 · **Area:** licensing and attribution
 
-**Evidence.** `docs/main/links.md:50-53` records that the hosted terms call for visible credit wherever data appears, while the app now consolidates the full credit in Settings and uses a small "API source" link at data surfaces. The same document records this as an explicit owner decision and names the terms' short form ("Data: Rone Arena API") as the fallback if the provider reads the clause strictly.
+**Evidence.** `support/docs/main/links.md:50-53` records that the hosted terms call for visible credit wherever data appears, while the app now consolidates the full credit in Settings and uses a small "API source" link at data surfaces. The same document records this as an explicit owner decision and names the terms' short form ("Data: Rone Arena API") as the fallback if the provider reads the clause strictly.
 
 **Impact.** This is a known policy decision, not an unnoticed implementation regression. However, the current one-tap-away placement may not satisfy the quoted "wherever shown" clause; this report cannot establish provider consent and does not provide legal advice.
 
 **Recommendation.** Obtain written confirmation that the consolidated placement is acceptable, or restore the permitted short source credit beside each relevant surface. Re-review if the app adds ads, sales, sponsorship or paid access, which the repository says require written permission.
 
-**Status.** Resolved in `b2441ff` as a decision, not a rewrite. Presented with the three options — request written consent, restore the short form on 14 surfaces, or keep the consolidated placement — the owner kept it, seconding the 2026-12-11 decision, and asked for the block to read as a section of Settings rather than as a footnote of the file list: it is now an `AppCard` with a `SectionHeader`, tagged `settings_data_sources_credit`, while the prescribed sentence, the source lines and the single-source guard in `validate_assets.py` are untouched (no string resources were added, so the "only this block names the provider" rule still holds). `SettingsScreenInputsTest.theConsolidatedCreditIsItsOwnCardAndAppearsExactlyOnce` pins both halves: the sentence is a descendant of the card, and it appears exactly once on the screen. `docs/main/links.md` §4 now records the reaffirmation and names what stays outside this repository: written confirmation from Rone that the consolidated placement is acceptable, or a strict reading that puts the short form back. **What would reopen it:** that answer, or the app ever adding ads, sales, sponsorship or paid access, which the terms require written permission for.
+**Status.** Resolved in `b2441ff` as a decision, not a rewrite. Presented with the three options — request written consent, restore the short form on 14 surfaces, or keep the consolidated placement — the owner kept it, seconding the 2026-12-11 decision, and asked for the block to read as a section of Settings rather than as a footnote of the file list: it is now an `AppCard` with a `SectionHeader`, tagged `settings_data_sources_credit`, while the prescribed sentence, the source lines and the single-source guard in `validate_assets.py` are untouched (no string resources were added, so the "only this block names the provider" rule still holds). `SettingsScreenInputsTest.theConsolidatedCreditIsItsOwnCardAndAppearsExactlyOnce` pins both halves: the sentence is a descendant of the card, and it appears exactly once on the screen. `support/docs/main/links.md` §4 now records the reaffirmation and names what stays outside this repository: written confirmation from Rone that the consolidated placement is acceptable, or a strict reading that puts the short form back. **What would reopen it:** that answer, or the app ever adding ads, sales, sponsorship or paid access, which the terms require written permission for.
 
 ### 5.4 P1 — Critical and release-blocking
 
@@ -555,7 +555,7 @@ These are not defects to fix but decisions to record and operational work to sch
 
 ### O.1 — Version rollback semantics need one source of truth
 
-`DatasetStore.requireNotOlderThanInstalled()` still rejects older dataset dates and has tests, but the current private path (`DatasetUpdater.updateAll()` → `PrivateDatasetInstaller.update()` → `installGeneration()`) never calls it. `docs/main/pipeline.md` still promises this guard, while the private-generation backend explicitly supports pointer rollback. Decide whether a server rollback may downgrade an installed client; then either restore the guard and document its interaction with rollback, or remove the obsolete promise and test the intended behavior.
+`DatasetStore.requireNotOlderThanInstalled()` still rejects older dataset dates and has tests, but the current private path (`DatasetUpdater.updateAll()` → `PrivateDatasetInstaller.update()` → `installGeneration()`) never calls it. `support/docs/main/pipeline.md` still promises this guard, while the private-generation backend explicitly supports pointer rollback. Decide whether a server rollback may downgrade an installed client; then either restore the guard and document its interaction with rollback, or remove the obsolete promise and test the intended behavior.
 
 ### O.2 — Storage retention is accumulating
 

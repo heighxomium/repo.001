@@ -355,7 +355,7 @@ internal fun GuideTypeBriefing(
             // A chip whose guide note is blank falls back to the hero's tier, which is
             // provider data — so the pointer to the credit appears exactly when that
             // fallback is on screen, and not when every chip carries guide-authored text
-            // (docs/main/links.md §4).
+            // (support/docs/main/links.md §4).
             val showsATier = guideType.heroes.any { pick ->
                 pick.note.isBlank() && pick.heroId?.let { id -> heroesById[id] } != null
             }

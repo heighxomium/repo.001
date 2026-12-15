@@ -40,7 +40,7 @@ WORKFLOW_STEPS = (
 MANUAL_STEPS = (
     "datasets.fetch_api_testdata",
     "datasets.sync_attribution",
-    # The public dataset mirror was retired on 2026-12-14 (docs/main/pipeline.md §4); the
+    # The public dataset mirror was retired on 2026-12-14 (support/docs/main/pipeline.md §4); the
     # script stays runnable by hand, and no workflow may call it again.
     "delivery.sync_cdn_assets",
     "probes.delivery_probes",

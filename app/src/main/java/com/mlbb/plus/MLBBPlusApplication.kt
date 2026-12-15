@@ -11,7 +11,7 @@ import com.mlbb.plus.security.Sentinel
  * aborts inside `System.loadLibrary` if the build was re-signed or renamed,
  * then the Kotlin gate repeats the decision. An attacker must patch both layers
  * (binary *and* smali), and both layers fail open on ambiguity so an honest
- * device is never locked out. See docs/main/hardening.md §5.
+ * device is never locked out. See support/docs/main/hardening.md §5.
  *
  * Robolectric instantiates this class for every JVM test, so `onCreate` must
  * stay side-effect-free for debug builds: [Sentinel.arm] no-ops there and

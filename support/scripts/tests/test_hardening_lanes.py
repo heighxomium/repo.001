@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 
 from support.scripts.security import hardening_lanes as hardening
 
-DOC = ROOT / "docs" / "main" / "hardening.md"
+DOC = ROOT / "support" / "docs" / "main" / "hardening.md"
 
 MAPPING_FIXTURE = """\
 com.mlbb.plus.ui.MainActivity -> com.mlbb.plus.ui.MainActivity:
@@ -106,7 +106,7 @@ class LaneRegistryTests(unittest.TestCase):
         self.assertEqual(
             sorted(documented),
             sorted(lane["id"] for lane in hardening.LANES),
-            "docs/main/hardening.md must document every lane exactly once",
+            "support/docs/main/hardening.md must document every lane exactly once",
         )
         for lane in hardening.LANES:
             with self.subTest(lane=lane["id"]):

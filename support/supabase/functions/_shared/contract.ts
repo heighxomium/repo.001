@@ -1,4 +1,4 @@
-// The private dataset contract, schema 1 (docs/temp/temp.rep.1212.md#archive-private-dataset-contract).
+// The private dataset contract, schema 1 (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract).
 //
 // This is the backend's copy of the constants and grammars in support/scripts/delivery/private_dataset_contract.py
 // and the Kotlin PrivateDatasetContract. All three load support/scripts/testdata/private-dataset/contract.json

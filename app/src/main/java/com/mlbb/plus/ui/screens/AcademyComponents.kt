@@ -440,7 +440,7 @@ internal fun LabelValueRow(
  *
  * It used to end every measured card, so provenance travelled with the data; since 2026-12-11 the
  * cards carry [ApiSourceLink] instead and this renders the consolidated credit block in Settings →
- * Data status & troubleshooting (TD-014, docs/main/links.md §4).
+ * Data status & troubleshooting (TD-014, support/docs/main/links.md §4).
  */
 @Composable
 internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
@@ -456,7 +456,7 @@ internal fun ProvenanceLine(text: String, modifier: Modifier = Modifier) {
 /**
  * The affordance that stands in for a provider credit everywhere outside Settings: a small
  * "API source" link that opens Settings → Data status & troubleshooting, where the full credit
- * and the per-source breakdown live (docs/main/links.md §4).
+ * and the per-source breakdown live (support/docs/main/links.md §4).
  *
  * It names no provider itself — the link is the pointer, the section is the credit — and it is
  * built on [AppTextButton] so the touch target still meets [AppDimens.TouchTargetMin] at this

@@ -184,7 +184,7 @@ class RetryTests(unittest.TestCase):
 
     def test_transport_failure_fails_over_to_the_mirror_and_succeeds(self) -> None:
         # The exact CI shape: the primary's TLS handshake fails. The mirror serves the
-        # same code and data (docs/main/links.md), so the fetch must not abort.
+        # same code and data (support/docs/main/links.md), so the fetch must not abort.
         requested: list[str] = []
 
         def transport(url: str, timeout: float) -> bytes:

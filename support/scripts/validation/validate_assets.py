@@ -493,7 +493,7 @@ for h in heroes:
             check(x in hero_id_set, f"{h.get('name')}: unresolved ID {x} in {f}")
 print("matchup arrays: no self-links/dups/unresolved (checked)")
 
-# ---- One spelling per relation (docs/main/data.md §3-§4) ----------------------------
+# ---- One spelling per relation (support/docs/main/data.md §3-§4) ----------------------------
 # A relation used to be stored twice under two names: canonical `counters` /
 # `counteredBy` / `synergies` beside the legacy list spellings `goodAgainst` /
 # `badAgainst` / `goodWith` / `bestPartners`, and on the item side `counters` beside
@@ -1234,7 +1234,7 @@ for index, row in enumerate(equipment_rows, start=1):
     if isinstance(builds_from, int) and builds_from > 0:
         check(builds_from in academy_equipment_ids or any(r.get("id") == builds_from for r in equipment_rows),
               f"academy/equipment.json: equipment[{index}].buildsFromId {builds_from} is not in the table")
-    # Schema v2 (docs/main/data.md): upgrade-graph lists + catalogue
+    # Schema v2 (support/docs/main/data.md): upgrade-graph lists + catalogue
     # join. Optional so a pre-v2 generation still validates.
     for key in ("buildsIntoIds", "buildsFromIds"):
         values = row.get(key)
@@ -1452,11 +1452,11 @@ for key, stem in LANE_EMBLEMS.items():
         if 0 < edge < LANE_MIN_EDGE:
             warnings.append(
                 f"assets/lanes/{stem}.webp is only {edge}px; the card's 20 dp cell and mini's 28 dp emblem "
-                "want the 200px enhancement (recipe in docs/main/icons.md)"
+                "want the 200px enhancement (recipe in support/docs/main/icons.md)"
             )
 print(f"lane emblems: {len(LANE_EMBLEMS)} checked against assets/lanes/")
 
-# Image datasets (docs/main/data.md "Media datasets"; produced by
+# Image datasets (support/docs/main/data.md "Media datasets"; produced by
 # scripts/datasets/build_image_assets.py). icons/manifest.json exists only after the image
 # task first runs; until then every derived icon path falls back to the app's
 # tinted tile and there is nothing to verify. Once the manifest exists its
@@ -1524,7 +1524,7 @@ if manifest_file.is_file():
     check(not hard_orphans, f"{manifest_rel}: unclaimed files under icons/ e.g. {hard_orphans[:3]}")
     for soft in (o for o in orphan_problems if o.startswith("items/")):
         warnings.append(f"{soft} is not in icons/manifest.json (curated legacy file?)")
-    # Derived icon references (docs/main/data.md, "Media datasets"): the datasets
+    # Derived icon references (support/docs/main/data.md, "Media datasets"): the datasets
     # carry only ids, and the app maps id -> icons/<family>/<id>.webp.
     icon_refs = []
     for h in heroes:
@@ -1549,7 +1549,7 @@ if manifest_file.is_file():
 else:
     print("image datasets: manifest absent (image generation not built yet)")
 
-# ---- Provider credit (docs/main/links.md §4) ---------------------------------------
+# ---- Provider credit (support/docs/main/links.md §4) ---------------------------------------
 # Rone's hosted-API terms require a visible credit wherever its data is shown — in the
 # app, the overlay or a published dataset — and prescribe the sentence. It is therefore
 # defined exactly once, in scripts/datasets/rone_assets.py, and this check is what keeps it that
@@ -1644,7 +1644,7 @@ check(not superseded, f"{len(superseded)} superseded provider credit(s) remain: 
 strings_xml = STRINGS_XML
 # The credit is consolidated (owner decision 2026-12-11): one block in Settings → Data status &
 # troubleshooting names the providers, and every screen that renders provider data carries an
-# "API source" link that opens it instead of printing a credit inline. docs/main/links.md §4
+# "API source" link that opens it instead of printing a credit inline. support/docs/main/links.md §4
 # records how that departs from the terms' "visible credit wherever its data is shown" wording.
 credit_block = (
     "settings_data_sources_credit",
@@ -1658,7 +1658,7 @@ if rone_credit and strings_xml.is_file():
     }
     check(string_resources.get("settings_data_sources_credit") == rone_credit,
           "strings.xml settings_data_sources_credit must print the required provider credit "
-          "verbatim (docs/main/links.md §4)")
+          "verbatim (support/docs/main/links.md §4)")
     # Naming the provider is not enough: the block has to say what each source supplies, or a
     # reader who follows the link learns less than the inline lines used to tell them.
     rone_scope = string_resources.get("settings_data_sources_rone", "")

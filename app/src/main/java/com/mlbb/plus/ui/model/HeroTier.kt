@@ -52,7 +52,7 @@ data class HeroTier(val band: TierBand, val sourceLabel: String) {
     val isPublished: Boolean get() = band != TierBand.UNPUBLISHED
 
     companion object {
-        /** Tier a record gets when the dataset publishes none (`docs/main/data.md`). */
+        /** Tier a record gets when the dataset publishes none (`support/docs/main/data.md`). */
         val DEFAULT: HeroTier = HeroTier(TierBand.A, "A")
 
         /** Normalise a raw tier label: trim, upper-case, then resolve the band. */

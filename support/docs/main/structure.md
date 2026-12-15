@@ -97,20 +97,33 @@ support/                        everything that is not the app: the pipeline, th
                                 TypeScript + Deno), migrations/ (SQL), and the function tests run by
                                 supabase.yml
   test/                         captured Rone API responses for study — see support/test/README.md
+  docs/                         the documentation itself: main/ (current, describes this commit) and
+                                temp/ (dated records) — see support/docs/readme.md; it lives here
+                                because a docs page is a claim about this repository, and the
+                                repository's non-app half is support/
 .github/workflows/              release.yml (assets > ci > build > release: data refresh + app build;
                                 publishes a release only with the upload key, and no dataset
                                 mirror) and supabase.yml (edge-function tests on push/PR under
                                 support/supabase/functions/**, plus the dispatch-only deployed-function
                                 drift check, access test, publisher probe and dataset
                                 publish/rollback)
-docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 ```
 
 `support/` is a Python package (`support/__init__.py`), which is what makes every pipeline step a
 module path — `python3 -m support.scripts.security.asset_digests` — and what lets a test import
 `support.scripts.security.pin_signer` without a `sys.path` dance. Moving it one level down moved the
-`parents[N]` chains with it; the offline suite (662 tests) and the Kotlin contract test both locate
+`parents[N]` chains with it; the offline suite (663 tests) and the Kotlin contract test both locate
 their fixtures through it, so a stale path fails a test rather than a build.
+
+The documentation is the last thing to move in (`support/docs/`, 2026-12-15). It belongs there for the
+same reason the pipeline does: `app/` is the application and `support/` is everything about the
+application — including what we claim about it. Every reference was rewritten to the full path
+(`support/docs/main/hardening.md`, not `docs/main/…`) so a comment in `app/src/main` can be followed
+from the repository root, and `test_docs_layout` now fails if a `docs/` directory reappears at the
+root. Relative links between the pages needed no change; the four that reached out of the tree
+(`app/build.gradle.kts`, `.github/workflows/*.yml`) gained one `../`, and one stale link in the
+history record (`../../test/README.md`, left behind by the `support/` move) now resolves by
+coincidence of depth and is kept deliberately.
 
 ## 3. Startup and data loading
 

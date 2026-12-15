@@ -232,7 +232,7 @@ internal object JsonLoader {
         }
         for (path in sidecarPaths) {
             val sidecar = JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() })
-            // Schema v2 (docs/main/data.md "Provenance blocks"): row-level provenance moved into document-level
+            // Schema v2 (support/docs/main/data.md "Provenance blocks"): row-level provenance moved into document-level
             // `*Meta` blocks. Copy the blocks' keys onto rows as defaults (a row's own key wins),
             // so the row-level reads below keep working unchanged; `{id}` templates in values
             // resolve to the row's hero id (matchupDataSourceUrl is written as a template).
@@ -292,7 +292,7 @@ internal object JsonLoader {
      *
      * Parsed into `Hero.tierSource` but no longer rendered: the credit and the rank scope,
      * trailing window and snapshot date it names now live in Settings → Data status &
-     * troubleshooting, which every screen's "API source" link opens (docs/main/links.md §4).
+     * troubleshooting, which every screen's "API source" link opens (support/docs/main/links.md §4).
      * The field stays so the model still records where a hero's rates came from.
      */
     private const val RONE_RANKING_TIER_SOURCE =
@@ -431,7 +431,7 @@ internal object JsonLoader {
                             // Canonical spelling first, legacy list spelling as a fallback: a
                             // generation that still writes goodAgainst / badAgainst / goodWith /
                             // bestPartners lands in the same three fields instead of being
-                            // stored a second time under a second name (docs/main/data.md §3).
+                            // stored a second time under a second name (support/docs/main/data.md §3).
                             // Legacy name strings are dropped, since synergies covers that case.
                             counteredBy = if (o.has("counteredBy")) o.optJSONArray("counteredBy").toIntList() else if (o.has("badAgainst")) o.optJSONArray("badAgainst").toIntList() else emptyList(),
                             counters = if (o.has("counters")) o.optJSONArray("counters").toIntList() else if (o.has("goodAgainst")) o.optJSONArray("goodAgainst").toIntList() else emptyList(),

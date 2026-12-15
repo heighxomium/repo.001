@@ -52,7 +52,7 @@ import com.mlbb.plus.ui.theme.AppTheme
  *
  * One collapsible card reports what the runtime hardening lanes found on *this* install
  * (RASP debugger/debuggable signals, RootBeer indicators, signing key) and, when expanded,
- * the remaining lanes from docs/main/hardening.md with their current status — Play Integrity
+ * the remaining lanes from support/docs/main/hardening.md with their current status — Play Integrity
  * is deferred, and native .so protection has nothing to protect yet. Collapsed by default, so
  * a clean install sees one line instead of a wall of findings.
  *

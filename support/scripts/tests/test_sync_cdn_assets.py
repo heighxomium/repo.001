@@ -235,7 +235,8 @@ class SyncCdnAssetsTests(unittest.TestCase):
 class CrossLayerContractTests(unittest.TestCase):
     """The Kotlin client must not contain a public dataset path any more.
 
-    The private dataset refactor (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4) removed every
+    The private dataset refactor
+    (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4) removed every
     unauthenticated download route from the app: no jsDelivr CDN URL, no GitHub raw URL, no
     commit-ref lookup.
 

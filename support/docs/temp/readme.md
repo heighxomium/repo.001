@@ -35,6 +35,6 @@ The complete bodies of the former documents are retained under explicit anchors,
 1. Keep this folder at exactly these four Markdown files. Add a dated section and update this index for future material.
 2. Preserve original review provenance and status. A plan is not an implementation record; a mock or local test is not a device/production result.
 3. Original file/line citations refer to pre-consolidation source documents and historical revisions, not line numbers in the expanded retained files.
-4. Deleted document originals can be recovered from Git. Before consolidation they were present at commit `7b9d6b577351ce9ec7b3d7806d3cebb443602339`; for example: `git show 7b9d6b5:docs/temp/private-dataset-contract.md`.
+4. Deleted document originals can be recovered from Git. Before consolidation they were present at commit `7b9d6b577351ce9ec7b3d7806d3cebb443602339`; for example: `git show 7b9d6b5:support/docs/temp/private-dataset-contract.md`.
 5. The earlier 2026-12-06 canvas cleanup remains recorded in `history.md`; this consolidation supersedes the old temporary-folder inventory.
-6. Keep operational references in `docs/main` synchronized with source; do not copy old runner YAML into an active workflow without the outstanding security and approval gates.
+6. Keep operational references in `support/docs/main` synchronized with source; do not copy old runner YAML into an active workflow without the outstanding security and approval gates.

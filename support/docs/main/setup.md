@@ -127,7 +127,7 @@ the build if an unauthenticated dataset URL reappears in the app
 No public copy is published: the release workflow's mirror was retired on 2026-12-14, so the
 private server is the only dataset path and an activation is live for every approved device. The
 private-delivery rules are in [`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)
-and `docs/temp/private-dataset-contract.md`.
+and `support/docs/temp/private-dataset-contract.md`.
 
 ## 7. Accounts: recovery, confirmation and deletion
 

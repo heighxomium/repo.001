@@ -1,6 +1,6 @@
 """Guard user-visible Compose copy: it belongs in `strings.xml`, not in a Kotlin literal.
 
-P3.06 in `docs/temp/temp.rep.1212.md` found two copy systems: 166 `R.string.` call sites next to
+P3.06 in `support/docs/temp/temp.rep.1212.md` found two copy systems: 166 `R.string.` call sites next to
 hardcoded labels, so any future locale would silently miss whole screens. The migration moved the
 structural surfaces first — auth failures, the integrity verdicts, the sort/layout/tab enums, every
 `contentDescription`, and the chrome that carries an interpolated value. The section headings that

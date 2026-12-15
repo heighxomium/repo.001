@@ -4,7 +4,7 @@
 The credit is data, not only UI: the producers stamp it into their envelopes, so it
 ships inside the bundled assets and is republished to the CDN mirror by
 ``sync_cdn_assets.py``. When the wording changes — as it did when the hosted-API terms
-were re-read on 2026-12-05 (``docs/main/links.md`` §4) — every generation built before
+were re-read on 2026-12-05 (``support/docs/main/links.md`` §4) — every generation built before
 that still carries the old sentence in fields whose names end in ``attribution``
 (``academy/reference.json``, ``academy/equipment.json``, ``heroes/academy.json``,
 ``heroes/ranking.json`` twice, ``heroes/synergies.json``).

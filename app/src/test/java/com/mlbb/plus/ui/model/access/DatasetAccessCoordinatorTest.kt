@@ -17,7 +17,7 @@ import org.junit.Test
 /**
  * The access state machine, in the order the contract cares about.
  *
- * Each test names the rule it pins (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.2 and the delivery
+ * Each test names the rule it pins (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.2 and the delivery
  * plan's Android gate). The clock is injected so freshness, staleness and the recheck cadence are
  * exercised without sleeping.
  */

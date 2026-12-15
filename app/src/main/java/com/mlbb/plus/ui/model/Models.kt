@@ -39,7 +39,7 @@ object RoleTypes {
 
 // ---------- HERO ----------
 
-/** Media-dataset icon path (docs/main/data.md "Media datasets"): ids map to
+/** Media-dataset icon path (support/docs/main/data.md "Media datasets"): ids map to
  *  `icons/<family>/<id>.webp`; an unpublished id (0) maps to null and the UI
  *  falls back to its tinted tile. Produced by support/scripts/datasets/build_image_assets.py. */
 fun mediaIconPath(family: String, id: Int): String? = if (id > 0) "icons/$family/$id.webp" else null
@@ -118,7 +118,7 @@ data class Hero(
     val recommendedSpells: List<String> = emptyList(),
     val recommendedEmblem: EmblemInfo = EmblemInfo(),
     val coreItems: List<BuildItem> = emptyList(),
-    // One canonical spelling per relation (docs/main/data.md §3). A generation that still
+    // One canonical spelling per relation (support/docs/main/data.md §3). A generation that still
     // uses the legacy list spellings — goodAgainst / badAgainst / goodWith / bestPartners —
     // is folded into these three at load, so no relation is stored twice and no caller has
     // to know which spelling a file happened to use.
@@ -455,7 +455,7 @@ data class Item(
     val buildPathIds: List<Int> = emptyList(),
     val buildsInto: List<Int> = emptyList(),
     // Item-vs-item relations are *ItemIds and item-vs-hero relations are *Heroes, so the
-    // id space is part of the name (docs/main/data.md §4). The legacy spellings a split
+    // id space is part of the name (support/docs/main/data.md §4). The legacy spellings a split
     // generation may still carry — counters / counteredBy for items, synergiesHeroes /
     // worksAgainstHeroes for heroes — fold into these at load and are not stored twice.
     val goodAgainstItemIds: List<Int> = emptyList(),

@@ -338,7 +338,7 @@ fun HeroDetailScreen(
                             // The meters below are provider data, so the card carries the pointer
                             // to the credit. It used to print the provider, the rank scope, the
                             // trailing window and the snapshot date here; those now live in
-                            // Settings → Data status & troubleshooting (docs/main/links.md §4).
+                            // Settings → Data status & troubleshooting (support/docs/main/links.md §4).
                             ApiSourceLink(
                                 onOpenDataStatus = onOpenDataStatus,
                                 modifier = Modifier.testTag("hero_meta_api_source")

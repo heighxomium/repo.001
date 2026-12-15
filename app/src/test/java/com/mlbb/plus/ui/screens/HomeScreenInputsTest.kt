@@ -74,7 +74,7 @@ class HomeScreenInputsTest {
     /**
      * A pick chip with no guide note of its own falls back to the hero's tier, which is provider
      * data — so the pointer to the credit has to be on screen with it. The credit itself lives in
-     * Settings → Data status & troubleshooting, which the link opens (docs/main/links.md §4).
+     * Settings → Data status & troubleshooting, which the link opens (support/docs/main/links.md §4).
      */
     @Test
     fun aPickThatFallsBackToItsTierLinksToTheConsolidatedCredit() {

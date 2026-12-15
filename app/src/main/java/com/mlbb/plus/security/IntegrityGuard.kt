@@ -9,7 +9,7 @@ import android.content.Context
  * indistinguishable from the original, so only a renamed package is refused; an unpinned
  * build that refused on a guess would be a self-inflicted outage. Enforcement of the
  * signer is armed by pinning (see [IntegrityConfig.pinnedSignerSha256] and
- * docs/main/hardening.md §1).
+ * support/docs/main/hardening.md §1).
  *
  * A rooted phone, a debugger, a debuggable build or an unreadable certificate never
  * reaches [reason] — those are reported in Settings, not punished. Only findings about

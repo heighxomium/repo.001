@@ -28,7 +28,7 @@ data class HeroStatus(val raw: String) {
         const val LIVE_LABEL = "live"
         const val ADVANCED_SERVER_ONLY_LABEL = "advanced-server-only"
 
-        /** Status a record gets when the dataset publishes none (`docs/main/data.md`). */
+        /** Status a record gets when the dataset publishes none (`support/docs/main/data.md`). */
         val LIVE = HeroStatus(LIVE_LABEL)
 
         fun parse(raw: String): HeroStatus = HeroStatus(raw)
@@ -62,7 +62,7 @@ data class ItemStatus(val raw: String) {
         const val ACTIVE_LABEL = "active"
         const val RETIRED_LABEL = "retired"
 
-        /** Status a record gets when the dataset publishes none (`docs/main/data.md`). */
+        /** Status a record gets when the dataset publishes none (`support/docs/main/data.md`). */
         val ACTIVE = ItemStatus(ACTIVE_LABEL)
 
         fun parse(raw: String): ItemStatus = ItemStatus(raw)

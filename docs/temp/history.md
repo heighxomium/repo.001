@@ -964,6 +964,48 @@ to prove: the window is a named constant between 4 and 6, the fan-out is `async(
 awaited inside `coroutineScope`, the promotion still happens once and last, the digest and budget
 still bound each file, and cancellation still propagates.
 
+### 2026-12-15 (night, later) — the download log becomes a trace (logging step A)
+
+The question was how to improve the dataset download log and the app's logging in general. The
+answer was to separate two things that had been one: a **developer** log (logcat, stripped in
+release) and a **player-facing** log (a product feature, kept in release). Step A is the second one.
+
+**What was wrong.** The card showed five lines: "Requesting the active dataset manifest…" and then
+the outcome. The 30–60 seconds in the middle — the part a player actually waits through — were
+silent, and `DatasetLogLine.Level.FILE` existed without a single caller. The list was `remember`ed
+in one composable, so a retry cleared it, rotation or applying a generation lost it, and a restart
+erased it: the run you wanted to report was reliably the one that had vanished. Getting it out
+meant a screenshot.
+
+**What it is now.** `PrivateDatasetInstaller` reports `InstallProgress` — `Started(generation,
+files, bytes)` once the manifest contract holds, then one `FileDone(done, total, path, bytes,
+millis, reason)` per file — and `DatasetUpdater` turns those into stamped lines:
+`00:01.2  file   6/75  heroes/obsidia.json  41 KB  812 ms`. `DownloadTrace` owns the format (four
+kind words, fixed-width column, tenths rather than milliseconds), `DownloadLogStore` owns survival
+(300 lines / 64 KB ring file in `filesDir`, appended and trimmed), and the card loads it when
+nothing is live. **Copy log** puts the visible lines on the clipboard as text.
+
+**Three decisions worth recording.**
+
+- *Reporting happens on the caller's coroutine, after a window completes.* A `progress` call from
+  a worker would race five other workers and print lines in an order that no longer matches the
+  manifest. The installer therefore reports from `fetchWindow`, never from `fetchOne`, and a shape
+  guard enforces exactly that.
+- *The log cannot leak what it never receives.* `InstallProgress` is the only channel a download
+  has to the log, and it has no field for a token, a header or a URL. Redaction that has to run is
+  redaction that can be forgotten; this one is structural.
+- *A broken log file cannot fail a download.* Every store operation swallows I/O failures, and a
+  corrupt file reads as empty. The log is evidence, not a dependency.
+
+The clock used for per-file durations is `SystemClock.elapsedRealtime()`, not wall time: a phone
+that syncs its clock mid-download would otherwise produce negative durations. This also gave the
+installer's long-unused `now` parameter a job.
+
+Covered by `DownloadTraceTest` (formatting, clamping, no tabs), `DownloadLogStoreTest` (survival,
+ring trim, corrupt file, level round-trip), three new `PrivateDatasetInstallerTest` cases (order,
+per-file reporting, nothing reported before the contract holds) and
+`scripts/tests/test_download_trace.py` (13 shape guards).
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

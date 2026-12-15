@@ -1,8 +1,10 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import android.os.SystemClock
 import com.mlbb.plus.ui.model.access.DatasetRuntime
 import com.mlbb.plus.ui.model.access.InstallOutcome
+import com.mlbb.plus.ui.model.access.InstallProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
@@ -11,15 +13,18 @@ import kotlinx.coroutines.withContext
 /**
  * One line of the Settings download log.
  *
- * [level] only chooses the line colour; the text itself is plain, so a copied log can be
- * pasted into a bug report without translation.
+ * [level] only chooses the line colour; [text] is the finished line, stamp and all
+ * ([DownloadTrace] decides its shape), so a copied log can be pasted into a bug report without
+ * translation. What may appear in it is bounded by construction: [InstallProgress] carries a path,
+ * a size, a duration and a reason, and never a token, a header or a URL.
  */
 data class DatasetLogLine(val text: String, val level: Level = Level.INFO) {
     enum class Level { INFO, FILE, SUCCESS, ERROR }
 }
 
 /**
- * Downloads the private generation through the authenticated dataset API.
+ * Downloads the private generation through the authenticated dataset API, and writes down what
+ * happened while it does.
  *
  * This object used to fetch every file from GitHub's raw host under a public commit SHA, with no
  * authentication at all (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8.4). That path is gone: there is
@@ -35,8 +40,11 @@ object DatasetUpdater {
     /**
      * Download, validate and install the active private generation.
      *
-     * [onLog] receives one line per step so the Settings card can show live progress. It is
-     * invoked from the IO dispatcher, so a UI collector has to hop to the main thread itself.
+     * [onLog] receives one line per event — including one per file, which is the part a player
+     * actually waits through — so the Settings card can show live progress. Every line is also
+     * appended to [DownloadLogStore], because the card's list dies with the screen and the report
+     * is written after the failure. [onLog] is invoked from the IO dispatcher, so a UI collector has
+     * to hop to the main thread itself.
      */
     suspend fun updateAll(
         context: Context,
@@ -46,33 +54,71 @@ object DatasetUpdater {
         val coroutineContext = currentCoroutineContext()
         coroutineContext.ensureActive()
 
+        val startedAt = SystemClock.elapsedRealtime()
+
+        /** One line: stamped from the start of this run, written to the ring file, then handed on. */
+        suspend fun emit(kind: String, text: String, level: DatasetLogLine.Level) {
+            val line = DatasetLogLine(
+                text = DownloadTrace.stamp(SystemClock.elapsedRealtime() - startedAt, kind, text),
+                level = level
+            )
+            DownloadLogStore.append(appContext, line)
+            onLog(line)
+        }
+
         val runtime = DatasetRuntime.get(appContext)
         if (!runtime.isApprovedNow()) {
-            onLog(DatasetLogLine("Access is not currently approved; nothing was downloaded.", DatasetLogLine.Level.ERROR))
+            emit(DownloadTrace.STOP, "Access is not currently approved; nothing was downloaded.", DatasetLogLine.Level.ERROR)
             throw IllegalStateException("Dataset access is not approved.")
         }
 
-        onLog(DatasetLogLine("Requesting the active dataset manifest…"))
-        val outcome = runtime.installer.update(appContext)
+        emit(DownloadTrace.START, "Requesting the active dataset manifest…", DatasetLogLine.Level.INFO)
+        val outcome = runtime.installer.update(appContext) { progress ->
+            when (progress) {
+                is InstallProgress.Started -> emit(
+                    DownloadTrace.START,
+                    "generation ${progress.generation} · ${progress.files} files · " +
+                        DownloadTrace.bytes(progress.bytes),
+                    DatasetLogLine.Level.INFO
+                )
+                is InstallProgress.FileDone -> {
+                    val columns = buildString {
+                        append("${progress.done}/${progress.total}")
+                        append("  ")
+                        append(progress.path)
+                        append("  ")
+                        append(DownloadTrace.bytes(progress.bytes))
+                        append("  ")
+                        append(DownloadTrace.duration(progress.millis))
+                        progress.reason?.let { append("  ").append(it) }
+                    }
+                    emit(
+                        if (progress.reason == null) DownloadTrace.FILE else DownloadTrace.STOP,
+                        columns,
+                        if (progress.reason == null) DatasetLogLine.Level.FILE else DatasetLogLine.Level.ERROR
+                    )
+                }
+            }
+        }
         when (outcome) {
             is InstallOutcome.Installed -> {
-                onLog(
-                    DatasetLogLine(
-                        text = "Installed generation ${outcome.generation} (${outcome.files} files).",
-                        level = DatasetLogLine.Level.SUCCESS
-                    )
+                emit(
+                    DownloadTrace.DONE,
+                    "Installed generation ${outcome.generation} · ${outcome.files} files · " +
+                        DownloadTrace.duration(SystemClock.elapsedRealtime() - startedAt),
+                    DatasetLogLine.Level.SUCCESS
                 )
             }
             is InstallOutcome.Denied -> {
-                onLog(DatasetLogLine("The server did not approve this account.", DatasetLogLine.Level.ERROR))
+                emit(DownloadTrace.STOP, "The server did not approve this account.", DatasetLogLine.Level.ERROR)
                 throw IllegalStateException("Dataset access was refused.")
             }
             is InstallOutcome.Unavailable -> {
-                onLog(DatasetLogLine("Could not verify access: ${outcome.reason}", DatasetLogLine.Level.ERROR))
+                emit(DownloadTrace.STOP, "Could not verify access: ${outcome.reason}", DatasetLogLine.Level.ERROR)
                 throw IllegalStateException("Dataset access could not be verified.")
             }
             is InstallOutcome.Failed -> {
-                onLog(DatasetLogLine("Download failed: ${outcome.reason}", DatasetLogLine.Level.ERROR))
+                emit(DownloadTrace.STOP, "Download failed: ${outcome.reason}", DatasetLogLine.Level.ERROR)
                 throw IllegalStateException("Dataset download failed.")
             }
         }

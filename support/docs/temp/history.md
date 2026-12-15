@@ -1198,6 +1198,56 @@ it was on their date; the current pages (`main/`) and every code comment, workfl
 use the new path. `test/` fixtures were not touched, the app did not change, and 662 → 663 offline
 tests is the one new assertion.
 
+### 2026-12-15 (night, two defects the device found) — a download that survived the tab, and data that appeared
+
+Two reports from a real device, one morning after the sign-in restyle: a dataset download stopped
+when the user switched from Settings to Home, and the app showed no datasets at all — neither after
+updating nor on a fresh launch. They had nothing to do with each other except their cause: a value
+the app was holding in the wrong place.
+
+**The download belonged to a composition.** `DatasetUpdateCard` launched it with
+`rememberCoroutineScope()`, which ties the coroutine to the composable: `NavHost` disposes the
+Settings destination the moment another tab is selected, the scope is cancelled, and the installer
+— mid-`/file` fetch, with the server already having answered — died with it. Nothing was corrupted
+(the install is staged and activated atomically), but the transfer had to be started again from
+zero, and a 75-file generation on a phone is not something to redo because someone looked at a hero.
+
+The fix is where the work lives, not a retry: `DatasetUpdateRunner` owns one `DatasetUpdateController`
+and a `SupervisorJob` scope that no screen can cancel. `DatasetUpdateCard` is now a *view* of
+`DatasetUpdateState` — running, succeeded, message, capped log lines, the version rows read back
+after installing — and its button only asks the runner to start. So the run continues while the user
+reads a hero, and coming back to Settings shows the same progress, the same log and the same "Apply
+now" offer. Two taps cannot start two installs (the second is ignored: two staged generations would
+race the activation pointer), and a failed run leaves the object usable for the next tap. The messages
+moved to `strings.xml` because the controller — unlike the card — has no `stringResource`.
+
+**The data was published where Compose could not see it.** `MainActivity` defers the dataset load to
+the first *approved* access emission, so the frame that sees the approval composes while the parse is
+still running; `AppRoot` captured `snapshotGate.snapshotForComposition()` in
+`remember(access)`, and `access` never changes again — so the empty snapshot from that in-flight
+frame was the one the composition kept, forever. Home drew its "no data" states, the Heroes tab was
+empty, and the detail resolver had no ids, with a complete generation sitting in `assets/` or
+`filesDir/`. Applying a generation after an update went through the same path (invalidate → recreate
+→ load → publish), which is why the second symptom looked like it was about updating.
+
+The fix removes the class of bug rather than the one instance: the gate's lock and the repository's
+published snapshot are Compose state (`mutableStateOf`), written through the repository's one
+`publish(snapshot)` call, and `MLBBPlusApp` reads `snapshotForComposition()` during composition
+instead of remembering it. Anything that publishes — the launch load, an applied generation, a later
+refresh — now invalidates exactly the compositions that read it. `AssetGameDataRepository.publish`
+is `internal` so a test can publish without parsing the bundled generation; the volatile field and
+its KDoc promise ("one volatile write") became "one observable write".
+
+**Tests.** `DatasetUpdateControllerTest` (7) drives the state machine: a run outlives the caller that
+started it, the log is in the state while the run is still moving, a second tap cannot start a second
+install, a failure keeps the installed data and says why, a reason-less failure still says something,
+`clearResult` never hides a moving run, and a fresh run starts with a fresh log.
+`SnapshotObservationTest` (3) puts a real composition in front of the real classes and moves them in
+the order production does — unlock first, publish second — including the invalidate/re-publish cycle
+an applied generation goes through. `DatasetUpdateCardTest` grew from 2 to 7: a run in flight draws
+its log with a disabled button, a finished run offers to apply, a failed one says why and stays
+usable, and the button asks the runner rather than starting anything itself.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

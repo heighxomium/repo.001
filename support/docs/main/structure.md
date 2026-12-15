@@ -78,7 +78,7 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     62 JVM test files, 425 test methods (JUnit 4 + Robolectric)
+  src/test/                     71 JVM test files, 496 test methods (JUnit 4 + Robolectric)
 support/                        everything that is not the app: the pipeline, the backend
                                 sources and the captured API set (a package, so every step is a
                                 module path: `python3 -m support.scripts.<group>.<module>`)
@@ -128,7 +128,7 @@ coincidence of depth and is kept deliberately.
 ## 3. Startup and data loading
 
 1. `MLBBPlusApplication.onCreate` arms the native sentinel (`System.loadLibrary` → `JNI_OnLoad` re-checks signer and package and aborts on mismatch) and runs `IntegrityGuard.assertUntampered`, the Kotlin gate that repeats the decision (a renamed package, or a re-sign when `EXPECTED_CERT_SHA256` is pinned). Debug builds and Robolectric are exempt from the native part.
-2. `MainActivity.onCreate` loads the shared `GameDataRepository` **before** `setContent`, then hands one `GameDataSnapshot` to `MLBBPlusApp` (`ui/AppRoot.kt`), which passes it to the shell and to every destination so the first frame and detail lookups use one consistent dataset.
+2. `MainActivity.onCreate` builds a `GameDataSnapshotGate` over the shared `GameDataRepository` and collects `DatasetRuntime.uiAccess`. The load is **deferred to the first approved emission** — a locked launch reads no dataset file at all — and it runs off the main thread (`loadOffMainThread`), so the frame that sees the approval is composed while the parse is still running. That is why both halves of the gate are observable state rather than plain fields: the lock (`GameDataSnapshotGate.unlocked`) and the published snapshot (`AssetGameDataRepository.current`, written only by its `publish`). `MLBBPlusApp` reads `snapshotForComposition()` during composition, so the dataset — and a newly applied generation — appears when it is published, not on the next launch. A snapshot memoised against the access state would capture the empty value from that in-flight frame and never look again.
 3. `JsonLoader` reads every dataset through `DatasetStore.open(context, path)`, which serves the file from the **active downloaded generation** when one is installed and the path is usable, otherwise from the bundled `assets/`. Each file is parsed with `org.json` inside `runCatching`; a missing or malformed optional file yields the model's defaults instead of a crash, and every record a reader skips, every file it cannot read and every sidecar row that matches no catalogue id is collected into `DatasetDiagnostics` and published with the snapshot (Settings ▸ Data status shows the summary).
 4. `loadHeroes` joins the catalogue with the hero sidecars by id (`ranking` tier snapshot + `rankings` block, `lore`, `skills`, `stats`, `build`, `synergies`, `academy`); `loadItems` joins the item catalogue with its five sidecars; `loadPatchNotes`, `GuideLoader` (per lane `meta.json`, per type `profile.json`/`steps.json`) and the Academy tables load the same way. `GameDataSnapshot.academy` indexes every measured build by catalogue item id (`indexBuildUsage`).
 5. `AppViewModel` publishes `AppUiState` (data readiness, counts, patch, selected role/type, overlay and integrity flags).

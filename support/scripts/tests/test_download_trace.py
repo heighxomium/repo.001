@@ -138,7 +138,10 @@ class SurvivalTests(unittest.TestCase):
     def test_the_card_shows_the_stored_log_when_nothing_is_live(self):
         card = CARD.read_text(encoding="utf-8")
         self.assertIn("DownloadLogStore.read(context)", card)
-        self.assertIn("if (expanded && logLines.isEmpty())", card)
+        self.assertIn("if (expanded && storedLines.isEmpty())", card)
+        # The run in flight wins over the file: the stored lines are the fallback for "nothing is
+        # live", not a second list the card has to keep in step with the runner's.
+        self.assertIn("updateState.lines.ifEmpty { storedLines }", card)
 
 
 class OrderingTests(unittest.TestCase):

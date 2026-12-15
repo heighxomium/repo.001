@@ -1,6 +1,9 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -52,13 +55,33 @@ internal object GameDataRepositories {
 }
 
 internal class AssetGameDataRepository : GameDataRepository {
-    @Volatile
-    private var current = GameDataSnapshot()
+    /**
+     * The published snapshot, as observable state rather than a volatile field.
+     *
+     * The load finishes *after* the composition is already on screen -- [MainActivity] defers it
+     * to the first approved access emission, so the first approved frame is composed while the
+     * parse is still running. A plain field would leave that frame showing the empty snapshot it
+     * was handed, with the real one sitting on disk and nobody to tell Compose; state tracked by
+     * the Compose runtime invalidates exactly the compositions that read it, which is what makes
+     * the published data -- and a newly applied generation -- appear without a restart.
+     */
+    private var current by mutableStateOf(GameDataSnapshot())
 
     override val snapshot: GameDataSnapshot get() = current
 
     override fun invalidate() {
-        current = GameDataSnapshot()
+        publish(GameDataSnapshot())
+    }
+
+    /**
+     * The only place [current] changes.
+     *
+     * One write per load keeps the promise [GameDataSnapshot] makes: a reader sees records and
+     * indexes from the same load, never a half-published mixture. It is `internal` so a test can
+     * publish without parsing the whole bundled generation.
+     */
+    internal fun publish(snapshot: GameDataSnapshot) {
+        current = snapshot
     }
 
     override fun currentSummary(): GameDataSummary = current.let { data ->
@@ -105,21 +128,23 @@ internal class AssetGameDataRepository : GameDataRepository {
         )
         val loadedAcademy = academyTables.withBuildUsage(indexBuildUsage(loadedHeroes, academyTables))
 
-        current = GameDataSnapshot(
-            heroes = loadedHeroes,
-            items = loadedItems,
-            patchNotes = loadedPatchNotes,
-            guides = loadedGuides,
-            academy = loadedAcademy,
-            heroesLatest = JsonLoader.heroesCatalogLatest,
-            itemsLatest = JsonLoader.itemsCatalogLatest,
-            isLoaded = loadedHeroes.isNotEmpty() || loadedItems.isNotEmpty(),
-            diagnostics = diagnostics.toDiagnostics(),
-            heroesById = loadedHeroes.associateBy { hero -> hero.id },
-            itemsById = itemsById,
-            heroGuideIndex = heroGuideIndex,
-            itemGuideIndex = itemGuideIndex,
-            heroesByCoreItem = heroesByCoreItem
+        publish(
+            GameDataSnapshot(
+                heroes = loadedHeroes,
+                items = loadedItems,
+                patchNotes = loadedPatchNotes,
+                guides = loadedGuides,
+                academy = loadedAcademy,
+                heroesLatest = JsonLoader.heroesCatalogLatest,
+                itemsLatest = JsonLoader.itemsCatalogLatest,
+                isLoaded = loadedHeroes.isNotEmpty() || loadedItems.isNotEmpty(),
+                diagnostics = diagnostics.toDiagnostics(),
+                heroesById = loadedHeroes.associateBy { hero -> hero.id },
+                itemsById = itemsById,
+                heroGuideIndex = heroGuideIndex,
+                itemGuideIndex = itemGuideIndex,
+                heroesByCoreItem = heroesByCoreItem
+            )
         )
     }
 

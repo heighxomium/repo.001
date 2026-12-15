@@ -24,6 +24,6 @@ The Supabase publishing, test-cleanup, and retention jobs use the `private-datas
 
 - `DATASET_APPROVED_EMAIL` — Optional **Actions variable**, not a secret, selecting the approved test account for the strict delivery sweep. The workflow has a default if it is unset.
 - `github.token` — Automatically provided by GitHub Actions and used to publish the GitHub Release; it is not a manually configured secret in these workflows.
-- `CDN_SYNC_TOKEN` — Retired; the current workflows do not use it. See [setup.md](../../support/docs/main/setup.md#3-signing-and-the-signer-pin) before removing an old configuration.
+- `CDN_SYNC_TOKEN` — Retired; the current workflows do not use it. See [setup.md](../support/docs/main/setup.md#3-signing-and-the-signer-pin) before removing an old configuration.
 
-See [setup.md](../../support/docs/main/setup.md#3-signing-and-the-signer-pin) for signing details and [pipeline.md](../../support/docs/main/pipeline.md) for workflow behavior.
+See [setup.md](../support/docs/main/setup.md#3-signing-and-the-signer-pin) for signing details and [pipeline.md](../support/docs/main/pipeline.md) for workflow behavior.

@@ -217,7 +217,7 @@ class ToolchainSetupTests(unittest.TestCase):
         self.assertIn("inputs.native_components == 'true'", action)
         # Only the native installs are cached (measured: saving the whole SDK root cost
         # ~10 minutes), and only for the native variant.
-        self.assertIn("actions/cache@v4", action)
+        self.assertIn("actions/cache@v6", action)
         self.assertIn("if: inputs.native_components == 'true'", action)
         self.assertIn("/usr/local/lib/android/sdk/ndk/27.2.12479018", action)
         self.assertIn("/usr/local/lib/android/sdk/cmake/3.22.1", action)

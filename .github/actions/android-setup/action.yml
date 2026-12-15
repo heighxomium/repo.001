@@ -38,7 +38,7 @@ runs:
     # whole root measured ~10 minutes, several times what the installs it replaces cost.
     - name: Cache the NDK and CMake
       if: inputs.native_components == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           /usr/local/lib/android/sdk/ndk/27.2.12479018

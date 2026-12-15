@@ -31,6 +31,22 @@
 -dontwarn kotlin.**
 
 # ---------------------------------------------------------------------------
+# Logging (docs/main/hardening.md §1)
+# ---------------------------------------------------------------------------
+
+# Verbose and debug log calls are deleted from a release build, together with the messages they
+# would have built. `Diag` also guards them with `BuildConfig.DEBUG`, so a release APK has two
+# independent reasons not to pay for `Diag.data.d { "..." }`.
+#
+# Informational, warning and error calls are deliberately KEPT: they are what a player's bug report
+# is made of, and the download log they feed is a product feature rather than a debugging aid.
+# Deleting them would make the diagnostic worse in exchange for nothing measurable.
+-assumenosideeffects class android.util.Log {
+    public static *** v(...);
+    public static *** d(...);
+}
+
+# ---------------------------------------------------------------------------
 # Release hardening (docs/main/hardening.md)
 # ---------------------------------------------------------------------------
 

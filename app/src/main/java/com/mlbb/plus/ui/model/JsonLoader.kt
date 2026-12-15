@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import com.mlbb.plus.Diag
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -253,7 +254,7 @@ internal object JsonLoader {
                     // Install-time validation enforces id parity, so a straggler here means a
                     // mixed read (stale override beside a newer bundle). Skip it — one missing
                     // overlay must not blank the whole list the way `error(...)` would.
-                    android.util.Log.w("GameData", "$path: skipping unknown $container id ${record.optInt("id")}")
+                    Diag.data.w { "$path: skipping unknown $container id ${record.optInt("id")}" }
                     diagnostics.recordUnmatchedSidecarRow(path, container, record.optInt("id"))
                     continue
                 }
@@ -504,7 +505,7 @@ internal object JsonLoader {
             // is deliberate (org.json throws JSONException; malformed data can also
             // surface as ClassCastException / IndexOutOfBounds) — flagged by detekt
             // SwallowedException / TooGenericExceptionCaught, 2026-11-27 lint scan.
-            android.util.Log.e("GameData", "heroes.json parse failed", e)
+            Diag.data.e(e) { "heroes.json parse failed" }
             diagnostics.recordFileFailure(HEROES_CATALOG, e)
             emptyList()
         }
@@ -571,7 +572,7 @@ internal object JsonLoader {
             // is deliberate (org.json throws JSONException; malformed data can also
             // surface as ClassCastException / IndexOutOfBounds) — flagged by detekt
             // SwallowedException / TooGenericExceptionCaught, 2026-11-27 lint scan.
-            android.util.Log.e("GameData", "items.json parse failed", e)
+            Diag.data.e(e) { "items.json parse failed" }
             diagnostics.recordFileFailure(ITEMS_CATALOG, e)
             emptyList()
         }
@@ -698,7 +699,7 @@ internal object JsonLoader {
         return runCatching {
             parse(JSONObject(DatasetStore.open(context, path).bufferedReader().use { it.readText() }))
         }.onFailure {
-            android.util.Log.e("GameData", "$path parse failed", it)
+            Diag.data.e(it) { "$path parse failed" }
             diagnostics.recordFileFailure(path, it)
         }.getOrNull()
     }
@@ -769,7 +770,7 @@ internal object JsonLoader {
             // is deliberate (org.json throws JSONException; malformed data can also
             // surface as ClassCastException / IndexOutOfBounds) — flagged by detekt
             // SwallowedException / TooGenericExceptionCaught, 2026-11-27 lint scan.
-            android.util.Log.e("GameData", "patch_notes.json parse failed", e)
+            Diag.data.e(e) { "patch_notes.json parse failed" }
             diagnostics.recordFileFailure(PATCH_NOTES_FILE, e)
             PatchNotesFile()
         }

@@ -71,7 +71,7 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     61 JVM test files, 419 test methods (JUnit 4 + Robolectric)
+  src/test/                     62 JVM test files, 425 test methods (JUnit 4 + Robolectric)
 scripts/                        Python 3 stdlib pipeline steps (`python3 -m scripts.<group>.<module>`) and their libraries; see scripts/readme.md
   datasets/                     Rone client/helpers, capture, producers, attribution
   delivery/                     Public JSON sync, private datasets, Edge Function bundle/deploy
@@ -98,6 +98,7 @@ test/                           captured Rone API responses for study — see te
 3. `JsonLoader` reads every dataset through `DatasetStore.open(context, path)`, which serves the file from the **active downloaded generation** when one is installed and the path is usable, otherwise from the bundled `assets/`. Each file is parsed with `org.json` inside `runCatching`; a missing or malformed optional file yields the model's defaults instead of a crash, and every record a reader skips, every file it cannot read and every sidecar row that matches no catalogue id is collected into `DatasetDiagnostics` and published with the snapshot (Settings ▸ Data status shows the summary).
 4. `loadHeroes` joins the catalogue with the hero sidecars by id (`ranking` tier snapshot + `rankings` block, `lore`, `skills`, `stats`, `build`, `synergies`, `academy`); `loadItems` joins the item catalogue with its five sidecars; `loadPatchNotes`, `GuideLoader` (per lane `meta.json`, per type `profile.json`/`steps.json`) and the Academy tables load the same way. `GameDataSnapshot.academy` indexes every measured build by catalogue item id (`indexBuildUsage`).
 5. `AppViewModel` publishes `AppUiState` (data readiness, counts, patch, selected role/type, overlay and integrity flags).
+6. `DatasetRuntime.get()` builds the access stack on first use and returns without touching the network: the stored session the launch found is restored on the runtime's own scope (the Keystore read and the refresh on `Dispatchers.IO`, the access check on the coordinator's scope), and the published UI state stays locked and `CHECKING` until the server answers. Nothing is unlocked by a session being restored — only a fresh `APPROVED` does that.
 
 ## 4. Dataset generations
 

@@ -138,6 +138,24 @@ class AccessGatingTest {
     }
 
     @Test
+    fun aRestoringSessionShowsTheCheckingScreenNotTheSignInForm() {
+        // P1.01: the restore is asynchronous, so for a moment after launch the app knows there may
+        // be a session but not who it is. Offering the sign-in form in that window would invite a
+        // user who already holds a session to type a password, and offline it would last as long
+        // as the refresh takes to fail. It must read as "checking", and it must still be locked.
+        val merged = mergeAccessUiState(
+            AccessState.SignedOut,
+            signedIn = false,
+            authState = AuthUiState.Restoring
+        )
+        assertEquals(DatasetAccessUiState.Phase.CHECKING, merged.phase)
+        assertTrue("the window is treated as signed in", merged.signedIn)
+        assertFalse("the gate must not ask for credentials", merged.requiresSignIn)
+        assertTrue("and it shows that the app is waiting", merged.authWorking)
+        assertFalse("a pending restore never unlocks", merged.permitsProtectedContent)
+    }
+
+    @Test
     fun theSpinnerEndsWhenTheApprovalAnswerLands() {
         // P3.01: a successful sign-in parks the session in AwaitingApproval. That counts as
         // "waiting" only while the coordinator is still checking -- an answer that supersedes the

@@ -239,11 +239,13 @@ class WorkflowWiringTests(unittest.TestCase):
 
     def test_both_gradle_jobs_summarise_on_every_outcome(self):
         """`ci` and `build` each end with the renderer, so each step is bounded by the stage
-        banner that follows its job rather than by another step."""
+        banner that follows its job rather than by another step — `build`, now the last
+        job, is bounded by the end of the file."""
         banner = "  # ---------------------------------------------------------------------------"
         for name in ("Summarise unit tests and lint", "Summarise tests, lint and the debug APK"):
             start = self.workflow.index(f"      - name: {name}")
-            step = self.workflow[start:self.workflow.index(banner, start)]
+            end = self.workflow.index(banner, start) if banner in self.workflow[start:] else len(self.workflow)
+            step = self.workflow[start:end]
             self.assertIn("if: always()", step, name)
             self.assertIn("python3 -m support.scripts.ci.ci_summary", step, name)
             self.assertIn('"$GITHUB_STEP_SUMMARY"', step, name)

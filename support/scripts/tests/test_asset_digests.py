@@ -141,9 +141,9 @@ class RunTests(unittest.TestCase):
 
 
 class WorkflowGateTests(unittest.TestCase):
-    """The manifest must be verified before either job builds, not after an APK exists."""
+    """The manifest must be verified before the building job builds, not after an APK exists."""
 
-    def test_both_building_jobs_verify_the_digests_before_they_build(self):
+    def test_the_building_job_verifies_the_digests_before_it_builds(self):
         import re
 
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
@@ -154,8 +154,7 @@ class WorkflowGateTests(unittest.TestCase):
             end = start + len(job_name) + 5 + following.start() + 1 if following else len(workflow)
             return workflow[start:end]
 
-        for stage, build_step in (("build", "Build the app"),
-                                  ("release", "Build the artifacts to publish")):
+        for stage, build_step in (("build", "Build the app"),):
             with self.subTest(stage=stage):
                 text = job(stage)
                 self.assertIn("python3 -m support.scripts.security.asset_digests", text)
@@ -165,8 +164,8 @@ class WorkflowGateTests(unittest.TestCase):
                     "a stale manifest must fail before the APK is produced",
                 )
 
-    def test_the_building_jobs_never_regenerate_the_manifest(self):
-        """Writing it in `build`/`release` would hide a stale manifest instead of failing on it."""
+    def test_the_building_job_never_regenerates_the_manifest(self):
+        """Writing it in `build` would hide a stale manifest instead of failing on it."""
         import re
 
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
@@ -177,7 +176,7 @@ class WorkflowGateTests(unittest.TestCase):
             closing = opening + len(job_name) + 5 + following.start() + 1 if following else len(workflow)
             return workflow[opening:closing]
 
-        for stage in ("build", "release"):
+        for stage in ("build",):
             with self.subTest(stage=stage):
                 text = job(stage)
                 self.assertTrue(

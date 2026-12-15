@@ -1,12 +1,12 @@
 """Guard release publishing against accidental test signing and private-key files.
 
-`release.yml` owns one publishing entry point: the `release` stage uploads the built
-APK/AAB to the release page and a dataset generation to the private data server. That
+`release.yml` owns one publishing entry point: the final steps of the `build` job upload
+the built APK/AAB to the release page and a dataset generation to the private data server. That
 reverses the earlier rule that *no* source workflow may sign or publish an Android
 release, so this module guards the replacement policy instead of the absence:
 
-* publishing exists in exactly one job, and only in this workflow;
-* that job refuses to run without the upload keystore — the committed keystore is the
+* publishing exists in exactly one job (the build job's last steps), and only here;
+* that job refuses to build for publish without the upload keystore — the committed keystore is the
   public test key, and a test-signed APK must never be published
   (`support/docs/main/hardening.md` §6);
 * the hardening verifier runs on the exact bytes that ship, before `gh release create`;
@@ -45,26 +45,26 @@ def job_text(name: str, text: str | None = None) -> str:
 
 
 class ReleaseSigningHygieneTests(unittest.TestCase):
-    def test_only_the_release_job_publishes(self):
+    def test_only_the_build_job_publishes(self):
         for workflow in (ROOT / ".github/workflows").glob("*.yml"):
             text = workflow.read_text(encoding="utf-8")
             if workflow.name != WORKFLOW.name:
                 with self.subTest(workflow=workflow.name):
                     self.assertNotIn("gh release create", text)
         self.assertEqual(WORKFLOW.read_text(encoding="utf-8").count("gh release create"), 1)
-        self.assertIn("gh release create", job_text("release"))
+        self.assertIn("gh release create", job_text("build"))
 
-    def test_the_release_job_refuses_a_test_signed_build(self):
-        release = job_text("release")
-        self.assertIn("Refuse to publish a test-signed build", release)
-        self.assertIn("RELEASE_KEYSTORE_BASE64", release)
-        self.assertIn("exit 1", release)
-        # The refusal happens before the publication build, not after it.
-        self.assertLess(release.index("Refuse to publish a test-signed build"),
-                        release.index("Build the artifacts to publish"))
+    def test_publishing_refuses_a_test_signed_build(self):
+        build = job_text("build")
+        self.assertIn("Refuse to publish a test-signed build", build)
+        self.assertIn("RELEASE_KEYSTORE_BASE64", build)
+        self.assertIn("exit 1", build)
+        # The refusal happens before the build, not after it.
+        self.assertLess(build.index("Refuse to publish a test-signed build"),
+                        build.index("Build the app"))
 
     def test_the_hardening_verifier_runs_on_the_published_bytes(self):
-        release = job_text("release")
+        release = job_text("build")
         # The step, not a flagged command: the pin arrives as EXPECTED_CERT_SHA256, and the
         # script requires it whenever it is set.
         self.assertIn("python3 -m support.scripts.security.hardening_lanes", release)
@@ -80,8 +80,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         derives the certificate fingerprint from the materialised upload keystore when the
         explicit secret is absent, so the pin reaches Gradle before the build reads it.
         """
-        for stage, build_step in (("build", "Build the app"),
-                                  ("release", "Build the artifacts to publish")):
+        for stage, build_step in (("build", "Build the app"),):
             with self.subTest(stage=stage):
                 job = job_text(stage)
                 self.assertIn("python3 -m support.scripts.security.pin_signer", job)
@@ -100,7 +99,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         every run where the secret is unset, which is the default state now that the pin is
         a fallback rather than a prerequisite.
         """
-        for stage in ("build", "release"):
+        for stage in ("build",):
             with self.subTest(stage=stage):
                 job = job_text(stage)
                 self.assertEqual(
@@ -116,7 +115,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         This guard was lost once, when the flagged CLI call became a plain script step: the
         verifier then looked for a release APK the debug-only build never produces and took the
         whole `build` job down (run 49218596374). `hardening_lanes` has no "nothing to check"
-        mode on purpose -- the release job still fails hard when its APK is missing.
+        mode on purpose -- the publish steps still fail hard when the APK is missing.
         """
         build = job_text("build")
         start = build.index("- name: Verify the hardening lanes on the release APK")
@@ -131,9 +130,8 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
             for stage in ("assets", "ci"):
                 with self.subTest(task=task, stage=stage):
                     self.assertNotIn(task, job_text(stage))
-            for stage in ("build", "release"):
-                with self.subTest(task=task, stage=stage):
-                    self.assertIn(task, job_text(stage))
+            with self.subTest(task=task, stage="build"):
+                self.assertIn(task, job_text("build"))
 
     def test_no_legacy_allocator_or_release_action_survives(self):
         for workflow in (ROOT / ".github/workflows").glob("*.yml"):

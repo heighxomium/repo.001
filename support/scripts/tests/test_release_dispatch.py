@@ -1,14 +1,15 @@
 """Guard the per-stage dispatch contract in `release.yml`.
 
-Every stage (`assets`, `ci`, `build`, `release`) can be run on its own from a workflow
-dispatch, and `needs:` orders the run rather than gating it — with one deliberate exception
-(2026-12-15, owner decision): `release` refuses to start unless `build` — ticked by default —
-succeeded on the same commit. Pull requests run assets and CI; a relevant main-branch
-push runs the debug build after assets.
+Every stage (`assets`, `ci`, `build`) can be run on its own from a workflow dispatch, and
+`needs:` orders the run rather than gating it. Publishing is not a stage: it is the final
+steps of `build`, gated by `success()` after that job's build and hardening steps (the
+2026-12-15 gate, folded into one job so the release artifacts are built once). Pull
+requests run `assets` and `ci` in parallel, both required; a relevant main-branch push
+runs the debug build after assets.
 
 `assets`, `ci` and `build` are checkboxes (defaults off, off, on) and each stage runs from its
-own input only. `release` is the one yes/no dropdown, default `yes`, and because a `choice`
-value is the string "no"/"yes" every read of it is an explicit `== 'yes'` — a bare
+own input only. `publish_release` is the one yes/no dropdown, default `yes`, and because a
+`choice` value is the string "no"/"yes" every read of it is an explicit `== 'yes'` — a bare
 `inputs.publish_release` would be truthy for "no".
 
 These assertions are text-based — the toolchain is the Python standard library, so there is
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/release.yml"
 VERSION_ACTION = ROOT / ".github/actions/release-version/action.yml"
 
-STAGES = ("assets", "ci", "build", "release")
+STAGES = ("assets", "ci", "build")
 
 
 def workflow_text() -> str:
@@ -73,12 +74,13 @@ class DispatchInputTests(unittest.TestCase):
                 self.assertIn("type: boolean", body)
                 self.assertIn(f"default: {default}", body)
                 self.assertNotIn("type: choice", body)
-        # `build` is what `release` relies on, so it starts checked; the other two do not.
+        # `build` starts checked because publishing lives at its end: unticking it
+        # skips the job and nothing publishes. The other two start unchecked.
         self.assertIn("default: true", input_block(text, "run_build"))
 
-    def test_the_release_stage_is_the_one_dropdown(self):
+    def test_the_publish_dropdown_is_the_only_choice(self):
         text = workflow_text()
-        self.assertEqual(text.count("type: choice"), 1, "only release is a yes/no dropdown")
+        self.assertEqual(text.count("type: choice"), 1, "only publish_release is a yes/no dropdown")
         body = input_block(text, "publish_release")
         self.assertIn("type: choice", body)
         self.assertIn('          - "no"', body)
@@ -102,11 +104,10 @@ class DispatchInputTests(unittest.TestCase):
         self.assertIn("inputs.run_ci", job_if("ci"), "ci runs from its own input")
         build_if = job_if("build")
         self.assertIn("inputs.run_build", build_if, "build runs from its own input")
-        self.assertIn(
-            "inputs.publish_release == 'yes'", job_if("release"), "release runs from its own input"
-        )
-        # `release` no longer drags `build` in: the build checkbox owns that stage, and the
-        # release job only waits for it.
+        # Publishing is not a job: its steps live at the end of `build`, gated step-wise by
+        # the dropdown, and there is no separate `release` job for it to name.
+        self.assertIn("inputs.publish_release == 'yes'", job_block("build"))
+        self.assertNotIn("\n  release:\n", workflow_text())
         self.assertNotIn("inputs.publish_release", build_if)
         self.assertNotIn("inputs.publish_release", job_if("ci"))
         self.assertNotIn("inputs.run_build", job_if("ci"), "ci is its own box, not a build side effect")
@@ -122,14 +123,16 @@ class DispatchIndependenceTests(unittest.TestCase):
                     self.assertIn("\n    steps:\n", job_block(stage))
                 continue
             with self.subTest(stage=stage):
+                if stage == "ci":
+                    # `ci` names no predecessor at all: it runs in parallel with `assets` on
+                    # a pull request, and from its own checkbox on a dispatch, so it needs
+                    # no `always()` guard against a skipped predecessor.
+                    self.assertNotIn("needs.", job_if_text)
+                    continue
                 self.assertTrue(
                     job_if_text.startswith("always() &&"),
                     "always() is what lets a job run when its `needs` job was skipped or red",
                 )
-                if stage == "release":
-                    # The one gated stage: a publish must follow a green `build` (2026-12-15).
-                    self.assertIn("needs.build.result == 'success'", job_if_text)
-                    continue
                 dispatch_clause = job_if_text.split("workflow_dispatch", 1)
                 if len(dispatch_clause) == 1:
                     # A dispatch-only stage, so its whole condition must be independent.
@@ -142,7 +145,11 @@ class DispatchIndependenceTests(unittest.TestCase):
                     )
 
     def test_pr_runs_ci_and_only_relevant_main_pushes_build(self):
-        self.assertIn("github.event_name == 'pull_request' && needs.assets.result == 'success'", job_if("ci"))
+        # `ci` runs in parallel with `assets` on a pull request — no `needs:` between them;
+        # both are required checks, so the merge gate is unchanged, only serialized less.
+        ci_if = job_if("ci")
+        self.assertIn("github.event_name == 'pull_request'", ci_if)
+        self.assertNotIn("needs.", ci_if)
         build = job_if("build")
         self.assertNotIn("github.event_name == 'pull_request'", build)
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", build)
@@ -152,47 +159,49 @@ class DispatchIndependenceTests(unittest.TestCase):
         self.assertIn("github.event.before", job_block("android_changes"))
         self.assertIn("fetch-depth: 0", job_block("android_changes"))
 
-    def test_the_publish_is_the_only_stage_gated_on_a_predecessor(self):
+    def test_publishing_is_gated_inside_the_build_job(self):
         # Dispatch branches remain independent even though push/PR paths have gates.
         for stage in ("ci", "build"):
             with self.subTest(stage=stage):
                 self.assertNotIn("needs.", job_if(stage).split("workflow_dispatch", 1)[1])
-        release = job_if("release")
-        self.assertIn("needs.build.result == 'success'", release)
-        # That gate is a precondition for *trying*, never the evidence: the release job still
-        # rebuilds and re-runs the hardening gate on the bytes it uploads.
-        block = job_block("release")
-        self.assertIn("Build the artifacts to publish", block)
-        self.assertIn("python3 -m support.scripts.security.hardening_lanes", block)
-        self.assertNotIn("needs.build.outputs", block)
+        # There is no separate release job for a predecessor gate to live on: the publish
+        # steps sit at the end of `build`, behind `success()` and the dropdown together.
+        self.assertNotIn("\n  release:\n", workflow_text())
+        self.assertNotIn("needs.build.result", workflow_text())
+        build = job_block("build")
+        self.assertEqual(build.count("if: success() && inputs.publish_release == 'yes'"), 2)
+        # That gate is a precondition for *trying*, never the evidence: the same job builds
+        # the artifacts, runs the hardening gate on them, and only then uploads them.
+        self.assertIn("python3 -m support.scripts.security.hardening_lanes", build)
+        self.assertNotIn("needs.build.outputs", build)
 
-    def test_needs_still_names_the_predecessor(self):
-        # Every downstream job still names its predecessor, so the pipeline order is visible.
-        for stage, predecessor in (("ci", "assets"), ("release", "build")):
-            with self.subTest(stage=stage):
-                self.assertRegex(job_block(stage), rf"\n    needs: {predecessor}\n")
+    def test_needs_still_names_the_predecessors(self):
+        # `ci` deliberately names no predecessor (parallel with `assets` on a pull request);
+        # `build` still waits for all three upstream jobs on the push path.
+        self.assertNotRegex(job_block("ci"), r"\n    needs:")
         self.assertIn("needs: [assets, ci, android_changes]", job_block("build"))
+        self.assertNotIn("\n  release:\n", workflow_text())
 
 
 class PublishStageTests(unittest.TestCase):
-    def test_the_release_stage_proves_its_own_bytes(self):
-        release = job_block("release")
-        self.assertIn("Build the artifacts to publish", release)
-        self.assertIn("python3 -m support.scripts.security.hardening_lanes", release)
-        self.assertIn("gh release create", release)
+    def test_the_build_job_proves_the_bytes_it_publishes(self):
+        build = job_block("build")
+        self.assertIn("Build the app", build)
+        self.assertIn("python3 -m support.scripts.security.hardening_lanes", build)
+        self.assertIn("gh release create", build)
         self.assertLess(
-            release.index("python3 -m support.scripts.security.hardening_lanes"),
-            release.index("gh release create"),
+            build.index("python3 -m support.scripts.security.hardening_lanes"),
+            build.index("gh release create"),
         )
-        # No output of another job is read: the version is recomputed in the job.
-        self.assertNotIn("needs.build.outputs", release)
+        # No output of another job is read: the version is computed in this same job.
+        self.assertNotIn("needs.build.outputs", build)
 
-    def test_one_version_formula_shared_by_build_and_release(self):
+    def test_one_version_formula_computed_once_in_the_build_job(self):
         text = workflow_text()
         self.assertEqual(
             text.count("uses: ./.github/actions/release-version"),
-            2,
-            "build and release must both use the shared action",
+            1,
+            "the build job computes the version once; its publish steps read that value",
         )
         self.assertTrue(VERSION_ACTION.is_file())
         action = VERSION_ACTION.read_text(encoding="utf-8")
@@ -202,10 +211,10 @@ class PublishStageTests(unittest.TestCase):
         self.assertIn("value: ${{ steps.compute.outputs.code }}", action)
         # The formula lives in the action, not copied into the workflow.
         self.assertNotIn("date -u +%Y", text)
-        # The tag and the publication build read the one value the job computed.
-        release = job_block("release")
-        self.assertEqual(release.count("VERSION: ${{ steps.version.outputs.version }}"), 2)
-        self.assertIn('gh release create "$VERSION"', release)
+        # The build step and the release-page step read the one value this job computed.
+        build = job_block("build")
+        self.assertEqual(build.count("VERSION: ${{ steps.version.outputs.version }}"), 2)
+        self.assertIn('gh release create "$VERSION"', build)
 
 
 if __name__ == "__main__":

@@ -39,6 +39,7 @@ LIVE_JOBS = {
     "function-drift": "function-drift",
     "access-test": "access-test",
     "publisher-probe": "publisher-probe",
+    "test-cleanup": "cleanup-test",
 }
 
 
@@ -76,7 +77,7 @@ class WorkflowMergeTests(unittest.TestCase):
     def test_the_task_input_names_every_job(self):
         text = workflow_text()
         for choice in ("edge-tests", "function-drift", "access-test", "publisher-probe",
-                       "publish-inspect", "publish", "publish-rollback"):
+                       "publish-inspect", "publish", "publish-rollback", "cleanup-test"):
             with self.subTest(choice=choice):
                 self.assertIn(f"          - {choice}\n", text)
         # The publish's CAS guard keeps its own input.

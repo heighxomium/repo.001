@@ -57,6 +57,7 @@ on:
           - publish-inspect
           - publish
           - publish-rollback
+          - cleanup-test
         required: true
         default: edge-tests
       access_state:
@@ -67,13 +68,13 @@ on:
           - revoked
           - existing_session
           - cache_diagnostics
-          - function_approved
-          - function_existing_session
           - direct_denied
-          - access_approved
-          - access_existing_session
         default: approved
         required: true
+      cleanup_generations:
+        description: "cleanup-test only: comma-separated generation IDs to delete (one-off test)"
+        type: string
+        required: false
       expected_epoch:
         description: "publish only: the active epoch printed by publish-inspect (CAS guard)"
         type: string
@@ -254,6 +255,9 @@ jobs:
     # Registry environments can require reviewers; the guard lives in settings, not in this file,
     # but naming it here is what makes an approval gate possible at all.
     environment: private-dataset-publish
+    concurrency:
+      group: private-dataset-mutation
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
@@ -425,3 +429,35 @@ jobs:
             echo "A green publish is still not proof on a device: sign in on an Android build,"
             echo "download the generation, open a guide, and record the result."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # One-off test cleanup, not a scheduled retention policy. The script rechecks pointer,
+  # generation status and a 24-hour quiet window before every deletion. It only accepts
+  # the exact IDs passed by the operator; no push or PR can invoke this job.
+  test-cleanup:
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'cleanup-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: private-dataset-publish
+    concurrency:
+      group: private-dataset-mutation
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test and run the one-off cleanup
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TEST_CLEANUP_GENERATIONS: ${{ inputs.cleanup_generations }}
+          TEST_CLEANUP_CONFIRM: delete-listed-test-prefixes
+        run: |
+          python3 -m unittest support.scripts.tests.test_oneoff_cleanup -q
+          status=0
+          python3 -m support.operations.test_storage_cleanup 2>&1 | tee "$RUNNER_TEMP/cleanup.log" || status=$?
+          { echo "### One-off test cleanup"; echo '```'; grep -E '^(CLEANUP_SUMMARY|Cleaned|Already empty|FAIL:)' "$RUNNER_TEMP/cleanup.log" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do echo "::notice title=Test cleanup::$line"; done < <(grep -E '^(CLEANUP_SUMMARY|Cleaned|Already empty|FAIL:)' "$RUNNER_TEMP/cleanup.log" || true)
+          exit "$status"

@@ -22,18 +22,18 @@ internal class GameDataSnapshotGate(private val source: () -> GameDataSnapshot) 
      * handed. [source] must be observable for the same reason -- [AssetGameDataRepository] publishes
      * through Compose state, and the load it publishes finishes after this flag flips.
      */
-    private var unlocked by mutableStateOf(false)
+    private var unlockedState by mutableStateOf(false)
 
     /** Called from the access observer whenever the verified state changes. */
     fun setUnlocked(value: Boolean) {
-        unlocked = value
+        unlockedState = value
     }
 
-    fun mayRenderDatasetContent(): Boolean = unlocked
+    fun mayRenderDatasetContent(): Boolean = unlockedState
 
     /** The snapshot a destination may compose. Empty while locked; live while approved. */
     fun snapshotForComposition(): GameDataSnapshot =
-        if (unlocked) source() else EmptyGameDataSnapshot
+        if (unlockedState) source() else EmptyGameDataSnapshot
 
     /** The live snapshot, only for code that has already proven it is allowed to use it. */
     fun liveSnapshot(): GameDataSnapshot = source()

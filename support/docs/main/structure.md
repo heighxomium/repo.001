@@ -139,7 +139,7 @@ coincidence of depth and is kept deliberately.
 `DatasetStore` owns the manifest (`files`: groups of paths — `heroes.json` = catalogue + 7 hero sidecars, `items.json` = catalogue + 5 item sidecars, `academy.json`, `patch_notes.json`, one group per lane guide), the generation directory under `filesDir`, and the install rules:
 
 - `versionStatuses` → installed version per group (for Settings).
-- `requireNotOlderThanInstalled` → a download may not move a group backwards.
+- A validated server-selected download may replace a newer installed one; reads fall back by whole group when any installed file is older than its bundled twin (see [`pipeline.md` §5](pipeline.md#5-in-app-update-datasetupdater--privatedatasetinstaller--datasetstore)).
 - `installGeneration` → validates every group (`validateDataset`: schema version, required arrays, unique ids, cross-references, Academy id parity with the catalogue), writes a new generation directory atomically, then makes it active; the previous generation stays on disk for rollback.
 - `open` → active generation first, bundled second; `pathUsableAgainstBundled` guards against a generation that lacks a file the bundled set has.
 

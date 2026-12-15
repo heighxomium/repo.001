@@ -250,26 +250,6 @@ class SupabaseAccessTests(unittest.TestCase):
             probe.download(self.config, "token", cache_bust=True, response_headers={})
             self.assertRegex(request.call_args.args[0], r"/test\.txt\?diagnostic=[0-9a-f]{32}$")
 
-    def test_access_endpoint_baseline_and_same_session_revocation(self):
-        with patch.object(probe, "sign_in", return_value="unapproved"), patch.object(
-            probe, "access_response", side_effect=[(200, "approved"), (403, "not_approved"),
-                (401, "unauthorized"), (200, "approved"), (403, "access_revoked")]
-        ) as fetch, patch.object(probe, "token_expiry", return_value=10_000), patch.object(
-            probe.time, "time", return_value=1_000
-        ), patch.object(probe.time, "sleep"):
-            probe.test_access_endpoint(self.config, "same-token", "access_existing_session")
-            self.assertEqual([call.args[1] for call in fetch.call_args_list],
-                             ["same-token", "unapproved", None, "same-token", "same-token"])
-
-    def test_access_other_denial_is_not_revocation(self):
-        with patch.object(probe, "sign_in", return_value="unapproved"), patch.object(
-            probe, "access_response", side_effect=[(200, "approved"), (403, "not_approved"),
-                (401, "unauthorized"), (403, "not_approved")]
-        ), patch.object(probe, "token_expiry", return_value=10_000), patch.object(
-            probe.time, "time", return_value=1_000
-        ), patch.object(probe.time, "sleep"), self.assertRaises(probe.ProbeFailure):
-            probe.test_access_endpoint(self.config, "same-token", "access_existing_session")
-
     def test_direct_denied_requires_both_denials(self):
         with patch.object(probe, "sign_in", return_value="approved"), patch.object(
             probe, "download", side_effect=[(404, b""), (400, b'{"statusCode":"404"}')]
@@ -280,28 +260,10 @@ class SupabaseAccessTests(unittest.TestCase):
         ), self.assertRaises(probe.ProbeFailure):
             probe.run_access(self.config, "direct_denied")
 
-    def test_function_access_and_direct_checks(self):
-        with patch.object(probe, "sign_in", return_value="unapproved"), patch.object(
-            probe, "function_download", side_effect=[(200, b"file"), (403, b""), (401, b"")]
-        ), patch.object(probe, "download", side_effect=[(200, b"file"), (404, b"")]):
-            probe.test_function(self.config, "approved", "function_approved")
-
-    def test_function_requires_exact_denial(self):
-        with patch.object(probe, "sign_in", return_value="unapproved"), patch.object(
-            probe, "function_download", side_effect=[(200, b"file"), (500, b"")]
-        ), self.assertRaises(probe.ProbeFailure):
-            probe.test_function(self.config, "approved", "function_approved")
-
-    def test_function_same_session_revocation(self):
-        with patch.object(probe, "sign_in", return_value="unapproved"), patch.object(
-            probe, "function_download", side_effect=[(200, b"file"), (403, b""), (401, b""),
-                                                       (200, b"file"), (403, b"")]
-        ) as function_download, patch.object(probe, "download", return_value=(404, b"")), patch.object(
-            probe, "token_expiry", return_value=10_000
-        ), patch.object(probe.time, "time", return_value=1_000), patch.object(probe.time, "sleep"):
-            probe.test_function(self.config, "same-token", "function_existing_session")
-            self.assertEqual([c.args[1] for c in function_download.call_args_list],
-                             ["same-token", "unapproved", None, "same-token", "same-token"])
+    def test_retired_function_modes_are_rejected(self):
+        for mode in ("function_approved", "function_existing_session", "access_approved", "access_existing_session"):
+            with self.subTest(mode=mode), self.assertRaises(probe.ProbeFailure):
+                probe.run_access(self.config, mode)
 
     def test_revoked_user_is_denied(self):
         with patch.object(probe, "sign_in", side_effect=["first", "second"]), patch.object(

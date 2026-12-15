@@ -106,11 +106,11 @@ object DatasetStore {
     }
 
     /**
-     * One cached status row, valid while the bytes behind its path are unchanged. [stamp] is
+     * One cached status row, valid while its source path and bytes are unchanged. [stamp] is
      * [BUNDLED_STAMP] for the immutable APK asset, or the installed override's mtime/length: the
-     * installer replaces a generation atomically, so a new set misses the cache.
+     * source is the generation-specific path, so even equal mtimes and lengths miss the cache.
      */
-    private data class CachedStatus(val stamp: Long, val status: DatasetVersionStatus)
+    private data class CachedStatus(val source: String?, val stamp: Long, val status: DatasetVersionStatus)
 
     private val statusCache = ConcurrentHashMap<String, CachedStatus>()
 
@@ -125,11 +125,11 @@ object DatasetStore {
         val override = usableOverrideFile(context, primary)
         val stamp = override?.let { (it.lastModified() shl 2) xor it.length() } ?: BUNDLED_STAMP
         val cached = statusCache[primary]
-        if (cached != null && cached.stamp == stamp) {
+        if (cached != null && cached.source == override?.absolutePath && cached.stamp == stamp) {
             cached.status
         } else {
             val status = readVersionStatus(context, group, primary, override)
-            statusCache[primary] = CachedStatus(stamp, status)
+            statusCache[primary] = CachedStatus(override?.absolutePath, stamp, status)
             status
         }
     }
@@ -153,22 +153,6 @@ object DatasetStore {
             updated = datasetUpdated(root),
             isDownloadedOverride = override?.isFile == true
         )
-    }
-
-    /** Refuse a mixed-set update if any dated source file would roll back installed data. */
-    fun requireNotOlderThanInstalled(context: Context, downloaded: Map<String, ByteArray>) {
-        allPaths.forEach { path ->
-            val currentDate = open(context, path).bufferedReader().use { reader ->
-                datasetUpdated(JSONObject(reader.readText()))
-            }
-            val incomingBytes = requireNotNull(downloaded[path]) { "Missing downloaded dataset $path." }
-            val incomingDate = datasetUpdated(JSONObject(incomingBytes.toString(Charsets.UTF_8)))
-            val current = currentDate.toLocalDateOrNull()
-            val incoming = incomingDate.toLocalDateOrNull()
-            require(current == null || incoming == null || !incoming.isBefore(current)) {
-                "$path is older than the installed version ($incomingDate vs $currentDate). No files were changed."
-            }
-        }
     }
 
     /**

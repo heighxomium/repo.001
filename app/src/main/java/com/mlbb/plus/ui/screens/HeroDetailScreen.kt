@@ -526,7 +526,7 @@ fun HeroDetailScreen(
                     // Recommended emblem and talents (heroes/skills.json names) joined to the Academy
                     // talent table for their descriptions, plus the emblem's attributes by role.
                     val emblem = hero.recommendedEmblem
-                    val emblemRole = reference.role(hero.role) ?: reference.role(emblem.emblem)
+                    val emblemRole = reference.role(emblem.emblem) ?: reference.role(hero.role)
                     val talents = emblem.talents.mapNotNull { name -> reference.talent(name) }
                     if (emblem.emblem.isNotBlank() || emblemRole != null || talents.isNotEmpty()) {
                         AppCard {

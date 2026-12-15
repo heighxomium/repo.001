@@ -34,12 +34,15 @@ WORKFLOW_STEPS = (
     "security.asset_digests",
     "security.pin_signer",
     "ci.ci_summary",
+    "ci.android_build_changes",
 )
 
 # Steps without a workflow call site: run by hand, still steps (guard, no flags).
 MANUAL_STEPS = (
     "datasets.fetch_api_testdata",
     "datasets.sync_attribution",
+    "datasets.reconcile_talent_recommendations",
+    "delivery.dataset_retention_plan",
     # The public dataset mirror was retired on 2026-12-14 (support/docs/main/pipeline.md §4); the
     # script stays runnable by hand, and no workflow may call it again.
     "delivery.sync_cdn_assets",

@@ -1,6 +1,6 @@
 name: Supabase
 
-# One workflow for everything that touches the hosted backend. Four jobs, one per surface:
+# One workflow for everything that touches the hosted backend:
 #
 #   edge-tests       the Edge Functions' Node tests, then a rebuild of the deployed esbuild
 #                    bundle and a byte-for-byte repeat, so a source edit that was never
@@ -11,16 +11,16 @@ name: Supabase
 #   publisher-probe  live storage: one synthetic object round-trip, and the staging path
 #                    through the real publishing code, both cleaned up afterwards
 #   publish          one immutable dataset generation: inspect, publish, rollback
+#   retention        scheduled cleanup of safely retired generations
 #
 # Triggers
 #
 #   push / pull_request   edge-tests only, and only when support/supabase/functions/** changed
 #   workflow_dispatch     the job the `task` input names, whatever the other jobs are doing
+#   schedule              retention only (after the database migration is deployed)
 #
-# Everything that writes to the live project is dispatch-only. Three of these jobs either
-# change state in Supabase or need an operator to change it between runs (the access test
-# is run once with the account approved and once with it removed), so no push or PR can
-# start them; only a dispatch reaches them, and each job's `if` names its own `task` value.
+# Other live mutation jobs are dispatch-only. The retention job is the sole scheduled
+# exception, and cannot run on a push or pull request. A missing migration fails closed.
 #
 # The publish job keeps the two things that made the old `publish-private-dataset` file
 # safe, and they are properties of the job, not of the file: its own
@@ -44,6 +44,8 @@ on:
     paths:
       - 'support/supabase/functions/**'
       - '.github/workflows/supabase.yml'
+  schedule:
+    - cron: '21 4 * * *'
   workflow_dispatch:
     inputs:
       task:
@@ -57,6 +59,8 @@ on:
           - publish-inspect
           - publish
           - publish-rollback
+          - cleanup-test
+          - cleanup-retention
         required: true
         default: edge-tests
       access_state:
@@ -67,13 +71,13 @@ on:
           - revoked
           - existing_session
           - cache_diagnostics
-          - function_approved
-          - function_existing_session
           - direct_denied
-          - access_approved
-          - access_existing_session
         default: approved
         required: true
+      cleanup_generations:
+        description: "cleanup-test only: comma-separated generation IDs to delete (one-off test)"
+        type: string
+        required: false
       expected_epoch:
         description: "publish only: the active epoch printed by publish-inspect (CAS guard)"
         type: string
@@ -254,6 +258,9 @@ jobs:
     # Registry environments can require reviewers; the guard lives in settings, not in this file,
     # but naming it here is what makes an approval gate possible at all.
     environment: private-dataset-publish
+    concurrency:
+      group: private-dataset-mutation
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
@@ -425,3 +432,73 @@ jobs:
             echo "A green publish is still not proof on a device: sign in on an Android build,"
             echo "download the generation, open a guide, and record the result."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # One-off test cleanup, not a scheduled retention policy. The script rechecks pointer,
+  # generation status and a 24-hour quiet window before every deletion. It only accepts
+  # the exact IDs passed by the operator; no push or PR can invoke this job.
+  test-cleanup:
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'cleanup-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: private-dataset-publish
+    concurrency:
+      group: private-dataset-mutation
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test and run the one-off cleanup
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TEST_CLEANUP_GENERATIONS: ${{ inputs.cleanup_generations }}
+          TEST_CLEANUP_CONFIRM: delete-listed-test-prefixes
+        run: |
+          python3 -m unittest support.scripts.tests.test_oneoff_cleanup -q
+          status=0
+          python3 -m support.operations.test_storage_cleanup 2>&1 | tee "$RUNNER_TEMP/cleanup.log" || status=$?
+          { echo "### One-off test cleanup"; echo '```'; grep -E '^(CLEANUP_SUMMARY|Cleaned|Already empty|FAIL:)' "$RUNNER_TEMP/cleanup.log" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do echo "::notice title=Test cleanup::$line"; done < <(grep -E '^(CLEANUP_SUMMARY|Cleaned|Already empty|FAIL:)' "$RUNNER_TEMP/cleanup.log" || true)
+          exit "$status"
+
+  # Only schedule or explicit dispatch may reach retention; never a push or PR.
+  retention:
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.task == 'cleanup-retention')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: private-dataset-publish
+    concurrency:
+      group: private-dataset-mutation
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Verify the retention implementation
+        run: |
+          python3 -m unittest support.scripts.tests.test_oneoff_cleanup support.scripts.tests.test_recurring_cleanup -q
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/gc-test" @electric-sql/pglite@0.6.3 embedded-postgres@17.12.0-beta.19
+          PGLITE_MODULE="$RUNNER_TEMP/gc-test/node_modules/@electric-sql/pglite/dist/index.js" node support/scripts/tests/test_dataset_gc_db.mjs
+          EMBEDDED_POSTGRES_MODULE="$RUNNER_TEMP/gc-test/node_modules/embedded-postgres/dist/index.js" node support/scripts/tests/test_dataset_gc_concurrency.mjs
+      - name: Retire eligible generations and clean expired retired objects
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -o pipefail
+          status=0
+          python3 -m support.operations.dataset_recurring_cleanup 2>&1 | tee "$RUNNER_TEMP/retention.log" || status=$?
+          { echo '### Dataset retention'; echo '```'; grep -E '^(GC_SUMMARY|Completed retired prefix|FAIL:)' "$RUNNER_TEMP/retention.log" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

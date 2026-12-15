@@ -67,18 +67,18 @@ commands the `assets` stage of `release.yml` runs, in the same order.
 
 Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.json`, `heroes/synergies.json`, `heroes/academy.json`, `academy/reference.json`, `academy/equipment.json`, `items/buildpath.json`) to `main`. The push runs the tooling tests and the validator; it publishes nothing (§4).
 
-**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages. On a pull request or a push the stages are ordered and gated; on a dispatch each stage is independent and runs on its own input, whatever the other stages did.
+**GitHub Actions** — `Worker (Main)` (`release.yml`) runs one pipeline in four stages. Pull requests run assets and CI; relevant pushes to main run assets and then the debug build. On a dispatch each stage is independent, except that release requires a successful build.
 
 | Stage | What it owns | Runs on |
 |---|---|---|
 | `assets` | the datasets: tooling tests, the validator, the producer stages, and the commit to `main` — nothing is mirrored | every push and PR (tests + validator); the build/commit on a dispatch with `update_datasets` |
-| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs (after a green `assets`), or any dispatch with `run_ci`, `run_build` or `publish_release` |
-| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | PRs after a green `ci`, or any dispatch with `run_build` or `publish_release` |
+| `ci` | the app *before* it is built: Kotlin unit tests and the lint pass | PRs (after a green `assets`), or a dispatch with `run_ci` |
+| `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | relevant main-branch pushes after green `assets`, or a dispatch with `run_build` |
 | `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | a dispatch with `publish_release` |
 
 **Dispatch is per stage.** `needs:` orders the run; each stage's condition reads only its own input on the dispatch path and no stage pulls another in, so a red or skipped upstream stage never blocks a dispatch — ticking `ci` is the only thing that runs the tests, and ticking `build` the only thing that builds. **One stage is gated on another (2026-12-15, owner decision):** `release` refuses to start unless `needs.build.result == 'success'`, which is why the build box starts checked. That gate is a precondition for trying, never the evidence — `release` recomputes the version (the same `.github/actions/release-version` formula `build` uses, never another job's output), rebuilds the artifacts, and re-runs the hardening gate on the exact bytes it uploads, so a green `build` cannot let an unchecked upload through. `support/scripts/tests/test_release_dispatch.py` pins that `release` is the only job reading a predecessor's result on the dispatch path.
 
-On a pull request the gates stay: a broken dataset stops the pipeline at `ci`, and an app that fails its tests never reaches a `build`.
+On a pull request, a broken dataset stops the pipeline at `ci`; no APK is built. On a push to `main` (including a PR merge or direct push), the debug build runs after successful asset checks if the push changes app files other than bundled datasets, Kotlin or Gradle files, native code, resources, manifests, or build workflow/tooling. The detector compares the entire push range, including renames and deletions; missing or invalid history errs on the side of building. Dataset-only and documentation-only pushes skip the APK build. This moves packaging failure detection until after merge; a direct push does not run PR CI.
 
 The dispatch form is one control per stage, and only `release` is a dropdown:
 
@@ -112,7 +112,15 @@ Offline, deterministic, run on laptop, in the `assets`, `ci` and `build` stages.
 - when present: Rone enrichment keys that are not measured (`winRateDelta` must come from a measured sample, `combos`, `skillOrder` well-formed);
 - provider-credit drift ([`links.md`](links.md) §4): an asset field that names Rone but is not the sentence in `support/scripts/datasets/rone_assets.py`, a superseded wording surviving **anywhere** in the assets (a list element counts), a producer that restates the sentence instead of importing it, a consolidated `strings.xml` credit block that drifts / stops naming MLBBDex, the wiki or CC BY-SA / loses the `api_source_link` label, or **any other** string resource that names the provider. `support/scripts/datasets/sync_attribution.py` fixes the asset side; it is idempotent and rewrites nothing else in a file. `MLBB_STRINGS_XML` points the credit rules at a copy (the test harness uses it); `MLBB_ASSETS_DIR` does the same for the asset tree.
 
-Warnings (do not fail) — on the current bundled generation there are two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the UI renders the tinted-tile fallback). The relation-spelling and shared-guide-fact rules report nothing: the bundled generation is clean on both. The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
+Warnings (do not fail) — on the current bundled generation there are seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the captured API marks them removed and gives no icon URL, so the UI renders the tinted-tile fallback). The relation-spelling and shared-guide-fact rules report nothing: the bundled generation is clean on both. The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
+
+The 50 hero recommendations that contained names absent from the reference table were replaced
+on 2026-12-15 with their first recorded primary-lane Academy build's **complete** emblem and
+three talents, joined by `giftId` to the API-derived reference. This is a snapshot-derived
+fallback, not a claim that `Inspiration` is an alias of `Inspire` or that every first build is
+optimal. The source snapshots date to the existing December capture (Academy reference reports
+2.1.18), not a live API call. `reconcile_talent_recommendations.py` makes this repeatable and
+fails rather than guessing missing or ambiguous ids.
 
 ## 4. Public mirror — retired on 2026-12-14
 
@@ -150,6 +158,13 @@ approved *at that moment*. Sequence (`ui/model/access/PrivateDatasetInstaller.kt
    `requireIdReferences`) and *renamed* into `filesDir/mlbb-datasets/`; the `active-generation`
    marker is switched last, so a failure anywhere keeps the previous set. The previous generation
    stays on disk for rollback and stale `staging-*` directories are removed.
+   **Rollback policy:** a user-triggered update installs the validated server-selected generation
+   even when its dates are older than the currently installed download. There is no installed-date
+   monotonicity gate. At read time, however, a whole group falls back to the APK assets if any
+   downloaded file in that group is older than its bundled twin, missing or undated. Consequently a
+   server rollback can downgrade a downloaded group, but cannot force an older group than the APK;
+   the visible result can contain different groups from different sources. An already installed
+   generation is not replaced until the user starts an update.
 5. Every step appends a `DatasetLogLine` to the **Download log**: one line per file (position,
    path, declared size, duration), one `start` line for the generation and one `done`/`stop` line for
    the outcome — all stamped `mm:ss.t` from the start of the run (`DownloadTrace` decides the shape,

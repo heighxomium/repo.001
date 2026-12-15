@@ -1,7 +1,7 @@
 # `support/supabase/` — the backend as Supabase reads it
 
-- `functions/` — the Edge functions (TypeScript on Deno): `account`, `dataset-access`,
-  `dataset-delivery`, `dataset-test-download`, plus `_shared/` (the code they share) and `types/`.
+- `functions/` — the Edge functions (TypeScript on Deno): `account` and
+  `dataset-delivery`, plus `_shared/` (the code they share) and `types/`.
 - `migrations/` — the SQL, applied in filename order.
 - `functions/tests/` — Node's test runner over the functions' pure parts, run by
   `.github/workflows/supabase.yml` on any change under `support/supabase/functions/**`.

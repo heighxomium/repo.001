@@ -3,8 +3,8 @@
 Every stage (`assets`, `ci`, `build`, `release`) can be run on its own from a workflow
 dispatch, and `needs:` orders the run rather than gating it — with one deliberate exception
 (2026-12-15, owner decision): `release` refuses to start unless `build` — ticked by default —
-succeeded on the same commit. The pull-request pipeline keeps its gates, so a
-broken dataset still stops the app stages there.
+succeeded on the same commit. Pull requests run assets and CI; a relevant main-branch
+push runs the debug build after assets.
 
 `assets`, `ci` and `build` are checkboxes (defaults off, off, on) and each stage runs from its
 own input only. `release` is the one yes/no dropdown, default `yes`, and because a `choice`
@@ -141,13 +141,19 @@ class DispatchIndependenceTests(unittest.TestCase):
                         "the dispatch branch must not depend on another job's result",
                     )
 
-    def test_the_pull_request_pipeline_keeps_its_gates(self):
-        # Independence is a dispatch rule, not a licence to remove the PR gates.
+    def test_pr_runs_ci_and_only_relevant_main_pushes_build(self):
         self.assertIn("github.event_name == 'pull_request' && needs.assets.result == 'success'", job_if("ci"))
-        self.assertIn("github.event_name == 'pull_request' && needs.ci.result == 'success'", job_if("build"))
+        build = job_if("build")
+        self.assertNotIn("github.event_name == 'pull_request'", build)
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", build)
+        self.assertIn("needs.assets.result == 'success'", build)
+        self.assertIn("needs.android_changes.result != 'success'", build)
+        self.assertIn("needs.android_changes.outputs.changed != 'false'", build)
+        self.assertIn("github.event.before", job_block("android_changes"))
+        self.assertIn("fetch-depth: 0", job_block("android_changes"))
 
     def test_the_publish_is_the_only_stage_gated_on_a_predecessor(self):
-        # `ci` and `build` still gate the *pull-request* path; their dispatch branches must not.
+        # Dispatch branches remain independent even though push/PR paths have gates.
         for stage in ("ci", "build"):
             with self.subTest(stage=stage):
                 self.assertNotIn("needs.", job_if(stage).split("workflow_dispatch", 1)[1])
@@ -162,9 +168,10 @@ class DispatchIndependenceTests(unittest.TestCase):
 
     def test_needs_still_names_the_predecessor(self):
         # Every downstream job still names its predecessor, so the pipeline order is visible.
-        for stage, predecessor in (("ci", "assets"), ("build", "ci"), ("release", "build")):
+        for stage, predecessor in (("ci", "assets"), ("release", "build")):
             with self.subTest(stage=stage):
                 self.assertRegex(job_block(stage), rf"\n    needs: {predecessor}\n")
+        self.assertIn("needs: [assets, ci, android_changes]", job_block("build"))
 
 
 class PublishStageTests(unittest.TestCase):

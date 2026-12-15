@@ -85,8 +85,9 @@ scripts/                        Python 3 stdlib pipeline steps (`python3 -m scri
 .github/workflows/              release.yml (assets > ci > build > release: data refresh + app build;
                                 publishes a release only with the upload key, and no dataset
                                 mirror) and supabase.yml (edge-function tests on push/PR under
-                                supabase/functions/**, plus the dispatch-only access test,
-                                publisher probe and dataset publish/rollback)
+                                supabase/functions/**, plus the dispatch-only deployed-function
+                                drift check, access test, publisher probe and dataset
+                                publish/rollback)
 docs/                           main/ (current) + temp/ (dated) — see docs/readme.md
 test/                           captured Rone API responses for study — see test/README.md
 ```

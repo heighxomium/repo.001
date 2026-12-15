@@ -904,12 +904,31 @@ request, decompression when told, the length comparison gated on "not encoded", 
 budget still bounding the decompressed stream, and the live delivery probes still asking for
 `identity` so what they assert is what they received.
 
-**Still to do:** the function has to be redeployed for this to take effect (`--deploy` prints the
-bundle; the connector performs the deployment), and the app half only reaches users with the next
-release. Steps 2 (fetch 4–6 files concurrently instead of one at a time) and 3 (content-addressed
-blobs so an update downloads only what changed, and a publish stops re-uploading all 75 objects)
-are the ones that make updates cheap.
+**Still to do:** the redeploy (done later the same night — next entry) and the app half, which only
+reaches users with the next release. Step 2 — fetch 4–6 files concurrently instead of one at a
+time — is what makes an update cheap; the content-addressed-blob idea floated in the same
+conversation was dropped at the author's request, not deferred.
 
+
+### 2026-12-15 (later night) — the function is redeployed, and "merged" stops meaning "deployed"
+
+`dataset-delivery` went from version 4 to version 5 with the bundle the repository builds
+(20,172 bytes, `7a77d110…`), `verify_jwt: false` unchanged. Deployment is the one step with no
+receipt of its own: the connector takes a single inline body and the shell cannot reach the
+Management API, so a body pasted by hand is either confirmed by a second opinion or not confirmed
+at all. The visible head and tail of the response matched the local bundle byte for byte, which
+leaves only the middle — the part the connector omits — unproved.
+
+**So the comparison became a job.** `supabase.yml` now has `function-drift`, dispatch-only: it
+rebuilds with CI's esbuild, reads the deployed body with the service key and compares SHA-256 with
+the rebuild, in the same script that prints bodies for deployment. Exit 0 is identical, 1 is drift,
+2 is "could not compare", and both non-zero values fail the job — an unconfigured secret must
+never read as a green tick — with the script's first two lines repeated as a check annotation,
+because the log is not always reachable from whatever client dispatched the run.
+
+**The first dispatch is green.** That is the receipt: the function the platform runs is the one this
+checkout builds, and the next person to ask "did the deploy happen?" gets an answer from CI instead
+of from a paragraph in a history file.
 
 ## 2. Worth noting
 

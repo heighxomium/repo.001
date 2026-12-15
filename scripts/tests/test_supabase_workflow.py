@@ -1,8 +1,9 @@
 """Guard the merged Supabase workflow (`supabase.yml`).
 
-Everything that touches the hosted backend lives in one file with four jobs: the Edge
-Function tests (the only push/PR path), the live access test, the live publisher probe, and
-the dataset publish (`publish-inspect` / `publish` / `publish-rollback`).
+Everything that touches the hosted backend lives in one file with five jobs: the Edge
+Function tests (the only push/PR path), the deployed-function drift check, the live access
+test, the live publisher probe, and the dataset publish (`publish-inspect` / `publish` /
+`publish-rollback`).
 
 The merge must not cost the properties the four separate files had:
 
@@ -35,6 +36,7 @@ RETIRED = (
 )
 
 LIVE_JOBS = {
+    "function-drift": "function-drift",
     "access-test": "access-test",
     "publisher-probe": "publisher-probe",
 }
@@ -73,7 +75,7 @@ class WorkflowMergeTests(unittest.TestCase):
 
     def test_the_task_input_names_every_job(self):
         text = workflow_text()
-        for choice in ("edge-tests", "access-test", "publisher-probe",
+        for choice in ("edge-tests", "function-drift", "access-test", "publisher-probe",
                        "publish-inspect", "publish", "publish-rollback"):
             with self.subTest(choice=choice):
                 self.assertIn(f"          - {choice}\n", text)
@@ -115,6 +117,22 @@ class DispatchOnlyTests(unittest.TestCase):
         """A pull request from a fork runs `edge-tests`; it must never see a secret."""
         self.assertNotIn("${{ secrets.", job_block("edge-tests"))
         self.assertNotIn("environment:", job_block("edge-tests"))
+
+
+class FunctionDriftTests(unittest.TestCase):
+    def test_the_drift_check_fails_on_drift_and_on_could_not_check(self):
+        """Exit 0 is the only pass: 1 (drift) and 2 (could not compare) both fail the job."""
+        drift = job_block("function-drift")
+        self.assertIn("python3 -m scripts.delivery.deploy_private_dataset", drift)
+        self.assertIn("SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}", drift)
+        self.assertIn('exit "$status"', drift)
+        self.assertNotIn("|| true", drift)
+        self.assertIn("::error", drift)
+        # The rebuild has to come from the same tool the deploy uses.
+        self.assertIn("npm install -g esbuild", drift)
+
+    def test_the_drift_check_is_not_reachable_from_a_push(self):
+        self.assertNotIn("github.event_name == 'push'", job_block("function-drift"))
 
 
 class PublishSafetyTests(unittest.TestCase):

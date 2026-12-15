@@ -20,7 +20,7 @@ package com.mlbb.plus.ui.model
  *
  * Nothing in here is allowed to know about the session token, an authorization header or a query
  * string: a path, a size, a duration and a reason code are what may be published. The guard in
- * `scripts/tests/test_download_trace.py` fails the build if that changes.
+ * `support/scripts/tests/test_download_trace.py` fails the build if that changes.
  */
 internal object DownloadTrace {
     /** Fixed kind words; anything else is a typo that would break the column alignment. */

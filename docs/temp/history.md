@@ -1092,6 +1092,45 @@ The lesson is in the ordering: a red tooling lane does not mean "the tests are f
 linters are cross", it means nothing downstream ran. `assets → ci → build` is a chain for exactly
 this reason, and the three logging PRs are the demonstration.
 
+### 2026-12-15 (night, the last one) — `scripts/`, `supabase/` and `test/` move under `support/`
+
+The root of the repository now names what the repository *is* — `app/`, `docs/`, `support/` — instead
+of listing its tools one at a time. `scripts/` became `support/scripts/`, `supabase/` became
+`support/supabase/`, and the captured Rone API set `test/` became `support/test/`.
+
+**`support/` is a package, not a folder.** `support/__init__.py` is what keeps every step a module
+path — `python3 -m support.scripts.validation.validate_assets` — and lets a test import
+`support.scripts.security.pin_signer` without a `sys.path` dance. The alternative (leave the code
+where it is and put a symlink or a `PYTHONPATH` shim at the root) would have kept the commands
+working and the layout lying.
+
+**What the move actually touched,** because "just move the directories" is never just that:
+
+- every `parents[N]` in the tree gained one level — 37 of them — since they walk *up* to the repo
+  root, and the whole tree went one level down;
+- every import went from `scripts.…` to `support.scripts.…`, which also moved `ruff.toml`'s
+  per-file-ignore globs and `known-first-party`;
+- the workflow's test command gained `-t .`, so discovered modules keep their fully-qualified names
+  instead of being importable only by bare filename;
+- `support/supabase/functions/tests/*.test.mjs` needed **nothing**: those fixtures are found with
+  `new URL("../../../scripts/testdata/…", import.meta.url)`, and the whole subtree moved together,
+  so the relative path stayed true. (Verified: 63 Node tests pass.)
+- `PrivateDatasetContractTest.kt` did need changing — it looks for
+  `support/scripts/testdata/private-dataset/contract.json` from candidate roots, a *runtime* path,
+  not a comment. That is the one Kotlin file whose failure would only have shown up in `ci`.
+- docs: the repository map in `structure.md` now shows `support/` with its three children; the
+  commands in `setup.md`, `pipeline.md`, `overview.md` and both readmes follow; `docs/temp/` keeps
+  its old paths on purpose, because a log is a record of what the paths were then.
+
+**The one thing that got worse.** The Supabase CLI looks for `./supabase` in the current directory,
+so from the repository root it now needs `supabase --workdir support …`. Nothing in this repository
+calls the CLI (deploying is the Management-API path in `deploy_private_dataset.py`), so no lane
+changed; `support/supabase/README.md` and `setup.md` §7 say it where someone will read it.
+
+Verified after the move: 662 offline Python tests, 63 Node tests, `ruff check support` clean,
+`python3 -m support.scripts.validation.validate_assets` → *All checks passed (9 warnings)*, and
+`python3 -m support.scripts.security.asset_digests` → *1130 bundled asset digests match*.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

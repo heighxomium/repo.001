@@ -1,12 +1,12 @@
 # Data pipeline: from upstream APIs to the device
 
 ```
-Rone Arena API ──▶ scripts/build_*.py ──▶ validate_assets.py ──▶ commit to main ──▶ embedded in the APK
+Rone Arena API ──▶ support/scripts/build_*.py ──▶ validate_assets.py ──▶ commit to main ──▶ embedded in the APK
  (laptop or CI)     atomic sidecar write       (offline checks)      (6 files)            │
                                                                                          │  bundled: works offline
                                                                                          ▼
                               supabase.yml: publish (manual)  ──▶ private generation ──▶ Supabase Edge function
-                                     scripts/delivery/private_dataset_publish.py         (/access /manifest /file)
+                                     support/scripts/delivery/private_dataset_publish.py         (/access /manifest /file)
                                                                                                  │  session token,
                                                                                                  │  approval required
                      Settings ▸ Game datasets ▸ update ──▶ DatasetUpdater ──▶ PrivateDatasetInstaller ────────────┘
@@ -18,10 +18,10 @@ The split is deliberate: **the network side of the pipeline lives in Python, on 
 Actions, never in the app.** The app makes exactly two kinds of request, both to the project's own
 Supabase project and both on an explicit user action: sign-in/refresh through Supabase Auth, and the
 dataset download through the Edge function. There is no public dataset URL in the client, and an
-unauthenticated one is a build failure (`scripts/tests/test_sync_cdn_assets.py`). Every reference
+unauthenticated one is a build failure (`support/scripts/tests/test_sync_cdn_assets.py`). Every reference
 surface still renders from the bundled generation while locked, offline or denied.
 
-## 1. Producers (`scripts/`)
+## 1. Producers (`support/scripts/`)
 
 | Script | Stages | Upstream | Writes |
 |---|---|---|---|
@@ -51,12 +51,12 @@ A producer is a step, not a command: it takes no flags and runs every stage it o
 **Laptop** (repo root, Python 3.12, no extra packages):
 
 ```bash
-python3 -m scripts.datasets.build_hero_rankings     # rankings block
-python3 -m scripts.datasets.build_hero_enrichment   # detail, matchups, trends, audit
-python3 -m scripts.datasets.build_academy_assets    # reference, equipment, build paths, tables
-python3 -m scripts.datasets.build_image_assets      # icons (+ icons/manifest.json)
-python3 -m scripts.validation.validate_assets       # must pass before committing
-python3 -m unittest discover -s scripts/tests -p "test_*.py"   # tooling tests
+python3 -m support.scripts.datasets.build_hero_rankings     # rankings block
+python3 -m support.scripts.datasets.build_hero_enrichment   # detail, matchups, trends, audit
+python3 -m support.scripts.datasets.build_academy_assets    # reference, equipment, build paths, tables
+python3 -m support.scripts.datasets.build_image_assets      # icons (+ icons/manifest.json)
+python3 -m support.scripts.validation.validate_assets       # must pass before committing
+python3 -m unittest discover -s support/scripts/tests -t . -p "test_*.py"   # tooling tests
 ```
 
 Each line is one step and does its whole job; there is nothing to pass. These are the same four
@@ -73,7 +73,7 @@ Commit the seven generated text files (`heroes/ranking.json`, `heroes/skills.jso
 | `build` | the app built, hardening included: debug APK always, release APK + AAB and the hardening gate on a publish run | PRs after a green `ci`, or any dispatch with `run_build` or `publish_release` |
 | `release` | the two uploads: the APK/AAB + notes to the release page, and a dataset generation to the private data server | a dispatch with `publish_release` |
 
-**Dispatch is per stage.** `needs:` orders the run; each stage's condition reads only its own input on the dispatch path and no stage pulls another in, so a red or skipped upstream stage never blocks a dispatch — ticking `ci` is the only thing that runs the tests, and ticking `build` the only thing that builds. **One stage is gated on another (2026-12-15, owner decision):** `release` refuses to start unless `needs.build.result == 'success'`, which is why the build box starts checked. That gate is a precondition for trying, never the evidence — `release` recomputes the version (the same `.github/actions/release-version` formula `build` uses, never another job's output), rebuilds the artifacts, and re-runs the hardening gate on the exact bytes it uploads, so a green `build` cannot let an unchecked upload through. `scripts/tests/test_release_dispatch.py` pins that `release` is the only job reading a predecessor's result on the dispatch path.
+**Dispatch is per stage.** `needs:` orders the run; each stage's condition reads only its own input on the dispatch path and no stage pulls another in, so a red or skipped upstream stage never blocks a dispatch — ticking `ci` is the only thing that runs the tests, and ticking `build` the only thing that builds. **One stage is gated on another (2026-12-15, owner decision):** `release` refuses to start unless `needs.build.result == 'success'`, which is why the build box starts checked. That gate is a precondition for trying, never the evidence — `release` recomputes the version (the same `.github/actions/release-version` formula `build` uses, never another job's output), rebuilds the artifacts, and re-runs the hardening gate on the exact bytes it uploads, so a green `build` cannot let an unchecked upload through. `support/scripts/tests/test_release_dispatch.py` pins that `release` is the only job reading a predecessor's result on the dispatch path.
 
 On a pull request the gates stay: a broken dataset stops the pipeline at `ci`, and an app that fails its tests never reaches a `build`.
 
@@ -88,7 +88,7 @@ The dispatch form is one control per stage, and only `release` is a dropdown:
 
 So a dispatch with the form untouched runs the assets baseline (tooling tests + validator), builds the app, and publishes a release; the keystore refusal stops a publish that cannot be signed. Unticking `run_build` while leaving `publish_release` on `yes` leaves `release` *skipped*, never publishing something nothing built. Because `publish_release` is a `choice`, its value is the string `"no"`/`"yes"` (a bare read would be truthy for "no"), so every read of it compares — `inputs.publish_release == 'yes'` — while the three checkboxes stay booleans and are read as such.
 
-No job uploads a build artifact. `ci` and `build` each end with a job summary (`scripts/ci/ci_summary.py`) — test totals and failed names, lint findings by severity, the debug APK's size — which costs no storage and is readable on the run page. The `build` job's `debug-and-reports` upload and its opt-in dispatch input were removed on 2026-12-15 because the repository's artifact storage quota is exhausted and every upload failed with `Failed to CreateArtifact` on a green run. The debug APK itself stays on the ephemeral runner; what ships is built and uploaded by the `release` stage.
+No job uploads a build artifact. `ci` and `build` each end with a job summary (`support/scripts/ci/ci_summary.py`) — test totals and failed names, lint findings by severity, the debug APK's size — which costs no storage and is readable on the run page. The `build` job's `debug-and-reports` upload and its opt-in dispatch input were removed on 2026-12-15 because the repository's artifact storage quota is exhausted and every upload failed with `Failed to CreateArtifact` on a green run. The debug APK itself stays on the ephemeral runner; what ships is built and uploaded by the `release` stage.
 
 Publishing is refused rather than approximated: `release` exits non-zero unless the upload keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD`/`KEY_PASSWORD`/`KEY_ALIAS`) is configured, because the committed keystore is the public test key and a test-signed APK must never ship ([`hardening.md` §6](hardening.md#6-release-checklist)). With the real certificate pinned (`EXPECTED_CERT_SHA256` set), `hardening_lanes` requires the signer pin on top of the lane checks. Local version overrides are documented in [setup.md](setup.md#release-version-inputs).
 
@@ -107,7 +107,7 @@ Offline, deterministic, run on laptop, in the `assets`, `ci` and `build` stages.
 - the five lanes' shared guide blocks (`meta.objectives`, `meta.battle_spells`, `meta.objective_timers`, `meta.how_to_use`) diverging from each other: a patch that moves the Turtle cap or rewords Lord's reward changes every lane at once, so those copies are diffed leaf by leaf and up to four differing paths are named;
 - `heroes/ranking.json` tier snapshot or `rankings` rows that do not resolve against the hero catalogue;
 - when present: Rone enrichment keys that are not measured (`winRateDelta` must come from a measured sample, `combos`, `skillOrder` well-formed);
-- provider-credit drift ([`links.md`](links.md) §4): an asset field that names Rone but is not the sentence in `scripts/datasets/rone_assets.py`, a superseded wording surviving **anywhere** in the assets (a list element counts), a producer that restates the sentence instead of importing it, a consolidated `strings.xml` credit block that drifts / stops naming MLBBDex, the wiki or CC BY-SA / loses the `api_source_link` label, or **any other** string resource that names the provider. `scripts/datasets/sync_attribution.py` fixes the asset side; it is idempotent and rewrites nothing else in a file. `MLBB_STRINGS_XML` points the credit rules at a copy (the test harness uses it); `MLBB_ASSETS_DIR` does the same for the asset tree.
+- provider-credit drift ([`links.md`](links.md) §4): an asset field that names Rone but is not the sentence in `support/scripts/datasets/rone_assets.py`, a superseded wording surviving **anywhere** in the assets (a list element counts), a producer that restates the sentence instead of importing it, a consolidated `strings.xml` credit block that drifts / stops naming MLBBDex, the wiki or CC BY-SA / loses the `api_source_link` label, or **any other** string resource that names the provider. `support/scripts/datasets/sync_attribution.py` fixes the asset side; it is idempotent and rewrites nothing else in a file. `MLBB_STRINGS_XML` points the credit rules at a copy (the test harness uses it); `MLBB_ASSETS_DIR` does the same for the asset tree.
 
 Warnings (do not fail) — on the current bundled generation there are two recommended talent names with no Academy talent entry (`Inspiration`, `Weapon Master`), seven curated `items/portraits/*.webp` files the icon manifest does not claim, and three referenced equipment icons the fetch has not delivered (`2010`, `2210`, `3011`; the UI renders the tinted-tile fallback). The relation-spelling and shared-guide-fact rules report nothing: the bundled generation is clean on both. The list is what `validate_assets.py` prints on a clean checkout — read it there rather than trusting a count here. The former "22 Academy build item ids" warning is gone: the bundled equipment table is now the full 184-entry feed, so build item ids either join the catalogue by the table's published name or (for an id no table publishes) render as an honest unknown-item chip — never by catalogue id.
 
@@ -115,11 +115,11 @@ Warnings (do not fail) — on the current bundled generation there are two recom
 
 There is no public dataset mirror any more. **No workflow checks out `heighxomium/repo.cdn`, invokes `sync_cdn_assets.py`, or holds `CDN_SYNC_TOKEN`**, and the release workflow's `assets` stage ends at the commit to `main`. The app stopped reading the mirror when in-app updates moved to the authenticated private path in §5; the owner then retired the publisher side too, so the authenticated private server is the only dataset publication path and a publication is live for every approved device as soon as it activates.
 
-What remains is the script as a library: `python3 -m scripts.delivery.sync_cdn_assets` still copies the bundled `*.json` into a `cdn/` checkout under the `repo.001/datasets` prefix, prunes empty directories and deletions strictly inside that prefix, and prints a commit message — its own defaults, no flags. Its unit tests stay because they pin the path-containment rules, and `scripts/tests/test_sync_cdn_assets.py` plus `scripts/tests/test_mirror_release_assets.py` now assert the **absence** of any workflow invocation, so the mirror cannot reappear by a quiet workflow edit. Images were never mirrored: a generation is JSON only, so portraits and emblems always come from the APK.
+What remains is the script as a library: `python3 -m support.scripts.delivery.sync_cdn_assets` still copies the bundled `*.json` into a `cdn/` checkout under the `repo.001/datasets` prefix, prunes empty directories and deletions strictly inside that prefix, and prints a commit message — its own defaults, no flags. Its unit tests stay because they pin the path-containment rules, and `support/scripts/tests/test_sync_cdn_assets.py` plus `support/scripts/tests/test_mirror_release_assets.py` now assert the **absence** of any workflow invocation, so the mirror cannot reappear by a quiet workflow edit. Images were never mirrored: a generation is JSON only, so portraits and emblems always come from the APK.
 
 ### 4.1 Android release distribution
 
-The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. The formula lives once, in `.github/actions/release-version`, which `build` and `release` both call so neither reads the other's outputs. `scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere; `scripts/tests/test_release_dispatch.py` pins the per-stage dispatch contract (three checkboxes and the one dropdown with their pinned defaults, `release` as the only job reading a predecessor's result on the dispatch path, the shared version action). Neither historical public mirror (the APK one in `scripts/legacy/` and the JSON one in §4) is invoked by any workflow.
+The legacy `build-release` job is gone: its version allocator, its external publisher and its artifact uploads do not come back. What replaced it is the `release` stage, which publishes only builds that passed `ci`, `build` and the hardening gate, signs them with the upload key from the repository secrets (never the committed test key), and takes the version from the run itself (`v.<YYYY.MMDD>.<run number>.<run id>`, `versionCode = YYMMDD * 1000 + min(run, 999)`) rather than from an allocator. The formula lives once, in `.github/actions/release-version`, which `build` and `release` both call so neither reads the other's outputs. `support/scripts/tests/test_release_signing_hygiene.py` pins those rules: one publishing job, one `gh release create`, the keystore refusal before the build, the verifier before the upload, and no legacy allocator or third-party release action anywhere; `support/scripts/tests/test_release_dispatch.py` pins the per-stage dispatch contract (three checkboxes and the one dropdown with their pinned defaults, `release` as the only job reading a predecessor's result on the dispatch path, the shared version action). Neither historical public mirror (the APK one in `support/scripts/legacy/` and the JSON one in §4) is invoked by any workflow.
 
 See the [publisher and embedded-pin audit](../temp/temp.rep.1212.md#archive-release-publisher-pin-audit) for scope, verification limits and pending external-runner gates. No remote historical assets or Git history were deleted.
 
@@ -171,7 +171,7 @@ missing, and `task=publish-rollback` re-activates the retained predecessor (find
 
 Rone's hosted service has terms of its own (`HOSTED_API_TERMS.md` in `ridwaanhall/rone-arena-api`, separate from the code's BSD-3-Clause licence; re-read 2026-12-05 at revision `9fa5a03`, API 1.9.7):
 
-- **Credit:** *"Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton."* (short form "Data: Rone Arena API" with a link is accepted). The producers import the sentence from `scripts/datasets/rone_assets.py` and `scripts/datasets/sync_attribution.py` rewrites it into older generations, so every generated `attribution` field carries it. In the app it is rendered once — the DATA SOURCES & CREDIT block in Settings → Data status & troubleshooting — and every screen that shows provider data links there with a small "API source" label; that consolidation is an owner decision of 2026-12-11 and a deliberate departure from the terms' "wherever its data is shown" wording, recorded in [`links.md` §4](links.md#4-attribution-obligations).
+- **Credit:** *"Data from [Rone Arena API](https://arena.rone.dev). Game data © Moonton."* (short form "Data: Rone Arena API" with a link is accepted). The producers import the sentence from `support/scripts/datasets/rone_assets.py` and `support/scripts/datasets/sync_attribution.py` rewrites it into older generations, so every generated `attribution` field carries it. In the app it is rendered once — the DATA SOURCES & CREDIT block in Settings → Data status & troubleshooting — and every screen that shows provider data links there with a small "API source" label; that consolidation is an owner decision of 2026-12-11 and a deliberate departure from the terms' "wherever its data is shown" wording, recorded in [`links.md` §4](links.md#4-attribution-obligations).
 - **Use:** free and not for profit — personal projects, community tools, study, one's own stream are fine; selling, ads, paid tournaments, sponsored broadcasts and trading need written permission (`hello@rone.dev`; permissions are listed at `arena.rone.dev/permissions`). Paid plans are announced for 2027; free use stays.
 - **Rate limit:** 50 requests / 10 s per IP on `arena.rone.dev` → HTTP 429 and a 10 s block; a 429 with `UPSTREAM_RATE_LIMITED` means the game's service is throttling — wait minutes. Responses carry `Cache-Control: public, max-age=300`; the producers' one-request-per-200 ms throttle stays well inside the limit.
 - **Failover:** a high-traffic 503 names the alternate host in `alternative_endpoint`; the client reads it instead of assuming a host (maintenance 503s have nowhere to fail over to).
@@ -185,5 +185,5 @@ MLBBDex's public API (used once, for the lane reconciliation) is CC BY-SA data f
 
 1. Add the stage to the right script (or a new script that imports `rone_client` / `rone_assets`); write only additive keys unless the file is new.
 2. Register a new file in `DatasetStore.files` (its own group), in the `release.yml` commit list, in `validate_assets.py`, and in the asset tables of [`data.md`](data.md). A new file must never be required for the first release that ships it.
-3. Add fixtures and tests under `scripts/tests/test_*.py`; keep `--input-json` replay working.
+3. Add fixtures and tests under `support/scripts/tests/test_*.py`; keep `--input-json` replay working.
 4. Document the endpoints consumed and the provider terms in [`links.md`](links.md); re-read Rone's `HOSTED_API_TERMS.md` and the OpenAPI `deprecated` flags when the API version changes.

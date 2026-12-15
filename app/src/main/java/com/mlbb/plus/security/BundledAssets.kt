@@ -5,7 +5,7 @@ import android.content.Context
 /**
  * The bundled-data check: do the files inside this APK still hash to what the build recorded?
  *
- * `integrity/bundled.sha256` is written by `scripts/security/asset_digests.py` before the build
+ * `integrity/bundled.sha256` is written by `support/scripts/security/asset_digests.py` before the build
  * and travels inside the APK, next to the files it describes: one `"<sha256>  <path>"` line per
  * asset. The check walks that list, hashes the bytes the app is actually holding, and reports the
  * first file that disagrees.
@@ -31,7 +31,7 @@ object BundledAssets {
     /**
      * The manifest's path inside the APK.
      *
-     * `scripts/security/asset_digests.py` owns the same string; if the two drift, every install
+     * `support/scripts/security/asset_digests.py` owns the same string; if the two drift, every install
      * reads [State.NOT_CHECKED] — no accusation, no protection. `test_asset_digests.py` fails when
      * the committed manifest is stale for exactly that reason.
      */

@@ -18,8 +18,8 @@ Everything here describes **what the repository does at this commit**, derived f
 
 ## Conventions used in these documents
 
-- File paths are repository-relative (`scripts/…`, `app/src/main/java/com/mlbb/plus/…`); Kotlin paths drop the `com/mlbb/plus/` prefix after the first mention.
-- "Producer" means a Python script under `scripts/` that fetches upstream data and writes bundled JSON; "consumer" means the Kotlin code that reads it. No producer runs on the device.
+- File paths are repository-relative (`support/scripts/…`, `app/src/main/java/com/mlbb/plus/…`); Kotlin paths drop the `com/mlbb/plus/` prefix after the first mention.
+- "Producer" means a Python script under `support/scripts/` that fetches upstream data and writes bundled JSON; "consumer" means the Kotlin code that reads it. No producer runs on the device.
 - Rates are fractions in the data (0–1) and percentages in the UI.
 - Test tags are listed per screen in [`screens.md`](screens.md) for instrumentation and Compose UI tests.
 - Counts (heroes, items, endpoints, tests) are the numbers in this commit's assets and source; when a number changes, the line changes with it.

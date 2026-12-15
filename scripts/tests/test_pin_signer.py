@@ -64,9 +64,8 @@ class NormaliseTests(unittest.TestCase):
 
     def test_short_or_non_hex_values_are_refused(self):
         for value in ("", "AB" * 31, "AB" * 33, "ZZ" * 32, "UNPINNED", "not-a-fingerprint"):
-            with self.subTest(value=value):
-                with self.assertRaises(pin_signer.SignerPinError):
-                    pin_signer.normalise(value)
+            with self.subTest(value=value), self.assertRaises(pin_signer.SignerPinError):
+                pin_signer.normalise(value)
 
 
 class ResolveTests(unittest.TestCase):

@@ -37,7 +37,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 PIN_ENV = "EXPECTED_CERT_SHA256"

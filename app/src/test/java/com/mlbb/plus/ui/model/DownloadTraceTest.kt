@@ -40,7 +40,8 @@ class DownloadTraceTest {
         assertEquals("512 B", DownloadTrace.bytes(512))
         assertEquals("1.0 KB", DownloadTrace.bytes(1024))
         assertEquals("41 KB", DownloadTrace.bytes(41 * 1024))
-        assertEquals("2.4 MB", DownloadTrace.bytes(2_411_230))
+        // 2411.3 KiB, the size of the live dataset, which the done line reports as 2.4 MB.
+        assertEquals("2.4 MB", DownloadTrace.bytes(2_469_171))
     }
 
     @Test

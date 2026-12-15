@@ -26,7 +26,8 @@ class BundledAssetsTest {
     @Test
     fun `manifest lines parse to digest and path`() {
         assertEquals(
-            listOf("data/heroes.json" to data, "icons/heroes/akai.webp" to icon),
+            // sha256sum order: the digest first, then the path, exactly as the file is written.
+            listOf(data to "data/heroes.json", icon to "icons/heroes/akai.webp"),
             BundledAssets.entries(manifest)
         )
     }
@@ -36,7 +37,7 @@ class BundledAssetsTest {
         val entries = BundledAssets.entries(
             "\n# a comment\nnot a manifest line\n$data  data/heroes.json\nABC  too-short.json\n"
         )
-        assertEquals(listOf("data/heroes.json" to data), entries)
+        assertEquals(listOf(data to "data/heroes.json"), entries)
     }
 
     @Test

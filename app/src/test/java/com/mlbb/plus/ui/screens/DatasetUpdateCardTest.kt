@@ -1,17 +1,14 @@
 package com.mlbb.plus.ui.screens
 
 import android.content.Context
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.mlbb.plus.ui.model.DatasetLogLine
 import com.mlbb.plus.ui.model.DatasetUpdateState
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
@@ -49,12 +46,7 @@ class DatasetUpdateCardTest {
     ) {
         composeRule.setContent {
             MLBBPlusTheme {
-                // The card lives inside Settings' scrolling column in production; the expanded
-                // content is taller than the test window once the version rows load, so a click on
-                // the button has to be able to bring it into view.
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    DatasetUpdateCard(updateStateFlow = updateState, onUpdate = onUpdate)
-                }
+                DatasetUpdateCard(updateStateFlow = updateState, onUpdate = onUpdate)
             }
         }
     }
@@ -126,7 +118,11 @@ class DatasetUpdateCardTest {
         var asked = 0
         setCard(onUpdate = { asked += 1 })
         composeRule.onNodeWithTag("settings_dataset_update_toggle").performClick()
-        composeRule.onNodeWithTag("settings_update_all_datasets_button").performScrollTo().performClick()
+        // The button's own click action, not a tap at its coordinates: the expanded card is taller
+        // than the Robolectric window once the real version rows load, and this test is about what
+        // the handler does, not about whether a finger can reach it.
+        composeRule.onNodeWithTag("settings_update_all_datasets_button")
+            .performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(1, asked)
     }

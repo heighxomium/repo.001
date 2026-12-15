@@ -79,7 +79,7 @@ These commands build locally; signing still uses the documented local test-key f
 ```bash
 python3 -m unittest discover -s scripts/tests -p "test_*.py"   # offline Python: client, probes, producers, validator, publisher, dataset-sync library, sentinel
 python3 -m scripts.validation.validate_assets            # bundled JSON + portrait/emblem checks (exit 0 = pass; warnings listed)
-./gradlew :app:testDebugUnitTest                         # 307 JVM test methods in 48 files (JUnit 4 + Robolectric)
+./gradlew :app:testDebugUnitTest                         # 425 JVM test methods in 62 files (JUnit 4 + Robolectric)
 ./gradlew :app:lintDebug                                 # Android lint
 python3 -c "from scripts.security.hardening_lanes import list_lanes; list_lanes()"   # lane table
 python3 -m scripts.security.hardening_lanes              # verify the release APK (uses the mapping/report if present)

@@ -19,6 +19,21 @@ internal data class StoredSession(
 )
 
 /**
+ * The session storage [DatasetSessionManager] talks to.
+ *
+ * [SecureSessionStore] is the only production implementation. The interface exists so a test can
+ * hand the manager a stored session (and record which thread read or wrote it) without standing up
+ * the Android Keystore -- see `SessionRestoreThreadingTest`, which pins P1.01: restoring a session
+ * must never do its work on the launching thread. Every method here blocks (Keystore crypto, a
+ * `SharedPreferences` commit), so callers on the launch path must hold it on `Dispatchers.IO`.
+ */
+internal interface SessionStore {
+    fun save(session: StoredSession): Boolean
+    fun load(): StoredSession?
+    fun clear()
+}
+
+/**
  * Encrypted-at-rest session storage (contract §8.2 "tokens safely using Android Keystore").
  *
  * The refresh token is the durable credential: it is written as AES/GCM ciphertext whose key is
@@ -31,11 +46,11 @@ internal data class StoredSession(
  * disabled application-wide (`AndroidManifest.xml` `allowBackup="false"` plus the extraction
  * rules), so this file never leaves the device through a backup path.
  */
-internal class SecureSessionStore(context: Context) {
+internal class SecureSessionStore(context: Context) : SessionStore {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     /** Persist the session. Returns false when the value could not be encrypted or written. */
-    fun save(session: StoredSession): Boolean {
+    override fun save(session: StoredSession): Boolean {
         return runCatching {
             val payload = listOf(session.userId, session.refreshToken, session.expiresAtEpochMillis.toString())
                 .joinToString("\u0000")
@@ -48,7 +63,7 @@ internal class SecureSessionStore(context: Context) {
     }
 
     /** Read and decrypt the stored session, or null when absent, unreadable or undecryptable. */
-    fun load(): StoredSession? {
+    override fun load(): StoredSession? {
         val userId = preferences.getString(KEY_USER, null) ?: return null
         val encoded = preferences.getString(KEY_PAYLOAD, null) ?: return null
         val plaintext = runCatching { decrypt(encoded) }.getOrNull() ?: return null
@@ -58,7 +73,7 @@ internal class SecureSessionStore(context: Context) {
         return StoredSession(userId, accessToken = "", refreshToken = parts[1], expiresAtEpochMillis = expires)
     }
 
-    fun clear() {
+    override fun clear() {
         runCatching { preferences.edit().clear().commit() }
     }
 

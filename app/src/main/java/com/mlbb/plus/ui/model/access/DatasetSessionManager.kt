@@ -36,6 +36,17 @@ internal enum class AuthFailure(@StringRes val messageRes: Int) {
 /** What the sign-in / sign-up UI shows. Never contains a token, password or raw server text. */
 internal sealed interface AuthUiState {
     data object SignedOut : AuthUiState
+
+    /**
+     * A stored session is being read and refreshed, and nothing is known about it yet (P1.01).
+     *
+     * Restoring is asynchronous because the Keystore read and the refresh are network-bound, so
+     * there is a window after launch in which the app cannot yet say whether anyone is signed in.
+     * This state fills that window: locked, waiting, and *not* "signed out" -- the gate would
+     * otherwise offer the sign-in form to a user who already holds a session, for as long as an
+     * offline refresh takes to fail.
+     */
+    data object Restoring : AuthUiState
     data object Working : AuthUiState
     data class Error(val failure: AuthFailure) : AuthUiState
     data object AwaitingApproval : AuthUiState
@@ -73,7 +84,7 @@ internal fun validCredentials(email: String, password: String): Boolean =
  */
 internal class DatasetSessionManager(
     private val scope: CoroutineScope,
-    private val store: SecureSessionStore,
+    private val store: SessionStore,
     private val auth: DatasetAuthService,
     private val api: DatasetAccessApi,
     val coordinator: DatasetAccessCoordinator,
@@ -91,6 +102,12 @@ internal class DatasetSessionManager(
     private val _accountState = MutableStateFlow<AccountUiState>(AccountUiState.Idle)
     val accountState: StateFlow<AccountUiState> = _accountState.asStateFlow()
 
+    /**
+     * Written from the restore/sign-in coroutines and read from the UI thread, so it is volatile:
+     * restoring a session moved off the caller's thread in P1.01, and a torn/stale read here would
+     * hand the installer a token that the manager has already replaced.
+     */
+    @Volatile
     private var current: AuthSession? = null
     private var recheckJob: Job? = null
 
@@ -109,22 +126,36 @@ internal class DatasetSessionManager(
     /**
      * Restore a stored session on launch. The app starts LOCKED: this only establishes *who* is
      * signed in; the coordinator then checks approval and stays locked until the server approves.
+     *
+     * This returns immediately. It is called from `DatasetRuntime.initialize`, which runs inside
+     * the Activity's `onCreate`, and it used to do the Keystore read and the refresh round trip
+     * right there -- a saved refresh token plus a dead network meant a blocked main thread for the
+     * transport's whole timeout (P1.01). Both now happen on `Dispatchers.IO` inside [scope], so the
+     * caller gets a frame while the answer is pending. Nothing is unlocked early by the move: the
+     * runtime publishes `CHECKING` before calling this, and the lock is only released when the
+     * coordinator accepts a server answer -- which still requires [adopt] to have run first.
      */
     fun restore() {
-        val stored = store.load()
-        if (stored == null) {
-            coordinator.onSessionEnded()
-            _authState.value = AuthUiState.SignedOut
-            return
-        }
-        // The stored blob has no usable access token: refresh it before trusting the identity.
-        when (val result = auth.refresh(stored.refreshToken)) {
-            is AuthResult.Success -> adopt(result.session)
-            is AuthResult.SessionExpired, is AuthResult.InvalidCredentials -> signOutLocally()
-            else -> {
-                // Could not reach Auth: keep the identity, stay locked, and let the UI retry.
-                coordinator.onSessionStarted(stored.userId)
-                _authState.value = AuthUiState.Error(AuthFailure.SESSION_UNVERIFIED)
+        // Published before the launch, so the first frame after this call shows "checking" rather
+        // than the sign-in form (see AuthUiState.Restoring). It grants nothing: only the
+        // coordinator's APPROVED phase unlocks anything.
+        _authState.value = AuthUiState.Restoring
+        scope.launch {
+            // The stored blob has no usable access token: refresh it before trusting the identity.
+            val stored = withContext(Dispatchers.IO) { store.load() }
+            if (stored == null) {
+                coordinator.onSessionEnded()
+                _authState.value = AuthUiState.SignedOut
+                return@launch
+            }
+            when (val result = withContext(Dispatchers.IO) { auth.refresh(stored.refreshToken) }) {
+                is AuthResult.Success -> adopt(result.session)
+                is AuthResult.SessionExpired, is AuthResult.InvalidCredentials -> signOutLocally()
+                else -> {
+                    // Could not reach Auth: keep the identity, stay locked, and let the UI retry.
+                    coordinator.onSessionStarted(stored.userId)
+                    _authState.value = AuthUiState.Error(AuthFailure.SESSION_UNVERIFIED)
+                }
             }
         }
     }
@@ -187,11 +218,11 @@ internal class DatasetSessionManager(
      * failure locks (the coordinator's check will report unavailable) rather than reusing a
      * token that may already be dead.
      */
-    fun ensureFreshToken(): String? {
+    suspend fun ensureFreshToken(): String? {
         val session = current ?: return null
         val now = System.currentTimeMillis()
         if (session.expiresAtEpochMillis() - REFRESH_SKEW_MILLIS > now) return session.accessToken
-        return when (val result = auth.refresh(session.refreshToken)) {
+        return when (val result = withContext(Dispatchers.IO) { auth.refresh(session.refreshToken) }) {
             is AuthResult.Success -> {
                 adopt(result.session, recheck = false)
                 current?.accessToken
@@ -204,11 +235,19 @@ internal class DatasetSessionManager(
         }
     }
 
-    /** One check against the server, completed into the coordinator's ticket system. */
-    fun recheckNow(): Boolean {
-        if (current?.userId == null) return false
-        val token = ensureFreshToken() ?: return false
-        return coordinator.launchCheck { session -> api.checkAccess(token, session) } != null
+    /**
+     * One check against the server, completed into the coordinator's ticket system.
+     *
+     * The freshening and the request run on [scope] rather than on the caller, because the retry
+     * button and the launch path both reach this from the main thread (P1.01). The check's ticket
+     * still decides what the answer may do: a late one is discarded by [coordinator].
+     */
+    fun recheckNow() {
+        if (current?.userId == null) return
+        scope.launch {
+            val token = ensureFreshToken() ?: return@launch
+            coordinator.launchCheck { session -> api.checkAccess(token, session) }
+        }
     }
 
     /**
@@ -371,7 +410,7 @@ internal class DatasetSessionManager(
         }
     }
 
-    private fun adopt(session: AuthSession, recheck: Boolean = true) {
+    private suspend fun adopt(session: AuthSession, recheck: Boolean = true) {
         val previousUser = current?.userId
         current = session
         if (previousUser != null && previousUser != session.userId) {
@@ -379,11 +418,15 @@ internal class DatasetSessionManager(
             coordinator.onSessionEnded()
         }
         coordinator.onSessionStarted(session.userId)
-        val saved = store.save(StoredSession(session.userId, session.accessToken, session.refreshToken, session.expiresAtEpochMillis()))
+        // Keystore encryption plus a synchronous commit: off the caller's thread, since adopt()
+        // now completes from a restore/sign-in coroutine (P1.01).
+        val saved = withContext(Dispatchers.IO) {
+            store.save(StoredSession(session.userId, session.accessToken, session.refreshToken, session.expiresAtEpochMillis()))
+        }
         if (!saved) {
             // Do not keep a session we cannot store securely across a process death; the current
             // process may continue, but the next launch starts signed out.
-            store.clear()
+            withContext(Dispatchers.IO) { store.clear() }
         }
         // The auth request is over; what remains is the approval question, which the coordinator
         // answers. Leaving this as Working is what left the lock screen spinning for the life of
@@ -393,9 +436,9 @@ internal class DatasetSessionManager(
         if (recheck) recheckNow()
     }
 
-    private fun signOutLocally() {
+    private suspend fun signOutLocally() {
         current = null
-        store.clear()
+        withContext(Dispatchers.IO) { store.clear() }
         coordinator.onSessionEnded()
         _authState.value = AuthUiState.SignedOut
     }

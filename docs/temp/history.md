@@ -652,6 +652,45 @@ The new test also pins that only `release.yml` and `supabase.yml` remain, so a f
 deliberate decision rather than a drift. The dated audits in `docs/temp/` still cite the old
 filenames; they are records of what was true at the time and were not rewritten.
 
+### 2026-12-14 (evening) — restoring a session leaves the main thread (P1.01)
+
+Register P1.01. `DatasetRuntime.get()` runs inside `MainActivity.onCreate` (and first-use paths in
+the boot receiver and the widget service), and first use called `session.restore()`, which read the
+encrypted session and then performed a blocking `auth.refresh()` right there — `HttpURLConnection`
+with a 10 s connect / 20 s read timeout. With a stored refresh token and an unreachable Auth host, a
+cold launch froze the first frame for up to the read timeout. The retry button could reach the same
+blocking refresh through `recheckNow()` → `ensureFreshToken()` while the token was near expiry.
+
+Changed, all inside `app/src/main/java/com/mlbb/plus/ui/model/access/`:
+
+- **`restore()` returns immediately.** The Keystore read, the refresh and the encrypted write of the
+  adopted session run on the runtime's own scope, with the blocking parts on `Dispatchers.IO`. The
+  Activity no longer waits for the network to draw its first frame.
+- **`ensureFreshToken()` is a `suspend` function** and refreshes on `Dispatchers.IO`. `recheckNow()`
+  — what the locked screen's retry button calls — hands the freshening and the check to the same
+  scope instead of running them on the caller, and no longer returns a launch result nobody read.
+- **`AuthUiState.Restoring` fills the window the move opened.** For as long as the refresh runs the
+  app knows a stored session *may* exist but not who it is, and `mergeAccessUiState` used to read
+  that as "signed out" — the gate would have offered the sign-in form to a user who already holds a
+  session, for as long as an offline refresh takes to fail. The window now merges to the CHECKING
+  lock screen with `signedIn = true` and the working indicator. It unlocks nothing: only a fresh
+  `APPROVED` phase permits protected content.
+- **Testability.** `SecureSessionStore` gained an internal `SessionStore` interface with the same
+  three methods, so the manager can be handed a stored session without the Android Keystore.
+  `current` is `@Volatile`, because it is now written from the runtime's scope and read from the UI
+  thread.
+
+The lock behaviour is unchanged: the runtime publishes `CHECKING` before restoring, the coordinator
+still needs a server answer, and adoption alone never unlocks anything.
+
+Guarded by `SessionRestoreThreadingTest` (new, 5 methods): `restore()` returns before a slow refresh
+answers, and neither the Keystore read, the refresh nor the encrypted write runs on the caller's
+thread; a pending restore reports `Restoring` and hands out no token; a device with no stored
+session ends `SignedOut` without asking Auth; the retry button's check leaves the caller's thread;
+an expiry refresh does too. `AccessGatingTest.aRestoringSessionShowsTheCheckingScreenNotTheSignInForm`
+pins the merge. `structure.md` §3 gained the launch step, and the JVM test counts in
+`structure.md`, `overview.md` and `setup.md` now read 425 methods in 62 files.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

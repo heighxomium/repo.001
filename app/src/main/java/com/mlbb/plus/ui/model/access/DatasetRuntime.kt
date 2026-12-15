@@ -121,6 +121,10 @@ internal object DatasetRuntime {
             }
         }
 
+        // Both of these return immediately and finish on the runtime's scope. initialize() runs
+        // inside the Activity's onCreate, and the app is already published as CHECKING above, so
+        // the screen draws while the Keystore read, the token refresh and the first check are in
+        // flight -- none of that work may sit on the launching thread (P1.01).
         session.restore()
         session.startBackgroundRecheck()
     }
@@ -167,6 +171,8 @@ internal object DatasetRuntime {
      * retry cannot unlock anything by itself.
      */
     fun retry() {
+        // Called from the locked screen (main thread): recheckNow() hands the freshening and the
+        // request to its own scope instead of running them here (P1.01).
         _sessionManager.recheckNow()
     }
 }

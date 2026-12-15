@@ -66,9 +66,19 @@ internal fun mergeAccessUiState(
     signedIn: Boolean,
     authState: AuthUiState
 ): DatasetAccessUiState {
+    // A launch that found a stored session is locked *and* signed in, and it does not know which
+    // until the refresh answers (P1.01). That window is shown as CHECKING: the gate must not offer
+    // the sign-in form to a user who already holds a session, which is what `requiresSignIn` would
+    // do from `signedIn = false` alone. It cannot unlock anything -- only APPROVED does -- and an
+    // approval that somehow already exists is never downgraded by it.
+    val restoring = authState is AuthUiState.Restoring
     return DatasetAccessUiState(
-        phase = phaseOfAccess(access),
-        signedIn = signedIn,
+        phase = if (restoring && access !is AccessState.Approved) {
+            DatasetAccessUiState.Phase.CHECKING
+        } else {
+            phaseOfAccess(access)
+        },
+        signedIn = signedIn || restoring,
         authMessageRes = (authState as? AuthUiState.Error)?.failure?.messageRes,
         authWorking = authState.isWaiting(access),
         revoked = access is AccessState.Denied && access.reason == AccessState.DenialReason.REVOKED
@@ -85,6 +95,8 @@ internal fun mergeAccessUiState(
  */
 private fun AuthUiState.isWaiting(access: AccessState): Boolean = when (this) {
     AuthUiState.Working -> true
+    // Restoring a stored session is waiting on the server exactly like a sign-in is (P1.01).
+    AuthUiState.Restoring -> true
     AuthUiState.AwaitingApproval -> access is AccessState.Checking
     AuthUiState.SignedOut, is AuthUiState.Error -> false
 }

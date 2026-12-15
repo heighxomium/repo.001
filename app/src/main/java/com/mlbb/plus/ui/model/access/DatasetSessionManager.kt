@@ -95,6 +95,17 @@ internal class DatasetSessionManager(
      */
     private val eraseLocalData: () -> Unit = {}
 ) {
+    /**
+     * Whether the session created by the current attempt is written to the encrypted store.
+     *
+     * The sign-in form asks ("Remember me") and this is what the answer means: [adopt] is the only
+     * place a session is written, so it is the only place the choice has to be consulted — a
+     * refreshed token never sneaks a forgotten session back onto the disk. It is a plain field,
+     * not a persisted preference, and deliberately so: a session that is not remembered does not
+     * exist across a process death, so neither does the answer that produced it.
+     */
+    private var rememberSession: Boolean = true
+
     private val _authState = MutableStateFlow<AuthUiState>(AuthUiState.SignedOut)
     val authState: StateFlow<AuthUiState> = _authState.asStateFlow()
 
@@ -160,11 +171,12 @@ internal class DatasetSessionManager(
         }
     }
 
-    fun signIn(email: String, password: String) {
+    fun signIn(email: String, password: String, remember: Boolean = true) {
         if (!validCredentials(email, password)) {
             _authState.value = AuthUiState.Error(AuthFailure.INVALID_INPUT)
             return
         }
+        rememberSession = remember
         _authState.value = AuthUiState.Working
         scope.launch {
             when (val result = withContext(Dispatchers.IO) { auth.signIn(email.trim(), password) }) {
@@ -181,11 +193,12 @@ internal class DatasetSessionManager(
         }
     }
 
-    fun signUp(email: String, password: String) {
+    fun signUp(email: String, password: String, remember: Boolean = true) {
         if (!validCredentials(email, password)) {
             _authState.value = AuthUiState.Error(AuthFailure.INVALID_INPUT)
             return
         }
+        rememberSession = remember
         _authState.value = AuthUiState.Working
         scope.launch {
             when (val result = withContext(Dispatchers.IO) { auth.signUp(email.trim(), password) }) {
@@ -420,8 +433,25 @@ internal class DatasetSessionManager(
         coordinator.onSessionStarted(session.userId)
         // Keystore encryption plus a synchronous commit: off the caller's thread, since adopt()
         // now completes from a restore/sign-in coroutine (P1.01).
+        //
+        // "Remember me" is answered here and nowhere else. Unticked clears the store instead of
+        // writing it -- a previous account's session must not outlive the choice -- and leaves the
+        // current process working, exactly like a session that could not be stored securely. A
+        // token refresh comes through this same function, so it cannot undo the choice either.
         val saved = withContext(Dispatchers.IO) {
-            store.save(StoredSession(session.userId, session.accessToken, session.refreshToken, session.expiresAtEpochMillis()))
+            if (!rememberSession) {
+                store.clear()
+                false
+            } else {
+                store.save(
+                    StoredSession(
+                        session.userId,
+                        session.accessToken,
+                        session.refreshToken,
+                        session.expiresAtEpochMillis()
+                    )
+                )
+            }
         }
         if (!saved) {
             // Do not keep a session we cannot store securely across a process death; the current

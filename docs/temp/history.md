@@ -1131,6 +1131,41 @@ Verified after the move: 662 offline Python tests, 63 Node tests, `ruff check su
 `python3 -m support.scripts.validation.validate_assets` → *All checks passed (9 warnings)*, and
 `python3 -m support.scripts.security.asset_digests` → *1130 bundled asset digests match*.
 
+### 2026-12-15 (night, the lock screen) — the sign-in form gets a brand, and "Remember me" gets a meaning
+
+The gate was a settings page with a title bar: "Access / Sign in to load the game datasets", a status
+card with a paragraph, a form labelled "Email and password", a text button for sign-up. It now looks
+like a lock screen (reference: the owner's mock): the **brand mark in a gold ring** where the top bar
+was — the launcher foreground vector inside a circle, because the adaptive icon's composed form would
+paint a square inside it — then **one bordered card**: *Welcome back!*, a subtitle, the address and
+password fields with their own leading icons, an **eye** that swaps only the visual transformation
+(*Show password* / *Hide password* — the typed text is never copied anywhere), one row holding
+**Remember me** and **Forgot password?**, the gold primary action and an outlined **Create account**,
+and the test-phase notice where it has always been. Below the card, a hairline row says *powered by
+Supabase*.
+
+**"Remember me" is not decoration.** The app already wrote every session to the encrypted store, so a
+checkbox needed a real meaning: it now travels with the sign-in call
+(`AccessGate -> AppRoot -> AppNavHost -> MainActivity -> DatasetRuntime.signIn(email, password, remember)`)
+and `DatasetSessionManager.adopt` — the single place a session is written — consults it. Unticked
+clears the store instead of writing it (so a previous account's session cannot outlive the choice),
+the current process keeps working, and the next cold start asks for the password. A token refresh
+goes through the same function, so an hour later it still cannot resurrect what the user chose not to
+keep. It defaults to **ticked**: an unticked default would sign most people out at the next launch,
+and the data they came for only loads with a session. `SessionPersistenceTest` holds all of that, and
+`AccessGateTest` holds the other half — that the checkbox's value is what the form passes on, and that
+the eye changes nothing about what is sent.
+
+**What was removed, deliberately.** The gate's `AppTopBar` (and `access_title`, `access_subtitle`,
+`access_sign_in_title` with it — the badge and the card's heading say the same thing better), and the
+status card *for a signed-out device*: it answered a question only a signed-in device is asking, and
+two paragraphs about access above a sign-in form is how a lock screen starts to read like a warning.
+Every phase still has its card and its tag when it matters — checking, denied, unavailable, approved.
+
+The *powered by Supabase* line is one string resource (`access_powered_by`) and one glyph; the backend
+is a Supabase project, the name tells a reader nothing the APK does not, and dropping or rewording it
+is a one-line change if that ever stops being true.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

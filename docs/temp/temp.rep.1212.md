@@ -48,9 +48,10 @@ These rounds are point-in-time reviews, not proof of current deployment state, a
 
 ## 2. Findings index
 
-**Status:** **25 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in `31ec332` and
-`9475609`, P2 (12 of 12) in `4551eb3`, `b2441ff` and `195b8474`. Each resolved row below names the
-commit that carries it. P1 (5, two of them conditional) remains open pending direction.
+**Status (updated 2026-12-15):** **27 of 30 findings are resolved** — P4 (7) in `d3886e2`, P3 (6) in
+`31ec332` and `9475609`, P2 (12 of 12) in `4551eb3`, `b2441ff` and `195b8474`, and P1.02 (`40f917c`)
+and P1.05 (`539c731`). Each resolved row below names the commit that carries it. Three remain open:
+P1.01, P1.03, and P1.04 (the last conditional on the confidentiality decision).
 
 | ID | Sev | Round | Area | Finding | Status |
 |---|---|---|---|---|---|
@@ -80,12 +81,12 @@ commit that carries it. P1 (5, two of them conditional) remains open pending dir
 | [P2.11](#p211--third-party-action-is-mutable-in-a-destructive-workflow-cleanup-scopes-are-broad) | P2 | 1 | Supply chain | Mutable third-party action in destructive workflows | **Done** · `4551eb3` |
 | [P2.12](#p212--rone-attribution-is-intentionally-one-tap-away-from-data-not-beside-it) | P2 | 1 | Licensing | Data credit sits one tap away from the data | **Done** · `b2441ff` |
 | [P1.01](#p101--session-restoration-performs-network-io-synchronously-on-the-main-thread) | P1 | 1 | Android | Session restore performs network I/O on the main thread | **Open** |
-| [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job | **Open** |
+| [P1.02](#p102--expected_epoch-permits-shell-injection-in-the-secret-bearing-publish-workflow) | P1 | 1 | CI security | `expected_epoch` allows shell injection in a secret-bearing job | **Done** · `40f917c` |
 | [P1.03](#p103--test-phase-signup-policy-grants-approval-to-every-new-account) | P1 | 1 | Access control | Test-phase signup auto-approves every new account | **Open** |
 | [P1.04](#p104--apk-bundled-datasets-remain-extractable-without-account-approval) | P1 (cond.) | 1 + 3 | Confidentiality | Bundled dataset bytes remain extractable from the APK | **Open** |
-| [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Open** |
+| [P1.05](#p105--the-active-workflow-can-republish-the-cleared-dataset-mirror) | P1 (cond.) | 2 | Confidentiality | The active workflow can republish the cleared public mirror | **Done** · `539c731` |
 
-**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **25 resolved** (all of P2, P3 and P4), **5 open** (all P1).
+**Counts:** 5 P1 (2 conditional) · 12 P2 · 6 P3 · 7 P4 — 30 findings total; **27 resolved** (all of P2, P3 and P4, plus P1.02 and P1.05), **3 open** (P1.01, P1.03, P1.04).
 
 ---
 
@@ -464,6 +465,10 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 ### 5.4 P1 — Critical and release-blocking
 
+**Status (2026-12-15):** 2 of 5 closed — P1.02 (`40f917c`) and P1.05 (`539c731`, PR #127). Open:
+P1.01 (main-thread session restore), P1.03 (test-phase auto-approval), P1.04 (bundled bytes, pending
+the confidentiality decision).
+
 #### P1.01 — Session restoration performs network I/O synchronously on the main thread
 
 **Severity:** P1 · **Round:** 1 · **Area:** Android startup
@@ -476,7 +481,14 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 #### P1.02 — `expected_epoch` permits shell injection in the secret-bearing publish workflow
 
-**Severity:** P1 · **Round:** 1 · **Area:** CI security
+**Severity:** P1 · **Round:** 1 · **Area:** CI security · **Status:** **Done** · `40f917c`
+
+**Fixed 2026-12-14.** The dispatch value reaches the job as `EXPECTED_EPOCH:` in the step
+environment, never as shell text: `--expected-epoch "${{ inputs.expected_epoch }}"` is gone, and the
+publisher validates the value (`int()`, refusing with `FAIL: EXPECTED_EPOCH must be a whole number.`)
+before the compare-and-swap. The same rule held when the four backend workflows merged into
+`supabase.yml` (`e8dbbd9`): `task`, `access_state` and `expected_epoch` are environment inputs, and
+the publish job's `if:` expressions only compare them.
 
 **Evidence.** `expected_epoch` is declared as an arbitrary string input (`.github/workflows/publish-private-dataset.yml:19-30`) and interpolated directly into a shell script at line 102 — `--expected-epoch "${{ inputs.expected_epoch }}"`. The same step exposes `SUPABASE_SECRET_KEY` to the process environment (`:90-103`). The workflow checks only that the input is non-empty, never that it is decimal digits (`:81-88`).
 
@@ -506,7 +518,16 @@ Tests mask the ordering: `AppStateAndNavigationTest.kt:92-113` constructs the vi
 
 #### P1.05 — The active workflow can republish the cleared dataset mirror
 
-**Severity:** P1 (conditional) · **Round:** 2 · **Area:** confidentiality
+**Severity:** P1 (conditional) · **Round:** 2 · **Area:** confidentiality · **Status:** **Done** · `539c731`
+
+**Fixed 2026-12-14 (PR #127).** The mirror steps, the push scope diff and the `CDN_SYNC_TOKEN` gate
+are removed from `release.yml`; the `assets` stage now ends at the commit to `main`, a push publishes
+nothing, and the `release` stage's authenticated private upload is the only dataset publication path.
+The regression guard the recommendation asked for exists: `scripts/tests/test_sync_cdn_assets.py` and
+`scripts/tests/test_mirror_release_assets.py` fail if any workflow checks out the CDN repository,
+invokes the sync module or holds the token, and `test_script_layout.py` records the sync module as a
+manual step with no workflow call site. The caveat below still stands and is outside this repository:
+`repo.cdn`'s historical commits are already public, and deleting the current tree never recalled them.
 
 **Evidence.** The public `heighxomium/repo.cdn` repository's current `main` commit `0f653b57c9dac4942abcc5112bcad29b6dcf966c` ("Delete repo.001/datasets directory", 2026-12-12 15:49 UTC) removes 75 files from the current tree, but the parent commit remains reachable, so the deletion does not erase historical copies. The `Worker (Main)` workflow is still active. Its `sync_cdn` job (`.github/workflows/release.yml:346-371`) runs after successful Python tests on pushes to `main`; the scope step selects it whenever any `app/src/main/assets/**/*.json` or `scripts/sync_cdn_assets.py` path changes (`:395-417`). The manual `ci_and_sync_cdn` option can also run it (`:361-371`). The job then calls `scripts/sync_cdn_assets.py` on the bundled asset directory with the public `repo.001/datasets` prefix and commits and pushes the result (`:435-480`). The sync utility copies every non-hidden `*.json` under that source, and 75 such files remain in the checked-out app assets. Its validation checks JSON and data correctness, not whether a file is authorized for public distribution.
 

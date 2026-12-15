@@ -11,7 +11,7 @@
 # blanket `-keep com.mlbb.plus.ui.widgets.** { *; }` this file used to carry therefore bought
 # nothing and cost renaming plus member shrinking across the whole overlay package.
 # Proof is a release build: the `build` and `release` stages run assembleRelease and
-# hardening_lanes, which requires R8 renaming evidence in the mapping (docs/main/hardening.md §6).
+# hardening_lanes, which requires R8 renaming evidence in the mapping (support/docs/main/hardening.md §6).
 
 # Navigation Compose @Serializable routes (used via hasRoute / toRoute under R8 minification).
 -keep,includedescriptorclasses class com.mlbb.plus.ui.navigation.** { *; }
@@ -31,7 +31,7 @@
 -dontwarn kotlin.**
 
 # ---------------------------------------------------------------------------
-# Logging (docs/main/hardening.md §1)
+# Logging (support/docs/main/hardening.md §1)
 # ---------------------------------------------------------------------------
 
 # Verbose and debug log calls are deleted from a release build, together with the messages they
@@ -47,7 +47,7 @@
 }
 
 # ---------------------------------------------------------------------------
-# Release hardening (docs/main/hardening.md)
+# Release hardening (support/docs/main/hardening.md)
 # ---------------------------------------------------------------------------
 
 # RootBeer reaches its native library from Java, and the JNI symbols are named

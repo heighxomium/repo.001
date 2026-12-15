@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
  * The GAME DATASETS card shows which dataset generation is installed and updates it. It used to
  * carry the provider credit as well; the credit is now consolidated in the Data status &
  * troubleshooting section further down the same screen (owner decision 2026-12-11,
- * docs/main/links.md §4), so this card names no provider in either state.
+ * support/docs/main/links.md §4), so this card names no provider in either state.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])

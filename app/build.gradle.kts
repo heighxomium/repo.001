@@ -37,7 +37,7 @@ android {
   namespace = "com.mlbb.plus"
   compileSdk = 37
 
-  // Native integrity sentinel (libsentinel.so, docs/main/hardening.md §5). Pinned so CI
+  // Native integrity sentinel (libsentinel.so, support/docs/main/hardening.md §5). Pinned so CI
   // and local builds produce the same binary; Android Studio fetches both components
   // automatically on first sync.
   ndkVersion = "27.2.12479018"
@@ -89,7 +89,7 @@ android {
   // Release hardening: the runtime integrity lane needs to know which public test key the
   // committed keystore carries, so a test-signed release cannot report itself as verified.
   // The constant is derived at configuration time from app/keystore/mlbb-test-release.jks
-  // (no secret: the password is public). See docs/main/hardening.md.
+  // (no secret: the password is public). See support/docs/main/hardening.md.
   // This reads a tracked file at configuration time. The keystore changes only when the
   // test key itself is rotated, which also changes every output that embeds the constant.
   val testKeySha256 = testKeyFingerprint(file("keystore/mlbb-test-release.jks"), testStorePassword)
@@ -100,7 +100,7 @@ android {
   // this file. Note the value is the *installed* certificate: your own key when you sign
   // standalone, the Play app-signing certificate when Play App Signing is used. Unset means
   // "UNPINNED" and the Security card makes no claim about the signer -- see
-  // docs/main/hardening.md §1.
+  // support/docs/main/hardening.md §1.
   //
   // The same pin reaches the native sentinel (app/src/main/cpp/sentinel.cpp; §5). The
   // salt changes with every release so the pin's obfuscated bytes differ per build and a
@@ -169,7 +169,7 @@ android {
   defaultConfig {
     buildConfigField("String", "INTERNAL_TEST_CERT_SHA256", "\"$testKeySha256\"")
     buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$sentinelPin\"")
-    // Private dataset delivery (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6). The base URL is a
+    // Private dataset delivery (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §6). The base URL is a
     // fixed HTTPS project origin, never caller-supplied, and no credential is embedded: the
     // client only ever sends the signed-in user's own access token. Override with
     // -PdatasetApiBase=... only for a separate staging project.
@@ -245,7 +245,7 @@ dependencies {
 
   implementation(libs.coil.compose)
 
-  // Runtime hardening lane (docs/main/hardening.md): root indication for the Settings
+  // Runtime hardening lane (support/docs/main/hardening.md): root indication for the Settings
   // security card. Apache-2.0; ships arm64-v8a plus the other three ABIs, like the app's
   // other dependencies (the release APK keeps arm64-v8a and armeabi-v7a).
   implementation(libs.rootbeer)

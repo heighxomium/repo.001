@@ -25,7 +25,7 @@ Writes ``EXPECTED_CERT_SHA256=<pin>`` to ``$GITHUB_ENV`` when that is set — so
 the hardening gate in later steps see the same value — and prints it otherwise.
 
 It does **not** check the pin against the APK it just built; `hardening_lanes.verify` reports
-the pin as a build input for exactly that reason (docs/main/hardening.md, "Finished-APK
+the pin as a build input for exactly that reason (support/docs/main/hardening.md, "Finished-APK
 verification boundary").
 
 Exit codes: 0 = a pin was resolved, or none is available (warning); 1 = a pin was expected

@@ -35,7 +35,7 @@ import org.robolectric.annotation.Config
  * The section is also the app's one statement of where its data comes from: every other screen
  * links here ("API source") instead of printing a credit inline, so the tests below cover the
  * credit block, the hand-opened path to it, and the arrival path an "API source" link triggers
- * (owner decision 2026-12-11, docs/main/links.md §4).
+ * (owner decision 2026-12-11, support/docs/main/links.md §4).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])

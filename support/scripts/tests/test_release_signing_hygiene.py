@@ -8,7 +8,7 @@ release, so this module guards the replacement policy instead of the absence:
 * publishing exists in exactly one job, and only in this workflow;
 * that job refuses to run without the upload keystore — the committed keystore is the
   public test key, and a test-signed APK must never be published
-  (`docs/main/hardening.md` §6);
+  (`support/docs/main/hardening.md` §6);
 * the hardening verifier runs on the exact bytes that ship, before `gh release create`;
 * the removed legacy allocator and the third-party release actions stay removed.
 """

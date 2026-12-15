@@ -141,7 +141,7 @@ The repo already has hero, item, tier, build, matchup, patch and role-guide data
 2. [ ] Ship manual draft MVP and hero cheat sheet with missing-data and device tests; validate usability in actual gameplay without blocking controls.
 3. [ ] Add local custom builds, then separately ship goals and journal; add migration and deletion tests before persisting personal data.
 4. [ ] Add transparent trends and watchlist only after the underlying data is available; conduct research gates independently for automated features.
-5. [ ] For each release, run relevant unit/UI tests, `python3 scripts/validate_assets.py` if datasets change, a project build, and a real-device overlay smoke test. Record what was and was not tested; update `docs/main/` once behavior ships.
+5. [ ] For each release, run relevant unit/UI tests, `python3 scripts/validate_assets.py` if datasets change, a project build, and a real-device overlay smoke test. Record what was and was not tested; update `support/docs/main/` once behavior ships.
 
 ---
 
@@ -183,7 +183,7 @@ Shortstat: 125 files, +9479 / −9563.
 | Launch path | `MainActivity`, `WidgetBootReceiver`, `WidgetOverlayService`, `BackgroundStartSettings`, `AppViewModel`. |
 | CI | `agent.yml` removed. `ci.yml`, `refresh.yml`, `update-hero-rates.yml`, `detekt.yml`, `.editorconfig` and `scripts/refresh*` added. `release.yml` and `extract.yml` modified. |
 | Data | `heroes.json` modified (hero rates refresh). Scripts for the refresh pipeline added (`refresh_plan.py`, `requirements.txt`, Rone fixture, `test_refresh.py`). |
-| Docs | `docs/skills/*` removed. `docs/main/*` modified. `docs/temp/*`: `canvas-12022026`, `launch-crash-review`, `review-2026-12-03` added. |
+| Docs | `docs/skills/*` removed. `support/docs/main/*` modified. `support/docs/temp/*`: `canvas-12022026`, `launch-crash-review`, `review-2026-12-03` added. |
 | Build | `app/build.gradle.kts`, `proguard-rules.pro`, `libs.versions.toml`, `AndroidManifest.xml`, `strings.xml`, `data_extraction_rules.xml`. |
 
 ### Part B: changes on that branch (`61416f4` → `b79b574`)
@@ -192,10 +192,10 @@ Shortstat: 15 files, +787 / −83. Commits, oldest first:
 
 | Commit | Change | Files |
 |---|---|---|
-| `7185689` | Rebuild canvas (survey and plan) | `docs/temp/rebuild-canvas-2026-12-04.md`, `docs/temp/readme.md` |
+| `7185689` | Rebuild canvas (survey and plan) | `support/docs/temp/rebuild-canvas-2026-12-04.md`, `support/docs/temp/readme.md` |
 | `a0589aa` | `extract.yml` is manual-only and refuses `main` | `.github/workflows/extract.yml` |
-| `eafa966` | Expected behaviour and UI/UX spec from source | `docs/temp/behavior-spec-2026-12-04.md` |
-| `08566ef` | Index the behaviour spec | `docs/temp/readme.md` |
+| `eafa966` | Expected behaviour and UI/UX spec from source | `support/docs/temp/behavior-spec-2026-12-04.md` |
+| `08566ef` | Index the behaviour spec | `support/docs/temp/readme.md` |
 | `7978269` | **Checkpoint 1: launch path.** `LaunchPolicy.kt` (new, pure rules); `LaunchPolicyTest`; `MainActivity` uses the policy and catches a refused background start; `WidgetOverlayService` refuses to run without "Display over other apps"; `WidgetBootReceiver` uses the policy; `MLBBPlusApplication` survives an `AppLogger` failure | 6 files |
 | `ee192d0` | **Checkpoint 2: atomic game-data publish.** `GameData` keeps the catalogue as one immutable `Catalogue`. `prepare()` reads off the main thread. `publish()` writes once and posts to the main looper when called off it. `MainActivity` reads on `IO` and publishes on main. `CatalogueSnapshotTest`. The overlay service keeps its load order on purpose (spec §13 row 8). | 3 files |
 | `6aaf074` | **Checkpoint 3: docs corrections.** 11 broken relative links in `docs/main` become labelled text. `structure.md` tree and CI names corrected. The "no test suite" claim is removed. | 4 files |
@@ -513,10 +513,10 @@ Checked on 2026-12-12:
 
 - `heighxomium/repo.runner` is public. Its manual `test.yml` smoke workflow passed run #5 (`49009446036`), including checkout, unit tests, lint execution and debug assembly, without uploaded artifacts. This does not test signing or release write permission.
 - `heighxomium/repo.001` is private. The source build is an Android Gradle project with wrapper Gradle 9.3.1, JDK 17, compile SDK 37, build-tools 37.0.0, NDK 27.2.12479018, and CMake 3.22.1.
-- The current app build embeds a Supabase **publishable** key in `BuildConfig`. It does not need the Supabase secret/service-role key. See [`app/build.gradle.kts`](../../app/build.gradle.kts).
+- The current app build embeds a Supabase **publishable** key in `BuildConfig`. It does not need the Supabase secret/service-role key. See [`app/build.gradle.kts`](../../../app/build.gradle.kts).
 - The app now reads validated paired `releaseVersionName` / `releaseVersionCode` Gradle properties, with paired `APP_VERSION` / `APP_VERSION_CODE` environment fallback and local defaults `1.0.0` / `1`. See §4.
-- The source [`release.yml`](../../.github/workflows/release.yml) retains manual private APK/AAB publication, but defaults `build_release` to off. Its public APK mirror steps are removed. The independent public JSON dataset sync is unchanged. Do not run both release paths for the same version.
-- The current release build falls back to a committed **test key** when no real upload key is supplied. The external release workflow must fail closed unless all required signing inputs are present and must run the release hardening verifier. See [`docs/main/hardening.md`](../main/hardening.md).
+- The source [`release.yml`](../../../.github/workflows/release.yml) retains manual private APK/AAB publication, but defaults `build_release` to off. Its public APK mirror steps are removed. The independent public JSON dataset sync is unchanged. Do not run both release paths for the same version.
+- The current release build falls back to a committed **test key** when no real upload key is supplied. The external release workflow must fail closed unless all required signing inputs are present and must run the release hardening verifier. See [`support/docs/main/hardening.md`](../main/hardening.md).
 
 This design publishes only the APK. It does not publish an AAB, change dataset hosting, or move any Supabase backend publishing into `repo.runner`.
 
@@ -549,7 +549,7 @@ The `GH_ACC` / `GH_ORG` labels and “medium” / “low” tuning are not GitHu
 <a id="archive-repo-runner-build-implementation-4-required-app-version-wiring"></a>
 #### 4. Required app version wiring
 
-The version hook is implemented in [`app/build.gradle.kts`](../../app/build.gradle.kts). Supply both `-PreleaseVersionName="$RELEASE_VERSION"` and `-PreleaseVersionCode="$RELEASE_VERSION_CODE"`. Properties take precedence as a pair; if neither exists, the paired legacy environment variables are accepted. Without any overrides the defaults remain `1.0.0` / `1`.
+The version hook is implemented in [`app/build.gradle.kts`](../../../app/build.gradle.kts). Supply both `-PreleaseVersionName="$RELEASE_VERSION"` and `-PreleaseVersionCode="$RELEASE_VERSION_CODE"`. Properties take precedence as a pair; if neither exists, the paired legacy environment variables are accepted. Without any overrides the defaults remain `1.0.0` / `1`.
 
 Names must match `[A-Za-z0-9][A-Za-z0-9._-]{0,127}`; codes must be canonical positive decimal integers from 1 through 2,100,000,000. Empty, partial and invalid input fails configuration. The resolved version also feeds the native sentinel salt. Full precedence and validation rules: [setup.md](../main/setup.md#release-version-inputs).
 

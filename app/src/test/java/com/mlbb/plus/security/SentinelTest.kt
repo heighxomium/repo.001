@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * Policy tests for the native sentinel's arming. The C++ itself is exercised on
- * the host (see docs/main/hardening.md §5 for the fixture), because a JVM test
+ * the host (see support/docs/main/hardening.md §5 for the fixture), because a JVM test
  * cannot load a target-architecture `.so`; what matters here is that the Kotlin
  * side loads it exactly when it must and refuses to run without it.
  */

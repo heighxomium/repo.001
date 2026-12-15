@@ -267,7 +267,7 @@ internal fun DatasetUpdateCard() {
 
                 // The provider credit no longer lives here: this card and the Data status &
                 // troubleshooting section below are both in Settings, so the credit is
-                // consolidated there (owner decision 2026-12-11, docs/main/links.md §4).
+                // consolidated there (owner decision 2026-12-11, support/docs/main/links.md §4).
                 // Every bundled or downloaded JSON file still carries the same sentence in
                 // its own attribution field (support/scripts/datasets/sync_attribution.py keeps them in step).
             }

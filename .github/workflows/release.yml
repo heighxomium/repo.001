@@ -254,7 +254,7 @@ jobs:
       # defaults to `platform-tools` only, so build-tools and the platform must be
       # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
       # (`android-37` does not exist). The NDK and CMake build the native integrity
-      # sentinel (app/src/main/cpp/, docs/main/hardening.md §5); the versions must match
+      # sentinel (app/src/main/cpp/, support/docs/main/hardening.md §5); the versions must match
       # ndkVersion / the cmake version in app/build.gradle.kts.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -399,7 +399,7 @@ jobs:
       # defaults to `platform-tools` only, so build-tools and the platform must be
       # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
       # (`android-37` does not exist). The NDK and CMake build the native integrity
-      # sentinel (app/src/main/cpp/, docs/main/hardening.md §5); the versions must match
+      # sentinel (app/src/main/cpp/, support/docs/main/hardening.md §5); the versions must match
       # ndkVersion / the cmake version in app/build.gradle.kts.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -525,7 +525,7 @@ jobs:
         uses: ./.github/actions/release-version
 
       # Fail closed before spending a build. The committed keystore is the public test
-      # key, and docs/main/hardening.md §6 forbids publishing what it signs, so a release
+      # key, and support/docs/main/hardening.md §6 forbids publishing what it signs, so a release
       # without the upload key is refused here rather than shipped and disowned later.
       - name: Refuse to publish a test-signed build
         env:
@@ -583,7 +583,7 @@ jobs:
       # defaults to `platform-tools` only, so build-tools and the platform must be
       # requested explicitly. platforms;android-37.0 is the id that resolves for API 37
       # (`android-37` does not exist). The NDK and CMake build the native integrity
-      # sentinel (app/src/main/cpp/, docs/main/hardening.md §5); the versions must match
+      # sentinel (app/src/main/cpp/, support/docs/main/hardening.md §5); the versions must match
       # ndkVersion / the cmake version in app/build.gradle.kts.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4

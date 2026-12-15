@@ -777,7 +777,7 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
 
     def test_another_providers_credit_in_an_attribution_field_is_left_alone(self):
         """Only a field that names Rone is held to Rone's sentence: the wiki credit is a
-        different obligation (docs/main/links.md §4) and must not be overwritten."""
+        different obligation (support/docs/main/links.md §4) and must not be overwritten."""
         self.edit_json(
             "catalog/heroes.json",
             lambda data: data.update(wikiAttribution="Source: Mobile Legends Wiki (Fandom), CC BY-SA"),
@@ -791,7 +791,7 @@ class ValidateAssetsProviderCreditTests(_ValidatorHarness):
 
     def test_a_second_credit_outside_the_consolidated_block_fails(self):
         """Every screen links to the block instead of printing its own credit, so a stray
-        resource naming the provider is a second, drifting copy of it (docs/main/links.md §4)."""
+        resource naming the provider is a second, drifting copy of it (support/docs/main/links.md §4)."""
         strings_xml = self.copy_strings_xml()
         text = strings_xml.read_text(encoding="utf-8")
         stray = '    <string name="heroes_provenance_credit">Data from Rone Arena API.</string>\n'

@@ -38,5 +38,5 @@ only warnings and errors. Offline coverage of the crawler itself is in
 
 Refreshed: 2026-12-06 by the initial crawl (Suyou 126, Yu Zhong 95,
 Julian 116, Lukas 127, Hirara 133). Provider terms: statistics and endpoint
-content are the Rone Arena API's, fetched for study; see `docs/temp/history.md`
+content are the Rone Arena API's, fetched for study; see `support/docs/temp/history.md`
 for the record of this crawl.

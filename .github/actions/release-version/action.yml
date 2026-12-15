@@ -2,7 +2,7 @@ name: Release version
 description: >-
   The one formula for a release tag, versionName and versionCode, so every job that needs
   them agrees. The documented shape is `v.<YYYY.MMDD>.<run number>.<run id>` with
-  `versionCode = YYMMDD * 1000 + min(run, 999)` (docs/main/pipeline.md §4.1). Computed from
+  `versionCode = YYMMDD * 1000 + min(run, 999)` (support/docs/main/pipeline.md §4.1). Computed from
   the run itself — never from a stored allocator — so `build` and `release` derive the same
   values without one job reading the other's outputs.
 

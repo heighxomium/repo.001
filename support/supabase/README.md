@@ -7,7 +7,7 @@
   `.github/workflows/supabase.yml` on any change under `support/supabase/functions/**`.
 
 **Why it is here and not at the repository root.** The root names what the repository *is* —
-`app/`, `docs/`, `support/` — instead of listing its tools one by one. The pipeline, the backend
+`app/`, `support/` — instead of listing its tools one by one. The pipeline, the backend
 sources and the captured API set all live under `support/`.
 
 **The consequence, stated plainly.** The Supabase CLI looks for `./supabase` in the current

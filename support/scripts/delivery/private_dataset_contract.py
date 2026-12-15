@@ -4,7 +4,7 @@ Every constant here is mirrored by the TypeScript backend, the Edge Function tes
 Kotlin client. ``support/scripts/testdata/private-dataset/contract.json`` is the cross-language test
 vector file: Python, Node and the JVM suite all load it and assert they agree with it, so a
 component that drifts from this module fails its own tests instead of silently disagreeing at
-runtime. See ``docs/temp/temp.rep.1212.md#archive-private-dataset-contract`` for the prose contract.
+runtime. See ``support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract`` for the prose contract.
 """
 from __future__ import annotations
 

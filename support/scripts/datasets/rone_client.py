@@ -30,7 +30,7 @@ API_BASES = (
     "https://arena.rone.dev",
 )
 # The hosted-API terms ask for a User-Agent that names the app *and* carries a contact
-# address (docs/main/links.md §4). "contact via repository" was not one: this repository
+# address (support/docs/main/links.md §4). "contact via repository" was not one: this repository
 # is private, so the operator could not reach the maintainer through it.
 USER_AGENT = "MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact: heighxomium@users.noreply.github.com)"
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -146,7 +146,7 @@ def _failover_base(base: str) -> str | None:
     """The next documented host to try, or None when [base] is already the last one.
 
     The two hosts are documented as mirrors serving the same code and data
-    (docs/main/links.md), so a connection-level failure on one is the case the
+    (support/docs/main/links.md), so a connection-level failure on one is the case the
     mirror exists for. Without this a TLS/connection error on the primary was
     retried three times against the *same* dead host and aborted the run.
     """

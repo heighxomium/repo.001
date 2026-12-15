@@ -18,7 +18,7 @@ so anyone who rebuilds from modified source regenerates it and the check agrees.
 catches is the *edit-after-build* family: files rewritten inside a signed APK and the copy
 re-signed, an unpinned copy whose signer tells you nothing, a copy whose signer check was
 patched out but whose digest check was not noticed, and a truncated or half-restored
-install. That is worth a step and is not a substitute for the pin — ``docs/main/hardening.md``
+install. That is worth a step and is not a substitute for the pin — ``support/docs/main/hardening.md``
 §5 says so in the same words.
 
 Run with no arguments to *verify* that the committed manifest still describes the tree, which

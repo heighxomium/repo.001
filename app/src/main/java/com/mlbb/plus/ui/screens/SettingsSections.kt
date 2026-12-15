@@ -297,7 +297,7 @@ internal fun DataFilesSection(
  * what each source actually supplies. It used to be repeated at every point where provider data
  * appeared — the Heroes list, Home's tier row, nine Hero Detail sections, both Item Detail tabs
  * and the Game datasets card here in Settings. The owner moved it to this single block on
- * 2026-12-11, and reaffirmed that placement on 2026-12-14; docs/main/links.md §4 records the
+ * 2026-12-11, and reaffirmed that placement on 2026-12-14; support/docs/main/links.md §4 records the
  * trade-off, the terms wording it departs from, and the pending written consent.
  *
  * It is a card, like every other block in this screen, rather than a run of text at the end of the

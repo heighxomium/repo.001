@@ -25,7 +25,7 @@ from typing import Any
 from .rone_client import RoneError
 
 # The credit Rone's hosted-API terms require wherever its data is shown: in the app, in
-# the overlay, or in a published dataset (docs/main/links.md §4, terms re-read
+# the overlay, or in a published dataset (support/docs/main/links.md §4, terms re-read
 # 2026-12-05). The prescribed wording is "Data from [Rone Arena API](https://arena.rone.dev).
 # Game data © Moonton."; the app renders plain text, so the domain is named inline instead
 # of hyperlinked, which the terms accept. Every producer takes the sentence from here
@@ -108,7 +108,7 @@ def iso_utc(moment: datetime) -> str:
 
 # Published rates are rounded to this many decimals (0.01 pp precision) before
 # they reach an asset: 6-decimal fractions were ~10% of some sidecars for
-# precision nothing displays (docs/main/data.md). Trend *series* points
+# precision nothing displays (support/docs/main/data.md). Trend *series* points
 # use one extra decimal because patchTrend is their first-to-last difference:
 # at 4 dp every difference below 0.02 pp collapses to zero.
 RATE_DECIMALS = 4

@@ -24,7 +24,7 @@ import dev.seyfarth.tablericons.outlined.*
 // `AppIcons` keeps the registry names the app has always used, so
 // call sites did not have to change when the icon set was swapped;
 // each property points at the Tabler equivalent (nearest match —
-// see docs/main/icons.md for the mapping notes). To add an icon:
+// see support/docs/main/icons.md for the mapping notes). To add an icon:
 // add a property pointing at TablerIcons.Outlined.<Name> and
 // import the extension property (the wildcard import below
 // already covers every Tabler icon).

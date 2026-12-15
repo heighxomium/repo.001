@@ -1,5 +1,5 @@
 -- Private dataset generations, the singleton active pointer and the authoritative approval
--- table (docs/temp/private-dataset-contract.md §5). TEST PHASE: open signup / automatic
+-- table (support/docs/temp/private-dataset-contract.md §5). TEST PHASE: open signup / automatic
 -- approval still applies; see 20261212000000_dataset_test_phase_access.sql and the release
 -- blocker recorded in the contract document.
 --

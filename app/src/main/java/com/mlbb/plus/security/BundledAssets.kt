@@ -18,7 +18,7 @@ import android.content.Context
  * **What it cannot do.** The manifest is inside the same APK it describes, so a rebuild from
  * modified source regenerates it and this check agrees. It catches the edit-after-build family —
  * files rewritten inside a signed APK and the copy re-signed, a patched signer check, a truncated
- * install — not an attacker who builds their own APK. `docs/main/hardening.md` §5 records the same
+ * install — not an attacker who builds their own APK. `support/docs/main/hardening.md` §5 records the same
  * ceiling.
  *
  * Everything here fails open: a missing manifest, or an asset that cannot be read, produces

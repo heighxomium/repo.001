@@ -16,7 +16,7 @@ import com.mlbb.plus.R
 /**
  * Where a reset email sends the device. It must stay identical in three places or a reset link
  * opens nothing: this constant, the manifest's intent filter, and the project's redirect allow
- * list (`docs/main/setup.md`, "Accounts").
+ * list (`support/docs/main/setup.md`, "Accounts").
  */
 internal const val RECOVERY_REDIRECT = "mlbbplus://auth/reset"
 

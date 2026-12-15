@@ -92,7 +92,7 @@ class HeroMatchupsTest {
         composeRule.onNodeWithText("BEST PARTNERS", useUnmergedTree = true).assertDoesNotExist()
 
         // One pointer covers the whole tab: the provider, rank scope, window and updated date
-        // it used to print are in Settings → Data status & troubleshooting (docs/main/links.md §4).
+        // it used to print are in Settings → Data status & troubleshooting (support/docs/main/links.md §4).
         if (hero.matchupDataSource.isNotBlank()) {
             composeRule.onNodeWithTag("hero_matchups_api_source", useUnmergedTree = true).assertExists()
             composeRule.onNodeWithText("Rone", substring = true, useUnmergedTree = true).assertDoesNotExist()

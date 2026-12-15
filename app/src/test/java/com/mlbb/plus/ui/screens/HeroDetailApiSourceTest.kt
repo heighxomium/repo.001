@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * source line — the combos card, META STANDING, the measured rates, the 7-day trend, the builds,
  * the emblem and talent notes, the Academy footer and the matchups tab. Those lines are replaced
  * by one small "API source" link per card, which asks for Settings → Data status & troubleshooting
- * where the credit is consolidated (owner decision 2026-12-11, docs/main/links.md §4).
+ * where the credit is consolidated (owner decision 2026-12-11, support/docs/main/links.md §4).
  *
  * The fixture is the bundled generation, so these run against real records: the hero picked in
  * [setUp] has tracked rates, a trend series, enriched skills, recorded combos and Academy builds.

@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * Activity owns what only an Activity can: the ViewModel factory, the repository load before the
  * first frame, and starting a foreground service.
  *
- * Access gating (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8): the Activity no longer loads the
+ * Access gating (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8): the Activity no longer loads the
  * dataset unconditionally. The load runs inside a [GameDataSnapshotGate] that stays locked until
  * a fresh server approval arrives, and the composition receives the gate -- not the repository --
  * so a locked screen is handed an empty snapshot rather than the real one plus a flag.

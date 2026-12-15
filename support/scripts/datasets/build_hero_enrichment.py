@@ -13,7 +13,7 @@ manifest, the CDN mirror and `DatasetStore` stay unchanged:
   audit      /api/heroes, /api/heroes/positions               nothing (report only)
   all        detail + matchups + trends from one source        (the three sidecars above)
 
-Schema v2 (docs/main/data.md): matchup and trend provenance is
+Schema v2 (support/docs/main/data.md): matchup and trend provenance is
 hoisted to document-level `matchupMeta` / `trendMeta` blocks instead of being
 repeated per hero row; the alias list spellings (`goodAgainst`, `badAgainst`,
 `goodWith`, `bestPartners`) and the one-release `legacyMatchup` block are no

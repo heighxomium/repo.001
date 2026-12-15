@@ -19,7 +19,7 @@ package com.mlbb.plus.security
  * Debug builds do not arm the sentinel: developers must be able to run their
  * own debug builds on emulators of every ABI, and a repackaged debug build is
  * already indistinguishable from a development install (documented in
- * docs/main/hardening.md §5). Release builds arm it unconditionally.
+ * support/docs/main/hardening.md §5). Release builds arm it unconditionally.
  *
  * The seams exist so unit tests can exercise the policy without a device; on
  * Android there is exactly one implementation of each.

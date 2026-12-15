@@ -81,7 +81,7 @@ Ten of the seventeen Academy endpoints and the Heroes set above are consumed (co
 | Document | Content |
 |---|---|
 | [`../readme.md`](../readme.md) | the shelf: what is where |
-| [`readme.md`](readme.md) | reading order and conventions for `docs/main/` |
+| [`readme.md`](readme.md) | reading order and conventions for `support/docs/main/` |
 | [`overview.md`](overview.md) | what the app is, capabilities, stack, quality gates |
 | [`screens.md`](screens.md) | every screen, the overlay pieces, test tags, tokens |
 | [`structure.md`](structure.md) | repository map, startup, generations, change-impact |

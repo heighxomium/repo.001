@@ -39,7 +39,7 @@ compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 tabler-icons-kmp = { module = "dev.seyfarth:tabler-icons-kmp", version.ref = "tablerIconsKmp" }
-# Root detection for the runtime hardening lane (docs/main/hardening.md).
+# Root detection for the runtime hardening lane (support/docs/main/hardening.md).
 rootbeer = { module = "com.scottyab:rootbeer-lib", version.ref = "rootbeer" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }

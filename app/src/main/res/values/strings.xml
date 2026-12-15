@@ -90,7 +90,7 @@
     <string name="source_fandom">Source: Mobile Legends Wiki (Fandom)</string>
     <!-- One place in the app names the data providers: Settings → Data status &
          troubleshooting. Every other screen that shows provider data carries a small
-         "API source" link that opens that section. Owner decision 2026-12-11; docs/main/
+         "API source" link that opens that section. Owner decision 2026-12-11; support/docs/main/
          links.md §4 records how this diverges from the "visible credit wherever its data
          is shown" reading of Rone's hosted-API terms.
          The credit sentence is RONE_ATTRIBUTION in support/scripts/datasets/rone_assets.py, which the
@@ -162,7 +162,7 @@
     <string name="security_lane_so_obfuscation_detail">The one native source (the integrity sentinel) is a small parser whose value is where it runs, not how unreadable it is. Worth revisiting if real logic moves into C/C++.</string>
     <string name="security_lane_resource_names_title">Resource &amp; asset names</string>
     <string name="security_lane_resource_names_status">EXTERNAL</string>
-    <string name="security_lane_resource_names_detail">R8 renames code and strips resources in release builds. AndResGuard and Obfuscapk run as opt-in post-build steps; see docs/main/hardening.md.</string>
+    <string name="security_lane_resource_names_detail">R8 renames code and strips resources in release builds. AndResGuard and Obfuscapk run as opt-in post-build steps; see support/docs/main/hardening.md.</string>
 
     <!-- Integrity signals and signer lines (SecuritySection) -->
     <string name="security_signal_signer">Signer</string>
@@ -210,7 +210,7 @@
     <string name="label_heroes">Heroes</string>
     <string name="label_average_build_win_rate">Average build win rate</string>
     <string name="label_lanes">Lanes</string>
-    <!-- Private dataset access (docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8) -->
+    <!-- Private dataset access (support/docs/temp/temp.rep.1212.md#archive-private-dataset-contract §8) -->
     <string name="access_status_title">Access status</string>
     <string name="access_state_signed_out">Signed out</string>
     <string name="access_state_signed_out_detail">Sign in with your email and password. Heroes, items, patch notes and guides load only after the server confirms this account is approved.</string>

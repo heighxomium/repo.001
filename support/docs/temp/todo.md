@@ -219,6 +219,11 @@ to documents that exist: the overlay-monospace note to `MLBBPlusTheme.kt` and `s
 | 6 | Delete account wears the gold primary: the component set has no destructive variant, so the action that cannot be undone looks like the one that updates datasets | new destructive button (red outline or red label, never a gold fill, per the one-primary rule), keep the existing two-step confirm | `SettingsSections.kt:475`, `AppComponents.kt` |
 | 7 | The login form does not follow the keyboard: the screen scrolls, but with `enableEdgeToEdge()` and `adjustResize` nothing pads for the IME or brings the focused field into view, which is what the reported ghost and clip look like | `imePadding()` on the scroll container plus a bring-into-view request on the focused field; verify on a device, because this one cannot be proven in Robolectric | `AccessGateScreen.kt:164-178` |
 
+**Status: implemented (2026-12-15)** — all seven fixes above, with the CHECKING-retry access
+test rewritten, a short-tab-labels test, and a destructive-button semantics test. Two proofs remain
+outstanding and need a device: #7's keyboard behavior (cannot be proven in Robolectric) and the
+timed re-recording of *find Masha's EXP build*.
+
 ### Phase 2 — structure, in two PRs
 
 **Home and the detail headers.** The role guide becomes accordions by phase (Early, Mid, Teamfight,

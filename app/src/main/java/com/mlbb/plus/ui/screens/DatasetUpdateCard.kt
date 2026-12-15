@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
@@ -47,47 +47,57 @@ import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.DatasetLogLine
 import com.mlbb.plus.ui.model.DatasetStore
-import com.mlbb.plus.ui.model.DownloadLogStore
-import com.mlbb.plus.ui.model.DatasetUpdater
+import com.mlbb.plus.ui.model.DatasetUpdateRunner
+import com.mlbb.plus.ui.model.DatasetUpdateState
 import com.mlbb.plus.ui.model.DatasetVersionStatus
+import com.mlbb.plus.ui.model.DownloadLogStore
 import com.mlbb.plus.ui.model.GameDataRepositories
+import com.mlbb.plus.ui.model.MAX_DATASET_LOG_LINES
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
-/** Upper bound on retained log lines, so a long session cannot grow the list without limit. */
-private const val MAX_LOG_LINES = 120
-
+/**
+ * The GAME DATASETS card: what is installed, and one button that updates it.
+ *
+ * The download itself is not started here. It runs in [DatasetUpdateRunner], whose scope outlives
+ * this composable: the card used to launch it from `rememberCoroutineScope()`, so switching to Home
+ * or Heroes disposed Settings, cancelled the coroutine and cut the transfer mid-file. The card now
+ * observes the run and draws it, so leaving and coming back shows the same progress, the same log
+ * and the same result.
+ */
 @Composable
-internal fun DatasetUpdateCard() {
+internal fun DatasetUpdateCard(
+    updateStateFlow: StateFlow<DatasetUpdateState> = DatasetUpdateRunner.state,
+    onUpdate: (Context) -> Unit = { target -> DatasetUpdateRunner.start(target) }
+) {
     // The hosting Activity is kept separately: applying a generation recreates it, and an
     // application context cannot recreate anything.
     val host = LocalContext.current
     val context = host.applicationContext
-    val scope = rememberCoroutineScope()
+    val updateState by updateStateFlow.collectAsStateWithLifecycle()
     val ext = AppTheme.colors
     var expanded by rememberSaveable { mutableStateOf(false) }
     var statuses by remember { mutableStateOf<List<DatasetVersionStatus>>(emptyList()) }
     var loadingStatus by remember { mutableStateOf(false) }
-    var updating by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var updateSucceeded by remember { mutableStateOf(false) }
-    // Lives above the expandable content so collapsing the card does not lose the log of a
-    // run that is still in flight.
-    val logLines = remember { mutableStateListOf<DatasetLogLine>() }
+    // The log of the last run as it was written to disk. The live run keeps its own lines in
+    // [DatasetUpdateState]; this is what is left when there is nothing in flight, so a failure the
+    // player wants to report is still there after a restart.
+    val storedLines = remember { mutableStateListOf<DatasetLogLine>() }
     var logCopied by remember { mutableStateOf(false) }
+    val logLines: List<DatasetLogLine> = updateState.lines.ifEmpty { storedLines }
+    // A finished run read the rows back after installing, so they beat the ones read on expand.
+    val versionRows = updateState.statuses.ifEmpty { statuses }
 
-    // The list above only ever holds the run in progress; the file holds the last few runs. Load it
-    // when nothing is live, so the failure the player wants to report is still there after they
-    // leave the screen, rotate the phone or restart the app.
+    // Rows and the on-disk log are read when the card is opened and the run has not supplied them.
     LaunchedEffect(expanded) {
-        if (expanded && logLines.isEmpty()) {
+        if (expanded && storedLines.isEmpty()) {
             val stored = withContext(Dispatchers.IO) { DownloadLogStore.read(context) }
-            if (logLines.isEmpty()) logLines.addAll(stored.takeLast(MAX_LOG_LINES))
+            if (storedLines.isEmpty()) storedLines.addAll(stored.takeLast(MAX_DATASET_LOG_LINES))
         }
         if (expanded && statuses.isEmpty()) {
             loadingStatus = true
@@ -107,7 +117,6 @@ internal fun DatasetUpdateCard() {
         AppCard(
             onClick = {
                 expanded = !expanded
-                message = null
                 logCopied = false
             },
             modifier = Modifier.testTag("settings_dataset_update_toggle")
@@ -152,73 +161,49 @@ internal fun DatasetUpdateCard() {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    statuses.isEmpty() -> Text(
+                    versionRows.isEmpty() -> Text(
                         "Dataset version information could not be read.",
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.warning
                     )
-                    else -> statuses.forEach { status ->
+                    else -> versionRows.forEach { status ->
                         DatasetVersionRow(status)
                     }
                 }
 
                 AppButton(
-                    onClick = {
-                        if (!updating) {
-                            scope.launch {
-                                updating = true
-                                updateSucceeded = false
-                                logLines.clear()
-                                message = "Downloading and validating all datasets…"
-                                try {
-                                    statuses = DatasetUpdater.updateAll(context) { line ->
-                                        appendLog(logLines, line)
-                                    }
-                                    updateSucceeded = true
-                                    message = "All datasets updated. Apply them now, or they load the next time MLBB Plus starts."
-                                } catch (cancelled: CancellationException) {
-                                    throw cancelled
-                                } catch (error: Exception) {
-                                    appendLog(
-                                        logLines,
-                                        DatasetLogLine(
-                                            text = error.message.orEmpty().ifBlank { "Update failed." },
-                                            level = DatasetLogLine.Level.ERROR
-                                        )
-                                    )
-                                    message = "Update failed; your installed datasets were kept. ${error.message.orEmpty()}"
-                                } finally {
-                                    updating = false
-                                }
-                            }
-                        }
-                    },
-                    enabled = !updating,
-                    loading = updating,
+                    // The tap only *asks* for a run; the run itself belongs to the runner, so a
+                    // navigation event cannot cancel it the way disposing this screen used to.
+                    onClick = { if (!updateState.running) onUpdate(context) },
+                    enabled = !updateState.running,
+                    loading = updateState.running,
                     modifier = Modifier.testTag("settings_update_all_datasets_button")
                 ) {
-                    Text(if (updating) "Updating datasets…" else "Update all datasets")
+                    Text(if (updateState.running) "Updating datasets…" else "Update all datasets")
                 }
 
-                message?.let { text ->
+                updateState.message?.let { text ->
                     Text(
                         text = text,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (updateSucceeded) ext.success else if (updating) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            ext.warning
+                        color = when {
+                            updateState.running -> MaterialTheme.colorScheme.onSurfaceVariant
+                            updateState.succeeded -> ext.success
+                            else -> ext.warning
                         }
                     )
                 }
 
-                if (updateSucceeded) {
+                if (updateState.succeeded) {
                     // Deliberate instead of a force-stop instruction (P4.03): applying re-reads the
                     // installed generation in this process. A running floating guide keeps its own
                     // snapshot until that service restarts, which is why the message above says
                     // "apply" rather than promising the overlay follows immediately.
                     TextButton(
-                        onClick = { applyInstalledGeneration(host) },
+                        onClick = {
+                            DatasetUpdateRunner.clearResult()
+                            applyInstalledGeneration(host)
+                        },
                         modifier = Modifier.testTag("settings_apply_datasets_button")
                     ) {
                         Text(stringResource(R.string.dataset_apply_now))
@@ -284,14 +269,6 @@ private fun copyDownloadLog(context: Context, lines: List<DatasetLogLine>) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     val text = lines.joinToString(separator = "\n") { it.text }
     clipboard.setPrimaryClip(ClipData.newPlainText("MLBB Plus download log", text))
-}
-
-/** Append one log line on the main thread, dropping the oldest line past [MAX_LOG_LINES]. */
-private suspend fun appendLog(lines: MutableList<DatasetLogLine>, line: DatasetLogLine) {
-    withContext(Dispatchers.Main) {
-        if (lines.size >= MAX_LOG_LINES) lines.removeAt(0)
-        lines.add(line)
-    }
 }
 
 /**

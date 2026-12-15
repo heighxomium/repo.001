@@ -3,7 +3,7 @@ package com.mlbb.plus.ui.model
 /**
  * One fully constructed, read-only view of the application data and its derived indexes.
  *
- * A [GameDataRepository] publishes this value in one volatile write after loading and indexing
+ * A [GameDataRepository] publishes this value in one observable write after loading and indexing
  * finish. A reader that captures its snapshot therefore sees records and indexes from the same
  * load, instead of observing the former sequence of independently assigned fields.
  */

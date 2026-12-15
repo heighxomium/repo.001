@@ -103,9 +103,16 @@ internal fun MLBBPlusApp(
     var openDataStatusRequest by remember { mutableStateOf(0) }
 
     val canShowDataset = access.permitsProtectedContent()
-    // The gated view. While locked this is EmptyGameDataSnapshot, which is also the value a
-    // never-loaded app already handles, so the existing "loading" branch below still applies.
-    val dataSnapshot = remember(access) { snapshotGate.snapshotForComposition() }
+    // The gated view, read during composition rather than remembered.
+    //
+    // While locked this is EmptyGameDataSnapshot, which is also the value a never-loaded app
+    // already handles, so the "loading" branch below still applies. It is deliberately *not*
+    // memoised on `access`: MainActivity defers the load to the first approved emission, so the
+    // frame that sees the approval is composed while the parse is still running. A snapshot
+    // remembered against `access` captured that empty value and never looked again -- Home drew
+    // its "no data" states with a full generation on disk. Both halves are observable (the gate's
+    // lock and the repository's published snapshot), so a plain read follows them.
+    val dataSnapshot = snapshotGate.snapshotForComposition()
 
     /** Starts the overlay for the current selection and reports the outcome as one snackbar. */
     fun launchOverlayForCurrentSelection() {

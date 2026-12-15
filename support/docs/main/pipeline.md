@@ -3,7 +3,7 @@
 ```
 Rone Arena API ──▶ support/scripts/build_*.py ──▶ validate_assets.py ──▶ commit to main ──▶ embedded in the APK
  (laptop or CI)     atomic sidecar write       (offline checks)      (6 files)            │
-                                                                                         │  bundled: works offline
+                                                                                         │  bundled: no download
                                                                                          ▼
                               supabase.yml: publish (manual)  ──▶ private generation ──▶ Supabase Edge function
                                      support/scripts/delivery/private_dataset_publish.py         (/access /manifest /file)
@@ -15,11 +15,14 @@ Rone Arena API ──▶ support/scripts/build_*.py ──▶ validate_assets.py
 ```
 
 The split is deliberate: **the network side of the pipeline lives in Python, on a laptop or in GitHub
-Actions, never in the app.** The app makes exactly two kinds of request, both to the project's own
-Supabase project and both on an explicit user action: sign-in/refresh through Supabase Auth, and the
-dataset download through the Edge function. There is no public dataset URL in the client, and an
-unauthenticated one is a build failure (`support/scripts/tests/test_sync_cdn_assets.py`). Every reference
-surface still renders from the bundled generation while locked, offline or denied.
+Actions, never in the app.** The app makes three kinds of request, all to the project's own Supabase
+project: sign-in and refresh through Supabase Auth, the approval check against `/access` (at launch
+and every 30 seconds -- not a user action), and the dataset download through the Edge function on an
+explicit tap. There is no public dataset URL in the client, and an unauthenticated one is a build
+failure (`support/scripts/tests/test_sync_cdn_assets.py`). None of that makes the app offline: while
+locked, offline or denied it renders no dataset content at all -- the gate hands the composition an
+empty snapshot, so Home shows the sign-in screen and every protected destination the lock screen
+([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)).
 
 ## 1. Producers (`support/scripts/`)
 

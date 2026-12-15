@@ -60,7 +60,7 @@ The pin answers "who signed this APK". It says nothing about whether an *unpinne
 
 ## 2. RootBeer — applied
 
-`com.scottyab:rootbeer-lib:0.1.2` via `security/RootDetector.kt`: each of the ten indicators (root management apps, dangerous apps, cloaking apps, `su` on disk, the Magisk binary, `which su`, test-keys, dangerous props, writable `/system`, native `su` check) is asked separately so the Settings card can say *which* one fired. Logging is off. The verdict is an indication only — nothing in the app is blocked by root; a fan guide has no licence to defend and rooted players must keep the offline promise.
+`com.scottyab:rootbeer-lib:0.1.2` via `security/RootDetector.kt`: each of the ten indicators (root management apps, dangerous apps, cloaking apps, `su` on disk, the Magisk binary, `which su`, test-keys, dangerous props, writable `/system`, native `su` check) is asked separately so the Settings card can say *which* one fired. Logging is off. The verdict is an indication only — nothing in the app is blocked by root; a fan guide has no licence to defend and rooted players must keep working.
 
 ## 3. In-app RASP (`rasp`) — applied
 
@@ -96,20 +96,20 @@ Limits: the sentinel is code inside the APK. Someone who patches `classes.dex` n
 
 ## 4. Play Integrity API — deferred
 
-`security/PlayIntegrity.kt` ships `STATUS = "deferred"` and `IS_AVAILABLE = false` (both asserted by the tooling tests) as documentation of the prerequisites: the application id enrolled in Play Console with at least one uploaded build, and a backend that calls `decodeIntegrityToken` and returns the verdict. A client-only check would trust the device's own reading of a token a patched DEX can fake — worse than no check because it looks like one. The lane moves to *applied* only when a server exists.
+`security/PlayIntegrity.kt` ships `STATUS = "deferred"` and `IS_AVAILABLE = false` (both asserted by the tooling tests) as documentation of the prerequisites: the application id enrolled in Play Console with at least one uploaded build, and a backend that calls `decodeIntegrityToken` and returns the verdict. A client-only check would trust the device's own reading of a token a patched DEX can fake — worse than no check because it looks like one. The lane moves to *applied* only when the app is distributed through Play and a backend can hold a service account for `decodeIntegrityToken`; the project runs a Supabase backend now, but distributes outside Play and keeps no such credential, so the lane stays deferred.
 
 ## 5. Resource and native obfuscation — not in the build
 
 AndResGuard (resource renaming), Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), and O-MVLL / dProtect are **not declared anywhere in the build**. Nothing in this section is required for a release.
 
-**Should a packer be added? No.** It buys a few hours of an attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and XOP defaults to killing rooted devices — which contradicts the report-don't-punish design of §2/§3. What a packer cannot do is make an offline dataset private; only not shipping the data can do that (move it behind a server, with auth).
+**Should a packer be added? No.** It buys a few hours of an attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and XOP defaults to killing rooted devices — which contradicts the report-don't-punish design of §2/§3. What a packer cannot do is hide a dataset that ships inside the APK. The account gate decides whether the *running app* shows the data ([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)), but the bytes are on the device and a rebuild can ignore the gate; only not shipping the data would make it private.
 
-The honest ceiling: R8 renames internals and strips unused code, but `strings` on `classes.dex` still finds every user-facing literal, preference key, asset path and dataset URL. The bundled JSON is *supposed* to be read, and AndResGuard renames resource *file names* without making their contents private. Nothing here is designed to keep its data secret, and nothing in it is worth stealing: no API key, no token, no licence check, no purchase flow, no server. The digest manifest (§1) catches files edited *inside a built APK*; it cannot catch a rebuild, because a rebuild regenerates the manifest along with the data.
+The honest ceiling: R8 renames internals and strips unused code, but `strings` on `classes.dex` still finds every user-facing literal, preference key, asset path and dataset URL. The bundled JSON is *supposed* to be read, and AndResGuard renames resource *file names* without making their contents private. Nothing here is designed to keep its data secret, and nothing in it is worth stealing: no secret key (the Supabase publishable key is public by design), no licence check, no purchase flow, and the only credential in play is the user's own session token, which the backend can revoke. The digest manifest (§1) catches files edited *inside a built APK*; it cannot catch a rebuild, because a rebuild regenerates the manifest along with the data.
 
 What actually protects the release, in order of value:
 
 1. **The signing key.** `applicationId = "com.mlbb.plus"` cannot be installed over your copy by anything else. The pinned signer (§1) extends this into a visible verdict and, on a pinned build, a launch crash instead of a running modified copy.
-2. **Everything is client-side.** An attacker who edits `classes.dex` keeps their edits; there is no server to disagree. The Play Integrity verdict (§4) is the only check that cannot be patched out, because the decision is made off-device — and it is deferred until a backend exists.
+2. **The data is client-side.** An attacker who edits `classes.dex` keeps their edits: the approval check can be patched out of their own build, and the payload it guards is already in the APK. The backend can revoke an account, refuse a download and stop publishing a generation, but it cannot un-ship what is already on a device. The Play Integrity verdict (§4) is the one check whose decision is made off-device, and it is still deferred.
 3. **R8 + the verify gate.** Not a wall, but a speed bump that removes context, and it fails releases loudly when someone turns minification off.
 
 If an optional lane is ever enabled, its opt-in steps belong here rather than in a separate temp file, and step 5 of §6 (archive the mapping, re-run the hardening step on the **final signed** artifact) becomes mandatory.

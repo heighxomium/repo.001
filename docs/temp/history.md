@@ -716,36 +716,49 @@ deliberate stage. `pipeline.md` §2 and `setup.md` §3 say no artifact is upload
 entry above is left as it was written, since it records what was true then.
 
 
-### 2026-12-15 (later) — the stage inputs become yes/no dropdowns, and a publish needs its build
+### 2026-12-15 (later) — one dropdown for `release`, and `build` on by default
 
-Two things the owner asked for after reading the dispatch form. `assets -> ci -> build -> release`
-is four stages, but the form exposed four *checkboxes* whose descriptions overlapped — `run_build`
-said "assemble the debug APK (and the release APK/AAB when publishing)" and `publish_release` said
-"run build + release" — so a publish looked like a fifth stage built out of the fourth.
+The owner read the dispatch form and found two problems with it: the four checkboxes' descriptions
+overlapped (`run_build` said "…and the release APK/AAB when publishing", `publish_release` said "run
+build + release"), so a publish looked like a fifth stage built out of the fourth; and the publish
+itself did not check whether the build had passed.
 
-**Dropdowns, not checkboxes.** All four inputs are now `type: choice` with `options: [no, yes]`.
-That changes how they are read: a `choice` value is the *string* "no" or "yes", and a bare
-`inputs.publish_release` in an `if:`/`${{ }}` is truthy even for "no". Every read is now an explicit
-comparison — `inputs.publish_release == 'yes'`, in job conditions, step conditions and the `TASKS`
-ternary alike. Defaults are `publish_release: yes`, the other three `no`, so a dispatch with the form
-untouched runs the assets baseline and then builds and publishes a release; the `release` job's
-keystore refusal still stops a publish that cannot be signed. `test_release_dispatch.py` fails on any
-bare read, so the string cannot silently come back as a boolean.
+First pass, corrected the same day: all four inputs were converted to `yes`/`no` dropdowns. The owner
+clarified the intent — *only* the release stage is a dropdown, `build` starts checked, and `release`
+runs on its own while relying on the build — so the form now is:
 
-**A publish now depends on its build.** `release` gained `needs.build.result == 'success'`: a
-dispatch with `publish_release: yes` runs `build` on the same commit (already true) and the publishing
-stage refuses to start if that build failed. This is the one deliberate exception to the 2026-12-14
-"a dispatched job never waits on another job's result" rule, and it is a precondition for *trying*,
-not the evidence — `release` still recomputes the version, rebuilds the APK/AAB and re-runs the
-hardening verifier on the exact bytes it uploads, so a green `build` cannot let an unchecked upload
-through. `scripts/tests/test_release_dispatch.py` now asserts that `release` is the only job reading a
-predecessor's result on the dispatch path, and that the other three stages still read none.
+| Control | Kind | Default | Runs |
+|---|---|---|---|
+| `update_datasets` | checkbox | unchecked | `assets` |
+| `run_ci` | checkbox | unchecked | `ci` |
+| `run_build` | checkbox | **checked** | `build` |
+| `publish_release` | `yes`/`no` `choice` | `yes` | `release` alone |
 
-The double compile this leaves on a publish (`build` assembles debug + release + AAB and runs the
-hardening gate; `release` then rebuilds the release artifacts and verifies them again) is the price of
-the gate, and was kept deliberately: the alternative — publishing without a separate green build stage
-— is what the gate was added to rule out.
+Three things follow from that shape, and all three are now what the workflow does:
 
+- **No stage pulls another in.** `build` no longer runs because `publish_release` is set (or because
+  `run_build` was ticked), and `ci` no longer runs because `build` was. Each job's dispatch condition
+  reads its own input and nothing else. Ticking `ci` is the only way the tests run on a dispatch; the
+  pull-request pipeline keeps its `assets > ci > build` gates unchanged.
+- **`release` relies on `build`.** `needs.build.result == 'success'` is part of the release job's
+  condition, which is exactly why `build` defaults to checked: a dispatch with the form untouched
+  builds and publishes. Unticking `build` while leaving `publish_release` on `yes` leaves `release`
+  skipped rather than publishing something nothing built. This is the one exception to the 2026-12-14
+  "a dispatched job never waits on another job's result" rule, and still only a precondition for
+  trying — `release` recomputes the version, rebuilds the APK/AAB and re-runs the hardening verifier
+  on the exact bytes it uploads.
+- **One value is a string.** A `choice` value is the literal `"no"` / `"yes"`, so a bare
+  `inputs.publish_release` in an `if:` or `${{ }}` is truthy even for "no". Every read of it is an
+  explicit `== 'yes'` — job conditions, step conditions and the `TASKS` ternary — while the three
+  checkboxes stay booleans and are read bare. `test_release_dispatch.py` fails on a bare read of the
+  dropdown.
+
+`scripts/tests/test_release_dispatch.py` pins the whole shape: the three checkboxes with their
+defaults (including `run_build: true`), `publish_release` as the only `choice`, every read of it
+compared, `release` as the only job reading a predecessor's result on the dispatch path, and the
+release job still proving its own bytes. `test_build_academy_assets.py` (the `update_datasets` shape)
+and `test_release_signing_hygiene.py` (the hardening step's `if:`) follow. `pipeline.md` §2 carries
+the control table.
 
 ## 2. Worth noting
 

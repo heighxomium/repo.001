@@ -4,6 +4,8 @@ import android.content.Context
 import com.mlbb.plus.ui.model.DatasetStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
@@ -38,7 +40,11 @@ internal sealed interface InstallOutcome {
  *     budget and is hashed while writing; a short, long, wrong or cancelled transfer is discarded.
  *     No file's bytes are ever held in memory (P2.07: the contract's aggregate ceiling is far larger
  *     than any heap a widget service should claim).
- *  4. The staged directory is handed to [DatasetStore.installGeneration], which validates it
+ *  4. Files are fetched in bounded windows ([maxParallelFiles] at a time) instead of one after
+ *     another. The whole generation is still staged before anything is promoted, so the window only
+ *     changes how long an update takes, not what may be installed; a window that contains a refusal
+ *     stops the update before the next window starts.
+ *  5. The staged directory is handed to [DatasetStore.installGeneration], which validates it
  *     file by file and switches one atomic pointer only after everything succeeded. A failure
  *     anywhere keeps the previous set.
  *
@@ -47,8 +53,17 @@ internal sealed interface InstallOutcome {
 internal class PrivateDatasetInstaller(
     private val transport: DatasetTransport,
     private val store: DatasetStoreOperations = DatasetStoreBacked(DatasetStore),
-    private val now: () -> Long = System::currentTimeMillis
+    private val now: () -> Long = System::currentTimeMillis,
+    /**
+     * How many files are in flight at once. A parameter rather than a constant so a test can pin
+     * it small enough to observe a window boundary; production leaves the default.
+     */
+    private val maxParallelFiles: Int = DEFAULT_PARALLEL_FILES
 ) {
+    init {
+        require(maxParallelFiles >= 1) { "maxParallelFiles must be positive" }
+    }
+
     suspend fun update(context: Context): InstallOutcome = withContext(Dispatchers.IO) {
         val token = sessionToken() ?: return@withContext InstallOutcome.Unavailable("not signed in")
         if (!approvalIsCurrent()) return@withContext InstallOutcome.Failed("approval is not current")
@@ -71,23 +86,16 @@ internal class PrivateDatasetInstaller(
         val generationDir = File(stagingRoot, manifest.generation)
         if (!generationDir.mkdirs()) return@withContext InstallOutcome.Failed("could not create staging")
         try {
-            for (entry in manifest.entries) {
+            for (window in manifest.entries.chunked(maxParallelFiles)) {
                 currentCoroutineContext().ensureActive()
+                // Checked once per window rather than per file: the predicate is shared state, and
+                // one caller is cheaper to reason about than N. The cost is that a window already
+                // in flight finishes; the next one never starts, and nothing is installed.
                 if (!approvalIsCurrent()) {
                     return@withContext InstallOutcome.Failed("approval expired during the transfer")
                 }
-                val target = File(generationDir, entry.path).apply { parentFile?.mkdirs() }
-                val verified = when (val file = transport.openFile(token, manifest.generation, entry.path, entry.size)) {
-                    is FileResponse.Bytes -> writeVerified(file, entry, target)
-                    FileResponse.Unauthorized -> return@withContext InstallOutcome.Unavailable("unauthorized")
-                    is FileResponse.Denied -> {
-                        val revoked = file.revoked || wasRevoked(token)
-                        return@withContext InstallOutcome.Denied(revoked)
-                    }
-                    FileResponse.NotFound -> return@withContext InstallOutcome.Failed("missing ${entry.path}")
-                    is FileResponse.Unavailable -> return@withContext InstallOutcome.Failed("transfer failed")
-                }
-                if (!verified) return@withContext InstallOutcome.Failed("verification failed for ${entry.path}")
+                val stopped = fetchWindow(window, token, manifest.generation, generationDir)
+                if (stopped != null) return@withContext stopped
             }
             if (!approvalIsCurrent()) {
                 return@withContext InstallOutcome.Failed("approval expired before install")
@@ -101,6 +109,63 @@ internal class PrivateDatasetInstaller(
         } finally {
             stagingRoot.deleteRecursively()
         }
+    }
+
+    /**
+     * Fetch one window of entries at the same time and return the outcome that has to stop the
+     * update, or null when every file in the window staged and verified.
+     *
+     * The failure is chosen by [FileOutcome.Stopped.rank], not by whichever request happened to
+     * finish first, so the same refusal produces the same [InstallOutcome] whether one file or six
+     * were in flight. A window is small (five by default): enough to overlap the radio's round
+     * trips, few enough that a refused session has at most four more files to abandon.
+     */
+    private suspend fun fetchWindow(
+        entries: List<PrivateDatasetContract.Entry>,
+        token: String,
+        generation: String,
+        generationDir: File
+    ): InstallOutcome? = coroutineScope {
+        val outcomes = entries
+            .map { entry -> async(Dispatchers.IO) { fetchOne(entry, token, generation, generationDir) } }
+            .map { it.await() }
+        outcomes.filterIsInstance<FileOutcome.Stopped>().minByOrNull { it.rank }?.outcome
+    }
+
+    /** One file request, staged and verified, or the [InstallOutcome] that should end the update. */
+    private fun fetchOne(
+        entry: PrivateDatasetContract.Entry,
+        token: String,
+        generation: String,
+        generationDir: File
+    ): FileOutcome {
+        val target = File(generationDir, entry.path).apply { parentFile?.mkdirs() }
+        return when (val file = transport.openFile(token, generation, entry.path, entry.size)) {
+            is FileResponse.Bytes ->
+                if (writeVerified(file, entry, target)) FileOutcome.Staged
+                else FileOutcome.Stopped(InstallOutcome.Failed("verification failed for ${entry.path}"), RANK_TRANSFER)
+            FileResponse.Unauthorized ->
+                FileOutcome.Stopped(InstallOutcome.Unavailable("unauthorized"), RANK_UNAUTHORIZED)
+            is FileResponse.Denied -> {
+                val revoked = file.revoked || wasRevoked(token)
+                FileOutcome.Stopped(InstallOutcome.Denied(revoked), RANK_DENIED)
+            }
+            FileResponse.NotFound ->
+                FileOutcome.Stopped(InstallOutcome.Failed("missing ${entry.path}"), RANK_MISSING)
+            is FileResponse.Unavailable ->
+                FileOutcome.Stopped(InstallOutcome.Failed("transfer failed"), RANK_TRANSFER)
+        }
+    }
+
+    /**
+     * What one file in a window did. [Stopped.rank] orders refusals: a revocation outranks an
+     * unapproved account, which outranks an expired session, a missing file and a bad transfer --
+     * the caller acts on the strongest signal the window produced, not on timing.
+     */
+    private sealed interface FileOutcome {
+        object Staged : FileOutcome
+
+        class Stopped(val outcome: InstallOutcome, val rank: Int) : FileOutcome
     }
 
     /**
@@ -160,6 +225,18 @@ internal class PrivateDatasetInstaller(
 
     companion object {
         private const val STAGING_DIR = "mlbb-dataset-staging"
+
+        /**
+         * Five files in flight: a generation is 75 files, so a window turns 75 serial round trips
+         * into 15, and a file that has to be re-read costs at most five abandoned transfers. Each
+         * file costs one 64 KiB read block, so the ceiling is heap-free either way.
+         */
+        private const val DEFAULT_PARALLEL_FILES = 5
+
+        private const val RANK_DENIED = 0
+        private const val RANK_UNAUTHORIZED = 1
+        private const val RANK_MISSING = 2
+        private const val RANK_TRANSFER = 3
     }
 }
 

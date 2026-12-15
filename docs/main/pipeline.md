@@ -133,9 +133,16 @@ approved *at that moment*. Sequence (`ui/model/access/PrivateDatasetInstaller.kt
 2. `GET /manifest` — pinned to one generation id; it must name **exactly** the app's expected set
    (no missing, extra or duplicate path), a `g-…` id, a size and a SHA-256 per file, and stay inside
    the contract's per-file and aggregate limits.
-3. `GET /file/<generation>/<path>` for every entry, carrying that same generation. Each response
-   streams straight into a staging file under a byte budget and is hashed while it is written, so a
-   short, long, wrong or cancelled transfer is discarded without holding the file in memory.
+3. `GET /file/<generation>/<path>` for every entry, carrying that same generation — **five files at
+   a time**, so a 75-file generation is 15 windows instead of 75 round trips (the window is
+   `DEFAULT_PARALLEL_FILES`, and the constructor takes it as a parameter so a test can pin it
+   small). Each response streams straight into a staging file under a byte budget and is hashed
+   while it is written, so a short, long, wrong or cancelled transfer is discarded without holding
+   the file in memory. A window is awaited before the next one starts and the approval is
+   re-checked first, so a lapse stops the update at a window boundary with at most four extra files
+   in flight; a refusal inside a window is ranked (revocation, then unapproved, then expired
+   session, then a missing file, then a bad transfer) so the reported outcome does not depend on
+   which request happened to finish first.
 4. The staged directory is validated (`validateDataset`, `validateCrossReferences`, `uniqueIds`,
    `requireIdReferences`) and *renamed* into `filesDir/mlbb-datasets/`; the `active-generation`
    marker is switched last, so a failure anywhere keeps the previous set. The previous generation

@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -60,7 +62,9 @@ class PrivateDatasetInstallerTest {
         assertEquals(generation, outcome.generation)
         assertEquals(paths.size, outcome.files)
         assertEquals(paths.toSet(), store.installed.keys)
-        assertEquals(paths, transport.requestedPaths)
+        // Every path exactly once -- order is no longer meaningful, because requests overlap.
+        assertEquals(paths.size, transport.requestedPaths.size)
+        assertEquals(paths.toSet(), transport.requestedPaths.toSet())
         // Every request used the same pinned generation.
         assertEquals(setOf(generation), transport.requestedGenerations.toSet())
     }
@@ -150,16 +154,57 @@ class PrivateDatasetInstallerTest {
     }
 
     @Test
-    fun anApprovalThatLapsesMidTransferStopsTheInstall() = runTest {
-        val installer = installer()
-        transport.beforeFile = { path ->
-            if (path == "b/two.json") approved = false
+    fun anApprovalThatLapsesMidTransferStopsBeforeTheNextWindow() = runTest {
+        // A window is deliberately pinned to two files here, so the boundary is observable: the
+        // approval lapses while the first window is in flight, and the second window never starts.
+        val many = listOf("w/one.json", "w/two.json", "w/three.json", "w/four.json")
+        val windowedTransport = FakeTransport(generation, many)
+        val windowedStore = RecordingStore(many)
+        val installer = PrivateDatasetInstaller(
+            windowedTransport,
+            windowedStore,
+            maxParallelFiles = 2
+        ).apply {
+            bindSession(token = { this@PrivateDatasetInstallerTest.token }, approvalIsCurrent = { approved })
         }
+        windowedTransport.beforeFile = { path -> if (path == "w/two.json") approved = false }
         val outcome = installer.update(context)
         assertEquals(InstallOutcome.Failed("approval expired during the transfer"), outcome)
+        assertTrue(windowedStore.installed.isEmpty())
+        assertFalse("the second window must not start", windowedTransport.requestedPaths.contains("w/three.json"))
+        assertFalse(windowedTransport.requestedPaths.contains("w/four.json"))
+    }
+
+    @Test
+    fun filesAreFetchedInWindowsInsteadOfOneAtATime() = runTest {
+        val inFlight = AtomicInteger()
+        val peak = AtomicInteger()
+        transport.beforeFile = {
+            val current = inFlight.incrementAndGet()
+            peak.accumulateAndGet(current) { seen, candidate -> maxOf(seen, candidate) }
+            // Hold the request open long enough for a sibling to overlap it. A sequential
+            // installer would never see a peak above one.
+            Thread.sleep(25)
+        }
+        transport.afterFile = { inFlight.decrementAndGet() }
+        val outcome = installer().update(context)
+        assertTrue("expected Installed, got $outcome", outcome is InstallOutcome.Installed)
+        assertTrue("expected overlapping requests, peak was ${peak.get()}", peak.get() >= 2)
+    }
+
+    @Test
+    fun aRefusalInOneWindowStillEndsTheUpdateAsADenial() = runTest {
+        transport.deniedPath = "b/two.json"
+        val outcome = installer().update(context)
+        assertTrue("expected Denied, got $outcome", outcome is InstallOutcome.Denied)
         assertTrue(store.installed.isEmpty())
-        // The third file was never requested.
-        assertFalse(transport.requestedPaths.contains("c/three.json"))
+    }
+
+    @Test
+    fun aZeroWindowIsRefusedAtConstruction() {
+        assertFalse(
+            runCatching { PrivateDatasetInstaller(transport, store, maxParallelFiles = 0) }.isSuccess
+        )
     }
 
     @Test
@@ -205,10 +250,13 @@ class PrivateDatasetInstallerTest {
         var oversizedPath: String? = null
         var beforeFile: (String) -> Unit = {}
         var afterFile: () -> Unit = {}
+        var deniedPath: String? = null
 
-        val calls = mutableListOf<String>()
-        val requestedPaths = mutableListOf<String>()
-        val requestedGenerations = mutableListOf<String>()
+        // Windows mean several requests at once, so these recorders have to tolerate concurrent
+        // writers; a plain MutableList would lose entries or throw.
+        val calls = CopyOnWriteArrayList<String>()
+        val requestedPaths = CopyOnWriteArrayList<String>()
+        val requestedGenerations = CopyOnWriteArrayList<String>()
 
         private val generation = generation
         private val bodies: Map<String, ByteArray> = paths.associateWith { path ->
@@ -236,6 +284,7 @@ class PrivateDatasetInstallerTest {
             requestedPaths += path
             requestedGenerations += generation
             beforeFile(path)
+            if (path == deniedPath) return FileResponse.Denied(revoked = false)
             if (path == failPath) return FileResponse.Unavailable("boom")
             return try {
                 var bytes = bodyFor(path)

@@ -87,13 +87,14 @@ function services(overrides = {}) {
   return { state, calls };
 }
 
-function request(path, { method = "GET", token = "user-token", search = "", withBody = false, authHeader } = {}) {
+function request(path, { method = "GET", token = "user-token", search = "", withBody = false, authHeader, acceptEncoding } = {}) {
   const headers = new Headers();
   if (authHeader !== undefined) {
     headers.set("Authorization", authHeader);
   } else if (token !== null) {
     headers.set("Authorization", `Bearer ${token}`);
   }
+  if (acceptEncoding !== undefined) headers.set("Accept-Encoding", acceptEncoding);
   return backend.handle({ method, path, search, hasBody: withBody }, headers);
 }
 
@@ -171,10 +172,50 @@ test("a file request returns the exact verified bytes", async () => {
   assert.equal(outcome.status, 200);
   assert.equal(outcome.headers.get("Content-Type"), "application/json");
   assert.equal(outcome.headers.get("Content-Length"), String(entry.size));
+  assert.equal(outcome.headers.get("Content-Encoding"), null);
   assert.equal(outcome.headers.get("X-Dataset-Generation"), GENERATION);
+  assert.equal(outcome.headers.get("Vary"), "Accept-Encoding");
   const bytes = new Uint8Array(await new Response(outcome.stream).arrayBuffer());
   assert.equal(bytes.length, entry.size);
   assert.equal(createHash("sha256").update(bytes).digest("hex"), entry.sha256);
+});
+
+test("a caller that asks for gzip gets one gzipped body, and no declared length", async () => {
+  const entry = manifest.files[0];
+  const outcome = await request(`/file/${GENERATION}/${entry.path}`, { acceptEncoding: "gzip" });
+  assert.equal(outcome.status, 200);
+  assert.equal(outcome.headers.get("Content-Encoding"), "gzip");
+  // The compressed length is unknown until the stream ends, so claiming one would be a lie.
+  assert.equal(outcome.headers.get("Content-Length"), null);
+  assert.equal(outcome.headers.get("Vary"), "Accept-Encoding");
+  // The digest is computed over the decompressed body, exactly as the app does it.
+  const body = await new Response(outcome.stream).arrayBuffer();
+  const bytes = new Uint8Array(await new Response(
+    new Blob([body]).stream().pipeThrough(new DecompressionStream("gzip")),
+  ).arrayBuffer());
+  assert.equal(bytes.length, entry.size);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), entry.sha256);
+  // A gzip member, not the plain JSON: the first bytes are the format's magic number.
+  const raw = new Uint8Array(body);
+  assert.equal(raw[0], 0x1f);
+  assert.equal(raw[1], 0x8b);
+});
+
+test("gzip is only used when asked, including a q=0 refusal", async () => {
+  const entry = manifest.files[0];
+  const path = `/file/${GENERATION}/${entry.path}`;
+  for (const header of ["identity", "br", "gzip;q=0", "deflate, *;q=0", "gzip;q=nonsense"]) {
+    const outcome = await request(path, { acceptEncoding: header });
+    assert.equal(outcome.headers.get("Content-Encoding"), null, header);
+    assert.equal(outcome.headers.get("Content-Length"), String(entry.size), header);
+    const bytes = new Uint8Array(await new Response(outcome.stream).arrayBuffer());
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), entry.sha256, header);
+  }
+  // `*` and a positive q both mean yes.
+  for (const header of ["gzip, deflate, br", "deflate;q=0.5, gzip;q=1.0", "*"]) {
+    const outcome = await request(path, { acceptEncoding: header });
+    assert.equal(outcome.headers.get("Content-Encoding"), "gzip", header);
+  }
 });
 
 test("a retained previous generation is still downloadable", async () => {

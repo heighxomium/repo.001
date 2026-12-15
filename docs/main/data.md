@@ -14,7 +14,7 @@ Everything the app displays comes from JSON and WebP files bundled under `app/sr
 | Published vocabularies are typed at the domain boundary while the raw string stays on the record: tier (`S+`/`S`/`A`/`B`/`C`), hero status (`live` / `advanced-server-only`), item status (`active` / `retired`), item recipe level (`Tier 1..3`). A value the producer never published is **not** coerced — it keeps its text, sorts last, and is reported. | `HeroTier.kt`, `CatalogStatus.kt`, `Models.kt` accessors |
 | Optional keys are read with `opt*` and default values; a missing or malformed **optional** file yields defaults. Only `guides/<lane>/meta.json` is strict (`types` index required) and only for the lane it names. | `Models.kt` (data classes), `JsonLoader.kt` (reader), `Guides.kt` |
 | Images are referenced by **file name** inside the JSON (`portrait`, `image`, `file`) and resolved to `assets/<dir>/<file>`; a missing image renders the letter fallback. | `AssetImage`, `validate_assets.py` |
-| No file is fetched at runtime except from the project's authenticated Edge function, and then only as a complete, validated generation. | `DatasetUpdater`, `DatasetStore` |
+| No file is fetched at runtime except from the project's authenticated Edge function, and then only as a complete, validated generation — streamed, digest-checked, and gzip-encoded only when the client asks for it. | `DatasetUpdater`, `DatasetStore`, `PrivateDatasetInstaller`, `DatasetApiClient` |
 
 ## 2. File map
 

@@ -6,6 +6,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.zip.GZIPInputStream
 
 /** What a single `/access` check learned, with the HTTP status kept for diagnostics. */
 internal sealed interface AccessResponse {
@@ -146,11 +147,18 @@ internal class HttpDatasetTransport(
             if (status == 403) return FileResponse.Denied(revoked = false)
             if (status == 404) return FileResponse.NotFound
             if (status != 200) return FileResponse.Unavailable("HTTP $status")
+            // `Content-Length` describes the transfer, not the file: with `Content-Encoding: gzip`
+            // it is the compressed size, so comparing it with the manifest's size would reject
+            // every compressed response. Compression is proved by the digest instead, which the
+            // installer computes over the decompressed bytes under the manifest's byte budget.
+            val encoded = connection.contentEncoding?.trim()?.equals("gzip", ignoreCase = true) == true
             val declared = connection.contentLengthLong
-            if (declared >= 0 && declared != expectedSize) {
+            if (!encoded && declared >= 0 && declared != expectedSize) {
                 return FileResponse.Unavailable("length mismatch")
             }
-            val stream: InputStream = connection.inputStream
+            val stream: InputStream = connection.inputStream.let { body ->
+                if (encoded) GZIPInputStream(body) else body
+            }
             // Hash the first chunk lazily in the installer; here only the declared shape is
             // checked. The installer owns the exact hashing and the byte budget.
             return FileResponse.Bytes(sha256 = "", size = expectedSize, stream = stream)
@@ -182,7 +190,10 @@ internal class HttpDatasetTransport(
         connection.setRequestProperty("Authorization", "Bearer $token")
         connection.setRequestProperty("Accept", "application/json")
         connection.setRequestProperty("Cache-Control", "no-store")
-        if (!streaming) connection.setRequestProperty("Accept-Encoding", "identity")
+        // A small JSON body is read into a bounded buffer that assumes raw bytes, so a proxy must
+        // not encode it. A streamed file body is the opposite case: it is decompressed here, and
+        // the server compresses only when asked, which is what this request asks for.
+        connection.setRequestProperty("Accept-Encoding", if (streaming) "gzip" else "identity")
         return connection
     }
 

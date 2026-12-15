@@ -865,6 +865,52 @@ memory; if that ever shows up in a cold-start trace, the manifest can be trimmed
 files, at the price of no longer covering the icons.
 
 
+### 2026-12-15 (night) — dataset downloads are compressed, and only when asked
+
+Asked whether the whole dataset could be shipped as one `.7z`, the answer was "possible, but 7z is
+the wrong container, and the compression is the cheap half". A generation is **75 JSON files,
+2.4 MB**, fetched as 75 sequential authenticated requests; the same bytes are **353 KB as zip and
+219 KB as solid xz**. Android has no 7z support (`commons-compress` + `xz` for a file the app opens
+once), solid blocks forbid ever reading one file out of it, and the container's exotic corners —
+absolute paths, odd encodings, multiple streams — would have to be re-validated against the
+contract's path rules. So the container idea was parked, and step 1 of a three-step path shipped
+instead.
+
+**The server compresses files, opt-in.** `routeFile` now honours `Accept-Encoding` (`q=0` respected,
+`*` accepted), sets `Content-Encoding: gzip` and — deliberately — **no `Content-Length`**, because
+that header would name the compressed size while the manifest's `size` is the file's. It also sets
+`Vary: Accept-Encoding`. Compression happens *after* the object's size and digest are verified, so
+what is verified is always the object's own bytes.
+
+**Opt-in is not politeness, it is compatibility.** The app's transport is `HttpURLConnection`, which
+decompresses nothing on its own: an unconditional `Content-Encoding` would have been a dataset
+update that fails on every installed copy built before this change. Old clients send no
+`Accept-Encoding` and receive the exact bytes and the exact length they always did, which the
+function's Node test suite now pins.
+
+**The client asks, and decompresses.** `DatasetApiClient` sends `Accept-Encoding: gzip` for streamed
+file bodies (small JSON bodies keep `identity`, because they are read into a bounded buffer that
+assumes raw bytes), wraps the body in `GZIPInputStream` when the response says gzip, and compares
+`Content-Length` with the manifest size **only** when the body was not encoded. What actually
+bounds and proves the bytes is unchanged and now load-bearing for compressed responses: the
+installer's running SHA-256 and its `entry.size` budget, which a decompression bomb hits and is
+deleted by.
+
+Covered by `dataset-delivery.test.mjs` (gzip on demand, `q=0`, the magic bytes, the digest over the
+decompressed body, and no encoding for a client that did not ask) and by
+`scripts/tests/test_dataset_transport_compression.py`, which pins the Kotlin half as source shape
+because no HTTP-level test harness exists for `HttpURLConnection` here: gzip only on the streaming
+request, decompression when told, the length comparison gated on "not encoded", the installer's
+budget still bounding the decompressed stream, and the live delivery probes still asking for
+`identity` so what they assert is what they received.
+
+**Still to do:** the function has to be redeployed for this to take effect (`--deploy` prints the
+bundle; the connector performs the deployment), and the app half only reaches users with the next
+release. Steps 2 (fetch 4–6 files concurrently instead of one at a time) and 3 (content-addressed
+blobs so an update downloads only what changed, and a publish stops re-uploading all 75 objects)
+are the ones that make updates cheap.
+
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

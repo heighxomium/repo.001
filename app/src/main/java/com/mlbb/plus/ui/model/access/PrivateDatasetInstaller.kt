@@ -193,7 +193,9 @@ internal class PrivateDatasetInstaller(
                 )
             )
         }
-        outcomes.mapNotNull { it.outcome }.minByOrNull { it.rank }
+        // The rank that decides which failure survives lives on the file's outcome, not on the
+        // InstallOutcome it carries: pick the worst-ranked file that failed, then report that.
+        outcomes.filter { it.outcome != null }.minByOrNull { it.rank }?.outcome
     }
 
     /** One file request, staged and verified, with what should be reported and what should stop. */

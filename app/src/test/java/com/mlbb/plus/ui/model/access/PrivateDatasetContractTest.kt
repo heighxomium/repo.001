@@ -139,6 +139,10 @@ class PrivateDatasetContractTest {
         assertViolation("duplicate expectation") {
             PrivateDatasetContract.requireExactSet(manifest, paths + paths.first())
         }
+        // Order is not this function's business: the parser enforces it, and comparing sequences
+        // here failed an identical set with `missing [], extra []` -- a message that names no
+        // problem at all.
+        PrivateDatasetContract.requireExactSet(manifest, paths.reversed())
         assertEquals(expected.getInt("file_count"), manifest.entries.size)
     }
 

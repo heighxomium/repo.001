@@ -231,13 +231,21 @@ internal fun AccessGate(
                             modifier = Modifier.padding(top = AppDimens.Space16)
                         )
                     }
+                    AccountUiState.Confirmed -> {
+                        NoticeCard(
+                            title = null,
+                            text = stringResource(R.string.access_confirmed),
+                            modifier = Modifier.padding(top = AppDimens.Space16)
+                        )
+                    }
                     else -> Unit
                 }
                 // The reset flow owns the account area while it runs: showing the sign-in form
                 // beside it would put two password fields on one screen and invite the user to
                 // sign in with the password they are in the middle of replacing.
                 val accountTakesOver = account is AccountUiState.AwaitingNewPassword ||
-                    account is AccountUiState.PasswordSaved
+                    account is AccountUiState.PasswordSaved ||
+                    account is AccountUiState.Confirmed
                 if (access.requiresSignIn && !accountTakesOver) {
                     when {
                         // The request was accepted: show that, and only that, so the form cannot be
@@ -644,9 +652,9 @@ private fun StatusCard(
  * one bordered card, two fields that say what they want, the two decisions ("remember me", "forgot
  * password") on one line, and then the two actions with the primary one unmistakably first.
  *
- * Nothing about the *rules* changed here — the submit predicate, the saved email, the unsaved
- * password and the test-phase notice are the same as before. The eye is the one addition that
- * needed care: it swaps the visual transformation only, so what is typed is never copied anywhere.
+ * Nothing about the *rules* changed here — the submit predicate, the saved email and the unsaved
+ * password are the same as before. The eye is the one addition that needed care: it swaps the
+ * visual transformation only, so what is typed is never copied anywhere.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -816,27 +824,6 @@ private fun SignInCard(
                 .testTag(AccessGateTags.SIGN_UP)
         ) {
             Text(stringResource(R.string.access_sign_up))
-        }
-        // Test-phase policy, stated plainly: signup does not confirm the address and new accounts
-        // are approved automatically, so an account is not proof of who someone is.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space16),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-        ) {
-            AppIcon(
-                icon = AppIcons.TriangleExclamation,
-                contentDescription = null,
-                tint = AppTheme.colors.warning,
-                modifier = Modifier.padding(top = AppDimens.Space2),
-                size = AppDimens.IconSizeSmall
-            )
-            Text(
-                text = stringResource(R.string.access_test_phase_notice),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
         }
         // Offered only when the server said the address itself is unconfirmed: the account exists,
         // so the useful action is another email, not a different password.

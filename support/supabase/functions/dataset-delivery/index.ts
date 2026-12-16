@@ -8,8 +8,9 @@
 //   GET /dataset-delivery/manifest                -> { schema_version, generation, files[] }
 //   GET /dataset-delivery/file/<generation>/<path> -> exact verified bytes
 //
-// TEST PHASE ONLY: signup is open and new accounts are auto-approved. Do not describe an email
-// as verified and do not ship this policy.
+// Sign-up is open but approval is not automatic: the confirm-time trigger (migration
+// 20261216000000) writes an approval row only once the address is confirmed through its emailed
+// link, so an unapproved or unconfirmed account is refused here with 403.
 import { handle } from "../_shared/backend.ts";
 
 /** The request path relative to this function's mount point, untouched and undecoded. */

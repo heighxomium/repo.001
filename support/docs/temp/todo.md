@@ -16,36 +16,54 @@ should work through.
 
 | Id | What | Gates |
 |---|---|---|
-| **P1.03** | Test-phase signup approves every new account | any broad external onboarding |
+| **P1.03** | Signup no longer auto-approves: email confirmation is required (closed in backend 2026-12-16; remaining checklist below) | any broad external onboarding while SMTP is unset |
 | **P1.04** | Bundled dataset bytes are extractable without approval | conditional on the confidentiality decision |
 | O.2 | Recurring storage retention is not enabled | enabling unattended cleanup |
 
 ### P1.03 — Test-phase signup policy grants approval to every new account
 
-**Priority:** P1 · access control (release gate) · **open.**
+**Priority:** P1 · access control (release gate) · **partly closed 2026-12-16.**
 
-**Evidence.** Signup and email/password auth are enabled with `mailer_autoconfirm=true`, and
-`support/supabase/migrations/20261212000200_dataset_signup_approval_trigger.sql` inserts `approved`
-for every new `auth.users` row. The trigger keeps three properties worth not losing when it is
-replaced: it fires on `INSERT` only (so a sign-in or a metadata edit can never re-approve an
-account), it is `ON CONFLICT DO NOTHING` (so an explicit `revoked` row always wins), and it is
-`SECURITY DEFINER` with `EXECUTE` granted to nobody but its owner and `service_role`.
+**What changed (2026-12-16).** The project now runs with `mailer_autoconfirm=false`, and the
+sign-up auto-approval trigger is gone. Migration `20261216000000_dataset_email_confirmation_approval`
+(project version `20261216110352`) drops `dataset_on_signup_approval` and adds
+`dataset_on_email_confirmed_approval`, which writes the `approved` row only when GoTrue stamps
+`auth.users.email_confirmed_at` — on insert of an already-confirmed user, or on the update the
+emailed confirmation link makes — keeping INSERT-only, `ON CONFLICT DO NOTHING` (revocation wins)
+and `SECURITY DEFINER` with `EXECUTE` revoked from `PUBLIC`, `anon`, `authenticated`. A new account
+has no approval row and no access until the link in its inbox is followed. The app handles the
+`type=signup` link (`RecoveryLink.Session.fromConfirmation`): it proves the session with a refresh
+and signs in, while a `type=recovery` link still asks for a new password; sign-up and resend send
+`redirect_to` as a query parameter so the link returns to `mlbbplus://auth/reset`. The test-phase
+notice (`access_test_phase_notice`) and its test are removed.
 
-**Impact.** While this is live, anyone who can create an account is authorised to the private
-delivery API, and with auto-confirmation on, `email_confirmed_at` is not evidence that an address
-belongs to the person using it. The client says so plainly (`access_test_phase_notice`), which is
-what makes it a documented test phase rather than drift — but it must not survive into a release.
+**Still open from this finding:**
 
-**To close it:**
-
-- [ ] add a migration that drops the `dataset_on_signup_approval` trigger and function, so a new
-      account has no approval row and therefore no access;
-- [ ] turn `mailer_autoconfirm` off, and decide whether signup stays open at all;
 - [ ] write down the trusted approval and revocation process (who approves, on what evidence, how a
-      revocation is issued and how quickly it takes effect);
-- [ ] set the production `site_url` and the `mlbbplus://auth/reset` allow-list entry
+      revocation is issued and how quickly it takes effect) — approval is now "confirmed address"
+      only, and revocation is still a manual row update;
+- [ ] configure custom SMTP (or the Send Email hook) **before** onboarding anyone outside the
+      organization team: with `smtp_host` unset the built-in mailer delivers only to team-member
+      addresses and is capped at 2 mails/hour, so every other sign-up fails with
+      `email_address_not_authorized`; then raise `rate_limit_email_sent`;
+- [ ] decide whether signup stays open at all once SMTP is on.
+
+**Impact (before 2026-12-16).** While the test-phase policy was live, anyone who could create an
+account was authorised to the private delivery API, and with auto-confirmation on,
+`email_confirmed_at` was not evidence that an address belonged to the person using it. The client
+said so plainly (`access_test_phase_notice`). Approval is now gated on the emailed confirmation
+link, so the address is evidence the mailbox was reachable — not that the person is known to the
+owner — and the notice is gone.
+
+**Original checklist (for the record):**
+
+- [x] add a migration that drops the `dataset_on_signup_approval` trigger and function, so a new
+      account has no approval row and therefore no access;
+- [x] turn `mailer_autoconfirm` off (signup stays open; the SMTP question is above);
+- [ ] write down the trusted approval and revocation process (moved above);
+- [x] set the production `site_url` and the `mlbbplus://auth/reset` allow-list entry
       ([`../main/setup.md` §7](../main/setup.md#7-accounts-recovery-confirmation-and-deletion));
-- [ ] verify the deployed trigger and Auth settings against the migration list, and only then remove
+- [x] verify the deployed trigger and Auth settings against the migration list, and remove
       `access_test_phase_notice` from the sign-in card.
 
 ### P1.04 — APK-bundled datasets remain extractable without account approval
@@ -264,3 +282,310 @@ The repo already has hero, item, tier, build, matchup, patch and role-guide data
 3. [ ] Add local custom builds, then separately ship goals and journal; add migration and deletion tests before persisting personal data.
 4. [ ] Add transparent trends and watchlist only after the underlying data is available; conduct research gates independently for automated features.
 5. [ ] For each release, run relevant unit/UI tests, `python3 scripts/validate_assets.py` if datasets change, a project build, and a real-device overlay smoke test. Record what was and was not tested; update `support/docs/main/` once behavior ships.
+
+## Home screen UX overhaul — plan (2026-12-16)
+
+**Status:** proposed, not started. **Scope:** `app/src/main/java/com/mlbb/plus/ui/screens/HomeScreen.kt`,
+`HomeSections.kt`, shared slices of `ui/components/AppComponents.kt`, `ui/theme/*`, `res/values/strings.xml`,
+`support/docs/main/screens.md` §3, and Home tests under `app/src/test/java/com/mlbb/plus/ui/screens/`.
+
+**Frame:** Home is the role guide panel + overlay launcher (see [`../main/screens.md` §3](../main/screens.md#3-home)).
+It currently puts every kind of information — selection, briefing, game plan, mechanics, install
+status, permission state — inside one scrollable column with roughly equal visual weight. The goal
+is a screen that answers three questions in order: **am I set up? → what is my plan? → launch it.**
+
+**Guiding references.** NN/g Usability Heuristic #8 (aesthetic and minimalist design — remove noise,
+communicate don't decorate), NN/g Visual Hierarchy (≤3 type sizes, ≤3 contrast levels, ≤2 "big"
+elements, 2+2 colors), Material 3 Cards ("don't force content into cards when spacing, headlines,
+or dividers would create a simpler visual hierarchy"), Material layout (8dp grid; M3 breakpoint
+margins 16dp compact, 24dp medium/expanded; line length 40–60 chars), Gestalt proximity/common
+region ("card soup" warning), M3 Button groups (connected groups replace the deprecated segmented
+button; the Compose connected-group sample is a `FlowRow` of `ToggleButton`s with
+`ButtonGroupDefaults.connected*ButtonShapes()` and `Role.RadioButton`), M3 Canonical layouts
+(supporting pane for the wide layout; fixed pane 360dp default), M3 Snackbar accessibility
+(auto-dismiss only without an action; also reflect state inline), Compose
+`AnimatedVisibility`/`animateContentSize` for disclosure. Compose BOM is `2026.11.01` →
+material3 1.5.0 (verified on the BOM mapping page), so `ButtonGroup`/`ToggleButton`/`MotionScheme`
+are already on the classpath without a version bump; the adaptive artifacts
+(`androidx.compose.material3.adaptive:adaptive*`) map to 1.3.0 and would need an explicit
+dependency entry (they are not in the app's `libs.versions.toml` today).
+
+**Also checked (curated source list, 2026-12-16).** Google Play AEP Material UX requirement
+(AEP-MU-GAA — apps must use Compose Material 3; this repo complies), Android
+["What a great user experience looks like"](https://developer.android.com/quality/user-experience)
+("use images, color, and whitespace to express hierarchy, state, and brand identity" — the direct
+brief for Workstream E), Android Core App Quality guidelines (live page
+`developer.android.com/docs/quality-guidelines/core-app-quality`; the `.../quality-guidelines/archive/
+core/core-app-quality-2026-03-20` URL circulating in the list is an archived snapshot), Apple HIG
+[Design Principles](https://developer.apple.com/design/human-interface-guidelines/design-principles)
+(Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, Delight — principles
+are portable, iOS numbers are not), NN/g Mobile UX Study Guide and *User Experience for Mobile
+Applications and Websites* report (713 pp, 374 guidelines), NN/g
+[Mobile Accordions](https://www.nngroup.com/articles/mobile-accordions/), and WCAG 2.2 AA:
+[1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum) contrast, 1.4.11 non-text contrast, 1.4.4
+200% text resize, 2.4.11 Focus Not Obscured (Minimum), 2.5.8 Target Size (24×24 CSS px minimum).
+
+Cautions on that list: Android's accessibility guidance puts the **minimum body size at 12sp**
+(14sp is the `bodyMedium` default, not a floor); Apple HIG does **not** mandate an 8pt grid
+(reverse-engineered convention — Android's 8dp grid is official); "≤4 font sizes / 2 weights",
+"60/30/10 color" and "2× group gap" are practitioner heuristics that conflict with the NN/g
+figures already used above (≤3 type sizes, ≤3 contrast variations, 2+2 colors) — follow NN/g.
+WCAG 2.5.8's 24×24 CSS px floor is weaker than the 48dp target used throughout this plan; keep
+48dp.
+
+### Target structure (top → bottom)
+
+```
+AppTopBar("MLBB Plus")                     ← title only; drop the duplicated "{role} guide • Patch" subtitle
+┌ SetupCard (only while something is incomplete) ────────────────────────────────┐
+│ ⚠ overlay permission   "Needs 'Display over other apps'"        [Fix →]        │  checklist row
+│ ⚠ background start     "Allow background autostart"             [Fix →]        │  checklist row
+│ (all set → compact ✓ "Ready to launch" row, one line, no button)              │
+└────────────────────────────────────────────────────────────────────────────────┘
+PlanCard (hero)                            ← one card, one boundary level
+  "{Role} Guide"  [PATCH x.y]              ← single secondary line; stale-guide → inline Notice row
+  Position  [connected ButtonGroup: Roam|Jungle|Mid|Gold|EXP]   (selectableGroup, radio semantics)
+  Playstyle [connected ButtonGroup or horizontal FilterChip row, overflow-safe]
+  "{playstyle blurb}"  +  playstyle sentence (bodyMedium, width-capped)
+  WIN  row     /  AVOID row                ← icon + bold label + text; no tinted badge container
+  RECOMMENDED PICKS  (LazyRow, next chip peeks; "see all" when > N)
+  LOADOUT  two-column grid: Blessing · Emblem · Spells · Core items (icons where assets exist)
+GamePlan (section)
+  TLDR  (primaryContainer surface, at most 3 bullets)      ← visually distinct "read this first"
+  Phase accordions (timeline rail: clock range + step count), AnimatedVisibility expand
+  Common mistakes accordion
+Mechanics accordion (collapsed by default; keep)
+Sticky launch bar
+  ● Ready — Roam · Initiator        [ ▶ Launch Widget ]     ← one-line context + single primary action
+```
+
+### Workstream A — Information architecture & hierarchy
+
+- [ ] A1. Split `RolePanel` into `SetupCard` (install/permission/overlay state) and `PlanCard`
+      (title, badge line, selection, briefing). Move the permission/battery/overlay copy and the
+      autostart button out of the plan card.
+- [ ] A2. `SetupCard` renders one row per *unmet* item (`icon + short label + Fix`); hide the button
+      row once satisfied and collapse to a single green "Ready to launch" line when nothing is left.
+      Never hide an unmet permission or autostart warning (decision-critical — progressive disclosure
+      rule), only hide satisfied ones.
+- [ ] A3. Remove the top-bar subtitle duplication (`home_role_subtitle`); the card carries
+      "{Role} Guide" and the single patch line. Check `HomeScreenInputsTest` which asserts
+      `"Roam guide • Patch 9.9.9"` exists — update the assertion to the card title/line instead.
+- [ ] A4. Stabilise the sticky launch bar: append the current selection to the button context
+      ("Ready — Roam · Initiator" when granted; "Finish setup" when not) so the bar states what
+      will launch. Keep `home_launch_button` as the tag and keep `onLaunchWidget` wiring unchanged.
+      The bar must not obscure a focused/selected element at any scroll position (WCAG 2.4.11 Focus
+      Not Obscured, AA) and must accept the extra height at 200% text scaling (1.4.4) without
+      covering the last item of the scroll column — add bottom content padding equal to the bar height.
+- [ ] A5. Add a success snackbar after launch via the shell's `SnackbarHostState` plus an inline
+      state change ("Overlay is running"); snackbar has no action (auto-dismiss); do not move focus.
+
+### Workstream B — Selection controls (biggest tap-count win)
+
+- [ ] B1. Replace the Position `AppExposedDropdown` with a single-select connected group of
+      `ToggleButton`s (5 roles). Follow the official Compose connected-group sample: a `FlowRow`
+      with `Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)` and per-index shapes
+      from `ButtonGroupDefaults.connectedLeadingButtonShapes()` /
+      `connectedMiddleButtonShapes()` / `connectedTrailingButtonShapes()`; each
+      `ToggleButton(checked = …, onCheckedChange = …)` carries `Modifier.semantics { role =
+      Role.RadioButton }`, and the container carries `Modifier.selectableGroup()`.
+      Note the `ButtonGroup(...)` composable itself is the **standard** group (it animates width,
+      takes `clickableItem`/`customItem`, and only it has a built-in `overflowIndicator`); the
+      connected single-select pattern is the `FlowRow` + `ToggleButton` form, which wraps instead
+      of overflowing. Do not mix color styles inside a connected group (M3 guidelines).
+- [ ] B2. Do the same for Playstyle. Verified counts from `app/src/main/assets/guides`: 5 types
+      for exp, gold, jungle and mid; **6 for roam** — Roam exceeds the 5-item guidance that
+      connected groups inherit from the segmented button they replace. So: connected `ToggleButton`
+      row for roles with ≤5 types; for Roam (and any future >5 role) use a wrapping `FlowRow` of
+      single-select `FilterChip`s (selected state shows the checkmark, 48dp touch target is applied
+      by Compose). A wrapping `FilterChip` row for all roles is acceptable if localized labels run
+      long — record the choice.
+- [ ] B3. Delete the `HEADER_ROLE_SELECTOR_STACK_BREAKPOINT` `BoxWithConstraints` stack hack in
+      `HomeRoleSelectors`; `FlowRow` wraps on its own. Keep `HomeRoleSelectors` as the internal
+      composable entry point so tests stay scoped.
+- [ ] B4. Update `HomeRoleSelectorsTest` (`selectorsStackOnNarrowWindows` / `selectorsStaySideBySideWhenThereIsRoom`)
+      for the new layout — assert single-select semantics (selected role announced, one selected
+      item) rather than top-alignment. Keep test tags `home_role_dropdown` → rename to
+      `home_role_group`/`home_role_<role>` and update `AppRootClosedGateTest` (`home_role_dropdown`
+      is asserted at line ~132).
+- [ ] B5. Confirm selected-state contrast in light and dark themes: a checked `ToggleButton` signals
+      selection by fill + shape change (round pill → rounded square; no checkmark) — verify
+      gold-on-ink and deep-gold-on-cream read as "selected" without relying on color alone (bold
+      label, or the filled-tonal variant). Toggle button size default is 40dp tall; every button
+      must still expose a ≥48×48dp touch target (M3: XS/S groups add inner padding — don't strip
+      it).
+
+### Workstream C — Briefing & loadout
+
+- [ ] C1. Collapse the four-badge metadata row (`PATCH`, `TYPES`, `STEPS`, `UPDATED`) into one
+      `bodySmall` line under the card title. Move `TYPES`/`STEPS` counts into the playstyle group and
+      game-plan section subtitles where they are contextual. Keep the stale-guide warning as an
+      inline `Notice` row (warning icon + text + "Data status" link), not a badge.
+- [ ] C2. Merge the `"PERMISSION ON" / "SETUP NEEDED"` header badge into Workstream A's `SetupCard`
+      (it duplicates the setup rows).
+- [ ] C3. WIN/AVOID: keep icon + bold label + text; remove the tinted `AppStatusBadge` container so
+      color isn't used three ways for one line. Body text to `bodyMedium`.
+- [ ] C4. Recommended picks: convert the `Row(horizontalScroll)` to a `LazyRow` with a peek of the
+      next chip (content padding so the second chip is partially visible) and a "See all (n)" affordance
+      when `heroes.size > 3`. Remove per-chip border; keep `132dp`/`188dp` widths or move to fixed
+      `widthIn(min=…)`. Keep `home_pick_<id>` tags and the `home_tier_api_source` link contract
+      (`links.md §4` — the pointer appears only when a chip falls back to tier data).
+- [ ] C5. Loadout: render Blessing / Emblem / Spells / Core items as a two-column grid
+      (`Row` of two `Column`s or `FlowRow`) instead of four stacked label/value blocks; use the
+      bundled spell/item icons where a lookup exists in the snapshot, else text. Delete the inner
+      loadout `Surface` — rely on spacing + an inset divider, or a single `surfaceContainerLow`
+      panel with no border (one boundary level, not nested cards).
+
+### Workstream D — Game plan & disclosure
+
+- [ ] D1. Give TLDR its own visual container (`primaryContainer` / gold-tinted surface, no border)
+      so it reads as the "if you read one thing" summary; keep `home_guide_tldr` tag and the
+      ≤3-bullet derivation unchanged (`guideTldrBullets`).
+- [ ] D2. Add a timeline affordance to phase accordions: a left rail with clock range or numbered
+      phase marker, phase title (`titleSmall`), subtitle (`steps • time range`, e.g. "3 steps •
+      0:00–0:40"). Subtitles are load-bearing: with every phase collapsed by default (see resolved
+      question below), NN/g Mobile Accordions says the headers must carry enough real information to
+      work as a mini-IA preview, so no generic labels. Distinct icon/tint per phase group if data
+      allows (intro/early/mid/late). Do not auto-scroll an expanded accordion to the top of the
+      viewport — keep the tapped header in place (NN/g).
+- [ ] D3. Animate disclosure with `AnimatedVisibility(enter = expandVertically() + fadeIn(), exit =
+      shrinkVertically() + fadeOut())` inside `GuideAccordionCard` and `MechanicsCard` (keep
+      `rememberSaveable` state keys; keep the `stateDescription` "Expanded/Collapsed" semantics and
+      `home_guide_phase_<slug>_*` tags, which `GuideTimelineTest` asserts). Verify with the system
+      animator duration scale at 0 (reduced motion): the content must still appear/disappear
+      instantly (Compose honours the setting; confirm, don't assume).
+- [ ] D4. Rotate the chevron with `animateFloatAsState` alongside the expand so the two agree.
+- [ ] D5. Keep `GuideType.stepsByPhase()`, `guidePhaseSlug`, `guidePhaseSubtitle`, `guideTldrBullets`
+      pure helpers and their tests untouched — the overhaul is presentation only.
+- [ ] D6. Mechanics card: same accordion primitive as phases; keep `home_mechanics_toggle`, the
+      56dp header and the `rememberSaveable(guide.role)` key.
+
+### Workstream E — "Neat and clean" system pass
+
+- [ ] E1. **Spacing rhythm:** replace `Space6` and `Space10` usages in Home with 4/8/12; keep 4
+      (inside a text group), 8 (between controls), 12 (between rows in a card), 24 (between sections).
+      Consider adding `Space20` only if a 24 step is too large somewhere; do not add new stops.
+- [ ] E2. **Margins:** Home content margin 16dp compact, 24dp at medium (600–839dp) and expanded
+      (840dp+) — verified on M3 Breakpoints (compact 16dp; medium 24dp; expanded 24dp with a 24dp
+      pane spacer). Matches `AppDimens.ScreenMarginWide` (24dp). The earlier 32dp figure came from
+      the archived Material 2 layout page and is wrong for M3.
+- [ ] E3. **Card boundaries:** one boundary level only. Delete the `primary @35%` border on the plan
+      card and the 3dp gradient strip (pick at most one decoration, ideally neither); use
+      `outlineVariant` border or a `surfaceContainerLow`/`surfaceContainer` tonal split. Remove per-chip borders.
+- [ ] E4. **Type levels:** within a card use max three: `titleMedium` (card title) → `bodyMedium`
+      (content) → `bodySmall` (support). Reduce `labelSmall` uppercase eyebrows to where a title
+      doesn't already exist. Drop the card-title `primary` color (title in `onSurface`).
+- [ ] E5. **Gold = interactive:** reserve `primary` for buttons, selected states, links and the one
+      eyebrow accent. Recolor non-interactive titles/blurbs to `onSurface`/`onSurfaceVariant`.
+- [ ] E6. **Emphasis:** at most one emphasis tactic per element (size OR color OR weight). Remove the
+      double treatment on WIN/AVOID (done in C3) and on the patch badge.
+- [ ] E7. **Line length:** cap prose blocks at ~`640.dp` (`widthIn(max = 640.dp)`) inside the 960dp
+      container; allow the header/grids to use the full container width.
+- [ ] E8. **Copy trimming:** shorten the three setup paragraphs to ≤5-word labels on Home; full
+      sentences live on the setup screen. Ensure every literal currently hard-coded in
+      `HomeSections.kt`/`HomeScreen.kt` moves to `strings.xml`:
+      "PERMISSION ON", "SETUP NEEDED", "WIN", "AVOID", "RECOMMENDED PICKS", "RULES OF THUMB",
+      "VISION", "DECISION", "AVOID", the overlay/battery/overlay-idle sentences, "Expand/Collapse
+      mechanics" contentDescription, "Hide notes and rules", the phase subtitle's "step(s)",
+      "TLDR" usage if not already localized. Keep existing string keys where tests reference them.
+- [ ] E9. **Empty state:** missing guide (`home_missing_guide`) becomes a proper `EmptyState` block
+      (icon + what's missing + the overlay benefit list as 2–3 bullets), not a single sentence.
+- [ ] E10. **Text scaling:** remove `maxLines = 1` from the plan card title; allow 2 lines/ellipsis.
+      Verify all new controls at fontScale 1.3–2.0 (button-group labels can wrap to 2 lines or switch
+      to icon+label; chips must not clip).
+
+### Workstream F — Adaptive / large screens
+
+- [ ] F1. ≥840dp (expanded): two-pane Home — left primary pane (PlanCard + briefing), right
+      supporting pane (Game plan + Mechanics). Use `SupportingPaneScaffold` from
+      `androidx.compose.material3.adaptive:adaptive` + `adaptive-layout` (BOM 2026.11.01 maps these
+      to 1.3.0; add the dependency entries to `gradle/libs.versions.toml`) or a width-checked `Row`
+      with `weight`s if adding the dependency is out of scope now; record the choice. On
+      compact/medium keep a single column with supporting content below (the canonical
+      supporting-pane behavior: secondary content goes below on compact/medium, beside on expanded).
+- [ ] F2. ≥600dp: margins 24dp (not 32dp — see E2); keep `MaxContentWidth` 960dp. Fixed pane width
+      default per M3 expanded guidance is 360dp if a fixed-and-flexible split is chosen.
+- [ ] F3. Ensure the sticky launch bar stays pinned across both layouts and does not overlap the
+      rail or the right pane.
+
+### Workstream G — Accessibility & feedback
+
+- [ ] G1. Selection rows: `Modifier.selectableGroup()` on the container, `Role.RadioButton` per item,
+      `selectable(selected = …)` semantics — TalkBack announces "2 of 5".
+- [ ] G2. Accordion rows: keep `stateDescription`; ensure the whole header is one focusable node with
+      the chevron `contentDescription = null` (it is decorative once the row has state) or merged
+      semantics — one announcement, not two.
+- [ ] G3. Touch targets: every new chip/button ≥48×48dp (Compose expands button-group/chip touch areas;
+      verify with `minimumInteractiveComponentSize` where labels shrink). WCAG 2.5.8 Target Size
+      (Minimum) AA only requires 24×24 CSS px — 48dp is the stricter Android target deliberately kept.
+- [ ] G4. Contrast: check `warning` text on `surfaceContainer` and `primary` text on selected chip in
+      both light/dark; AA 4.5:1 body, 3:1 large text (1.4.3) and 3:1 for icons/borders/state graphics
+      (1.4.11 Non-text Contrast).
+- [ ] G5. Haptics: replace `HapticFeedbackType.LongPress` on the launch tap (a long-press signal on
+      a normal tap is semantically wrong). `HapticFeedbackType.Confirm` exists in Compose UI 1.8.0+
+      and is the right signal for a successful launch; `ToggleOn`/`ToggleOff`/`SegmentTick` suit
+      selection changes if a tick is wanted. Pair with the snackbar confirmation from A5 (announced
+      politely, no focus move).
+- [ ] G6. TalkBack spot-check: setup rows announce action ("Fix, button"), selection group announces
+      role + selected, accordions announce state, launch button announces label + any context line.
+- [ ] G7. Keep all existing test tags and update the ones renamed in B4 in tests only where the
+      semantics intentionally changed; do not silently change tags that automated tests or docs
+      (screens.md tag table) rely on without updating both.
+
+### Workstream H — Tests & documentation
+
+- [ ] H1. Update `HomeRoleSelectorsTest` (semantics/selection assertions; narrow-width stacking test
+      becomes wrap/overflow test or is removed with the breakpoint hack).
+- [ ] H2. Add tests: SetupCard hides satisfied rows / shows unmet rows; launch bar context line changes
+      with `overlayGranted`; WIN/AVOID rows render without badge container (text assertions);
+      TLDR card distinct; phase accordion expands with animation (state + body tag); missing-guide
+      empty state renders.
+- [ ] H3. Update `HomeScreenInputsTest` assertion for the removed subtitle if A3 lands; keep the
+      `home_tier_api_source` contract tests unchanged.
+- [ ] H4. `GuideTimelineTest` must keep passing unchanged (tags + expansion behavior preserved).
+- [ ] H5. Update `support/docs/main/screens.md` §3 to describe the new structure, tags, and the
+      compact/expanded layout; update the test-tag table (line ~166) and any tag renames.
+- [ ] H6. Run the CI verification tasks — `./gradlew :app:testDebugUnitTest :app:lintDebug` (the
+      exact `TASKS` in `.github/workflows/release.yml` line 312) — and confirm Compose
+      previews/screenshots if present are updated; do not commit generated artifacts.
+
+### Suggested landing order (slices, each independently shippable)
+
+| Slice | Contents | Risk | Notes |
+|---|---|---|---|
+| 1 | Workstream E on the existing structure: spacing stops, one boundary level, gold=interactive, type levels, line-length cap, strings extraction, copy trim | Low | Pure visual/token pass; no behavior change; tests mostly unaffected except text assertions |
+| 2 | Workstream A: SetupCard/PlanCard split, launch bar context, snackbar, empty state | Medium | Touches section composition and top-bar subtitle; update screens.md + HomeScreenInputsTest |
+| 3 | Workstream C: badge collapse, WIN/AVOID simplification, picks LazyRow, loadout grid | Medium | Tag-preserving; check links.md §4 contract |
+| 4 | Workstream B: connected ButtonGroup/single-select chips replacing dropdowns + selector tests | Medium-High | Semantics change; update AppRootClosedGateTest + HomeRoleSelectorsTest + docs tag table |
+| 5 | Workstreams D+G: accordion animation + timeline rail, a11y semantics, haptics, snackbar polish | Medium | Keep GuideTimelineTest green |
+| 6 | Workstream F: supporting-pane wide layout | Higher (dependency/layout) | Do last; decide adaptive dependency vs plain Row |
+
+### Definition of done
+
+- [ ] Home answers "set up? → plan? → launch" in that visual order; no single card contains setup
+      state and guide content together; satisfied setup rows are gone; unmet ones remain visible.
+- [ ] Role/playstyle are single-tap selectable with visible selected state and radio semantics.
+- [ ] ≤1 card boundary level per content group; no nested surfaces; gold used only for interaction.
+- [ ] ≤3 type sizes and ≤3 contrast levels inside any one card; prose capped at ~60 chars wide.
+- [ ] All Home literals are in `strings.xml`; no hard-coded English remains in HomeSections/HomeScreen.
+- [ ] Accordions animate; state keys and tags preserved; `GuideTimelineTest` passes.
+- [ ] Launch has inline + snackbar feedback; haptics corrected; TalkBack announces selection/state.
+- [ ] 840dp+ shows two-pane Home; 600dp+ uses widened margins.
+- [ ] `screens.md` §3 + tag table updated; new tests cover setup-card visibility, launch-bar context,
+      selection semantics, empty state; unit tests pass.
+- [ ] Manual check at fontScale 1.0/1.5/2.0 and light/dark, plus a blur test: only the plan block and
+      Launch button remain prominent.
+
+### Open questions for the owner
+
+- [x] **Resolved (2026-12-16, NN/g Mobile Accordions):** keep **all phases collapsed by default**.
+      NN/g frames accordions as a mini-IA that lets users see the structure before committing; an
+      all-collapsed start is defensible when the headers are informative. Applied as: D2 headers carry
+      real subtitles ("3 steps • 0:00–0:40"), D1's TLDR card gives the big-picture answer with no tap,
+      no auto-scroll of an expanded accordion, bodies kept short.
+- [ ] Should connected `ButtonGroup` be used for Position/Playstyle, or single-select `FilterChip`s
+      (chips wrap to multiple rows, which may suit long localized playstyle labels better)?
+- [ ] Wide layout: add `androidx.compose.material3.adaptive` (`SupportingPaneScaffold`) or keep a
+      lightweight `Row` with width checks? (Adds a dependency vs. a ~40-line composable.)
+- [ ] Keep the `PERMISSION ON`/`SETUP NEEDED` string keys for any tests/docs, or retire them with
+      the badge?

@@ -378,7 +378,9 @@
     <string name="account_error_recovery_unavailable">Could not send the reset link. Check your connection and try again.</string>
     <string name="account_error_confirmation_unavailable">Could not send the confirmation email. Check your connection and try again.</string>
     <string name="account_error_reset_unavailable">The password was saved, but the new session could not be confirmed. Sign in with your new password.</string>
-    <string name="account_error_reset_link_expired">That reset link can no longer be used. Request a new one and open it on this device.</string>
+    <string name="account_error_reset_link_expired">That link can no longer be used. Request a new email and open it on this device.</string>
+    <string name="account_error_confirm_link_expired">That confirmation link can no longer be used. Sign in and request a new confirmation email.</string>
+    <string name="account_error_confirm_link_unavailable">The email address was confirmed, but the session could not be started. Sign in with your password.</string>
     <string name="account_error_delete_unavailable">The account was not deleted. Nothing was removed. Check your connection and try again.</string>
     <string name="account_error_delete_unauthorized">The session is no longer valid, so the account was not deleted. Sign in again and retry.</string>
     <string name="access_forgot_password">Forgot password?</string>
@@ -403,6 +405,7 @@
     <string name="access_reset_password">New password</string>
     <string name="access_reset_save">Save new password</string>
     <string name="access_reset_saved">Password updated. Signing in…</string>
+    <string name="access_confirmed">Email address confirmed. Signing in…</string>
     <string name="access_need_help">Need help?</string>
     <string name="access_help_contact_title">Contact the app owner</string>
     <string name="access_help_contact_body">For help — or to ask for this account to be deleted before you are fully signed in — contact the app owner at:</string>
@@ -428,5 +431,4 @@
     <string name="settings_support_subject">MLBB Plus %1$s report</string>
     <string name="settings_support_template">Describe the problem above this line.\n\nApp version: %1$s\nAccess: %2$s</string>
 
-    <string name="access_test_phase_notice">Test phase: creating an account does not confirm your email address, and new accounts are approved automatically. Do not rely on this to identify who someone is.</string>
 </resources>

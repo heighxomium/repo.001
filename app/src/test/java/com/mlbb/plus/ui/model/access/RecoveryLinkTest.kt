@@ -29,6 +29,25 @@ class RecoveryLinkTest {
     }
 
     @Test
+    fun aConfirmationLinkIsToldApartFromAResetLinkByItsType() {
+        // GoTrue's implicit-flow /verify appends `type`; a sign-up confirmation arrives with
+        // type=signup on this same host and path, and the app signs in instead of asking for a
+        // new password. A recovery link, and one with no type at all, stay resets.
+        val confirmation = RecoveryLinks.parse(
+            "mlbbplus://auth/reset#access_token=$token&expires_in=3600&refresh_token=$refresh&token_type=bearer&type=signup"
+        )
+        assertEquals(RecoveryLink.Session(token, refresh, fromConfirmation = true), confirmation)
+
+        val recovery = RecoveryLinks.parse(
+            "mlbbplus://auth/reset#access_token=$token&refresh_token=$refresh&type=recovery"
+        )
+        assertEquals(RecoveryLink.Session(token, refresh, fromConfirmation = false), recovery)
+
+        val untyped = RecoveryLinks.parse("mlbbplus://auth/reset#access_token=$token&refresh_token=$refresh")
+        assertEquals(RecoveryLink.Session(token, refresh, fromConfirmation = false), untyped)
+    }
+
+    @Test
     fun aQueryStringIsAcceptedToo() {
         val link = RecoveryLinks.parse("mlbbplus://auth/reset?access_token=$token&refresh_token=$refresh")
         assertEquals(RecoveryLink.Session(token, refresh), link)

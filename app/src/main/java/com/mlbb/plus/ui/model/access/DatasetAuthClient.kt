@@ -6,6 +6,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 /** A live session as Supabase Auth reports it. */
 internal data class AuthSession(
@@ -69,9 +70,12 @@ internal interface DatasetAuthService {
 /**
  * Supabase GoTrue client for email/password only (contract §8.2).
  *
- * TEST PHASE: sign-up does not require an email confirmation link, so a returned session is
- * immediate. That is the temporary policy, not a verified identity; nothing in the UI may claim
- * an address was verified.
+ * Sign-up requires the emailed confirmation link (`mailer_autoconfirm` is off): a sign-up
+ * answered without a session is an account waiting on its address and maps to
+ * [AuthResult.EmailNotConfirmed]. Following the link lands on [recoveryRedirect] with
+ * `type=signup`, and the session it hands back is what signs the device in. The account is
+ * approved by the server only once the address is confirmed, so nothing in the UI may treat a
+ * session alone as proof of identity.
  *
  * Requests are `POST` JSON to two fixed paths, redirects disabled, bodies bounded, and messages
  * are generic: the client never distinguishes "no such user" from "wrong password", and never
@@ -122,7 +126,8 @@ internal class SupabaseAuthService(
 
     override fun resendConfirmation(email: String): AuthResult {
         val body = JSONObject().put("type", "signup").put("email", email).toString()
-        return accepted(send("POST", "$origin/auth/v1/resend", body))
+        val url = "$origin/auth/v1/resend?redirect_to=${URLEncoder.encode(recoveryRedirect, "UTF-8")}"
+        return accepted(send("POST", url, body))
     }
 
     override fun setPassword(accessToken: String, newPassword: String): AuthResult {
@@ -143,7 +148,11 @@ internal class SupabaseAuthService(
 
     private fun authenticate(url: String, email: String, password: String, signUp: Boolean): AuthResult {
         val body = JSONObject().put("email", email).put("password", password).toString()
-        return when (val outcome = send("POST", url, body)) {
+        // The confirmation mail must land on the same in-app URI as the reset link. Signup takes
+        // redirect_to only as a query parameter (a JSON body field is not read for signup/resend),
+        // and GoTrue checks it against the project's allow list.
+        val target = if (signUp) "$url?redirect_to=${URLEncoder.encode(recoveryRedirect, "UTF-8")}" else url
+        return when (val outcome = send("POST", target, body)) {
             is Outcome.Ok -> {
                 val session = parseSession(outcome.body)
                 // Several configurations answer 200 without a session when confirmation is

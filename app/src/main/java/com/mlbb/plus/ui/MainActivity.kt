@@ -48,8 +48,9 @@ class MainActivity : ComponentActivity() {
         // first frame instead of showing someone else's rebrand of MLBB Plus.
         com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
         val runtime = DatasetRuntime.get(applicationContext)
-        // A reset link that launched the app is read here, before the first frame, so the gate's
-        // first composition already knows a password is waiting to be chosen.
+        // A reset or confirmation link that launched the app is read here, before the first
+        // frame, so the gate's first composition already knows a password is waiting to be chosen
+        // or that a confirmation is being signed in.
         handleAccessLink(intent)
         snapshotGate = GameDataSnapshotGate { gameDataRepository.snapshot }
         // Collect the one merged access value here: the composition needs the current state, and
@@ -87,15 +88,16 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * A recovery link comes back as `mlbbplus://auth/reset#access_token=…`: a fragment, which the
-     * platform's URI routing never sees, so it is read here from the raw intent data. Only a link
-     * this app's own scheme can produce is handed on, and [DatasetRuntime.openRecoveryLink] treats
+     * An account link comes back as `mlbbplus://auth/reset#access_token=…`: a fragment, which the
+     * platform's URI routing never sees, so it is read here from the raw intent data. A reset link
+     * and a sign-up confirmation link share that shape and are told apart by `type`. Only a link
+     * this app's own scheme can produce is handed on, and [DatasetRuntime.openAccountLink] treats
      * anything unusable as a no-op, so no other URI can change account state.
      */
     private fun handleAccessLink(incoming: Intent?) {
         val data = incoming?.data ?: return
         if (!"mlbbplus".equals(data.scheme, ignoreCase = true)) return
-        DatasetRuntime.get(applicationContext).openRecoveryLink(data.toString())
+        DatasetRuntime.get(applicationContext).openAccountLink(data.toString())
         // Read once: a configuration change replays the Activity's intent, and re-reading it would
         // drop the user back into the reset card after they had already finished or left it.
         incoming.data = null

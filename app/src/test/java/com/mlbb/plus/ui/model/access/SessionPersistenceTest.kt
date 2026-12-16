@@ -89,6 +89,35 @@ class SessionPersistenceTest {
         assertTrue(store.saved.isEmpty())
     }
 
+    @Test
+    fun aConfirmationLinkSignsInWithTheSessionItHandsBack() {
+        val store = RecordingStore()
+        val manager = newManager(store)
+
+        manager.beginAccountLink(
+            RecoveryLink.Session("access-from-link", "refresh-from-link", fromConfirmation = true)
+        )
+        awaitUntil { manager.authState.value == AuthUiState.AwaitingApproval }
+        awaitUntil { store.saved.isNotEmpty() }
+
+        assertEquals(AccountUiState.Confirmed, manager.accountState.value)
+        assertEquals("user-1", store.saved.single().userId)
+    }
+
+    @Test
+    fun aResetLinkStillWaitsForANewPasswordInsteadOfSigningIn() {
+        val store = RecordingStore()
+        val manager = newManager(store)
+
+        manager.beginAccountLink(
+            RecoveryLink.Session("access-from-link", "refresh-from-link", fromConfirmation = false)
+        )
+        awaitUntil { manager.accountState.value == AccountUiState.AwaitingNewPassword }
+
+        assertEquals(AuthUiState.SignedOut, manager.authState.value)
+        assertTrue("a reset link must not adopt a session on its own", store.saved.isEmpty())
+    }
+
     // ---------------------------------------------------------------------------------------
     // Fixtures. The store is an interface so these tests can supply one; production is
     // SecureSessionStore, which needs the Android Keystore and a Context.

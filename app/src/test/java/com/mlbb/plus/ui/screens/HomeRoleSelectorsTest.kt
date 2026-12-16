@@ -85,14 +85,19 @@ class HomeRoleSelectorsTest {
      */
     @Test
     fun playstyleSegmentsWrapOnNarrowWindows() {
+        // Eight segments on a 200dp window cannot fit on one row even if every label measured
+        // zero width: their horizontal padding plus the gaps already exceed the width.
         setSelectors(
-            width = 320.dp,
-            typeIds = listOf("initiator", "tank", "marksman", "support")
+            width = 200.dp,
+            typeIds = listOf(
+                "initiator", "tank", "marksman", "support",
+                "healer", "roamer", "pusher", "split"
+            )
         )
 
         val first = composeRule.onNodeWithTag("home_playstyle_initiator")
             .fetchSemanticsNode().boundsInRoot
-        val last = composeRule.onNodeWithTag("home_playstyle_support")
+        val last = composeRule.onNodeWithTag("home_playstyle_split")
             .fetchSemanticsNode().boundsInRoot
         assertTrue("later segments should wrap below the first", last.top > first.top)
     }

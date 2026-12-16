@@ -941,13 +941,23 @@ internal fun GuideTimelineSection(guide: GuideFile?, guideType: GuideType?) {
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                    // Glyph and text stay separate nodes: the bullet is decoration, the bullet
+                    // text is the sentence a reader (and a test) quotes back.
                     bullets.forEach { bullet ->
-                        Text(
-                            text = stringResource(R.string.bullet_item, bullet),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.widthIn(max = HOME_PROSE_MAX_WIDTH)
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = bullet,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.widthIn(max = HOME_PROSE_MAX_WIDTH)
+                            )
+                        }
                     }
                 }
             }

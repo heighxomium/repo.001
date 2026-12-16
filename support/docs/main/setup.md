@@ -150,7 +150,7 @@ dashboard, never committed):
 |---|---|---|
 | `site_url` | any real page of the project (not `localhost`) | it is where links that are *not* on the allow list land |
 | `uri_allow_list` | `mlbbplus://auth/reset` | without it the redirect is refused and the email carries the fallback site URL |
-| SMTP (`smtp_host`, sender) | configured for the project | with no mailer, `/auth/v1/recover` accepts the request and no mail leaves; the app cannot see the difference |
+| SMTP (`smtp_host`, sender) | `smtp.gmail.com:587`, sender `heighxomium@gmail.com` (Google App Password in the dashboard only) | without a mailer, `/auth/v1/recover` accepts the request and no mail leaves; the app cannot see the difference |
 
 A custom URI scheme is readable by any app on the device that registers the same scheme. The tokens
 are short-lived and single-use, and the only thing they can do is set a password for the account the
@@ -181,11 +181,19 @@ without a session, becomes `AuthFailure.EMAIL_UNCONFIRMED`, and the gate then of
 confirmation email* (`POST /auth/v1/resend`). Sign-up and resend both send `redirect_to` as a query
 parameter so the mail carries the in-app URI.
 
-**Mail delivery is a prerequisite now.** With `smtp_host` unset the project uses Supabase's built-in
-mailer, which only delivers to addresses of organization team members and is capped at 2 emails per
-hour project-wide; any other address fails at sign-up with `email_address_not_authorized`. Configure
-custom SMTP (or the Send Email hook) before opening sign-up to anyone outside the team, and raise
-`rate_limit_email_sent` with it.
+**Mail delivery.** The project has custom SMTP on (`smtp.gmail.com:587`, sender
+`heighxomium@gmail.com`, a Google App Password held only in the dashboard), with
+`rate_limit_email_sent` at 20/hour — Gmail's personal ceiling is ~500/day, so treat it as
+development/low-volume sending rather than dependable production mail. Supabase's built-in mailer
+(`smtp_host` unset) delivers only to organization team-member addresses and is capped at 2
+emails/hour project-wide; any other address fails at sign-up with `email_address_not_authorized`.
+Never commit the App Password.
+
+**Google sign-in.** `external_google_enabled` is on with a Web OAuth client (see the root
+`todo.md` handoff for the Android implementation scope). Verify how the hosted project confirms
+the user on a Google sign-in before relying on the confirm-time trigger for it — GoTrue's source
+confirms a provider-verified email, but the live behavior has not been tested here. No Android
+client has been added yet, so no app build can complete the native ID-token flow.
 
 **Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
 (`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs

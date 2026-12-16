@@ -1357,6 +1357,31 @@ trigger on `auth.users` — is gone from the live project (`gtevquouqrbubcimpnmn
   `auth.users`; only `dataset_on_email_confirmed_approval` remains in `public` (no anon/authenticated
   EXECUTE); the existing approved account keeps its row and the unapproved account stays unapproved.
 
+### 2026-12-16 — Google sign-in enabled, Gmail SMTP configured (recheck)
+
+A read-only recheck of the live project (`gtevquouqrbubcimpnmn`) after the owner's cloud
+configuration:
+
+- **Auth:** `external_google_enabled=true` with a Web OAuth client
+  (`665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com`), secret stored,
+  `external_google_skip_nonce_check=false`, no `external_google_additional_client_ids` (no Android
+  client yet). `mailer_autoconfirm` still false; `rate_limit_email_sent` is now 20.
+- **SMTP:** `smtp_host=smtp.gmail.com`, `smtp_port=587`, `smtp_user`/`smtp_admin_email` =
+  `heighxomium@gmail.com`, `smtp_sender_name=MLBB Plus`, an App Password stored in the dashboard.
+  No delivery test has been run yet.
+- **Database unchanged:** migration list still ends at `20261216110352
+  dataset_email_confirmation_approval`; triggers `dataset_on_signup_confirmed` and
+  `dataset_on_email_confirmed` on `auth.users`; `dataset_on_email_confirmed_approval` is the only
+  `dataset_*` function in `public` (SECURITY DEFINER, `search_path=""`, no anon/authenticated
+  EXECUTE). No `pg_cron` extension, so storage retention (O.2) is still not scheduled.
+- **Edge functions:** `dataset-delivery` v7 ACTIVE, `account` v1, `repo001-webhook` v2.
+- **Approvals:** `ph.server@pm.me` approved; `heighxomium@gmail.com` confirmed but not approved;
+  no new users.
+- **Docs:** `setup.md` §7 SMTP row updated to the live configuration, the SMTP paragraph rewritten
+  as configured (with the Gmail ~500/day caveat) and a Google sign-in note added;
+  `todo.md` P1.03 custom-SMTP item closed with a delivery-test item added. The root `todo.md`
+  (Google sign-in handoff, from PR #167) carries the remaining Android scope.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

@@ -42,11 +42,15 @@ notice (`access_test_phase_notice`) and its test are removed.
 - [ ] write down the trusted approval and revocation process (who approves, on what evidence, how a
       revocation is issued and how quickly it takes effect) — approval is now "confirmed address"
       only, and revocation is still a manual row update;
-- [ ] configure custom SMTP (or the Send Email hook) **before** onboarding anyone outside the
-      organization team: with `smtp_host` unset the built-in mailer delivers only to team-member
-      addresses and is capped at 2 mails/hour, so every other sign-up fails with
-      `email_address_not_authorized`; then raise `rate_limit_email_sent`;
+- [x] configure custom SMTP before onboarding anyone outside the organization team — **done
+      2026-12-16**: Gmail SMTP (`smtp.gmail.com:587`, sender `heighxomium@gmail.com`, App Password
+      in the dashboard only) and `rate_limit_email_sent` raised to 20/hour. Gmail's personal
+      ceiling is ~500/day, so this is development/low-volume sending, not a production mail
+      service; a delivery test has not been run yet. Google sign-in is also enabled in the
+      project (Web OAuth client; no Android client yet — see root `todo.md`);
 - [ ] decide whether signup stays open at all once SMTP is on.
+- [ ] run one real delivery test: sign up with a non-team address, confirm the email arrives from
+      `heighxomium@gmail.com`, open the link, and verify the approval row appears only after.
 
 **Impact (before 2026-12-16).** While the test-phase policy was live, anyone who could create an
 account was authorised to the private delivery API, and with auto-confirmation on,

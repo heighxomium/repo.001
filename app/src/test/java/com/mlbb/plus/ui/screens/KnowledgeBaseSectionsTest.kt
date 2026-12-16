@@ -4,14 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.model.KnowledgeTable
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,18 +49,14 @@ class KnowledgeBaseSectionsTest {
             }
         }
 
-        val stacked = composeRule
-            .onAllNodesWithTag("kb_table_stacked", useUnmergedTree = true)
-            .fetchSemanticsNodes().isNotEmpty()
-        val wide = composeRule
-            .onAllNodesWithTag("kb_table_wide", useUnmergedTree = true)
-            .fetchSemanticsNodes().isNotEmpty()
-        assertTrue("stacked=$stacked wide=$wide", stacked && !wide)
+        composeRule.onNodeWithTag("kb_table_stacked", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("kb_table_wide", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag("kb_table_row_0", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithTag("kb_table_row_1", useUnmergedTree = true).assertExists()
-        // First cell is the card title; the rest are header-labelled lines.
+        // First cell is the card title; the rest are header-labelled lines, the label
+        // repeating on every row card (so "Turtle" matches once per row, not once total).
         composeRule.onNodeWithText("First spawn", useUnmergedTree = true).assertExists()
-        composeRule.onNodeWithText("Turtle", useUnmergedTree = true).assertExists()
+        composeRule.onAllNodesWithText("Turtle", useUnmergedTree = true).assertCountEquals(2)
         composeRule.onNodeWithText("2:00 mark", useUnmergedTree = true).assertExists()
     }
 

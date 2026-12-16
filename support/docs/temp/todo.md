@@ -8,7 +8,7 @@
 
 ### Outcome
 
-A new or casual player can tell what MLBB Plus does, choose a role, understand the next step, and launch the floating guide without first learning the app’s terminology. An experienced player can still reach the full matchup/build/strategy reference quickly. The screen should have a clear first action, not make every piece of guide data compete for attention.
+Home should be a **hybrid app overview and task launchpad**, not a screen dedicated only to the floating guide. A new or casual player should quickly understand what MLBB Plus offers and find a useful starting point across its main areas; a returning player should be able to resume a high-value task such as launching the floating guide. The guide remains an important Home module, but it should not crowd out the app’s other core destinations or make every feature equally prominent. Experienced players should still reach detailed reference content efficiently.
 
 This plan applies to the native Android app Home screen; web-homepage guidance below is used for its transferable hierarchy and simplicity principles, not as a prescription to copy a website layout.
 
@@ -25,7 +25,7 @@ The implementation and focused tests are present in `HomeScreen.kt`, `HomeSectio
 
 ### Working principles
 
-1. **One obvious next step:** make the most common first action visually dominant; preserve necessary role selection and the launch action without competing primary buttons.
+1. **One clear hierarchy, not one-purpose-only:** define one dominant action for the most common task while making a small number of secondary app areas easy to recognize. The overview may support multiple goals, but do not give every module equal visual weight.
 2. **Progressive, not hidden:** lead with the content needed for the common task; make further detail visible through clearly named controls. Don’t bury information people need on most visits.
 3. **Name the value behind a disclosure:** labels should preview the contents (for example, “Hero picks and build”), not use a vague “More.”
 4. **Use player language:** validate words such as “role,” “position,” “playstyle,” “build,” “blessing,” “emblem,” “overlay,” and “autostart” with players of different experience levels. Explain Android permissions in plain language when action is required.
@@ -36,11 +36,11 @@ The implementation and focused tests are present in `HomeScreen.kt`, `HomeSectio
 
 ### Phase A — Establish the actual top tasks and baseline
 
-- [ ] Review Home events and current code paths to list the real user tasks, not just the data the app can display. At minimum, investigate: first-time setup; selecting a role/playstyle; starting the guide; finding hero recommendations/build details; consulting in-game timings; and recovering from missing or stale guide data.
+- [ ] Review Home events and current code paths to list the real user tasks, not just the data the app can display. At minimum, investigate: first-time understanding of MLBB Plus; finding the main app areas; exploring heroes, items, or patch notes; selecting a role/playstyle; starting the guide; finding hero recommendations/build details; consulting in-game timings; and recovering from missing or stale guide data.
 - [ ] Use existing, appropriately collected feature-frequency data if available, but do not add telemetry just to justify hiding content. Pair any frequency signal with observation: repeated visits can mean strong demand or difficulty finding something. If no reliable data exists, base the first pass on moderated tasks and validate the split before release.
 - [ ] Identify what “home screen” means for this product: first install, every normal app launch, and return after using the overlay may have different needs. Define the default state and the state after the player has already chosen a role.
 - [ ] Capture the current Home screen at representative phone widths and text scales. Record which sections appear before the first scroll, the number of visible decision points, the vertical distance to each common action, and any repeated information.
-- [ ] Create a short baseline task script. Example tasks: “You want to start a guide for your lane”; “Find the recommended hero and build for this playstyle”; “Find what to do around the first Turtle”; “Enable the guide if setup is incomplete.” Do not teach the interface before the task.
+- [ ] Create a short baseline task script. Example tasks: “What can this app help you do?”; “Find the hero/item reference you need”; “You want to start a guide for your lane”; “Find the recommended hero and build for this playstyle”; “Find what to do around the first Turtle”; “Enable the guide if setup is incomplete.” Do not teach the interface before the task.
 - [ ] Recruit a small formative sample across two cohorts: people relatively new to MLBB Plus/MLBB and experienced MLBB Plus or guide users. Target 5–8 participants per cohort for an initial qualitative round if feasible; treat the result as directional, not statistically representative. Record experience level and device familiarity without collecting unnecessary personal data.
 - [ ] For each task, capture completion without help, time-to-completion, wrong turns/backtracks, whether the person understands the selected role/playstyle, and a simple post-task ease rating. Ask participants to explain what they expect each disclosure and launch action to do.
 - [ ] Agree on task success criteria **before** evaluating a revised screen. For a small formative round, a proposed directional bar is that at least 80% of each cohort completes each critical task without moderator help; nobody mistakes a setup action for starting the guide or vice versa; and detail-seeking participants can find the intended reference without hunting. Adjust the threshold to the actual sample size and report individual failures and cohort differences rather than presenting this as statistical proof.
@@ -50,23 +50,25 @@ The implementation and focused tests are present in `HomeScreen.kt`, `HomeSectio
 
 ### Phase B — Decide the first-screen hierarchy and content model
 
-- [ ] Map each Home element to one of: **must act now**, **useful summary**, **occasional reference**, **setup/recovery**, or **belongs elsewhere**. Include role/playstyle selection, guide freshness, setup requirements, hero recommendations, build/loadout, win/avoid conditions, timeline, mechanics, and the launch bar.
-- [ ] Decide whether Home’s first question is “Which role guide do you want?” or “Are you ready to launch your last selection?” Use task frequency and user research to choose; do not assume a one-size-fits-all answer. If a remembered selection is introduced, define how it is reset, persisted, and shown to be current before implementation.
+- [ ] Map each Home element to one of: **must act now**, **useful overview**, **occasional reference**, **setup/recovery**, or **belongs elsewhere**. Include the app’s main areas (floating guide, Heroes, Items, Patch Notes, Knowledge Base), current role/playstyle, guide freshness, setup requirements, build/strategy details, and launch action.
+- [ ] Define the hybrid information architecture: (1) a concise identity/value cue for first-time or returning users who need orientation; (2) a focused current-guide/launch module; and (3) a small, curated overview of the other core capabilities with useful descriptions or previews and direct routes to their destinations. Do not make a row of generic shortcuts that merely duplicates the existing bottom navigation/rail; each Home module should add context or reduce a real task path.
+- [ ] Decide the hierarchy between app discovery and guide launch using user research. Test first-use tasks (“What can this app do?” / “Where do I explore heroes?”) as well as returning-user tasks (“Launch my selected guide” / “Find the current patch notes”). Keep one dominant action for the most common task, with other useful destinations visually quieter but understandable.
+- [ ] Decide whether the guide module’s default question is “Which role guide do you want?” or “Are you ready to launch your last selection?” Use task frequency and user research to choose; do not assume a one-size-fits-all answer. If a remembered selection is introduced, define how it is reset, persisted, and shown to be current before implementation.
 - [ ] Evaluate moving the **persistent default role/playstyle for the floating guide** to Settings → Preferences → Floating guide. This is technically feasible: that existing Settings destination already owns floating-guide display mode, permission status, and guided setup. Distinguish a durable default from the per-match guide choice: if players change roles/playstyles frequently, requiring a trip into Settings could make the common launch task slower. Test this variant against the current Home selector before deciding.
   - If the preference moves, keep Home focused on the current selection and a clear launch action; provide a plainly labeled route to change the default, and define what happens when the selected role has no guide or its data is stale.
   - Move **configuration**, not the guide’s strategy/reference content. The win condition, hero picks, build, timeline, and mechanics describe how to play; they should remain in the Home/guide experience rather than being buried in Settings.
   - Define persistence, migration of the existing selection, app/overlay source of truth, reset behavior, and whether a session-specific override is supported. Add tests for setting the default, launching it, changing/resetting it, missing guides, and keeping the Home label in sync.
   - Acceptance: first-time and returning players can identify which guide will launch; changing a frequent per-match selection is no slower or less discoverable than before; deeper strategy remains reachable outside Settings.
-- [ ] Keep one primary action at a time. Check whether a persistent launch bar and in-card selection controls read as a coherent workflow or as multiple competing actions. The launch action must remain identifiable when setup is incomplete.
+- [ ] Give the Home one dominant action for the top task, while making the app’s other core areas recognizable as secondary paths. Check whether the persistent launch bar and in-card selection controls read as one coherent workflow; if guide launch is not the sole top task, compare a less dominant but still clear launch treatment. The launch action must remain identifiable when setup is incomplete.
 - [ ] Review the position/playstyle controls specifically: confirm that visible options, terminology, selected state, and number of rows are understandable at compact widths and large text. If they dominate the first viewport, test a compact selector that still previews the current choice and lets players change it in one clear action. Do not switch to a dropdown solely to save vertical space if it makes choices harder to discover.
-- [ ] Decide the minimum default summary. It should answer “what is this plan for?” in one or two short, plain-language sentences. Avoid repeating the same information in the role selector, card title, and launch status.
+- [ ] Decide the minimum overview copy. It should answer “what can I do with MLBB Plus?” briefly for new users, without becoming a marketing paragraph; the current-guide module can separately show a one-sentence plan preview. Avoid repeating the same information in the overview, role selector, card title, and launch status.
 - [ ] Audit metadata and alerts. Keep a stale/missing guide explanation actionable and understandable; show patch/update provenance at a quieter level when it is not required for the immediate decision.
 - [ ] Group related details by a player’s question. For example, selection and the quick plan together; hero picks/build under a clearly named plan-details disclosure; in-match timing and mechanics under a separate strategy entry. Keep the path to a common answer shallow.
 - [ ] Audit disclosure depth against actual tasks and frequency. The current pattern can create paths like Home → Full plan → See all picks and Home → During the match → phase/mechanics accordion. Check whether those are necessary; if people repeatedly need a detail, promote it or reduce a layer. Keep the common task path direct and avoid a third disclosure level unless task testing shows the staged sequence is necessary.
 - [ ] Verify that disclosure headers remain useful when collapsed: their title/subtitle should say what is inside, and their state should be exposed to TalkBack. Do not rely on chevrons or color alone.
 - [ ] Check for duplicate cards, repeated headings, redundant success states, and labels that merely restate the adjacent content. Prefer spacing/headings over another container when the visual grouping is already clear.
 
-**Deliverable:** a one-page Home content map and annotated compact/wide wireframes, including setup-needed, ready, no-guide, stale-guide, and long-text states.
+**Deliverable:** a one-page Home content map and annotated compact/wide wireframes showing the app overview, guide-launch module, existing navigation relationship, and content hierarchy, including first-use, setup-needed, ready, no-guide, stale-guide, and long-text states.
 
 ### Phase C — Copy and interaction refinement
 
@@ -98,8 +100,9 @@ The implementation and focused tests are present in `HomeScreen.kt`, `HomeSectio
 
 ### Home screen definition of done
 
-- [ ] A new/casual player can explain the app’s purpose and identify a sensible next action without a walkthrough.
-- [ ] The common role-to-launch task completes without assistance in the agreed usability sample; setup blockers are explicit and recoverable.
+- [ ] A new/casual player can explain what MLBB Plus does, name or find its main capabilities, and identify a sensible next action without a walkthrough.
+- [ ] The common guide-launch task completes without assistance in the agreed usability sample; setup blockers are explicit and recoverable.
+- [ ] Heroes, Items, Patch Notes and other validated core destinations are discoverable from the overview without duplicating navigation without purpose.
 - [ ] Optional strategy and build information is discoverable, clearly named, and does not dominate the default Home view.
 - [ ] Experienced players can reach commonly needed details efficiently; no frequent task has been buried based only on an “advanced” label.
 - [ ] No duplicated status, unexplained jargon, dead-end empty state, or visually competing primary action remains.

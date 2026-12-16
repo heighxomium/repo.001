@@ -296,10 +296,10 @@
     <string name="home_plan_stale">Guide is for %1$s, game data is %2$s</string>
     <string name="home_setup_title">Finish setup</string>
     <string name="home_setup_subtitle">Needed for the floating guide</string>
-    <string name="home_setup_overlay">Display over other apps</string>
-    <string name="home_setup_battery">Background autostart</string>
+    <string name="home_setup_overlay">Allow guide over your game</string>
+    <string name="home_setup_battery">Allow running in background</string>
     <string name="home_setup_fix">Fix</string>
-    <string name="home_setup_ready">Ready to launch</string>
+    <string name="home_setup_fix_named">Fix %1$s</string>
     <string name="home_win">WIN</string>
     <string name="home_avoid">AVOID</string>
     <string name="home_vision">VISION</string>

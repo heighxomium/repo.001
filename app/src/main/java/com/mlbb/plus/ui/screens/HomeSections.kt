@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -257,7 +258,8 @@ internal fun HomeSetupCard(
                     Text(
                         text = stringResource(R.string.home_setup_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() }
                     )
                     Text(
                         text = stringResource(R.string.home_setup_subtitle),
@@ -328,7 +330,14 @@ private fun HomeSetupRow(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
-        AppTextButton(onClick = onAction) {
+        val fixContentDescription = stringResource(
+            R.string.home_setup_fix_named,
+            stringResource(labelRes)
+        )
+        AppTextButton(
+            onClick = onAction,
+            modifier = Modifier.semantics { contentDescription = fixContentDescription }
+        ) {
             Text(
                 text = stringResource(R.string.home_setup_fix),
                 style = MaterialTheme.typography.labelLarge,
@@ -362,7 +371,7 @@ internal fun HomePlanCard(
     modifier: Modifier = Modifier
 ) {
     val guidePatch = guide?.patch?.substringBefore("-")?.ifBlank { livePatch } ?: livePatch
-    val guideStale = guide != null && guide.patch.isNotBlank() &&
+    val guideStale = guide != null && guide.patch.isNotBlank() && livePatch.isNotBlank() &&
         guide.patch.substringBefore("-") != livePatch
 
     Surface(
@@ -382,7 +391,8 @@ internal fun HomePlanCard(
                     color = MaterialTheme.colorScheme.onSurface,
                     // Two lines, never one: a long role name at 200% text must wrap, not truncate.
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                     Text(
@@ -458,7 +468,8 @@ internal fun HomePlanCard(
                             guideType = guideType,
                             heroesById = heroesById,
                             onHeroClick = onHeroClick,
-                            onOpenDataStatus = onOpenDataStatus
+                            onOpenDataStatus = onOpenDataStatus,
+                            roleKey = guide.role
                         )
                     }
                 }
@@ -592,7 +603,8 @@ internal fun GuideTypeBriefing(
     guideType: GuideType,
     heroesById: Map<Int, Hero>,
     onHeroClick: (Int) -> Unit,
-    onOpenDataStatus: () -> Unit = {}
+    onOpenDataStatus: () -> Unit = {},
+    roleKey: String = ""
 ) {
     val ext = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
@@ -615,7 +627,8 @@ internal fun GuideTypeBriefing(
                 guideType = guideType,
                 heroesById = heroesById,
                 onHeroClick = onHeroClick,
-                onOpenDataStatus = onOpenDataStatus
+                onOpenDataStatus = onOpenDataStatus,
+                roleKey = roleKey
             )
         }
 
@@ -724,9 +737,11 @@ private fun RecommendedPicks(
     guideType: GuideType,
     heroesById: Map<Int, Hero>,
     onHeroClick: (Int) -> Unit,
-    onOpenDataStatus: () -> Unit
+    onOpenDataStatus: () -> Unit,
+    roleKey: String
 ) {
-    var showAll by rememberSaveable(guideType.id) { mutableStateOf(false) }
+    // Key by role and type id: roles such as Mid and Roam share playstyle ids (e.g. "control").
+    var showAll by rememberSaveable("$roleKey:${guideType.id}") { mutableStateOf(false) }
     val showsATier = guideType.heroes.any { pick ->
         pick.note.isBlank() && pick.heroId?.let { id -> heroesById[id] } != null
     }
@@ -887,6 +902,10 @@ internal fun MechanicsCard(guide: GuideFile, role: String, livePatch: String) {
     }
 }
 
+internal fun hasHomeStrategy(guide: GuideFile?, guideType: GuideType?): Boolean =
+    guideType?.steps?.isNotEmpty() == true ||
+        guide?.let { it.mechanics.isNotEmpty() || it.globalRules.isNotEmpty() } == true
+
 /**
  * One optional entry point for the longer in-game reference. The collapsed Home view stays focused
  * on choosing a role and launching; experienced players can open this for the timeline and notes.
@@ -900,7 +919,7 @@ internal fun HomeStrategyDisclosure(
 ) {
     val hasTimeline = guideType?.steps?.isNotEmpty() == true
     val hasMechanics = guide?.let { it.mechanics.isNotEmpty() || it.globalRules.isNotEmpty() } == true
-    if (!hasTimeline && !hasMechanics) return
+    if (!hasHomeStrategy(guide, guideType)) return
 
     HomeDisclosureCard(
         title = stringResource(R.string.home_strategy_title),

@@ -73,7 +73,8 @@ class HomeScreenInputsTest {
         composeRule.onNodeWithText("Initiator").assertExists()
         composeRule.onNodeWithTag("home_pick_993").assertDoesNotExist()
 
-        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("home_pick_993").assertExists()
     }
 
@@ -85,7 +86,8 @@ class HomeScreenInputsTest {
     @Test
     fun aPickThatFallsBackToItsTierLinksToTheConsolidatedCredit() {
         setHome(HeroPick(name = hero.name, heroId = hero.id))
-        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
 
         // performClick injects a tap at the node's coordinates and does not scroll, so a link
         // this far down Home's column has to be scrolled to first or the tap lands outside the
@@ -105,6 +107,8 @@ class HomeScreenInputsTest {
     @Test
     fun aPickWithItsOwnGuideNoteShowsNoApiSourceLink() {
         setHome(HeroPick(name = hero.name, heroId = hero.id, note = "Still top EXP after the 2.2.23 nerf"))
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("home_pick_993").assertExists()
         composeRule.onNodeWithTag("home_tier_api_source").assertDoesNotExist()
@@ -114,6 +118,8 @@ class HomeScreenInputsTest {
     @Test
     fun anUnmatchedPickShowsNoApiSourceLink() {
         setHome(HeroPick(name = "Unmatched pick"))
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("home_tier_api_source").assertDoesNotExist()
     }

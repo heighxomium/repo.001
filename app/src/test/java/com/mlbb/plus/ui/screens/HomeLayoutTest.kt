@@ -4,9 +4,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +26,8 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroPick
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,6 +144,25 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun setupCardExposesHeadingAndDistinctFixLabels() {
+        setContent {
+            HomeSetupCard(
+                overlayGranted = false,
+                batteryUnrestricted = false,
+                onLaunchWidget = {},
+                onBackgroundStartReturned = {}
+            )
+        }
+
+        assertTrue(
+            composeRule.onNodeWithText("Finish setup")
+                .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
+        )
+        composeRule.onNodeWithContentDescription("Fix Allow guide over your game").assertExists()
+        composeRule.onNodeWithContentDescription("Fix Allow running in background").assertExists()
+    }
+
+    @Test
     fun launchBarNamesWhatWillLaunch() {
         var launches = 0
         setContent {
@@ -151,6 +178,21 @@ class HomeLayoutTest {
         composeRule.onNodeWithText("Ready — Roam · Initiator").assertExists()
         composeRule.onNodeWithTag("home_launch_button").performClick()
         assertEquals(1, launches)
+    }
+
+    @Test
+    fun launchBarWithoutTypeLabelNamesTheRoleAlone() {
+        setContent {
+            HomeLaunchBar(
+                overlayGranted = true,
+                overlayRunning = false,
+                selectedRole = "Roam",
+                typeLabel = "",
+                onLaunchWidget = {}
+            )
+        }
+
+        composeRule.onNodeWithText("Ready — Roam").assertExists()
     }
 
     @Test
@@ -211,16 +253,134 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun blankLivePatchDoesNotFlagTheGuideAsStale() {
+        setPlanCard(guideFile = guide, livePatch = "")
+
+        composeRule.onNodeWithTag("home_guide_stale_notice").assertDoesNotExist()
+    }
+
+    @Test
     fun planKeepsCompetitiveDetailsBehindAnExplicitDisclosure() {
         setPlanCard(guideFile = guide)
 
-        composeRule.onNodeWithTag("home_plan_details_toggle").assertExists()
+        assertTrue(
+            composeRule.onNodeWithText("Roam Guide")
+                .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
+        )
+        val toggle = composeRule.onNodeWithTag("home_plan_details_toggle")
+        toggle.assertExists()
+        assertEquals(
+            Role.Button,
+            toggle.fetchSemanticsNode().config[SemanticsProperties.Role]
+        )
+        assertEquals(
+            "Collapsed",
+            toggle.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        )
         composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
         composeRule.onNodeWithText("RECOMMENDED PICKS").assertDoesNotExist()
 
-        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
+        toggle.performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(
+            "Expanded",
+            composeRule.onNodeWithTag("home_plan_details_toggle")
+                .fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        )
         composeRule.onNodeWithTag("home_plan_details_body").assertExists()
         composeRule.onNodeWithText("RECOMMENDED PICKS").assertExists()
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(
+            "Collapsed",
+            composeRule.onNodeWithTag("home_plan_details_toggle")
+                .fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        )
+        composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
+    }
+
+    @Test
+    fun strategyDisclosureRevealsAndCollapsesAndOmitsWhenEmpty() {
+        val emptyGuide = guide.copy(
+            mechanics = emptyList(),
+            globalRules = emptyList(),
+            types = listOf(type.copy(steps = emptyList()))
+        )
+        assertFalse(hasHomeStrategy(emptyGuide, emptyGuide.types.first()))
+        assertTrue(hasHomeStrategy(guide, type))
+
+        val steppedType = type.copy(
+            steps = listOf(
+                GuideTimelineStep(
+                    startSeconds = 0,
+                    timeLabel = "0:00-0:40",
+                    phase = "Early",
+                    description = "Cover the buff"
+                )
+            )
+        )
+        setContent {
+            HomeStrategyDisclosure(
+                guide = guide.copy(types = listOf(steppedType)),
+                guideType = steppedType,
+                role = "Roam",
+                livePatch = "9.9.9"
+            )
+        }
+
+        composeRule.onNodeWithTag("home_strategy_details_toggle").assertExists()
+        composeRule.onNodeWithTag("home_strategy_details_body").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("home_strategy_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_strategy_details_body").assertExists()
+
+        composeRule.onNodeWithTag("home_strategy_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_strategy_details_body").assertDoesNotExist()
+    }
+
+    @Test
+    fun switchingRolesWithSharedPlaystyleIdDoesNotLeakExpandedState() {
+        val sharedType = type.copy(id = "control", label = "Control - Zone objectives")
+        val roamGuide = guide.copy(role = "Roam", types = listOf(sharedType))
+        val midGuide = guide.copy(role = "Mid", types = listOf(sharedType))
+        var current by mutableStateOf(roamGuide)
+
+        setContent {
+            HomePlanCard(
+                selectedRole = current.role,
+                selectedRoleType = sharedType.id,
+                roles = listOf("Roam", "Mid"),
+                typeIds = listOf(sharedType.id),
+                guide = current,
+                guideType = sharedType,
+                livePatch = "9.9.9",
+                heroesById = heroesById,
+                onRoleChange = {},
+                onRoleTypeChange = {},
+                onHeroClick = {},
+                onOpenDataStatus = {}
+            )
+        }
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_picks_see_all")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_pick_4").assertExists()
+
+        // Mid also has a "control" playstyle; neither disclosure should carry Roam's open state.
+        composeRule.runOnIdle { current = midGuide }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("See all 4").assertExists()
     }
 
     @Test

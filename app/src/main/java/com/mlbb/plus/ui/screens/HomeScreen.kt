@@ -91,7 +91,7 @@ fun HomeScreen(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            val twoPane = maxWidth >= HOME_TWO_PANE_BREAKPOINT && guide != null
+            val twoPane = maxWidth >= HOME_TWO_PANE_BREAKPOINT && hasHomeStrategy(guide, guideType)
             val margin = if (maxWidth >= HOME_WIDE_MARGIN_BREAKPOINT) {
                 AppDimens.ScreenMarginWide
             } else {

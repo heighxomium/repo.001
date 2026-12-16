@@ -211,18 +211,18 @@ to documents that exist: the overlay-monospace note to `MLBBPlusTheme.kt` and `s
 
 | # | Defect, as the code has it | Fix | Where |
 |---|---|---|---|
-| 1 | Detail tabs scroll away: `PrimaryTabRow` sits inside the scrolling column, and there is no `stickyHeader` anywhere in the UI | convert both detail bodies to `LazyColumn` and pin the tab row with `stickyHeader`; the tab index is already `rememberSaveable` | `HeroDetailScreen.kt:206`, `ItemDetailScreen.kt:196` |
+| 1 | Detail tabs scroll away: `PrimaryTabRow` sits inside the scrolling column, and there is no `stickyHeader` anywhere in the UI | convert both detail bodies to `LazyColumn` and pin the tab row with `stickyHeader`; the tab index is already `rememberSaveable` — **verified on device 2026-12-15** (timed task *find Masha's EXP build* re-recorded) | `HeroDetailScreen.kt:206`, `ItemDetailScreen.kt:196` |
 | 2 | Tab labels cut mid-word: fixed 4-tab row at ~82dp/tab, `Build Path` and `Hero Links` need ~70dp at 14sp minus 32dp of padding, `maxLines = 1` | shorten the two long labels (`Build`, `Synergy`), keep `maxLines = 1` with an explicit ellipsis, and move to a scrollable tab row the moment a fifth tab appears | `strings.xml:55,57`, both detail screens |
 | 3 | 4-column grid truncating names: `Adaptive(72.dp)` yields 4 columns at 360dp, tiles are 76dp with a 12sp single-line name and an 11sp win rate | `Adaptive(104.dp)` (3 columns), name at `maxLines = 2`, keep the 11sp number; same change for items | `HeroesScreen.kt:419`, `ItemsScreen.kt:370`, `HeroesListSections.kt:200-240` |
 | 4 | The test-phase notice is the smallest text on the lock screen: `labelSmall`, tracked, `onSurfaceVariant` — and it is the disclosure that signup proves nothing about identity | `bodyMedium` on `onSurface` with the warning icon; same tag, so the existing test still finds it | `AccessGateScreen.kt:687` |
 | 5 | Two signals during an access check: the status card offers Retry for every phase that is not APPROVED (CHECKING included) while a second card shows a spinner | Retry only for DENIED and UNAVAILABLE; drop the separate working card, since the submit button already renders its own spinner | `AccessGateScreen.kt:246-256,502` |
 | 6 | Delete account wears the gold primary: the component set has no destructive variant, so the action that cannot be undone looks like the one that updates datasets | new destructive button (red outline or red label, never a gold fill, per the one-primary rule), keep the existing two-step confirm | `SettingsSections.kt:475`, `AppComponents.kt` |
-| 7 | The login form does not follow the keyboard: the screen scrolls, but with `enableEdgeToEdge()` and `adjustResize` nothing pads for the IME or brings the focused field into view, which is what the reported ghost and clip look like | `imePadding()` on the scroll container plus a bring-into-view request on the focused field; verify on a device, because this one cannot be proven in Robolectric | `AccessGateScreen.kt:164-178` |
+| 7 | The login form does not follow the keyboard: the screen scrolls, but with `enableEdgeToEdge()` and `adjustResize` nothing pads for the IME or brings the focused field into view, which is what the reported ghost and clip look like | `imePadding()` on the scroll container plus a bring-into-view request on the focused field — **verified on a device 2026-12-15** (this one cannot be proven in Robolectric) | `AccessGateScreen.kt:164-178` |
 
-**Status: implemented (2026-12-15)** — all seven fixes above, with the CHECKING-retry access
-test rewritten, a short-tab-labels test, and a destructive-button semantics test. Two proofs remain
-outstanding and need a device: #7's keyboard behavior (cannot be proven in Robolectric) and the
-timed re-recording of *find Masha's EXP build*.
+**Status: implemented and verified (2026-12-15)** — all seven fixes above, with the CHECKING-retry
+access test rewritten, a short-tab-labels test, and a destructive-button semantics test. The two
+device-only proofs passed on-device the same day: #1's sticky tabs (including the timed re-recording
+of *find Masha's EXP build*) and #7's keyboard behavior, which cannot be proven in Robolectric.
 
 ### Phase 2 — structure, in two PRs
 

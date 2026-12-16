@@ -94,9 +94,11 @@ class AppRootClosedGateTest {
             composeRule.onNodeWithTag(tab.testTag).assertDoesNotExist()
         }
         // The surfaces Settings used to carry for a locked-out account live on the gate itself:
-        // sign-out (already there), the two-step delete card, and one help line.
+        // sign-out (already there) and one help line. There is deliberately no delete card on
+        // the gate (owner decision) — deletion lives on the Account destination after a full
+        // sign-in, and the help dialog carries the owner's contact details meanwhile.
         composeRule.onNodeWithTag(AccessGateTags.SIGN_OUT).assertExists()
-        composeRule.onNodeWithTag("settings_delete_account").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
         composeRule.onNodeWithTag(AccessGateTags.HELP).performScrollTo().assertIsDisplayed()
     }
 

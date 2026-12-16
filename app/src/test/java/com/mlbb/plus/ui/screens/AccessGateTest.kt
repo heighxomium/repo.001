@@ -340,9 +340,8 @@ class AccessGateTest {
 
     @Test
     fun aDeletionFailureIsNotExplainedOnASignedOutGate() {
-        // A signed-out device has no account to delete, so the gate offers no delete card and
-        // does not report on one. (A signed-in locked device does take the action here, and its
-        // failure is reported by the card itself — see below.)
+        // There is no delete card on the gate at all (owner decision — see the signed-in tests
+        // below), so no deletion outcome is reported here, signed-out or signed-in.
         setGate(
             signedOut,
             account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
@@ -355,18 +354,36 @@ class AccessGateTest {
     @Test
     fun aSignedOutGateStillOffersOneHelpLine() {
         // Closed gate: there is no Settings tab to ask for help from while locked, including for
-        // someone who cannot sign in at all. One line opens the same support report Settings
-        // offers; the deletion card above deliberately does not appear without an account.
+        // someone who cannot sign in at all. One line opens the help/contact dialog; there is
+        // deliberately no delete card on this gate at all.
         setGate(signedOut)
         composeRule.onNodeWithTag(AccessGateTags.HELP).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Need help?", substring = true, useUnmergedTree = true).assertExists()
     }
 
     @Test
-    fun aSignedInLockedGateCarriesTheSameTwoStepDeleteFlowAsSettings() {
-        // A denied (never-approved) account has no Settings tab under the closed gate, so its
-        // only way to delete itself is this card — the same confirm-then-delete flow, with the
-        // same tags, that `AccountSectionTest` pins on Settings.
+    fun aCheckingGateOffersNoDeleteCard() {
+        // The screenshot case: a stored session being revalidated (CHECKING, signed in, server
+        // has not answered yet). Deletion lives on the Account destination after a full
+        // sign-in, so no phase of this gate offers it — not even mid-check.
+        var deleted = 0
+        setGate(
+            DatasetAccessUiState(
+                phase = DatasetAccessUiState.Phase.CHECKING,
+                signedIn = true
+            ),
+            accountActions = AccountActions(deleteAccount = { deleted++ })
+        )
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_delete_account_confirm").assertDoesNotExist()
+        composeRule.onNodeWithTag(AccessGateTags.HELP).performScrollTo().assertIsDisplayed()
+        assertEquals(0, deleted)
+    }
+
+    @Test
+    fun aSignedInLockedGateOffersNoDeleteCard() {
+        // Owner decision, denied flavour: a not-yet-fully-signed-in account asks the owner to
+        // delete it via the help dialog instead. The delete action is never wired up here.
         var deleted = 0
         setGate(
             DatasetAccessUiState(
@@ -375,19 +392,40 @@ class AccessGateTest {
             ),
             accountActions = AccountActions(deleteAccount = { deleted++ })
         )
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
         composeRule.onNodeWithTag("settings_delete_account_confirm").assertDoesNotExist()
-        composeRule.onNodeWithTag("settings_delete_account").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(AccessGateTags.HELP).performScrollTo().assertIsDisplayed()
         assertEquals(0, deleted)
-        composeRule.onNodeWithTag("settings_delete_account_confirm").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("settings_delete_account_cancel").performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertEquals(0, deleted)
-        composeRule.onNodeWithTag("settings_delete_account").assertExists()
     }
 
     @Test
-    fun aSignedInGateReportsItsOwnDeletionFailureOnTheCard() {
+    fun theHelpLineOpensAContactDialogShowingTheOwnerAddress() {
+        // The not-fully-signed-in deletion route: tapping "Need help?" opens a dialog naming
+        // the owner's contact address, with the diagnostics report still one tap away inside
+        // it, and Close dismisses it back to the gate.
+        setGate(
+            DatasetAccessUiState(
+                phase = DatasetAccessUiState.Phase.DENIED,
+                signedIn = true
+            )
+        )
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
+        composeRule.onNodeWithTag(AccessGateTags.HELP).performScrollTo().performClick()
+        composeRule.onNodeWithTag(AccessGateTags.HELP_DIALOG).assertIsDisplayed()
+        composeRule.onNodeWithTag(AccessGateTags.HELP_CONTACT_EMAIL).assertIsDisplayed()
+        composeRule.onNodeWithText("github@1.cloudns.nz", substring = true, useUnmergedTree = true)
+            .assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.HELP_EMAIL).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.HELP_DIAGNOSTICS).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.HELP_CLOSE).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(AccessGateTags.HELP_DIALOG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSignedInGateDoesNotExplainADeletionFailureEither() {
+        // No delete card on the gate, so no deletion outcome is explained here either; the
+        // Account destination's card is the only surface that reports one.
         setGate(
             DatasetAccessUiState(
                 phase = DatasetAccessUiState.Phase.DENIED,
@@ -395,8 +433,8 @@ class AccessGateTest {
             ),
             account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
         )
-        composeRule.onNodeWithTag("settings_delete_account").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
         composeRule.onNodeWithText("The account was not deleted", substring = true, useUnmergedTree = true)
-            .assertExists()
+            .assertDoesNotExist()
     }
 }

@@ -64,7 +64,9 @@ class AccessGatingTest {
         // versions, the download log, per-file diagnostics); the other subscreens and
         // the account destination carry preferences, permission status or identity,
         // which stay reachable while locked — a denied account must still be able to
-        // sign out or delete itself from there.
+        // sign out from there. (Deletion is no longer part of that rationale: it needs
+        // a full sign-in and lives behind approval; the gate routes deletion requests
+        // to the owner's contact details instead.)
         assertTrue(isProtectedRoute(AppRoute.SettingsDatasetsRoute))
         assertFalse(isProtectedRoute(AppRoute.SettingsFloatingGuideRoute))
         assertFalse(isProtectedRoute(AppRoute.SettingsSecurityRoute))

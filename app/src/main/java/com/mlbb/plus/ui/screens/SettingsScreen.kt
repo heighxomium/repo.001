@@ -395,7 +395,7 @@ private fun SettingsContent(
                 DatasetUpdateCard()
             }
 
-            SectionLabel("ADVANCED")
+            SectionLabel(stringResource(R.string.settings_advanced_label))
             SettingsAdvancedSection(
                 report = integrityReport,
                 running = integrityRunning,

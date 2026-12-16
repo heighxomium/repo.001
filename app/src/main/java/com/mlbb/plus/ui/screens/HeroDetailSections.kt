@@ -374,11 +374,11 @@ internal fun HeroTldrCard(hero: Hero) {
     val bullets = heroTldrBullets(hero)
     if (bullets.isEmpty()) return
     AppCard(modifier = Modifier.testTag("hero_tldr_card")) {
-        SectionHeader(title = "TLDR")
+        SectionHeader(title = stringResource(R.string.summary_tldr))
         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
             bullets.forEach { bullet ->
                 Text(
-                    text = "• $bullet",
+                    text = stringResource(R.string.bullet_item, bullet),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )

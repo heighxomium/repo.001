@@ -179,9 +179,9 @@ fun HeroDetailScreen(
                         // header exists for. Rank and low-sample flags stay as small chips.
                         SummaryStatsRow(
                             stats = listOf(
-                                "WIN RATE" to "${"%.1f".format(hero.winRate * 100)}%",
-                                "PICK RATE" to "${"%.1f".format(hero.pickRate * 100)}%",
-                                "BAN RATE" to "${"%.1f".format(hero.banRate * 100)}%"
+                                stringResource(R.string.hero_stat_win_label) to "${"%.1f".format(hero.winRate * 100)}%",
+                                stringResource(R.string.hero_stat_pick_label) to "${"%.1f".format(hero.pickRate * 100)}%",
+                                stringResource(R.string.hero_stat_ban_label) to "${"%.1f".format(hero.banRate * 100)}%"
                             ),
                             testTag = "hero_summary_stats"
                         )

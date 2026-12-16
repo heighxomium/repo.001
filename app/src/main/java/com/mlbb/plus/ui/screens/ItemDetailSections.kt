@@ -382,11 +382,11 @@ internal fun ItemTldrCard(item: Item, buildWinRate: Float?, buildCount: Int) {
     val bullets = itemTldrBullets(item, buildWinRate, buildCount)
     if (bullets.isEmpty()) return
     AppCard(modifier = Modifier.testTag("item_tldr_card")) {
-        SectionHeader(title = "TLDR")
+        SectionHeader(title = stringResource(R.string.summary_tldr))
         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
             bullets.forEach { bullet ->
                 Text(
-                    text = "• $bullet",
+                    text = stringResource(R.string.bullet_item, bullet),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )

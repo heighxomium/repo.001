@@ -457,7 +457,10 @@ private fun PatchCard(
             }
             AppIcon(
                 icon = AppIcons.ChevronDown,
-                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                contentDescription = stringResource(
+                    if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
+                    title
+                ),
                 tint = MaterialTheme.colorScheme.primary,
                 size = AppDimens.IconSizeSmall,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }

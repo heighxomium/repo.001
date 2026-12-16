@@ -574,8 +574,8 @@ internal fun SettingsAdvancedSection(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     CollapsibleSettingsCard(
-        title = "Advanced",
-        subtitle = "Download log and integrity detail for troubleshooting.",
+        title = stringResource(R.string.settings_advanced_title),
+        subtitle = stringResource(R.string.settings_advanced_subtitle),
         icon = AppIcons.Sliders,
         tint = AppTheme.colors.info,
         expanded = expanded,
@@ -588,7 +588,7 @@ internal fun SettingsAdvancedSection(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
-                text = "INTEGRITY DETAIL",
+                text = stringResource(R.string.settings_advanced_integrity_detail),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -603,13 +604,13 @@ internal fun GuideTimelineSection(guide: GuideFile?, guideType: GuideType?) {
     if (guideType == null || guideType.steps.isEmpty()) return
     val roleKey = guide?.role.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
-        SectionHeader(title = "GAME PLAN")
+        SectionHeader(title = stringResource(R.string.home_guide_game_plan))
 
         val bullets = guideTldrBullets(guide, guideType)
         if (bullets.isNotEmpty()) {
             AppCard(modifier = Modifier.testTag("home_guide_tldr")) {
                 Text(
-                    text = "TLDR",
+                    text = stringResource(R.string.summary_tldr),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -653,7 +654,7 @@ internal fun GuideTimelineSection(guide: GuideFile?, guideType: GuideType?) {
         if (donts.isNotEmpty()) {
             GuideAccordionCard(
                 title = stringResource(R.string.kb_common_mistakes),
-                subtitle = if (donts.size == 1) "1 thing to avoid" else "${donts.size} things to avoid",
+                subtitle = pluralStringResource(R.plurals.home_guide_mistakes_count, donts.size, donts.size),
                 cardTag = "home_guide_mistakes",
                 toggleTag = "home_guide_mistakes_toggle",
                 bodyTag = "home_guide_mistakes_body",
@@ -661,7 +662,7 @@ internal fun GuideTimelineSection(guide: GuideFile?, guideType: GuideType?) {
             ) {
                 donts.forEach { dont ->
                     Text(
-                        text = "• $dont",
+                        text = stringResource(R.string.bullet_item, dont),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -741,7 +742,7 @@ private fun GuideStepRow(step: GuideTimelineStep) {
         }
         step.checklist.forEach { item ->
             Text(
-                text = "• $item",
+                text = stringResource(R.string.bullet_item, item),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -818,7 +819,10 @@ private fun GuideAccordionCard(
             }
             AppIcon(
                 icon = AppIcons.ChevronDown,
-                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                contentDescription = stringResource(
+                    if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
+                    title
+                ),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
             )

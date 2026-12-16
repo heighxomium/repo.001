@@ -242,7 +242,7 @@ internal fun DatasetDownloadLogSection(
 
     if (logLines.isEmpty()) {
         Text(
-            text = "No download runs recorded yet.",
+            text = stringResource(R.string.dataset_log_empty),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

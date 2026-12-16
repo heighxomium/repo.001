@@ -78,12 +78,20 @@
     <string name="dataset_card_subtitle">View versions or update all game datasets</string>
     <string name="dataset_card_versions">Installed dataset versions</string>
     <string name="dataset_card_log">Download log</string>
+    <string name="dataset_log_empty">No download runs recorded yet.</string>
     <string name="dataset_card_copy_log">Copy log</string>
     <string name="dataset_card_log_copied">Copied to the clipboard.</string>
     <string name="dataset_card_explainer">Downloads the current dataset generation from the app\'s authenticated dataset service, and only while this account is approved. Every file is verified and installed together; any download or validation failure keeps the prior set. The bundled datasets need no download at all, and neither the bundled nor a downloaded generation is readable while this account\'s approval is not current. A downloaded generation is used on the next app start, and a running floating guide should be restarted after relaunch to use refreshed guide data.</string>
     <string name="hero_meta_snapshot">Meta snapshot %1$s</string>
     <string name="badge_low_sample">LOW SAMPLE</string>
     <string name="badge_meta_rank">META #%1$d</string>
+    <string name="hero_stat_win_label">WIN RATE</string>
+    <string name="hero_stat_pick_label">PICK RATE</string>
+    <string name="hero_stat_ban_label">BAN RATE</string>
+    <string name="summary_tldr">TLDR</string>
+    <string name="bullet_item">• %1$s</string>
+    <string name="action_expand_named">Expand %1$s</string>
+    <string name="action_collapse_named">Collapse %1$s</string>
     <string name="source_fandom">Source: Mobile Legends Wiki (Fandom)</string>
     <!-- One place in the app names the data providers: Settings → Data status &
          troubleshooting. Every other screen that shows provider data carries a small
@@ -257,6 +265,11 @@
     <string name="home_guide_types">%1$d TYPES</string>
     <string name="home_guide_steps">%1$d STEPS</string>
     <string name="home_guide_updated">UPDATED %1$s</string>
+    <string name="home_guide_game_plan">GAME PLAN</string>
+    <plurals name="home_guide_mistakes_count">
+        <item quantity="one">1 thing to avoid</item>
+        <item quantity="other">%1$d things to avoid</item>
+    </plurals>
     <string name="kb_topic_progress">%1$s · Topic %2$d of %3$d</string>
     <string name="overlay_pick_plan">‹ %1$s · pick plan</string>
     <string name="dataset_apply_now">Apply now</string>
@@ -366,6 +379,10 @@
     <string name="settings_delete_account_working">Deleting this account…</string>
     <string name="settings_delete_account_done">Account deleted. Dataset files were removed from this device.</string>
     <string name="settings_support_title">Help &amp; support</string>
+    <string name="settings_advanced_label">ADVANCED</string>
+    <string name="settings_advanced_title">Advanced</string>
+    <string name="settings_advanced_subtitle">Download log and integrity detail for troubleshooting.</string>
+    <string name="settings_advanced_integrity_detail">INTEGRITY DETAIL</string>
     <string name="settings_support_body">Report a problem or ask about this account. The report opens in the app you choose and includes the app version and dataset generation only, never your password, tokens or email.</string>
     <string name="settings_support_action">Share diagnostics</string>
     <string name="settings_support_chooser">Send diagnostics with</string>

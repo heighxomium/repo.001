@@ -327,7 +327,7 @@ private fun PatchNotesContent(
                             if (h.hasLiveStats) "${h.name} ${"%.1f%%".format(h.winRate * 100)}" else h.name
                         }
                     }
-                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = body)
+                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = body, expandKey = "${tab.name}:meta-lane")
                 }
 
                 val coverage = guides.values

@@ -500,5 +500,5 @@ jobs:
           set -o pipefail
           status=0
           python3 -m support.operations.dataset_recurring_cleanup 2>&1 | tee "$RUNNER_TEMP/retention.log" || status=$?
-          { echo '### Dataset retention'; echo '```'; grep -E '^(GC_SUMMARY|Completed retired prefix|FAIL:)' "$RUNNER_TEMP/retention.log" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '### Dataset retention'; echo '```'; grep -E '^(GC_SUMMARY|Completed retired prefix|FAIL_PREFIX|FAIL:)' "$RUNNER_TEMP/retention.log" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"

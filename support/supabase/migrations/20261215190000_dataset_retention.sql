@@ -6,6 +6,22 @@ ALTER TABLE public.dataset_generations ADD COLUMN retired_at timestamptz;
 ALTER TABLE public.dataset_generations ADD COLUMN gc_completed_at timestamptz;
 UPDATE public.dataset_generations SET retired_at = now() WHERE status = 'retired';
 
+-- Append-only audit log for GC retirement and completion decisions, written only by the
+-- SECURITY DEFINER RPCs below (mirrors dataset_activation_events).
+CREATE TABLE public.dataset_gc_events (
+  id bigserial PRIMARY KEY,
+  generation text NOT NULL REFERENCES public.dataset_generations (generation),
+  action text NOT NULL CHECK (action IN ('retire', 'complete')),
+  actor text NOT NULL DEFAULT 'dataset_gc' CHECK (length(actor) BETWEEN 1 AND 128),
+  objects_deleted integer CHECK (objects_deleted IS NULL OR objects_deleted >= 0),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX dataset_gc_events_generation_idx
+  ON public.dataset_gc_events (generation, created_at DESC);
+ALTER TABLE public.dataset_gc_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.dataset_gc_events FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.dataset_gc_events TO service_role;
+
 CREATE FUNCTION public.dataset_gc_stamp_retirement() RETURNS trigger
 LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
@@ -14,6 +30,9 @@ BEGIN
     NEW.gc_completed_at := NULL;
   ELSIF NEW.retired_at IS DISTINCT FROM OLD.retired_at THEN
     RAISE EXCEPTION 'retirement timestamp is immutable';
+  ELSIF OLD.gc_completed_at IS NOT NULL
+    AND NEW.gc_completed_at IS DISTINCT FROM OLD.gc_completed_at THEN
+    RAISE EXCEPTION 'gc completion timestamp is immutable';
   END IF;
   RETURN NEW;
 END;
@@ -55,6 +74,8 @@ BEGIN
      OR g.gc_completed_at IS NOT NULL THEN RETURN 'skip'; END IF;
   IF g.status = 'committed' AND g.committed_at < now() - interval '7 days' THEN
     UPDATE public.dataset_generations SET status = 'retired' WHERE generation = candidate;
+    INSERT INTO public.dataset_gc_events (generation, action, actor)
+      VALUES (candidate, 'retire', 'dataset_gc');
     RETURN 'waiting';
   END IF;
   IF g.status = 'retired' AND g.retired_at < now() - interval '7 days' THEN RETURN 'ready'; END IF;
@@ -65,19 +86,26 @@ REVOKE ALL ON FUNCTION public.dataset_gc_claim(text) FROM PUBLIC, anon, authenti
 GRANT EXECUTE ON FUNCTION public.dataset_gc_claim(text) TO service_role;
 
 -- Called only after the Storage API confirms that the entire prefix is empty.
-CREATE FUNCTION public.dataset_gc_complete(candidate text) RETURNS boolean
+CREATE FUNCTION public.dataset_gc_complete(candidate text, deleted_count integer DEFAULT NULL)
+RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE g public.dataset_generations; p public.dataset_active_generation;
 BEGIN
+  IF deleted_count IS NOT NULL AND deleted_count < 0 THEN
+    RAISE EXCEPTION 'deleted_count must be non-negative';
+  END IF;
   SELECT * INTO g FROM public.dataset_generations WHERE generation = candidate FOR UPDATE;
   IF NOT FOUND THEN RETURN false; END IF;
   SELECT * INTO p FROM public.dataset_active_generation WHERE slot FOR UPDATE;
   IF NOT FOUND OR candidate IS NOT DISTINCT FROM p.generation OR candidate IS NOT DISTINCT FROM p.previous1 OR candidate IS NOT DISTINCT FROM p.previous2
      OR g.status <> 'retired' OR g.retired_at IS NULL OR g.retired_at >= now() - interval '7 days'
+     OR g.gc_completed_at IS NOT NULL
      THEN RETURN false; END IF;
   UPDATE public.dataset_generations SET gc_completed_at = now() WHERE generation = candidate;
+  INSERT INTO public.dataset_gc_events (generation, action, actor, objects_deleted)
+    VALUES (candidate, 'complete', 'dataset_gc', deleted_count);
   RETURN true;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.dataset_gc_complete(text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.dataset_gc_complete(text) TO service_role;
+REVOKE ALL ON FUNCTION public.dataset_gc_complete(text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.dataset_gc_complete(text, integer) TO service_role;

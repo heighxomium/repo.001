@@ -38,8 +38,24 @@ try {
   await pg.query("UPDATE dataset_generations SET retired_at=now()-interval '8 days' WHERE generation=$1", [gen(4)]);
   await pg.exec('ALTER TABLE dataset_generations ENABLE TRIGGER dataset_gc_stamp_retirement');
   assert.equal((await value('SELECT dataset_gc_claim($1) AS result', [gen(4)])).result, 'ready');
-  assert.equal((await value('SELECT dataset_gc_complete($1) AS result', [gen(4)])).result, true);
+  await assert.rejects(pg.query('SELECT dataset_gc_complete($1, -1)', [gen(4)]), /deleted_count must be non-negative/);
+  assert.equal((await value('SELECT dataset_gc_complete($1, 3) AS result', [gen(4)])).result, true);
+  assert.equal((await value('SELECT dataset_gc_complete($1) AS result', [gen(4)])).result, false);
+  await assert.rejects(
+    pg.query('UPDATE dataset_generations SET gc_completed_at=NULL WHERE generation=$1', [gen(4)]),
+    /gc completion timestamp is immutable/
+  );
   assert.equal((await value('SELECT dataset_gc_claim($1) AS result', [gen(4)])).result, 'skip');
+  const events = (await pg.query(
+    'SELECT action, actor, objects_deleted FROM dataset_gc_events WHERE generation=$1 ORDER BY id',
+    [gen(4)]
+  )).rows;
+  assert.deepEqual(events, [
+    { action: 'retire', actor: 'dataset_gc', objects_deleted: null },
+    { action: 'complete', actor: 'dataset_gc', objects_deleted: 3 }
+  ]);
+  assert.equal((await value("SELECT has_table_privilege('anon','public.dataset_gc_events','SELECT') AS ok")).ok, false);
+  assert.equal((await value("SELECT has_table_privilege('service_role','public.dataset_gc_events','INSERT') AS ok")).ok, false);
   // Previous generations can still be rolled back after unrelated cleanup.
   await pg.query("SELECT * FROM dataset_activate($1,'rollback',2)", [gen(1)]);
   assert.equal((await value('SELECT generation FROM dataset_active_generation')).generation, gen(1));

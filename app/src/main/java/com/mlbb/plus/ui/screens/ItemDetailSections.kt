@@ -339,3 +339,58 @@ internal fun BuildTreeRows(
         }
     }
 }
+
+/**
+ * The item header's three large numbers. Items carry no pick/ban rates, so the row shows what
+ * is measured instead: the average win rate of the Academy builds that contain the item, how
+ * many such builds there are, and the price. Each appears only when its source does.
+ */
+internal fun itemSummaryStats(item: Item, buildWinRate: Float?, buildCount: Int): List<Pair<String, String>> {
+    val stats = mutableListOf<Pair<String, String>>()
+    if (buildWinRate != null) {
+        stats += "WIN RATE" to "${"%.1f".format(buildWinRate * 100)}%"
+    }
+    if (buildCount > 0) {
+        stats += "IN BUILDS" to buildCount.toString()
+    }
+    if (item.price > 0 || item.priceType == "granted") {
+        stats += "PRICE" to item.priceLabel()
+    }
+    return stats.take(3)
+}
+
+/**
+ * The item's TLDR at the top of Overview: derived from the catalogue record and the measured
+ * builds — headline stats, the passive identity, and build presence with its average win rate.
+ */
+internal fun itemTldrBullets(item: Item, buildWinRate: Float?, buildCount: Int): List<String> {
+    val bullets = mutableListOf<String>()
+    if (item.stats.isNotEmpty()) {
+        bullets += item.stats.take(2).joinToString(" · ")
+    }
+    item.passiveName?.takeIf { it.isNotBlank() }?.let { name -> bullets += "Passive: $name" }
+    if (buildWinRate != null && buildCount > 0) {
+        val noun = if (buildCount == 1) "build" else "builds"
+        bullets += "In $buildCount measured $noun · ${"%.1f".format(buildWinRate * 100)}% average win rate"
+    }
+    item.activeName?.takeIf { it.isNotBlank() }?.let { name -> bullets += "Active: $name" }
+    return bullets.distinct().take(3)
+}
+
+@Composable
+internal fun ItemTldrCard(item: Item, buildWinRate: Float?, buildCount: Int) {
+    val bullets = itemTldrBullets(item, buildWinRate, buildCount)
+    if (bullets.isEmpty()) return
+    AppCard(modifier = Modifier.testTag("item_tldr_card")) {
+        SectionHeader(title = "TLDR")
+        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+            bullets.forEach { bullet ->
+                Text(
+                    text = "• $bullet",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}

@@ -142,12 +142,17 @@ class AccessGateTest {
         )
         composeRule.onNodeWithTag(AccessGateTags.UNAVAILABLE).assertIsDisplayed()
         composeRule.onNodeWithText("not a removal of access", substring = true, useUnmergedTree = true).assertExists()
+        // The check finished (badly), so retry is offered here — unlike while CHECKING.
+        composeRule.onNodeWithTag(AccessGateTags.RETRY).assertIsDisplayed()
     }
 
     @Test
-    fun aCheckingGateHidesTheSignInFormAndOffersRetry() {
+    fun aCheckingGateHidesTheSignInFormAndOffersNoRetry() {
         // Signed in, waiting for the server: no form (it would invite a second sign-in while the
-        // first is still being checked), but a retry for the case where the check is stuck.
+        // first is still being checked) and no Retry either — the check is the thing running, so
+        // a retry beside the status would be a second signal inviting a duplicate request. Retry
+        // is for DENIED/UNAVAILABLE, where the check finished badly. No separate working card
+        // either: the status card's CHECKING state is the one signal.
         setGate(
             DatasetAccessUiState(
                 phase = DatasetAccessUiState.Phase.CHECKING,
@@ -155,7 +160,9 @@ class AccessGateTest {
             )
         )
         composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertDoesNotExist()
-        composeRule.onNodeWithTag(AccessGateTags.RETRY).assertIsDisplayed()
+        composeRule.onNodeWithTag(AccessGateTags.RETRY).assertDoesNotExist()
+        composeRule.onNodeWithText("Contacting the server", substring = true, useUnmergedTree = true)
+            .assertDoesNotExist()
     }
 
     @Test

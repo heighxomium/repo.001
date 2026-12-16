@@ -106,4 +106,27 @@ class ItemDetailScreenInputsTest {
         composeRule.onNodeWithText(fixture.linkedHero.name).performClick()
         assertEquals(fixture.linkedHero, openedHero)
     }
+
+    @Test
+    fun itemTabsUseShortLabelsThatFitTheFourTabRow() {
+        val fixture = fixture()
+        composeRule.setContent {
+            MLBBPlusTheme {
+                ItemDetailScreen(
+                    item = fixture.recipe,
+                    items = fixture.items,
+                    itemsById = fixture.itemsById,
+                    heroesById = fixture.heroesById,
+                    academy = AcademyData()
+                )
+            }
+        }
+        // Short forms: "Build Path" / "Hero Links" truncated mid-word in the fixed
+        // four-tab row at phone widths.
+        composeRule.onNodeWithText("Build").assertExists()
+        composeRule.onNodeWithText("Synergy").assertExists()
+        composeRule.onNodeWithText("Build Path").assertDoesNotExist()
+        composeRule.onNodeWithText("Hero Links").assertDoesNotExist()
+    }
+
 }

@@ -84,6 +84,10 @@ private fun primaryActionBrush(): Brush {
 /**
  * Primary action button meeting 48dp minimum height and brand theme tokens.
  * Painted with the brand gold gradient and a Tabler leading icon.
+ *
+ * The destructive variant keeps the same geometry but is outlined in error red instead of
+ * gold-filled: an irreversible action must never look like the primary one (the one-primary
+ * rule), so deletion is red outline and label, never a gold fill.
  */
 @Composable
 fun AppButton(
@@ -92,8 +96,38 @@ fun AppButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     leadingIcon: ImageVector? = null,
+    destructive: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
+    if (destructive) {
+        OutlinedButton(
+            onClick = onClick,
+            enabled = enabled && !loading,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin),
+            shape = AppShapes.CardLarge,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.error
+            ),
+            contentPadding = PaddingValues(horizontal = AppDimens.Space20, vertical = AppDimens.Space12)
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(AppDimens.IconSizeSmall),
+                    strokeWidth = 2.dp,
+                    color = LocalContentColor.current
+                )
+                Spacer(Modifier.width(AppDimens.Space8))
+            } else if (leadingIcon != null) {
+                AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSize)
+                Spacer(Modifier.width(AppDimens.Space8))
+            }
+            content()
+        }
+        return
+    }
     Button(
         onClick = onClick,
         enabled = enabled && !loading,

@@ -472,6 +472,7 @@ internal fun DeleteAccountCard(
             deleting -> AppButton(
                 onClick = {},
                 loading = true,
+                destructive = true,
                 modifier = Modifier.padding(top = AppDimens.Space12).testTag("settings_delete_account")
             ) { Text(stringResource(R.string.settings_delete_account_working)) }
             confirmingDeletion -> {
@@ -483,6 +484,7 @@ internal fun DeleteAccountCard(
                 )
                 AppButton(
                     onClick = { actions.deleteAccount() },
+                    destructive = true,
                     modifier = Modifier.padding(top = AppDimens.Space8).testTag("settings_delete_account_confirm")
                 ) { Text(stringResource(R.string.settings_delete_account_confirm)) }
                 TextButton(
@@ -492,6 +494,7 @@ internal fun DeleteAccountCard(
             }
             else -> AppButton(
                 onClick = { confirmingDeletion = true },
+                destructive = true,
                 modifier = Modifier.padding(top = AppDimens.Space12).testTag("settings_delete_account")
             ) { Text(stringResource(R.string.settings_delete_account)) }
         }

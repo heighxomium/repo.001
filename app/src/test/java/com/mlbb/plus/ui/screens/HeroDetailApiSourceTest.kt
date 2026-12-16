@@ -6,6 +6,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.Hero
@@ -76,8 +79,19 @@ class HeroDetailApiSourceTest {
         composeRule.onNodeWithTag("hero_tab_$tab").performScrollTo().performClick()
     }
 
+    // The tab content is one LazyColumn item below the header card and the pinned tab
+    // row, composed only once scrolled into view; bring each link on screen before
+    // asserting on or tapping it.
+    private fun scrollToNode(tag: String) {
+        // performScrollToNode searches forward from the current position, so start at
+        // the top every time; the target may be above where the last action left us.
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToIndex(0)
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToNode(hasTestTag(tag))
+    }
+
     private fun assertLink(tag: String) {
-        composeRule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertExists()
+        scrollToNode(tag)
+        composeRule.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -85,7 +99,8 @@ class HeroDetailApiSourceTest {
         setHero()
 
         assertLink("hero_combos_api_source")
-        composeRule.onNodeWithTag("hero_skills_toggle").performScrollTo().performClick()
+        scrollToNode("hero_skills_toggle")
+        composeRule.onNodeWithTag("hero_skills_toggle").performClick()
         assertLink("hero_skills_api_source")
         composeRule.onNodeWithText("Rone", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
@@ -117,11 +132,13 @@ class HeroDetailApiSourceTest {
     fun everyTapAsksForTheDataStatusSectionOnce() {
         setHero()
 
-        composeRule.onNodeWithTag("hero_combos_api_source", useUnmergedTree = true).performScrollTo().performClick()
+        scrollToNode("hero_combos_api_source")
+        composeRule.onNodeWithTag("hero_combos_api_source", useUnmergedTree = true).performClick()
         assertEquals(1, opened)
 
         openTab("stats")
-        composeRule.onNodeWithTag("hero_meta_api_source", useUnmergedTree = true).performScrollTo().performClick()
+        scrollToNode("hero_meta_api_source")
+        composeRule.onNodeWithTag("hero_meta_api_source", useUnmergedTree = true).performClick()
         assertEquals(2, opened)
     }
 }

@@ -153,7 +153,7 @@ delete `storage.objects` rows directly.
 login focus), scored UI 6.6 / UX 6.1 / overall 6.4. **Scope taken:** the seven defects the review gets
 right (`Phase 1`) plus the structural work on Home, the detail headers, the Knowledge Base and Settings
 (`Phase 2`). Compare, Save/Copy, Recent/Favorites, motion and screenshot tests are deferred, not
-rejected. **No application code has changed for this canvas**; it is the plan the next PRs implement.
+rejected. The closed-auth-flow ruling below is implemented (PR #155, merged 2026-12-15); the rest of this canvas is the plan the next PRs implement.
 
 **How to read it.** A recording is not a measurement. Every claim below was checked against source and
 is marked **confirmed** (the code behaves as described), **partly** (the instinct is right, the
@@ -179,7 +179,7 @@ offers the two SAFE tabs, so a locked device sees Home and Settings in its chrom
 design (`AccessGate.kt`, contract §8.3), and it is the "2 tabs versus 5 tabs" and "bottom bar on auth"
 observation in the review. It changes: `AppRoot` composes `AppShell` only when the state permits
 protected content, so a locked app has no tabs, no rail and no snackbar host, and the gate is the whole
-screen. `AppShell`'s `canShowProtectedTabs` goes away with it.
+screen. `AppShell`'s `canShowProtectedTabs` goes away with it. **Status: implemented** (PR #155) — `AppRoot` composes the shell only when access permits protected content, `canShowProtectedTabs` and `visibleWhileLocked()` are gone, and the gate carries the delete-account card and the "Need help?" line described below.
 
 What has to move, because Settings stops being reachable while locked:
 
@@ -194,14 +194,18 @@ screen. Sign-out already lives on the gate (`access_sign_out`). `AppShellLockTes
 `AccessGatingTest.theChromeOffersOnlySafeTabsWhileLocked` pin the opposite rule and are rewritten; the
 per-route protection assertions are unaffected and keep passing.
 
-**The "powered by Supabase" footer is removed.** It was a mock requirement and a standing instruction;
-both are now reversed. Deleting it removes `PoweredByFooter`, `SupabaseGreen`, the only use of
-`AppIcons.Bolt` and `R.string.access_powered_by`. The fact that the backend is Supabase stays in
-`readme.md`, `setup.md` and `links.md`; `screens.md` gets a dated line recording the removal.
+**The "powered by Supabase" footer stays — removal rejected (owner ruling, 2026-12-15).** An earlier
+ruling the same day reversed the standing instruction and ordered the footer removed; the owner has
+since reversed that reversal. The footer is kept exactly as it is and the removal proposal is
+**rejected**: do not delete `PoweredByFooter`, `SupabaseGreen`, the `AppIcons.Bolt` use or
+`R.string.access_powered_by`, and no `screens.md` removal note is owed — `screens.md` already
+documents the footer as present. (The fact that the backend is Supabase remains documented in
+`readme.md`, `setup.md` and `links.md` regardless.)
 
-**Housekeeping in the same pass:** `Type.kt` cites `support/docs/main/ux-redesign.md` §2 and §4 — a
-document that exists nowhere in this repository's history. The two comments are retargeted to
-`screens.md` or deleted.
+**Housekeeping in the same pass — done (2026-12-15):** `Type.kt` cited `support/docs/main/ux-redesign.md`
+§2 and §4 — a document that exists nowhere in this repository's history. Both comments are retargeted
+to documents that exist: the overlay-monospace note to `MLBBPlusTheme.kt` and `screens.md` §9, the
+11sp-minimum note to `screens.md` §10.
 
 ### Phase 1 — the seven confirmed defects
 
@@ -214,6 +218,11 @@ document that exists nowhere in this repository's history. The two comments are 
 | 5 | Two signals during an access check: the status card offers Retry for every phase that is not APPROVED (CHECKING included) while a second card shows a spinner | Retry only for DENIED and UNAVAILABLE; drop the separate working card, since the submit button already renders its own spinner | `AccessGateScreen.kt:246-256,502` |
 | 6 | Delete account wears the gold primary: the component set has no destructive variant, so the action that cannot be undone looks like the one that updates datasets | new destructive button (red outline or red label, never a gold fill, per the one-primary rule), keep the existing two-step confirm | `SettingsSections.kt:475`, `AppComponents.kt` |
 | 7 | The login form does not follow the keyboard: the screen scrolls, but with `enableEdgeToEdge()` and `adjustResize` nothing pads for the IME or brings the focused field into view, which is what the reported ghost and clip look like | `imePadding()` on the scroll container plus a bring-into-view request on the focused field; verify on a device, because this one cannot be proven in Robolectric | `AccessGateScreen.kt:164-178` |
+
+**Status: implemented (2026-12-15)** — all seven fixes above, with the CHECKING-retry access
+test rewritten, a short-tab-labels test, and a destructive-button semantics test. Two proofs remain
+outstanding and need a device: #7's keyboard behavior (cannot be proven in Robolectric) and the
+timed re-recording of *find Masha's EXP build*.
 
 ### Phase 2 — structure, in two PRs
 

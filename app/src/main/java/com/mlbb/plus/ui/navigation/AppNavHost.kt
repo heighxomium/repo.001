@@ -259,6 +259,7 @@ internal fun AppNavHost(
         }
 
         composable<AppRoute.SettingsDatasetsRoute> {
+          Protected(canShowDataset, locked) {
             DatasetsSettingsScreen(
                 dataSnapshot = dataSnapshot,
                 access = access,
@@ -267,6 +268,7 @@ internal fun AppNavHost(
                 onOpenDataStatusConsumed = onOpenDataStatusConsumed,
                 onBack = { navigator.back() }
             )
+          }
         }
 
         composable<AppRoute.SettingsSecurityRoute> {

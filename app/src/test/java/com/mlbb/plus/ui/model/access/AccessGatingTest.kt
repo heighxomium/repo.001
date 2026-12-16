@@ -59,6 +59,21 @@ class AccessGatingTest {
     }
 
     @Test
+    fun settingsSubscreensAreClassifiedByTheirContent() {
+        // Phase 3: only the Datasets subscreen shows dataset-derived content (file
+        // versions, the download log, per-file diagnostics); the other subscreens and
+        // the account destination carry preferences, permission status or identity,
+        // which stay reachable while locked — a denied account must still be able to
+        // sign out or delete itself from there.
+        assertTrue(isProtectedRoute(AppRoute.SettingsDatasetsRoute))
+        assertFalse(isProtectedRoute(AppRoute.SettingsFloatingGuideRoute))
+        assertFalse(isProtectedRoute(AppRoute.SettingsSecurityRoute))
+        assertFalse(isProtectedRoute(AppRoute.SettingsSetupRoute))
+        assertFalse(isProtectedRoute(AppRoute.FloatingGuideSetupRoute))
+        assertFalse(isProtectedRoute(AppRoute.AccountRoute))
+    }
+
+    @Test
     fun onlyHomeAndSettingsAreSafeBehindTheClosedGate() {
         // The shell is no longer filtered tab-by-tab while locked: `MLBBPlusApp` withholds the
         // shell and the graph entirely, so no tab is visible at all (pinned by

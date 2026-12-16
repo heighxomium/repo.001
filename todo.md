@@ -21,6 +21,14 @@ signing; it matches the certificate embedded in the APK. This SHA-1 is for the r
 `com.mlbb.plus` APK, not debug or a Play-re-signed APK. Debug still needs its own SHA-1 if debug
 Google sign-in will be tested.
 
+**Recheck (2026-12-16, later):** the Supabase side is confirmed live via the Management API —
+`external_google_enabled=true`, `external_google_client_id` is the project-`665371464704` Web client
+(`665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com`), a provider secret is
+stored, `external_google_skip_nonce_check=false` (nonce validation on), and
+`external_google_additional_client_ids` is still `null`. No Google-provider user exists yet
+(`auth.users`: two email users). Items 2, 3, 5 and 8 below are Google Cloud Console settings and
+cannot be read from this environment — they stay unchecked until the owner confirms them.
+
 **Cloud setup completed (2026-12-16):** Supabase Google Auth and Gmail custom SMTP are configured.
 The Web client ID matches Google Cloud project number `665371464704`. SMTP authentication with
 Google succeeded, but no email was sent as a delivery test. Credentials are recorded below at the

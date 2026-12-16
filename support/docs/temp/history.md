@@ -1324,6 +1324,39 @@ measurements and assessments are not repeated anywhere because they are not live
 number still matters (the 30/60/30-second approval windows, the 749-object retention sample, the nine
 validator warnings) it is now written next to the item that depends on it.
 
+### 2026-12-16 — approval now requires the emailed confirmation link
+
+The temporary test-phase rule — `mailer_autoconfirm=true` plus the `dataset_on_signup_approval`
+trigger on `auth.users` — is gone from the live project (`gtevquouqrbubcimpnmn`):
+
+- **Auth settings:** `mailer_autoconfirm` turned off. Sign-up now returns no session (the obfuscated
+  user body); a sign-in with an unconfirmed address answers `email_not_confirmed`. `smtp_host` is
+  still unset, so the built-in mailer only reaches organization team-member addresses and is capped
+  at 2 mails/hour — the setup doc now says this is a prerequisite before opening sign-up.
+- **Database:** migration `dataset_email_confirmation_approval` (project version `20261216110352`)
+  drops `dataset_on_signup_approval` and adds `dataset_on_email_confirmed_approval()`, fired
+  `AFTER INSERT` (only when `email_confirmed_at` is already set) and
+  `AFTER UPDATE OF email_confirmed_at` (only when it goes NULL → NOT NULL). Same body as before
+  (`ON CONFLICT (user_id) DO NOTHING`), same `SECURITY DEFINER`, `search_path = ''`, INSERT-only,
+  EXECUTE revoked from `PUBLIC`, `anon`, `authenticated`. The repo mirror is
+  `support/supabase/migrations/20261216000000_dataset_email_confirmation_approval.sql`.
+- **Links:** GoTrue's implicit `/verify` appends `type` (`signup` or `recovery`) to the fragment and
+  redirects to `site_url`/`redirect_to`; both mail types land on `mlbbplus://auth/reset`, and the
+  email's link is steered by `redirect_to` (read from the query string on `/signup` and `/resend`;
+  the app now sends it there). `RecoveryLink.Session` carries `fromConfirmation`: a `type=signup`
+  link refreshes the handed-back token and adopts the session (`AccountUiState.Confirmed`), a
+  `type=recovery` link still opens *Choose a new password*. `MainActivity` hands the URI to
+  `DatasetRuntime.openAccountLink` (renamed from `openRecoveryLink`), and a restore that runs
+  concurrently with a link sign-in no longer signs the new session back out.
+- **Docs and copy:** `setup.md` §7 rewritten for the confirmation policy and the SMTP prerequisite;
+  `screens.md` no longer lists the test-phase notice; `todo.md` P1.03 moved to "partly closed" with
+  the approval/revocation-process and SMTP checklist items left; the edge function's comment
+  explains the confirm-time trigger. No edge-function code changed, so the rebuilt bundle is
+  byte-identical to the one already deployed (`esbuild` strips the source comments).
+- **Verification:** live triggers `dataset_on_signup_confirmed` and `dataset_on_email_confirmed` on
+  `auth.users`; only `dataset_on_email_confirmed_approval` remains in `public` (no anon/authenticated
+  EXECUTE); the existing approved account keeps its row and the unapproved account stays unapproved.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

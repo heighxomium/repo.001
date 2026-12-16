@@ -14,9 +14,10 @@ import com.mlbb.plus.R
  */
 
 /**
- * Where a reset email sends the device. It must stay identical in three places or a reset link
- * opens nothing: this constant, the manifest's intent filter, and the project's redirect allow
- * list (`support/docs/main/setup.md`, "Accounts").
+ * Where an account email sends the device: the password reset link and the sign-up confirmation
+ * link share it (the project's `site_url` and allow list hold this one value). It must stay
+ * identical in three places or a link opens nothing: this constant, the manifest's intent
+ * filter, and the project's redirect allow list (`support/docs/main/setup.md`, "Accounts").
  */
 internal const val RECOVERY_REDIRECT = "mlbbplus://auth/reset"
 
@@ -26,8 +27,16 @@ internal sealed interface RecoveryLink {
      * The link was exchanged for a session by the server, and the two tokens are what lets the
      * app set a new password. A recovery session is a real session: it is the account's own
      * credential, handed to the device that opened the mail.
+     *
+     * [fromConfirmation] is true for a sign-up confirmation link (`type=signup`): there the
+     * server has just confirmed the address, so the app signs in with the session instead of
+     * asking for a new password.
      */
-    data class Session(val accessToken: String, val refreshToken: String) : RecoveryLink
+    data class Session(
+        val accessToken: String,
+        val refreshToken: String,
+        val fromConfirmation: Boolean = false
+    ) : RecoveryLink
 
     /** The link was refused (`#error=…`, an expired token). Nothing can be done with it. */
     data class Rejected(val code: String) : RecoveryLink
@@ -81,7 +90,15 @@ internal object RecoveryLinks {
         val access = parameter("access_token")
         val refresh = parameter("refresh_token")
         if (access.isBlank() || refresh.isBlank()) return RecoveryLink.Unusable
-        return RecoveryLink.Session(access, refresh)
+        // GoTrue's implicit-flow /verify appends `type` (signup for a confirmation link, recovery
+        // for a reset link). A missing or other value stays a reset, the behaviour before this
+        // distinction existed.
+        val type = parameter("type")
+        return RecoveryLink.Session(
+            accessToken = access,
+            refreshToken = refresh,
+            fromConfirmation = type.equals("signup", ignoreCase = true)
+        )
     }
 
     private fun parameters(raw: String): Map<String, String> {
@@ -129,6 +146,8 @@ internal enum class AccountFailure(@StringRes val messageRes: Int) {
     CONFIRM_UNAVAILABLE(R.string.account_error_confirmation_unavailable),
     RESET_UNAVAILABLE(R.string.account_error_reset_unavailable),
     RESET_LINK_EXPIRED(R.string.account_error_reset_link_expired),
+    CONFIRM_LINK_EXPIRED(R.string.account_error_confirm_link_expired),
+    CONFIRM_LINK_UNAVAILABLE(R.string.account_error_confirm_link_unavailable),
     DELETE_UNAVAILABLE(R.string.account_error_delete_unavailable),
     DELETE_UNAUTHORIZED(R.string.account_error_delete_unauthorized)
 }
@@ -162,6 +181,9 @@ internal sealed interface AccountUiState {
 
     /** The new password was accepted; the session that carried it is now the signed-in one. */
     data object PasswordSaved : AccountUiState
+
+    /** A confirmation link was followed and its session is now being proved and adopted. */
+    data object Confirmed : AccountUiState
 
     /** Deletion is running. The local erase happens only after the server confirms. */
     data object Deleting : AccountUiState

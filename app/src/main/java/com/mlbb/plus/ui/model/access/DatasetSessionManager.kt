@@ -154,12 +154,18 @@ internal class DatasetSessionManager(
         scope.launch {
             // The stored blob has no usable access token: refresh it before trusting the identity.
             val stored = withContext(Dispatchers.IO) { store.load() }
+            // A confirmation link that launched the app can sign in while this restore is still
+            // reading the store. That session wins: a restore that found nothing (or a stale one)
+            // must not sign it back out or replace it.
+            if (current != null) return@launch
             if (stored == null) {
                 coordinator.onSessionEnded()
                 _authState.value = AuthUiState.SignedOut
                 return@launch
             }
-            when (val result = withContext(Dispatchers.IO) { auth.refresh(stored.refreshToken) }) {
+            val result = withContext(Dispatchers.IO) { auth.refresh(stored.refreshToken) }
+            if (current != null) return@launch
+            when (result) {
                 is AuthResult.Success -> adopt(result.session)
                 is AuthResult.SessionExpired, is AuthResult.InvalidCredentials -> signOutLocally()
                 else -> {
@@ -319,13 +325,20 @@ internal class DatasetSessionManager(
     }
 
     /**
-     * A reset link arrived from the platform. Its tokens are kept aside, not adopted: the account
-     * is signed in only after the new password is saved, so a half-finished reset leaves the app
-     * exactly as it was.
+     * An account link arrived from the platform: a password reset (`type=recovery`) or a sign-up
+     * confirmation (`type=signup`), both landing on `mlbbplus://auth/reset`.
+     *
+     * A reset link's tokens are kept aside, not adopted: the account is signed in only after the
+     * new password is saved, so a half-finished reset leaves the app exactly as it was. A
+     * confirmation link is different: following it is the whole verification, so the app proves
+     * the handed-back session with a refresh and signs in with it. Approval still comes from the
+     * coordinator's server answer, never from this call.
      */
-    fun beginPasswordReset(link: RecoveryLink) {
+    fun beginAccountLink(link: RecoveryLink) {
         when (link) {
-            is RecoveryLink.Session -> {
+            is RecoveryLink.Session -> if (link.fromConfirmation) {
+                adoptConfirmedSession(link)
+            } else {
                 resetSession = AuthSession(
                     userId = "",
                     accessToken = link.accessToken,
@@ -338,6 +351,29 @@ internal class DatasetSessionManager(
             is RecoveryLink.Rejected -> _accountState.value =
                 AccountUiState.Failed(AccountFailure.RESET_LINK_EXPIRED)
             RecoveryLink.Unusable -> Unit
+        }
+    }
+
+    /**
+     * The email address was confirmed through its link. The link's tokens are exchanged for a
+     * session with the same refresh a reset finishes with, and that session is adopted; a link
+     * the server will not honour is reported, not swallowed.
+     */
+    private fun adoptConfirmedSession(link: RecoveryLink.Session) {
+        _accountState.value = AccountUiState.Working
+        scope.launch {
+            when (val refreshed = withContext(Dispatchers.IO) { auth.refresh(link.refreshToken) }) {
+                is AuthResult.Success -> {
+                    _accountState.value = AccountUiState.Confirmed
+                    adopt(refreshed.session)
+                }
+                is AuthResult.SessionExpired, is AuthResult.InvalidCredentials ->
+                    _accountState.value = AccountUiState.Failed(AccountFailure.CONFIRM_LINK_EXPIRED)
+                is AuthResult.RateLimited ->
+                    _accountState.value = AccountUiState.Failed(AccountFailure.RATE_LIMITED)
+                else -> _accountState.value =
+                    AccountUiState.Failed(AccountFailure.CONFIRM_LINK_UNAVAILABLE)
+            }
         }
     }
 

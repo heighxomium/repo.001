@@ -161,11 +161,12 @@ internal object DatasetRuntime {
     val accountActions: AccountActions get() = _accountActions
 
     /**
-     * A `mlbbplus://auth/reset…` link arrived. Parsing is pure, so a malformed link changes
-     * nothing; a usable one waits here until the user saves a new password.
+     * A `mlbbplus://auth/reset…` link arrived: a password reset (`type=recovery`) or a sign-up
+     * confirmation (`type=signup`). Parsing is pure, so a malformed link changes nothing; a reset
+     * link waits until the user saves a new password, a confirmation link signs in.
      */
-    fun openRecoveryLink(raw: String?) {
-        _sessionManager.beginPasswordReset(RecoveryLinks.parse(raw))
+    fun openAccountLink(raw: String?) {
+        _sessionManager.beginAccountLink(RecoveryLinks.parse(raw))
     }
 
     /** The installer "check for updates" uses; it re-checks the same approval itself. */

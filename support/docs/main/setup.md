@@ -166,11 +166,26 @@ and calls the Management API), but a laptop that does wants `supabase --workdir 
 the CLI looks for `./supabase` in the current directory. `support/supabase/README.md` says the same
 thing next to the code.
 
-**Email confirmation.** The project currently runs with `mailer_autoconfirm` on, so sign-up returns a
-session and no confirmation is required. The client still understands the other configuration: a
-sign-in rejected with `email_not_confirmed`, or a sign-up answered without a session, becomes
-`AuthFailure.EMAIL_UNCONFIRMED`, and the gate then offers *Resend confirmation email*
-(`POST /auth/v1/resend`). Turning autoconfirm off needs no app change, only mail delivery.
+**Email confirmation.** The project runs with `mailer_autoconfirm` off: sign-up returns no session
+and the account has no approval row until the address is confirmed through the emailed link
+(`GET /auth/v1/verify?type=signup`, redirecting to `mlbbplus://auth/reset#…&type=signup`). The
+database enforces this: the `dataset_on_email_confirmed_approval` function
+(`support/supabase/migrations/20261216000000_dataset_email_confirmation_approval.sql`) inserts the
+`approved` row only when GoTrue stamps `auth.users.email_confirmed_at` (insert of an already
+confirmed user, or the update the confirmation link makes); a fresh sign-up therefore has no access
+until the link is followed, and an explicit `revoked` row still wins over it. The confirmation link
+and the reset link share the one allow-listed URI, and the app tells them apart by `type`: a
+`type=signup` link proves the session with a refresh and signs in, a `type=recovery` link still
+asks for a new password. A sign-in rejected with `email_not_confirmed`, or a sign-up answered
+without a session, becomes `AuthFailure.EMAIL_UNCONFIRMED`, and the gate then offers *Resend
+confirmation email* (`POST /auth/v1/resend`). Sign-up and resend both send `redirect_to` as a query
+parameter so the mail carries the in-app URI.
+
+**Mail delivery is a prerequisite now.** With `smtp_host` unset the project uses Supabase's built-in
+mailer, which only delivers to addresses of organization team members and is capped at 2 emails per
+hour project-wide; any other address fails at sign-up with `email_address_not_authorized`. Configure
+custom SMTP (or the Send Email hook) before opening sign-up to anyone outside the team, and raise
+`rate_limit_email_sent` with it.
 
 **Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
 (`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs

@@ -27,7 +27,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The locked screen: one status card, the sign-in form only where it is useful, and copy that
- * never claims a verified identity (the test-phase signup policy does not verify one).
+ * never claims a verified identity just because someone signed in — approval is the server's
+ * answer and an email address is only confirmed by following its link.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -102,10 +103,12 @@ class AccessGateTest {
     }
 
     @Test
-    fun theTestPhaseNoticeNeverSaysTheEmailIsVerified() {
+    fun theLockedScreenNeverClaimsTheEmailIsVerified() {
         setGate(signedOut)
-        composeRule.onNodeWithText("Test phase", substring = true, useUnmergedTree = true).assertExists()
-        // A "verified" badge would be a claim the temporary signup policy cannot back.
+        // The test-phase notice is gone: sign-up now requires the emailed confirmation link, so
+        // the lock screen has nothing left to disclaim.
+        composeRule.onNodeWithText("Test phase", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        // A "verified" badge would claim an identity the lock screen cannot back.
         val claimsVerified = composeRule
             .onAllNodes(hasText("verified", substring = true, ignoreCase = true), useUnmergedTree = true)
             .fetchSemanticsNodes()
@@ -234,6 +237,16 @@ class AccessGateTest {
         // The state is hoisted, so this only proves the gate asked to leave; the notice stays on
         // screen until the runtime actually clears it.
         assertTrue(cancelled)
+    }
+
+    @Test
+    fun aConfirmedAddressSaysSoWithoutOfferingTheForm() {
+        setGate(signedOut, account = AccountUiState.Confirmed)
+        // The confirmation link is followed, not a password change: the notice says the address
+        // is confirmed and the sign-in form is not offered beside it.
+        composeRule.onNodeWithTag(AccessGateTags.NOTICE).assertExists()
+        composeRule.onNodeWithText("Email address confirmed", substring = true, useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_IN).assertDoesNotExist()
     }
 
     @Test

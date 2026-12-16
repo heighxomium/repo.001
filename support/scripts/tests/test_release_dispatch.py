@@ -4,8 +4,10 @@ Every stage (`assets`, `ci`, `build`) can be run on its own from a workflow disp
 `needs:` orders the run rather than gating it. Publishing is not a stage: it is the final
 steps of `build`, gated by `success()` after that job's build and hardening steps (the
 2026-12-15 gate, folded into one job so the release artifacts are built once). Pull
-requests run `assets` and `ci` in parallel, both required; a relevant main-branch push
-runs the debug build after assets.
+requests always run `assets`; `ci` runs alongside it in parallel (its only predecessor is
+the PR change detector) when the PR touches files the Kotlin stage can read, so a
+docs-only PR skips the expensive stage; a relevant main-branch push runs the debug build
+after assets.
 
 `assets`, `ci` and `build` are checkboxes (defaults off, off, on) and each stage runs from its
 own input only. `publish_release` is the one yes/no dropdown, default `yes`, and because a
@@ -129,10 +131,16 @@ class DispatchIndependenceTests(unittest.TestCase):
                 continue
             with self.subTest(stage=stage):
                 if stage == "ci":
-                    # `ci` names no predecessor at all: it runs in parallel with `assets` on
-                    # a pull request, and from its own checkbox on a dispatch, so it needs
-                    # no `always()` guard against a skipped predecessor.
-                    self.assertNotIn("needs.", job_if_text)
+                    # `ci` names only the PR change detector: it still runs in parallel with
+                    # `assets` on a pull request, and on a dispatch the detector does not run
+                    # at all, so the dispatch clause must not read any predecessor's result
+                    # (and `always()` is what lets it evaluate past the skipped detector).
+                    self.assertTrue(job_if_text.startswith("always() &&"))
+                    self.assertIn("(github.event_name == 'workflow_dispatch' && inputs.run_ci)", job_if_text)
+                    self.assertLess(
+                        job_if_text.index("workflow_dispatch"), job_if_text.index("needs."),
+                        "the dispatch clause precedes — and does not read — the detector result",
+                    )
                     continue
                 self.assertTrue(
                     job_if_text.startswith("always() &&"),
@@ -150,11 +158,19 @@ class DispatchIndependenceTests(unittest.TestCase):
                     )
 
     def test_pr_runs_ci_and_only_relevant_main_pushes_build(self):
-        # `ci` runs in parallel with `assets` on a pull request — no `needs:` between them;
-        # both are required checks, so the merge gate is unchanged, only serialized less.
+        # `ci` runs in parallel with `assets` on a pull request — the detector is its only
+        # predecessor, never `assets` itself — and only when the PR touches files the
+        # Kotlin stage can read, so a docs-only PR skips it while `assets` still validates
+        # the docs its Python suite pins.
         ci_if = job_if("ci")
         self.assertIn("github.event_name == 'pull_request'", ci_if)
-        self.assertNotIn("needs.", ci_if)
+        self.assertIn("needs.changes.outputs.ci_changed == 'true'", ci_if)
+        self.assertNotIn("needs.assets", ci_if)
+        changes = job_block("changes")
+        self.assertIn("support.scripts.ci.pr_changes", changes)
+        self.assertIn("github.event.pull_request.base.sha", changes)
+        self.assertIn("github.event.pull_request.head.sha", changes)
+        self.assertIn("fetch-depth: 0", changes)
         build = job_if("build")
         self.assertNotIn("github.event_name == 'pull_request'", build)
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", build)
@@ -165,10 +181,13 @@ class DispatchIndependenceTests(unittest.TestCase):
         self.assertIn("fetch-depth: 0", job_block("android_changes"))
 
     def test_publishing_is_gated_inside_the_build_job(self):
-        # Dispatch branches remain independent even though push/PR paths have gates.
-        for stage in ("ci", "build"):
-            with self.subTest(stage=stage):
-                self.assertNotIn("needs.", job_if(stage).split("workflow_dispatch", 1)[1])
+        # Dispatch branches remain independent even though push/PR paths have gates. For
+        # `build` the dispatch clause is last, so nothing after it may read a predecessor;
+        # for `ci` the dispatch clause is first and self-contained, ahead of the PR clause
+        # that legitimately reads the change detector.
+        self.assertNotIn("needs.", job_if("build").split("workflow_dispatch", 1)[1])
+        ci_if = job_if("ci")
+        self.assertNotIn("needs.", ci_if.split("||", 1)[0])
         # There is no separate release job for a predecessor gate to live on: the publish
         # steps sit at the end of `build`, behind `success()` and the dropdown together.
         self.assertNotIn("\n  release:\n", workflow_text())
@@ -181,9 +200,10 @@ class DispatchIndependenceTests(unittest.TestCase):
         self.assertNotIn("needs.build.outputs", build)
 
     def test_needs_still_names_the_predecessors(self):
-        # `ci` deliberately names no predecessor (parallel with `assets` on a pull request);
-        # `build` still waits for all three upstream jobs on the push path.
-        self.assertNotRegex(job_block("ci"), r"\n    needs:")
+        # `ci` names only the PR change detector (parallel with `assets` on a pull request,
+        # gated on what the PR touches); `build` still waits for all three upstream jobs
+        # on the push path.
+        self.assertIn("\n    needs: [changes]", job_block("ci"))
         self.assertIn("needs: [assets, ci, android_changes]", job_block("build"))
         self.assertNotIn("\n  release:\n", workflow_text())
 

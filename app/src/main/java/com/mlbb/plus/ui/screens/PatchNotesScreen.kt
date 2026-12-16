@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -29,9 +31,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
@@ -185,6 +192,7 @@ private fun PatchNotesContent(
                 }
                 PatchCard(
                     title = "Nov 01 — Original Server: Event ONLY (no balance patch)",
+                    expandKey = "${tab.name}:nov01-event",
                     body = body
                 )
             }
@@ -197,12 +205,14 @@ private fun PatchNotesContent(
 
             PatchCard(
                 title = cardTitle,
+                expandKey = "${tab.name}:summary",
                 body = data.summary.ifBlank { "Patch details are supplied by the heroes.json patch manifest." }
             )
 
             if (data.warning.isNotBlank()) {
                 PatchCard(
                     title = "Testing Only",
+                    expandKey = "${tab.name}:warning",
                     body = data.warning,
                     badgeLabel = "NOTICE",
                     badgeColor = AppTheme.colors.warning,
@@ -213,6 +223,7 @@ private fun PatchNotesContent(
             if (data.highlights.isNotEmpty()) {
                 PatchCard(
                     title = "Highlights",
+                    expandKey = "${tab.name}:highlights",
                     body = data.highlights.joinToString("\n• ", prefix = "• ")
                 )
             }
@@ -245,11 +256,13 @@ private fun PatchNotesContent(
                     }
                     PatchCard(
                         title = headline,
+                        expandKey = "${tab.name}:hero:${ch.heroId}",
                         body = body,
                         badgeLabel = typeLabel,
                         badgeColor = patchBadgeColor(ch.type),
                         badgeIcon = patchBadgeIcon(ch.type),
                         linkHint = if (known != null) "Tap to inspect hero" else null,
+                        inspectTag = if (known != null) "patch_hero_${ch.heroId}_inspect" else null,
                         onClick = if (known != null) ({ onHeroClick(known.id) }) else null,
                         modifier = Modifier.testTag("patch_hero_${ch.heroId}")
                     )
@@ -268,11 +281,13 @@ private fun PatchNotesContent(
                     }
                     PatchCard(
                         title = ic.itemName.ifBlank { "Item" },
+                        expandKey = "${tab.name}:item:${ic.itemId}",
                         body = body,
                         badgeLabel = typeLabel,
                         badgeColor = patchBadgeColor(ic.type),
                         badgeIcon = patchBadgeIcon(ic.type),
                         linkHint = if (known != null) "Tap to inspect item" else null,
+                        inspectTag = if (known != null) "patch_item_${ic.itemId}_inspect" else null,
                         onClick = if (known != null) ({ onItemClick(known.id) }) else null,
                         modifier = Modifier.testTag("patch_item_${ic.itemId}")
                     )
@@ -282,23 +297,26 @@ private fun PatchNotesContent(
             if (data.battlefieldChanges.isNotEmpty()) {
                 PatchCard(
                     title = "Battlefield",
+                    expandKey = "${tab.name}:battlefield",
                     body = data.battlefieldChanges.joinToString("\n• ", prefix = "• ")
                 )
             }
             if (data.systemChanges.isNotEmpty()) {
                 PatchCard(
                     title = "System",
+                    expandKey = "${tab.name}:system",
                     body = data.systemChanges.joinToString("\n• ", prefix = "• ")
                 )
             }
             if (data.equipmentChanges.isNotEmpty()) {
                 PatchCard(
                     title = "Equipment Changes",
+                    expandKey = "${tab.name}:equipment",
                     body = data.equipmentChanges.joinToString("\n• ", prefix = "• ")
                 )
             }
             if (data.metaNotes.isNotBlank()) {
-                PatchCard(title = "Meta Notes", body = data.metaNotes)
+                PatchCard(title = "Meta Notes", body = data.metaNotes, expandKey = "${tab.name}:meta")
             }
 
             if (tab == PatchTab.CURRENT) {
@@ -344,7 +362,7 @@ private fun PatchNotesContent(
                 }
 
                 if (data.roamGuideLink.isNotBlank()) {
-                    PatchCard(title = "Roam Guide", body = data.roamGuideLink)
+                    PatchCard(title = "Roam Guide", body = data.roamGuideLink, expandKey = "${tab.name}:roam-guide")
                 }
             }
 
@@ -363,22 +381,42 @@ private fun PatchNotesContent(
     }
 }
 
+/**
+ * One patch-notes card behind a full-width 48dp expand row: the header — title, change-type
+ * badge, optional inspect chip, chevron — is the toggle, and the body shows while expanded.
+ * Cards start expanded so the notes open complete; collapsing one is the reader's choice and
+ * is saved per [expandKey] (tab-scoped, so the same hero's card on another tab is independent).
+ * Navigation lives on the header's inspect chip rather than the whole card, so inspecting a
+ * hero or item never fights the toggle. Scroll restoration is untouched: the column's
+ * `rememberScrollState` is already saveable.
+ */
 @Composable
 private fun PatchCard(
     title: String,
     body: String,
+    expandKey: String,
     modifier: Modifier = Modifier,
     badgeLabel: String? = null,
     badgeColor: Color? = null,
     badgeIcon: ImageVector? = null,
     linkHint: String? = null,
+    inspectTag: String? = null,
     onClick: (() -> Unit)? = null
 ) {
-    AppCard(onClick = onClick, modifier = modifier) {
+    var expanded by rememberSaveable(expandKey) { mutableStateOf(true) }
+    AppCard(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .clip(AppShapes.Card)
+                .semantics {
+                    role = Role.Button
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                }
+                .clickable { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
             Text(
                 text = title,
@@ -393,30 +431,44 @@ private fun PatchCard(
                     leadingIcon = badgeIcon
                 )
             }
-        }
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (!linkHint.isNullOrBlank() && onClick != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = linkHint,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                AppIcon(
-                    icon = AppIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    size = AppDimens.IconSizeSmall
-                )
+            if (!linkHint.isNullOrBlank() && onClick != null) {
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .clip(AppShapes.Card)
+                        .semantics { role = Role.Button }
+                        .clickable(onClick = onClick)
+                        .then(if (inspectTag != null) Modifier.testTag(inspectTag) else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                ) {
+                    Text(
+                        text = linkHint,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    AppIcon(
+                        icon = AppIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        size = AppDimens.IconSizeSmall
+                    )
+                }
             }
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                tint = MaterialTheme.colorScheme.primary,
+                size = AppDimens.IconSizeSmall,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+            )
+        }
+        if (expanded) {
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

@@ -1,11 +1,17 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.model.KnowledgeTable
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,22 +37,31 @@ class KnowledgeBaseSectionsTest {
     )
 
     @Test
-    @Config(sdk = [35], qualifiers = "w400dp-h800dp")
     fun below600dpTheTableStacksIntoStepCards() {
+        // The Robolectric window does not shrink to the w400dp qualifier, so the pane
+        // width is driven through the constraint chain instead: a 400dp box around the
+        // table is what BoxWithConstraints measures.
         composeRule.setContent {
             MLBBPlusTheme {
-                KbReferenceTable(table = table)
+                Box(Modifier.width(400.dp)) {
+                    KbReferenceTable(table = table)
+                }
             }
         }
 
-        composeRule.onNodeWithTag("kb_table_stacked").assertExists()
-        composeRule.onNodeWithTag("kb_table_wide").assertDoesNotExist()
-        composeRule.onNodeWithTag("kb_table_row_0").assertExists()
-        composeRule.onNodeWithTag("kb_table_row_1").assertExists()
+        val stacked = composeRule
+            .onAllNodesWithTag("kb_table_stacked", useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
+        val wide = composeRule
+            .onAllNodesWithTag("kb_table_wide", useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
+        assertTrue("stacked=$stacked wide=$wide", stacked && !wide)
+        composeRule.onNodeWithTag("kb_table_row_0", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("kb_table_row_1", useUnmergedTree = true).assertExists()
         // First cell is the card title; the rest are header-labelled lines.
-        composeRule.onNodeWithText("First spawn").assertExists()
-        composeRule.onNodeWithText("Turtle").assertExists()
-        composeRule.onNodeWithText("2:00 mark").assertExists()
+        composeRule.onNodeWithText("First spawn", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("Turtle", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("2:00 mark", useUnmergedTree = true).assertExists()
     }
 
     @Test

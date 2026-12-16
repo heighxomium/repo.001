@@ -70,8 +70,11 @@ class HomeScreenInputsTest {
         // repeat them is gone (Home overhaul, A3).
         composeRule.onNodeWithText("Roam Guide").assertExists()
         composeRule.onNodeWithText("Patch 9.9.9").assertExists()
-        composeRule.onNodeWithTag("home_pick_993").assertExists()
         composeRule.onNodeWithText("Initiator").assertExists()
+        composeRule.onNodeWithTag("home_pick_993").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
+        composeRule.onNodeWithTag("home_pick_993").assertExists()
     }
 
     /**
@@ -82,6 +85,7 @@ class HomeScreenInputsTest {
     @Test
     fun aPickThatFallsBackToItsTierLinksToTheConsolidatedCredit() {
         setHome(HeroPick(name = hero.name, heroId = hero.id))
+        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
 
         // performClick injects a tap at the node's coordinates and does not scroll, so a link
         // this far down Home's column has to be scrolled to first or the tap lands outside the

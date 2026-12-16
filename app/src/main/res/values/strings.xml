@@ -305,6 +305,10 @@
     <string name="home_vision">VISION</string>
     <string name="home_decision">DECISION</string>
     <string name="home_picks_title">RECOMMENDED PICKS</string>
+    <string name="home_details_title">Full plan</string>
+    <string name="home_details_subtitle">Win condition, hero picks, and build</string>
+    <string name="home_strategy_title">During the match</string>
+    <string name="home_strategy_subtitle">Timings, priorities, and common mistakes</string>
     <string name="home_picks_see_all">See all %1$d</string>
     <string name="home_picks_show_less">Show fewer</string>
     <string name="home_loadout_blessing">Blessing</string>

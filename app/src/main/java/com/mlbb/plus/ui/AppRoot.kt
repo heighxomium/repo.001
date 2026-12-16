@@ -217,7 +217,13 @@ internal fun MLBBPlusApp(
     val callbacks = AppScreenCallbacks(
         onRoleChange = { role -> viewModel.selectRole(role, ctx) },
         onRoleTypeChange = { roleType -> viewModel.selectRoleType(roleType, ctx) },
-        onLaunchWidget = { launchOverlayForCurrentSelection() },
+        onLaunchWidget = {
+            // Without the overlay permission there is nothing to launch: the guided setup
+            // (Phase 3) walks the two Android permissions instead of the raw system intent
+            // firing under a snackbar. With permission, the launch path is unchanged.
+            if (!uiState.overlayGranted) navigator.openFloatingGuideSetup()
+            else launchOverlayForCurrentSelection()
+        },
         onBackgroundStartReturned = {
             coroutineScope.launch {
                 snackbarHostState.showSnackbar(backgroundStartReturnedMsg)

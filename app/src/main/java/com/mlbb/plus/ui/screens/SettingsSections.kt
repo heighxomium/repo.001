@@ -347,75 +347,6 @@ internal fun DataRow(
 }
 
 /**
- * One expandable settings section in the shape of the SECURITY & INTEGRITY card: a
- * header row with an icon tile, title and one-line status summary, and a chevron that
- * rotates with the state. The section's controls live in [body] and render only while
- * expanded — collapsed by default, with the choice saved across a state restore — so
- * the whole section costs one row until the player opens it. Every control inside the
- * original cards keeps its tag and behaviour.
- */
-@Composable
-internal fun CollapsibleSettingsCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    tint: Color,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    testTag: String,
-    toggleTestTag: String,
-    body: @Composable ColumnScope.() -> Unit
-) {
-    AppCard(modifier = Modifier.testTag(testTag)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = AppDimens.TouchTargetMin)
-                .clip(AppShapes.Card)
-                .semantics { role = Role.Button }
-                .clickable(onClick = onToggle)
-                .testTag(toggleTestTag),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(AppShapes.Card)
-                    .background(tint.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(icon = icon, contentDescription = null, tint = tint)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            AppIcon(
-                icon = AppIcons.ChevronDown,
-                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
-            )
-        }
-        if (expanded) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Column(content = body)
-        }
-    }
-}
-
-/**
  * The account cards: deletion and a diagnostics report (P2.08).
  *
  * Deletion is two steps and the second one is a deliberate choice, never a swipe or a single tap:
@@ -429,26 +360,11 @@ internal fun CollapsibleSettingsCard(
  * includes no email, token or dataset content, and while the app is locked the empty snapshot
  * means there is no dataset detail to include anyway.
  *
- * Settings shows both cards for a signed-in account. The gate reuses [DeleteAccountCard]
- * alone (plus one support line, see `AccessGateScreen.kt`): while locked there is no Settings
- * tab, and a signed-in but unapproved account must still be able to delete itself.
+ * The Account destination shows the deletion card for a signed-in account; Setup & diagnostics
+ * shows the report card. The gate reuses [DeleteAccountCard] alone (plus one support line, see
+ * `AccessGateScreen.kt`): a signed-in but unapproved account must still be able to delete
+ * itself, so neither card is behind the dataset gate.
  */
-@Composable
-internal fun AccountSection(
-    account: AccountUiState,
-    actions: AccountActions,
-    versionName: String,
-    accessLabel: String,
-    modifier: Modifier = Modifier
-) {
-    DeleteAccountCard(account = account, actions = actions, modifier = modifier)
-    SupportCard(
-        versionName = versionName,
-        accessLabel = accessLabel,
-        modifier = modifier.padding(top = AppDimens.Space16)
-    )
-}
-
 /**
  * The two-step delete-account card, shared by Settings and the locked gate so the confirmation
  * flow exists exactly once. The `settings_delete_account*` tags are part of both surfaces'
@@ -557,42 +473,24 @@ internal fun supportChooserIntent(subject: String, report: String, chooser: Stri
     return Intent.createChooser(send, chooser)
 }
 
+
 /**
- * Settings -> Advanced: the troubleshooting detail the player-facing cards shelter — the
- * dataset download log and the integrity detail (findings, signer, hardening lanes, re-run).
- * The summary surfaces stay where they are: this is their detail, not their replacement. The
- * DATASETS card keeps the update controls and the SECURITY & INTEGRITY card keeps the verdict
- * and its build-finding warning above the fold; Advanced is where a player who was told to
- * "send the log" or check the signer actually finds those things. Rendered for every
- * signed-in state, like the security summary it details — neither needs dataset approval.
+ * The locked-state card (fail-closed): shown wherever dataset content is not approved —
+ * including a missing access state — so forgetting to pass access fails closed (P2.02).
+ * It names the lock and offers sign-out to try another account; nothing here describes
+ * data the user cannot see.
  */
 @Composable
-internal fun SettingsAdvancedSection(
-    report: IntegrityReport?,
-    running: Boolean,
-    onRunAgain: () -> Unit
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    CollapsibleSettingsCard(
-        title = stringResource(R.string.settings_advanced_title),
-        subtitle = stringResource(R.string.settings_advanced_subtitle),
-        icon = AppIcons.Sliders,
-        tint = AppTheme.colors.info,
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
-        testTag = "settings_advanced_card",
-        toggleTestTag = "settings_advanced_toggle"
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-            DatasetDownloadLogSection()
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(
-                text = stringResource(R.string.settings_advanced_integrity_detail),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            SecurityDetails(report = report, running = running, onRunAgain = onRunAgain)
-        }
+internal fun LockedAccessCard(onSignOut: () -> Unit, modifier: Modifier = Modifier) {
+    AppCard(modifier = modifier.testTag("settings_access_locked")) {
+        SectionHeader(title = stringResource(R.string.access_status_title))
+        Text(
+            text = stringResource(R.string.settings_locked_data_notice),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        AppButton(
+            onClick = onSignOut,
+            modifier = Modifier.padding(top = AppDimens.Space8)
+        ) { Text(stringResource(R.string.access_sign_out)) }
     }
 }

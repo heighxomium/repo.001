@@ -23,7 +23,13 @@ internal fun NavDestination?.activeRoutes(): Set<KClass<out AppRoute>> = setOfNo
     AppRoute.ItemDetailRoute::class.takeIf { this?.hasRoute<AppRoute.ItemDetailRoute>() == true },
     AppRoute.PatchRoute::class.takeIf { this?.hasRoute<AppRoute.PatchRoute>() == true },
     AppRoute.SettingsRoute::class.takeIf { this?.hasRoute<AppRoute.SettingsRoute>() == true },
-    AppRoute.KnowledgeBaseRoute::class.takeIf { this?.hasRoute<AppRoute.KnowledgeBaseRoute>() == true }
+    AppRoute.KnowledgeBaseRoute::class.takeIf { this?.hasRoute<AppRoute.KnowledgeBaseRoute>() == true },
+    AppRoute.SettingsFloatingGuideRoute::class.takeIf { this?.hasRoute<AppRoute.SettingsFloatingGuideRoute>() == true },
+    AppRoute.SettingsDatasetsRoute::class.takeIf { this?.hasRoute<AppRoute.SettingsDatasetsRoute>() == true },
+    AppRoute.SettingsSecurityRoute::class.takeIf { this?.hasRoute<AppRoute.SettingsSecurityRoute>() == true },
+    AppRoute.SettingsSetupRoute::class.takeIf { this?.hasRoute<AppRoute.SettingsSetupRoute>() == true },
+    AppRoute.FloatingGuideSetupRoute::class.takeIf { this?.hasRoute<AppRoute.FloatingGuideSetupRoute>() == true },
+    AppRoute.AccountRoute::class.takeIf { this?.hasRoute<AppRoute.AccountRoute>() == true }
 )
 
 /** The route types of this destination and its parents, so a detail screen still selects its tab. */
@@ -57,5 +63,11 @@ internal fun AppTab.owns(activeRoutes: Set<KClass<out AppRoute>>): Boolean = whe
 
     AppTab.PATCH -> AppRoute.PatchRoute::class in activeRoutes
     AppTab.SETTINGS -> AppRoute.SettingsRoute::class in activeRoutes ||
-        AppRoute.KnowledgeBaseRoute::class in activeRoutes
+        AppRoute.KnowledgeBaseRoute::class in activeRoutes ||
+        AppRoute.SettingsFloatingGuideRoute::class in activeRoutes ||
+        AppRoute.SettingsDatasetsRoute::class in activeRoutes ||
+        AppRoute.SettingsSecurityRoute::class in activeRoutes ||
+        AppRoute.SettingsSetupRoute::class in activeRoutes ||
+        AppRoute.FloatingGuideSetupRoute::class in activeRoutes ||
+        AppRoute.AccountRoute::class in activeRoutes
 }

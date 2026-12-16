@@ -234,6 +234,41 @@
     <string name="access_locked_title">Locked</string>
     <string name="access_locked_subtitle">Sign in to open this screen</string>
     <string name="settings_locked_data_notice">Dataset status, file versions and updates are hidden while this account is not approved. Sign out to try another account.</string>
+    <!-- Settings list & subscreens (Phase 3): rows carry a title plus live status; the detail
+         lives on subscreens. The app's preferences are few, so most rows are status + entry. -->
+    <string name="settings_list_subtitle">Preferences, account &amp; setup</string>
+    <string name="settings_section_preferences">PREFERENCES</string>
+    <string name="settings_section_setup_help">SETUP &amp; HELP</string>
+    <string name="settings_permissions_section">PERMISSIONS</string>
+    <string name="settings_diagnostics_section">DIAGNOSTICS</string>
+    <string name="settings_row_floating_title">Floating guide</string>
+    <string name="settings_row_floating_summary">%1$s · %2$s</string>
+    <string name="settings_row_datasets_title">Datasets</string>
+    <string name="settings_row_datasets_summary">Download updates, data files and the download log</string>
+    <string name="settings_row_security_title">Security &amp; integrity</string>
+    <string name="settings_row_setup_title">Setup &amp; diagnostics</string>
+    <string name="settings_row_setup_summary_ok">Permissions healthy · support and diagnostics</string>
+    <string name="settings_row_setup_summary_overlay_needed">Floating guide permission needed</string>
+    <string name="settings_row_setup_summary_background_blocked">Background start may be blocked</string>
+    <string name="settings_row_startup_title">Startup permissions</string>
+    <string name="settings_status_overlay_on">Overlay allowed</string>
+    <string name="settings_status_overlay_needed">Overlay permission needed</string>
+    <string name="settings_status_background_on">Background start allowed</string>
+    <string name="settings_overlay_allowed_title">Permission is enabled</string>
+    <string name="settings_overlay_allowed_body">The floating guide is allowed to appear over other apps.</string>
+    <string name="settings_overlay_needed_title">Permission is needed</string>
+    <string name="settings_overlay_needed_body">Android needs your permission before the guide can appear over Mobile Legends.</string>
+    <string name="settings_overlay_manage">Manage Android permission</string>
+    <string name="settings_overlay_open">Open Android settings</string>
+    <string name="settings_background_allowed_title">Background start is allowed</string>
+    <string name="settings_background_blocked_title">Background start may be blocked</string>
+    <string name="settings_account_signed_in">Signed in</string>
+    <string name="settings_setup_title">Floating guide setup</string>
+    <string name="settings_setup_intro">The floating guide appears over Mobile Legends, which takes two Android permissions. Apps cannot grant these themselves: each step below opens the right Android screen, and you return here afterwards.</string>
+    <string name="settings_setup_ready">Overlay permission is allowed — return and launch the guide whenever you are ready.</string>
+    <string name="settings_setup_done">Done</string>
+    <string name="settings_setup_review_title">Guided permission setup</string>
+    <string name="settings_setup_review_summary">Step-by-step for the overlay and background permissions</string>
     <string name="notif_access_locked_title">MLBB Plus is locked</string>
     <string name="notif_access_locked_text">Sign in and reconnect to use the floating guide.</string>
     <!-- Shared layout / sort chrome (HeroesScreen, ItemsScreen) -->
@@ -247,7 +282,6 @@
         <item quantity="other">Patch %1$s • %2$d items</item>
     </plurals>
     <string name="home_role_subtitle">%1$s guide • Patch %2$s</string>
-    <string name="settings_subtitle">Overlay permissions &amp; data health</string>
     <string name="hero_trend_subtitle">Win, pick and ban rate per day</string>
     <string name="hero_builds_subtitle">%d measured builds • most picked first</string>
     <string name="hero_builds_subtitle_one">%d measured build • most picked first</string>

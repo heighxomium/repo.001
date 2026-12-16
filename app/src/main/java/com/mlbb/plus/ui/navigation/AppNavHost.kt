@@ -32,6 +32,12 @@ import com.mlbb.plus.ui.screens.ItemsScreen
 import com.mlbb.plus.ui.screens.KnowledgeBaseScreen
 import com.mlbb.plus.ui.screens.PatchNotesScreen
 import com.mlbb.plus.ui.screens.SettingsScreen
+import com.mlbb.plus.ui.screens.AccountScreen
+import com.mlbb.plus.ui.screens.DatasetsSettingsScreen
+import com.mlbb.plus.ui.screens.FloatingGuideSettingsScreen
+import com.mlbb.plus.ui.screens.FloatingGuideSetupScreen
+import com.mlbb.plus.ui.screens.SecuritySettingsScreen
+import com.mlbb.plus.ui.screens.SetupDiagnosticsScreen
 import com.mlbb.plus.ui.viewmodel.AppUiState
 
 /**
@@ -231,22 +237,73 @@ internal fun AppNavHost(
 
         composable<AppRoute.SettingsRoute> {
             SettingsScreen(
-                dataSnapshot = dataSnapshot,
                 overlayGranted = uiState.overlayGranted,
                 integrityReport = uiState.integrityReport,
-                integrityRunning = uiState.integrityRunning,
-                onRunIntegrityChecks = callbacks.onRunIntegrityChecks,
-                onOverlayGrantedChange = { wanted ->
-                    if (wanted) callbacks.onRequestOverlayPermission()
-                },
-                onOpenKnowledgeBase = { navigator.openKnowledgeBase() },
-                onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                access = access,
+                onOpenFloatingGuide = { navigator.openFloatingGuideSettings() },
+                onOpenDatasets = { navigator.openSettingsDatasets() },
+                onOpenSecurity = { navigator.openSettingsSecurity() },
+                onOpenSetup = { navigator.openSettingsSetup() },
+                onOpenAccount = { navigator.openAccount() },
+                onOpenKnowledgeBase = { navigator.openKnowledgeBase() }
+            )
+        }
+
+        composable<AppRoute.SettingsFloatingGuideRoute> {
+            FloatingGuideSettingsScreen(
+                overlayGranted = uiState.overlayGranted,
+                onOpenSystemSettings = callbacks.onRequestOverlayPermission,
+                onOpenGuidedSetup = { navigator.openFloatingGuideSetup() },
+                onBack = { navigator.back() }
+            )
+        }
+
+        composable<AppRoute.SettingsDatasetsRoute> {
+            DatasetsSettingsScreen(
+                dataSnapshot = dataSnapshot,
+                access = access,
+                onSignOut = onSignOut,
                 openDataStatusRequest = openDataStatusRequest,
                 onOpenDataStatusConsumed = onOpenDataStatusConsumed,
+                onBack = { navigator.back() }
+            )
+        }
+
+        composable<AppRoute.SettingsSecurityRoute> {
+            SecuritySettingsScreen(
+                report = uiState.integrityReport,
+                running = uiState.integrityRunning,
+                onRunAgain = callbacks.onRunIntegrityChecks,
+                onBack = { navigator.back() }
+            )
+        }
+
+        composable<AppRoute.SettingsSetupRoute> {
+            SetupDiagnosticsScreen(
+                overlayGranted = uiState.overlayGranted,
+                integrityReport = uiState.integrityReport,
+                accessLabelRes = access.labelRes,
+                onOpenGuidedSetup = { navigator.openFloatingGuideSetup() },
+                onBack = { navigator.back() }
+            )
+        }
+
+        composable<AppRoute.FloatingGuideSetupRoute> {
+            FloatingGuideSetupScreen(
+                overlayGranted = uiState.overlayGranted,
+                onOpenSystemSettings = callbacks.onRequestOverlayPermission,
+                onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                onBack = { navigator.back() }
+            )
+        }
+
+        composable<AppRoute.AccountRoute> {
+            AccountScreen(
+                access = access,
                 account = account,
                 accountActions = callbacks.accountActions,
-                access = access,
-                onSignOut = onSignOut
+                onSignOut = onSignOut,
+                onBack = { navigator.back() }
             )
         }
 

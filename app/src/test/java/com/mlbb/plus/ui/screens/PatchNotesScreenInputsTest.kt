@@ -70,11 +70,20 @@ class PatchNotesScreenInputsTest {
         }
 
         composeRule.onNodeWithText("Updated fixture date • Patch 9.8.7").assertExists()
+        // Cards start expanded behind their 48dp expand rows, so the notes open complete.
         composeRule.onNodeWithText("Injected patch summary").assertExists()
         composeRule.onNodeWithText("Mid Lane: Injected meta hero").assertExists()
         composeRule.onNodeWithText("Roam: 1 types • patch 9.8.7-build").assertExists()
-        composeRule.onNodeWithTag("patch_hero_991").performScrollTo().performClick()
-        composeRule.onNodeWithTag("patch_item_992").performScrollTo().performClick()
+        composeRule.onNodeWithText("Injected hero change", substring = true).assertExists()
+
+        // The header row is the toggle: tapping the title collapses the card's body.
+        composeRule.onNodeWithTag("patch_hero_991").performScrollTo()
+        composeRule.onNodeWithText("Injected Hero").performClick()
+        composeRule.onNodeWithText("Injected hero change", substring = true).assertDoesNotExist()
+
+        // Navigation lives on the header's inspect chip, visible in either state.
+        composeRule.onNodeWithTag("patch_hero_991_inspect").performClick()
+        composeRule.onNodeWithTag("patch_item_992_inspect").performScrollTo().performClick()
 
         assertEquals(listOf(hero.id), clickedHeroes)
         assertEquals(listOf(item.id), clickedItems)

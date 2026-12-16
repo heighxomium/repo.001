@@ -96,27 +96,45 @@ workaround; Google sign-in itself verifies the account through Google.
 
 ## Android implementation scope
 
-- [ ] Add AndroidX Credential Manager and Google Identity dependencies (use current stable
-  versions at implementation time; avoid hard-coding stale versions from this note).
-- [ ] Request a Google ID token using the **Web client ID** as the server client ID. Supply and
-  validate a per-attempt cryptographically random nonce if the Google Credential Manager flow
-  supports it; send the matching nonce with the token to Supabase. Keep nonce validation enabled
-  in Supabase unless a documented library limitation requires otherwise.
-- [ ] Extend the auth service/session-manager boundary to exchange the ID token with Supabase
-  Auth (`POST /auth/v1/token?grant_type=id_token`, provider `google`, ID token and nonce as
-  applicable). Parse the Supabase response into the existing `AuthSession`; never treat the
-  Google ID token itself as the app's dataset-delivery bearer token.
-- [ ] Feed the resulting Supabase session through the existing `DatasetSessionManager` adoption,
-  persistence, refresh, sign-out, and approval-check paths. Handle user cancellation separately
-  from provider/network/configuration errors. Never log ID tokens, Supabase tokens, or nonce data.
-- [ ] Replace email/password sign-in and sign-up UI with Google sign-in if the product decision is
-  Google-only. Remove resend-confirmation UI/copy. Remove recovery UI and the manifest deep-link
-  filter only if password recovery is also being retired. Remove dead auth result/state/string
-  paths only after callers and tests are updated.
-- [ ] Decide whether existing email/password users may continue signing in or must migrate to
-  Google. Preserve existing Supabase user IDs and dataset approvals. Test same-email identity
-  linking explicitly; do not delete/recreate users or assume a Google identity will attach to an
-  existing password account.
+**Implemented 2026-12-16** (branch `arena/c36381a4-repo-001`) under the owner's **hybrid** decision:
+the email/password form, *Create account* and *Forgot password* all stay, and "Continue with
+Google" is added above them. Nothing was removed, so no existing test or string path changed
+meaning.
+
+- [x] AndroidX Credential Manager and Google Identity dependencies, in the version catalog only:
+  `androidx.credentials:credentials:1.6.0`, `androidx.credentials:credentials-play-services-auth:1.6.0`,
+  `com.google.android.libraries.identity.googleid:googleid:1.2.1`. No new repository, and the
+  Play Services artifact's consumer rule covers R8, so `app/proguard-rules.pro` is untouched.
+- [x] The ID token is requested with the **Web client ID** as the server client id
+  (`BuildConfig.GOOGLE_WEB_CLIENT_ID`, overridable with `-PgoogleWebClientId=`), through
+  `GetSignInWithGoogleOption`, from `MainActivity` — an Activity-based context is required or the
+  provider cannot launch the chooser. A fresh 32-byte hex nonce per attempt: Google signs its
+  SHA-256 hex, the raw value goes to Supabase with the token. Nonce checking stays on in Supabase.
+- [x] The exchange lives in `SupabaseAuthService.signInWithGoogle`: `POST
+  /auth/v1/token?grant_type=id_token` with `{provider, id_token, nonce}`, parsed by the existing
+  `parseSession`; `classifyError` now also reads the OAuth `error`/`error_description` shape and
+  maps `provider_email_needs_verification` → `EmailNotConfirmed`, `email_exists`/`user_already_exists`
+  → `EmailTaken`, `user_banned`/`signup_disabled` → `Unavailable`. The Google token is never used as
+  the dataset bearer token: the Supabase access token is.
+- [x] The session goes through `DatasetSessionManager.adopt` unchanged (encryption, refresh,
+  sign-out, approval check), so a Google sign-in is signed in but **not** approved by itself.
+  Cancellation is silent (`GetCredentialCancellationException`), no-credential and provider errors
+  become `AuthFailure.GOOGLE_SIGN_IN_UNAVAILABLE`, and sign-out also clears the provider's state.
+  Nothing logs a token, a nonce or an address.
+- [x] Tests: `GoogleSignInTest` (token+nonce reach Auth, remember-me honoured, failure mapping,
+  nonce/hash vectors) and `GoogleSignInGateTest` (Google offered beside the password form, needs
+  nothing typed, reports remember-me, refused while a request runs, copy claims nothing).
+- [ ] Still open (device/cloud, not code): create the `com.mlbb.plus.debug` Android OAuth client
+  with the debug SHA-1, then run the end-to-end checklist in *Approval and validation gates* on a
+  real device — a JVM test cannot drive the chooser, and Gradle could not run in this sandbox.
+
+**Policy still owed a decision:** the approval trigger approves an account as soon as
+`auth.users.email_confirmed_at` is set, and GoTrue sets it itself for a provider sign-in whose email
+Google marks verified (`external.go` calls `user.Confirm`). A Google sign-in therefore gets an
+approval row without the owner acting, exactly like a followed confirmation link. If Google should
+need explicit owner approval instead, that is a migration (approve only email/password
+confirmations and insert Google rows by hand) and it is *not* part of this change. See
+`support/docs/main/setup.md` §7.
 
 ## Approval and validation gates
 
@@ -124,7 +142,9 @@ workaround; Google sign-in itself verifies the account through Google.
   with `email_confirmed_at` populated and that the existing
   `dataset_on_email_confirmed_approval` trigger inserts the approval row. If Supabase's provider
   result does not satisfy this, change approval logic deliberately and review its security model;
-  never grant access based only on client-side Google claims.
+  never grant access based only on client-side Google claims. **Code review says it will satisfy
+  it** (GoTrue confirms a provider-verified email), which is precisely why the policy question in
+  *Android implementation scope* above has to be settled before Google sign-in faces real users.
 - [ ] Test debug and release signing fingerprints independently, the published OAuth consent
   audience, cancellation, a brand-new Google account, a returning account, refresh after app
   restart, sign-out, explicit revocation, and approval denial. Confirm the dataset endpoint

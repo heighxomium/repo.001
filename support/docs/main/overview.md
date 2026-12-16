@@ -113,7 +113,7 @@ Two consequences, both deliberate:
 5. **One source of truth per dataset:** hero/item ids and shared metadata resolve the same way everywhere.
 6. **Protect the game experience:** the overlay is predictable, dismissible, readable and respects Android permission controls.
 7. **Patch-aware, not patch-assumptive:** stale data is identifiable; nothing implies an old build reflects the live patch.
-8. **No runtime third-party APIs:** the app talks only to its own Supabase project — Auth for the session, an Edge function for the approval verdict and for any dataset download. Producers never run on the device.
+8. **No runtime third-party APIs:** the app talks only to its own Supabase project — Auth for the session, an Edge function for the approval verdict and for any dataset download. Producers never run on the device. The one third party in the sign-in path is Google, and the app still makes no request to it: "Continue with Google" asks Android's Credential Manager for an ID token (Play Services draws the chooser), and the token is exchanged with Supabase, which verifies Google's signature, audience and nonce server-side (`screens.md` §1). No Google SDK, no Google API call from app code, and no provider token is stored.
 
 ## 7. Technology stack
 
@@ -125,7 +125,7 @@ Two consequences, both deliberate:
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
 | Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
 | Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, private publication and release |
-| Tests | 425 JVM test methods in 62 files (JUnit 4, Robolectric), 402 Python tests in 16 modules |
+| Tests | 551 JVM test methods in 77 files (JUnit 4, Robolectric), 702 Python tests in 41 modules |
 
 ## 8. Quality gates
 

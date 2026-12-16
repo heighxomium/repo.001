@@ -83,6 +83,11 @@ internal fun MLBBPlusApp(
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     onLaunchWidget: (String, String) -> Boolean,
+    /**
+     * "Continue with Google", with the form's "Remember me" answer. The platform (an Activity, not
+     * this composition) obtains the token; this only carries the choice down to the gate.
+     */
+    onSignInWithGoogle: (Boolean) -> Unit = {},
     accountFlow: StateFlow<AccountUiState> = IDLE_ACCOUNT,
     accountActions: AccountActions = AccountActions()
 ) {
@@ -263,6 +268,7 @@ internal fun MLBBPlusApp(
                 onSignUp = onSignUp,
                 onSignOut = onSignOut,
                 onRetryAccess = onRetryAccess,
+                onSignInWithGoogle = onSignInWithGoogle,
                 account = account,
                 accountActions = accountActions,
                 modifier = Modifier
@@ -290,6 +296,7 @@ internal fun MLBBPlusApp(
                     onSignUp = onSignUp,
                     onSignOut = onSignOut,
                     onRetryAccess = onRetryAccess,
+                    onSignInWithGoogle = onSignInWithGoogle,
                     openDataStatusRequest = openDataStatusRequest,
                     onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
                     account = account,

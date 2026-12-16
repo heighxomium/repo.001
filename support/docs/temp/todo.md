@@ -49,6 +49,19 @@ notice (`access_test_phase_notice`) and its test are removed.
       service; a delivery test has not been run yet. Google sign-in is also enabled in the
       project (Web OAuth client; no Android client yet — see root `todo.md`);
 - [ ] decide whether signup stays open at all once SMTP is on.
+- [ ] decide whether a **Google** sign-in should be approved automatically — Google sign-in landed
+      in the client on 2026-12-16 (hybrid policy: the password form stays), and the approval rule
+      is "approved once `email_confirmed_at` is set", which GoTrue stamps itself for a
+      provider-verified email (`external.go` calls `user.Confirm`). A Google account is therefore
+      approved by the same trigger that approves a followed confirmation link, with no owner
+      action. If that is not wanted, the rule has to change to "email/password confirmation only"
+      and Google rows inserted by hand — a migration plus a policy decision, not a client change.
+      Recorded in [`../main/setup.md` §7](../main/setup.md#7-accounts-recovery-confirmation-and-deletion)
+      and the root `todo.md`.
+- [ ] create the `com.mlbb.plus.debug` Android OAuth client (debug SHA-1) and run the device
+      checklist for Google sign-in: cancellation, a brand-new Google account, a returning one, the
+      same-email link onto an existing password account, refresh after restart, sign-out (provider
+      state cleared), and an explicit revocation still winning over a later Google sign-in.
 - [ ] run one real delivery test: sign up with a non-team address, confirm the email arrives from
       `heighxomium@gmail.com`, open the link, and verify the approval row appears only after.
 

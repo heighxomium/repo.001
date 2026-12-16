@@ -44,6 +44,17 @@ internal sealed interface DeletionResult {
 internal interface DatasetAuthService {
     fun signUp(email: String, password: String): AuthResult
     fun signIn(email: String, password: String): AuthResult
+
+    /**
+     * Sign in with a Google ID token instead of a password (`grant_type=id_token`).
+     *
+     * [idToken] is the JWT the device's Google account chooser signed, and [nonce] is the **raw**
+     * value this device generated for the attempt: Google received its SHA-256, and the server
+     * hashes this one before comparing, so a token captured from another attempt does not verify.
+     * The result is an ordinary session -- approval is still the coordinator's question.
+     */
+    fun signInWithGoogle(idToken: String, nonce: String): AuthResult
+
     fun refresh(refreshToken: String): AuthResult
     fun signOut(accessToken: String)
 
@@ -68,7 +79,8 @@ internal interface DatasetAuthService {
 }
 
 /**
- * Supabase GoTrue client for email/password only (contract §8.2).
+ * Supabase GoTrue client for the app's two sign-in paths (contract §8.2): email/password and a
+ * Google ID token minted on this device.
  *
  * Sign-up requires the emailed confirmation link (`mailer_autoconfirm` is off): a sign-up
  * answered without a session is an account waiting on its address and maps to
@@ -100,6 +112,26 @@ internal class SupabaseAuthService(
 
     override fun signIn(email: String, password: String): AuthResult =
         authenticate("$origin/auth/v1/token?grant_type=password", email, password, signUp = false)
+
+    /**
+     * The Google ID-token grant. The token is not inspected here: the server verifies Google's
+     * signature, the issuer, the audience and the nonce, and answers with a session or a refusal.
+     * Only the raw nonce travels -- the hash Google signed never leaves this device.
+     */
+    override fun signInWithGoogle(idToken: String, nonce: String): AuthResult {
+        val body = JSONObject()
+            .put("provider", "google")
+            .put("id_token", idToken)
+            .put("nonce", nonce)
+            .toString()
+        return when (val outcome = send("POST", "$origin/auth/v1/token?grant_type=id_token", body)) {
+            is Outcome.Ok -> parseSession(outcome.body)
+            is Outcome.Rejected -> classifyError(outcome.body)
+            is Outcome.Limited -> AuthResult.RateLimited(outcome.retryAfterSeconds)
+            Outcome.Network -> AuthResult.Unavailable("network")
+            is Outcome.Other -> AuthResult.Unavailable("HTTP ${outcome.status}")
+        }
+    }
 
     override fun refresh(refreshToken: String): AuthResult {
         val body = JSONObject().put("refresh_token", refreshToken).toString()
@@ -225,18 +257,39 @@ internal class SupabaseAuthService(
         is Outcome.Other -> AuthResult.Unavailable("HTTP ${outcome.status}")
     }
 
+    /**
+     * Turns a refused request into an [AuthResult].
+     *
+     * GoTrue answers a refusal in one of three shapes, and which one arrives depends on the
+     * endpoint and the project's API version -- not on the app: the legacy
+     * `{"code":400,"error_code":…,"msg":…}`, the 2024+ `{"code":"…","message":…}`, and the OAuth
+     * `{"error":…,"error_description":…}` the token endpoint uses for an ID-token grant. Any of
+     * their codes decides; a message only corroborates, because a message is the part a locale
+     * could change. A numeric legacy `code` is the HTTP status, so only string codes are read.
+     */
     private fun classifyError(body: String): AuthResult {
-        val error = runCatching { JSONObject(body) }.getOrNull()?.optString("error_code").orEmpty()
-        val message = runCatching { JSONObject(body) }.getOrNull()?.optString("msg").orEmpty()
+        val json = runCatching { JSONObject(body) }.getOrNull()
+        val code = listOf("error_code", "code", "error")
+            .firstNotNullOfOrNull { key -> json?.opt(key) as? String }
+            .orEmpty()
+        val message = listOf("msg", "message", "error_description")
+            .firstNotNullOfOrNull { key -> (json?.opt(key) as? String)?.takeIf { it.isNotBlank() } }
+            .orEmpty()
         return when {
-            error.contains("user_already_exists") || message.contains("already registered", ignoreCase = true) ->
-                AuthResult.EmailTaken
+            code.contains("user_already_exists") || code.contains("email_exists") -> AuthResult.EmailTaken
+            message.contains("already registered", ignoreCase = true) -> AuthResult.EmailTaken
             // Distinct from wrong credentials: this account exists and needs its address confirmed,
-            // which is a mailer problem the user can act on, not a typo to retype.
-            error.contains("email_not_confirmed") || message.contains("not confirmed", ignoreCase = true) ->
-                AuthResult.EmailNotConfirmed
-            error.contains("invalid_credentials") || message.contains("Invalid login", ignoreCase = true) ->
-                AuthResult.InvalidCredentials
+            // which is a mailer problem the user can act on, not a typo to retype. A Google sign-in
+            // for an address an unconfirmed password account already claims lands here too.
+            code.contains("email_not_confirmed") ||
+                code.contains("provider_email_needs_verification") -> AuthResult.EmailNotConfirmed
+            message.contains("not confirmed", ignoreCase = true) -> AuthResult.EmailNotConfirmed
+            code.contains("invalid_credentials") -> AuthResult.InvalidCredentials
+            message.contains("Invalid login", ignoreCase = true) -> AuthResult.InvalidCredentials
+            // A refusal this app cannot act on -- a banned account, a closed sign-up -- is reported
+            // as unavailable rather than as a wrong password. The code itself is not user-visible.
+            code.contains("user_banned") || code.contains("signup_disabled") ->
+                AuthResult.Unavailable("refused")
             else -> AuthResult.InvalidCredentials
         }
     }

@@ -151,6 +151,17 @@ internal object DatasetRuntime {
     fun signUp(email: String, password: String, remember: Boolean = true) =
         _sessionManager.signUp(email, password, remember)
 
+    /**
+     * Google sign-in: the device's account chooser has already produced [idToken], and this is the
+     * exchange that turns it into a session. The session is subject to the same approval check as
+     * a password sign-in, so the app stays locked until the server approves the account.
+     */
+    fun signInWithGoogle(idToken: String, nonce: String, remember: Boolean = true) =
+        _sessionManager.signInWithGoogle(idToken, nonce, remember)
+
+    /** The chooser produced no token (see [DatasetSessionManager.reportGoogleSignInFailure]). */
+    fun reportGoogleSignInFailure() = _sessionManager.reportGoogleSignInFailure()
+
     fun signOut() = _sessionManager.signOut()
 
     /** Recovery, confirmation and deletion state; never an access answer. */

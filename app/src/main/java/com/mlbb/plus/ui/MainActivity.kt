@@ -8,12 +8,28 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.ClearCredentialException
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.lifecycleScope
 import androidx.core.net.toUri
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.mlbb.plus.BuildConfig
+import com.mlbb.plus.Diag
 import com.mlbb.plus.ui.model.GameDataRepositories
 import com.mlbb.plus.ui.model.GameDataRepository
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.access.DatasetRuntime
+import com.mlbb.plus.ui.model.access.googleNonceHash
+import com.mlbb.plus.ui.model.access.newGoogleNonce
 import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import com.mlbb.plus.ui.viewmodel.AppViewModelFactory
@@ -26,6 +42,10 @@ import kotlinx.coroutines.launch
  * `ui/navigation/AppShell.kt` and the destination graph in `ui/navigation/AppNavHost.kt`. The
  * Activity owns what only an Activity can: the ViewModel factory, the repository load before the
  * first frame, and starting a foreground service.
+ *
+ * Google sign-in lives here rather than in the composition for one platform reason: Credential
+ * Manager needs an Activity-based context to launch the account chooser, and the composition is
+ * the part that must stay testable without one. Everything after the token arrives is model code.
  *
  * Access gating (support/docs/temp/history.md#archive-private-dataset-contract §8): the Activity no longer loads the
  * dataset unconditionally. The load runs inside a [GameDataSnapshotGate] that stays locked until
@@ -40,6 +60,16 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var snapshotGate: GameDataSnapshotGate
 
+    /** The one access stack for the process; [DatasetRuntime.get] installs it on first use. */
+    private val runtime: DatasetRuntime by lazy { DatasetRuntime.get(applicationContext) }
+
+    /**
+     * Created after `onCreate`, on first use, and deliberately with *this* Activity: the manager
+     * keeps the context it is given, and the Google account chooser launches a UI, so the
+     * application context fails with "Failed to launch the selector UI".
+     */
+    private val credentialManager: CredentialManager by lazy { CredentialManager.create(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -47,7 +77,6 @@ class MainActivity : ComponentActivity() {
         // IntegrityGuard). The exception is the point — the app crashes before the
         // first frame instead of showing someone else's rebrand of MLBB Plus.
         com.mlbb.plus.security.IntegrityGuard.assertUntampered(this)
-        val runtime = DatasetRuntime.get(applicationContext)
         // A reset or confirmation link that launched the app is read here, before the first
         // frame, so the gate's first composition already knows a password is waiting to be chosen
         // or that a confirmation is being signed in.
@@ -78,8 +107,12 @@ class MainActivity : ComponentActivity() {
                 accessFlow = runtime.uiAccess,
                 onSignIn = { email, password, remember -> runtime.signIn(email, password, remember) },
                 onSignUp = { email, password, remember -> runtime.signUp(email, password, remember) },
-                onSignOut = { runtime.signOut() },
+                onSignOut = {
+                    runtime.signOut()
+                    clearGoogleCredentialState()
+                },
                 onRetryAccess = { runtime.retry() },
+                onSignInWithGoogle = { remember -> signInWithGoogle(remember) },
                 onLaunchWidget = { role, roleType -> launchWidget(role, roleType) },
                 accountFlow = runtime.accountState,
                 accountActions = runtime.accountActions
@@ -107,6 +140,77 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleAccessLink(intent)
+    }
+
+    /**
+     * "Continue with Google": ask the platform for a Google ID token, then hand it to the runtime.
+     *
+     * Nothing here sees a password, an email or a Google account: Credential Manager shows the
+     * device's own chooser, and the provider mints a token whose audience is
+     * [BuildConfig.GOOGLE_WEB_CLIENT_ID] (the *web* OAuth client -- the audience Supabase verifies).
+     *
+     * Two platform details fix the shape of this function: the call needs this Activity as its
+     * context (it launches a UI), and it must run on the main dispatcher, which is where
+     * `lifecycleScope` starts it. The nonce is fresh per attempt: Google signs its SHA-256 and the
+     * raw value travels with the token to Auth, so a token captured from one attempt cannot be
+     * replayed into another.
+     */
+    private fun signInWithGoogle(remember: Boolean) {
+        val nonce = newGoogleNonce()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(
+                GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                    .setNonce(googleNonceHash(nonce))
+                    .build()
+            )
+            .build()
+        lifecycleScope.launch {
+            val credential = try {
+                credentialManager.getCredential(this@MainActivity, request).credential
+            } catch (dismissed: GetCredentialCancellationException) {
+                // The user closed the chooser. That is a decision, not a failure: say nothing.
+                return@launch
+            } catch (interrupted: GetCredentialInterruptedException) {
+                // A second request superseded this one; the later attempt owns the screen.
+                return@launch
+            } catch (missing: NoCredentialException) {
+                // No Google account on this device can sign in to this app. The password form is
+                // still on screen, and the message says to use it.
+                runtime.reportGoogleSignInFailure()
+                return@launch
+            } catch (failed: GetCredentialException) {
+                Diag.dataset.w { "Google sign-in could not start (${failed.type})." }
+                runtime.reportGoogleSignInFailure()
+                return@launch
+            }
+            // Only a Google ID token is accepted here. The provider's subtype (the button flow's
+            // own) is carried inside the same credential type, so one check covers both.
+            val custom = credential as? CustomCredential ?: return@launch
+            if (custom.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) return@launch
+            val idToken = try {
+                GoogleIdTokenCredential.createFrom(custom.data).idToken
+            } catch (malformed: GoogleIdTokenParsingException) {
+                Diag.dataset.w { "Google sign-in returned a token that could not be parsed." }
+                runtime.reportGoogleSignInFailure()
+                return@launch
+            }
+            runtime.signInWithGoogle(idToken, nonce, remember)
+        }
+    }
+
+    /**
+     * Tell the credential provider that this app is signed out, so the next attempt offers every
+     * account instead of prioritising the one that was active. Best effort: a provider that cannot
+     * clear its state must not turn a completed sign-out into a visible failure.
+     */
+    private fun clearGoogleCredentialState() {
+        lifecycleScope.launch {
+            try {
+                credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            } catch (failed: ClearCredentialException) {
+                Diag.dataset.w { "Credential state could not be cleared (${failed.type})." }
+            }
+        }
     }
 
     private fun launchWidget(role: String, roleType: String): Boolean {

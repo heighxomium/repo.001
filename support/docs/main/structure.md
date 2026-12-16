@@ -23,7 +23,7 @@ upstream data ──(producers, CI or laptop, network)──▶ bundled JSON (ap
 
 Two hard boundaries:
 
-- **Producers never run on the device, and the device never calls a third-party API.** The runtime network clients are the account gate (`DatasetAuthClient` → Supabase Auth), the approval check (`DatasetApiClient` → the Edge function's `/access`, at launch and every 30 seconds) and `DatasetUpdater` → `PrivateDatasetInstaller`, which asks the same function for the active generation and fetches every file from it with the account's session token. There is no public dataset URL in the client: `support/scripts/tests/test_sync_cdn_assets.py` fails the build if one reappears. Because of the second of those the app has **no offline mode**: a launch that cannot reach the backend stays locked, however complete the bundled dataset is ([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)).
+- **Producers never run on the device, and the device never calls a third-party API.** The one third party the sign-in path touches is Google, and the app still makes no request to it: "Continue with Google" asks Android's Credential Manager for an ID token, and `DatasetAuthClient` exchanges that token with Supabase Auth (`grant_type=id_token`), which verifies it server-side. The runtime network clients are the account gate (`DatasetAuthClient` → Supabase Auth), the approval check (`DatasetApiClient` → the Edge function's `/access`, at launch and every 30 seconds) and `DatasetUpdater` → `PrivateDatasetInstaller`, which asks the same function for the active generation and fetches every file from it with the account's session token. There is no public dataset URL in the client: `support/scripts/tests/test_sync_cdn_assets.py` fails the build if one reappears. Because of the second of those the app has **no offline mode**: a launch that cannot reach the backend stays locked, however complete the bundled dataset is ([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)).
 - **All data is immutable after load.** `AssetGameDataRepository` publishes one `GameDataSnapshot`; the activity passes that captured snapshot into screens and the service uses the shared repository for launch-time guide validation. `GameData` remains a compatibility facade, not a production screen/service data source.
 
 ## 2. Repository map
@@ -43,7 +43,8 @@ app/
       security/                 IntegrityPolicy, IntegrityGuard, IntegrityChecks, IntegritySignals, Sentinel,
                                 RootDetector, PlayIntegrity (deferred), IntegrityConfig
       ui/
-        MainActivity.kt         Android entry point only: edge-to-edge, launch gate, repository load, overlay intent
+        MainActivity.kt         Android entry point only: edge-to-edge, launch gate, repository load, overlay intent,
+                                Google sign-in (Credential Manager — the one call that needs an Activity context)
         AppRoot.kt              MLBBPlusApp — the composition root: theme, effects, shell + destination graph
         BackgroundStartSettings.kt, FloatingGuideSettings.kt, WidgetBootReceiver.kt, WidgetOverlayService.kt
         navigation/             AppRoute.kt (sealed routes + AppTab), AppNavigationState.kt (pure route matching),
@@ -55,6 +56,7 @@ app/
                                 DatasetDiagnostics.kt (what a load could not use),
                                 access/ DatasetRuntime.kt (the one access stack), DatasetSessionManager.kt
                                 (session + account lifecycle), DatasetAuthClient.kt (Supabase Auth),
+                                GoogleSignInNonce.kt (per-attempt nonce + the SHA-256 Google signs),
                                 AccountLifecycle.kt (reset-link parsing, account state and verbs),
                                 DatasetAccessCoordinator.kt, DatasetAccessUiState.kt, SecureSessionStore.kt,
                                 GameData.kt (compatibility facade), GameDataRepository.kt (loading, immutable snapshot),
@@ -78,7 +80,7 @@ app/
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules
-  src/test/                     71 JVM test files, 496 test methods (JUnit 4 + Robolectric)
+  src/test/                     78 JVM test files, 551 test methods (JUnit 4 + Robolectric)
 support/                        everything that is not the app: the pipeline, the backend
                                 sources and the captured API set (a package, so every step is a
                                 module path: `python3 -m support.scripts.<group>.<module>`)
@@ -112,7 +114,7 @@ support/                        everything that is not the app: the pipeline, th
 `support/` is a Python package (`support/__init__.py`), which is what makes every pipeline step a
 module path — `python3 -m support.scripts.security.asset_digests` — and what lets a test import
 `support.scripts.security.pin_signer` without a `sys.path` dance. Moving it one level down moved the
-`parents[N]` chains with it; the offline suite (663 tests) and the Kotlin contract test both locate
+`parents[N]` chains with it; the offline suite (702 tests) and the Kotlin contract test both locate
 their fixtures through it, so a stale path fails a test rather than a build.
 
 The documentation is the last thing to move in (`support/docs/`, 2026-12-15). It belongs there for the
@@ -164,7 +166,7 @@ The transfer itself is `PrivateDatasetInstaller` + `DatasetApiClient`: the manif
 | Suite | Command | Covers |
 |---|---|---|
 | Python | `python3 -m unittest discover -s support/scripts/tests -t . -p "test_*.py"` | client transport rules (retries, failover, redirects, throttle), validators, atomic writes, every producer stage against captured fixtures, validator rules, the dataset-sync library, hardening gate |
-| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 48 files, 307 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
+| Kotlin JVM | `./gradlew :app:testDebugUnitTest` | 78 files, 551 test methods (JUnit 4 + Robolectric): data snapshot/repository publication, injected ViewModel state, screen and component input isolation, dataset validation, security/integrity, navigation (route matching, shell chrome, the detail-id guard), the typed tier/status/recipe contracts, the loader diagnostics report, the Google sign-in exchange and its nonce (`GoogleSignInTest`), the gate's Google button beside the password form (`GoogleSignInGateTest`), and overlay/widget behavior. The local Gradle suite was not run in this environment because Java/JDK is unavailable; CI job `ci` is the gate. |
 
 There is no `androidTest` source set; UI is verified through the test tags listed in [`screens.md`](screens.md) when instrumentation is added.
 

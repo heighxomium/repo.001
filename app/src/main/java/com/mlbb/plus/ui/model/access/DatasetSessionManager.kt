@@ -30,7 +30,14 @@ internal enum class AuthFailure(@StringRes val messageRes: Int) {
     SESSION_UNVERIFIED(R.string.auth_error_session_unverified),
 
     /** The account exists but its address is not confirmed, so sign-in is refused for now. */
-    EMAIL_UNCONFIRMED(R.string.auth_error_email_not_confirmed)
+    EMAIL_UNCONFIRMED(R.string.auth_error_email_not_confirmed),
+
+    /**
+     * The device's Google account chooser produced no token -- no Play Services, no account, or a
+     * provider that refused. Nothing was sent to Auth, so this is not a credential answer: the
+     * email and password form is still the way in.
+     */
+    GOOGLE_SIGN_IN_UNAVAILABLE(R.string.auth_error_google_sign_in_unavailable)
 }
 
 /** What the sign-in / sign-up UI shows. Never contains a token, password or raw server text. */
@@ -221,6 +228,53 @@ internal class DatasetSessionManager(
                     AuthUiState.Error(AuthFailure.SIGN_UP_UNAVAILABLE)
             }
         }
+    }
+
+    /**
+     * Sign in with a Google ID token: the second way into the same account system, beside the
+     * password form (owner decision, 2026-12-16: both stay).
+     *
+     * Everything after the token arrives is the password path. [adopt] writes the session
+     * (honouring [remember], the form's own checkbox), starts the coordinator's session and hands
+     * the access question to the server, so a Google account starts *signed in and locked* exactly
+     * like a password account: signing in is never approval.
+     */
+    fun signInWithGoogle(idToken: String, nonce: String, remember: Boolean = true) {
+        if (idToken.isBlank() || nonce.isBlank()) {
+            // No token means the chooser produced nothing usable. Say so instead of sending an
+            // empty grant to Auth, which could only answer with a refusal about a token that
+            // never existed.
+            _authState.value = AuthUiState.Error(AuthFailure.GOOGLE_SIGN_IN_UNAVAILABLE)
+            return
+        }
+        rememberSession = remember
+        _authState.value = AuthUiState.Working
+        scope.launch {
+            when (val result = withContext(Dispatchers.IO) { auth.signInWithGoogle(idToken, nonce) }) {
+                is AuthResult.Success -> adopt(result.session)
+                AuthResult.EmailNotConfirmed -> _authState.value =
+                    AuthUiState.Error(AuthFailure.EMAIL_UNCONFIRMED)
+                // The address already belongs to an account this app will not merge into: the
+                // useful next step is signing in with that account's own password.
+                AuthResult.EmailTaken -> _authState.value =
+                    AuthUiState.Error(AuthFailure.EMAIL_TAKEN)
+                is AuthResult.RateLimited -> _authState.value =
+                    AuthUiState.Error(AuthFailure.RATE_LIMITED)
+                else -> _authState.value =
+                    AuthUiState.Error(AuthFailure.SIGN_IN_UNAVAILABLE)
+            }
+        }
+    }
+
+    /**
+     * The platform's Google chooser failed before any token existed -- no Play Services, no
+     * account on the device, or a provider that refused. Nothing was sent to Auth, so nothing is
+     * signed in; reporting it here is what keeps the button from failing silently.
+     */
+    fun reportGoogleSignInFailure() {
+        // A request already in flight owns the screen: its answer, not this, decides what is said.
+        if (_authState.value == AuthUiState.Working) return
+        _authState.value = AuthUiState.Error(AuthFailure.GOOGLE_SIGN_IN_UNAVAILABLE)
     }
 
     fun signOut() {

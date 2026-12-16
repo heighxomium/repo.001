@@ -16,6 +16,8 @@ kotlinxCoroutinesTest = "1.11.0"
 robolectric = "4.18.1"
 tablerIconsKmp = "1.0.0"
 rootbeer = "0.1.2"
+credentials = "1.6.0"
+googleid = "1.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -41,6 +43,12 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 tabler-icons-kmp = { module = "dev.seyfarth:tabler-icons-kmp", version.ref = "tablerIconsKmp" }
 # Root detection for the runtime hardening lane (support/docs/main/hardening.md).
 rootbeer = { module = "com.scottyab:rootbeer-lib", version.ref = "rootbeer" }
+
+# Google sign-in through Credential Manager (Android): the platform-facing API, the Play Services
+# provider that draws the account chooser, and the parser for the returned Google ID token.
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
+androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

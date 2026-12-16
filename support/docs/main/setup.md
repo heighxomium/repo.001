@@ -34,7 +34,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | Signing | AGP's auto-generated debug key | upload key from env, else the committed test key |
 | Installable next to the other variant | yes (different id) | yes |
 
-The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2, Coil 3.6.3, kotlinx-serialization, RootBeer 0.1.2 and the Tabler icons KMP library; nothing else is needed.
+The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2, Coil 3.6.3, kotlinx-serialization, RootBeer 0.1.2, the Tabler icons KMP library and the three Google sign-in artifacts (`androidx.credentials`, `credentials-play-services-auth`, `googleid` 1.2.1); nothing else is needed, and no repository beyond `google()`/`mavenCentral()` is configured.
 
 ## 3. Signing and the signer pin
 
@@ -189,11 +189,38 @@ development/low-volume sending rather than dependable production mail. Supabase'
 emails/hour project-wide; any other address fails at sign-up with `email_address_not_authorized`.
 Never commit the App Password.
 
-**Google sign-in.** `external_google_enabled` is on with a Web OAuth client (see the root
-`todo.md` handoff for the Android implementation scope). Verify how the hosted project confirms
-the user on a Google sign-in before relying on the confirm-time trigger for it — GoTrue's source
-confirms a provider-verified email, but the live behavior has not been tested here. No Android
-client has been added yet, so no app build can complete the native ID-token flow.
+**Google sign-in.** `external_google_enabled` is on, with **two** client ids in the provider's
+*Authorized Client IDs*: the Web client (the audience of the token the app requests) and the
+Android client (which binds the Google Cloud project to package `com.mlbb.plus` and the release
+signing certificate). The app requests the ID token through Android's Credential Manager and
+exchanges it with `POST /auth/v1/token?grant_type=id_token`; the web client id ships as the
+public `BuildConfig.GOOGLE_WEB_CLIENT_ID` (`-PgoogleWebClientId=…` overrides it for a separate
+staging project — it is a public identifier, not a secret, and nothing reads a service-role key
+here). The project's **nonce check is enabled** (`skip_nonce_check` off), so the app generates a
+fresh nonce per attempt: Google signs its SHA-256 hex, and the raw value travels with the token
+so the server can hash and compare it. A Google sign-in for an address that already has a
+password account links the two (GoTrue does that for a provider-verified email) and signs in as
+that account.
+
+**What that means for approval — read this before inviting users.** The approval rule in
+`20261216000000_dataset_email_confirmation_approval.sql` is "approved once `auth.users.email_confirmed_at`
+is set", and for a provider sign-in GoTrue sets it itself: `external.go` calls `user.Confirm(tx)`
+when the provider says the email is verified (`decision.CandidateEmail.Verified`). So a Google
+sign-in is **approved at once**, by the same trigger that approves a followed confirmation link —
+Google is the proof of the mailbox. The implication is deliberate but worth stating: anyone with a
+Google account can sign in and read the datasets without the owner approving anything, which is a
+**wider door than the password path only if Google verification is trusted as equal to the
+confirmation mail**. Signing in is still not access by itself (`DatasetAccessCoordinator` re-checks
+the approval server-side and the app stays locked until that answer), and an explicit `revoked` row
+still wins — `ON CONFLICT DO NOTHING` means a revocation survives a later Google sign-in. To make
+Google an owner-approved path instead, the rule has to change (for example, only approve a row for
+an email/password confirmation, and let the owner insert Google users' rows by hand); that is a
+migration plus an owner decision, not a client change, and it is recorded as open in the root
+`todo.md`.
+
+A debug build has application id `com.mlbb.plus.debug`, so it needs its own Android
+client (same package suffix and its debug SHA-1) before the chooser will hand it a token; the
+release client does not cover it.
 
 **Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
 (`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs

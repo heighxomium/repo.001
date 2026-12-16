@@ -9,7 +9,7 @@ Every glyph in the app is a **Tabler Icon** (v3.35.0, MIT) rendered in the Outli
 ```kotlin
 object AppIcons {
     val House get() = TablerIcons.Outlined.Home
-    // … 70 properties
+    // … 75 properties
 }
 
 @Composable
@@ -24,7 +24,7 @@ fun AppIcon(
 
 Call sites use `AppIcon(AppIcons.Gear, contentDescription = null)` (decorative) or a description for actionable icons. The bottom navigation uses `House`, `UserGroup`, `LayerGroup`, `ClockRotateLeft`, `Gear` for Home, Heroes, Items, Patch, Settings.
 
-## 2. Registry (70 names)
+## 2. Registry (75 names)
 
 | App name | Tabler Outlined | App name | Tabler Outlined | App name | Tabler Outlined |
 |---|---|---|---|---|---|
@@ -51,11 +51,14 @@ Call sites use `AppIcon(AppIcons.Gear, contentDescription = null)` (decorative) 
 | `Compass` | `Compass` | `GripLines` | `GripHorizontal` | `QuoteLeft` | `Quote` |
 | `Medal` | `Medal` | `Crown` | `Crown` | `FlagCheckered` | `FlagCheck` |
 | `HeartPulse` | `Heartbeat` | `HourglassHalf` | `Hourglass` | `Link` | `Link` |
-| `Eye` | `Eye` | | | | |
+| `Eye` | `Eye` | `EyeOff` | `EyeOff` | `Mail` | `Mail` |
+| `Lock` | `Lock` | `Key` | `Key` | `BrandGoogle` | `BrandGoogle` |
 
 ### Mapping notes
 
 The app-side names are the ones the codebase has always used; each points at the nearest Tabler glyph. Nearest matches worth knowing: `House→Home`, `UserGroup→Users`, `LayerGroup→Stack2`, `ClockRotateLeft→History`, `ShieldHalved→ShieldHalf`, `Newspaper→News`, `BookOpen→Book2`, `TriangleExclamation→AlertTriangle`, `CircleInfo→InfoCircle`, `CircleQuestion→Help`, `CircleXmark→CircleX`, `CircleFill→Point`, `Xmark→X`, `ArrowUpRightFromSquare→ExternalLink`, `MagnifyingGlass→Search`, `ArrowDownWideShort→SortDescending`, `Sliders→Adjustments`, `TrashCan→Trash`, `RotateRight→RotateClockwise`, `Fire→Flame`, `Bullseye→Target`, `Lightbulb→Bulb`, `VolumeHigh→Volume`, `VolumeXmark→VolumeOff`, `MobileScreenButton→DeviceMobile`, `Gamepad→DeviceGamepad`, `Crosshairs→Crosshair`, `GripLines→GripHorizontal`, `QuoteLeft→Quote`, `FlagCheckered→FlagCheck`, `HeartPulse→Heartbeat`, `HourglassHalf→Hourglass`. Deliberate aliases (two names, one glyph): `Play`/`CirclePlay` → `PlayerPlay`, `Star`/`StarRegular` → `Star`, `CircleCheck`/`CircleCheckRegular` → `CircleCheck`.
+
+`BrandGoogle` is the one third-party mark in the registry: Tabler's monochrome `BrandGoogle`, drawn at `IconSizeSmall` inside the "Continue with Google" button and tinted by the button's content colour like any other icon. It is deliberately not recoloured into Google's four brand colours — the button says which provider it uses in words, and a flat outline stays legible in both themes (`screens.md` §1). Its namesake row is the only icon in this table that is not the app's own choice of glyph.
 
 ## 3. Adding an icon
 

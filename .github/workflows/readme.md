@@ -4,7 +4,7 @@ Secrets referenced by the workflows in this directory are listed below. Add them
 
 ## Android release signing
 
-- `RELEASE_KEYSTORE_BASE64` — Base64-encoded release/upload keystore. The release workflow decodes it on the runner; publishing is refused without it.
+- `RELEASE_KEYSTORE_BASE64` — Base64-encoded release/upload keystore. The release workflow decodes it on the runner; without it, publishing is skipped with a warning and the build downgrades to debug (a test-signed build is never published, but the run does not fail).
 - `STORE_PASSWORD` — Password for the release keystore.
 - `KEY_ALIAS` — Alias of the signing key inside the keystore.
 - `KEY_PASSWORD` — Password for the signing key identified by `KEY_ALIAS`.

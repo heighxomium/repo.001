@@ -1,9 +1,16 @@
-"""Detect whether a main-branch push should assemble the Android debug APK.
+"""Detect which stages a main-branch push range requires.
+
+Two outputs over the same push-range diff:
+
+* ``changed`` — any Android-build-relevant file (the historical debug-build trigger);
+* ``kotlin_changed`` — Kotlin sources or Kotlin build scripts only, the narrower
+  trigger for building *and publishing a release* from a main push.
 
 Compare the entire push range, not just HEAD's last commit. Renames are treated as a
 removal and addition so moving an app file out of the filtered paths cannot be missed.
 Unknown or invalid history means build, never silently skip. Datasets under app assets
-are intentionally excluded; the separate asset validation still runs on every push.
+are intentionally excluded from both; the separate asset validation still runs on
+every push.
 """
 from __future__ import annotations
 
@@ -18,7 +25,13 @@ ROOT_FILES = frozenset({
     'support/scripts/ci/android_build_changes.py', 'support/scripts/security/asset_digests.py',
 })
 BUILD_PREFIXES = ('gradle/', 'buildSrc/', 'build-logic/')
+KOTLIN_PREFIXES = ('app/src/main/java/', 'app/src/test/', 'app/src/androidTest/')
 DATASET_PREFIX = 'app/src/main/assets/'
+
+
+def affects_kotlin(path: str) -> bool:
+    """Kotlin sources (main, unit tests, instrumented tests) and Kotlin build scripts."""
+    return path.startswith(KOTLIN_PREFIXES) or path.endswith(('.kt', '.kts'))
 
 
 def affects_android(path: str) -> bool:
@@ -31,34 +44,49 @@ def affects_android(path: str) -> bool:
     )
 
 
-def build_required(root: Path, before: str, after: str) -> bool:
-    """True for relevant changes, or whenever the push cannot be compared safely."""
+def changed_paths(root: Path, before: str, after: str) -> list[str] | None:
+    """The push range's paths, or None when it cannot be compared safely."""
     if not all(re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', sha) and set(sha) != {'0'}
                for sha in (before, after)):
-        return True
+        return None
     try:
         result = subprocess.run(
             ['git', 'diff', '--name-only', '--no-renames', '-z', before, after, '--'],
             cwd=root, capture_output=True, check=False, timeout=60,
         )
     except (OSError, subprocess.TimeoutExpired):
-        return True
+        return None
     if result.returncode:
-        return True
-    paths = result.stdout.split(b'\0')
-    return any(affects_android(os.fsdecode(path)) for path in paths if path)
+        return None
+    return [os.fsdecode(path) for path in result.stdout.split(b'\0') if path]
+
+
+def build_required(root: Path, before: str, after: str) -> bool:
+    """True for relevant changes, or whenever the push cannot be compared safely."""
+    paths = changed_paths(root, before, after)
+    return paths is None or any(affects_android(path) for path in paths)
+
+
+def kotlin_required(root: Path, before: str, after: str) -> bool:
+    """True for Kotlin changes, or whenever the push cannot be compared safely."""
+    paths = changed_paths(root, before, after)
+    return paths is None or any(affects_kotlin(path) for path in paths)
 
 
 def run() -> int:
     root = Path(os.environ.get('GITHUB_WORKSPACE', '.'))
-    changed = build_required(root, os.environ.get('PUSH_BEFORE', ''), os.environ.get('GITHUB_SHA', ''))
-    value = 'true' if changed else 'false'
+    before = os.environ.get('PUSH_BEFORE', '')
+    after = os.environ.get('GITHUB_SHA', '')
+    paths = changed_paths(root, before, after)
+    changed = paths is None or any(affects_android(path) for path in paths)
+    kotlin = paths is None or any(affects_kotlin(path) for path in paths)
     output = os.environ.get('GITHUB_OUTPUT')
     if not output:
         raise RuntimeError('GITHUB_OUTPUT is required')
     with open(output, 'a', encoding='utf-8') as stream:
-        stream.write(f'changed={value}\n')
-    print(f'Android build required: {value}')
+        stream.write(f"changed={'true' if changed else 'false'}\n")
+        stream.write(f"kotlin_changed={'true' if kotlin else 'false'}\n")
+    print(f'Android build required: {str(changed).lower()}; Kotlin publish trigger: {str(kotlin).lower()}')
     return 0
 
 

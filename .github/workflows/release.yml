@@ -23,8 +23,10 @@ name: Worker (Main)
 #   pull_request       assets (tooling tests + validator) always; ci (Android tests +
 #                      lint) alongside it, unless the `changes` detector proves the PR
 #                      touches nothing the Kotlin stage can read (e.g. docs only)
-#   push to main       assets, then a debug build only if Android-related files changed;
-#                      datasets alone do not trigger it, and nothing is published
+#   push to main       assets, then a release build + publish attempt only if Kotlin
+#                      files changed (the detector's kotlin_changed output); datasets,
+#                      resources and docs alone do not trigger it. Publish failures
+#                      (missing secrets, upload errors) warn and skip, never fail the run
 #   workflow_dispatch  each stage whose own input is set, in pipeline order, whatever the
 #                      other stages did; the publish steps additionally run inside `build`
 #                      only when `publish_release` is yes and its build + hardening passed
@@ -38,8 +40,10 @@ name: Worker (Main)
 #   [yes/no] publish_release  build only: its final publish steps (release page and private
 #                           dataset server). It never starts `build`; it runs inside it. (default yes)
 #
-# So a dispatch with the form untouched builds the app and publishes it (the keystore
-# refusal still stops a publish that cannot be signed), and unticking `run_build` while
+# So a dispatch with the form untouched builds the app and publishes it, and a Kotlin
+# change pushed to main does the same on its own; without the upload keystore either
+# path downgrades to a debug build with a warning (a test-signed build is never
+# published, but neither is the run failed for it), and unticking `run_build` while
 # leaving `publish_release` on `yes` skips the build job — and with it publishing — rather
 # than publishing something nothing built. Because `publish_release` is a `choice`, its value is the string
 # "no"/"yes" and every read of it is `== 'yes'`; the three checkboxes stay booleans.
@@ -344,6 +348,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       changed: ${{ steps.detect.outputs.changed }}
+      kotlin_changed: ${{ steps.detect.outputs.kotlin_changed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -386,12 +391,13 @@ jobs:
     needs: [assets, ci, android_changes]
     # The dispatch branch remains independent; the publish steps below still require this
     # job's build and hardening steps to have succeeded (their `success()` guard).
-    # On main, uncertain change detection errs on the side of performing a build.
+    # On main, only a Kotlin change triggers the build (and with it publishing); uncertain
+    # change detection errs on the side of performing a build.
     if: >-
       always() &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.assets.result == 'success' &&
-          (needs.android_changes.result != 'success' || needs.android_changes.outputs.changed != 'false')) ||
+          (needs.android_changes.result != 'success' || needs.android_changes.outputs.kotlin_changed != 'false')) ||
         (github.event_name == 'workflow_dispatch' && inputs.run_build)
       )
     runs-on: ubuntu-latest
@@ -424,37 +430,47 @@ jobs:
       - name: Verify the bundled asset digests
         run: python3 -m support.scripts.security.asset_digests
 
+      # Publishing is decided once, here. A dispatch publishes only when its publish_release
+      # dropdown says yes; a push to main publishes whenever this job runs (the kotlin-change
+      # gate above already decided that) -- but only with the real upload keystore configured:
+      # the committed keystore is the public test key and a test-signed build must never be
+      # published (support/docs/main/hardening.md §6), so without that secret publishing
+      # downgrades to a plain debug build with a warning, never a red run and never a
+      # test-signed release. Every later publish step keys off this one output.
+      - name: Decide whether this build publishes
+        id: mode
+        env:
+          PUBLISH_INTENDED: ${{ github.event_name == 'push' || inputs.publish_release == 'yes' }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ "$PUBLISH_INTENDED" != "true" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::Publishing was intended but RELEASE_KEYSTORE_BASE64 is not configured; building debug and skipping the release uploads."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
       # The tag and the versionCode come from one place, so the tag on the release page
       # and the versionName inside the APK can never disagree: the shared action holds the
       # one formula, this job computes it once, and the publish steps below read it.
       - name: Stamp the release version
         id: version
-        if: inputs.publish_release == 'yes'
+        if: steps.mode.outputs.publish == 'true'
         uses: ./.github/actions/release-version
-
-      # Fail closed before spending a build. The committed keystore is the public test
-      # key, and support/docs/main/hardening.md §6 forbids publishing what it signs, so a
-      # publish run without the upload key is refused here rather than built and disowned
-      # later. Non-publish builds never reach this step.
-      - name: Refuse to publish a test-signed build
-        if: inputs.publish_release == 'yes'
-        env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-        shell: bash
-        run: |
-          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
-            echo "::error::publish_release is yes but RELEASE_KEYSTORE_BASE64 is not configured. A release signed with the committed test key must never be published."
-            exit 1
-          fi
 
       # The committed keystore in app/keystore/ is the public TEST key: it proves a build
       # verifies, and nothing more. A publishable build needs the real upload key, which
       # this repository does not store. This step materialises it from a secret and
-      # exports KEYSTORE_PATH for Gradle. On a publish run the refusal above has already
-      # failed the job if the secret is absent, so the fallback below only ever applies
-      # to a build nobody will publish.
+      # exports KEYSTORE_PATH for Gradle. On a publish run the mode step above has already
+      # required the secret, so the fallback below only ever applies
+      # to a build nobody will publish (the mode step above downgraded it).
       - name: Prepare the release keystore
-        if: inputs.publish_release == 'yes'
+        if: steps.mode.outputs.publish == 'true'
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         shell: bash
@@ -477,7 +493,7 @@ jobs:
       # UNPINNED. It exports EXPECTED_CERT_SHA256 for the steps below, and a value that is not
       # a SHA-256 fails the job rather than pinning something no install can match.
       - name: Pin the installed signer
-        if: inputs.publish_release == 'yes'
+        if: steps.mode.outputs.publish == 'true'
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -500,7 +516,7 @@ jobs:
       # raw job log.
       - name: Build the app
         env:
-          TASKS: ${{ inputs.publish_release == 'yes' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
+          TASKS: ${{ steps.mode.outputs.publish == 'true' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -536,21 +552,25 @@ jobs:
           exit "$status"
 
       # Only a publish run builds release artifacts (`TASKS` above), so this gate belongs to
-      # that case: on a main push there is no release APK to verify, and the step must not
-      # turn "nothing to check" into a red build.
+      # that case: a debug or downgraded build has no release APK to verify, and the step
+      # must not turn "nothing to check" into a red build.
       - name: Verify the hardening lanes on the release APK
-        if: inputs.publish_release == 'yes'
+        if: steps.mode.outputs.publish == 'true'
         shell: bash
         run: python3 -m support.scripts.security.hardening_lanes
 
       # The two uploads, at the end of this same job: the artifacts above are the exact
       # bytes being published, already hardening-verified, so no second build in a
-      # separate job is needed to prove them. They run only on a publish dispatch whose
-      # build and hardening steps succeeded -- `success()` keeps a failed build from
-      # ever reaching them, which is the gate the separate `release` job used to enforce
-      # with `needs: build`.
+      # separate job is needed to prove them. They run only in publish mode (a publish
+      # dispatch, or a Kotlin-change push with the keystore configured) whose build and
+      # hardening steps succeeded -- `success()` keeps a failed build from ever reaching
+      # them, which is the gate the separate `release` job used to enforce with
+      # `needs: build`. A failed upload (missing secret, network, a release that already
+      # exists, a server error) warns but never fails the run: `continue-on-error` below,
+      # so a green build is never turned red by the publishing tail.
       - name: Publish the release page entry
-        if: success() && inputs.publish_release == 'yes'
+        continue-on-error: true
+        if: success() && steps.mode.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -571,7 +591,8 @@ jobs:
       # and then activates it with a compare-and-swap on the epoch; a failure leaves the
       # previous generation active.
       - name: Publish the dataset generation to the private data server
-        if: success() && inputs.publish_release == 'yes'
+        continue-on-error: true
+        if: success() && steps.mode.outputs.publish == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -579,8 +600,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${SUPABASE_SECRET_KEY:-}" ] || [ -z "${SUPABASE_URL:-}" ]; then
-            echo "::error::publish_release is yes but SUPABASE_URL and SUPABASE_SECRET_KEY are not configured."
-            exit 1
+            echo "::warning::SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; skipping the dataset publish (the release page entry above is unaffected)."
+            exit 0
           fi
           PUBLISH_ACTOR="ci:github-actions:${{ github.run_id }}" \
             python3 -m support.scripts.delivery.private_dataset_publish

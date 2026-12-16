@@ -122,8 +122,6 @@
     <string name="security_hardening_lanes">HARDENING LANES</string>
     <string name="security_device_only">Runs on this device only: RootBeer root indicators, debugger and debug-build detection, the installed signing certificate, and the digests of the bundled data files. Nothing is uploaded. A renamed or re-signed copy of the app is stopped at launch; every other result is informational.</string>
     <string name="security_section_label">SECURITY &amp; INTEGRITY</string>
-    <string name="security_expand_details">Expand security details</string>
-    <string name="security_collapse_details">Collapse security details</string>
     <string name="security_checking">Checking…</string>
     <string name="security_run_again">Run checks again</string>
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppExposedDropdown
@@ -554,4 +555,44 @@ internal fun supportChooserIntent(subject: String, report: String, chooser: Stri
         putExtra(Intent.EXTRA_TEXT, report)
     }
     return Intent.createChooser(send, chooser)
+}
+
+/**
+ * Settings -> Advanced: the troubleshooting detail the player-facing cards shelter — the
+ * dataset download log and the integrity detail (findings, signer, hardening lanes, re-run).
+ * The summary surfaces stay where they are: this is their detail, not their replacement. The
+ * DATASETS card keeps the update controls and the SECURITY & INTEGRITY card keeps the verdict
+ * and its build-finding warning above the fold; Advanced is where a player who was told to
+ * "send the log" or check the signer actually finds those things. Rendered for every
+ * signed-in state, like the security summary it details — neither needs dataset approval.
+ */
+@Composable
+internal fun SettingsAdvancedSection(
+    report: IntegrityReport?,
+    running: Boolean,
+    onRunAgain: () -> Unit
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    CollapsibleSettingsCard(
+        title = "Advanced",
+        subtitle = "Download log and integrity detail for troubleshooting.",
+        icon = AppIcons.Sliders,
+        tint = AppTheme.colors.info,
+        expanded = expanded,
+        onToggle = { expanded = !expanded },
+        testTag = "settings_advanced_card",
+        toggleTestTag = "settings_advanced_toggle"
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
+            DatasetDownloadLogSection()
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = "INTEGRITY DETAIL",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SecurityDetails(report = report, running = running, onRunAgain = onRunAgain)
+        }
+    }
 }

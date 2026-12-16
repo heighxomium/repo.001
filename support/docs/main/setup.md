@@ -215,8 +215,8 @@ the approval server-side and the app stays locked until that answer), and an exp
 still wins — `ON CONFLICT DO NOTHING` means a revocation survives a later Google sign-in. To make
 Google an owner-approved path instead, the rule has to change (for example, only approve a row for
 an email/password confirmation, and let the owner insert Google users' rows by hand); that is a
-migration plus an owner decision, not a client change, and it is recorded as open in the root
-`todo.md`.
+migration plus an owner decision, not a client change, and it is recorded as open in
+[`support/docs/temp/todo.md`](../temp/todo.md#2-p1--account-approval-and-signup-release-gate).
 
 A debug build has application id `com.mlbb.plus.debug`, so it needs its own Android
 client (same package suffix and its debug SHA-1) before the chooser will hand it a token; the

@@ -21,7 +21,7 @@ The current working-tree implementation already makes an initial progressive-dis
 - Timeline and mechanics are grouped behind **During the match**.
 - The pinned launch control remains visible and names the selected role/playstyle.
 
-The implementation and focused tests are present in `HomeScreen.kt`, `HomeSections.kt`, `strings.xml`, and Home UI tests. They have **not yet been run** in this environment because Java is unavailable. Treat this as a code baseline awaiting verification—not as validated usability or a release-ready design.
+The implementation and focused tests are present in `HomeScreen.kt`, `HomeSections.kt`, `strings.xml`, `HomeLayoutTest.kt`, `HomeRoleSelectorsTest.kt`, and `HomeScreenInputsTest.kt`. On 2026-12-16, the PR #169 CI failure in `HomeScreenInputsTest` (run `49855021555`) was diagnosed and fixed along with four baseline bugs: `RecommendedPicks` saveable state keyed only by `type.id` (which collided on `control` across `mid` and `roam`), `guideStale` firing when `livePatch` is blank, two-pane mode reserving an empty right column when `hasHomeStrategy` is false, and Home setup copy/TalkBack headings/distinct Fix labels. No local JDK is installed in the sandbox, so Gradle verification runs in GitHub Actions. Usability validation and device checks remain open.
 
 ### Working principles
 
@@ -147,6 +147,14 @@ The implementation and focused tests are present in `HomeScreen.kt`, `HomeSectio
 - [ ] Walk through setup end to end: launch without overlay permission → follow the guided path → grant permission in Android settings → return → launch successfully. Include denied/back/revoked cases if feasible.
 - [ ] Verify the approved-account sign-out round trip on device and confirm protected screens close when access is revoked.
 - [ ] Complete the Home-specific device checks in §1 Phase E before treating the current progressive-disclosure change as shipped.
+
+**Verified code/infra review notes (2026-12-16):**
+
+- `AppIcons.kt` already exposes Tabler Outlined glyphs for existing destinations and actions (`House`, `UserGroup`, `LayerGroup`, `ClockRotateLeft`, `Gear`, `Play`, `BookOpen`, `TriangleExclamation`, `ShieldHalved`, `Bolt`, `Trophy`, `CircleXmark`, `Star`, `WandMagicSparkles`, `CartShopping`, `MobileScreenButton`). Any future Home overview capability glyph still needs recognition/findability testing with players.
+- Current disclosure paths: `Home → Full plan → See all N` (when `heroes.size > 3`, otherwise wrapped inline) and `Home → During the match → phase / mechanics / common mistakes`.
+- Unresolved Home UX product choices (not implemented without Phase A evidence): adding an app-overview section/routes on Home, moving persistent default role/playstyle to Settings → Floating guide, and flattening the two-step strategy/mechanics disclosure.
+- Read-only Supabase review for §4 (live project `gtevquouqrbubcimpnmn`): migration `20261215190000_dataset_retention.sql` is **not deployed** yet (latest applied migration is `20261216110352_dataset_email_confirmation_approval`); `dataset_generations` currently has 3 `committed` and 6 `retired` rows; no Supabase database branches exist (`list_branches` returned empty); GitHub environment `private-dataset-publish` has no protection rules (unattended cron runs are enabled); scheduled `Supabase` run `49832984277` passed the `pglite` and `embedded-postgres` verification step and failed the live cleanup step. Code review findings to decide before rollout: `dataset_retention.sql` uses consistent lock ordering (`dataset_generations` then `dataset_active_generation`) and a 7+7 day grace window, but records GC history only as `retired_at`/`gc_completed_at` timestamps (no append-only GC event table), has no trigger preventing overwrites of `gc_completed_at`, and `dataset_recurring_cleanup.py` stops the entire run on the first failing candidate rather than continuing to unrelated eligible prefixes.
+- No live Supabase configuration, migration, or auth policy was modified; §2 (`site_url`/`uri_allow_list` are `mlbbplus://auth/reset`, `mailer_autoconfirm` is `false`, `external_google_enabled` is `true`, `external_google_skip_nonce_check` is `false`, `smtp_host` is `smtp.gmail.com:587`) and §3 remain owner policy decisions.
 
 ## 6. Product ideas — uncommitted backlog, not delivery commitments
 

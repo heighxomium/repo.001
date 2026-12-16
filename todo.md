@@ -1,0 +1,136 @@
+# Google sign-in via Supabase — implementation handoff
+
+**Purpose:** groundwork for replacing email/password sign-in with Google sign-in while keeping
+Supabase Auth, Supabase-issued sessions, and the current dataset approval service. The Android
+refactor is intentionally left for the implementation agent.
+
+**Initial CLI review (2026-12-16):** the owner confirmed Google Cloud project `default-20261216-x7kq`
+(display name `default`) is the app project. The Supabase CLI is authenticated and lists
+`gtevquouqrbubcimpnmn`. Firebase CLI reports no Firebase projects; Firebase is not required for
+this Supabase Auth design. No cloud settings or OAuth clients were changed. Google requires
+consumer OAuth clients to be created/configured interactively in Google Cloud Console; they cannot
+be created or modified programmatically. The `gcloud` OAuth-client API is for Workforce Identity
+Federation and is not compatible with Sign in with Google.
+
+The latest GitHub release provided a signed APK. I downloaded `app-release.apk` from release
+`v.2026.1216.1046.49793560493`, extracted its APK v2 signer certificate, and got SHA-1
+`13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9` (SHA-256
+`93:D7:A9:39:8A:6C:97:96:09:75:5C:61:BD:77:7C:5D:1D:1A:15:BD:83:57:A5:08:5A:93:99:DE:7E:7E:39:69`).
+The corresponding GitHub Actions log says this SHA-256 came from the upload keystore for sideload
+signing; it matches the certificate embedded in the APK. This SHA-1 is for the released
+`com.mlbb.plus` APK, not debug or a Play-re-signed APK. Debug still needs its own SHA-1 if debug
+Google sign-in will be tested.
+
+**Cloud setup completed (2026-12-16):** Supabase Google Auth and Gmail custom SMTP are configured.
+The Web client ID matches Google Cloud project number `665371464704`. SMTP authentication with
+Google succeeded, but no email was sent as a delivery test. Credentials are recorded below at the
+owner's explicit request for this development handoff.
+
+**Current repo facts checked:** Android application ID is `com.mlbb.plus`; the debug build adds
+`.debug` (`com.mlbb.plus.debug`). Authentication is a hand-written REST client, not the Supabase
+Kotlin SDK. `DatasetSessionManager` owns persistence and refresh of `AuthSession`. Approval is
+separate from authentication and comes from the Supabase dataset-delivery `/access` check. The
+current SQL migration approves users when `auth.users.email_confirmed_at` changes from null to
+non-null (or is already non-null on insert). Existing email recovery uses `mlbbplus://auth/reset`.
+
+## Cloud and Supabase setup
+
+1. [x] Confirmed Google Cloud project `default-20261216-x7kq` (project number `665371464704`).
+2. [ ] In Google Auth Platform → **Branding**, set the user-facing app name, support email, and developer contact. In **Audience**, choose the intended audience. During development, keep it in Testing and add tester accounts; publish/configure production access before broad release. In **Data Access**, keep only `openid`, `email`, and `profile` for basic sign-in; Supabase's guide says to add `openid` if it is not already listed.
+3. [ ] In **Clients → Create client → Android**, create the production sideload client with package `com.mlbb.plus` and SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`, extracted from the latest signed GitHub release APK. If testing debug builds, run `./gradlew :app:signingReport` from the repo root and create another client with package `com.mlbb.plus.debug` and the `debug` SHA-1. For Play distribution, use the **App signing key certificate** SHA-1 from Play Console → Test and release / Setup / App integrity; it differs from the sideload certificate.
+4. [x] Created the Web application OAuth client. Its ID is recorded below. JavaScript origins are unnecessary for the native Android ID-token flow. Never put the Web client secret in the APK.
+5. [ ] Confirm in Google Auth Platform that the Web client's authorized redirect URI is `https://gtevquouqrbubcimpnmn.supabase.co/auth/v1/callback` (confirm the exact callback shown on the Supabase Google provider page).
+6. [x] Enabled Google in hosted Supabase Auth using the Web client ID and client secret. The Supabase Management API returned HTTP 200; a follow-up read verified Google is enabled, the configured client ID matches, and a provider secret is stored. Nonce checking was left at the existing/default setting. No Android client IDs were added because none were supplied.
+7. [x] Google client ID and provider secret are configured in Supabase. Their values are omitted from this PR after GitHub push protection rejected them; retrieve the client ID from Google Auth Platform or the Supabase Google provider settings for Android implementation. Never put either secret in Android code.
+8. [ ] Test with one account listed under Audience → Test users before publishing the consent audience.
+
+No Supabase redirect allow-list entry is needed for the **native ID-token** flow itself. Keep
+`mlbbplus://auth/reset` and its allow-list entry only while email password recovery still exists.
+If choosing browser-based OAuth instead, that is a different flow and needs a callback deep link,
+allow-list entry, and PKCE code exchange. Do not disable Supabase email confirmation globally as a
+workaround; Google sign-in itself verifies the account through Google.
+
+## Optional Gmail SMTP for email-based Auth messages
+
+- [x] Configured hosted Supabase Auth to use Google Gmail SMTP, separately from Google Sign-In.
+  Google Sign-In itself does not need SMTP or send Supabase confirmation emails.
+- [x] SMTP host is `smtp.gmail.com`, port `587` (STARTTLS), with the full Gmail address as the
+  username and sender/from address. The SMTP password is a Google App Password, separate from the
+  Google OAuth client secret.
+- [x] The owner supplied a Google App Password and Supabase accepted the SMTP settings. A fresh
+  config read verified the SMTP host, sender, username, and stored password. SMTP authentication
+  with Google succeeded; no test email was sent. The App Password is omitted from this PR after
+  GitHub push protection rejected credential values. Supabase email rate limit is 20 messages per
+  hour (480/day at a continuous rate, below Gmail's published 500/day limit).
+- [x] Gmail's personal account sending ceiling is currently 500 messages/day; Google may restrict
+  the account for unusual sending, so treat this as development/low-volume use, not a dependable
+  production mail service. Supabase's built-in SMTP only allows 2 emails/hour and only to project
+  team addresses; custom SMTP is required for other recipients.
+
+## Android implementation scope
+
+- [ ] Add AndroidX Credential Manager and Google Identity dependencies (use current stable
+  versions at implementation time; avoid hard-coding stale versions from this note).
+- [ ] Request a Google ID token using the **Web client ID** as the server client ID. Supply and
+  validate a per-attempt cryptographically random nonce if the Google Credential Manager flow
+  supports it; send the matching nonce with the token to Supabase. Keep nonce validation enabled
+  in Supabase unless a documented library limitation requires otherwise.
+- [ ] Extend the auth service/session-manager boundary to exchange the ID token with Supabase
+  Auth (`POST /auth/v1/token?grant_type=id_token`, provider `google`, ID token and nonce as
+  applicable). Parse the Supabase response into the existing `AuthSession`; never treat the
+  Google ID token itself as the app's dataset-delivery bearer token.
+- [ ] Feed the resulting Supabase session through the existing `DatasetSessionManager` adoption,
+  persistence, refresh, sign-out, and approval-check paths. Handle user cancellation separately
+  from provider/network/configuration errors. Never log ID tokens, Supabase tokens, or nonce data.
+- [ ] Replace email/password sign-in and sign-up UI with Google sign-in if the product decision is
+  Google-only. Remove resend-confirmation UI/copy. Remove recovery UI and the manifest deep-link
+  filter only if password recovery is also being retired. Remove dead auth result/state/string
+  paths only after callers and tests are updated.
+- [ ] Decide whether existing email/password users may continue signing in or must migrate to
+  Google. Preserve existing Supabase user IDs and dataset approvals. Test same-email identity
+  linking explicitly; do not delete/recreate users or assume a Google identity will attach to an
+  existing password account.
+
+## Approval and validation gates
+
+- [ ] Verify on the hosted project that a first Google sign-in creates/updates the Supabase user
+  with `email_confirmed_at` populated and that the existing
+  `dataset_on_email_confirmed_approval` trigger inserts the approval row. If Supabase's provider
+  result does not satisfy this, change approval logic deliberately and review its security model;
+  never grant access based only on client-side Google claims.
+- [ ] Test debug and release signing fingerprints independently, the published OAuth consent
+  audience, cancellation, a brand-new Google account, a returning account, refresh after app
+  restart, sign-out, explicit revocation, and approval denial. Confirm the dataset endpoint
+  accepts only the Supabase access token.
+- [ ] Update account setup docs and tests to describe the chosen Google-only or hybrid policy.
+  OAuth and Gmail SMTP secrets are stored below only because the project owner explicitly requested
+  that for this development handoff. Never place them in the APK, logs, or Android implementation.
+
+## Relevant repo entry points
+
+- `app/build.gradle.kts` — package ID and debug suffix.
+- `gradle/libs.versions.toml` — dependency catalog.
+- `app/src/main/java/com/mlbb/plus/ui/model/access/DatasetAuthClient.kt` — Supabase Auth REST
+  client and `AuthSession` parsing.
+- `app/src/main/java/com/mlbb/plus/ui/model/access/DatasetSessionManager.kt` — auth state,
+  session persistence and refresh.
+- `app/src/main/java/com/mlbb/plus/ui/MainActivity.kt` and the access-gate composables — UI
+  callbacks and sign-in screen.
+- `app/src/main/AndroidManifest.xml` — existing recovery deep link.
+- `support/supabase/migrations/20261216000000_dataset_email_confirmation_approval.sql` —
+  confirmation-gated approval behavior.
+- `support/docs/main/setup.md` — current account setup documentation.
+
+## References
+
+- [Supabase: Sign in with Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+- [Supabase Kotlin: sign in with ID token](https://supabase.com/docs/reference/kotlin/auth-signinwithidtoken)
+- [Google: Android client authentication and signing certificate fingerprints](https://developers.google.com/android/guides/client-auth)
+- [Google: Get an OAuth client ID](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+
+## Credential handling
+
+The Google Web client ID, OAuth secret, and Gmail App Password are intentionally omitted from this
+PR because GitHub push protection rejected the credential values. The Web client ID is available in
+Google Auth Platform or the Supabase Google provider settings. The SMTP App Password remains
+configured in Supabase Auth. Never include either secret in Android code, logs, or a public commit.

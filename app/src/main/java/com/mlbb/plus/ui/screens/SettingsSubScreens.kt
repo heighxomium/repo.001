@@ -69,9 +69,10 @@ import com.mlbb.plus.ui.theme.AppTheme
 internal fun SettingsSubScreen(
     @StringRes titleRes: Int,
     onBack: () -> Unit,
-    scrollState: ScrollState = rememberScrollState(),
+    scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val effectiveScrollState = scrollState ?: rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -81,7 +82,7 @@ internal fun SettingsSubScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
+                .verticalScroll(effectiveScrollState)
                 .padding(AppDimens.Space16),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

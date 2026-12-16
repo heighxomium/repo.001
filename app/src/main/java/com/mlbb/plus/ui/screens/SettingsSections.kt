@@ -141,8 +141,8 @@ internal fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
 @Composable
 internal fun DataFilesSection(
     dataSnapshot: GameDataSnapshot,
-    openRequest: Int = 0,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    openRequest: Int = 0
 ) {
     val ext = AppTheme.colors
     val notes = dataSnapshot.patchNotes

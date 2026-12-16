@@ -82,9 +82,6 @@
     <string name="dataset_card_log_copied">Copied to the clipboard.</string>
     <string name="dataset_card_explainer">Downloads the current dataset generation from the app\'s authenticated dataset service, and only while this account is approved. Every file is verified and installed together; any download or validation failure keeps the prior set. The bundled datasets need no download at all, and neither the bundled nor a downloaded generation is readable while this account\'s approval is not current. A downloaded generation is used on the next app start, and a running floating guide should be restarted after relaunch to use refreshed guide data.</string>
     <string name="hero_meta_snapshot">Meta snapshot %1$s</string>
-    <string name="hero_stat_win">WIN %1$s%%</string>
-    <string name="hero_stat_pick">PICK %1$s%%</string>
-    <string name="hero_stat_ban">BAN %1$s%%</string>
     <string name="badge_low_sample">LOW SAMPLE</string>
     <string name="badge_meta_rank">META #%1$d</string>
     <string name="source_fandom">Source: Mobile Legends Wiki (Fandom)</string>

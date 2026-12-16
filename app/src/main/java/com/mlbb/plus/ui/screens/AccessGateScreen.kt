@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +26,9 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.IconButton
@@ -96,6 +100,12 @@ internal object AccessGateTags {
     const val SIGN_OUT = "access_sign_out"
     /** The one-line support entry for a locked device, which has no Settings tab to ask from. */
     const val HELP = "access_help"
+    /** The contact dialog the help line opens, the owner's address in it, and its actions. */
+    const val HELP_DIALOG = "access_help_dialog"
+    const val HELP_CONTACT_EMAIL = "access_help_contact_email"
+    const val HELP_EMAIL = "access_help_email"
+    const val HELP_DIAGNOSTICS = "access_help_diagnostics"
+    const val HELP_CLOSE = "access_help_close"
     const val RETRY = "access_retry"
     const val FORGOT = "access_forgot"
 
@@ -148,8 +158,13 @@ private val SupabaseGreen = Color(0xFF3ECF8E)
  * verified: signup uses the temporary open policy (contract §9), which the copy says plainly.
  *
  * While locked this screen is the whole app (no shell, no Settings tab), so it also carries the
- * two Settings surfaces a locked-out user still needs: the two-step delete-account card for a
- * signed-in account, and one "Need help?" line opening the same support report.
+ * one Settings surface a locked-out user still needs: a "Need help?" line opening a dialog with
+ * the app owner's contact details (and the same diagnostics report Settings offers).
+ *
+ * There is deliberately **no delete-account card here** (owner decision): deletion lives only on
+ * the Account destination, reached after a full sign-in. Someone not fully signed in yet —
+ * still being checked, denied, or offline — asks the owner to delete the account by contacting
+ * them through that dialog instead.
  */
 @Composable
 internal fun AccessGate(
@@ -266,9 +281,9 @@ internal fun AccessGate(
                         modifier = Modifier.padding(top = AppDimens.Space16)
                     )
                 }
-                // Recovery failures are reported here; deletion failures are reported by the
-                // delete card itself, on Settings and on this gate alike, so one surface never
-                // explains the other one's error.
+                // Recovery failures are reported here. Deletion failures are not: there is no
+                // delete card on this gate (see the screen KDoc), so a deletion failure belongs
+                // to the Account destination's card, the only surface that offers deletion.
                 if (account is AccountUiState.Failed && account.failure.reportedByRecovery) {
                     AppCard(modifier = Modifier.padding(top = AppDimens.Space16)) {
                         Text(
@@ -288,17 +303,10 @@ internal fun AccessGate(
                     }
                 }
                 // Closed-gate relocation: with no shell there is no Settings tab while locked, so
-                // the surfaces only reachable there move here. A signed-in (even if unapproved or
-                // denied) account keeps the same two-step delete card Settings shows; the reset
-                // flow owns the account area while it runs, so the card steps aside for it, the
-                // way the sign-in form does. Everyone locked gets the one-line help entry.
-                if (access.signedIn && !accountTakesOver) {
-                    DeleteAccountCard(
-                        account = account,
-                        actions = accountActions,
-                        modifier = Modifier.padding(top = AppDimens.Space16)
-                    )
-                }
+                // the one surface only reachable there moves here — the help line, whose dialog
+                // gives the owner's contact details. Deletion deliberately does not move here:
+                // it lives on the Account destination after a full sign-in, and a not-yet-fully
+                // signed-in account asks the owner to delete it via this line instead.
                 NeedHelpLine(
                     accessLabel = stringResource(access.labelRes),
                     modifier = Modifier.padding(top = AppDimens.Space8)
@@ -373,14 +381,18 @@ private fun PoweredByFooter(modifier: Modifier = Modifier) {
 }
 
 /**
- * The locked device's one-line route to help: the same diagnostics report Settings offers
- * (`settings_support_*` strings, [supportChooserIntent]), reduced to a single line because the
- * gate is a lock screen, not a settings page. Someone who cannot sign in at all has no other
+ * The locked device's one-line route to help: a "Need help?" line that opens a contact dialog,
+ * because the gate is a lock screen, not a settings page. The dialog shows the app owner's
+ * contact address (`access_help_contact_email`) — the route for someone who wants their account
+ * deleted before they are fully signed in, since this gate deliberately offers no delete card —
+ * and still offers the same diagnostics report Settings offers (`settings_support_*` strings,
+ * [supportChooserIntent]) for a problem report. Someone who cannot sign in at all has no other
  * surface to ask from while the shell is withheld.
  */
 @Composable
 private fun NeedHelpLine(accessLabel: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    var showContact by rememberSaveable { mutableStateOf(false) }
     val subject = stringResource(R.string.settings_support_subject, BuildConfig.VERSION_NAME)
     val report = stringResource(
         R.string.settings_support_template,
@@ -388,11 +400,75 @@ private fun NeedHelpLine(accessLabel: String, modifier: Modifier = Modifier) {
         accessLabel
     )
     val chooser = stringResource(R.string.settings_support_chooser)
+    val contactEmail = stringResource(R.string.access_help_contact_email)
     TextButton(
-        onClick = { context.startActivity(supportChooserIntent(subject, report, chooser)) },
+        onClick = { showContact = true },
         modifier = modifier.testTag(AccessGateTags.HELP)
     ) {
         Text(stringResource(R.string.access_need_help))
+    }
+    if (showContact) {
+        AlertDialog(
+            onDismissRequest = { showContact = false },
+            modifier = Modifier.testTag(AccessGateTags.HELP_DIALOG),
+            title = { Text(stringResource(R.string.access_help_contact_title)) },
+            text = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.access_help_contact_body),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    // Selectable, so the address can be copied into any mail app even where no
+                    // handler answers the Email action below.
+                    SelectionContainer {
+                        Text(
+                            text = contactEmail,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(top = AppDimens.Space8)
+                                .testTag(AccessGateTags.HELP_CONTACT_EMAIL)
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            context.startActivity(supportChooserIntent(subject, report, chooser))
+                            showContact = false
+                        },
+                        modifier = Modifier
+                            .padding(top = AppDimens.Space8)
+                            .testTag(AccessGateTags.HELP_DIAGNOSTICS)
+                    ) {
+                        Text(stringResource(R.string.settings_support_action))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$contactEmail")).apply {
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                        }
+                        // No mail handler, no crash: the dialog stays open with the address
+                        // visible (and selectable) for the user to copy by hand.
+                        if (runCatching { context.startActivity(mail) }.isSuccess) {
+                            showContact = false
+                        }
+                    },
+                    modifier = Modifier.testTag(AccessGateTags.HELP_EMAIL)
+                ) {
+                    Text(stringResource(R.string.access_help_email_action))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showContact = false },
+                    modifier = Modifier.testTag(AccessGateTags.HELP_CLOSE)
+                ) {
+                    Text(stringResource(R.string.access_help_close))
+                }
+            }
+        )
     }
 }
 

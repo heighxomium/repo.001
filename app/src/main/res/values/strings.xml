@@ -404,6 +404,11 @@
     <string name="access_reset_save">Save new password</string>
     <string name="access_reset_saved">Password updated. Signing in…</string>
     <string name="access_need_help">Need help?</string>
+    <string name="access_help_contact_title">Contact the app owner</string>
+    <string name="access_help_contact_body">For help — or to ask for this account to be deleted before you are fully signed in — contact the app owner at:</string>
+    <string name="access_help_contact_email">github@1.cloudns.nz</string>
+    <string name="access_help_email_action">Email</string>
+    <string name="access_help_close">Close</string>
     <string name="settings_account_title">Account</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_delete_account_body">Deletes this account on the server and its approval record, signs this device out, and removes every dataset file downloaded to it. It cannot be undone.</string>

@@ -37,11 +37,12 @@ Google Cloud project `default-20261216-x7kq` (number `665371464704`):
   by the owner, **not yet registered in Supabase**:
   `external_google_additional_client_ids` is `null`. Add it to Authentication → Providers →
   Google → *Authorized Client IDs* (comma-separated) in the Supabase dashboard, or via the
-  Management API (`external_google_additional_client_ids`). The dashboard/API cannot show the
-  package name and SHA-1 the Android client was registered with — confirm it is `com.mlbb.plus`
-  with the release upload-keystore SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`
-  (and create a second Android client for `com.mlbb.plus.debug` + the debug SHA-1 if debug
-  builds will be tested).
+  Management API (`external_google_additional_client_ids`). Owner screenshot of the client
+  (name `repo.001-app`) confirms package `com.mlbb.plus` and a SHA-1 beginning
+  `13:1A:CE:1E:04:1D:7A:C2:FC:88…` (field truncated on screen; taken to be the release
+  upload-keystore SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`).
+  A second Android client is still needed for `com.mlbb.plus.debug` + the debug SHA-1 if debug
+  builds will be tested.
 
 Items 2, 5 and 8 below remain Google Cloud Console settings that cannot be read from this
 environment — they stay unchecked until the owner confirms them.

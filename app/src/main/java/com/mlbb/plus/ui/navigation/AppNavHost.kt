@@ -81,14 +81,14 @@ internal fun AppNavHost(
     onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
+    modifier: Modifier = Modifier,
     onSignInWithGoogle: (Boolean) -> Unit = {},
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
     /** The account surface state; idle unless the user is resetting, confirming or deleting. */
     account: AccountUiState = AccountUiState.Idle,
     /** False until the repository has published its first snapshot; only Home shows it. */
-    isDataReady: Boolean = true,
-    modifier: Modifier = Modifier
+    isDataReady: Boolean = true
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
     val activeItemCount = remember(dataSnapshot) { dataSnapshot.items.count { it.isActive } }

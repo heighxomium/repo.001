@@ -1437,9 +1437,11 @@ beside them. Nothing was removed, so no existing screen, string or test changed 
   code but undocumented — `EyeOff`, `Key`, `Lock`, `Mail`, `BrandGoogle`); `links.md` (the Tabler
   wrapper moved to `timoseyfarth/tabler-icons-kmp`; the Credential Manager and GoogleIdTokenCredential
   references added); root and temp `todo.md`.
-- **Verification:** Python suite 702 OK. Gradle was **not run** — this sandbox has no JDK or Android
-  SDK, so `:app:testDebugUnitTest`/`:app:lintDebug` are CI's (job `ci`). The chooser itself cannot
-  be exercised by a JVM test; the device checklist is in the temp `todo.md`.
+- **Verification:** Python suite 702 OK. Gradle could **not** be run in the authoring sandbox (no
+  JDK, no Android SDK), so the Kotlin half is CI's: on PR #168 the `ci` job (`.github/workflows/release.yml`,
+  "Unit tests and lint") compiled the module and ran `:app:testDebugUnitTest` + `:app:lintDebug`
+  **green** in 3m29s — every one of the 551 JVM tests, the new ones included. The chooser itself
+  cannot be exercised by a JVM test; the device checklist is in the temp `todo.md`.
 - **Found while documenting, not fixed:** the approval trigger approves whatever sets
   `email_confirmed_at`, and GoTrue sets it for a Google-verified email, so a Google sign-in is
   auto-approved exactly like a followed confirmation link. That is consistent with the current rule

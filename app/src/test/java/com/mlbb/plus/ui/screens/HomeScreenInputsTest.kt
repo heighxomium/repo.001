@@ -66,7 +66,10 @@ class HomeScreenInputsTest {
     fun screenUsesProvidedGuidePatchAndHeroIndex() {
         setHome(HeroPick(name = hero.name, heroId = hero.id))
 
-        composeRule.onNodeWithText("Roam guide • Patch 9.9.9").assertExists()
+        // The role and patch are stated once, in the plan card: the top-bar subtitle that used to
+        // repeat them is gone (Home overhaul, A3).
+        composeRule.onNodeWithText("Roam Guide").assertExists()
+        composeRule.onNodeWithText("Patch 9.9.9").assertExists()
         composeRule.onNodeWithTag("home_pick_993").assertExists()
         composeRule.onNodeWithText("Initiator").assertExists()
     }

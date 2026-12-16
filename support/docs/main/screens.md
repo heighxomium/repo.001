@@ -41,15 +41,83 @@ Each large screen keeps its feature-private sections in a sibling file — `Home
 
 ## 3. Home
 
-`HomeScreen` — the role guide panel and the overlay launcher. Two exposed dropdowns — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — drive everything below. They sit side by side when the card has room and stack below 340 dp of available card width so longer playstyle labels stay readable.
+`HomeScreen` — the role guide panel and the overlay launcher, read top to bottom as **am I set
+up? → what is my plan? → launch it.** The top bar carries only "MLBB Plus"; the role and patch are
+stated once, in the plan card. The overhaul that produced this structure is recorded in
+[`../temp/todo.md`](../temp/todo.md#home-screen-ux-overhaul--plan-2026-12-16).
 
-- `AppTopBar` ("$role guide • Patch …") and a **launch card**: `AppButton` **Launch Widget** (`home_launch_button`; **Enable Widget** while the overlay permission is missing — it then opens the Android permission screen and explains "Display over other apps"), a status line "Overlay is currently running" / "Overlay is idle — ready to launch", the permission state, and — when the OEM has a separate autostart/battery switch — a battery/autostart line with "Open autostart / battery settings" (`BackgroundStartSettings.resolveBackgroundStart`). Launching runs the launch gate, checks `Settings.canDrawOverlays` and starts `WidgetOverlayService` with the selected role and type (`MainActivity.launchWidget`).
-- The **guide card** ("{Role} Guide", badge **PERMISSION ON** / **SETUP NEEDED**): when the role's guide file is missing, a notice that the overlay still gives the timer, Turtle / Lord tracker and spell cooldowns; otherwise badges "PATCH …" or "GUIDE <patch> • OLDER THAN <live patch>", "{n} TYPES", "{m} STEPS", "UPDATED <date>", then the two `AppExposedDropdown`s — **Position** (the role: Roam, Jungle, Mid, Gold, EXP from `RoleTypes.roles`, `home_role_dropdown`) and **Playstyle** (the selected role's type, `home_playstyle_dropdown`) — and the selected type's blurb and playstyle line.
-- `GuideTypeBriefing` for the selected type: **WIN** / **AVOID** lines (`winCondition`, `loseCondition`), **RECOMMENDED PICKS** (`PickChip` `home_pick_<id>`: portrait, name, note, "Tier X" when the hero resolves to a catalogue id, with the `home_tier_api_source` link shown only when at least one chip took that tier fallback; tap opens Hero Detail), and a loadout grid (Blessing, Emblem, Spells, Core items — only the entries the profile has).
-- **GAME PLAN** (`GuideTimelineSection`, absent when the type has no steps): a three-bullet **TLDR** (`home_guide_tldr` — the first step's decision, the first vision priority and the first rule of thumb; a selection over existing fields, never authored copy) over one accordion per published phase (`home_guide_phase_<slug>_toggle` opens `home_guide_phase_<slug>_body`: clock range, description, checklist, then **VISION** / **DECISION** / **AVOID** lines), plus a **Common mistakes** accordion (`home_guide_mistakes*`) gathering every step's `dont`. Collapsed by default, state saved per role/type/phase.
-- `MechanicsCard` "{ROLE} MECHANICS • PATCH …" (`home_mechanics_toggle`): a 56 dp header row that expands the lane notes and **RULES OF THUMB**; it **starts collapsed** (state saved per role, `rememberSaveable(guide.role)`), with a subtitle counting notes and rules.
+- **Setup card** (`HomeSetupCard`, above the plan): one row per *unmet* install item — the overlay
+  permission (`home_setup_overlay`, "Display over other apps") and, when the OEM has a separate
+  switch, background autostart (`home_setup_battery`, `BackgroundStartSettings.resolveBackgroundStart`)
+  — each with a single **Fix** action (`home_setup_fix`). An unmet row is never hidden
+  (it is decision-critical); a satisfied row is, and once nothing is left the card collapses to one
+  `home_setup_ready` line, "Ready to launch", with no buttons. The permission row's Fix reuses the
+  launch handler, which routes a missing permission to the guided setup screen.
+- **Plan card** (`HomePlanCard`, the hero of the screen, one boundary level): title `{Role} Guide`
+  (`titleMedium`, `onSurface`, up to two lines), a single `bodySmall` meta line ("Patch … ·
+  Updated …"), then — when the guide's patch is older than the live dataset — an inline
+  `home_guide_stale_notice` row (warning icon, "Guide is for X, game data is Y") whose
+  `home_stale_api_source` link opens Settings → Data status & troubleshooting (`links.md` §4).
+- **Selectors** (`HomeRoleSelectors`, inside the plan card): **Position** (`label_position`) and
+  **Playstyle** (`label_playstyle`) as single-tap single-select groups (`HomeChoiceGroup`). Each
+  group is a `FlowRow` of segments — the selected one filled with `primaryContainer`, marked with a
+  check, `selectableGroup` on the container and `Role.RadioButton` + `selectable` on every segment,
+  so TalkBack announces "2 of 5, selected". Tags `home_role_group` / `home_role_<role>` and
+  `home_playstyle_group` / `home_playstyle_<typeId>`. **Decision:** both selectors are the wrapping
+  chip-style group rather than an M3 connected `ToggleButton` group — Roam ships six playstyles
+  (connected groups carry five) and the expressive `ButtonGroup`/`ToggleButton` surface is still
+  opt-in, so one wrapping control used twice beats two controls that change shape. There is no
+  width breakpoint: groups wrap on their own, which is also what long localized labels and 200 %
+  text scale need. The playstyle group carries the playstyle count (`home_playstyle_types`), and
+  the group is omitted for a role whose guide file has no types.
+- **Missing guide**: `home_empty_plan` — an empty-state block (icon, "No {role} guide yet", what the
+  overlay still gives you as three bullets). The position group stays visible above it, so a role
+  with a guide is still one tap away.
+- `GuideTypeBriefing` for the selected type: **WIN** / **AVOID** as icon + label + text
+  (no tinted badge container), **RECOMMENDED PICKS** (`PickChip` `home_pick_<id>`: portrait, name,
+  note, "Tier X" when the hero resolves to a catalogue id; tap opens Hero Detail) as a peeking
+  `LazyRow` that becomes a wrapping grid through **See all (n)** (`home_picks_see_all`) when the
+  type has more than three picks, with the `home_tier_api_source` link shown only when at least one
+  chip took the tier fallback; and a two-column loadout grid (Blessing, Emblem, Spells, Core items —
+  only the entries the profile has, separated from the picks by an inset divider, no nested surface).
+- **GAME PLAN** (`GuideTimelineSection`, absent when the type has no steps): a heading with the step
+  count, a **TLDR** on a filled `primaryContainer` surface (`home_guide_tldr` — the first step's
+  decision, the first vision priority and the first rule of thumb; a selection over existing fields,
+  never authored copy), then one accordion per published phase
+  (`home_guide_phase_<slug>_toggle` opens `home_guide_phase_<slug>_body`: clock range, description,
+  checklist, then **VISION** / **DECISION** / **AVOID** lines). The collapsed header is the
+  mini-outline: a clock gutter (`guidePhaseMarker`), the phase title and a
+  "3 steps • 0:00 – 1:20" subtitle, so the closed column still answers "what does my game look
+  like". A final **Common mistakes** accordion (`home_guide_mistakes*`) gathers every step's `dont`.
+  All phases start collapsed and the state is saved per role/type/phase. Bodies animate with
+  `AnimatedVisibility` (expand + fade) while the chevron rotates over the same state; the row keeps
+  `stateDescription` (Expanded/Collapsed) and the chevron is decorative, so the header is one
+  announcement.
+- `MechanicsCard` (`home_mechanics_toggle` → `home_mechanics_body`, card tag `home_mechanics`): the
+  same disclosure primitive — a 56 dp header with the patch line, expanding the lane notes and
+  **RULES OF THUMB**; starts collapsed, state saved per role (`rememberSaveable(guide.role)`).
+- **Pinned launch bar** (`HomeLaunchBar`): a context line naming what will launch —
+  "Ready — Roam · Initiator", "Running — Roam · Initiator" once the overlay is up, or "Finish
+  setup to launch" while a permission is missing (`home_launch_context`) — above the one primary
+  `AppButton` **Launch Widget** (`home_launch_button`; **Enable Widget** while the overlay
+  permission is missing). The tap uses `HapticFeedbackType.Confirm`. The bar is a layout sibling of
+  the scroll viewport, not an overlay, so it cannot obscure content at any scroll position or text
+  scale (WCAG 2.4.11); the success/failure snackbar comes from the shell's `SnackbarHostState` in
+  `AppRoot` (no action, auto-dismiss) and the bar's own state line keeps the result visible after
+  it goes. Launching runs the launch gate, checks `Settings.canDrawOverlays` and starts
+  `WidgetOverlayService` with the selected role and type (`MainActivity.launchWidget`).
 
-Data: `navigation/AppNavHost.kt` passes the selected guide, hero index, and patch version from the one `GameDataSnapshot` the Activity loaded; `AppViewModel` owns the selected role/type and persists it in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot). The timed guide steps are shown on Home as the GAME PLAN accordions above and in the overlay widget.
+**Layout.** One scroll column with a 16 dp margin on compact windows and 24 dp at 600 dp and wider,
+inside the existing 960 dp `MaxContentWidth`; section gap 24 dp, in-card gaps 8/12/16 dp. At
+**840 dp and wider** the screen becomes two panes — setup card + plan card on the left, game plan +
+mechanics on the right — using a width-checked `Row` with `weight`s rather than
+`androidx.compose.material3.adaptive` (no new dependency; recorded choice). The launch bar stays
+pinned below both panes. Prose blocks are capped at 640 dp. All Home copy lives in `strings.xml`.
+
+Data: `navigation/AppNavHost.kt` passes the selected guide, hero index, and patch version from the
+one `GameDataSnapshot` the Activity loaded; `AppViewModel` owns the selected role/type and persists
+it in `SharedPreferences` (also what `WidgetBootReceiver` restores after a reboot). The timed guide
+steps are shown on Home as the GAME PLAN accordions above and in the overlay widget.
 
 ## 4. Heroes
 
@@ -165,7 +233,7 @@ Every `testTag` in the screens (prefix tags are listed with their parameter):
 | Screen | Tags |
 |---|---|
 | Navigation | `nav_tab_home`, `nav_tab_heroes`, `nav_tab_items`, `nav_tab_patch`, `nav_tab_settings` |
-| Home | `home_role_dropdown`, `home_playstyle_dropdown`, `home_launch_button`, `home_mechanics_toggle`, `home_pick_<heroId>`, `home_tier_api_source`, `home_guide_tldr`, `home_guide_phase_<slug>`, `home_guide_phase_<slug>_toggle`, `home_guide_phase_<slug>_body`, `home_guide_mistakes`, `home_guide_mistakes_toggle`, `home_guide_mistakes_body` |
+| Home | `home_setup_ready`, `home_setup_overlay`, `home_setup_battery`, `home_role_group`, `home_role_<role>`, `home_playstyle_group`, `home_playstyle_<typeId>`, `home_empty_plan`, `home_guide_stale_notice`, `home_stale_api_source`, `home_picks_see_all`, `home_pick_<heroId>`, `home_tier_api_source`, `home_launch_context`, `home_launch_button`, `home_guide_tldr`, `home_guide_phase_<slug>`, `home_guide_phase_<slug>_toggle`, `home_guide_phase_<slug>_body`, `home_guide_mistakes`, `home_guide_mistakes_toggle`, `home_guide_mistakes_body`, `home_mechanics`, `home_mechanics_toggle`, `home_mechanics_body` |
 | Heroes | `heroes_search_input`, `hero_role_chip_<role>`, `heroes_filters_chip`, `hero_tier_chip_<tier>`, `hero_lane_chip_<lane>`, `heroes_filters_clear`, `heroes_filters_show`, `heroes_clear_filters`, `heroes_layout_toggle`, `heroes_sort_button`, `heroes_api_source`, `hero_card_<heroId>`, `heroes_section_<tier>` |
 | Hero Detail | `hero_summary_stats`, `hero_tldr_card`, `hero_tab_<tab>`, `hero_skills_toggle`, `hero_skills_body`, `hero_lore_card`, `hero_lore_toggle`, `hero_lore_body`, `hero_matchups_good_with`, `hero_matchups_counters`, `hero_matchups_countered_by`, `hero_skills_card`, `hero_meta_standing`, `hero_trend_chart`, `hero_combos_api_source`, `hero_skills_api_source`, `hero_meta_api_source`, `hero_rates_api_source`, `hero_trend_api_source`, `hero_builds_api_source`, `hero_emblem_api_source`, `hero_academy_api_source`, `hero_matchups_api_source`, `academy_build_<rank>`, `academy_build_<rank>_collapsed`, `academy_build_item_<itemId>`, `academy_duration_chart`, `hero_core_item_<itemId>` |
 | Items | `items_search_input`, `items_in_builds_chip`, `item_category_chip_<category>`, `items_clear_filters`, `items_layout_toggle`, `items_sort_button`, `item_card_<itemId>`, `items_section_<category>` |

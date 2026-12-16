@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.components.AppButton
@@ -62,7 +63,13 @@ fun HomeScreen(
     onLaunchWidget: () -> Unit,
     onBackgroundStartReturned: () -> Unit,
     onHeroClick: (Int) -> Unit,
-    onOpenDataStatus: () -> Unit = {}
+    onOpenDataStatus: () -> Unit = {},
+    liveHeroCount: Int = 0,
+    itemCount: Int = 0,
+    onOpenHeroes: (() -> Unit)? = null,
+    onOpenItems: (() -> Unit)? = null,
+    onOpenPatchNotes: (() -> Unit)? = null,
+    onOpenKnowledgeBase: (() -> Unit)? = null
 ) {
     val roles = remember { RoleTypes.roles }
     val typeIds = remember(guide) { guide?.types?.map { it.id }.orEmpty() }
@@ -91,7 +98,10 @@ fun HomeScreen(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            val twoPane = maxWidth >= HOME_TWO_PANE_BREAKPOINT && hasHomeStrategy(guide, guideType)
+            val hasExplore = onOpenHeroes != null || onOpenItems != null ||
+                onOpenPatchNotes != null || onOpenKnowledgeBase != null
+            val twoPane = maxWidth >= HOME_TWO_PANE_BREAKPOINT &&
+                (hasHomeStrategy(guide, guideType) || hasExplore)
             val margin = if (maxWidth >= HOME_WIDE_MARGIN_BREAKPOINT) {
                 AppDimens.ScreenMarginWide
             } else {
@@ -130,6 +140,17 @@ fun HomeScreen(
                     livePatch = shortPatch
                 )
             }
+            val explore: @Composable () -> Unit = {
+                HomeExploreSection(
+                    liveHeroCount = liveHeroCount,
+                    itemCount = itemCount,
+                    patchVersion = shortPatch,
+                    onOpenHeroes = onOpenHeroes,
+                    onOpenItems = onOpenItems,
+                    onOpenPatchNotes = onOpenPatchNotes,
+                    onOpenKnowledgeBase = onOpenKnowledgeBase
+                )
+            }
 
             // The launch bar is a sibling of this scroll viewport, not an overlay, so it can never
             // obscure the last item at any scroll position or text scale (WCAG 2.4.11) — no extra
@@ -163,12 +184,14 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(AppDimens.SectionGap)
                         ) {
                             supporting()
+                            explore()
                         }
                     }
                 } else {
                     setup()
                     plan()
                     supporting()
+                    explore()
                 }
             }
         }
@@ -236,9 +259,13 @@ internal fun HomeRoleSelectors(
     }
 }
 
-/** Guide ids and role names as a stable test-tag fragment ("Jungle" -> "jungle"). */
-private fun homeTagId(value: String): String =
-    value.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+/** Guide ids, phase names, and role names as a stable test-tag fragment ("Jungle" -> "jungle"). */
+private val HOME_SLUG_REGEX = Regex("[^a-z0-9]+")
+
+internal fun homeSlug(value: String): String =
+    value.lowercase(Locale.ROOT).replace(HOME_SLUG_REGEX, "_").trim('_')
+
+private fun homeTagId(value: String): String = homeSlug(value)
 
 /**
  * The pinned launch bar: what will launch, then the one primary action.

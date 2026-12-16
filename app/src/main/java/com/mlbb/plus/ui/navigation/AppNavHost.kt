@@ -91,6 +91,7 @@ internal fun AppNavHost(
     modifier: Modifier = Modifier
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
+    val activeItemCount = remember(dataSnapshot) { dataSnapshot.items.count { it.isActive } }
     // Destination-level enforcement (contract §8.3). Hiding a tab or a button is not the control:
     // a restored back stack, a deep link or a callback can still ask for a destination, so every
     // protected destination composes the lock screen instead unless the state is freshly approved.
@@ -150,7 +151,13 @@ internal fun AppNavHost(
                     onLaunchWidget = callbacks.onLaunchWidget,
                     onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
                     onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
-                    onOpenDataStatus = callbacks.onOpenDataStatus
+                    onOpenDataStatus = callbacks.onOpenDataStatus,
+                    liveHeroCount = liveHeroes.size,
+                    itemCount = activeItemCount,
+                    onOpenHeroes = { navigator.selectTab(AppTab.HEROES) },
+                    onOpenItems = { navigator.selectTab(AppTab.ITEMS) },
+                    onOpenPatchNotes = { navigator.selectTab(AppTab.PATCH) },
+                    onOpenKnowledgeBase = { navigator.openKnowledgeBase() }
                 )
             }
         }

@@ -402,4 +402,91 @@ class HomeLayoutTest {
         composeRule.onNodeWithTag("home_pick_4").assertExists()
         composeRule.onNodeWithText("Show fewer").assertExists()
     }
+
+    @Test
+    fun exploreSectionShowsLiveCountsRoutesAndHeadingSemantics() {
+        var heroesClicks = 0
+        var itemsClicks = 0
+        var patchClicks = 0
+        var kbClicks = 0
+
+        setContent {
+            HomeExploreSection(
+                liveHeroCount = 133,
+                itemCount = 92,
+                patchVersion = "2.2.23",
+                onOpenHeroes = { heroesClicks += 1 },
+                onOpenItems = { itemsClicks += 1 },
+                onOpenPatchNotes = { patchClicks += 1 },
+                onOpenKnowledgeBase = { kbClicks += 1 }
+            )
+        }
+
+        assertTrue(
+            composeRule.onNodeWithText("Explore MLBB Plus")
+                .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
+        )
+        composeRule.onNodeWithText("133 live heroes with tiers, builds, and matchups").assertExists()
+        composeRule.onNodeWithText("92 active items with build trees and hero usage").assertExists()
+        composeRule.onNodeWithText("Latest changes for Patch 2.2.23").assertExists()
+        composeRule.onNodeWithText("Knowledge Base").assertExists()
+
+        assertEquals(
+            Role.Button,
+            composeRule.onNodeWithTag("home_explore_heroes").fetchSemanticsNode().config[SemanticsProperties.Role]
+        )
+        composeRule.onNodeWithTag("home_explore_heroes").performScrollTo().performClick()
+        composeRule.onNodeWithTag("home_explore_items").performScrollTo().performClick()
+        composeRule.onNodeWithTag("home_explore_patch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("home_explore_kb").performScrollTo().performClick()
+
+        assertEquals(1, heroesClicks)
+        assertEquals(1, itemsClicks)
+        assertEquals(1, patchClicks)
+        assertEquals(1, kbClicks)
+    }
+
+    @Test
+    fun exploreSectionFallsBackWithoutCountsAndHidesWhenNoRoutesAreWired() {
+        setContent {
+            HomeExploreSection(
+                liveHeroCount = 0,
+                itemCount = 0,
+                patchVersion = "",
+                onOpenHeroes = {},
+                onOpenItems = {},
+                onOpenPatchNotes = {},
+                onOpenKnowledgeBase = null
+            )
+        }
+
+        composeRule.onNodeWithText("Tiers, builds, and matchups").assertExists()
+        composeRule.onNodeWithText("Build trees, stats, and hero usage").assertExists()
+        composeRule.onNodeWithText("Latest hero and item changes").assertExists()
+        composeRule.onNodeWithTag("home_explore_kb").assertDoesNotExist()
+    }
+
+    @Test
+    fun exploreSectionIsOmittedWhenAllRoutesAreNull() {
+        setContent {
+            HomeExploreSection(
+                liveHeroCount = 10,
+                itemCount = 10,
+                patchVersion = "2.2.23",
+                onOpenHeroes = null,
+                onOpenItems = null,
+                onOpenPatchNotes = null,
+                onOpenKnowledgeBase = null
+            )
+        }
+
+        composeRule.onNodeWithTag("home_explore_section").assertDoesNotExist()
+    }
+
+    @Test
+    fun homeSlugNormalizesNamesConsistently() {
+        assertEquals("mid_game_third_turtle", homeSlug("Mid Game / Third Turtle"))
+        assertEquals("mid_game_third_turtle", guidePhaseSlug("Mid Game / Third Turtle"))
+        assertEquals("exp", homeSlug("EXP"))
+    }
 }

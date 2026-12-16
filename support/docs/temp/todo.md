@@ -243,6 +243,16 @@ cards it already has. Patch notes get a full-width 48dp expand row; scroll resto
 device before anything is changed for it, because `rememberScrollState` is saveable and may already
 survive.
 
+**Status: implemented (2026-12-15)** — both halves above, as grouped commits in one PR: Home's
+GAME PLAN phase accordions under a derived TLDR; hero/item summary rows (large win/pick/ban numbers
+for heroes; build-derived win rate, build count and price for items, which carry no pick/ban) and
+derived Overview TLDRs; Knowledge Base section accordions with the reference table stacking below
+600 dp pane width; Settings' Advanced disclosure sheltering the download log and the integrity
+detail (the security summary card and its build-finding warning stay always visible); and patch-note
+48 dp expand rows, expanded by default with navigation on the inspect chip. Scroll restoration was
+left exactly as the saveable `rememberScrollState` — proving it (and the subjective timed task)
+still needs a device.
+
 ### Claims that were checked and refuted
 
 | Claim | What the code says |

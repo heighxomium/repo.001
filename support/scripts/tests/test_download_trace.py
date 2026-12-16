@@ -135,13 +135,16 @@ class SurvivalTests(unittest.TestCase):
         self.assertLess(emit.index("DownloadLogStore.append"), emit.index("onLog(line)"),
                         "the durable copy is written before the volatile one")
 
-    def test_the_card_shows_the_stored_log_when_nothing_is_live(self):
-        card = CARD.read_text(encoding="utf-8")
-        self.assertIn("DownloadLogStore.read(context)", card)
-        self.assertIn("if (expanded && storedLines.isEmpty())", card)
+    def test_the_log_section_shows_the_stored_log_when_nothing_is_live(self):
+        # The log lives in DatasetDownloadLogSection under Settings -> Advanced now; it reads
+        # the stored log when first composed (the Advanced card composes it only while expanded).
+        section = slice_function(CARD.read_text(encoding="utf-8"), "fun DatasetDownloadLogSection(")
+        self.assertIn("DownloadLogStore.read(context)", section)
+        self.assertIn("LaunchedEffect(Unit)", section)
+        self.assertIn("if (storedLines.isEmpty())", section)
         # The run in flight wins over the file: the stored lines are the fallback for "nothing is
-        # live", not a second list the card has to keep in step with the runner's.
-        self.assertIn("updateState.lines.ifEmpty { storedLines }", card)
+        # live", not a second list the section has to keep in step with the runner's.
+        self.assertIn("updateState.lines.ifEmpty { storedLines }", section)
 
 
 class OrderingTests(unittest.TestCase):

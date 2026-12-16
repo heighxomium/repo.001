@@ -155,6 +155,9 @@ class HeroDetailCardsTest {
         }
 
         // The header subtitle is the card's summary line; it must not hide with the body.
+        // (The taller summary header pushed the content item below the fold, so scroll
+        // the lazy content into composition first.)
+        scrollToNode("hero_skills_toggle")
         if (hero.skillPriorityLabels.isNotEmpty()) {
             composeRule
                 .onNodeWithText(

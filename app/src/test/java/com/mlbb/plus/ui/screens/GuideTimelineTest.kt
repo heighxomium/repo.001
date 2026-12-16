@@ -5,7 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideTimelineStep
 import com.mlbb.plus.ui.model.GuideType
@@ -110,7 +112,10 @@ class GuideTimelineTest {
     fun commonMistakesGatherEveryStepsDontOnce() {
         setTimeline()
 
-        composeRule.onNodeWithTag("home_guide_mistakes_toggle").performClick()
+        // The mistakes toggle sits below the test window's fold: use its own click
+        // action rather than a tap at its coordinates.
+        composeRule.onNodeWithTag("home_guide_mistakes_toggle")
+            .performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.onNodeWithTag("home_guide_mistakes_body").assertExists()
         composeRule.onNodeWithText("• Don't invade without info.").assertExists()

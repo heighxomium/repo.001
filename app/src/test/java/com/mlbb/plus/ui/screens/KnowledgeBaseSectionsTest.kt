@@ -1,13 +1,9 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.model.KnowledgeTable
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Rule
@@ -35,12 +31,11 @@ class KnowledgeBaseSectionsTest {
     )
 
     @Test
+    @Config(sdk = [35], qualifiers = "w400dp-h800dp")
     fun below600dpTheTableStacksIntoStepCards() {
         composeRule.setContent {
             MLBBPlusTheme {
-                Box(Modifier.requiredWidth(400.dp)) {
-                    KbReferenceTable(table = table)
-                }
+                KbReferenceTable(table = table)
             }
         }
 
@@ -59,9 +54,7 @@ class KnowledgeBaseSectionsTest {
     fun at600dpAndAboveTheTableStaysColumnar() {
         composeRule.setContent {
             MLBBPlusTheme {
-                Box(Modifier.requiredWidth(800.dp)) {
-                    KbReferenceTable(table = table)
-                }
+                KbReferenceTable(table = table)
             }
         }
 

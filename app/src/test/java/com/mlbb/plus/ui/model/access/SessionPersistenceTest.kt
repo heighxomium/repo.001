@@ -179,6 +179,10 @@ class SessionPersistenceTest {
 
         override fun signUp(email: String, password: String): AuthResult = AuthResult.Success(session())
         override fun signIn(email: String, password: String): AuthResult = AuthResult.Success(session())
+
+        override fun signInWithGoogle(idToken: String, nonce: String): AuthResult =
+            AuthResult.Success(session())
+
         override fun refresh(refreshToken: String): AuthResult {
             refreshCount.incrementAndGet()
             return AuthResult.Success(session())

@@ -1357,6 +1357,97 @@ trigger on `auth.users` — is gone from the live project (`gtevquouqrbubcimpnmn
   `auth.users`; only `dataset_on_email_confirmed_approval` remains in `public` (no anon/authenticated
   EXECUTE); the existing approved account keeps its row and the unapproved account stays unapproved.
 
+### 2026-12-16 — Google sign-in enabled, Gmail SMTP configured (recheck)
+
+A read-only recheck of the live project (`gtevquouqrbubcimpnmn`) after the owner's cloud
+configuration:
+
+- **Auth:** `external_google_enabled=true` with a Web OAuth client
+  (`665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com`), secret stored,
+  `external_google_skip_nonce_check=false`, no `external_google_additional_client_ids` (no Android
+  client yet). `mailer_autoconfirm` still false; `rate_limit_email_sent` is now 20.
+- **SMTP:** `smtp_host=smtp.gmail.com`, `smtp_port=587`, `smtp_user`/`smtp_admin_email` =
+  `heighxomium@gmail.com`, `smtp_sender_name=MLBB Plus`, an App Password stored in the dashboard.
+  No delivery test has been run yet.
+- **Database unchanged:** migration list still ends at `20261216110352
+  dataset_email_confirmation_approval`; triggers `dataset_on_signup_confirmed` and
+  `dataset_on_email_confirmed` on `auth.users`; `dataset_on_email_confirmed_approval` is the only
+  `dataset_*` function in `public` (SECURITY DEFINER, `search_path=""`, no anon/authenticated
+  EXECUTE). No `pg_cron` extension, so storage retention (O.2) is still not scheduled.
+- **Edge functions:** `dataset-delivery` v7 ACTIVE, `account` v1, `repo001-webhook` v2.
+- **Approvals:** `ph.server@pm.me` approved; `heighxomium@gmail.com` confirmed but not approved;
+  no new users.
+- **Docs:** `setup.md` §7 SMTP row updated to the live configuration, the SMTP paragraph rewritten
+  as configured (with the Gmail ~500/day caveat) and a Google sign-in note added;
+  `todo.md` P1.03 custom-SMTP item closed with a delivery-test item added. The root `todo.md`
+  (Google sign-in handoff, from PR #167) carries the remaining Android scope.
+
+### 2026-12-16 — Google sign-in reaches the client (the password form stays)
+
+The handoff in the root `todo.md` was implemented under the owner's **hybrid** decision: keep the
+email and password form, *Create account* and *Forgot password*, and add **Continue with Google**
+beside them. Nothing was removed, so no existing screen, string or test changed meaning.
+
+- **Dependencies (catalog only):** `androidx.credentials:credentials:1.6.0`,
+  `androidx.credentials:credentials-play-services-auth:1.6.0` and
+  `com.google.android.libraries.identity.googleid:googleid:1.2.1`. No repository is added; the Play
+  Services artifact ships its own consumer ProGuard rule (it keeps `CredentialProviderPlayServicesImpl`),
+  so `app/proguard-rules.pro` needed nothing.
+- **Platform half (`MainActivity`):** `CredentialManager.create(this)` — the *Activity*, because the
+  provider launches the chooser (`CredentialProviderController` answers
+  `GetCredentialUnknownException` "…ensure the `context` parameter is an Activity-based context"
+  otherwise) — then `GetSignInWithGoogleOption` with the **web** OAuth client as `serverClientId`
+  and the SHA-256 nonce. The result is accepted only as a `CustomCredential` of type
+  `GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL` (the button flow's subtype rides inside
+  it) and parsed with `createFrom`, which throws `GoogleIdTokenParsingException` on a bad bundle.
+  Cancellation and interruption are silent; no-credential, provider failures and a malformed token
+  become `AuthFailure.GOOGLE_SIGN_IN_UNAVAILABLE` through `DatasetRuntime.reportGoogleSignInFailure`,
+  and sign-out calls `clearCredentialState`.
+- **Nonce (`GoogleSignInNonce.kt`):** 32 `SecureRandom` bytes, lower-case hex, fresh per attempt;
+  Google signs `sha256Hex(raw)` and the raw value travels to Auth, which hashes and compares it
+  (`skip_nonce_check` is off, so a mismatch is a 400).
+- **Exchange (`DatasetAuthClient`):** `POST /auth/v1/token?grant_type=id_token` with
+  `{provider:"google", id_token, nonce}`, parsed by the existing `parseSession`; the Google token is
+  never a bearer token for the dataset endpoint. `classifyError` now reads all three GoTrue refusal
+  shapes — legacy `{code, error_code, msg}`, 2024+ `{code, message}` (string `code` only; a numeric
+  one is the HTTP status) and OAuth `{error, error_description}` — and maps
+  `provider_email_needs_verification` → `EmailNotConfirmed`, `email_exists`/`user_already_exists` →
+  `EmailTaken`, `user_banned`/`signup_disabled` → `Unavailable`.
+- **Session half (`DatasetSessionManager`):** `signInWithGoogle(idToken, nonce, remember)` reuses
+  `adopt`, so storage, refresh, sign-out, the periodic recheck and the approval question are the
+  same code as the password path: a Google account is *signed in, still locked* until the
+  coordinator's server answer approves it.
+- **Gate:** `AccessGateTags.GOOGLE_SIGN_IN`, an outlined `AppOutlinedButton` with
+  `AppIcons.BrandGoogle` (Tabler's monochrome mark, tinted by the button), the new
+  `access_continue_with_google` / `access_or_divider` strings and a hairline rule; it needs nothing
+  typed, is refused only while another request runs, and carries the form's "Remember me" answer.
+  The callback is threaded as `(Boolean) -> Unit` through `MLBBPlusApp` → `AppNavHost` →
+  `LockedDestinationSlot` → `LockedDestination` → `AccessGate` → `SignInCard`, each defaulted so a
+  caller that predates it still compiles.
+- **Tests:** `GoogleSignInTest` (token+nonce reach Auth in one call, the session is adopted and
+  persisted, remember-me respected, blank token refused, unconfirmed/taken mapping, chooser failure
+  reported, nonce freshness and the published `sha256("abc")` vector) and `GoogleSignInGateTest`
+  (Google offered beside the password fields, needs nothing typed, reports remember-me, refused
+  while a request runs, copy read from the resource contains no claim). The two existing
+  `DatasetAuthService` fakes gained the new method.
+- **Docs:** `screens.md` §1 and the tag table; `overview.md` (principle 8 amended for the one third
+  party, §7 counts refreshed — they had drifted to 425/62 and 402/16 while the tree held 551 JVM
+  tests in 77 files and 702 Python tests in 41 modules); `structure.md` (boundary bullet, repo map,
+  §6 counts); `setup.md` §2 and §7; `icons.md` (registry 70 → 75, adding the five names that were in
+  code but undocumented — `EyeOff`, `Key`, `Lock`, `Mail`, `BrandGoogle`); `links.md` (the Tabler
+  wrapper moved to `timoseyfarth/tabler-icons-kmp`; the Credential Manager and GoogleIdTokenCredential
+  references added); root and temp `todo.md`.
+- **Verification:** Python suite 702 OK. Gradle could **not** be run in the authoring sandbox (no
+  JDK, no Android SDK), so the Kotlin half is CI's: on PR #168 the `ci` job (`.github/workflows/release.yml`,
+  "Unit tests and lint") compiled the module and ran `:app:testDebugUnitTest` + `:app:lintDebug`
+  **green** in 3m29s — every one of the 551 JVM tests, the new ones included. The chooser itself
+  cannot be exercised by a JVM test; the device checklist is in the temp `todo.md`.
+- **Found while documenting, not fixed:** the approval trigger approves whatever sets
+  `email_confirmed_at`, and GoTrue sets it for a Google-verified email, so a Google sign-in is
+  auto-approved exactly like a followed confirmation link. That is consistent with the current rule
+  but it widens access to anyone with a Google account; the policy decision is recorded in
+  `setup.md` §7, the root `todo.md` and P1.03, and changing it is a migration, not a client change.
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

@@ -109,6 +109,13 @@ object AppIcons {
     val Eye get() = TablerIcons.Outlined.Eye
     val EyeOff get() = TablerIcons.Outlined.EyeOff
     val Mail get() = TablerIcons.Outlined.Mail
+
+    /**
+     * Google's mark for the sign-in button. Tabler ships a monochrome outline, so it is drawn in
+     * the button's own content colour like every other icon: the app never recolours a third-party
+     * logo into brand colours of its own, and a flat outline reads correctly in both themes.
+     */
+    val BrandGoogle get() = TablerIcons.Outlined.BrandGoogle
 }
 
 /**

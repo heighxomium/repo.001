@@ -83,11 +83,11 @@ class AccessGateTest {
         // the server can only reject.
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsNotEnabled()
 
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
         // An address alone is still not a credential pair.
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsNotEnabled()
 
-        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performScrollTo().performTextInput("secret123")
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsEnabled()
     }
 
@@ -95,8 +95,8 @@ class AccessGateTest {
     fun signingInPassesExactlyWhatWasTyped() {
         var seen: Pair<String, String>? = null
         setGate(signedOut, onSignIn = { email, password, _ -> seen = email to password })
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
-        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performScrollTo().performTextInput("secret123")
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals("player@example.test" to "secret123", seen)
@@ -290,7 +290,7 @@ class AccessGateTest {
         )
         // The button exists but has nothing to send until an address is typed.
         composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performScrollTo().assertIsNotEnabled()
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
         composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performScrollTo().assertIsEnabled()
         composeRule.onNodeWithTag(AccessGateTags.RESEND_CONFIRMATION).performClick()
         assertEquals("player@example.test", resent)
@@ -302,8 +302,8 @@ class AccessGateTest {
         // the choice belongs to the attempt, not to the form — it is passed with the credentials.
         var remembered: Boolean? = null
         setGate(signedOut, onSignIn = { _, _, remember -> remembered = remember })
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
-        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performScrollTo().performTextInput("secret123")
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(true, remembered)
@@ -315,8 +315,8 @@ class AccessGateTest {
         // the value that leaves with the credentials is the unticked one.
         var remembered: Boolean? = null
         setGate(signedOut, onSignIn = { _, _, remember -> remembered = remember })
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
-        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performScrollTo().performTextInput("secret123")
         composeRule.onNodeWithTag(AccessGateTags.REMEMBER).performScrollTo().performClick()
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -327,13 +327,13 @@ class AccessGateTest {
     fun theEyeRevealsThePasswordWithoutChangingWhatIsSent() {
         var sent: String? = null
         setGate(signedOut, onSignIn = { _, password, _ -> sent = password })
-        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performTextInput("player@example.test")
-        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performTextInput("secret123")
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).performScrollTo().performTextInput("secret123")
 
         // The toggle says what it will do, then what it did: a content description that did not
         // change would leave a screen-reader user with no way to tell which state they are in.
         composeRule.onNodeWithContentDescription("Show password").assertExists()
-        composeRule.onNodeWithTag(AccessGateTags.REVEAL).performClick()
+        composeRule.onNodeWithTag(AccessGateTags.REVEAL).performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Hide password").assertExists()
 
         // Revealing is a visual transformation: what leaves the form is what was typed.

@@ -81,6 +81,7 @@ internal fun AppNavHost(
     onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
+    onSignInWithGoogle: (Boolean) -> Unit = {},
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
     /** The account surface state; idle unless the user is resetting, confirming or deleting. */
@@ -100,6 +101,7 @@ internal fun AppNavHost(
         onSignUp = onSignUp,
         onSignOut = onSignOut,
         onRetryAccess = onRetryAccess,
+        onSignInWithGoogle = onSignInWithGoogle,
         onBack = { navigator.back() },
         account = account,
         accountActions = callbacks.accountActions
@@ -126,6 +128,7 @@ internal fun AppNavHost(
                     onSignUp = onSignUp,
                     onSignOut = onSignOut,
                     onRetryAccess = onRetryAccess,
+                    onSignInWithGoogle = onSignInWithGoogle,
                     account = account,
                     accountActions = callbacks.accountActions
                 )
@@ -354,6 +357,7 @@ internal fun LockedDestinationSlot(
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     onBack: () -> Unit,
+    onSignInWithGoogle: (Boolean) -> Unit = {},
     account: AccountUiState = AccountUiState.Idle,
     accountActions: AccountActions = AccountActions()
 ): @Composable () -> Unit = {
@@ -364,6 +368,7 @@ internal fun LockedDestinationSlot(
         onSignOut = onSignOut,
         onRetryAccess = onRetryAccess,
         onBack = onBack,
+        onSignInWithGoogle = onSignInWithGoogle,
         account = account,
         accountActions = accountActions
     )

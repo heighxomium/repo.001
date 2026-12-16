@@ -21,6 +21,33 @@ signing; it matches the certificate embedded in the APK. This SHA-1 is for the r
 `com.mlbb.plus` APK, not debug or a Play-re-signed APK. Debug still needs its own SHA-1 if debug
 Google sign-in will be tested.
 
+**Recheck (2026-12-16, later):** the Supabase side is confirmed live via the Management API —
+`external_google_enabled=true`, `external_google_client_id` is the project-`665371464704` Web client
+(`665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com`), a provider secret is
+stored, `external_google_skip_nonce_check=false` (nonce validation on), and
+`external_google_additional_client_ids` is still `null`. No Google-provider user exists yet
+(`auth.users`: two email users).
+
+**Owner-confirmed Google Cloud clients (2026-12-16):** the owner created both OAuth clients in
+Google Cloud project `default-20261216-x7kq` (number `665371464704`):
+
+- Web application: `665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com` —
+  this is the one configured in Supabase (`external_google_client_id`), verified live.
+- Android: `665371464704-ncochmfardu5f83knmi6fg06jehv28qm.apps.googleusercontent.com` — created
+  by the owner and **registered in Supabase (verified 2026-12-16)**: the dashboard *Client IDs*
+  field (`external_google_client_id`) now holds the Web ID first and the Android ID second,
+  comma-separated; GoTrue splits that into `Google.ClientID` (`[]string`), so the ID-token grant
+  accepts either audience and the OAuth code flow uses the first (Web) entry with the stored
+  secret. `external_google_additional_client_ids` stays `null` (not needed). Owner screenshot of the client
+  (name `repo.001-app`) confirms package `com.mlbb.plus` and a SHA-1 beginning
+  `13:1A:CE:1E:04:1D:7A:C2:FC:88…` (field truncated on screen; taken to be the release
+  upload-keystore SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`).
+  A second Android client is still needed for `com.mlbb.plus.debug` + the debug SHA-1 if debug
+  builds will be tested.
+
+Items 2, 5 and 8 below remain Google Cloud Console settings that cannot be read from this
+environment — they stay unchecked until the owner confirms them.
+
 **Cloud setup completed (2026-12-16):** Supabase Google Auth and Gmail custom SMTP are configured.
 The Web client ID matches Google Cloud project number `665371464704`. SMTP authentication with
 Google succeeded, but no email was sent as a delivery test. Credentials are recorded below at the
@@ -37,7 +64,7 @@ non-null (or is already non-null on insert). Existing email recovery uses `mlbbp
 
 1. [x] Confirmed Google Cloud project `default-20261216-x7kq` (project number `665371464704`).
 2. [ ] In Google Auth Platform → **Branding**, set the user-facing app name, support email, and developer contact. In **Audience**, choose the intended audience. During development, keep it in Testing and add tester accounts; publish/configure production access before broad release. In **Data Access**, keep only `openid`, `email`, and `profile` for basic sign-in; Supabase's guide says to add `openid` if it is not already listed.
-3. [ ] In **Clients → Create client → Android**, create the production sideload client with package `com.mlbb.plus` and SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`, extracted from the latest signed GitHub release APK. If testing debug builds, run `./gradlew :app:signingReport` from the repo root and create another client with package `com.mlbb.plus.debug` and the `debug` SHA-1. For Play distribution, use the **App signing key certificate** SHA-1 from Play Console → Test and release / Setup / App integrity; it differs from the sideload certificate.
+3. [x] In **Clients → Create client → Android**, create the production sideload client with package `com.mlbb.plus` and SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`, extracted from the latest signed GitHub release APK. Owner-created client ID: `665371464704-ncochmfardu5f83knmi6fg06jehv28qm.apps.googleusercontent.com` (package `com.mlbb.plus` + SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88…` confirmed by owner screenshot; both client IDs registered in Supabase `external_google_client_id`). If testing debug builds, run `./gradlew :app:signingReport` from the repo root and create another client with package `com.mlbb.plus.debug` and the `debug` SHA-1. For Play distribution, use the **App signing key certificate** SHA-1 from Play Console → Test and release / Setup / App integrity; it differs from the sideload certificate.
 4. [x] Created the Web application OAuth client. Its ID is recorded below. JavaScript origins are unnecessary for the native Android ID-token flow. Never put the Web client secret in the APK.
 5. [ ] Confirm in Google Auth Platform that the Web client's authorized redirect URI is `https://gtevquouqrbubcimpnmn.supabase.co/auth/v1/callback` (confirm the exact callback shown on the Supabase Google provider page).
 6. [x] Enabled Google in hosted Supabase Auth using the Web client ID and client secret. The Supabase Management API returned HTTP 200; a follow-up read verified Google is enabled, the configured client ID matches, and a provider secret is stored. Nonce checking was left at the existing/default setting. No Android client IDs were added because none were supplied.
@@ -69,27 +96,45 @@ workaround; Google sign-in itself verifies the account through Google.
 
 ## Android implementation scope
 
-- [ ] Add AndroidX Credential Manager and Google Identity dependencies (use current stable
-  versions at implementation time; avoid hard-coding stale versions from this note).
-- [ ] Request a Google ID token using the **Web client ID** as the server client ID. Supply and
-  validate a per-attempt cryptographically random nonce if the Google Credential Manager flow
-  supports it; send the matching nonce with the token to Supabase. Keep nonce validation enabled
-  in Supabase unless a documented library limitation requires otherwise.
-- [ ] Extend the auth service/session-manager boundary to exchange the ID token with Supabase
-  Auth (`POST /auth/v1/token?grant_type=id_token`, provider `google`, ID token and nonce as
-  applicable). Parse the Supabase response into the existing `AuthSession`; never treat the
-  Google ID token itself as the app's dataset-delivery bearer token.
-- [ ] Feed the resulting Supabase session through the existing `DatasetSessionManager` adoption,
-  persistence, refresh, sign-out, and approval-check paths. Handle user cancellation separately
-  from provider/network/configuration errors. Never log ID tokens, Supabase tokens, or nonce data.
-- [ ] Replace email/password sign-in and sign-up UI with Google sign-in if the product decision is
-  Google-only. Remove resend-confirmation UI/copy. Remove recovery UI and the manifest deep-link
-  filter only if password recovery is also being retired. Remove dead auth result/state/string
-  paths only after callers and tests are updated.
-- [ ] Decide whether existing email/password users may continue signing in or must migrate to
-  Google. Preserve existing Supabase user IDs and dataset approvals. Test same-email identity
-  linking explicitly; do not delete/recreate users or assume a Google identity will attach to an
-  existing password account.
+**Implemented 2026-12-16** (branch `arena/c36381a4-repo-001`) under the owner's **hybrid** decision:
+the email/password form, *Create account* and *Forgot password* all stay, and "Continue with
+Google" is added above them. Nothing was removed, so no existing test or string path changed
+meaning.
+
+- [x] AndroidX Credential Manager and Google Identity dependencies, in the version catalog only:
+  `androidx.credentials:credentials:1.6.0`, `androidx.credentials:credentials-play-services-auth:1.6.0`,
+  `com.google.android.libraries.identity.googleid:googleid:1.2.1`. No new repository, and the
+  Play Services artifact's consumer rule covers R8, so `app/proguard-rules.pro` is untouched.
+- [x] The ID token is requested with the **Web client ID** as the server client id
+  (`BuildConfig.GOOGLE_WEB_CLIENT_ID`, overridable with `-PgoogleWebClientId=`), through
+  `GetSignInWithGoogleOption`, from `MainActivity` — an Activity-based context is required or the
+  provider cannot launch the chooser. A fresh 32-byte hex nonce per attempt: Google signs its
+  SHA-256 hex, the raw value goes to Supabase with the token. Nonce checking stays on in Supabase.
+- [x] The exchange lives in `SupabaseAuthService.signInWithGoogle`: `POST
+  /auth/v1/token?grant_type=id_token` with `{provider, id_token, nonce}`, parsed by the existing
+  `parseSession`; `classifyError` now also reads the OAuth `error`/`error_description` shape and
+  maps `provider_email_needs_verification` → `EmailNotConfirmed`, `email_exists`/`user_already_exists`
+  → `EmailTaken`, `user_banned`/`signup_disabled` → `Unavailable`. The Google token is never used as
+  the dataset bearer token: the Supabase access token is.
+- [x] The session goes through `DatasetSessionManager.adopt` unchanged (encryption, refresh,
+  sign-out, approval check), so a Google sign-in is signed in but **not** approved by itself.
+  Cancellation is silent (`GetCredentialCancellationException`), no-credential and provider errors
+  become `AuthFailure.GOOGLE_SIGN_IN_UNAVAILABLE`, and sign-out also clears the provider's state.
+  Nothing logs a token, a nonce or an address.
+- [x] Tests: `GoogleSignInTest` (token+nonce reach Auth, remember-me honoured, failure mapping,
+  nonce/hash vectors) and `GoogleSignInGateTest` (Google offered beside the password form, needs
+  nothing typed, reports remember-me, refused while a request runs, copy claims nothing).
+- [ ] Still open (device/cloud, not code): create the `com.mlbb.plus.debug` Android OAuth client
+  with the debug SHA-1, then run the end-to-end checklist in *Approval and validation gates* on a
+  real device — a JVM test cannot drive the chooser, and Gradle could not run in this sandbox.
+
+**Policy still owed a decision:** the approval trigger approves an account as soon as
+`auth.users.email_confirmed_at` is set, and GoTrue sets it itself for a provider sign-in whose email
+Google marks verified (`external.go` calls `user.Confirm`). A Google sign-in therefore gets an
+approval row without the owner acting, exactly like a followed confirmation link. If Google should
+need explicit owner approval instead, that is a migration (approve only email/password
+confirmations and insert Google rows by hand) and it is *not* part of this change. See
+`support/docs/main/setup.md` §7.
 
 ## Approval and validation gates
 
@@ -97,7 +142,9 @@ workaround; Google sign-in itself verifies the account through Google.
   with `email_confirmed_at` populated and that the existing
   `dataset_on_email_confirmed_approval` trigger inserts the approval row. If Supabase's provider
   result does not satisfy this, change approval logic deliberately and review its security model;
-  never grant access based only on client-side Google claims.
+  never grant access based only on client-side Google claims. **Code review says it will satisfy
+  it** (GoTrue confirms a provider-verified email), which is precisely why the policy question in
+  *Android implementation scope* above has to be settled before Google sign-in faces real users.
 - [ ] Test debug and release signing fingerprints independently, the published OAuth consent
   audience, cancellation, a brand-new Google account, a returning account, refresh after app
   restart, sign-out, explicit revocation, and approval denial. Confirm the dataset endpoint

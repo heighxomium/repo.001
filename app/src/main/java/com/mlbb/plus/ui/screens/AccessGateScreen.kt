@@ -119,6 +119,9 @@ internal object AccessGateTags {
     /** The outlined "Create account" action, the secondary action of the same form. */
     const val SIGN_UP = "access_sign_up"
 
+    /** The "Continue with Google" button: the second sign-in path, beside the password form. */
+    const val GOOGLE_SIGN_IN = "access_google_sign_in"
+
     /** The password-reset request card and its own field and submit. */
     const val RECOVERY = "access_recovery"
     const val RECOVERY_EMAIL = "access_recovery_email"
@@ -153,9 +156,10 @@ private val SupabaseGreen = Color(0xFF3ECF8E)
 /**
  * The locked application: everything the app can show without dataset content.
  *
- * Sign-in, sign-up, the access status, a retry action and sign-out. It never renders a hero, an
- * item, a guide, a count or a link into a protected destination, and it never claims an email is
- * verified: signup uses the temporary open policy (contract §9), which the copy says plainly.
+ * Sign-in (by password or by Google), sign-up, the access status, a retry action and sign-out. It
+ * never renders a hero, an item, a guide, a count or a link into a protected destination, and it
+ * never claims an email is confirmed: signup uses the temporary open policy (contract §9), which
+ * the copy says plainly.
  *
  * While locked this screen is the whole app (no shell, no Settings tab), so it also carries the
  * one Settings surface a locked-out user still needs: a "Need help?" line opening a dialog with
@@ -173,6 +177,11 @@ internal fun AccessGate(
     onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
+    /**
+     * "Continue with Google", with the form's own "Remember me" answer. The platform has already
+     * obtained the token by the time this fires; this screen only reports the choice.
+     */
+    onSignInWithGoogle: (Boolean) -> Unit = {},
     account: AccountUiState = AccountUiState.Idle,
     accountActions: AccountActions = AccountActions(),
     modifier: Modifier = Modifier
@@ -274,6 +283,7 @@ internal fun AccessGate(
                         else -> SignInCard(
                             onSignIn = onSignIn,
                             onSignUp = onSignUp,
+                            onSignInWithGoogle = onSignInWithGoogle,
                             working = access.authWorking,
                             unconfirmed = access.authMessageRes == R.string.auth_error_email_not_confirmed,
                             onForgotPassword = { recoveryOpen = true },
@@ -652,15 +662,19 @@ private fun StatusCard(
  * one bordered card, two fields that say what they want, the two decisions ("remember me", "forgot
  * password") on one line, and then the two actions with the primary one unmistakably first.
  *
- * Nothing about the *rules* changed here — the submit predicate, the saved email and the unsaved
- * password are the same as before. The eye is the one addition that needed care: it swaps the
- * visual transformation only, so what is typed is never copied anywhere.
+ * The password form is not the only way in: the Google button above the fields starts the
+ * platform's account chooser, and the rule under it marks the two paths as alternatives rather
+ * than one as a fallback for the other. Everything about the *password* rules is unchanged — the
+ * submit predicate, the saved email and the unsaved password are the same as before. The eye is
+ * the one addition that needed care: it swaps the visual transformation only, so what is typed is
+ * never copied anywhere.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SignInCard(
     onSignIn: (String, String, Boolean) -> Unit,
     onSignUp: (String, String, Boolean) -> Unit,
+    onSignInWithGoogle: (Boolean) -> Unit = {},
     working: Boolean = false,
     unconfirmed: Boolean = false,
     onForgotPassword: () -> Unit = {},
@@ -706,6 +720,35 @@ private fun SignInCard(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space6)
         )
+        // The second way in, offered before the fields it is an alternative to. It does not
+        // depend on what is typed: the credential comes from the device's Google account, so an
+        // empty form is not a reason to disable it -- only a request already running is.
+        AppOutlinedButton(
+            onClick = { onSignInWithGoogle(rememberMe) },
+            enabled = !working,
+            leadingIcon = AppIcons.BrandGoogle,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = AppDimens.Space20)
+                .testTag(AccessGateTags.GOOGLE_SIGN_IN)
+        ) {
+            Text(stringResource(R.string.access_continue_with_google))
+        }
+        // Both paths end in the same account system, so the rule between them says the form below
+        // is an alternative, not a fallback for the one that failed.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space16),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Hairline(Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.access_or_divider),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = AppDimens.Space12)
+            )
+            Hairline(Modifier.weight(1f))
+        }
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
@@ -864,6 +907,7 @@ internal fun LockedDestination(
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     onBack: () -> Unit,
+    onSignInWithGoogle: (Boolean) -> Unit = {},
     account: AccountUiState = AccountUiState.Idle,
     accountActions: AccountActions = AccountActions(),
     modifier: Modifier = Modifier
@@ -881,6 +925,7 @@ internal fun LockedDestination(
             onSignUp = onSignUp,
             onSignOut = onSignOut,
             onRetryAccess = onRetryAccess,
+            onSignInWithGoogle = onSignInWithGoogle,
             account = account,
             accountActions = accountActions,
             modifier = Modifier.padding(0.dp)

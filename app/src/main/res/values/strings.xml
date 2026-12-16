@@ -111,7 +111,6 @@
     <string name="hero_card_low_sample_suffix">  •  LOW SAMPLE</string>
     <string name="hero_card_pick_ban">PICK %1$s • BAN %2$s</string>
     <string name="heroes_filter_title">Filter heroes</string>
-    <string name="home_missing_guide">No %1$s_guide.json found. The overlay still gives you the game timer, Turtle / Lord tracker and enemy spell cooldowns.</string>
     <string name="badge_hero_tier">Tier %1$s</string>
     <string name="badge_upgrade_of">Upgrade of %1$s</string>
     <string name="item_base_tier_note">Base tier item — no component prerequisites.</string>
@@ -187,7 +186,6 @@
     <string name="settings_autostart_steps">On the next screen, find MLBB Plus and enable ‘Autostart’ / ‘Auto-launch’, then return to this app.</string>
     <string name="settings_battery_detail">Your phone\'s battery manager (MIUI: Background autostart) may stop the guide while you are in-game unless background activity is allowed.</string>
     <string name="settings_open_background">Open background settings</string>
-    <string name="home_open_autostart_settings">Open autostart / battery settings</string>
     <string name="settings_battery_steps">On the next screen, enable ‘Background autostart’ / ‘No battery restrictions’ for MLBB Plus, then return to this app.</string>
     <string name="settings_kb_title">Help &amp; Knowledge Base</string>
     <string name="settings_kb_subtitle">Meta, hero tiers, rotation, CC matrix, battle spell CDs &amp; objective timers</string>
@@ -281,7 +279,6 @@
         <item quantity="one">Patch %1$s • %2$d item</item>
         <item quantity="other">Patch %1$s • %2$d items</item>
     </plurals>
-    <string name="home_role_subtitle">%1$s guide • Patch %2$s</string>
     <string name="hero_trend_subtitle">Win, pick and ban rate per day</string>
     <string name="hero_builds_subtitle">%d measured builds • most picked first</string>
     <string name="hero_builds_subtitle_one">%d measured build • most picked first</string>
@@ -293,12 +290,49 @@
     <string name="patch_notes_title">Patch Notes</string>
 
     <!-- Screen chrome carrying an interpolated value -->
-    <string name="home_guide_patch_badge">PATCH %1$s</string>
-    <string name="home_guide_stale_badge">GUIDE %1$s • OLDER THAN %2$s</string>
     <string name="home_role_guide">%1$s Guide</string>
-    <string name="home_guide_types">%1$d TYPES</string>
-    <string name="home_guide_steps">%1$d STEPS</string>
-    <string name="home_guide_updated">UPDATED %1$s</string>
+    <string name="home_plan_patch">Patch %1$s</string>
+    <string name="home_plan_updated">Updated %1$s</string>
+    <string name="home_plan_stale">Guide is for %1$s, game data is %2$s</string>
+    <string name="home_setup_title">Finish setup</string>
+    <string name="home_setup_subtitle">Needed for the floating guide</string>
+    <string name="home_setup_overlay">Display over other apps</string>
+    <string name="home_setup_battery">Background autostart</string>
+    <string name="home_setup_fix">Fix</string>
+    <string name="home_setup_ready">Ready to launch</string>
+    <string name="home_win">WIN</string>
+    <string name="home_avoid">AVOID</string>
+    <string name="home_vision">VISION</string>
+    <string name="home_decision">DECISION</string>
+    <string name="home_picks_title">RECOMMENDED PICKS</string>
+    <string name="home_picks_see_all">See all %1$d</string>
+    <string name="home_picks_show_less">Show fewer</string>
+    <string name="home_loadout_blessing">Blessing</string>
+    <string name="home_loadout_emblem">Emblem</string>
+    <string name="home_loadout_spells">Spells</string>
+    <string name="home_loadout_core_items">Core items</string>
+    <string name="home_rules_title">RULES OF THUMB</string>
+    <string name="home_mechanics_title">%1$s mechanics</string>
+    <string name="home_empty_title">No %1$s guide yet</string>
+    <string name="home_empty_body">The overlay still gives you:</string>
+    <string name="home_empty_bullet_timer">Game timer, Turtle and Lord trackers</string>
+    <string name="home_empty_bullet_spells">Enemy spell cooldowns</string>
+    <string name="home_empty_bullet_guide">The role plan as soon as a guide is installed</string>
+    <string name="home_launch_ready">Ready — %1$s · %2$s</string>
+    <string name="home_launch_running">Running — %1$s · %2$s</string>
+    <string name="home_launch_setup">Finish setup to launch</string>
+    <string name="home_launch_ready_role">Ready — %1$s</string>
+    <string name="home_launch_running_role">Running — %1$s</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <plurals name="home_playstyle_types">
+        <item quantity="one">%1$d type</item>
+        <item quantity="other">%1$d types</item>
+    </plurals>
+    <plurals name="home_phase_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
     <string name="home_guide_game_plan">GAME PLAN</string>
     <plurals name="home_guide_mistakes_count">
         <item quantity="one">1 thing to avoid</item>
@@ -372,6 +406,7 @@
     <string name="auth_error_sign_up_unavailable">Could not create the account. Check your connection and try again.</string>
     <string name="auth_error_session_unverified">Could not verify your session. Check your connection and retry.</string>
     <string name="auth_error_email_not_confirmed">This account\'s email address is not confirmed yet. Open the confirmation email, or send a new one below.</string>
+    <string name="auth_error_google_sign_in_unavailable">Google sign-in could not start on this device. Use your email and password instead.</string>
     <!-- Account lifecycle: password reset, email confirmation, deletion, support (P2.08) -->
     <string name="account_error_invalid_email">Enter the email address this account uses.</string>
     <string name="account_error_invalid_password">Choose a new password of at least 6 characters.</string>
@@ -386,6 +421,10 @@
     <string name="access_forgot_password">Forgot password?</string>
     <string name="access_welcome_title">Welcome back!</string>
     <string name="access_welcome_subtitle">Glad to see you again — sign in to load the game datasets.</string>
+    <!-- The second sign-in path. Google is offered beside the password form, never replacing it. -->
+    <string name="access_continue_with_google">Continue with Google</string>
+    <!-- Sits between the Google button and the credential fields; the two paths are alternatives. -->
+    <string name="access_or_divider">or</string>
     <string name="access_email_placeholder">player@example.com</string>
     <string name="access_password_hint">At least %1$d characters</string>
     <string name="access_password_show">Show password</string>

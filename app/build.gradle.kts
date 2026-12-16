@@ -184,6 +184,14 @@ android {
       ?.takeIf { it.isNotBlank() }
       ?: "sb_publishable_SEwCGgolyYpFoS_jZmzsQw_mS2SH53K"
     buildConfigField("String", "SUPABASE_ANON_KEY", "\"$datasetPublishableKey\"")
+    // Google sign-in (support/docs/main/screens.md): Credential Manager needs the OAuth client the
+    // ID token is minted for, and Supabase verifies that same audience server-side, so this is the
+    // **web** client id -- not the Android one, which only binds the Google Cloud project to the
+    // package and signing certificate. Public by design (it ships in every web client and grants
+    // nothing alone), and overridable for a separate staging project.
+    val googleWebClientId = (findProperty("googleWebClientId") as String?)?.takeIf { it.isNotBlank() }
+      ?: "665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com"
+    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
   }
 
   packaging {
@@ -249,6 +257,14 @@ dependencies {
   // security card. Apache-2.0; ships arm64-v8a plus the other three ABIs, like the app's
   // other dependencies (the release APK keeps arm64-v8a and armeabi-v7a).
   implementation(libs.rootbeer)
+
+  // Google sign-in. Credential Manager is the platform API; the Play Services auth artifact is the
+  // provider that draws the account chooser (it ships its own consumer ProGuard rule, so
+  // `app/proguard-rules.pro` needs no entry), and `googleid` parses the returned ID token.
+  // No Google Sign-In SDK: the token is exchanged for a session by the Auth client, not by Google.
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services.auth)
+  implementation(libs.googleid)
 
   testImplementation(libs.junit)
   testImplementation(libs.androidx.core)

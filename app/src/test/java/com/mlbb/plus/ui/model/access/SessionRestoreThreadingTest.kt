@@ -232,6 +232,9 @@ class SessionRestoreThreadingTest {
         override fun signIn(email: String, password: String): AuthResult =
             AuthResult.Unavailable("unused in these tests")
 
+        override fun signInWithGoogle(idToken: String, nonce: String): AuthResult =
+            AuthResult.Unavailable("unused in these tests")
+
         override fun signOut(accessToken: String) = Unit
 
         override fun recover(email: String): AuthResult =

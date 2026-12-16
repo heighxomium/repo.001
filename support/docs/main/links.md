@@ -70,7 +70,8 @@ Ten of the seventeen Academy endpoints and the Heroes set above are consumed (co
 | Coil 3 (asset images) | <https://coil-kt.github.io/coil/> |
 | Gradle version catalogs / AGP release notes | <https://docs.gradle.org/current/userguide/version-catalogs.html>, <https://developer.android.com/build/releases/gradle-plugin> |
 | Kotlin (null safety, collections) | <https://kotlinlang.org/docs/null-safety.html>, <https://kotlinlang.org/docs/collections-overview.html> |
-| Tabler Icons / tabler-icons-kmp | <https://tabler.io/icons>, <https://github.com/devseyfarth/tabler-icons-kmp> |
+| Tabler Icons / tabler-icons-kmp | <https://tabler.io/icons>, <https://github.com/timoseyfarth/tabler-icons-kmp> (the KMP wrapper's living repository; the older `devseyfarth/tabler-icons-kmp` link 404s, though `dev.seyfarth` remains the Maven group) |
+| Google sign-in (Credential Manager + ID-token grant) | <https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation>, `GoogleIdTokenCredential` <https://developers.google.com/identity/android-credential-manager/android/reference/com/google/android/libraries/identity/googleid/GoogleIdTokenCredential>, Supabase *Sign in with Google* <https://supabase.com/docs/guides/auth/social-login/auth-google>; the grant itself is GoTrue's `POST /token?grant_type=id_token` |
 | RootBeer | <https://github.com/scottyab/rootbeer> |
 | Hardening options research | [`hardening.md` §5](hardening.md#5-resource-and-native-obfuscation--not-in-the-build) (why no packer is used, and what actually protects the release) |
 | Rone Arena API docs | endpoint docs + request form <https://arena.rone.dev/docs>; OpenAPI <https://arena.rone.dev/api/openapi.json> (Swagger UI `/api/docs`, ReDoc `/api/redoc`); hosted-service terms [`HOSTED_API_TERMS.md`](https://github.com/ridwaanhall/rone-arena-api/blob/main/HOSTED_API_TERMS.md); permissions register <https://arena.rone.dev/permissions> |

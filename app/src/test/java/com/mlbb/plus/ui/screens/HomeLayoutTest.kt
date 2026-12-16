@@ -120,7 +120,7 @@ class HomeLayoutTest {
     }
 
     @Test
-    fun setupCardCollapsesToReadyOnceNothingIsMissing() {
+    fun setupCardDisappearsOnceNothingIsMissing() {
         setContent {
             HomeSetupCard(
                 overlayGranted = true,
@@ -130,10 +130,9 @@ class HomeLayoutTest {
             )
         }
 
-        composeRule.onNodeWithTag("home_setup_ready").assertExists()
+        composeRule.onNodeWithTag("home_setup_ready").assertDoesNotExist()
         composeRule.onNodeWithTag("home_setup_overlay").assertDoesNotExist()
         composeRule.onNodeWithTag("home_setup_battery").assertDoesNotExist()
-        composeRule.onNodeWithText("Ready to launch").assertExists()
     }
 
     @Test
@@ -209,6 +208,19 @@ class HomeLayoutTest {
         setPlanCard(guideFile = guide)
 
         composeRule.onNodeWithTag("home_guide_stale_notice").assertDoesNotExist()
+    }
+
+    @Test
+    fun planKeepsCompetitiveDetailsBehindAnExplicitDisclosure() {
+        setPlanCard(guideFile = guide)
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").assertExists()
+        composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
+        composeRule.onNodeWithText("RECOMMENDED PICKS").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
+        composeRule.onNodeWithTag("home_plan_details_body").assertExists()
+        composeRule.onNodeWithText("RECOMMENDED PICKS").assertExists()
     }
 
     @Test

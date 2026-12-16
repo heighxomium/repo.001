@@ -207,9 +207,8 @@ private fun HomeChoiceSegment(
 /**
  * Install/permission state, kept out of the plan card.
  *
- * One row per *unmet* item, each with the action that fixes it; a satisfied item disappears
- * (it is no longer decision-critical) while an unmet one never does. Once nothing is left the
- * card collapses to a single "Ready to launch" line with no buttons.
+ * One row per *unmet* item, each with the action that fixes it. When setup is complete, the card
+ * disappears because the pinned launch action already communicates readiness.
  */
 @Composable
 internal fun HomeSetupCard(
@@ -229,6 +228,10 @@ internal fun HomeSetupCard(
     val overlayPending = !overlayGranted
     val batteryPending = !batteryUnrestricted
 
+    // When everything is ready, the pinned launch action already says so. Avoid spending the
+    // first viewport on a second success message; keep this card for actionable setup only.
+    if (!overlayPending && !batteryPending) return
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = AppShapes.CardLarge,
@@ -239,30 +242,6 @@ internal fun HomeSetupCard(
             modifier = Modifier.padding(AppDimens.Space16),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
-            if (!overlayPending && !batteryPending) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppDimens.TouchTargetMin)
-                        .testTag("home_setup_ready"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-                ) {
-                    AppIcon(
-                        icon = AppIcons.CircleCheck,
-                        contentDescription = null,
-                        tint = ext.success,
-                        size = AppDimens.IconSizeSmall
-                    )
-                    Text(
-                        text = stringResource(R.string.home_setup_ready),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ext.success
-                    )
-                }
-                return@Column
-            }
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
@@ -447,29 +426,41 @@ internal fun HomePlanCard(
                 HomePlanEmpty(selectedRole = selectedRole)
             } else {
                 if (guideType != null) {
-                    if (guideType.blurb.isNotBlank()) {
+                    // Keep the first view to one plain-language takeaway. Competitive detail is
+                    // still here, but users choose when they want the longer briefing.
+                    val quickSummary = guideType.blurb.ifBlank { guideType.playstyle }
+                    if (quickSummary.isNotBlank()) {
                         Text(
-                            text = guideType.blurb,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.widthIn(max = HOME_PROSE_MAX_WIDTH)
-                        )
-                    }
-                    if (guideType.playstyle.isNotBlank()) {
-                        Text(
-                            text = guideType.playstyle,
+                            text = quickSummary,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.widthIn(max = HOME_PROSE_MAX_WIDTH)
                         )
                     }
-                    GuideTypeBriefing(
-                        guideType = guideType,
-                        heroesById = heroesById,
-                        onHeroClick = onHeroClick,
-                        onOpenDataStatus = onOpenDataStatus
-                    )
+                    HomeDisclosureCard(
+                        title = stringResource(R.string.home_details_title),
+                        subtitle = stringResource(R.string.home_details_subtitle),
+                        cardTag = "home_plan_details",
+                        toggleTag = "home_plan_details_toggle",
+                        bodyTag = "home_plan_details_body",
+                        stateKey = "details:${guide.role}:${guideType.id}",
+                        headerMinHeight = 56.dp
+                    ) {
+                        if (guideType.playstyle.isNotBlank() && guideType.playstyle != quickSummary) {
+                            Text(
+                                text = guideType.playstyle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.widthIn(max = HOME_PROSE_MAX_WIDTH)
+                            )
+                        }
+                        GuideTypeBriefing(
+                            guideType = guideType,
+                            heroesById = heroesById,
+                            onHeroClick = onHeroClick,
+                            onOpenDataStatus = onOpenDataStatus
+                        )
+                    }
                 }
             }
         }
@@ -892,6 +883,37 @@ internal fun MechanicsCard(guide: GuideFile, role: String, livePatch: String) {
                     modifier = Modifier.widthIn(max = HOME_PROSE_MAX_WIDTH)
                 )
             }
+        }
+    }
+}
+
+/**
+ * One optional entry point for the longer in-game reference. The collapsed Home view stays focused
+ * on choosing a role and launching; experienced players can open this for the timeline and notes.
+ */
+@Composable
+internal fun HomeStrategyDisclosure(
+    guide: GuideFile?,
+    guideType: GuideType?,
+    role: String,
+    livePatch: String
+) {
+    val hasTimeline = guideType?.steps?.isNotEmpty() == true
+    val hasMechanics = guide?.let { it.mechanics.isNotEmpty() || it.globalRules.isNotEmpty() } == true
+    if (!hasTimeline && !hasMechanics) return
+
+    HomeDisclosureCard(
+        title = stringResource(R.string.home_strategy_title),
+        subtitle = stringResource(R.string.home_strategy_subtitle),
+        cardTag = "home_strategy_details",
+        toggleTag = "home_strategy_details_toggle",
+        bodyTag = "home_strategy_details_body",
+        stateKey = "strategy:${guide?.role.orEmpty()}:${guideType?.id.orEmpty()}",
+        headerMinHeight = 56.dp
+    ) {
+        if (hasTimeline) GuideTimelineSection(guide = guide, guideType = guideType)
+        if (hasMechanics && guide != null) {
+            MechanicsCard(guide = guide, role = role, livePatch = livePatch)
         }
     }
 }

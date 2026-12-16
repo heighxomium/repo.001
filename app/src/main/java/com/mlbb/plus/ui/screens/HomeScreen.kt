@@ -123,12 +123,12 @@ fun HomeScreen(
                 )
             }
             val supporting: @Composable () -> Unit = {
-                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.SectionGap)) {
-                    GuideTimelineSection(guide = guide, guideType = guideType)
-                    if (guide != null && guide.mechanics.isNotEmpty()) {
-                        MechanicsCard(guide = guide, role = selectedRole, livePatch = shortPatch)
-                    }
-                }
+                HomeStrategyDisclosure(
+                    guide = guide,
+                    guideType = guideType,
+                    role = selectedRole,
+                    livePatch = shortPatch
+                )
             }
 
             // The launch bar is a sibling of this scroll viewport, not an overlay, so it can never

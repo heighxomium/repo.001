@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -12,9 +13,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Settings -> SECURITY & INTEGRITY is the always-visible summary: the verdict header with no
- * toggle of its own. The detail it used to expand to (findings, hardening lanes, re-run) is
- * sheltered under Settings -> Advanced, behind that card's toggle.
+ * The security summary card has no toggle and no detail of its own: the verdict header is
+ * the whole card wherever it renders. The detail (findings, hardening lanes, re-run) is
+ * [SecurityDetails], shown with it on the Security subscreen (Phase 3).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -32,11 +33,14 @@ class SecuritySectionTest {
         }
     }
 
-    private fun setAdvanced() {
+    private var reruns = 0
+
+    private fun setDetail() {
+        reruns = 0
         composeRule.setContent {
             MLBBPlusTheme {
                 Column {
-                    SettingsAdvancedSection(report = null, running = false, onRunAgain = {})
+                    SecurityDetails(report = null, running = false, onRunAgain = { reruns++ })
                 }
             }
         }
@@ -53,18 +57,14 @@ class SecuritySectionTest {
     }
 
     @Test
-    fun advancedSheltersTheIntegrityDetailBehindItsToggle() {
-        setAdvanced()
+    fun theDetailShowsRunAgainAndHardeningLanesDirectly() {
+        setDetail()
 
-        composeRule.onNodeWithTag("settings_advanced_card").assertExists()
-        composeRule.onNodeWithTag("settings_security_run_again").assertDoesNotExist()
-        composeRule.onNodeWithTag("settings_hardening_lanes").assertDoesNotExist()
-
-        composeRule.onNodeWithTag("settings_advanced_toggle").performClick()
+        // No toggle anywhere: on its subscreen the detail is simply there.
         composeRule.onNodeWithTag("settings_security_run_again").assertExists()
         composeRule.onNodeWithTag("settings_hardening_lanes").assertExists()
 
-        composeRule.onNodeWithTag("settings_advanced_toggle").performClick()
-        composeRule.onNodeWithTag("settings_security_run_again").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_security_run_again").performClick()
+        assertEquals(1, reruns)
     }
 }

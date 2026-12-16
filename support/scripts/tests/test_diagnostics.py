@@ -18,7 +18,7 @@ JAVA = APP / "java/com/mlbb/plus"
 CRASH = JAVA / "CrashLog.kt"
 DIAGNOSTICS = JAVA / "Diagnostics.kt"
 APPLICATION = JAVA / "MLBBPlusApplication.kt"
-SETTINGS = JAVA / "ui/screens/SettingsScreen.kt"
+SETTINGS = JAVA / "ui/screens/SettingsSubScreens.kt"
 MANIFEST = APP / "AndroidManifest.xml"
 
 

@@ -153,15 +153,15 @@ internal fun SecuritySection(
             }
         }
 
-        // The detail (findings, signer, lanes, re-run) lives under Settings -> Advanced:
-        // sheltered there, this card stays one always-visible plain-language summary.
+        // The detail (findings, signer, lanes, re-run) lives on the Security subscreen:
+        // this card stays one plain-language summary.
     }
 }
 
 /**
- * The integrity detail sheltered by Settings -> Advanced (see SettingsAdvancedSection):
- * findings, signer, hardening lanes and the manual re-run action. Separated from the
- * summary card above so that card stays one plain-language line.
+ * The integrity detail on the Security subscreen (Phase 3): findings, signer, hardening
+ * lanes and the manual re-run action. Separated from the summary card above so that card
+ * stays one plain-language line.
  */
 @Composable
 internal fun SecurityDetails(

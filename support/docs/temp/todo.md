@@ -253,6 +253,39 @@ detail (the security summary card and its build-finding warning stay always visi
 left exactly as the saveable `rememberScrollState` — proving it (and the subjective timed task)
 still needs a device.
 
+### Phase 3 — Settings overhaul: list, subscreens, separate account, guided permissions
+
+Owner review 2026-12-15: "I messed up the settings screen presentation." Research against the
+AOSP settings guidelines, the Material settings pattern and NN/g progressive disclosure found the
+bones right (grouping, status subtitles, two-level disclosure) but the presentation model wrong:
+a stack of collapsible cards containing cards, mixing four jobs (preferences, permission health,
+dataset/account admin, diagnostics) on one screen, with no identity block and sign-out visible
+only inside the not-approved locked card. Owner decisions, via the option questions (split /
+subscreens / separate account / guided setup with status-row fallback):
+
+- **Split:** Settings holds preferences and live status only; admin depth lives behind labeled
+  subscreens (Datasets, Setup & diagnostics), never as cards in the list.
+- **Subscreens:** list rows (title + current-value summary, chevron) push detail destinations —
+  the Phase 2 Advanced disclosure dissolved into its tenants' natural homes (download log →
+  Datasets, integrity detail → Security). `CollapsibleSettingsCard` deleted.
+- **Account destination:** identity block (phase + locked notice + sign out — fixes the
+  approved-user sign-out gap), delete-account danger zone at the foot, reachable signed-in
+  regardless of approval; signed-out/missing state fails closed to the locked card.
+- **Permissions (option C + A fallback):** guided setup screen walks overlay → autostart →
+  background start, pushed from Home's Enable Widget when the overlay permission is missing
+  (moment of intent) and from the permanent status rows in Setup & diagnostics. The checks gate
+  only the floating-guide path, never the whole app.
+- **Security invariants (non-negotiable):** the dataset gate still fails closed at list and
+  subscreen; "permissions granted" never implies "account approved"; diagnostics copy still
+  cannot reach the session token or account identity; the security verdict + build-finding
+  warning stay visible (list-row summary, then the subscreen card header).
+
+**Status: implemented (2026-12-15)** — production, tests and docs in this PR; Python suite green
+locally (signature/shape pins re-pointed to the moved diagnostics card, hardcoded-copy baseline
+82 → 75). Still owed on a device: the guided-setup walk end to end (Enable Widget without
+permission → grant in system settings → return → launch) and the approved-account sign-out
+round trip.
+
 ### Claims that were checked and refuted
 
 | Claim | What the code says |

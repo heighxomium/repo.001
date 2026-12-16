@@ -57,16 +57,46 @@ internal class AppNavigator(
         navController.navigate(AppRoute.KnowledgeBaseRoute)
     }
 
+    /** Settings list rows push their detail screens (Phase 3 subscreens). */
+    fun openFloatingGuideSettings() {
+        navController.navigate(AppRoute.SettingsFloatingGuideRoute)
+    }
+
+    fun openSettingsDatasets() {
+        navController.navigate(AppRoute.SettingsDatasetsRoute)
+    }
+
+    fun openSettingsSecurity() {
+        navController.navigate(AppRoute.SettingsSecurityRoute)
+    }
+
+    fun openSettingsSetup() {
+        navController.navigate(AppRoute.SettingsSetupRoute)
+    }
+
+    /** Guided permission setup: from Home's Enable Widget, or from a status row's fix path. */
+    fun openFloatingGuideSetup() {
+        navController.navigate(AppRoute.FloatingGuideSetupRoute)
+    }
+
+    fun openAccount() {
+        navController.navigate(AppRoute.AccountRoute)
+    }
+
     /**
-     * Open Settings, where the app's consolidated data-source credit lives.
+     * Open the Datasets subscreen, where the app's consolidated data-source credit lives.
      *
-     * Every "API source" link in the app calls this. Revealing the Data status & troubleshooting
-     * section is not a navigation concern — the caller owns a counter it hands to `SettingsScreen`
-     * (see `DataFilesSection.openRequest`) — so this only moves the back stack, with the same
-     * saved-state rules as tapping the Settings tab.
+     * Every "API source" link in the app calls this: land on the Settings tab, then push the
+     * Datasets destination on top of it. Expanding the Data status & troubleshooting section and
+     * scrolling to the credit is that screen's own concern — the caller owns a counter it hands
+     * to the Datasets destination (see `DataFilesSection.openRequest`) — so this only moves the
+     * back stack, with the same saved-state rules as tapping the Settings tab.
      */
     fun openDataStatus() {
         selectTab(AppTab.SETTINGS)
+        navController.navigate(AppRoute.SettingsDatasetsRoute) {
+            launchSingleTop = true
+        }
     }
 
     /** Tab navigation: keep each tab's saved state, never stack a second copy of it. */

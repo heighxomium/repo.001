@@ -38,6 +38,27 @@ sealed interface AppRoute {
     @Serializable
     data object SettingsRoute : AppRoute
 
+    /** Settings subscreens (Phase 3): the list pushes one detail screen per group. */
+    @Serializable
+    data object SettingsFloatingGuideRoute : AppRoute
+
+    @Serializable
+    data object SettingsDatasetsRoute : AppRoute
+
+    @Serializable
+    data object SettingsSecurityRoute : AppRoute
+
+    @Serializable
+    data object SettingsSetupRoute : AppRoute
+
+    /** Guided permission setup, pushed from Settings or from Home's Enable Widget. */
+    @Serializable
+    data object FloatingGuideSetupRoute : AppRoute
+
+    /** Account lives in its own destination, outside the Settings list (Phase 3). */
+    @Serializable
+    data object AccountRoute : AppRoute
+
     @Serializable
     data object KnowledgeBaseRoute : AppRoute
 }

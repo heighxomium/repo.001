@@ -54,7 +54,7 @@ NON_COPY = re.compile(f"^[\\s!{_SEPARATORS}-]*$")
 #:     `SettingsScreen.kt` — `SectionHeader(title = "STATS")`-style headings.
 #:   - `ui/screens/AcademyComponents.kt`, `ItemsScreen.kt`, `HomeSections.kt` and friends — rank,
 #:     delta and separator strings ("#$rank • $lane", "+1.2 pp").
-HARDCODED_BASELINE = 82
+HARDCODED_BASELINE = 75
 
 
 def _iter_copy_hits():

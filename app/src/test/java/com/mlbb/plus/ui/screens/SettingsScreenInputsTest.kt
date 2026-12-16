@@ -29,8 +29,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Settings takes its data as a snapshot, and the DATA STATUS & TROUBLESHOOTING section reports on
- * that snapshot rather than on global state.
+ * The Datasets subscreen takes its data as a snapshot, and the DATA STATUS & TROUBLESHOOTING
+ * section reports on that snapshot rather than on global state.
  *
  * The section is also the app's one statement of where its data comes from: every other screen
  * links here ("API source") instead of printing a credit inline, so the tests below cover the
@@ -81,11 +81,11 @@ class SettingsScreenInputsTest {
 
         composeRule.setContent {
             MLBBPlusTheme {
-                SettingsScreen(
+                DatasetsSettingsScreen(
                     dataSnapshot = snapshot,
-                    overlayGranted = false,
-                    onOverlayGrantedChange = {},
-                    access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true)
+                    access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true),
+                    onSignOut = {},
+                    onBack = {}
                 )
             }
         }
@@ -99,18 +99,18 @@ class SettingsScreenInputsTest {
         composeRule.onNodeWithText("Guide core items not in items.json: Unknown core item").assertExists()
     }
 
-    private fun setSettings(openDataStatusRequest: Int = 0, onConsumed: () -> Unit = {}) {
+    private fun setDatasets(openDataStatusRequest: Int = 0, onConsumed: () -> Unit = {}) {
         composeRule.setContent {
             MLBBPlusTheme {
-                SettingsScreen(
+                DatasetsSettingsScreen(
                     dataSnapshot = GameDataSnapshot(),
-                    overlayGranted = false,
-                    onOverlayGrantedChange = {},
-                    // These tests are about the dataset-facing cards, so they say they have the
-                    // access those cards now require (P2.02 is fail-closed on a missing state).
+                    // These tests are about the dataset-facing sections, so they say they have
+                    // the access those sections require (fail-closed on a missing state).
                     access = DatasetAccessUiState(phase = DatasetAccessUiState.Phase.APPROVED, signedIn = true),
+                    onSignOut = {},
                     openDataStatusRequest = openDataStatusRequest,
-                    onOpenDataStatusConsumed = onConsumed
+                    onOpenDataStatusConsumed = onConsumed,
+                    onBack = {}
                 )
             }
         }
@@ -136,7 +136,7 @@ class SettingsScreenInputsTest {
 
     @Test
     fun theCreditStaysHiddenWhileDataStatusIsCollapsed() {
-        setSettings()
+        setDatasets()
 
         composeRule.onNodeWithTag("settings_data_diagnostics_toggle").performScrollTo().assertExists()
         composeRule.onNodeWithTag("settings_data_sources_credit").assertDoesNotExist()
@@ -145,7 +145,7 @@ class SettingsScreenInputsTest {
 
     @Test
     fun openingDataStatusByHandShowsTheWholeConsolidatedCredit() {
-        setSettings()
+        setDatasets()
         openDataStatusByHand()
 
         assertTheWholeCreditIsOnScreen()
@@ -153,7 +153,7 @@ class SettingsScreenInputsTest {
 
     @Test
     fun theConsolidatedCreditIsItsOwnCardAndAppearsExactlyOnce() {
-        setSettings()
+        setDatasets()
         openDataStatusByHand()
 
         val sentence = "Data from Rone Arena API (arena.rone.dev). Game data \u00a9 Moonton."
@@ -175,7 +175,7 @@ class SettingsScreenInputsTest {
     @Test
     fun arrivingFromAnApiSourceLinkExpandsDataStatusAndConsumesTheRequest() {
         var consumed = 0
-        setSettings(openDataStatusRequest = 1, onConsumed = { consumed += 1 })
+        setDatasets(openDataStatusRequest = 1, onConsumed = { consumed += 1 })
 
         assertTheWholeCreditIsOnScreen()
         assertEquals(1, consumed)

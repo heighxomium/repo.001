@@ -361,14 +361,15 @@ internal fun DataRow(
  * means there is no dataset detail to include anyway.
  *
  * The Account destination shows the deletion card for a signed-in account; Setup & diagnostics
- * shows the report card. The gate reuses [DeleteAccountCard] alone (plus one support line, see
- * `AccessGateScreen.kt`): a signed-in but unapproved account must still be able to delete
- * itself, so neither card is behind the dataset gate.
+ * shows the report card. The locked gate deliberately shows neither card (owner decision): it
+ * has no delete card at all, and its one help line opens a dialog with the owner's contact
+ * details instead — someone not yet fully signed in asks the owner to delete the account there.
+ * Deletion needs a full sign-in, which is also what makes the Account destination reachable.
  */
 /**
- * The two-step delete-account card, shared by Settings and the locked gate so the confirmation
- * flow exists exactly once. The `settings_delete_account*` tags are part of both surfaces'
- * contract (`AccountSectionTest` pins them here; the gate tests pin them there).
+ * The two-step delete-account card, shown only on the Account destination so the confirmation
+ * flow exists exactly once. The `settings_delete_account*` tags are part of that surface's
+ * contract (`AccountScreenTest` pins them here; the gate tests pin their absence there).
  */
 @Composable
 internal fun DeleteAccountCard(

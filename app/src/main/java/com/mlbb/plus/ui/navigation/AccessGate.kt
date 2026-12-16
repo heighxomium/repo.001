@@ -29,7 +29,8 @@ internal fun isProtectedRoute(route: AppRoute): Boolean = when (route) {
     AppRoute.HomeRoute, AppRoute.SettingsRoute -> false
     // Settings subscreens with no dataset content: preferences, permissions, integrity
     // status, diagnostics/support and the account surfaces stay reachable while locked —
-    // a signed-in but unapproved account must still be able to sign out or delete itself.
+    // a signed-in but unapproved account must still be able to sign out. (No delete here:
+    // deletion needs a full sign-in; the gate's help dialog gives the owner's contact.)
     AppRoute.SettingsFloatingGuideRoute, AppRoute.SettingsSecurityRoute,
     AppRoute.SettingsSetupRoute, AppRoute.FloatingGuideSetupRoute, AppRoute.AccountRoute -> false
 

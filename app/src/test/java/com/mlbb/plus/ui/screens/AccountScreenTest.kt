@@ -76,7 +76,7 @@ class AccountScreenTest {
     }
 
     @Test
-    fun aDeniedAccountSeesTheLockNoticeWithIdentityAndDelete() {
+    fun aDeniedAccountSeesTheLockNoticeWithoutDelete() {
         setScreen(
             access = DatasetAccessUiState(
                 phase = DatasetAccessUiState.Phase.DENIED,
@@ -88,8 +88,10 @@ class AccountScreenTest {
         composeRule.onNodeWithText("Access denied").assertExists()
         composeRule.onNodeWithText("not approved", substring = true).assertExists()
         composeRule.onNodeWithTag("settings_sign_out_button").assertExists()
-        // Deletion is not behind the dataset gate: a denied account deletes itself here.
-        composeRule.onNodeWithTag("settings_delete_account").assertExists()
+        // Deletion needs a full sign-in (owner decision): a not-yet-approved account gets no
+        // delete card here either — its route is the owner contact on the locked gate's help
+        // dialog. This destination is normally unreachable in this state at all.
+        composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
     }
 
     @Test

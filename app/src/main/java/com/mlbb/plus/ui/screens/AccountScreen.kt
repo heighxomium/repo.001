@@ -36,9 +36,11 @@ import com.mlbb.plus.ui.theme.AppDimens
  * approved also gets the locked notice in the same card: the lock is part of its status,
  * not a separate screen.
  *
- * Deletion stays at the foot, in [DeleteAccountCard] as its own separated danger zone —
- * reachable for every signed-in account, approved or not, because a denied or revoked
- * account must still be able to delete itself. Signed out (or no access state at all)
+ * Deletion stays at the foot, in [DeleteAccountCard] as its own separated danger zone. It is
+ * offered here, after a full sign-in — the shell (and so this destination) is only reachable
+ * once the account is approved. An account that is not fully signed in yet never gets here:
+ * the locked gate has no delete card, and its help dialog gives the owner's contact details
+ * for a deletion request instead (owner decision). Signed out (or no access state at all)
  * fails closed to [LockedAccessCard].
  */
 @Composable
@@ -107,7 +109,13 @@ internal fun AccountScreen(
                         }
                     }
 
-                    DeleteAccountCard(account = account, actions = accountActions)
+                    // Deletion is for a fully signed-in (approved) account only — the same
+                    // line the locked gate draws. A signed-in but not-yet-approved account
+                    // that somehow lands here keeps identity and sign-out, but no delete
+                    // card: its deletion route is the owner contact on the gate's help dialog.
+                    if (datasetVisible) {
+                        DeleteAccountCard(account = account, actions = accountActions)
+                    }
                 }
             }
         }

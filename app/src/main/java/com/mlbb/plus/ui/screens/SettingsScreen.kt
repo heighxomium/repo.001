@@ -395,6 +395,13 @@ private fun SettingsContent(
                 DatasetUpdateCard()
             }
 
+            SectionLabel(stringResource(R.string.settings_advanced_label))
+            SettingsAdvancedSection(
+                report = integrityReport,
+                running = integrityRunning,
+                onRunAgain = onRunIntegrityChecks
+            )
+
             SectionLabel("HELP")
             AppCard(
                 onClick = onOpenKnowledgeBase,

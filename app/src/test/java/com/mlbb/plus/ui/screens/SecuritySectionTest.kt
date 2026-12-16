@@ -12,8 +12,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Settings → SECURITY & INTEGRITY is one card: the verdict header is always visible and the
- * findings, hardening lanes and re-run button live behind the expand toggle.
+ * Settings -> SECURITY & INTEGRITY is the always-visible summary: the verdict header with no
+ * toggle of its own. The detail it used to expand to (findings, hardening lanes, re-run) is
+ * sheltered under Settings -> Advanced, behind that card's toggle.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -21,7 +22,7 @@ class SecuritySectionTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun setSection() {
+    private fun setSummary() {
         composeRule.setContent {
             MLBBPlusTheme {
                 Column {
@@ -31,16 +32,39 @@ class SecuritySectionTest {
         }
     }
 
+    private fun setAdvanced() {
+        composeRule.setContent {
+            MLBBPlusTheme {
+                Column {
+                    SettingsAdvancedSection(report = null, running = false, onRunAgain = {})
+                }
+            }
+        }
+    }
+
     @Test
-    fun detailsStartCollapsedAndExpandFromTheHeader() {
-        setSection()
+    fun summaryCardHasNoDetailToggleOfItsOwn() {
+        setSummary()
 
+        composeRule.onNodeWithTag("settings_security_card").assertExists()
+        composeRule.onNodeWithTag("settings_security_toggle").assertDoesNotExist()
         composeRule.onNodeWithTag("settings_security_run_again").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_hardening_lanes").assertDoesNotExist()
+    }
 
-        composeRule.onNodeWithTag("settings_security_toggle").performClick()
+    @Test
+    fun advancedSheltersTheIntegrityDetailBehindItsToggle() {
+        setAdvanced()
+
+        composeRule.onNodeWithTag("settings_advanced_card").assertExists()
+        composeRule.onNodeWithTag("settings_security_run_again").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_hardening_lanes").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("settings_advanced_toggle").performClick()
         composeRule.onNodeWithTag("settings_security_run_again").assertExists()
+        composeRule.onNodeWithTag("settings_hardening_lanes").assertExists()
 
-        composeRule.onNodeWithTag("settings_security_toggle").performClick()
+        composeRule.onNodeWithTag("settings_advanced_toggle").performClick()
         composeRule.onNodeWithTag("settings_security_run_again").assertDoesNotExist()
     }
 }

@@ -158,8 +158,10 @@ fun HeroDetailScreen(
                             }
                             Text(
                                 // Every lane the hero is published for (Academy lane endpoint when present).
+                                // With measured rates the summary row below carries the win rate as a
+                                // large number, so the suffix stays only on the placeholder path.
                                 text = "${hero.displayRole} • ${hero.academyLanes.ifEmpty { listOf(hero.lane) }.distinct().joinToString("/")}" +
-                                    " • ${"%.1f".format(hero.winRate * 100)}% WR",
+                                    (if (hero.hasLiveStats) "" else " • ${"%.1f".format(hero.winRate * 100)}% WR"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = heroTierColor(hero.tierValue)
                             )
@@ -173,34 +175,34 @@ fun HeroDetailScreen(
                         }
                     }
                     if (hero.hasLiveStats) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
-                        ) {
-                            AppStatusBadge(
-                                text = stringResource(R.string.hero_stat_win, "%.1f".format(hero.winRate * 100)),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            AppStatusBadge(
-                                text = stringResource(R.string.hero_stat_pick, "%.1f".format(hero.pickRate * 100)),
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                            AppStatusBadge(
-                                text = stringResource(R.string.hero_stat_ban, "%.1f".format(hero.banRate * 100)),
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
-                            // Rank within the measured roster and the producer's low-sample flag.
-                            if (hero.hasTrackedData && hero.compositeRank > 0) {
-                                AppStatusBadge(
-                                    text = stringResource(R.string.badge_meta_rank, hero.compositeRank),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            if (hero.lowSample) {
-                                AppStatusBadge(
-                                    text = stringResource(R.string.badge_low_sample),
-                                    color = MaterialTheme.colorScheme.tertiary
-                                )
+                        // The three measured rates as large numbers: the at-a-glance summary the
+                        // header exists for. Rank and low-sample flags stay as small chips.
+                        SummaryStatsRow(
+                            stats = listOf(
+                                stringResource(R.string.hero_stat_win_label) to "${"%.1f".format(hero.winRate * 100)}%",
+                                stringResource(R.string.hero_stat_pick_label) to "${"%.1f".format(hero.pickRate * 100)}%",
+                                stringResource(R.string.hero_stat_ban_label) to "${"%.1f".format(hero.banRate * 100)}%"
+                            ),
+                            testTag = "hero_summary_stats"
+                        )
+                        if ((hero.hasTrackedData && hero.compositeRank > 0) || hero.lowSample) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                            ) {
+                                // Rank within the measured roster and the producer's low-sample flag.
+                                if (hero.hasTrackedData && hero.compositeRank > 0) {
+                                    AppStatusBadge(
+                                        text = stringResource(R.string.badge_meta_rank, hero.compositeRank),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                if (hero.lowSample) {
+                                    AppStatusBadge(
+                                        text = stringResource(R.string.badge_low_sample),
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
+                                }
                             }
                         }
                     }
@@ -245,6 +247,8 @@ fun HeroDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)) {
                     when (selectedTab) {
                         HeroDetailTab.OVERVIEW -> {
+                            HeroTldrCard(hero = hero)
+
                             SkillsCard(hero = hero, onOpenDataStatus = onOpenDataStatus)
 
                             val loreText = hero.loreFirstParagraph.ifBlank { hero.lore }

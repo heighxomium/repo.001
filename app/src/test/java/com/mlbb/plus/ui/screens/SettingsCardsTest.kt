@@ -112,13 +112,16 @@ class SettingsCardsTest {
     }
 
     @Test
-    fun securitySectionKeepsItsOwnToggleNextToTheNewCards() {
+    fun securitySummaryHasNoToggleOfItsOwnAndAdvancedIsPresent() {
         setSettings()
 
-        // Regression: SECURITY & INTEGRITY keeps its collapsed-by-default card and
-        // the new section cards do not absorb or renumber it.
-        composeRule.onNodeWithTag("settings_security_toggle").assertExists()
+        // Regression: SECURITY & INTEGRITY is the always-visible summary now — its detail
+        // moved under Advanced, so the card itself carries no toggle — and the section
+        // cards around it are unchanged.
+        composeRule.onNodeWithTag("settings_security_card").assertExists()
+        composeRule.onNodeWithTag("settings_security_toggle").assertDoesNotExist()
         composeRule.onNodeWithTag("settings_floating_guide_card").assertExists()
         composeRule.onNodeWithTag("settings_startup_permissions_card").assertExists()
+        composeRule.onNodeWithTag("settings_advanced_card").assertExists()
     }
 }

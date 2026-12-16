@@ -5,7 +5,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.loadBundledSnapshot
@@ -59,6 +62,14 @@ class HeroMatchupsTest {
         composeRule.onNodeWithTag("hero_tab_matchups").performScrollTo().performClick()
     }
 
+    // The tab content is one LazyColumn item below the header card and the pinned tab
+    // row, composed only once scrolled into view; performScrollToNode searches forward
+    // from the current position, so start at the top every time.
+    private fun scrollToNode(tag: String) {
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToIndex(0)
+        composeRule.onNodeWithTag("hero_detail_list").performScrollToNode(hasTestTag(tag))
+    }
+
     @Test
     fun tabRowIsFourTabsWithMatchupsReplacingCountersAndSynergies() {
         val hero = dataSnapshot.heroes.first()
@@ -81,6 +92,7 @@ class HeroMatchupsTest {
         )
         setHero(hero)
         openMatchups()
+        scrollToNode("hero_matchups_good_with")
 
         // The API's assist / strong / weak groups, in API order.
         composeRule.onNodeWithText("GOOD WITH", useUnmergedTree = true).assertExists()
@@ -110,6 +122,7 @@ class HeroMatchupsTest {
         val hero = dataSnapshot.heroes.first { candidate -> candidate.countersReason.isNotBlank() }
         setHero(hero)
         openMatchups()
+        scrollToNode("hero_matchups_counters")
 
         composeRule
             .onNodeWithText(hero.countersReason, substring = true, useUnmergedTree = true)

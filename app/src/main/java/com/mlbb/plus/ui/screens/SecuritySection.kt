@@ -2,7 +2,6 @@ package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,20 +15,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -50,11 +41,12 @@ import com.mlbb.plus.ui.theme.AppTheme
 /**
  * Settings → "SECURITY & INTEGRITY".
  *
- * One collapsible card reports what the runtime hardening lanes found on *this* install
- * (RASP debugger/debuggable signals, RootBeer indicators, signing key) and, when expanded,
- * the remaining lanes from support/docs/main/hardening.md with their current status — Play Integrity
- * is deferred, and native .so protection has nothing to protect yet. Collapsed by default, so
- * a clean install sees one line instead of a wall of findings.
+ * One summary card reports what the runtime hardening lanes found on *this* install
+ * (RASP debugger/debuggable signals, RootBeer indicators, signing key). The verdict and the
+ * build-finding warning stay always visible here; the findings, signer line and remaining
+ * lanes from support/docs/main/hardening.md — Play Integrity is deferred, and native .so
+ * protection has nothing to protect yet — are sheltered under Settings -> Advanced, so a
+ * clean install sees one line instead of a wall of findings.
  *
  * Nothing here blocks the app: MLBB Plus is an offline fan guide, so the card informs
  * the device owner and never phones home. The verdict text is plain language because
@@ -67,7 +59,6 @@ internal fun SecuritySection(
     onRunAgain: () -> Unit
 ) {
     val ext = AppTheme.colors
-    var expanded by rememberSaveable { mutableStateOf(false) }
     SectionLabel(stringResource(R.string.security_section_label))
     AppCard(modifier = Modifier.testTag("settings_security_card")) {
         val verdict = report?.verdict ?: IntegrityVerdict.PENDING
@@ -86,10 +77,7 @@ internal fun SecuritySection(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = AppDimens.TouchTargetMin)
-                .clip(AppShapes.Card)
-                .semantics { role = Role.Button }
-                .clickable { expanded = !expanded }
-                .testTag("settings_security_toggle"),
+                .clip(AppShapes.Card),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
@@ -130,14 +118,6 @@ internal fun SecuritySection(
                     color = ext.info
                 )
             }
-            AppIcon(
-                icon = AppIcons.ChevronDown,
-                contentDescription = stringResource(
-                    if (expanded) R.string.security_collapse_details else R.string.security_expand_details
-                ),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
-            )
         }
 
         // Loud, and above the fold. A copy whose bundled files were edited keeps running
@@ -173,28 +153,23 @@ internal fun SecuritySection(
             }
         }
 
-        if (expanded) {
-            SecurityDetails(
-                report = report,
-                running = running,
-                onRunAgain = onRunAgain
-            )
-        }
+        // The detail (findings, signer, lanes, re-run) lives under Settings -> Advanced:
+        // sheltered there, this card stays one always-visible plain-language summary.
     }
 }
 
 /**
- * Expanded body of the security card: findings, signer, hardening lanes and the manual
- * re-run action. Separated from the header so the collapsed card stays a single row.
+ * The integrity detail sheltered by Settings -> Advanced (see SettingsAdvancedSection):
+ * findings, signer, hardening lanes and the manual re-run action. Separated from the
+ * summary card above so that card stays one plain-language line.
  */
 @Composable
-private fun SecurityDetails(
+internal fun SecurityDetails(
     report: IntegrityReport?,
     running: Boolean,
     onRunAgain: () -> Unit
 ) {
     val ext = AppTheme.colors
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
         // Findings are the "why": each row is one observation from a named lane.
         val findings = report?.findings.orEmpty()

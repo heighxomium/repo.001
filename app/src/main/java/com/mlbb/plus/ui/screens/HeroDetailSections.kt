@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -312,5 +314,108 @@ internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit, delta: Float? = nul
                 maxLines = 1
             )
         }
+    }
+}
+
+/**
+ * The at-a-glance rates under a detail header: up to three large numbers with small captions,
+ * hairline-separated inside the header card so the summary stays readable with the tabs pinned.
+ * Shared by Hero Detail (win/pick/ban) and Item Detail (build-derived win rate, build count,
+ * price) — each screen decides which numbers exist and passes them in already formatted.
+ */
+@Composable
+internal fun SummaryStatsRow(stats: List<Pair<String, String>>, testTag: String) {
+    if (stats.isEmpty()) return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        stats.forEachIndexed { index, (label, value) ->
+            if (index > 0) {
+                VerticalDivider(
+                    modifier = Modifier.height(36.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+            ) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The hero's TLDR at the top of Overview: derived, never authored — the published skill
+ * priority, the direction of the measured 7-day win-rate trend, and the tracked standing.
+ * Each bullet appears only when its source field does, so a hero without enrichment simply
+ * shows a shorter card (or none).
+ */
+@Composable
+internal fun HeroTldrCard(hero: Hero) {
+    val bullets = heroTldrBullets(hero)
+    if (bullets.isEmpty()) return
+    AppCard(modifier = Modifier.testTag("hero_tldr_card")) {
+        SectionHeader(title = stringResource(R.string.summary_tldr))
+        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+            bullets.forEach { bullet ->
+                Text(
+                    text = stringResource(R.string.bullet_item, bullet),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+internal fun heroTldrBullets(hero: Hero): List<String> {
+    val bullets = mutableListOf<String>()
+    if (hero.skillPriorityLabels.isNotEmpty()) {
+        bullets += "Priority ${hero.skillPriorityLabels.joinToString(" › ")}"
+    }
+    heroTrendBullet(hero)?.let { bullets += it }
+    if (hero.hasTrackedData) {
+        val standing = "${"%.1f".format(hero.winRate * 100)}% win rate" +
+            if (hero.compositeRank > 0) " · Meta #${hero.compositeRank}" else ""
+        bullets += standing
+    }
+    return bullets.distinct().take(3)
+}
+
+/**
+ * "Trending up/down" from the published daily series: average the first days against the last
+ * (two at most each end) and call the direction only past half a point, so a flat week says
+ * nothing instead of inventing a trend.
+ */
+private fun heroTrendBullet(hero: Hero): String? {
+    val days = hero.trendDays.filter { day -> day.winRate > 0f }
+    if (days.size < 2) return null
+    val window = minOf(2, days.size / 2)
+    if (window == 0) return null
+    val early = days.take(window).map { day -> day.winRate }.average()
+    val late = days.takeLast(window).map { day -> day.winRate }.average()
+    return when {
+        late - early >= 0.005 -> "Win rate trending up over the last 7 days"
+        early - late >= 0.005 -> "Win rate trending down over the last 7 days"
+        else -> null
     }
 }

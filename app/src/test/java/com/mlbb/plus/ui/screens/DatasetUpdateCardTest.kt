@@ -70,9 +70,10 @@ class DatasetUpdateCardTest {
     }
 
     @Test
-    fun aRunInFlightDrawsItsLogAndItsButtonSaysSo() {
-        // A run started on this screen, left for Home, and come back to: the same lines are still
-        // there because the run, not the composition, owns them.
+    fun aRunInFlightDrawsItsProgressAndItsButtonSaysSo() {
+        // A run started on this screen, left for Home, and come back to: the same progress is
+        // still there because the run, not the composition, owns it. The run's log lines are
+        // drawn by the Advanced section now (see theLogSectionDrawsTheRunLines).
         state.value = DatasetUpdateState(
             running = true,
             message = "Downloading and validating all datasets…",
@@ -85,8 +86,30 @@ class DatasetUpdateCardTest {
         composeRule.onNodeWithTag("settings_dataset_update_toggle").performClick()
 
         composeRule.onNodeWithText("Updating datasets…").assertExists()
-        composeRule.onNodeWithText("3/75", substring = true).assertExists()
+        composeRule.onNodeWithTag("settings_dataset_update_log", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag("settings_update_all_datasets_button").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theLogSectionDrawsTheRunLinesAndOffersCopy() {
+        // The log lives under Settings -> Advanced now; the section reads the same runner
+        // state, so a run in flight draws its lines there with the copy action attached.
+        state.value = DatasetUpdateState(
+            running = true,
+            lines = listOf(
+                DatasetLogLine("00:01  start  requesting the active dataset manifest…"),
+                DatasetLogLine("00:02  3/75  catalog/heroes.json  120 KB  0.4s")
+            )
+        )
+        composeRule.setContent {
+            MLBBPlusTheme {
+                DatasetDownloadLogSection(updateStateFlow = state)
+            }
+        }
+
+        composeRule.onNodeWithText("3/75", substring = true).assertExists()
+        composeRule.onNodeWithTag("settings_dataset_copy_log").assertExists()
+        composeRule.onNodeWithTag("settings_dataset_update_log").assertExists()
     }
 
     @Test

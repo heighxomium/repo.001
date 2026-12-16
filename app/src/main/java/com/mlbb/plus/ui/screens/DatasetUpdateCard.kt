@@ -67,8 +67,8 @@ import kotlinx.coroutines.withContext
  * The download itself is not started here. It runs in [DatasetUpdateRunner], whose scope outlives
  * this composable: the card used to launch it from `rememberCoroutineScope()`, so switching to Home
  * or Heroes disposed Settings, cancelled the coroutine and cut the transfer mid-file. The card now
- * observes the run and draws it, so leaving and coming back shows the same progress, the same log
- * and the same result.
+ * observes the run and draws it, so leaving and coming back shows the same progress and result
+ * (the run's log itself is sheltered under Settings -> Advanced, see [DatasetDownloadLogSection]).
  */
 @Composable
 internal fun DatasetUpdateCard(
@@ -84,21 +84,11 @@ internal fun DatasetUpdateCard(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var statuses by remember { mutableStateOf<List<DatasetVersionStatus>>(emptyList()) }
     var loadingStatus by remember { mutableStateOf(false) }
-    // The log of the last run as it was written to disk. The live run keeps its own lines in
-    // [DatasetUpdateState]; this is what is left when there is nothing in flight, so a failure the
-    // player wants to report is still there after a restart.
-    val storedLines = remember { mutableStateListOf<DatasetLogLine>() }
-    var logCopied by remember { mutableStateOf(false) }
-    val logLines: List<DatasetLogLine> = updateState.lines.ifEmpty { storedLines }
     // A finished run read the rows back after installing, so they beat the ones read on expand.
     val versionRows = updateState.statuses.ifEmpty { statuses }
 
-    // Rows and the on-disk log are read when the card is opened and the run has not supplied them.
+    // Rows are read when the card is opened and the run has not supplied them.
     LaunchedEffect(expanded) {
-        if (expanded && storedLines.isEmpty()) {
-            val stored = withContext(Dispatchers.IO) { DownloadLogStore.read(context) }
-            if (storedLines.isEmpty()) storedLines.addAll(stored.takeLast(MAX_DATASET_LOG_LINES))
-        }
         if (expanded && statuses.isEmpty()) {
             loadingStatus = true
             try {
@@ -115,10 +105,7 @@ internal fun DatasetUpdateCard(
 
     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
         AppCard(
-            onClick = {
-                expanded = !expanded
-                logCopied = false
-            },
+            onClick = { expanded = !expanded },
             modifier = Modifier.testTag("settings_dataset_update_toggle")
         ) {
             Row(
@@ -210,39 +197,6 @@ internal fun DatasetUpdateCard(
                     }
                 }
 
-                if (logLines.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dataset_card_log),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        // A screenshot is a lossy bug report: the player cannot select text out of
-                        // the box, and a paste is what a maintainer can actually diff. Clipboard
-                        // only -- no storage permission, no share sheet, nothing to find afterwards.
-                        TextButton(
-                            onClick = {
-                                copyDownloadLog(host, logLines)
-                                logCopied = true
-                            },
-                            modifier = Modifier.testTag("settings_dataset_copy_log")
-                        ) {
-                            Text(stringResource(R.string.dataset_card_copy_log))
-                        }
-                    }
-                    DatasetDownloadLog(lines = logLines)
-                    if (logCopied) {
-                        Text(
-                            text = stringResource(R.string.dataset_card_log_copied),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = ext.success
-                        )
-                    }
-                }
 
                 Text(
                     text = stringResource(R.string.dataset_card_explainer),
@@ -257,6 +211,73 @@ internal fun DatasetUpdateCard(
                 // its own attribution field (support/scripts/datasets/sync_attribution.py keeps them in step).
             }
         }
+    }
+}
+
+/**
+ * The download log, sheltered under Settings -> Advanced: the live run's lines while a run is
+ * in flight, the on-disk log of the last run otherwise, so a failure the player wants to report
+ * is still there after a restart. The stored log is read when this first composes — the
+ * Advanced card composes it only while expanded, the same read-on-open behaviour the dataset
+ * card had when the log lived inside it.
+ */
+@Composable
+internal fun DatasetDownloadLogSection(
+    updateStateFlow: StateFlow<DatasetUpdateState> = DatasetUpdateRunner.state
+) {
+    val host = LocalContext.current
+    val context = host.applicationContext
+    val ext = AppTheme.colors
+    val updateState by updateStateFlow.collectAsStateWithLifecycle()
+    val storedLines = remember { mutableStateListOf<DatasetLogLine>() }
+    var logCopied by remember { mutableStateOf(false) }
+    val logLines: List<DatasetLogLine> = updateState.lines.ifEmpty { storedLines }
+
+    LaunchedEffect(Unit) {
+        if (storedLines.isEmpty()) {
+            val stored = withContext(Dispatchers.IO) { DownloadLogStore.read(context) }
+            if (storedLines.isEmpty()) storedLines.addAll(stored.takeLast(MAX_DATASET_LOG_LINES))
+        }
+    }
+
+    if (logLines.isEmpty()) {
+        Text(
+            text = stringResource(R.string.dataset_log_empty),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        return
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.dataset_card_log),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        // A screenshot is a lossy bug report: the player cannot select text out of the box, and
+        // a paste is what a maintainer can actually diff. Clipboard only -- no storage
+        // permission, no share sheet, nothing to find afterwards.
+        TextButton(
+            onClick = {
+                copyDownloadLog(host, logLines)
+                logCopied = true
+            },
+            modifier = Modifier.testTag("settings_dataset_copy_log")
+        ) {
+            Text(stringResource(R.string.dataset_card_copy_log))
+        }
+    }
+    DatasetDownloadLog(lines = logLines)
+    if (logCopied) {
+        Text(
+            text = stringResource(R.string.dataset_card_log_copied),
+            style = MaterialTheme.typography.labelSmall,
+            color = ext.success
+        )
     }
 }
 

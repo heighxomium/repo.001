@@ -10,6 +10,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,14 +35,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -54,6 +58,7 @@ import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.GuideTimelineStep
 import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.model.HeroPick
 import com.mlbb.plus.ui.theme.AppDimens
@@ -245,6 +250,8 @@ internal fun RolePanel(
                         onOpenDataStatus = onOpenDataStatus
                     )
                 }
+
+                GuideTimelineSection(guide = guide, guideType = guideType)
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -575,6 +582,261 @@ internal fun MechanicsCard(guide: GuideFile, title: String) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The selected type's timeline as phase accordions, with a three-bullet TLDR on top.
+ *
+ * The steps were previously only rendered by the floating overlay; Home showed the briefing
+ * (win/lose conditions, picks, loadout) but never the game-by-game plan behind it. Grouping is
+ * over the published `phase` values in first-appearance order (the steps arrive sorted by start
+ * time), and every line the accordions and the TLDR show is a selection over fields the guide
+ * assets already carry — `decision`, `vision`, `checklist`, `dont`, the rules of thumb — so no
+ * copy is authored here. A final accordion gathers every step's `dont` as the type's common
+ * mistakes. Collapsed by default like the other disclosure cards; the choice is saveable and
+ * keyed by role, type and phase so switching guides never leaks another type's open state.
+ */
+@Composable
+internal fun GuideTimelineSection(guide: GuideFile?, guideType: GuideType?) {
+    if (guideType == null || guideType.steps.isEmpty()) return
+    val roleKey = guide?.role.orEmpty()
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
+        SectionHeader(title = stringResource(R.string.home_guide_game_plan))
+
+        val bullets = guideTldrBullets(guide, guideType)
+        if (bullets.isNotEmpty()) {
+            AppCard(modifier = Modifier.testTag("home_guide_tldr")) {
+                Text(
+                    text = stringResource(R.string.summary_tldr),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+                    bullets.forEach { bullet ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = bullet,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        guideType.stepsByPhase().forEach { (phase, phaseSteps) ->
+            val slug = guidePhaseSlug(phase)
+            GuideAccordionCard(
+                title = phase,
+                subtitle = guidePhaseSubtitle(phaseSteps),
+                cardTag = "home_guide_phase_$slug",
+                toggleTag = "home_guide_phase_${slug}_toggle",
+                bodyTag = "home_guide_phase_${slug}_body",
+                stateKey = "$roleKey:${guideType.id}:$slug"
+            ) {
+                phaseSteps.forEach { step -> GuideStepRow(step) }
+            }
+        }
+
+        val donts = guideType.steps.map { step -> step.dont.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+        if (donts.isNotEmpty()) {
+            GuideAccordionCard(
+                title = stringResource(R.string.kb_common_mistakes),
+                subtitle = pluralStringResource(R.plurals.home_guide_mistakes_count, donts.size, donts.size),
+                cardTag = "home_guide_mistakes",
+                toggleTag = "home_guide_mistakes_toggle",
+                bodyTag = "home_guide_mistakes_body",
+                stateKey = "$roleKey:${guideType.id}:mistakes"
+            ) {
+                donts.forEach { dont ->
+                    Text(
+                        text = stringResource(R.string.bullet_item, dont),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Steps grouped by their published phase, in first-appearance (timeline) order. */
+internal fun GuideType.stepsByPhase(): List<Pair<String, List<GuideTimelineStep>>> {
+    val grouped = LinkedHashMap<String, MutableList<GuideTimelineStep>>()
+    steps.forEach { step ->
+        val phase = step.phase.ifBlank { "Timeline" }
+        grouped.getOrPut(phase) { mutableListOf() }.add(step)
+    }
+    return grouped.entries.map { entry -> entry.key to entry.value.toList() }
+}
+
+/** "Mid Game / Third Turtle" -> "mid_game_third_turtle", for stable test tags. */
+internal fun guidePhaseSlug(phase: String): String =
+    phase.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+
+/**
+ * The TLDR is a selection, not authored copy: the first decision the timeline calls for, the
+ * first vision priority, and the first rule of thumb, falling back to the first checklist item.
+ * At most three bullets, de-duplicated; fewer when the guide carries fewer.
+ */
+internal fun guideTldrBullets(guide: GuideFile?, guideType: GuideType): List<String> {
+    val steps = guideType.steps
+    val candidates = listOf(
+        steps.firstOrNull { step -> step.decision.isNotBlank() }?.decision,
+        steps.firstOrNull { step -> step.vision.isNotBlank() }?.vision,
+        guide?.globalRules?.firstOrNull(),
+        steps.firstOrNull { step -> step.checklist.isNotEmpty() }?.checklist?.firstOrNull()
+    )
+    return candidates
+        .filterNotNull()
+        .map { text -> text.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .take(3)
+}
+
+/** "3 steps • 0:00-0:40 – 1:20-2:00" — the collapsed phase header's summary line. */
+internal fun guidePhaseSubtitle(steps: List<GuideTimelineStep>): String {
+    if (steps.isEmpty()) return ""
+    val count = if (steps.size == 1) "1 step" else "${steps.size} steps"
+    val first = steps.first().timeLabel.trim()
+    val last = steps.last().timeLabel.trim()
+    val range = when {
+        first.isEmpty() -> ""
+        last.isEmpty() || last == first -> first
+        else -> "$first – $last"
+    }
+    return listOf(count, range).filter { it.isNotEmpty() }.joinToString(" • ")
+}
+
+/** One timeline step: clock, instruction, checklist, then the vision/decision/mistake lines. */
+@Composable
+private fun GuideStepRow(step: GuideTimelineStep) {
+    val ext = AppTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+        if (step.timeLabel.isNotBlank()) {
+            Text(
+                text = step.timeLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        if (step.description.isNotBlank()) {
+            Text(
+                text = step.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        step.checklist.forEach { item ->
+            Text(
+                text = stringResource(R.string.bullet_item, item),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        GuideStepLine(label = "VISION", text = step.vision, color = ext.info)
+        GuideStepLine(label = "DECISION", text = step.decision, color = ext.success)
+        GuideStepLine(label = "AVOID", text = step.dont, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable
+private fun GuideStepLine(label: String, text: String, color: Color) {
+    if (text.isBlank()) return
+    Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = color
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+/**
+ * One disclosure card in the house pattern (MechanicsCard, SkillsCard): a full-width toggle row
+ * with a rotating chevron and a spoken expanded state, the body composed only while open.
+ */
+@Composable
+private fun GuideAccordionCard(
+    title: String,
+    subtitle: String,
+    cardTag: String,
+    toggleTag: String,
+    bodyTag: String,
+    stateKey: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    var expanded by rememberSaveable(stateKey) { mutableStateOf(false) }
+    AppCard(modifier = Modifier.testTag(cardTag)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics {
+                    role = Role.Button
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                }
+                .clickable { expanded = !expanded }
+                .heightIn(min = AppDimens.TouchTargetMin)
+                .testTag(toggleTag),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (subtitle.isNotEmpty()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            AppIcon(
+                icon = AppIcons.ChevronDown,
+                contentDescription = stringResource(
+                    if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
+                    title
+                ),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+            )
+        }
+        if (expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = AppDimens.Space8)
+                    .testTag(bodyTag),
+                verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                content()
             }
         }
     }

@@ -195,6 +195,10 @@ fun ItemDetailScreen(
                             }
                         }
                     }
+                    SummaryStatsRow(
+                        stats = itemSummaryStats(item, buildWinRate, buildUses.size),
+                        testTag = "item_summary_stats"
+                    )
                 }
 
             }
@@ -251,6 +255,12 @@ fun ItemDetailScreen(
                                     messageRes = R.string.state_empty_message
                                 )
                             } else {
+                                ItemTldrCard(
+                                    item = item,
+                                    buildWinRate = buildWinRate,
+                                    buildCount = buildUses.size
+                                )
+
                                 if (item.statsDetailed.isNotEmpty()) {
                                     AppCard {
                                         SectionHeader(title = "STATS")

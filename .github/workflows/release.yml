@@ -20,8 +20,9 @@ name: Worker (Main)
 #
 # What each event runs:
 #
-#   pull_request       assets (tooling tests + validator) and ci (Android tests + lint),
-#                      in parallel; both must pass
+#   pull_request       assets (tooling tests + validator) always; ci (Android tests +
+#                      lint) alongside it, unless the `changes` detector proves the PR
+#                      touches nothing the Kotlin stage can read (e.g. docs only)
 #   push to main       assets, then a debug build only if Android-related files changed;
 #                      datasets alone do not trigger it, and nothing is published
 #   workflow_dispatch  each stage whose own input is set, in pipeline order, whatever the
@@ -261,12 +262,16 @@ jobs:
   # only; assembling an installable artifact belongs to `build`, so a failing test
   # never costs a debug assembly.
   ci:
-    # No `needs:` — on a pull request this runs in parallel with `assets`, and the merge gate
-    # requires both checks, so a broken dataset tree still blocks the merge without serializing
-    # the two suites. A dispatch is independent: ticking `ci` is the only way to run the tests.
+    # The only predecessor is the PR change detector (`changes`, a few seconds): on a pull
+    # request `ci` still runs in parallel with `assets` and does not wait for it, so a broken
+    # dataset tree blocks the merge without serializing the two suites. A dispatch is
+    # independent: ticking `ci` is the only way to run the tests there, and the detector
+    # does not run on a dispatch at all.
+    needs: [changes]
     if: >-
-      github.event_name == 'pull_request' ||
-      (github.event_name == 'workflow_dispatch' && inputs.run_ci)
+      always() &&
+      ((github.event_name == 'workflow_dispatch' && inputs.run_ci) ||
+       (github.event_name == 'pull_request' && needs.changes.outputs.ci_changed == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -349,6 +354,28 @@ jobs:
         env:
           PUSH_BEFORE: ${{ github.event.before }}
         run: python3 -m support.scripts.ci.android_build_changes
+
+  # Which files a pull request touches, so a stage that cannot be affected stands down:
+  # a docs-only PR still runs `assets` (its Python suite pins the docs), but the Kotlin
+  # tests and lint in `ci` read no Markdown, so `ci` is skipped rather than run for
+  # minutes to prove prose compiles. Detection failure errs towards running the stage.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ci_changed: ${{ steps.detect.outputs.ci_changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect whether the PR can affect the ci stage
+        id: detect
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -m support.scripts.ci.pr_changes
 
   # ---------------------------------------------------------------------------
   # Stage 3: build — a debug APK on a relevant main push after asset validation.

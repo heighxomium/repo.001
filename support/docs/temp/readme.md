@@ -5,7 +5,7 @@ Only the following three files belong in this directory. Merge new history, plan
 | File | Responsibility |
 |---|---|
 | [`history.md`](history.md) | Chronology, historical engineering records and decisions; original open roadmap |
-| [`todo.md`](todo.md) | Feature backlog and private-delivery/external-runner proposals; open gates are not completed work |
+| [`todo.md`](todo.md) | Open work only: release gates, device verification still owed, and the proposed feature backlog; completed items are pruned (recoverable from git) |
 | `readme.md` | This index and consolidation map |
 
 Current product behavior and operational setup are documented in [`../main/`](../main/readme.md). Historical/proposed statements in these three records do not override current source or prove deployment. The preserved normative test-phase contract defines intended cross-component agreement, not proof that the implementation satisfies every requirement.
@@ -23,9 +23,6 @@ The complete bodies of the former documents are retained under explicit anchors,
 | `REPOSITORY_ASSESSMENT.md` | [history.md — consolidated record](history.md#archive-repository-assessment) |
 | `REPOSITORY_STRUCTURE.md` | [history.md — consolidated record](history.md#archive-repository-structure) |
 | `TECHNICAL_DECISIONS.md` | [history.md — consolidated record](history.md#archive-technical-decisions) |
-| `private-dataset-delivery-plan.md` | [todo.md — consolidated record](todo.md#archive-private-dataset-delivery-plan) |
-| `private-dataset-implementation-spec.md` | [todo.md — consolidated record](todo.md#archive-private-dataset-implementation-spec) |
-| `repo-runner-build-implementation.md` | [todo.md — consolidated record](todo.md#archive-repo-runner-build-implementation) |
 | `private-dataset-contract.md` | [history.md — consolidated record](history.md#archive-private-dataset-contract) |
 | `release-publisher-pin-audit.md` | [history.md — consolidated record](history.md#archive-release-publisher-pin-audit) |
 
@@ -34,6 +31,13 @@ findings and decisions are the first section of [`todo.md`](todo.md); its two no
 to the archive in [`history.md`](history.md); everything it had already recorded as resolved stays
 recorded by commit in `history.md`'s timeline, and the file itself is deleted rather than copied.
 The two archive rows above were repointed from it.
+
+On 2026-12-16, at the owner's request, `todo.md` was pruned to open work only: the consolidated
+records of `private-dataset-delivery-plan.md`, `private-dataset-implementation-spec.md` and
+`repo-runner-build-implementation.md` (the first two describing the now-implemented private
+delivery system, the third an unapproved blueprint), the implemented UX canvas, and the historical
+change record were removed. They remain recoverable from git history (see rule 4); their rows above
+were deleted so no archive link dangles.
 
 ## Reading and maintenance rules
 

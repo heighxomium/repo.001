@@ -176,7 +176,8 @@ class DispatchIndependenceTests(unittest.TestCase):
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", build)
         self.assertIn("needs.assets.result == 'success'", build)
         self.assertIn("needs.android_changes.result != 'success'", build)
-        self.assertIn("needs.android_changes.outputs.changed != 'false'", build)
+        self.assertIn("needs.android_changes.outputs.kotlin_changed != 'false'", build)
+        self.assertIn("steps.mode.outputs.publish == 'true'", job_block("build"))
         self.assertIn("github.event.before", job_block("android_changes"))
         self.assertIn("fetch-depth: 0", job_block("android_changes"))
 
@@ -193,7 +194,9 @@ class DispatchIndependenceTests(unittest.TestCase):
         self.assertNotIn("\n  release:\n", workflow_text())
         self.assertNotIn("needs.build.result", workflow_text())
         build = job_block("build")
-        self.assertEqual(build.count("if: success() && inputs.publish_release == 'yes'"), 2)
+        self.assertEqual(build.count("if: success() && steps.mode.outputs.publish == 'true'"), 2)
+        # Both uploads degrade gracefully: a failed publish warns, never fails the run.
+        self.assertEqual(build.count("continue-on-error: true"), 2)
         # That gate is a precondition for *trying*, never the evidence: the same job builds
         # the artifacts, runs the hardening gate on them, and only then uploads them.
         self.assertIn("python3 -m support.scripts.security.hardening_lanes", build)

@@ -6,7 +6,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from support.scripts.ci.android_build_changes import affects_android, build_required, run
+from support.scripts.ci.android_build_changes import (
+    affects_android,
+    affects_kotlin,
+    build_required,
+    kotlin_required,
+    run,
+)
 
 
 class AndroidBuildPathTests(unittest.TestCase):
@@ -22,6 +28,26 @@ class AndroidBuildPathTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertTrue(affects_android(path))
+
+    def test_kotlin_paths_trigger_the_publish_build(self):
+        for path in (
+            'app/src/main/java/com/example/Widget.kt', 'app/src/test/java/WidgetTest.kt',
+            'app/src/androidTest/java/WidgetInstrumentedTest.kt', 'app/build.gradle.kts',
+            'settings.gradle.kts', 'buildSrc/src/main/kotlin/config.kt', 'other/path/file.kt',
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(affects_kotlin(path))
+
+    def test_non_kotlin_paths_do_not_trigger_the_publish_build(self):
+        for path in (
+            'app/src/main/res/layout/main.xml', 'app/src/main/res/values/strings.xml',
+            'app/src/main/AndroidManifest.xml', 'app/src/main/cpp/native.cpp',
+            'app/src/main/assets/heroes/skills.json', 'gradle/libs.versions.toml',
+            'gradle.properties', 'gradlew', 'support/docs/main/pipeline.md',
+            '.github/workflows/release.yml', 'support/scripts/ci/android_build_changes.py',
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(affects_kotlin(path))
 
     def test_datasets_and_unrelated_files_do_not_trigger(self):
         for path in ('app/src/main/assets/heroes/skills.json', 'app/src/main/assets/integrity/bundled.sha256',
@@ -75,6 +101,20 @@ class GitPushRangeTests(unittest.TestCase):
         after = self.commit()
         self.assertTrue(build_required(self.root, before, after))
 
+    def test_res_only_push_does_not_trigger_the_publish_build(self):
+        self.write('app/src/main/res/values/strings.xml', '<resources/>')
+        after = self.commit()
+        self.assertFalse(kotlin_required(self.root, self.base, after))
+        # ...even though it still triggers the plain Android build detector.
+        self.assertTrue(build_required(self.root, self.base, after))
+
+    def test_kotlin_push_triggers_the_publish_build(self):
+        self.write('app/src/main/java/Test.kt', 'class Test')
+        self.commit()
+        self.write('README.md', 'docs')
+        after = self.commit()
+        self.assertTrue(kotlin_required(self.root, self.base, after))
+
     def test_unknown_or_invalid_history_defaults_to_build(self):
         for before, after in (('', self.base), ('0' * 40, self.base), ('1' * 40, self.base),
                               ('--help', self.base), (self.base, 'invalid')):
@@ -86,7 +126,7 @@ class GitPushRangeTests(unittest.TestCase):
         with patch.dict(os.environ, {'GITHUB_WORKSPACE': str(self.root), 'GITHUB_OUTPUT': str(output),
                                      'PUSH_BEFORE': self.base, 'GITHUB_SHA': self.base}):
             self.assertEqual(run(), 0)
-        self.assertEqual(output.read_text(), 'changed=false\n')
+        self.assertEqual(output.read_text(), 'changed=false\nkotlin_changed=false\n')
 
 
 if __name__ == '__main__':

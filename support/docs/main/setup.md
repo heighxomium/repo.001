@@ -222,6 +222,36 @@ A debug build has application id `com.mlbb.plus.debug`, so it needs its own Andr
 client (same package suffix and its debug SHA-1) before the chooser will hand it a token; the
 release client does not cover it.
 
+**Operational approval & revocation runbook (no owner policy assumed).** The authoritative table
+is `public.dataset_access_approvals` (`user_id`, `status` in `'approved'`/`'revoked'`, `created_at`,
+`updated_at`). An explicit `'revoked'` row always wins over the confirmation trigger
+(`ON CONFLICT (user_id) DO NOTHING`). Operators inspect, approve, or revoke using `service_role` /
+Supabase SQL Editor (never from the client):
+
+```sql
+-- Inspect one user's current status (substitute the UUID from Auth → Users)
+SELECT user_id, status, created_at, updated_at
+FROM public.dataset_access_approvals
+WHERE user_id = '<user-uuid>';
+
+-- Manually approve (or re-approve) an account
+INSERT INTO public.dataset_access_approvals (user_id, status)
+VALUES ('<user-uuid>', 'approved')
+ON CONFLICT (user_id) DO UPDATE SET status = 'approved', updated_at = now();
+
+-- Revoke immediately (takes effect on the client's next /access recheck, every 30s)
+INSERT INTO public.dataset_access_approvals (user_id, status)
+VALUES ('<user-uuid>', 'revoked')
+ON CONFLICT (user_id) DO UPDATE SET status = 'revoked', updated_at = now();
+```
+
+To halt new registrations quickly without a client release, toggle `disable_signup` on in the
+Supabase Auth dashboard. Still awaiting explicit owner policy decisions (tracked in
+[`support/docs/temp/todo.md`](../temp/todo.md#2-p1--account-approval-and-signup-release-gate)):
+who may run approvals/revocations and with what evidence, whether signup stays open past the test
+phase, whether provider-verified Google sign-in keeps automatic approval, and the production mail
+provider beyond Gmail.
+
 **Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
 (`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs
 to and deletes only that id through the admin API; the service-role key never leaves the server, and

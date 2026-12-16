@@ -35,7 +35,7 @@ Two behaviours behind that layout: **Remember me** is real — it travels with t
 
 `ui/components/AppComponents.kt` and `UiKit.kt`: `AppTopBar`, `AppSearchBar`, `AppCard` (16 dp `CardLarge` shape, optional click), `ExplorerToolbar` (result count + the sort/layout/clear actions), `SectionHeader` (title + optional subtitle), `SectionLabel`, `AppStatusBadge`, `roleColor`, `AppButton` / `AppOutlinedButton` / `AppTextButton`, `AppExposedDropdown`, `EmptyState` / `LoadingState`, `IconTile`, `GradientHairline`, `Modifier.screenBackground`. Every empty and error surface uses `EmptyState` (icon + title + message + optional action); there is no separate error composable, and each detail screen draws its own back affordance from its `onBack` parameter. These stay domain-neutral: the hero tier chip is not one of them — `ui/screens/HeroTierBadge.kt` owns `HeroTierBadge` + `heroTierColor`, and its vocabulary is the typed `HeroTier` band rather than a caller-formatted string. Icons come from the registry in `ui/icons/AppIcons.kt` ([`icons.md`](icons.md)). Images load through `AssetImage` (Coil 3, `file:///android_asset/…` models, letter `FallbackPortrait` when an asset is missing).
 
-Each large screen keeps its feature-private sections in a sibling file — `HomeSections.kt`, `HeroesListSections.kt`, `HeroDetailSections.kt`, `ItemsListSections.kt`, `ItemDetailSections.kt`, `SettingsSections.kt`. The screen file keeps the header, tab row, state and derived lookups; the sections file keeps the rows, tiles, cards and sheets, and its composables are `internal` so a test can render one of them against injected data.
+Each large screen keeps its feature-private sections in a sibling file — `HomeSections.kt` (plus `HomeTimelineSection.kt` for the in-match timeline, mechanics, and shared disclosure card), `HeroesListSections.kt`, `HeroDetailSections.kt`, `ItemsListSections.kt`, `ItemDetailSections.kt`, `SettingsSections.kt`. The screen file keeps the header, tab row, state and derived lookups; the sections file keeps the rows, tiles, cards and sheets, and its composables are `internal` so a test can render one of them against injected data.
 
 `ui/screens/AcademyComponents.kt` adds the data cards shared by Hero Detail and Item Detail: `AcademyBuildCard`, `CompactBuildRow`, `ApiSourceLink`, `DurationWinRateChart`, `MeterRow`, `TrendChart`, `LabelValueRow`, `ProvenanceLine`, `percentText`. `ApiSourceLink` is the small **"API source"** text button that opens Settings → Data status & troubleshooting, where the app's one consolidated provider credit lives (§7); it replaced every inline credit and source line on Hero Detail, Item Detail, Heroes and Home. `ProvenanceLine` now renders only that credit block.
 
@@ -108,6 +108,16 @@ stated once, in the plan card. The open validation and refinement plan is record
   - `MechanicsCard` (`home_mechanics_toggle` → `home_mechanics_body`, card tag `home_mechanics`):
     the same disclosure primitive — a 56 dp header with the patch line, expanding the lane notes and
     **RULES OF THUMB**; starts collapsed, state saved per role (`rememberSaveable(guide.role)`).
+- **Explore MLBB Plus** (`HomeExploreSection` in `HomeSections.kt`, card tag
+  `home_explore_section`): a quiet hybrid overview placed below **During the match** (or in the
+  supporting pane on expanded layouts) so new and casual players see MLBB Plus's other core areas
+  without duplicating a colorful shortcut grid or competing with **Launch Widget**. Heading
+  semantics on **Explore MLBB Plus**; one bordered card with divider-separated `Role.Button` rows
+  (`TouchTargetMin` height, outlined Tabler icons at 18 dp, no extra badges): **Heroes**
+  (`home_explore_heroes`, live hero count plural or fallback), **Items** (`home_explore_items`,
+  active item count plural or fallback), **Patch** (`home_explore_patch`, live patch version or
+  fallback), and **Knowledge Base** (`home_explore_kb`, direct route that was previously only under
+  Settings). Rows render only when their navigation callback is wired.
 - **Pinned launch bar** (`HomeLaunchBar`): a context line naming what will launch —
   "Ready — Roam · Initiator", "Running — Roam · Initiator" once the overlay is up, "Ready — Roam"
   / "Running — Roam" when no playstyle label is present, or "Finish setup to launch" while the
@@ -122,12 +132,14 @@ stated once, in the plan card. The open validation and refinement plan is record
 
 **Layout.** One scroll column with a 16 dp margin on compact windows and 24 dp at 600 dp and wider,
 inside the existing 960 dp `MaxContentWidth`; section gap 24 dp, in-card gaps 8/12/16 dp. At
-**840 dp and wider** (when `hasHomeStrategy(guide, guideType)` is true) the screen becomes two
-panes — setup card + plan card on the left, **During the match** on the right — using a
-width-checked `Row` with `weight`s rather than `androidx.compose.material3.adaptive` (no new
-dependency; recorded choice). When there is no strategy content to show, Home stays single-pane so
-no empty supporting column is reserved. The launch bar stays pinned below both panes. Prose blocks
-are capped at 640 dp. All Home copy lives in `strings.xml`.
+**840 dp and wider** (when `hasHomeStrategy(guide, guideType)` is true or `HomeExploreSection` has
+at least one wired route) the screen becomes two panes — setup card + plan card on the left,
+**During the match** and **Explore MLBB Plus** on the right — using a width-checked `Row` with
+`weight`s rather than `androidx.compose.material3.adaptive` (no new dependency; recorded choice).
+When neither supporting module has content to show, Home stays single-pane so no empty supporting
+column is reserved. The launch bar stays pinned below both panes. Prose blocks are capped at
+640 dp. All Home copy lives in `strings.xml`. Test tags and phase slugs share the compiled
+`homeSlug` helper (`Locale.ROOT`).
 
 Data: `navigation/AppNavHost.kt` passes the selected guide, hero index, and patch version from the
 one `GameDataSnapshot` the Activity loaded; `AppViewModel` owns the selected role/type and persists
@@ -248,7 +260,7 @@ Every `testTag` in the screens (prefix tags are listed with their parameter):
 | Screen | Tags |
 |---|---|
 | Navigation | `nav_tab_home`, `nav_tab_heroes`, `nav_tab_items`, `nav_tab_patch`, `nav_tab_settings` |
-| Home | `home_setup_overlay`, `home_setup_battery`, `home_role_group`, `home_role_<role>`, `home_playstyle_group`, `home_playstyle_<typeId>`, `home_empty_plan`, `home_guide_stale_notice`, `home_stale_api_source`, `home_plan_details`, `home_plan_details_toggle`, `home_plan_details_body`, `home_picks_see_all`, `home_pick_<heroId>`, `home_tier_api_source`, `home_strategy_details`, `home_strategy_details_toggle`, `home_strategy_details_body`, `home_launch_context`, `home_launch_button`, `home_guide_tldr`, `home_guide_phase_<slug>`, `home_guide_phase_<slug>_toggle`, `home_guide_phase_<slug>_body`, `home_guide_mistakes`, `home_guide_mistakes_toggle`, `home_guide_mistakes_body`, `home_mechanics`, `home_mechanics_toggle`, `home_mechanics_body` |
+| Home | `home_setup_overlay`, `home_setup_battery`, `home_role_group`, `home_role_<role>`, `home_playstyle_group`, `home_playstyle_<typeId>`, `home_empty_plan`, `home_guide_stale_notice`, `home_stale_api_source`, `home_plan_details`, `home_plan_details_toggle`, `home_plan_details_body`, `home_picks_see_all`, `home_pick_<heroId>`, `home_tier_api_source`, `home_strategy_details`, `home_strategy_details_toggle`, `home_strategy_details_body`, `home_explore_section`, `home_explore_heroes`, `home_explore_items`, `home_explore_patch`, `home_explore_kb`, `home_launch_context`, `home_launch_button`, `home_guide_tldr`, `home_guide_phase_<slug>`, `home_guide_phase_<slug>_toggle`, `home_guide_phase_<slug>_body`, `home_guide_mistakes`, `home_guide_mistakes_toggle`, `home_guide_mistakes_body`, `home_mechanics`, `home_mechanics_toggle`, `home_mechanics_body` |
 | Heroes | `heroes_search_input`, `hero_role_chip_<role>`, `heroes_filters_chip`, `hero_tier_chip_<tier>`, `hero_lane_chip_<lane>`, `heroes_filters_clear`, `heroes_filters_show`, `heroes_clear_filters`, `heroes_layout_toggle`, `heroes_sort_button`, `heroes_api_source`, `hero_card_<heroId>`, `heroes_section_<tier>` |
 | Hero Detail | `hero_summary_stats`, `hero_tldr_card`, `hero_tab_<tab>`, `hero_skills_toggle`, `hero_skills_body`, `hero_lore_card`, `hero_lore_toggle`, `hero_lore_body`, `hero_matchups_good_with`, `hero_matchups_counters`, `hero_matchups_countered_by`, `hero_skills_card`, `hero_meta_standing`, `hero_trend_chart`, `hero_combos_api_source`, `hero_skills_api_source`, `hero_meta_api_source`, `hero_rates_api_source`, `hero_trend_api_source`, `hero_builds_api_source`, `hero_emblem_api_source`, `hero_academy_api_source`, `hero_matchups_api_source`, `academy_build_<rank>`, `academy_build_<rank>_collapsed`, `academy_build_item_<itemId>`, `academy_duration_chart`, `hero_core_item_<itemId>` |
 | Items | `items_search_input`, `items_in_builds_chip`, `item_category_chip_<category>`, `items_clear_filters`, `items_layout_toggle`, `items_sort_button`, `item_card_<itemId>`, `items_section_<category>` |

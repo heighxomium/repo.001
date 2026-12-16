@@ -26,8 +26,25 @@ Google sign-in will be tested.
 (`665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com`), a provider secret is
 stored, `external_google_skip_nonce_check=false` (nonce validation on), and
 `external_google_additional_client_ids` is still `null`. No Google-provider user exists yet
-(`auth.users`: two email users). Items 2, 3, 5 and 8 below are Google Cloud Console settings and
-cannot be read from this environment — they stay unchecked until the owner confirms them.
+(`auth.users`: two email users).
+
+**Owner-confirmed Google Cloud clients (2026-12-16):** the owner created both OAuth clients in
+Google Cloud project `default-20261216-x7kq` (number `665371464704`):
+
+- Web application: `665371464704-2cnhplmuifteigrmbm7hgouml22to6jr.apps.googleusercontent.com` —
+  this is the one configured in Supabase (`external_google_client_id`), verified live.
+- Android: `665371464704-ncochmfardu5f83knmi6fg06jehv28qm.apps.googleusercontent.com` — created
+  by the owner, **not yet registered in Supabase**:
+  `external_google_additional_client_ids` is `null`. Add it to Authentication → Providers →
+  Google → *Authorized Client IDs* (comma-separated) in the Supabase dashboard, or via the
+  Management API (`external_google_additional_client_ids`). The dashboard/API cannot show the
+  package name and SHA-1 the Android client was registered with — confirm it is `com.mlbb.plus`
+  with the release upload-keystore SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`
+  (and create a second Android client for `com.mlbb.plus.debug` + the debug SHA-1 if debug
+  builds will be tested).
+
+Items 2, 5 and 8 below remain Google Cloud Console settings that cannot be read from this
+environment — they stay unchecked until the owner confirms them.
 
 **Cloud setup completed (2026-12-16):** Supabase Google Auth and Gmail custom SMTP are configured.
 The Web client ID matches Google Cloud project number `665371464704`. SMTP authentication with
@@ -45,7 +62,7 @@ non-null (or is already non-null on insert). Existing email recovery uses `mlbbp
 
 1. [x] Confirmed Google Cloud project `default-20261216-x7kq` (project number `665371464704`).
 2. [ ] In Google Auth Platform → **Branding**, set the user-facing app name, support email, and developer contact. In **Audience**, choose the intended audience. During development, keep it in Testing and add tester accounts; publish/configure production access before broad release. In **Data Access**, keep only `openid`, `email`, and `profile` for basic sign-in; Supabase's guide says to add `openid` if it is not already listed.
-3. [ ] In **Clients → Create client → Android**, create the production sideload client with package `com.mlbb.plus` and SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`, extracted from the latest signed GitHub release APK. If testing debug builds, run `./gradlew :app:signingReport` from the repo root and create another client with package `com.mlbb.plus.debug` and the `debug` SHA-1. For Play distribution, use the **App signing key certificate** SHA-1 from Play Console → Test and release / Setup / App integrity; it differs from the sideload certificate.
+3. [x] In **Clients → Create client → Android**, create the production sideload client with package `com.mlbb.plus` and SHA-1 `13:1A:CE:1E:04:1D:7A:C2:FC:88:BA:C1:F7:F8:58:A7:23:DB:BF:C9`, extracted from the latest signed GitHub release APK. Owner-created client ID: `665371464704-ncochmfardu5f83knmi6fg06jehv28qm.apps.googleusercontent.com` (package/SHA-1 not verifiable from here; add it to Supabase *Authorized Client IDs* — still `null` there). If testing debug builds, run `./gradlew :app:signingReport` from the repo root and create another client with package `com.mlbb.plus.debug` and the `debug` SHA-1. For Play distribution, use the **App signing key certificate** SHA-1 from Play Console → Test and release / Setup / App integrity; it differs from the sideload certificate.
 4. [x] Created the Web application OAuth client. Its ID is recorded below. JavaScript origins are unnecessary for the native Android ID-token flow. Never put the Web client secret in the APK.
 5. [ ] Confirm in Google Auth Platform that the Web client's authorized redirect URI is `https://gtevquouqrbubcimpnmn.supabase.co/auth/v1/callback` (confirm the exact callback shown on the Supabase Google provider page).
 6. [x] Enabled Google in hosted Supabase Auth using the Web client ID and client secret. The Supabase Management API returned HTTP 200; a follow-up read verified Google is enabled, the configured client ID matches, and a provider secret is stored. Nonce checking was left at the existing/default setting. No Android client IDs were added because none were supplied.

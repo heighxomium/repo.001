@@ -51,7 +51,7 @@ app/
                                 AppNavigator.kt (every navigation + the detail-id guard), AppShell.kt (bottom bar /
                                 rail / insets / breakpoint), AppNavHost.kt (the destination graph)
         viewmodel/AppViewModel.kt
-        model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader),
+        model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader) + JsonParsingHelpers.kt,
                                 HeroTier.kt + CatalogStatus.kt (typed tier/status/recipe vocabulary),
                                 DatasetDiagnostics.kt (what a load could not use),
                                 access/ DatasetRuntime.kt (the one access stack), DatasetSessionManager.kt
@@ -70,7 +70,7 @@ app/
                                 handed to the handler it replaced
         Diagnostics.kt          the bounded clipboard blob a bug report is made of (version, device,
                                 integrity verdict, download log, last crash)
-        screens/                Home (+ HomeSections, HomeTimelineSection), Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
+        screens/                Home (+ HomeSections, HomeBriefingSection, HomeExploreSection, HomeTimelineSection), Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings, AccessGate (+ AccessGateSections),
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
                                 HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its
                                 feature-private rows, tiles, cards and sheets

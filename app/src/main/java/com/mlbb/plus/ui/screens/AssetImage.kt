@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -67,7 +68,7 @@ private fun AssetPortrait(
     tint: Color,
     modifier: Modifier,
     contentScale: ContentScale,
-    contentDescription: String,
+    contentDescription: String?,
     stateKey: Any
 ) {
     var state by remember(stateKey, model) { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
@@ -137,7 +138,7 @@ fun AssetIcon(
     initial: String,
     tint: Color,
     modifier: Modifier,
-    contentDescription: String,
+    contentDescription: String?,
     stateKey: Any
 ) {
     AssetPortrait(
@@ -156,7 +157,7 @@ private fun FallbackPortrait(
     initial: String,
     tint: Color,
     modifier: Modifier,
-    contentDescription: String
+    contentDescription: String?
 ) {
     val base = MaterialTheme.colorScheme.surfaceContainerHighest
     BoxWithConstraints(
@@ -166,7 +167,13 @@ private fun FallbackPortrait(
                     listOf(tint.copy(alpha = 0.62f), tint.copy(alpha = 0.24f), base)
                 )
             )
-            .semantics { this.contentDescription = contentDescription },
+            .then(
+                if (!contentDescription.isNullOrBlank()) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier.clearAndSetSemantics {}
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         val side = minOf(maxWidth, maxHeight).value

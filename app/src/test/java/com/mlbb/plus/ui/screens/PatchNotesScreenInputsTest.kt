@@ -1,10 +1,12 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.width
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.model.Hero
@@ -15,6 +17,7 @@ import com.mlbb.plus.ui.model.PatchItemChange
 import com.mlbb.plus.ui.model.PatchNotesFile
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,5 +90,50 @@ class PatchNotesScreenInputsTest {
 
         assertEquals(listOf(hero.id), clickedHeroes)
         assertEquals(listOf(item.id), clickedItems)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w360dp-h800dp-xhdpi")
+    fun heroTitleUsesCardWidthInsteadOfBeingSqueezedByBadgeAndInspectLink() {
+        val hero = Hero(id = 12, name = "Freya")
+        val notes = PatchNotesFile(
+            updated = "2026-11-11",
+            originalServer = PatchData(
+                version = "2.2.23",
+                heroChanges = listOf(
+                    PatchHeroChange(
+                        heroId = hero.id,
+                        heroName = hero.name,
+                        type = "BUFF+NERF",
+                        changes = listOf("Passive: Orb consumption now heals.")
+                    )
+                )
+            )
+        )
+
+        composeRule.setContent {
+            MLBBPlusTheme {
+                PatchNotesScreen(
+                    notes = notes,
+                    heroesById = mapOf(hero.id to hero),
+                    itemsById = emptyMap(),
+                    liveHeroes = emptyList(),
+                    guides = emptyMap()
+                )
+            }
+        }
+
+        val card = composeRule.onNodeWithTag("patch_hero_12").performScrollTo().getBoundsInRoot()
+        val title = composeRule.onNodeWithText("Freya", useUnmergedTree = true).getBoundsInRoot()
+        val inspect = composeRule.onNodeWithTag("patch_hero_12_inspect").getBoundsInRoot()
+
+        assertTrue(
+            "Expected hero title (${title.width}) to span at least 65% of card (${card.width})",
+            title.width >= card.width * 0.65f
+        )
+        assertTrue(
+            "Expected inspect link (top=${inspect.top}) below title (bottom=${title.bottom})",
+            inspect.top >= title.bottom
+        )
     }
 }

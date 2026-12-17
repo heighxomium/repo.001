@@ -75,6 +75,10 @@ LIBRARIES = (
     "datasets.image_targets",
     "datasets.image_verification",
     "delivery.private_dataset_contract",
+    "delivery.dataset_plan",
+    "delivery.dataset_publish_core",
+    "delivery.dataset_publisher",
+    "delivery.dataset_upload",
     "delivery.private_dataset_staging",
     "legacy.mirror_release_assets",
     # validate_assets.py's check families, split by contract (Batch 5): each runs its

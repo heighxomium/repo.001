@@ -138,27 +138,27 @@ internal fun AppNavHost(
                     LoadingState()
                 }
 
-                else -> HomeScreen(
-                    selectedRole = uiState.selectedRole,
-                    guide = dataSnapshot.guides[uiState.selectedRole],
-                    patchVersion = dataSnapshot.patchNotes.shortVersion,
-                    heroesById = dataSnapshot.heroesById,
-                    onRoleChange = callbacks.onRoleChange,
-                    selectedRoleType = uiState.selectedRoleType,
-                    onRoleTypeChange = callbacks.onRoleTypeChange,
-                    overlayGranted = uiState.overlayGranted,
-                    overlayRunning = uiState.overlayRunning,
-                    onLaunchWidget = callbacks.onLaunchWidget,
-                    onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
-                    onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
-                    onOpenDataStatus = callbacks.onOpenDataStatus,
-                    liveHeroCount = liveHeroes.size,
-                    itemCount = activeItemCount,
-                    onOpenHeroes = { navigator.selectTab(AppTab.HEROES) },
-                    onOpenItems = { navigator.selectTab(AppTab.ITEMS) },
-                    onOpenPatchNotes = { navigator.selectTab(AppTab.PATCH) },
-                    onOpenKnowledgeBase = { navigator.openKnowledgeBase() }
-                )
+                else -> {
+                    val selectedGuide = dataSnapshot.guides[uiState.selectedRole]
+                    val selectedRoleTypeLabel = (selectedGuide?.type(uiState.selectedRoleType)
+                        ?: selectedGuide?.types?.firstOrNull())?.shortLabel.orEmpty()
+                    HomeScreen(
+                        selectedRole = uiState.selectedRole,
+                        selectedRoleTypeLabel = selectedRoleTypeLabel,
+                        patchVersion = dataSnapshot.patchNotes.shortVersion,
+                        overlayGranted = uiState.overlayGranted,
+                        overlayRunning = uiState.overlayRunning,
+                        onLaunchWidget = callbacks.onLaunchWidget,
+                        onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                        onOpenGuideSettings = { navigator.openFloatingGuideSettings() },
+                        liveHeroCount = liveHeroes.size,
+                        itemCount = activeItemCount,
+                        onOpenHeroes = { navigator.selectTab(AppTab.HEROES) },
+                        onOpenItems = { navigator.selectTab(AppTab.ITEMS) },
+                        onOpenPatchNotes = { navigator.selectTab(AppTab.PATCH) },
+                        onOpenKnowledgeBase = { navigator.openKnowledgeBase() }
+                    )
+                }
             }
         }
 
@@ -264,7 +264,17 @@ internal fun AppNavHost(
                 overlayGranted = uiState.overlayGranted,
                 onOpenSystemSettings = callbacks.onRequestOverlayPermission,
                 onOpenGuidedSetup = { navigator.openFloatingGuideSetup() },
-                onBack = { navigator.back() }
+                onBack = { navigator.back() },
+                showGuideCard = canShowDataset,
+                selectedRole = uiState.selectedRole,
+                selectedRoleType = uiState.selectedRoleType,
+                guide = if (canShowDataset) dataSnapshot.guides[uiState.selectedRole] else null,
+                patchVersion = if (canShowDataset) dataSnapshot.patchNotes.shortVersion else "",
+                heroesById = if (canShowDataset) dataSnapshot.heroesById else emptyMap(),
+                onRoleChange = callbacks.onRoleChange,
+                onRoleTypeChange = callbacks.onRoleTypeChange,
+                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
+                onOpenDataStatus = callbacks.onOpenDataStatus
             )
         }
 

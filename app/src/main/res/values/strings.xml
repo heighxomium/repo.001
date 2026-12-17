@@ -327,6 +327,7 @@
     <string name="home_launch_setup">Finish setup to launch</string>
     <string name="home_launch_ready_role">Ready — %1$s</string>
     <string name="home_launch_running_role">Running — %1$s</string>
+    <string name="home_launch_change_guide">Change guide</string>
     <string name="home_explore_title">Explore MLBB Plus</string>
     <string name="home_explore_subtitle">Jump to hero data, items, patches, or quick guides</string>
     <plurals name="home_explore_heroes_count">

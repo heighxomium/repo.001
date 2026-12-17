@@ -51,6 +51,9 @@ import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.model.GuideFile
+import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
@@ -97,20 +100,58 @@ internal fun SettingsSubScreen(
     }
 }
 
-/** Floating guide preferences: the display-mode choice, its permission status, guided setup. */
+/**
+ * Floating guide preferences: permission status, display mode, role guide card (gated by
+ * [showGuideCard] because this route stays unclassified as protected), and guided setup.
+ */
 @Composable
 internal fun FloatingGuideSettingsScreen(
     overlayGranted: Boolean,
     onOpenSystemSettings: () -> Unit,
     onOpenGuidedSetup: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    showGuideCard: Boolean = false,
+    selectedRole: String = "Roam",
+    selectedRoleType: String = "",
+    guide: GuideFile? = null,
+    patchVersion: String = "",
+    heroesById: Map<Int, Hero> = emptyMap(),
+    onRoleChange: (String) -> Unit = {},
+    onRoleTypeChange: (String) -> Unit = {},
+    onHeroClick: (Int) -> Unit = {},
+    onOpenDataStatus: () -> Unit = {}
 ) {
+    val roles = remember { RoleTypes.roles }
+    val typeIds = remember(guide) { guide?.types?.map { it.id }.orEmpty() }
+    val guideType = guide?.type(selectedRoleType) ?: guide?.types?.firstOrNull()
     SettingsSubScreen(titleRes = R.string.settings_row_floating_title, onBack = onBack) {
         OverlayPermissionCard(
             overlayGranted = overlayGranted,
             onOpenSystemSettings = onOpenSystemSettings
         )
         WidgetDisplayModeCard()
+        if (showGuideCard) {
+            HomePlanCard(
+                selectedRole = selectedRole,
+                selectedRoleType = selectedRoleType,
+                roles = roles,
+                typeIds = typeIds,
+                guide = guide,
+                guideType = guideType,
+                livePatch = patchVersion,
+                heroesById = heroesById,
+                onRoleChange = onRoleChange,
+                onRoleTypeChange = onRoleTypeChange,
+                onHeroClick = onHeroClick,
+                onOpenDataStatus = onOpenDataStatus
+            )
+            HomeStrategyDisclosure(
+                guide = guide,
+                guideType = guideType,
+                role = selectedRole,
+                livePatch = patchVersion
+            )
+        }
         SettingsListRow(
             icon = AppIcons.Rocket,
             tint = MaterialTheme.colorScheme.primary,

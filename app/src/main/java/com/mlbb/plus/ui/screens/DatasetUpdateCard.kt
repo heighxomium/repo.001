@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,6 +42,7 @@ import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.IconTile
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.DatasetLogLine
@@ -129,7 +129,7 @@ internal fun DatasetUpdateCard(
                 AppIcon(
                     icon = AppIcons.ChevronDown,
                     contentDescription = if (expanded) "Collapse dataset updates" else "Expand dataset updates",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
                 )
             }
@@ -320,7 +320,7 @@ private fun DatasetDownloadLog(
             .testTag("settings_dataset_update_log"),
         shape = AppShapes.Card,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = appHairlineBorder()
     ) {
         Column(
             modifier = Modifier

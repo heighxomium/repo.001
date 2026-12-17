@@ -1,6 +1,5 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +42,8 @@ import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.appDividerColor
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
@@ -193,7 +194,7 @@ internal fun SkillsCard(hero: Hero, onOpenDataStatus: () -> Unit = {}) {
             AppIcon(
                 icon = AppIcons.ChevronDown,
                 contentDescription = if (expanded) "Collapse skills" else "Expand skills",
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
             )
         }
@@ -287,7 +288,7 @@ internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit, delta: Float? = nul
         Surface(
             modifier = Modifier.size(56.dp),
             shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = appHairlineBorder()
         ) {
             AssetImage(
                 hero = hero,
@@ -336,7 +337,7 @@ internal fun SummaryStatsRow(stats: List<Pair<String, String>>, testTag: String)
             if (index > 0) {
                 VerticalDivider(
                     modifier = Modifier.height(36.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
+                    color = appDividerColor()
                 )
             }
             Column(
@@ -346,7 +347,7 @@ internal fun SummaryStatsRow(stats: List<Pair<String, String>>, testTag: String)
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

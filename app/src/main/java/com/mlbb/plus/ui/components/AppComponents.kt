@@ -1,11 +1,8 @@
 package com.mlbb.plus.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -52,9 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -68,26 +64,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.theme.AppDimens
-import com.mlbb.plus.ui.theme.AppShapes
-import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-
-/** Brand gradient for primary actions: light gold at the top easing into deeper gold. */
-@Composable
-private fun primaryActionBrush(): Brush {
-    val primary = MaterialTheme.colorScheme.primary
-    return Brush.verticalGradient(listOf(primary, primary.copy(alpha = 0.82f)))
-}
+import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppShapes
 
 /**
- * Primary action button meeting 48dp minimum height and brand theme tokens.
- * Painted with the brand gold gradient and a Tabler leading icon.
+ * Primary action button meeting 48dp minimum height and Home's clean flat pill style.
  *
- * The destructive variant keeps the same geometry but is outlined in error red instead of
- * gold-filled: an irreversible action must never look like the primary one (the one-primary
- * rule), so deletion is red outline and label, never a gold fill.
+ * The destructive variant keeps the same pill geometry but is outlined in error red instead of
+ * primary-filled: an irreversible action must never look like the primary one (the one-primary
+ * rule), so deletion is red outline and label, never a primary fill.
  */
 @Composable
 fun AppButton(
@@ -106,8 +93,12 @@ fun AppButton(
             modifier = modifier
                 .fillMaxWidth()
                 .heightIn(min = AppDimens.TouchTargetMin),
-            shape = AppShapes.CardLarge,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+            shape = CircleShape,
+            border = BorderStroke(
+                1.dp,
+                if (enabled && !loading) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.error.copy(alpha = 0.38f)
+            ),
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.error
             ),
@@ -121,7 +112,7 @@ fun AppButton(
                 )
                 Spacer(Modifier.width(AppDimens.Space8))
             } else if (leadingIcon != null) {
-                AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSize)
+                AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSizeSmall)
                 Spacer(Modifier.width(AppDimens.Space8))
             }
             content()
@@ -133,11 +124,10 @@ fun AppButton(
         enabled = enabled && !loading,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = AppDimens.TouchTargetMin)
-            .then(if (enabled && !loading) Modifier.background(primaryActionBrush(), AppShapes.CardLarge) else Modifier),
-        shape = AppShapes.CardLarge,
+            .heightIn(min = AppDimens.TouchTargetMin),
+        shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         contentPadding = PaddingValues(horizontal = AppDimens.Space20, vertical = AppDimens.Space12)
@@ -146,22 +136,18 @@ fun AppButton(
             CircularProgressIndicator(
                 modifier = Modifier.size(AppDimens.IconSizeSmall),
                 strokeWidth = 2.dp,
-                // The button disables itself while loading, so the pill behind the spinner is the
-                // grey disabled container. LocalContentColor is what Material 3 set for that state
-                // (onPrimary when enabled, onSurface@38% when disabled): using it keeps the spinner
-                // matched to the label instead of hardcoding the enabled colour.
                 color = LocalContentColor.current
             )
             Spacer(Modifier.width(AppDimens.Space8))
         } else if (leadingIcon != null) {
-            AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSize)
+            AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSizeSmall)
             Spacer(Modifier.width(AppDimens.Space8))
         }
         content()
     }
 }
 
-/** Secondary outlined button with 48dp minimum touch target. */
+/** Secondary outlined pill button with 48dp minimum touch target and soft hairline border. */
 @Composable
 fun AppOutlinedButton(
     onClick: () -> Unit,
@@ -174,8 +160,13 @@ fun AppOutlinedButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = AppDimens.TouchTargetMin),
-        shape = AppShapes.CardLarge,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        shape = CircleShape,
+        border = BorderStroke(
+            1.dp,
+            if (enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+            else appHairlineColor()
+        ),
+        contentPadding = PaddingValues(horizontal = AppDimens.Space20, vertical = AppDimens.Space12)
     ) {
         if (leadingIcon != null) {
             AppIcon(leadingIcon, contentDescription = null, size = AppDimens.IconSizeSmall)
@@ -201,17 +192,17 @@ fun AppTextButton(
     )
 }
 
-/** Standard tonal card with subtle outline. */
+/** Standard tonal card matching Home's 18dp radius and whisper hairline border. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    shape: Shape = AppShapes.CardLarge,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    borderColor: Color = appHairlineColor(),
     contentPadding: PaddingValues = PaddingValues(AppDimens.Space16),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = AppShapes.CardLarge
     val border = BorderStroke(1.dp, borderColor)
     if (onClick != null) {
         Card(
@@ -247,7 +238,7 @@ fun AppCard(
     }
 }
 
-/** Search field for Heroes and Items with accessible clear button. */
+/** Search field for Heroes and Items with soft hairline border and accessible clear button. */
 @Composable
 fun AppSearchBar(
     query: String,
@@ -275,7 +266,8 @@ fun AppSearchBar(
             AppIcon(
                 leadingIcon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = AppDimens.IconSizeSmall
             )
         },
         trailingIcon = {
@@ -283,7 +275,8 @@ fun AppSearchBar(
                 IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
                     AppIcon(
                         AppIcons.Xmark,
-                        contentDescription = stringResource(R.string.action_clear_search)
+                        contentDescription = stringResource(R.string.action_clear_search),
+                        size = AppDimens.IconSizeSmall
                     )
                 }
             }
@@ -294,10 +287,10 @@ fun AppSearchBar(
         shape = AppShapes.Input,
         textStyle = MaterialTheme.typography.bodyMedium,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+            unfocusedBorderColor = appHairlineColor(),
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     )
 }
@@ -311,11 +304,13 @@ fun ExplorerToolbar(
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = resultCount,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4),
             content = actions
@@ -324,8 +319,8 @@ fun ExplorerToolbar(
 }
 
 /**
- * Top app bar with optional back arrow, subtitle, and trailing actions,
- * finished with a brand-gradient hairline so screens feel connected.
+ * Quiet open-wash top app bar matching Home's masthead: sits transparently over the screen
+ * background wash and closes with a single 1dp hairline instead of a heavy header slab.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -364,7 +359,7 @@ fun AppTopBar(
                         if (!subtitle.isNullOrBlank()) {
                             Text(
                                 text = subtitle,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -379,7 +374,7 @@ fun AppTopBar(
                         AppIcon(
                             icon = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.action_back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -387,9 +382,9 @@ fun AppTopBar(
             actions = actions,
             windowInsets = WindowInsets(0.dp),
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = AppTheme.colors.headerContainer,
+                containerColor = Color.Transparent,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
-                navigationIconContentColor = MaterialTheme.colorScheme.primary
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface
             )
         )
         GradientHairline()
@@ -397,9 +392,7 @@ fun AppTopBar(
 }
 
 /**
- * Material 3 exposed dropdown selector with guaranteed >=48dp touch target.
- * The trailing chevron is a static Tabler icon; only its orientation
- * flips with the menu state (no rotation animation).
+ * Material 3 exposed dropdown selector with guaranteed >=48dp touch target and soft hairline.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -428,15 +421,16 @@ fun AppExposedDropdown(
                 AppIcon(
                     icon = AppIcons.ChevronDown,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    size = AppDimens.IconSizeSmall
                 )
             },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             shape = AppShapes.Input,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+                unfocusedBorderColor = appHairlineColor(),
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             ),
@@ -480,7 +474,7 @@ fun AppExposedDropdown(
     }
 }
 
-/** Tactile semantic status badge (always pairs tint with text and optional icon). */
+/** Calm pill-shaped semantic status badge (always pairs tint with text and optional icon). */
 @Composable
 fun AppStatusBadge(
     text: String,
@@ -490,12 +484,12 @@ fun AppStatusBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = AppShapes.Chip,
-        color = color.copy(alpha = 0.14f),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.42f))
+        shape = CircleShape,
+        color = color.copy(alpha = 0.11f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.24f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = AppDimens.Space8, vertical = AppDimens.Space4),
+            modifier = Modifier.padding(horizontal = AppDimens.Space10, vertical = AppDimens.Space4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
         ) {
@@ -509,7 +503,7 @@ fun AppStatusBadge(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -518,7 +512,7 @@ fun AppStatusBadge(
     }
 }
 
-/** Accessible section header with optional trailing action label. */
+/** Quiet eyebrow section header with optional subtitle (matches Home's unboxed eyebrow rhythm). */
 @Composable
 fun SectionHeader(
     title: String,
@@ -532,7 +526,7 @@ fun SectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -546,7 +540,7 @@ fun SectionHeader(
     }
 }
 
-/** Empty state: icon + title + message + optional action. */
+/** Empty state: concentric icon tile + title + message + optional pill action. */
 @Composable
 fun EmptyState(
     icon: ImageVector,

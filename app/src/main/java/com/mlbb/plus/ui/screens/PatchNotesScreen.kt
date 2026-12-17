@@ -1,7 +1,6 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,12 +39,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
@@ -163,19 +163,25 @@ private fun PatchNotesContent(
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {
             if (tabs.size > 1) {
-                PrimaryTabRow(
-                    selectedTabIndex = tabs.indexOf(tab).coerceAtLeast(0),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clip(AppShapes.Card)
+                Surface(
+                    shape = AppShapes.CardLarge,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = appHairlineBorder()
                 ) {
-                    tabs.forEach { t ->
-                        Tab(
-                            selected = tab == t,
-                            onClick = { requested = t },
-                            text = { Text(stringResource(t.labelRes), style = MaterialTheme.typography.labelLarge) },
-                            modifier = Modifier.testTag("patch_tab_${t.name.lowercase()}")
-                        )
+                    PrimaryTabRow(
+                        selectedTabIndex = tabs.indexOf(tab).coerceAtLeast(0),
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        divider = {}
+                    ) {
+                        tabs.forEach { t ->
+                            Tab(
+                                selected = tab == t,
+                                onClick = { requested = t },
+                                text = { Text(stringResource(t.labelRes), style = MaterialTheme.typography.labelLarge) },
+                                modifier = Modifier.testTag("patch_tab_${t.name.lowercase()}")
+                            )
+                        }
                     }
                 }
             }
@@ -450,7 +456,7 @@ private fun PatchCard(
                     AppIcon(
                         icon = AppIcons.ChevronRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         size = AppDimens.IconSizeSmall
                     )
                 }
@@ -461,7 +467,7 @@ private fun PatchCard(
                     if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
                     title
                 ),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 size = AppDimens.IconSizeSmall,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
             )

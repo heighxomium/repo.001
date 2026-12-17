@@ -24,7 +24,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -69,6 +68,8 @@ import com.mlbb.plus.ui.components.AppOutlinedButton
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.appAmbientWash
+import com.mlbb.plus.ui.components.appHairlineColor
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
@@ -81,6 +82,7 @@ import com.mlbb.plus.ui.model.access.reportedByRecovery
 import com.mlbb.plus.ui.model.access.validCredentials
 import com.mlbb.plus.ui.model.access.validEmail
 import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 
 
@@ -141,8 +143,8 @@ internal object AccessGateTags {
 private val BrandBadgeSize = 116.dp
 private val BrandMarkSize = 84.dp
 
-/** Credential fields: the card radius is too round for a 48dp field. */
-private val AuthFieldShape = RoundedCornerShape(14.dp)
+/** Credential fields: matches the shared input radius from AppShapes. */
+private val AuthFieldShape = AppShapes.Input
 
 /**
  * Supabase's own green, used only on the bolt in the footer.
@@ -495,7 +497,7 @@ private fun Hairline(modifier: Modifier = Modifier) {
     Box(
         modifier
             .height(1.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            .background(appHairlineColor())
     )
 }
 
@@ -702,181 +704,187 @@ private fun SignInCard(
     val scope = rememberCoroutineScope()
     AppCard(
         modifier = Modifier.padding(top = AppDimens.Space24).testTag(AccessGateTags.SIGN_IN),
-        // The one card on the screen gets the brand border; every other card is standard.
-        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
-        contentPadding = PaddingValues(horizontal = AppDimens.Space20, vertical = AppDimens.Space24)
+        shape = AppShapes.Spotlight,
+        contentPadding = PaddingValues(0.dp)
     ) {
-        Text(
-            text = stringResource(R.string.access_welcome_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Text(
-            text = stringResource(R.string.access_welcome_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space6)
-        )
-        // The second way in, offered before the fields it is an alternative to. It does not
-        // depend on what is typed: the credential comes from the device's Google account, so an
-        // empty form is not a reason to disable it -- only a request already running is.
-        AppOutlinedButton(
-            onClick = { onSignInWithGoogle(rememberMe) },
-            enabled = !working,
-            leadingIcon = AppIcons.BrandGoogle,
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = AppDimens.Space20)
-                .testTag(AccessGateTags.GOOGLE_SIGN_IN)
+                .background(appAmbientWash())
+                .padding(horizontal = AppDimens.Space20, vertical = AppDimens.Space24)
         ) {
-            Text(stringResource(R.string.access_continue_with_google))
-        }
-        // Both paths end in the same account system, so the rule between them says the form below
-        // is an alternative, not a fallback for the one that failed.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space16),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Hairline(Modifier.weight(1f))
             Text(
-                text = stringResource(R.string.access_or_divider),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = AppDimens.Space12)
+                text = stringResource(R.string.access_welcome_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
-            Hairline(Modifier.weight(1f))
-        }
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            enabled = !working,
-            label = { Text(stringResource(R.string.access_email)) },
-            placeholder = {
+            Text(
+                text = stringResource(R.string.access_welcome_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space6)
+            )
+            // The second way in, offered before the fields it is an alternative to. It does not
+            // depend on what is typed: the credential comes from the device's Google account, so an
+            // empty form is not a reason to disable it -- only a request already running is.
+            AppOutlinedButton(
+                onClick = { onSignInWithGoogle(rememberMe) },
+                enabled = !working,
+                leadingIcon = AppIcons.BrandGoogle,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = AppDimens.Space20)
+                    .testTag(AccessGateTags.GOOGLE_SIGN_IN)
+            ) {
+                Text(stringResource(R.string.access_continue_with_google))
+            }
+            // Both paths end in the same account system, so the rule between them says the form below
+            // is an alternative, not a fallback for the one that failed.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space16),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Hairline(Modifier.weight(1f))
                 Text(
-                    text = stringResource(R.string.access_email_placeholder),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    text = stringResource(R.string.access_or_divider),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = AppDimens.Space12)
                 )
-            },
-            leadingIcon = { AppIcon(AppIcons.Mail, contentDescription = null) },
-            singleLine = true,
-            shape = AuthFieldShape,
-            colors = authFieldColors(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = AppDimens.Space20)
-                .bringIntoViewRequester(bringIntoViewRequester)
-                .onFocusEvent { focus ->
-                    if (focus.isFocused) scope.launch { bringIntoViewRequester.bringIntoView() }
-                }
-                .testTag(AccessGateTags.EMAIL)
-        )
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            enabled = !working,
-            label = { Text(stringResource(R.string.access_password)) },
-            placeholder = {
+                Hairline(Modifier.weight(1f))
+            }
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                enabled = !working,
+                label = { Text(stringResource(R.string.access_email)) },
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.access_email_placeholder),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    )
+                },
+                leadingIcon = { AppIcon(AppIcons.Mail, contentDescription = null) },
+                singleLine = true,
+                shape = AuthFieldShape,
+                colors = authFieldColors(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = AppDimens.Space20)
+                    .bringIntoViewRequester(bringIntoViewRequester)
+                    .onFocusEvent { focus ->
+                        if (focus.isFocused) scope.launch { bringIntoViewRequester.bringIntoView() }
+                    }
+                    .testTag(AccessGateTags.EMAIL)
+            )
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                enabled = !working,
+                label = { Text(stringResource(R.string.access_password)) },
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.access_password_hint, MIN_PASSWORD_LENGTH),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    )
+                },
+                leadingIcon = { AppIcon(AppIcons.Lock, contentDescription = null) },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { revealed = !revealed },
+                        modifier = Modifier.testTag(AccessGateTags.REVEAL)
+                    ) {
+                        AppIcon(
+                            icon = if (revealed) AppIcons.EyeOff else AppIcons.Eye,
+                            contentDescription = stringResource(
+                                if (revealed) R.string.access_password_hide else R.string.access_password_show
+                            ),
+                            size = AppDimens.IconSizeSmall
+                        )
+                    }
+                },
+                singleLine = true,
+                shape = AuthFieldShape,
+                colors = authFieldColors(),
+                visualTransformation = if (revealed) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = AppDimens.Space12)
+                    .bringIntoViewRequester(bringIntoViewRequester)
+                    .onFocusEvent { focus ->
+                        if (focus.isFocused) scope.launch { bringIntoViewRequester.bringIntoView() }
+                    }
+                    .testTag(AccessGateTags.PASSWORD)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space12),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = rememberMe,
+                    onCheckedChange = { rememberMe = it },
+                    enabled = !working,
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier.testTag(AccessGateTags.REMEMBER)
+                )
                 Text(
-                    text = stringResource(R.string.access_password_hint, MIN_PASSWORD_LENGTH),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    text = stringResource(R.string.access_remember_me),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.clickable(enabled = !working) { rememberMe = !rememberMe }
                 )
-            },
-            leadingIcon = { AppIcon(AppIcons.Lock, contentDescription = null) },
-            trailingIcon = {
-                IconButton(
-                    onClick = { revealed = !revealed },
-                    modifier = Modifier.testTag(AccessGateTags.REVEAL)
+                Spacer(Modifier.weight(1f))
+                // Recovery needs nothing typed here beyond the address, so it is offered without
+                // waiting for a valid password: someone who forgot theirs cannot produce one.
+                TextButton(
+                    onClick = onForgotPassword,
+                    enabled = !working,
+                    modifier = Modifier.testTag(AccessGateTags.FORGOT)
                 ) {
-                    AppIcon(
-                        icon = if (revealed) AppIcons.EyeOff else AppIcons.Eye,
-                        contentDescription = stringResource(
-                            if (revealed) R.string.access_password_hide else R.string.access_password_show
-                        ),
-                        size = AppDimens.IconSizeSmall
+                    Text(
+                        text = stringResource(R.string.access_forgot_password),
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
-            },
-            singleLine = true,
-            shape = AuthFieldShape,
-            colors = authFieldColors(),
-            visualTransformation = if (revealed) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = AppDimens.Space12)
-                .bringIntoViewRequester(bringIntoViewRequester)
-                .onFocusEvent { focus ->
-                    if (focus.isFocused) scope.launch { bringIntoViewRequester.bringIntoView() }
-                }
-                .testTag(AccessGateTags.PASSWORD)
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space12),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(
-                checked = rememberMe,
-                onCheckedChange = { rememberMe = it },
-                enabled = !working,
-                colors = CheckboxDefaults.colors(
-                    checkedColor = MaterialTheme.colorScheme.primary,
-                    uncheckedColor = MaterialTheme.colorScheme.outline
-                ),
-                modifier = Modifier.testTag(AccessGateTags.REMEMBER)
-            )
-            Text(
-                text = stringResource(R.string.access_remember_me),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.clickable(enabled = !working) { rememberMe = !rememberMe }
-            )
-            Spacer(Modifier.weight(1f))
-            // Recovery needs nothing typed here beyond the address, so it is offered without
-            // waiting for a valid password: someone who forgot theirs cannot produce one.
-            TextButton(
-                onClick = onForgotPassword,
-                enabled = !working,
-                modifier = Modifier.testTag(AccessGateTags.FORGOT)
-            ) {
-                Text(
-                    text = stringResource(R.string.access_forgot_password),
-                    style = MaterialTheme.typography.labelLarge
-                )
             }
-        }
-        AppButton(
-            onClick = { onSignIn(email, password, rememberMe) },
-            enabled = canSubmit,
-            loading = working,
-            modifier = Modifier.padding(top = AppDimens.Space8).testTag(AccessGateTags.SUBMIT)
-        ) {
-            Text(stringResource(R.string.access_sign_in))
-        }
-        // Same predicate: creating the account with a pair sign-in would refuse only moves the
-        // identical rejection one round trip later.
-        AppOutlinedButton(
-            onClick = { onSignUp(email, password, rememberMe) },
-            enabled = canSubmit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = AppDimens.Space10)
-                .testTag(AccessGateTags.SIGN_UP)
-        ) {
-            Text(stringResource(R.string.access_sign_up))
-        }
-        // Offered only when the server said the address itself is unconfirmed: the account exists,
-        // so the useful action is another email, not a different password.
-        if (unconfirmed) {
-            TextButton(
-                onClick = { onResendConfirmation(email) },
-                enabled = validEmail(email) && !working,
-                modifier = Modifier.testTag(AccessGateTags.RESEND_CONFIRMATION)
+            AppButton(
+                onClick = { onSignIn(email, password, rememberMe) },
+                enabled = canSubmit,
+                loading = working,
+                modifier = Modifier.padding(top = AppDimens.Space8).testTag(AccessGateTags.SUBMIT)
             ) {
-                Text(stringResource(R.string.access_resend_confirmation))
+                Text(stringResource(R.string.access_sign_in))
+            }
+            // Same predicate: creating the account with a pair sign-in would refuse only moves the
+            // identical rejection one round trip later.
+            AppOutlinedButton(
+                onClick = { onSignUp(email, password, rememberMe) },
+                enabled = canSubmit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = AppDimens.Space10)
+                    .testTag(AccessGateTags.SIGN_UP)
+            ) {
+                Text(stringResource(R.string.access_sign_up))
+            }
+            // Offered only when the server said the address itself is unconfirmed: the account exists,
+            // so the useful action is another email, not a different password.
+            if (unconfirmed) {
+                TextButton(
+                    onClick = { onResendConfirmation(email) },
+                    enabled = validEmail(email) && !working,
+                    modifier = Modifier.testTag(AccessGateTags.RESEND_CONFIRMATION)
+                ) {
+                    Text(stringResource(R.string.access_resend_confirmation))
+                }
             }
         }
     }
@@ -888,10 +896,10 @@ private fun SignInCard(
  */
 @Composable
 private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
-    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f),
+    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+    unfocusedBorderColor = appHairlineColor(),
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
     cursorColor = MaterialTheme.colorScheme.primary
 )
 

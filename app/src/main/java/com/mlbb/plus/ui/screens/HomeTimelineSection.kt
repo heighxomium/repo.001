@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.appDividerColor
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GuideFile
@@ -486,7 +487,7 @@ internal fun HomeDisclosureCard(
                     .testTag(bodyTag),
                 verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
             ) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = appDividerColor())
                 content()
             }
         }

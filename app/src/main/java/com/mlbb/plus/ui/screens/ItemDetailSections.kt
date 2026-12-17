@@ -1,6 +1,5 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +37,7 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyEquipment
@@ -89,7 +89,7 @@ internal fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
         Surface(
             modifier = Modifier.size(56.dp),
             shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = appHairlineBorder()
         ) {
             AssetImage(
                 hero = hero,
@@ -223,7 +223,7 @@ internal fun LinkedItemTile(item: Item, onClick: () -> Unit) {
         Surface(
             modifier = Modifier.size(56.dp),
             shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = appHairlineBorder()
         ) {
             AssetImage(
                 item = item,
@@ -280,7 +280,7 @@ internal fun BuildTreeRows(
                 Surface(
                     modifier = Modifier.size(36.dp),
                     shape = AppShapes.Chip,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = appHairlineBorder()
                 ) {
                     if (item != null) {
                         AssetImage(
@@ -327,7 +327,7 @@ internal fun BuildTreeRows(
                     AppIcon(
                         icon = AppIcons.ChevronRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         size = AppDimens.IconSizeSmall
                     )
                 }

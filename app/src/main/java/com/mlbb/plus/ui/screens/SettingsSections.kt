@@ -180,7 +180,7 @@ internal fun DataFilesSection(
                 AppIcon(
                     icon = AppIcons.ChevronDown,
                     contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

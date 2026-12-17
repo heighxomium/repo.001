@@ -18,12 +18,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,10 +44,13 @@ import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
 import com.mlbb.plus.ui.components.AppTextButton
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.ExplorerToolbar
+import com.mlbb.plus.ui.components.appAssistChipBorder
+import com.mlbb.plus.ui.components.appFilterChipBorder
+import com.mlbb.plus.ui.components.appFilterChipColors
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.TierBand
 import com.mlbb.plus.ui.theme.AppDimens
@@ -205,17 +208,18 @@ fun HeroesScreen(
             ) {
                 AssistChip(
                     onClick = { filtersSheetVisible = true },
+                    shape = CircleShape,
                     label = {
                         Text(
                             text = if (secondaryFilterCount > 0) "Filters • $secondaryFilterCount" else "Filters",
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
                         )
                     },
                     leadingIcon = {
                         AppIcon(
                             icon = AppIcons.Sliders,
                             contentDescription = null,
-                            tint = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primary
+                            tint = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                             size = AppDimens.IconSizeSmall
                         )
@@ -225,26 +229,24 @@ fun HeroesScreen(
                         .testTag("heroes_filters_chip"),
                     colors = AssistChipDefaults.assistChipColors(
                         containerColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surface,
-                        labelColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceContainer,
+                        labelColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurface
                     ),
-                    border = if (secondaryFilterCount > 0) null
-                    else AssistChipDefaults.assistChipBorder(enabled = true)
+                    border = appAssistChipBorder(active = secondaryFilterCount > 0)
                 )
                 roles.forEach { role ->
                     val selected = selectedRole == role
                     FilterChip(
                         selected = selected,
                         onClick = { selectedRole = role },
+                        shape = CircleShape,
                         label = { Text(role, style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier
                             .heightIn(min = AppDimens.TouchTargetMin)
                             .testTag("hero_role_chip_${role.lowercase()}"),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary
-                        )
+                        colors = appFilterChipColors(),
+                        border = appFilterChipBorder(selected)
                     )
                 }
             }

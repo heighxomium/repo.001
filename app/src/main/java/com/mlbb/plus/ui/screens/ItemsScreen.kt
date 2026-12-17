@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +44,8 @@ import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.ExplorerToolbar
+import com.mlbb.plus.ui.components.appFilterChipBorder
+import com.mlbb.plus.ui.components.appFilterChipColors
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
@@ -182,10 +184,11 @@ fun ItemsScreen(
                 FilterChip(
                     selected = builtOnly,
                     onClick = { builtOnly = !builtOnly },
+                    shape = CircleShape,
                     label = {
                         Text(
                             text = stringResource(R.string.item_in_builds, builtCount),
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
                         )
                     },
                     modifier = Modifier
@@ -196,15 +199,13 @@ fun ItemsScreen(
                             AppIcon(
                                 icon = AppIcons.Check,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 size = AppDimens.IconSizeSmall
                             )
                         }
                     },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary
-                    )
+                    colors = appFilterChipColors(),
+                    border = appFilterChipBorder(builtOnly)
                 )
                 categories.forEach { cat ->
                     val selected = selectedCat == cat
@@ -212,19 +213,18 @@ fun ItemsScreen(
                     FilterChip(
                         selected = selected,
                         onClick = { selectedCat = cat },
+                        shape = CircleShape,
                         label = {
                             Text(
                                 text = "$cat • $count",
-                                style = MaterialTheme.typography.labelMedium
+                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
                             )
                         },
                         modifier = Modifier
                             .heightIn(min = AppDimens.TouchTargetMin)
                             .testTag("item_category_chip_${cat.lowercase()}"),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary
-                        )
+                        colors = appFilterChipColors(),
+                        border = appFilterChipBorder(selected)
                     )
                 }
             }

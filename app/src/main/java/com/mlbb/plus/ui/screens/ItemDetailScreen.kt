@@ -1,7 +1,6 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,7 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -46,6 +45,8 @@ import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.appAmbientWash
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyData
@@ -136,71 +137,81 @@ fun ItemDetailScreen(
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {
             item(key = "item_header") {
-                AppCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+                AppCard(
+                    shape = AppShapes.Spotlight,
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(appAmbientWash())
+                            .padding(AppDimens.Space20),
+                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
                     ) {
-                        Surface(
-                            modifier = Modifier.size(72.dp),
-                            shape = AppShapes.Card,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
                         ) {
-                            AssetImage(
-                                item = item,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                                contentDescription = item.name
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                            Surface(
+                                modifier = Modifier.size(72.dp),
+                                shape = AppShapes.Card,
+                                border = appHairlineBorder()
                             ) {
-                                Text(
-                                    text = item.name,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
+                                AssetImage(
+                                    item = item,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop,
+                                    contentDescription = item.name
                                 )
-                                item.recipeTierBadge?.let { badge ->
-                                    AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                ) {
+                                    Text(
+                                        text = item.name,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    item.recipeTierBadge?.let { badge ->
+                                        AppStatusBadge(text = badge, color = MaterialTheme.colorScheme.secondary)
+                                    }
+                                }
+                                if (item.category.isNotBlank()) {
+                                    Text(
+                                        text = item.category,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = listOfNotNull(item.recipeTierText, item.priceLabel()).joinToString(" • "),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                if (item.priceNote.isNotBlank()) {
+                                    Text(
+                                        text = item.priceNote,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
-                            if (item.category.isNotBlank()) {
-                                Text(
-                                    text = item.category,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Text(
-                                text = listOfNotNull(item.recipeTierText, item.priceLabel()).joinToString(" • "),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            if (item.priceNote.isNotBlank()) {
-                                Text(
-                                    text = item.priceNote,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
                         }
+                        SummaryStatsRow(
+                            stats = itemSummaryStats(item, buildWinRate, buildUses.size),
+                            testTag = "item_summary_stats"
+                        )
                     }
-                    SummaryStatsRow(
-                        stats = itemSummaryStats(item, buildWinRate, buildUses.size),
-                        testTag = "item_summary_stats"
-                    )
                 }
-
             }
             // Pinned while scrolling: the solid backdrop keeps scrolling content
             // from showing through the tab row's rounded corners underneath it.
@@ -209,30 +220,36 @@ fun ItemDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background)
+                        .padding(vertical = AppDimens.Space4)
                 ) {
-                    PrimaryTabRow(
-                        selectedTabIndex = selectedTab.ordinal,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clip(AppShapes.Card)
+                    Surface(
+                        shape = AppShapes.CardLarge,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = appHairlineBorder()
                     ) {
-                        ItemDetailTab.entries.forEach { tab ->
-                            Tab(
-                                selected = selectedTab == tab,
-                                onClick = { selectedTab = tab },
-                                text = {
-                                    Text(
-                                        text = stringResource(tab.labelRes),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                },
-                                modifier = Modifier.testTag("item_tab_${tab.name.lowercase()}")
-                            )
+                        PrimaryTabRow(
+                            selectedTabIndex = selectedTab.ordinal,
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            divider = {}
+                        ) {
+                            ItemDetailTab.entries.forEach { tab ->
+                                Tab(
+                                    selected = selectedTab == tab,
+                                    onClick = { selectedTab = tab },
+                                    text = {
+                                        Text(
+                                            text = stringResource(tab.labelRes),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("item_tab_${tab.name.lowercase()}")
+                                )
+                            }
                         }
                     }
-
                 }
             }
             item(key = "item_content") {

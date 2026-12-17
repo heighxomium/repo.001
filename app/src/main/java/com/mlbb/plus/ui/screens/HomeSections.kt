@@ -3,10 +3,8 @@ package com.mlbb.plus.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,7 +53,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.components.AppMetricPill
 import com.mlbb.plus.ui.components.AppTextButton
+import com.mlbb.plus.ui.components.IconTile
+import com.mlbb.plus.ui.components.appDividerColor
+import com.mlbb.plus.ui.components.appHairlineBorder
+import com.mlbb.plus.ui.components.appHairlineColor
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GuideFile
@@ -172,7 +174,7 @@ private fun HomeChoiceSegment(
         contentColor = content,
         border = BorderStroke(
             1.dp,
-            if (selected) Color.Transparent else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+            if (selected) Color.Transparent else appHairlineColor()
         )
     ) {
         Row(
@@ -228,13 +230,13 @@ internal fun HomeSetupCard(
     // first viewport on a second success message; keep this card for actionable setup only.
     if (!overlayPending && !batteryPending) return
 
-    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+    val border = appHairlineBorder()
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = HOME_TILE_CARD_SHAPE,
+        shape = AppShapes.CardLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, hairline)
+        border = border
     ) {
         Column(
             modifier = Modifier.padding(AppDimens.Space16),
@@ -245,20 +247,10 @@ internal fun HomeSetupCard(
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(HOME_ICON_TILE_SHAPE)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon(
-                        icon = AppIcons.TriangleExclamation,
-                        contentDescription = null,
-                        tint = ext.warning,
-                        size = AppDimens.IconSizeSmall
-                    )
-                }
+                IconTile(
+                    icon = AppIcons.TriangleExclamation,
+                    tint = ext.warning
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                     Text(
                         text = stringResource(R.string.home_setup_title),
@@ -286,7 +278,7 @@ internal fun HomeSetupCard(
             }
 
             if (overlayPending && batteryPending) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                HorizontalDivider(color = appDividerColor())
             }
 
             if (batteryPending) {
@@ -381,7 +373,7 @@ internal fun HomePlanCard(
         modifier = modifier.fillMaxWidth(),
         shape = AppShapes.CardLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = appHairlineBorder()
     ) {
         Column(
             modifier = Modifier.padding(AppDimens.Space16),
@@ -679,7 +671,7 @@ private fun LoadoutGrid(entries: List<LoadoutEntry>) {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = appDividerColor())
         entries.chunked(2).forEach { rowEntries ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -861,8 +853,6 @@ internal fun PickChip(
     }
 }
 
-private val HOME_TILE_CARD_SHAPE = RoundedCornerShape(18.dp)
-private val HOME_ICON_TILE_SHAPE = RoundedCornerShape(10.dp)
 private val HOME_EXPLORE_TWO_COL_BREAKPOINT = 340.dp
 
 private data class HomeExploreEntry(
@@ -1039,15 +1029,14 @@ private fun HomeExploreTile(
     entry: HomeExploreEntry,
     modifier: Modifier = Modifier
 ) {
-    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     Surface(
         onClick = entry.onClick,
         modifier = modifier
             .testTag(entry.tag)
             .semantics { role = Role.Button },
-        shape = HOME_TILE_CARD_SHAPE,
+        shape = AppShapes.CardLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, hairline)
+        border = appHairlineBorder()
     ) {
         Column(
             modifier = Modifier
@@ -1060,43 +1049,12 @@ private fun HomeExploreTile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(HOME_ICON_TILE_SHAPE)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon(
-                        icon = entry.icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        size = AppDimens.IconSizeSmall
-                    )
-                }
+                IconTile(icon = entry.icon)
                 if (entry.badgeText != null) {
-                    val pillDesc = entry.badgeDescription
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(1.dp, hairline),
-                        modifier = if (pillDesc != null) {
-                            Modifier.semantics { contentDescription = pillDesc }
-                        } else {
-                            Modifier
-                        }
-                    ) {
-                        Text(
-                            text = entry.badgeText,
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            modifier = Modifier.padding(
-                                horizontal = AppDimens.Space8,
-                                vertical = AppDimens.Space2
-                            )
-                        )
-                    }
+                    AppMetricPill(
+                        text = entry.badgeText,
+                        description = entry.badgeDescription
+                    )
                 } else {
                     AppIcon(
                         icon = AppIcons.ChevronRight,

@@ -55,6 +55,14 @@ MANUAL_STEPS = (
 LIBRARIES = (
     "datasets.rone_client",
     "datasets.rone_assets",
+    # build_academy_assets.py's family modules (Batch 5): config/constants, the three
+    # pure-projector groups, the payload sources and the pipeline stages.
+    "datasets.academy_config",
+    "datasets.academy_equipment_projectors",
+    "datasets.academy_hero_projectors",
+    "datasets.academy_reference_projectors",
+    "datasets.academy_sources",
+    "datasets.academy_stages",
     "delivery.private_dataset_contract",
     "delivery.private_dataset_staging",
     "legacy.mirror_release_assets",

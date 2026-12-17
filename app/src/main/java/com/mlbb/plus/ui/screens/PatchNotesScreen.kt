@@ -390,14 +390,16 @@ private fun PatchNotesContent(
 }
 
 /**
- * One patch-notes card behind a full-width 48dp expand row: the header — title, change-type
- * badge, optional inspect chip, chevron — is the toggle, and the body shows while expanded.
+ * One patch-notes card behind a full-width 48dp expand row: the title and chevron own the top
+ * toggle row so narrow phones never squeeze a hero or item name into single letters, and the
+ * optional change-type badge and inspect link share a wrapping [FlowRow] underneath.
  * Cards start expanded so the notes open complete; collapsing one is the reader's choice and
  * is saved per [expandKey] (tab-scoped, so the same hero's card on another tab is independent).
- * Navigation lives on the header's inspect chip rather than the whole card, so inspecting a
- * hero or item never fights the toggle. Scroll restoration is untouched: the column's
+ * Navigation lives on the inspect chip rather than the whole card, so inspecting a hero or
+ * item never fights the toggle. Scroll restoration is untouched: the column's
  * `rememberScrollState` is already saveable.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PatchCard(
     title: String,
@@ -416,14 +418,12 @@ private fun PatchCard(
         val stateLabel = stringResource(
             if (expanded) R.string.patch_state_expanded else R.string.patch_state_collapsed
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-        ) {
+        val hasBadge = !badgeLabel.isNullOrBlank() && badgeColor != null
+        val hasInspect = !linkHint.isNullOrBlank() && onClick != null
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .heightIn(min = AppDimens.TouchTargetMin)
                     .clip(AppShapes.Card)
                     .semantics {
@@ -440,13 +440,6 @@ private fun PatchCard(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
-                if (!badgeLabel.isNullOrBlank() && badgeColor != null) {
-                    AppStatusBadge(
-                        text = badgeLabel,
-                        color = badgeColor,
-                        leadingIcon = badgeIcon
-                    )
-                }
                 AppIcon(
                     icon = AppIcons.ChevronDown,
                     contentDescription = stringResource(
@@ -458,28 +451,46 @@ private fun PatchCard(
                     modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
                 )
             }
-            if (!linkHint.isNullOrBlank() && onClick != null) {
-                Row(
-                    modifier = Modifier
-                        .heightIn(min = AppDimens.TouchTargetMin)
-                        .clip(AppShapes.Card)
-                        .semantics { role = Role.Button }
-                        .clickable(onClick = onClick)
-                        .then(if (inspectTag != null) Modifier.testTag(inspectTag) else Modifier),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+            if (hasBadge || hasInspect) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
                 ) {
-                    Text(
-                        text = linkHint,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    AppIcon(
-                        icon = AppIcons.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        size = AppDimens.IconSizeSmall
-                    )
+                    if (!badgeLabel.isNullOrBlank() && badgeColor != null) {
+                        AppStatusBadge(
+                            text = badgeLabel,
+                            color = badgeColor,
+                            leadingIcon = badgeIcon,
+                            modifier = Modifier
+                                .padding(end = AppDimens.Space8)
+                                .align(Alignment.CenterVertically)
+                        )
+                    }
+                    if (!linkHint.isNullOrBlank() && onClick != null) {
+                        Row(
+                            modifier = Modifier
+                                .heightIn(min = AppDimens.TouchTargetMin)
+                                .clip(AppShapes.Card)
+                                .semantics { role = Role.Button }
+                                .clickable(onClick = onClick)
+                                .then(if (inspectTag != null) Modifier.testTag(inspectTag) else Modifier),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                        ) {
+                            Text(
+                                text = linkHint,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            AppIcon(
+                                icon = AppIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    }
                 }
             }
         }

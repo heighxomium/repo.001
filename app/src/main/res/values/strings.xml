@@ -476,7 +476,10 @@
     <!-- Sits between the Google button and the credential fields; the two paths are alternatives. -->
     <string name="access_or_divider">or</string>
     <string name="access_email_placeholder">player@example.com</string>
-    <string name="access_password_hint">At least %1$d characters</string>
+    <plurals name="access_password_hint">
+        <item quantity="one">At least %1$d character</item>
+        <item quantity="other">At least %1$d characters</item>
+    </plurals>
     <string name="access_password_show">Show password</string>
     <string name="access_password_hide">Hide password</string>
     <string name="access_remember_me">Remember me</string>

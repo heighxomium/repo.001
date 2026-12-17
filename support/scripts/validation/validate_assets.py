@@ -1014,6 +1014,31 @@ check(hv.split("-")[0] == pv.split("-")[0],
 check(str(items_doc.get("version", "")).split("-")[0] == pv.split("-")[0],
       f"version mismatch: items.json '{items_doc.get('version')}' vs patch_notes.json '{pv}'")
 
+# Fallback patch-version parity with Models.kt (release builds carry no bundled JSON, so
+# Models.kt keeps compile-time fallbacks; fail here when patches/latest.json moves past them).
+kt_models = ROOT / "app" / "src" / "main" / "java" / "com" / "mlbb" / "plus" / "ui" / "model" / "Models.kt"
+if kt_models.is_file() and ASSETS == DEFAULT_ASSETS:
+    models_text = kt_models.read_text(encoding="utf-8")
+    m_patch = re.search(r'const val FALLBACK_PATCH_VERSION = "([^"]+)"', models_text)
+    check(m_patch is not None, "Models.kt is missing FALLBACK_PATCH_VERSION")
+    if m_patch is not None:
+        check(
+            m_patch.group(1) == pv.split("-")[0],
+            f"Models.kt FALLBACK_PATCH_VERSION '{m_patch.group(1)}' does not match "
+            f"patches/latest.json '{pv}'",
+        )
+    adv_raw = patch_doc.get("advancedServer")
+    adv_ver = str(adv_raw.get("version", "")).strip() if isinstance(adv_raw, dict) else ""
+    if adv_ver:
+        m_adv = re.search(r'const val FALLBACK_ADVANCED_PATCH_VERSION = "([^"]+)"', models_text)
+        check(m_adv is not None, "Models.kt is missing FALLBACK_ADVANCED_PATCH_VERSION")
+        if m_adv is not None:
+            check(
+                m_adv.group(1) == adv_ver.split("-")[0],
+                f"Models.kt FALLBACK_ADVANCED_PATCH_VERSION '{m_adv.group(1)}' does not match "
+                f"patches/latest.json advancedServer.version '{adv_ver}'",
+            )
+
 # Canonical tier vocabulary; must stay in step with build_hero_rankings.TIER_ORDER.
 RANKING_TIERS = ("S+", "S", "A", "B", "C")
 

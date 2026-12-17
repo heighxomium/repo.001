@@ -184,7 +184,16 @@ class PublishSafetyTests(unittest.TestCase):
 
     def test_setup_python_uses_one_major_version(self):
         versions = set(re.findall(r"actions/setup-python@(\S+)", workflow_text()))
-        self.assertEqual(versions, {"v7"})
+        self.assertEqual(len(versions), 1)
+        pinned = next(iter(versions))
+        self.assertRegex(pinned, r"^[0-9a-f]{40}$")
+
+    def test_every_external_action_is_sha_pinned(self):
+        for target in re.findall(r"^\s*(?:-\s*)?uses:\s*(\S+)", workflow_text(), re.M):
+            if target.startswith("./"):
+                continue
+            with self.subTest(target=target):
+                self.assertRegex(target, r"^[^@]+@[0-9a-f]{40}$")
 
 
 if __name__ == "__main__":

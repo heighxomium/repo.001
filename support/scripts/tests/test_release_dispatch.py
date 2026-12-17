@@ -232,15 +232,15 @@ class ToolchainSetupTests(unittest.TestCase):
     def test_the_shared_action_pins_the_sdk_and_caches_the_native_installs(self):
         self.assertTrue(ANDROID_SETUP_ACTION.is_file())
         action = ANDROID_SETUP_ACTION.read_text(encoding="utf-8")
-        self.assertIn("setup-java@v6", action)
-        self.assertIn("setup-android@v4", action)
-        self.assertIn("setup-gradle@v5", action)
+        self.assertIn("actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6", action)
+        self.assertIn("android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4", action)
+        self.assertIn("gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5", action)
         self.assertIn("platforms;android-37.0 build-tools;37.0.0", action)
         self.assertIn("ndk;27.2.12479018 cmake;3.22.1", action)
         self.assertIn("inputs.native_components == 'true'", action)
         # Only the native installs are cached (measured: saving the whole SDK root cost
         # ~10 minutes), and only for the native variant.
-        self.assertIn("actions/cache@v6", action)
+        self.assertIn("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6", action)
         self.assertIn("if: inputs.native_components == 'true'", action)
         self.assertIn("/usr/local/lib/android/sdk/ndk/27.2.12479018", action)
         self.assertIn("/usr/local/lib/android/sdk/cmake/3.22.1", action)

@@ -1448,6 +1448,44 @@ beside them. Nothing was removed, so no existing screen, string or test changed 
   but it widens access to anyone with a Google account; the policy decision is recorded in
   `setup.md` §7, the root `todo.md` and P1.03, and changing it is a migration, not a client change.
 
+### 2026-12-17 — autonomous `drafnir`-guided refactoring (Batches 1–4)
+
+Four small, behavior-preserving refactoring PRs (`#177`–`#180`) executed sequentially on
+`arena/f9892bfb-repo-001` following the `drafnir` `refactor-loop` workflow (scan, plan, atomic
+commits, static safety sweeps, PR CI, merge, post-merge monitoring) using the 15 skills fetched
+from `heighxomium/repo.cdn` (`820414b`).
+
+| Batch | PR | Merge commit (`main`) | Scope | PR CI (`Worker (Main)`) | Post-merge build & release |
+|---|---|---|---|---|---|
+| Batch 1 | [#177](https://github.com/heighxomium/repo.001/pull/177) | `a8b5208017588b7fbf8ef2079326b05ed309ebed` (`2026-12-17T08:10:54Z`) | 21 files, `+276/-146` (`6293025`, `7ff76b3`, `76b90e8`, `b40b84b`, `d3a99a5`) | `50006755218` `success` (prior attempt `50006261754` failed on nullable `AssetIcon.contentDescription`, fixed in `d3a99a5`) | `50007495972` `success` → `v.2026.1217.1090.50007495972` (`2026-12-17T08:15:32Z`) |
+| Batch 2 | [#178](https://github.com/heighxomium/repo.001/pull/178) | `3c34ed5359517db51e7d6e22f9a30e8026a96a18` (`2026-12-17T09:01:42Z`) | 18 files, `+31/-44` (`235d198`, `b6ea204`) | `50015219520` `success` (`changes` 5s, `assets` 59s, `ci` 4m1s) | `50016045079` `success` → `v.2026.1217.1092.50016045079` (`2026-12-17T09:06:23Z`) |
+| Batch 3 | [#179](https://github.com/heighxomium/repo.001/pull/179) | `6a894a113dd9ced8808564f2624bab0f03743b21` (`2026-12-17T09:06:27Z`) | 10 files, `+88/-43` (`08a1a64`, `de6932b`) | `50016174242` `success` (`changes` 7s, `assets` 1m1s, `ci` 3m28s) | `50016884657` `success` → `v.2026.1217.1094.50016884657` (`2026-12-17T09:10:54Z`) |
+| Batch 4 | [#180](https://github.com/heighxomium/repo.001/pull/180) | `af2a8b3497afe05fe2162051f333c8d41655023c` (`2026-12-17T09:12:54Z`) | 8 files, `+1164/-1042` (`cac6de6`, `3064bef`, `5de243d`, `3d9428e`) | `50017065810` `success` (`changes` 5s, `assets` 1m6s, `ci` 4m48s) | `50018041852` `success` → `v.2026.1217.1096.50018041852` (`2026-12-17T09:18:14Z`) |
+
+- **Batch 1 (PR #177) — concurrency, locale, Compose perf, a11y & strings:**
+  - `6293025`: fixed `DatasetUpdateController` start race and `DownloadLogStore` newline corruption.
+  - `7ff76b3`: formatted percentages, scores, and traces with `Locale.ROOT`; memoized `PatchNotes` meta summary.
+  - `76b90e8`: added `LazyList` keys/`contentType`, hoisted skill `Regex`, and persisted expanded hero builds across recreation.
+  - `b40b84b`: accessibility improvements, reused `IconTile` and color tokens, and extracted UI strings into `strings.xml` (439 unique entries after Batch 1).
+  - `d3a99a5`: allowed nullable `contentDescription` on `AssetIcon` (fixing CI `50006261754` at `ItemDetailSections.kt:186`) and suppressed decorative fallback semantics.
+- **Batch 2 (PR #178) — unused imports, remaining `Locale.ROOT`, `Lazy*` `contentType` & widget a11y:**
+  - `235d198`: removed 23 unused imports (`SettingsSections.kt` 15, `WidgetLayout.kt` 4, `EnemySpellTracker.kt` 1, `ItemDetailScreen.kt` 1, `PrivateDatasetInstaller.kt` 1, `DatasetSessionManager.kt` 1) and added `Locale.ROOT` to the remaining 5 `.format(` sites (`GuideModel.kt:42`, `IntegritySignals.kt:49`, `GoogleSignInNonce.kt:33`, `PrivateDatasetContract.kt:78`, `PrivateDatasetInstaller.kt:285`).
+  - `b6ea204`: added `contentType` to 12 keyed `Lazy*` `items()` blocks (`HeroDetailSections.kt`, `HeroesScreen.kt`, `ItemsScreen.kt`, `HomeSections.kt`, `ItemDetailScreen.kt` ×8) and `role = Role.Button` to 4 floating-widget `.clickable()` sites (`FloatingGuide.kt`, `GuideControls.kt`, `MiniSpellCluster.kt`, `OverlayWidgets.kt`).
+- **Batch 3 (PR #179) — theme token consolidation & section-header extraction:**
+  - `08a1a64`: added `AppColorTokens.InkOnGold` (`0xFF171717`) in `Color.kt` (reused by `AppDarkColorScheme` and `MLBBPlusTheme` dynamic dark scheme) and moved `TrackerSurfaceCooling` (`0x663A2E0D`) into `MLBBPlusColors.TrackerCooling`. Retained `SupabaseGreen` (`AccessGateScreen.kt`) as an explicitly documented third-party brand mark.
+  - `de6932b`: extracted 39 hardcoded section headers and patch card titles into `app/src/main/res/values/strings.xml` (`478` unique entries, 0 duplicates, 0 missing refs) across `HeroDetailScreen.kt` (9), `HeroDetailSections.kt` (1), `ItemDetailScreen.kt` (15, incl. two `STATS` headers and `UNIQUE PASSIVE`/`ACTIVE SKILL` fallbacks), `ItemDetailSections.kt` (1), `PatchNotesScreen.kt` (11), and `HeroesListSections.kt` (2), using `Locale.ROOT` on `.uppercase(Locale.ROOT)`. Preserved test contracts (`"Roam Guide"`, `"BUILDS INTO"`, `"BUILT BY • MID LANE"`).
+- **Batch 4 (PR #180) — structural decomposition (zero behavior change):**
+  - `cac6de6`: split `HomeSections.kt` (`1,092` → `544` lines) into `HomeSections.kt`, `HomeBriefingSection.kt` (`348` lines), and `HomeExploreSection.kt` (`271` lines).
+  - `3064bef`: split `AccessGateScreen.kt` (`958` → `621` lines) into `AccessGateScreen.kt` and `AccessGateSections.kt` (`381` lines); made shared `BrandBadgeSize`, `BrandMarkSize`, and `SupabaseGreen` `internal`.
+  - `5de243d`: restored `getValue`/`setValue` delegate imports in `HomeBriefingSection.kt` and split tolerant `org.json` extension helpers out of `JsonLoader.kt` (`779` → `628` lines) into `JsonParsingHelpers.kt` (`157` lines).
+  - `3d9428e`: dropped the unused `androidx.compose.foundation.border` import from `AccessGateScreen.kt` and updated `support/docs/main/structure.md` for all 4 new files (`test_docs_layout`: 4 tests OK).
+- **Verified clean invariants across the Kotlin codebase:** 0 `!!`, `GlobalScope`, `runBlocking`, `Thread.sleep`, `TODO`/`FIXME`, HTTP URLs, insecure WebView/TLS/file-mode flags, empty `catch` blocks, non-top-level `Regex(`, empty `contentDescription = ""`, or bare `.format(` calls; all `Log.*` routed through `Diag`; `AssetImage` blocks unsafe paths/schemes; `DatasetAuthClient` enforces HTTPS-only, no redirects, and 64 KB cap.
+- **Unchanged / deferred (not acted on in Batches 1–4):**
+  - Pre-existing CI warnings (identical on PRs `#177`–`#180`): unlocated `Modifier parameter should be the first optional parameter` (`ci: .github#241`), `enableOnBackInvokedCallback` API 33 vs `minSdk 29` (`.github#174`), `targetSdk` advisory (`.github#152`), and 7 dependency version notices (`coil-compose` 3.7.0, Kotlin 2.5.0, `compose-bom` 2026.12.00, `core-ktx` 1.20.0, AGP 9.5.3, Gradle 9.9.4).
+  - Every post-merge `build` job logged `SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; skipping the dataset publish` (`.github#34`); release page APK publication is unaffected.
+  - Remaining files still over 500 lines (`OverlayWidgets.kt`, `BackgroundStartSettings.kt`, `DatasetStore.kt`, `ItemDetailScreen.kt`, `KnowledgeBaseScreen.kt`, `AppComponents.kt`, `Models.kt`, `AcademyComponents.kt`, `DatasetSessionManager.kt`, `JetOverlay.kt`, `SettingsSubScreens.kt`, plus `HeroDetailScreen.kt` and the trimmed `HomeSections.kt`/`AccessGateScreen.kt`/`JsonLoader.kt`) were left intact as future candidates.
+  - On-device/emulator visual rendering of PRs `#176`–`#180` was not exercised in the headless sandbox; open ops items stay tracked in [`todo.md`](todo.md).
+
 ## 2. Worth noting
 
 - **Image normalisation at build time (wsrv.nl).** Investigated as a way to normalise portrait sizes and formats before bundling; dropped — the bundled WebP set is already uniform and a build-time service adds a network dependency to the asset pipeline for no visible gain.

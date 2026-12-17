@@ -46,6 +46,8 @@ import com.mlbb.plus.ui.model.HeroPick
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Briefing, loadout grid, and recommended-picks sections split from `HomeSections.kt` (Batch 4A). */
 /** WIN / AVOID as icon + label + text — colour is one signal, not a container, a fill and a tint. */

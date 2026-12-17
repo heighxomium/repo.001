@@ -83,6 +83,7 @@ import com.mlbb.plus.ui.icons.AppIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.semantics.Role
+import java.util.Locale
 
 internal val GuideBackground = MLBBPlusColors.GithubBg.copy(alpha = 0.42f)
 internal val GuideSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
@@ -143,7 +144,7 @@ fun RoamGuideWidget(
 
     // GuideFile values are from the service's captured repository snapshot; no widget asset reads.
     val guideFor: (String) -> GuideFile? = { r -> guideFiles.entries.firstOrNull { it.key.equals(r, ignoreCase = true) }?.value }
-    val guideAssets = remember(guideFiles) { guideFiles.keys.map { it.lowercase() }.toSet() }
+    val guideAssets = remember(guideFiles) { guideFiles.keys.map { it.lowercase(Locale.ROOT) }.toSet() }
     // The launcher's role/type is only the START state; the in-widget selector changes it afterwards.
     val startRole = if (role in RoleTypes.roles) role else "Roam"
     var activeRole by remember { mutableStateOf(startRole) }
@@ -431,7 +432,7 @@ fun RoamGuideWidget(
                     ) {
                         if (menuStage == 1) {
                             RoleTypes.roles.forEach { r ->
-                                val hasFile = r.lowercase() in guideAssets
+                                val hasFile = r.lowercase(Locale.ROOT) in guideAssets
                                 DropdownMenuItem(
                                     text = {
                                         Row(
@@ -675,5 +676,5 @@ private fun roleLetter(role: String): String = when (role) {
     "Mid" -> "M"
     "Gold" -> "G"
     "EXP" -> "E"
-    else -> role.take(1).uppercase()
+    else -> role.take(1).uppercase(Locale.ROOT)
 }

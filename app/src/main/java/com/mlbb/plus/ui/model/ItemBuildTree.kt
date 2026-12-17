@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import java.util.Locale
+
 /**
  * One node of an item's recipe tree as the Build Path tab renders it: the component,
  * how many of it the parent needs, whether that count is verified, and its own
@@ -153,7 +155,7 @@ object ItemBuildTree {
         for (raw in rawNames) {
             val name = raw.trim()
             if (name.isEmpty()) continue
-            val key = name.lowercase()
+            val key = name.lowercase(Locale.ROOT)
             val existing = grouped[key]
             grouped[key] = if (existing == null) name to 1 else existing.first to existing.second + 1
         }

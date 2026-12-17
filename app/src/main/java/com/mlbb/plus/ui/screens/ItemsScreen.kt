@@ -51,6 +51,7 @@ import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import java.util.Locale
 
 /**
  * `label` is the full name shown in the sort menu; `shortLabel` is what the sort button itself shows,
@@ -105,11 +106,11 @@ fun ItemsScreen(
     val builtCount = remember(activeItems, academy) { activeItems.count { academy.buildsUsing(it.id).isNotEmpty() } }
 
     val filtered = remember(query, selectedCat, builtOnly, sort, activeItems, academy) {
-        val q = query.trim().lowercase()
+        val q = query.trim().lowercase(Locale.ROOT)
         val base = activeItems.filter { item ->
             val matchesQuery = q.isBlank() ||
-                item.name.lowercase().contains(q) ||
-                item.category.lowercase().contains(q)
+                item.name.lowercase(Locale.ROOT).contains(q) ||
+                item.category.lowercase(Locale.ROOT).contains(q)
             val matchesCat = selectedCat == "All" ||
                 item.category.equals(selectedCat, ignoreCase = true)
             val matchesBuilt = !builtOnly || academy.buildsUsing(item.id).isNotEmpty()
@@ -221,7 +222,7 @@ fun ItemsScreen(
                         },
                         modifier = Modifier
                             .heightIn(min = AppDimens.TouchTargetMin)
-                            .testTag("item_category_chip_${cat.lowercase()}"),
+                            .testTag("item_category_chip_${cat.lowercase(Locale.ROOT)}"),
                         colors = appFilterChipColors(),
                         border = appFilterChipBorder(selected)
                     )

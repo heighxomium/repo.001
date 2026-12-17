@@ -54,6 +54,7 @@ import com.mlbb.plus.ui.model.TierBand
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import java.util.Locale
 
 private enum class HeroSort(@StringRes val labelRes: Int) {
     RECOMMENDED(R.string.hero_sort_recommended),
@@ -242,7 +243,7 @@ fun HeroesScreen(
                         label = { Text(role, style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier
                             .heightIn(min = AppDimens.TouchTargetMin)
-                            .testTag("hero_role_chip_${role.lowercase()}"),
+                            .testTag("hero_role_chip_${role.lowercase(Locale.ROOT)}"),
                         colors = appFilterChipColors(),
                         border = appFilterChipBorder(selected)
                     )

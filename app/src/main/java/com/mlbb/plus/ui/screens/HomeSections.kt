@@ -50,6 +50,7 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import java.util.Locale
 
 /**
  * Feature-private sections of the Home screen, split out of `HomeScreen.kt`.
@@ -479,7 +480,7 @@ private fun HomePlanEmpty(selectedRole: String) {
             )
             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                 Text(
-                    text = stringResource(R.string.home_empty_title, selectedRole.lowercase()),
+                    text = stringResource(R.string.home_empty_title, selectedRole.lowercase(Locale.ROOT)),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )

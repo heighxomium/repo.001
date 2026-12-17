@@ -12,7 +12,7 @@ internal const val URGENT_SECONDS = 10         // objective turns gold/red + wak
 internal const val GAME_CLOCK_MAX_SECONDS = 18 * 60  // the overlay timer stops at 18:00
 
 // Role -> display/log label only; guide data itself comes from the repository snapshot.
-internal fun guideAssetFor(role: String): String = "${role.lowercase()}_guide.json"
+internal fun guideAssetFor(role: String): String = "${role.lowercase(Locale.ROOT)}_guide.json"
 
 // Launcher passes the guide TYPE ID; older launches may still carry the visible short label.
 internal fun defaultPlanId(guide: GuideFile?, roleType: String): String =

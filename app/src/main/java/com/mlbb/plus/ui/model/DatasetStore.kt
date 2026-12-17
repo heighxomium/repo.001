@@ -9,6 +9,7 @@ import java.io.FileNotFoundException
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.time.LocalDate
 import java.util.UUID
@@ -272,7 +273,7 @@ object DatasetStore {
     }
 
     private fun normalizeEntityName(value: String): String =
-        value.trim().lowercase()
+        value.trim().lowercase(Locale.ROOT)
             .replace(POSSESSIVE_REGEX) { match -> match.groupValues[1] }
             .filter(Char::isLetterOrDigit)
 

@@ -118,6 +118,54 @@ class SessionPersistenceTest {
         assertTrue("a reset link must not adopt a session on its own", store.saved.isEmpty())
     }
 
+    @Test
+    fun signOutClearsTheStoredSession() {
+        val store = RecordingStore(previouslyStored = storedSession())
+        val manager = newManager(store)
+
+        manager.signOut()
+
+        assertEquals(AuthUiState.SignedOut, manager.authState.value)
+        awaitUntil { store.clears.isNotEmpty() }
+        assertNull(store.load())
+    }
+
+    @Test
+    fun confirmedAccountDeletionReportsCleanErase() {
+        val store = RecordingStore()
+        val auth = FakeAuth(deletionResult = DeletionResult.Deleted)
+        var erased = false
+        val manager = newManager(store, auth, eraseLocalData = { erased = true })
+
+        manager.signIn("player@example.test", "secret123", remember = true)
+        awaitUntil { manager.authState.value == AuthUiState.AwaitingApproval }
+        manager.deleteAccount()
+        awaitUntil { manager.accountState.value == AccountUiState.Deleted }
+
+        assertTrue(erased)
+        assertEquals(AuthUiState.SignedOut, manager.authState.value)
+        assertNull(store.load())
+    }
+
+    @Test
+    fun confirmedAccountDeletionReportsLocalCleanupFailure() {
+        val store = RecordingStore()
+        val auth = FakeAuth(deletionResult = DeletionResult.Deleted)
+        val manager = newManager(
+            store,
+            auth,
+            eraseLocalData = { throw java.io.IOException("disk full") }
+        )
+
+        manager.signIn("player@example.test", "secret123", remember = true)
+        awaitUntil { manager.authState.value == AuthUiState.AwaitingApproval }
+        manager.deleteAccount()
+        awaitUntil { manager.accountState.value == AccountUiState.DeletedLocalCleanupFailed }
+
+        assertEquals(AuthUiState.SignedOut, manager.authState.value)
+        assertNull(store.load())
+    }
+
     // ---------------------------------------------------------------------------------------
     // Fixtures. The store is an interface so these tests can supply one; production is
     // SecureSessionStore, which needs the Android Keystore and a Context.
@@ -125,7 +173,8 @@ class SessionPersistenceTest {
 
     private fun newManager(
         store: SessionStore,
-        auth: DatasetAuthService = FakeAuth()
+        auth: DatasetAuthService = FakeAuth(),
+        eraseLocalData: () -> Unit = {}
     ): DatasetSessionManager {
         // A long recheck interval keeps the periodic loop out of the way: what is under test is
         // the write on adopt(), not the cadence of the checks.
@@ -135,7 +184,8 @@ class SessionPersistenceTest {
             store = store,
             auth = auth,
             api = UnavailableApi(),
-            coordinator = coordinator
+            coordinator = coordinator,
+            eraseLocalData = eraseLocalData
         )
     }
 
@@ -166,7 +216,10 @@ class SessionPersistenceTest {
         }
     }
 
-    private class FakeAuth(private val expiresInSeconds: Long = 3_600) : DatasetAuthService {
+    private class FakeAuth(
+        private val expiresInSeconds: Long = 3_600,
+        private val deletionResult: DeletionResult = DeletionResult.Unavailable
+    ) : DatasetAuthService {
         val refreshCount = java.util.concurrent.atomic.AtomicInteger()
 
         private fun session() = AuthSession(
@@ -194,7 +247,7 @@ class SessionPersistenceTest {
         override fun setPassword(accessToken: String, newPassword: String): AuthResult =
             AuthResult.Accepted
 
-        override fun deleteAccount(accessToken: String): DeletionResult = DeletionResult.Unavailable
+        override fun deleteAccount(accessToken: String): DeletionResult = deletionResult
     }
 
     /** Never approves anything, so no test depends on an access answer. */

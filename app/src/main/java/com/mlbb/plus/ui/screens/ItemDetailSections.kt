@@ -47,6 +47,7 @@ import com.mlbb.plus.ui.model.HeroLaneBuildSummary
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import java.util.Locale
 
 /**
  * Feature-private sections of the Item Detail screen, split out of `ItemDetailScreen.kt`.
@@ -65,8 +66,9 @@ internal fun HeroBuildTile(summary: HeroLaneBuildSummary, onClick: () -> Unit) {
     val buildCount = summary.builds.size
     val spokenRate = winRate?.let { ", weighted win rate ${percentText(it)}" }.orEmpty()
     // The singular form is its own resource, not a suffix glued on (P3.06).
-    val usageDescription = stringResource(
-        if (buildCount == 1) R.string.a11y_hero_usage_one else R.string.a11y_hero_usage,
+    val usageDescription = pluralStringResource(
+        R.plurals.a11y_hero_usage,
+        buildCount,
         hero.name,
         buildCount,
         spokenRate
@@ -180,7 +182,7 @@ internal fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
                         // every row in this card uses the same family tint.
                         AssetIcon(
                             path = path,
-                            initial = label.firstOrNull()?.uppercase() ?: "?",
+                            initial = label.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(AppDimens.IconSize),
                             contentDescription = null,

@@ -40,6 +40,7 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import java.util.Locale
 
 /**
  * Feature-private sections of the Settings screen, split out of `SettingsScreen.kt`.
@@ -206,7 +207,7 @@ internal fun DataFilesSection(
                     val g = dataSnapshot.guides[role]
                     if (g == null) {
                         DataRow(
-                            name = "${role.lowercase()}_guide.json",
+                            name = "${role.lowercase(Locale.ROOT)}_guide.json",
                             detail = "Not found or invalid — overlay runs without a guide",
                             status = "MISSING",
                             color = MaterialTheme.colorScheme.error
@@ -252,10 +253,10 @@ internal fun DataFilesSection(
                     }
                     .distinct()
                     .sorted()
-                val knownItemNames = dataSnapshot.items.map { it.name.trim().lowercase() }.toSet()
+                val knownItemNames = dataSnapshot.items.map { it.name.trim().lowercase(Locale.ROOT) }.toSet()
                 val missingItems = dataSnapshot.guides.values
                     .flatMap { guide -> guide.types.flatMap { it.coreItems } }
-                    .filter { it.trim().lowercase() !in knownItemNames }
+                    .filter { it.trim().lowercase(Locale.ROOT) !in knownItemNames }
                     .distinct()
                     .sorted()
                 if (missingPicks.isNotEmpty()) {
@@ -415,6 +416,16 @@ internal fun DeleteAccountCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.colors.success,
                 modifier = Modifier.padding(top = AppDimens.Space8)
+            )
+        }
+        if (account is AccountUiState.DeletedLocalCleanupFailed) {
+            Text(
+                text = stringResource(R.string.settings_delete_account_done_cleanup_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.colors.warning,
+                modifier = Modifier
+                    .padding(top = AppDimens.Space8)
+                    .testTag("settings_delete_account_cleanup_warning")
             )
         }
     }

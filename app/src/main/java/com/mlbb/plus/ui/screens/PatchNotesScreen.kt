@@ -56,6 +56,7 @@ import com.mlbb.plus.ui.model.PatchNotesFile
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import java.util.Locale
 
 private enum class PatchTab(@StringRes val labelRes: Int) {
     CURRENT(R.string.patch_tab_current),
@@ -66,7 +67,7 @@ private enum class PatchTab(@StringRes val labelRes: Int) {
 @Composable
 internal fun patchBadgeColor(type: String): Color {
     val ext = AppTheme.colors
-    return when (type.trim().lowercase()) {
+    return when (type.trim().lowercase(Locale.ROOT)) {
         "buff" -> ext.patchBuff
         "nerf" -> ext.patchNerf
         "revamp" -> ext.patchRevamp
@@ -76,7 +77,7 @@ internal fun patchBadgeColor(type: String): Color {
     }
 }
 
-private fun patchBadgeIcon(type: String): ImageVector = when (type.trim().lowercase()) {
+private fun patchBadgeIcon(type: String): ImageVector = when (type.trim().lowercase(Locale.ROOT)) {
     "buff" -> AppIcons.ArrowTrendUp
     "nerf" -> AppIcons.ArrowTrendDown
     "revamp" -> AppIcons.WandMagicSparkles
@@ -179,7 +180,7 @@ private fun PatchNotesContent(
                                 selected = tab == t,
                                 onClick = { requested = t },
                                 text = { Text(stringResource(t.labelRes), style = MaterialTheme.typography.labelLarge) },
-                                modifier = Modifier.testTag("patch_tab_${t.name.lowercase()}")
+                                modifier = Modifier.testTag("patch_tab_${t.name.lowercase(Locale.ROOT)}")
                             )
                         }
                     }
@@ -237,7 +238,7 @@ private fun PatchNotesContent(
             if (data.heroChanges.isNotEmpty()) {
                 SectionHeader(title = stringResource(R.string.patch_section_hero_changes, data.heroChanges.size))
                 data.heroChanges.forEach { ch ->
-                    val typeLabel = ch.type.trim().uppercase().ifBlank { "CHANGE" }
+                    val typeLabel = ch.type.trim().uppercase(Locale.ROOT).ifBlank { "CHANGE" }
                     val known = heroesById[ch.heroId]
                     val body = buildString {
                         if (ch.title.isNotBlank() && !ch.title.trim().equals(ch.type.trim(), ignoreCase = true)) {
@@ -278,7 +279,7 @@ private fun PatchNotesContent(
             if (data.itemChanges.isNotEmpty()) {
                 SectionHeader(title = stringResource(R.string.patch_section_item_changes, data.itemChanges.size))
                 data.itemChanges.forEach { ic ->
-                    val typeLabel = ic.type.trim().uppercase().ifBlank { "CHANGE" }
+                    val typeLabel = ic.type.trim().uppercase(Locale.ROOT).ifBlank { "CHANGE" }
                     val known = itemsById[ic.itemId]
                     val body = if (ic.changes.isNotEmpty()) {
                         ic.changes.joinToString("\n• ", prefix = "• ")

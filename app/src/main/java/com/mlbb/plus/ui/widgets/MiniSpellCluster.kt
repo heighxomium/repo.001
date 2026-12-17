@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.icons.AppIcon
 import androidx.compose.ui.semantics.Role
+import java.util.Locale
 
 /**
  * Mini mode's whole widget: the five enemy lanes as 44 dp circles at the points of a pentagon, each
@@ -147,7 +148,7 @@ internal fun MiniSpellCluster(
                         .semantics {
                             contentDescription = laneSpellDescription(lane, spell.name, remaining)
                         }
-                        .testTag("overlay_mini_lane_${lane.lowercase()}"),
+                        .testTag("overlay_mini_lane_${lane.lowercase(Locale.ROOT)}"),
                     contentAlignment = Alignment.Center
                 ) {
                     // Two lines rather than one swap: the lane's name stays put while the slot above

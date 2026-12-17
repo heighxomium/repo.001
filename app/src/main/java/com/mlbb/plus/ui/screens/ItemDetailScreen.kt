@@ -245,7 +245,7 @@ fun ItemDetailScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     },
-                                    modifier = Modifier.testTag("item_tab_${tab.name.lowercase()}")
+                                    modifier = Modifier.testTag("item_tab_${tab.name.lowercase(Locale.ROOT)}")
                                 )
                             }
                         }

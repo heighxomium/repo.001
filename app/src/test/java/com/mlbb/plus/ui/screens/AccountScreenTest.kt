@@ -177,6 +177,14 @@ class AccountScreenTest {
     }
 
     @Test
+    fun aLocalCleanupFailureAfterDeletionIsReportedTruthfully() {
+        setScreen(account = AccountUiState.DeletedLocalCleanupFailed)
+        composeRule.onNodeWithTag("settings_delete_account_cleanup_warning").assertExists()
+        composeRule.onNodeWithText("could not be removed", substring = true, useUnmergedTree = true)
+            .assertExists()
+    }
+
+    @Test
     fun aRecoveryFailureIsNotShownOnTheAccountScreen() {
         // Recovery is explained on the sign-in gate; this screen must not guess at it.
         setScreen(account = AccountUiState.Failed(AccountFailure.RECOVERY_UNAVAILABLE))

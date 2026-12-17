@@ -70,14 +70,15 @@ app/
                                 handed to the handler it replaced
         Diagnostics.kt          the bounded clipboard blob a bug report is made of (version, device,
                                 integrity verdict, download log, last crash)
-        components/             AppComponents, UiKit, LaneIcon (shared lane emblem + key normalization),
+        components/             AppComponents, ExplorerControls, UiKit, LaneIcon (shared lane emblem + key normalization),
+        state/                  AccessUiState (DatasetAccessUiState, AccountUiState, AccountFailure, AccountNotice, AccountActions),
+                                CredentialValidation (shared email/password predicates)
         screens/                Home (+ HomeSections, HomeBriefingSection, HomeExploreSection, HomeTimelineSection), Heroes, HeroDetail, Items, ItemDetail, PatchNotes (+ PatchNotesFormatting, PatchNotesSections, PatchNotesMetaSections), Settings, AccessGate (+ AccessGateSections),
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
                                 HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its
                                 feature-private rows, tiles, cards and sheets
         widgets/                FloatingGuide, JetOverlay, OverlayWidgets, EnemySpellTracker, MiniSpellCluster,
                                 LaneRing, GuideModel, GuideControls, ScreenProfiles, WidgetLayout
-        components/             AppComponents.kt, UiKit.kt
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens
     res/                        launcher icons, themes (day/night), strings, backup/data-extraction rules

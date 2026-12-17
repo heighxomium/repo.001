@@ -61,14 +61,14 @@ import com.mlbb.plus.ui.components.appHairlineColor
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.model.access.AccountActions
-import com.mlbb.plus.ui.model.access.AccountNotice
-import com.mlbb.plus.ui.model.access.AccountUiState
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
-import com.mlbb.plus.ui.model.access.MIN_PASSWORD_LENGTH
-import com.mlbb.plus.ui.model.access.reportedByRecovery
-import com.mlbb.plus.ui.model.access.validCredentials
-import com.mlbb.plus.ui.model.access.validEmail
+import com.mlbb.plus.ui.state.AccountActions
+import com.mlbb.plus.ui.state.AccountNotice
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
+import com.mlbb.plus.ui.state.MIN_PASSWORD_LENGTH
+import com.mlbb.plus.ui.state.reportedByRecovery
+import com.mlbb.plus.ui.state.validCredentials
+import com.mlbb.plus.ui.state.validEmail
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 

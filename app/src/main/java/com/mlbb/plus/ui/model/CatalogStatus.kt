@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
+
 /** Publication state of a hero record, derived from the merged row's `status` text. */
 enum class HeroStatusKind { LIVE, ADVANCED_SERVER_ONLY, UNRECOGNISED }
 
@@ -11,6 +13,7 @@ enum class HeroStatusKind { LIVE, ADVANCED_SERVER_ONLY, UNRECOGNISED }
  * unrecognised value therefore stays live *and* stays visible as [HeroStatusKind.UNRECOGNISED]
  * rather than being silently coerced into a band nobody published.
  */
+@Immutable
 data class HeroStatus(val raw: String) {
     val kind: HeroStatusKind
         get() = when (raw) {
@@ -45,6 +48,7 @@ enum class ItemStatusKind { ACTIVE, RETIRED, UNRECOGNISED }
  * [raw] is preserved for diagnostics and an unrecognised value is *not* treated as available —
  * showing an item the dataset never published as active would be a fabricated catalogue entry.
  */
+@Immutable
 data class ItemStatus(val raw: String) {
     val kind: ItemStatusKind
         get() = when (raw) {

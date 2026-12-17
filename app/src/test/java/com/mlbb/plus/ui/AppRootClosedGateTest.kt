@@ -10,7 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.asAppStateProvider
 import com.mlbb.plus.ui.model.loadBundledSnapshot
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppTab
 import com.mlbb.plus.ui.screens.AccessGateTags
 import com.mlbb.plus.ui.viewmodel.AppViewModel

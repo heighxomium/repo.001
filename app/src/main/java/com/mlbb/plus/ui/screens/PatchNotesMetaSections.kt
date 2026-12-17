@@ -432,9 +432,9 @@ private fun MetaHeroPill(hero: Hero, onClick: () -> Unit) {
 @Composable
 internal fun PatchEmptyStateCard(
     message: String,
+    modifier: Modifier = Modifier,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onAction: (() -> Unit)? = null
 ) {
     AppCard(modifier = modifier) {
         Text(

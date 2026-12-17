@@ -33,9 +33,9 @@ import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.RoleTypes
-import com.mlbb.plus.ui.model.access.AccountActions
-import com.mlbb.plus.ui.model.access.AccountUiState
-import com.mlbb.plus.ui.model.access.reportedByDeletion
+import com.mlbb.plus.ui.state.AccountActions
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.reportedByDeletion
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 import com.mlbb.plus.ui.icons.AppIcon

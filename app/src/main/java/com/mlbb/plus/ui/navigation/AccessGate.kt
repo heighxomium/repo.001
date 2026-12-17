@@ -1,6 +1,6 @@
 package com.mlbb.plus.ui.navigation
 
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 
 /**
  * Which destinations show dataset-derived content (contract §8.3).

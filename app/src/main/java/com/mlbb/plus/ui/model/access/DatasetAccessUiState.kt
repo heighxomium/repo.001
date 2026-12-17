@@ -1,58 +1,6 @@
 package com.mlbb.plus.ui.model.access
 
-import androidx.annotation.StringRes
-import com.mlbb.plus.R
-
-/**
- * The single state the UI renders for access (contract §8.2).
- *
- * It merges what the coordinator knows (is there a verified, unexpired approval?) with what the
- * session manager knows (is anyone signed in, and is a sign-in in progress?). Keeping one merged
- * value is what prevents the classic bug where the nav graph thinks you are signed in while the
- * access state says otherwise: both screens and the shell read this.
- *
- * [revoked] marks a fresh, explicit server revocation. Only that value may trigger the
- * destructive deletion of downloaded data, and only the session layer acts on it.
- */
-internal data class DatasetAccessUiState(
-    val phase: Phase,
-    val signedIn: Boolean,
-    /** Resource id of the auth failure to show, or null. The UI resolves it (P3.06). */
-    @StringRes val authMessageRes: Int? = null,
-    val authWorking: Boolean = false,
-    val revoked: Boolean = false
-) {
-    enum class Phase {
-        /** Locked: no session. */
-        SIGNED_OUT,
-        /** Locked: someone is signed in and the server has not been asked yet. */
-        CHECKING,
-        /** Unlocked: a fresh server approval for this session. */
-        APPROVED,
-        /** Locked: the server said this account may not have the data. */
-        DENIED,
-        /** Locked: Auth, the database or the network could not answer. Never a revocation. */
-        UNAVAILABLE
-    }
-
-    val permitsProtectedContent: Boolean get() = phase == Phase.APPROVED
-
-    val requiresSignIn: Boolean get() = phase == Phase.SIGNED_OUT || !signedIn
-
-    /**
-     * The short label for this phase. One mapping for every surface that names a phase (the gate's
-     * badge and the diagnostics report), so two screens cannot describe the same state differently.
-     */
-    @get:StringRes
-    val labelRes: Int
-        get() = when (phase) {
-            Phase.SIGNED_OUT -> R.string.access_state_signed_out
-            Phase.CHECKING -> R.string.access_state_checking
-            Phase.APPROVED -> R.string.access_state_approved
-            Phase.DENIED -> R.string.access_state_denied
-            Phase.UNAVAILABLE -> R.string.access_state_unavailable
-        }
-}
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 
 /**
  * Merge the coordinator's authoritative state with the session/auth flow into the UI value.

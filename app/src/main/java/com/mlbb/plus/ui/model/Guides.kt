@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.mlbb.plus.Diag
 import org.json.JSONArray
@@ -15,9 +16,11 @@ import java.util.Locale
 // HeroPick/GuideType names are shared by every consumer; do not add a parallel widget parser.
 // ============================================================
 
+@Immutable
 data class GuideSpell(val name: String, val cooldownSeconds: Int, val note: String = "")
 
 /** Blessing (roam), Retribution type (jungle) or Emblem entry (mid / gold / exp). */
+@Immutable
 data class GuideBuff(
     val id: String = "",
     val name: String = "",
@@ -28,8 +31,10 @@ data class GuideBuff(
     val unlock: String = ""
 )
 
+@Immutable
 data class GuideNote(val title: String, val text: String)
 
+@Immutable
 data class HeroPick(
     val name: String,
     val archetype: String = "",
@@ -38,6 +43,7 @@ data class HeroPick(
     val heroId: Int? = null
 )
 
+@Immutable
 data class GuideTimelineStep(
     val startSeconds: Int = 0,
     val endSeconds: Int = 0,
@@ -54,6 +60,7 @@ data class GuideTimelineStep(
     val objectiveTrade: String = ""
 )
 
+@Immutable
 data class GuideObjectiveTemplates(
     val turtleContest: String = "",
     val turtleTrade: String = "",
@@ -61,6 +68,7 @@ data class GuideObjectiveTemplates(
     val lordTrade: String = ""
 )
 
+@Immutable
 data class GuideObjectiveTimers(
     val turtleFirst: Int = 120,
     val turtleRespawn: Int = 120,
@@ -80,6 +88,7 @@ data class GuideObjectiveTimers(
     val lordEvolveAt: Int = 1080
 )
 
+@Immutable
 data class GuideType(
     val id: String,
     val label: String,
@@ -105,6 +114,7 @@ data class GuideType(
     val shortLabel: String get() = label.substringBefore(" - ").trim().ifBlank { id }
 }
 
+@Immutable
 data class GuideFile(
     val role: String,
     val assetName: String,
@@ -131,9 +141,11 @@ data class GuideFile(
 }
 
 /** "This hero is a pick in <role> guide, <type>". */
+@Immutable
 data class HeroGuideRef(val role: String, val typeId: String, val typeLabel: String, val note: String)
 
 /** "This item is a core item in <role> guide, <type>". */
+@Immutable
 data class ItemGuideRef(val role: String, val typeId: String, val typeLabel: String)
 
 // ---------- loader ----------

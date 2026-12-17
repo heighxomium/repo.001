@@ -28,9 +28,9 @@ import com.mlbb.plus.ui.model.DatasetUpdateState
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
-import com.mlbb.plus.ui.model.access.AccountActions
-import com.mlbb.plus.ui.model.access.AccountUiState
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.AccountActions
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.screens.AccessGate
 import com.mlbb.plus.ui.screens.LockedDestination
 import com.mlbb.plus.ui.screens.HeroDetailScreen

@@ -12,10 +12,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.model.access.AccountActions
-import com.mlbb.plus.ui.model.access.AccountNotice
-import com.mlbb.plus.ui.model.access.AccountUiState
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.AccountActions
+import com.mlbb.plus.ui.state.AccountNotice
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -275,7 +275,7 @@ class AccessGateTest {
     fun aRecoveryFailureIsExplainedOnTheGate() {
         setGate(
             signedOut,
-            account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.RECOVERY_UNAVAILABLE)
+            account = AccountUiState.Failed(com.mlbb.plus.ui.state.AccountFailure.RECOVERY_UNAVAILABLE)
         )
         composeRule.onNodeWithText("Could not send the reset link", substring = true, useUnmergedTree = true)
             .assertExists()
@@ -357,7 +357,7 @@ class AccessGateTest {
         // below), so no deletion outcome is reported here, signed-out or signed-in.
         setGate(
             signedOut,
-            account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
+            account = AccountUiState.Failed(com.mlbb.plus.ui.state.AccountFailure.DELETE_UNAVAILABLE)
         )
         composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
         composeRule.onNodeWithText("The account was not deleted", substring = true, useUnmergedTree = true)
@@ -444,7 +444,7 @@ class AccessGateTest {
                 phase = DatasetAccessUiState.Phase.DENIED,
                 signedIn = true
             ),
-            account = AccountUiState.Failed(com.mlbb.plus.ui.model.access.AccountFailure.DELETE_UNAVAILABLE)
+            account = AccountUiState.Failed(com.mlbb.plus.ui.state.AccountFailure.DELETE_UNAVAILABLE)
         )
         composeRule.onNodeWithTag("settings_delete_account").assertDoesNotExist()
         composeRule.onNodeWithText("The account was not deleted", substring = true, useUnmergedTree = true)

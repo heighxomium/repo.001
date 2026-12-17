@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +10,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Minimal data summary consumed by the app-level state owner. */
+@Immutable
 data class GameDataSummary(
     val isLoaded: Boolean,
     val heroCount: Int,

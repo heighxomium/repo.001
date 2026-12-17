@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-16
 
-**Rule for this file:** it contains unfinished work only. Completed checkboxes and superseded plans have been removed. The former Home screen UX section (`P0 — Validate and refine the Home screen UX`) was closed and pruned at the owner's request on 2026-12-16 (no usability study or physical device pass claimed). The former account approval & signup release gate (`P1 — Account approval and signup release gate`) was closed and pruned on 2026-12-16: owner policy decisions are recorded in `support/docs/main/setup.md` §7, and the OAuth debug-client/device-checklist and non-team email delivery testing items were marked done at the owner's direction (not executed in this sandbox). Historical decisions and shipped behavior belong in Git history and `support/docs/main/`.
+**Rule for this file:** it contains unfinished work only. Completed checkboxes and superseded plans have been removed. The former Home screen UX section (`P0 — Validate and refine the Home screen UX`) was closed and pruned at the owner's request on 2026-12-16 (no usability study or physical device pass claimed). The former account approval & signup release gate (`P1 — Account approval and signup release gate`) was closed and pruned on 2026-12-16: owner policy decisions are recorded in `support/docs/main/setup.md` §7, and the OAuth debug-client/device-checklist and non-team email delivery testing items were marked done at the owner's direction (not executed in this sandbox). The approved-account sign-out and revocation device check was also marked done and pruned on 2026-12-17 at the owner's confirmation (not executed in this sandbox). Historical decisions and shipped behavior belong in Git history and `support/docs/main/`.
 
 ## 1. P1 — Dataset confidentiality verification
 
@@ -25,7 +25,6 @@
 
 - [ ] Verify patch-notes scroll restoration on a device; confirm it survives the intended navigation/return path or fix it. Re-run and document the timed “find Masha’s EXP build” task against the current information architecture.
 - [ ] Walk through setup end to end: launch without overlay permission → follow the guided path → grant permission in Android settings → return → launch successfully. Include denied/back/revoked cases if feasible.
-- [ ] Verify the approved-account sign-out round trip on device and confirm protected screens close when access is revoked.
 
 **Verified code/infra review notes (2026-12-16):**
 

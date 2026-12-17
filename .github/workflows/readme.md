@@ -2,7 +2,7 @@
 
 Configure under **Settings → Secrets and variables → Actions**. Never commit secret values.
 
-> **Scope rule:** `Worker (Main)` (`release.yml`) and the non-environment `Supabase` jobs read **Repository** secrets only. `publish`, `cleanup-test`, and `retention` use **`environment: private-dataset-publish`** (reads environment secrets + repository fallback). Putting a secret only in `private-dataset-publish` leaves `release.yml` unable to see it.
+> **Scope rule:** `release.yml` → `build` and `supabase.yml` → `publish`, `cleanup-test`, and `retention` all use **`environment: private-dataset-publish`** (reads environment secrets + repository fallback). Non-environment `supabase.yml` jobs read **Repository** secrets only.
 
 ## Android release signing
 
@@ -18,8 +18,8 @@ Configure under **Settings → Secrets and variables → Actions**. Never commit
 
 | Secret | Required | Scope | Workflow / job | Purpose |
 | --- | --- | --- | --- | --- |
-| `SUPABASE_URL` | For backend / publish | Repository *(or env for `supabase.yml` env jobs)* | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publish`, `cleanup-test`, `retention` | Supabase project origin URL |
-| `SUPABASE_SECRET_KEY` | For backend / publish | Repository *(or env for `supabase.yml` env jobs)* | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publisher-probe`, `publish`, `cleanup-test`, `retention` | Elevated server-side key (never bundle in app) |
+| `SUPABASE_URL` | For backend / publish | `private-dataset-publish` *(or Repository)* | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publish`, `cleanup-test`, `retention` | Supabase project origin URL |
+| `SUPABASE_SECRET_KEY` | For backend / publish | `private-dataset-publish` *(or Repository)* | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publisher-probe`, `publish`, `cleanup-test`, `retention` | Elevated server-side key (never bundle in app) |
 | `SUPABASE_PUBLISHABLE_KEY` | For live probes / publish | Repository *(or env for `publish`)* | `supabase.yml` → `publisher-probe`, `publish` | Client-facing publishable key |
 | `TEST_PASSWORD` | For live probes / publish | Repository *(or env for `publish`)* | `supabase.yml` → `access-test`, `publish` | Shared password for approved and unapproved test accounts |
 | `TEST_UNAPPROVED_EMAIL` | For `publish` | `private-dataset-publish` *(or Repository)* | `supabase.yml` → `publish` | Unapproved account email for strict delivery sweep |

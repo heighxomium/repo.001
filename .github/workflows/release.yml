@@ -409,6 +409,9 @@ jobs:
     # service key and needs no repository permission.
     permissions:
       contents: write
+    # Grant the release dataset-publish step access to SUPABASE_URL and SUPABASE_SECRET_KEY
+    # stored in the private-dataset-publish environment (repository secrets remain inherited).
+    environment: private-dataset-publish
 
     steps:
       - name: Checkout repository

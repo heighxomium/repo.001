@@ -1480,11 +1480,7 @@ from `heighxomium/repo.cdn` (`820414b`).
   - `5de243d`: restored `getValue`/`setValue` delegate imports in `HomeBriefingSection.kt` and split tolerant `org.json` extension helpers out of `JsonLoader.kt` (`779` → `628` lines) into `JsonParsingHelpers.kt` (`157` lines).
   - `3d9428e`: dropped the unused `androidx.compose.foundation.border` import from `AccessGateScreen.kt` and updated `support/docs/main/structure.md` for all 4 new files (`test_docs_layout`: 4 tests OK).
 - **Verified clean invariants across the Kotlin codebase:** 0 `!!`, `GlobalScope`, `runBlocking`, `Thread.sleep`, `TODO`/`FIXME`, HTTP URLs, insecure WebView/TLS/file-mode flags, empty `catch` blocks, non-top-level `Regex(`, empty `contentDescription = ""`, or bare `.format(` calls; all `Log.*` routed through `Diag`; `AssetImage` blocks unsafe paths/schemes; `DatasetAuthClient` enforces HTTPS-only, no redirects, and 64 KB cap.
-- **Unchanged / deferred (not acted on in Batches 1–4):**
-  - Pre-existing CI warnings (identical on PRs `#177`–`#180`): unlocated `Modifier parameter should be the first optional parameter` (`ci: .github#241`), `enableOnBackInvokedCallback` API 33 vs `minSdk 29` (`.github#174`), `targetSdk` advisory (`.github#152`), and 7 dependency version notices (`coil-compose` 3.7.0, Kotlin 2.5.0, `compose-bom` 2026.12.00, `core-ktx` 1.20.0, AGP 9.5.3, Gradle 9.9.4).
-  - Every post-merge `build` job logged `SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; skipping the dataset publish` (`.github#34`); release page APK publication is unaffected.
-  - Remaining files still over 500 lines (`OverlayWidgets.kt`, `BackgroundStartSettings.kt`, `DatasetStore.kt`, `ItemDetailScreen.kt`, `KnowledgeBaseScreen.kt`, `AppComponents.kt`, `Models.kt`, `AcademyComponents.kt`, `DatasetSessionManager.kt`, `JetOverlay.kt`, `SettingsSubScreens.kt`, plus `HeroDetailScreen.kt` and the trimmed `HomeSections.kt`/`AccessGateScreen.kt`/`JsonLoader.kt`) were left intact as future candidates.
-  - On-device/emulator visual rendering of PRs `#176`–`#180` was not exercised in the headless sandbox; open ops items stay tracked in [`todo.md`](todo.md).
+- Known warnings and deferred follow-up items from Batches 1–4 are tracked in [`todo.md`](todo.md) (§2) instead of here.
 
 ## 2. Worth noting
 

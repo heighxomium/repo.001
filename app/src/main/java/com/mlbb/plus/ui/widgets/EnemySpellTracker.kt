@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -42,6 +43,7 @@ import com.mlbb.plus.ui.components.LaneIcon
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.icons.AppIcon
+import java.util.Locale
 
 internal val TrackerSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
 internal val TrackerSurfaceCooling = MLBBPlusColors.TrackerCooling

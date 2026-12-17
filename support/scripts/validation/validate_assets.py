@@ -1441,10 +1441,10 @@ if unknown_build_items:
     )
 print(f"academy heroes: {heroes_with_builds} with measured builds, {heroes_with_duration} with duration series")
 
-# Lane emblems. Both overlay shapes AND Patch Notes render these: the card's tracker row (22 dp cells),
-# mini's lane pentagon (a 28 dp emblem inside a 44 dp circle), and patch hero/lane badges, through the
-# shared LaneIcon. The mapping lives in laneAssetName() in ui/components/LaneIcon.kt, so the five keys below
-# are the contract between that function and the bundle: add a lane there and forget the file, and cells drop to a letter.
+# Lane emblems. Both overlay shapes and Patch Notes render these via LaneIcon:
+# the card's tracker row (22 dp cells), mini's lane pentagon (28 dp inside 44 dp),
+# and patch hero/lane badges. laneAssetName() lives in ui/components/LaneIcon.kt;
+# add a lane there and forget the file, and cells drop to a letter.
 LANE_EMBLEMS = {"ROAM": "roam", "JG": "jungle", "EXP": "exp", "GOLD": "gold", "MID": "mid"}
 LANE_MIN_EDGE = 100  # the 50x50 originals went blurry; they were enhanced to 200x200 for both cells
 

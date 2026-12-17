@@ -146,17 +146,19 @@ private fun PatchNotesContent(
 
         if (tab.isEventOnly) {
             val eventKey = "$tabPrefix:event"
-            val eventBody = buildString {
-                append(stringResource(R.string.patch_event_live_line, tab.eventLivePatch))
-                if (tab.eventNotes.isNotEmpty()) {
-                    append("\n")
-                    append(tab.eventNotes.joinToString("\n• ", prefix = "• "))
-                } else {
-                    append("\n")
-                    append(stringResource(R.string.patch_event_empty_details))
-                }
-            }
             item(key = eventKey, contentType = "card") {
+                val liveLine = stringResource(R.string.patch_event_live_line, tab.eventLivePatch)
+                val emptyDetails = stringResource(R.string.patch_event_empty_details)
+                val eventBody = buildString {
+                    append(liveLine)
+                    if (tab.eventNotes.isNotEmpty()) {
+                        append("\n")
+                        append(tab.eventNotes.joinToString("\n• ", prefix = "• "))
+                    } else {
+                        append("\n")
+                        append(emptyDetails)
+                    }
+                }
                 PatchCard(
                     title = stringResource(R.string.patch_card_nov01_event),
                     body = eventBody,
@@ -219,6 +221,12 @@ private fun PatchNotesContent(
                 contentType = { "hero_card" }
             ) { card ->
                 val ch = card.change
+                val skillsLine = if (ch.skillsAffected.isNotEmpty()) {
+                    stringResource(R.string.patch_skills_label, ch.skillsAffected.joinToString(", "))
+                } else ""
+                val impactLine = if (ch.impact.isNotBlank()) {
+                    stringResource(R.string.patch_impact_label, ch.impact)
+                } else ""
                 val body = buildString {
                     if (ch.title.isNotBlank() && !ch.title.trim().equals(ch.type.trim(), ignoreCase = true)) {
                         append("${ch.title}\n")
@@ -228,11 +236,11 @@ private fun PatchNotesContent(
                     } else {
                         append(noDetailsText)
                     }
-                    if (ch.skillsAffected.isNotEmpty()) {
-                        append("\n\n${stringResource(R.string.patch_skills_label, ch.skillsAffected.joinToString(", "))}")
+                    if (skillsLine.isNotEmpty()) {
+                        append("\n\n$skillsLine")
                     }
-                    if (ch.impact.isNotBlank()) {
-                        append("\n${stringResource(R.string.patch_impact_label, ch.impact)}")
+                    if (impactLine.isNotEmpty()) {
+                        append("\n$impactLine")
                     }
                 }
                 val known = card.hero

@@ -115,4 +115,34 @@ class PatchNotesFormattingTest {
         assertEquals("A → S", normalizeTierArrow("A -> S"))
         assertEquals(1, findDeltaRanges("Cooldown: 10s -> 8s").size)
     }
+
+    @Test
+    fun uiStateBuildsDynamicFilterBucketsAndQuickJumpGroups() {
+        val heroA = Hero(id = 1, name = "Alpha", lane = "EXP Lane")
+        val heroB = Hero(id = 2, name = "Beta", lane = "Mid Lane")
+        val notes = PatchNotesFile(
+            originalServer = PatchData(
+                version = "2.2.23",
+                heroChanges = listOf(
+                    PatchHeroChange(heroId = 1, heroName = "Alpha", type = "BUFF+NERF"),
+                    PatchHeroChange(heroId = 2, heroName = "Beta", type = "REVAMP")
+                )
+            )
+        )
+        val tab = buildPatchTabs(notes).first()
+        val state = buildPatchNotesUiState(
+            notes = notes,
+            tab = tab,
+            heroesById = mapOf(1 to heroA, 2 to heroB),
+            itemsById = emptyMap(),
+            liveHeroes = emptyList(),
+            guides = emptyMap()
+        )
+        assertEquals(
+            mapOf("ALL" to 2, "REVAMP" to 1, "BUFF" to 1, "NERF" to 1),
+            state.filterBuckets.associate { it.id to it.count }
+        )
+        assertEquals(listOf("hero_REVAMP", "hero_BUFF"), state.quickJumpGroups.map { it.id })
+        assertEquals("EXP", state.heroCards.first().laneKey)
+    }
 }

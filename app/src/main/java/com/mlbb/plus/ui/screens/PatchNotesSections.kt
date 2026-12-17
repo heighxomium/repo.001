@@ -134,7 +134,8 @@ internal fun PatchCard(
     portrait: (@Composable () -> Unit)? = null,
     linkHint: String? = null,
     inspectTag: String? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    expandedContent: (@Composable () -> Unit)? = null
 ) {
     val stateLabel = stringResource(
         if (expanded) R.string.patch_state_expanded else R.string.patch_state_collapsed
@@ -251,11 +252,15 @@ internal fun PatchCard(
             }
 
             if (expanded) {
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (expandedContent != null) {
+                    expandedContent()
+                } else {
+                    Text(
+                        text = body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -333,7 +338,6 @@ internal fun PatchHeroPortrait(card: PatchHeroCardModel) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OverlayCoverageCard(
     shortVersion: String,
@@ -346,33 +350,29 @@ internal fun OverlayCoverageCard(
             color = MaterialTheme.colorScheme.onSurface
         )
         rows.forEach { row ->
-            FlowRow(
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                ) {
-                    if (row.laneKey != null) {
-                        LaneIcon(
-                            lane = row.laneKey,
-                            fallbackLetter = row.laneKey.take(1),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Text(
-                        text = stringResource(
-                            R.string.patch_coverage_row,
-                            row.role,
-                            row.typeCount,
-                            row.patch
-                        ),
-                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (row.laneKey != null) {
+                    LaneIcon(
+                        lane = row.laneKey,
+                        fallbackLetter = row.laneKey.take(1),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
+                Text(
+                    text = stringResource(
+                        R.string.patch_coverage_row,
+                        row.role,
+                        row.typeCount,
+                        row.patch
+                    ),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
                 AppStatusBadge(
                     text = if (row.isOlder) {
                         stringResource(R.string.patch_status_older_than, shortVersion)

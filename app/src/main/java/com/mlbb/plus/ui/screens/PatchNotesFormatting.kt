@@ -94,6 +94,30 @@ internal data class OverlayCoverageRow(
     val isOlder: Boolean
 )
 
+internal const val PATCH_FILTER_ALL = "ALL"
+
+internal data class PatchFilterBucket(
+    val id: String,
+    val token: PatchToken?,
+    val label: String,
+    val count: Int
+)
+
+internal data class PatchQuickJumpEntity(
+    val key: String,
+    val name: String,
+    val hero: Hero?,
+    val item: Item?,
+    val itemId: Int,
+    val token: PatchToken
+)
+
+internal data class PatchQuickJumpGroup(
+    val id: String,
+    val token: PatchToken?,
+    val entities: List<PatchQuickJumpEntity>
+)
+
 internal data class PatchNotesUiState(
     val tab: PatchTabDescriptor,
     val summaryKey: String,
@@ -103,6 +127,8 @@ internal data class PatchNotesUiState(
     val highlights: List<String>,
     val heroCards: List<PatchHeroCardModel>,
     val itemCards: List<PatchItemCardModel>,
+    val filterBuckets: List<PatchFilterBucket>,
+    val quickJumpGroups: List<PatchQuickJumpGroup>,
     val metaLaneGroups: List<MetaLaneGroup>,
     val coverageRows: List<OverlayCoverageRow>,
     val footerLines: List<String>
@@ -346,6 +372,61 @@ internal fun buildPatchNotesUiState(
         if (data.previousPatch.isNotBlank()) add("Previous patch: ${data.previousPatch}")
     }
 
+    val allCount = heroCards.size + itemCards.size
+    val filterBuckets = buildList {
+        if (allCount > 0) {
+            add(PatchFilterBucket(PATCH_FILTER_ALL, null, "All", allCount))
+            PatchToken.entries.forEach { token ->
+                val count = heroCards.count { token in it.tokens } + itemCards.count { token in it.tokens }
+                if (count > 0) {
+                    add(PatchFilterBucket(token.name, token, token.label, count))
+                }
+            }
+        }
+    }
+
+    val quickJumpGroups = buildList {
+        PatchToken.entries.forEach { token ->
+            val heroesForToken = heroCards.filter { it.primaryToken == token }
+            if (heroesForToken.isNotEmpty()) {
+                add(
+                    PatchQuickJumpGroup(
+                        id = "hero_${token.name}",
+                        token = token,
+                        entities = heroesForToken.map { card ->
+                            PatchQuickJumpEntity(
+                                key = card.key,
+                                name = card.change.heroName.ifBlank { "Hero" },
+                                hero = card.hero,
+                                item = null,
+                                itemId = 0,
+                                token = token
+                            )
+                        }
+                    )
+                )
+            }
+        }
+        if (itemCards.isNotEmpty()) {
+            add(
+                PatchQuickJumpGroup(
+                    id = "items",
+                    token = null,
+                    entities = itemCards.map { card ->
+                        PatchQuickJumpEntity(
+                            key = card.key,
+                            name = card.change.itemName.ifBlank { "Item" },
+                            hero = null,
+                            item = card.item,
+                            itemId = card.change.itemId,
+                            token = card.primaryToken
+                        )
+                    }
+                )
+            )
+        }
+    }
+
     return PatchNotesUiState(
         tab = tab,
         summaryKey = "$tabPrefix:summary",
@@ -355,6 +436,8 @@ internal fun buildPatchNotesUiState(
         highlights = data.highlights,
         heroCards = heroCards,
         itemCards = itemCards,
+        filterBuckets = filterBuckets,
+        quickJumpGroups = quickJumpGroups,
         metaLaneGroups = metaLaneGroups,
         coverageRows = coverageRows,
         footerLines = footerLines

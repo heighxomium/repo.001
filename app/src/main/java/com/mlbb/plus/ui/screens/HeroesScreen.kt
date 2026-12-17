@@ -250,7 +250,14 @@ fun HeroesScreen(
                 }
             }
 
-            ExplorerToolbar(resultCount = stringResource(R.string.heroes_result_count, filtered.size, allHeroes.size)) {
+            ExplorerToolbar(
+                resultCount = pluralStringResource(
+                    R.plurals.heroes_result_count,
+                    filtered.size,
+                    filtered.size,
+                    allHeroes.size
+                )
+            ) {
                 if (hasFilters) {
                     AppTextButton(
                         onClick = ::clearFilters,

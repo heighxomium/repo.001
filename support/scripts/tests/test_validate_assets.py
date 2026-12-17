@@ -645,15 +645,17 @@ def _module_constant(path, name):
 
 
 class ValidateAssetsTierVocabularyIsPinnedTests(unittest.TestCase):
-    """validate_assets.RANKING_TIERS and build_hero_rankings.TIER_ORDER must agree.
+    """check_ranking.RANKING_TIERS and build_hero_rankings.TIER_ORDER must agree.
 
     Two hand-written copies of a vocabulary drift. This pins them so adding a tier to
     the producer without teaching the validator fails here instead of in production.
+    (RANKING_TIERS lives with the ranking check family since the Batch 5 split of
+    validate_assets.py; the constant is still read with `ast` from source.)
     """
 
     def test_validator_vocabulary_matches_producer(self):
         producer = _module_constant(ROOT / "support/scripts" / "datasets" / "build_hero_rankings.py", "TIER_ORDER")
-        validator = _module_constant(ROOT / "support/scripts" / "validation" / "validate_assets.py", "RANKING_TIERS")
+        validator = _module_constant(ROOT / "support/scripts" / "validation" / "check_ranking.py", "RANKING_TIERS")
         self.assertEqual(tuple(producer), tuple(validator))
 
     def test_threshold_tiers_are_a_subset_of_the_vocabulary(self):

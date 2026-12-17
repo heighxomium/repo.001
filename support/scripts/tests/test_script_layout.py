@@ -58,6 +58,17 @@ LIBRARIES = (
     "delivery.private_dataset_contract",
     "delivery.private_dataset_staging",
     "legacy.mirror_release_assets",
+    # validate_assets.py's check families, split by contract (Batch 5): each runs its
+    # module body as an import side effect, in the step's declared order.
+    "validation.asset_check_state",
+    "validation.check_academy",
+    "validation.check_catalog",
+    "validation.check_dataset_manifest",
+    "validation.check_guides",
+    "validation.check_patches",
+    "validation.check_presentation",
+    "validation.check_ranking",
+    "validation.check_relations",
 )
 
 

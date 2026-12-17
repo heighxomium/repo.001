@@ -36,9 +36,19 @@ Moved out of `history.md` (2026-12-17) so active warnings and deferred refactori
 
 ## 3. P2 — Patch Notes UI/UX overhaul plan
 
-**Goal:** turn `PatchNotesScreen` from a monochrome text wall into a scannable, high-contrast visual changelog powered exclusively by the app's **955 bundled WebP assets** (matching Home's design system and zero remote URLs), while fixing real screenshot issues and keeping every existing contract, `testTag`, and accessibility invariant intact.
+**Goal:** turn `PatchNotesScreen` from a monochrome text wall into a scannable, high-contrast visual changelog powered exclusively by the app's **955 bundled WebP assets** (matching Home's design system, zero remote URLs), engineered against the codebase's five core values: **Efficient**, **Future-Proof**, **Robust**, **Quality**, and **Flexible**.
 
-### 3.1 Verified baseline & gaps (2026-12-17)
+### 3.1 Core values alignment
+
+| Core value | Design decision locked into this plan | Concrete check / gate |
+|---|---|---|
+| **Efficient** | Commit to `LazyColumn` (stable `key` + `contentType`, `rememberLazyListState()`); precompute an immutable `PatchNotesUiState` once via `remember(data, heroesById, itemsById, liveHeroes, guides)`; hoist `collapsedKeys: Set<String>` for O(1) bulk toggle; fixed `28–48.dp` Coil image bounds (`AssetImage.kt`) | Zero regex/skill matching during scroll or filter recomposition; smooth jump via `animateScrollToItem(index)`; off-screen cards stay out of composition |
+| **Future-Proof** | Tokenize change `type` on `+`/`/`/`,` instead of hardcoding pairs; replace date-bound `PatchTab.NOV01` with data-driven `PatchTabDescriptor`; add optional additive `skillIds: List<Int>` schema path on `PatchHeroChange`; extract `LaneIcon` out of `ui/widgets/` into `ui/components/`; keep `PatchNotesFormatting.kt` pure Kotlin | Unknown future combos (e.g. `REVAMP+NERF`, `ADJUST+FIX`) and future event tabs work without Kotlin edits; zero widget-layer coupling |
+| **Robust** | Explicit fallback chain (`item.image` → `icons/equipment/{id}.webp` → `FallbackPortrait`); name-first, slot-fallback skill matching (omits icon on ambiguity); graceful unknown-ID / APK-vs-JSON skew handling; null-safe `normalizeLaneKey()`; soft `validate_assets.py` warning when `skillsAffected` fails to resolve | Never crashes or guesses an icon for missing/skewed data; existing `DatasetStore.kt:453-462` & `validate_assets.py:991-1015` contracts preserved |
+| **Quality** | Match Home's tonal cards, hairlines, tabular numbers (`tnum`), `TouchTargetMin` (48 dp), real `Color.kt` patch tokens (`patchRevamp` = Gold), WCAG AA contrast, complete TalkBack semantics, `Locale.ROOT` formatting, `strings.xml` extraction, and focused <350-line files | Pure JVM unit tests + Robolectric narrow-phone (`w360dp`, `fontScale = 1.5f`) & state-restoration tests + `validate_assets` + `lintDebug` + on-device screenshot pass |
+| **Flexible** | Declarative filter buckets derived dynamically from present tokens (zero empty dead chips); composable `PatchNotesUiState` works cleanly for `CURRENT`, `ADVANCED`, event-only tabs, compact or 40+ card season patches, and dark/light themes; reusable `LaneIcon` and `PatchBadge` primitives | Same screen handles 0-item empty states, event-only patches, mixed-type patches, and large balance drops without layout changes |
+
+### 3.2 Verified baseline & gaps (2026-12-17)
 
 - **Zero images rendered today** despite `PatchNotesScreen` already receiving `heroesById`, `itemsById`, `liveHeroes`, and `guides`. Bundled asset inventory verified under `app/src/main/assets/`:
   - `heroes/portraits/` (`133` WebPs) → `HeroImage()` (`AssetImage.kt`)
@@ -49,149 +59,143 @@ Moved out of `history.md` (2026-12-17) so active warnings and deferred refactori
   - All `10/10` heroes and `2/2` items in `app/src/main/assets/patches/latest.json` resolve to existing portrait `.webp` files (`items` also have `icons/equipment/{id}.webp`). No hero splash banners or map art are bundled.
 - **Compound/visual change types render gray today:** `patchBadgeColor()` / `patchBadgeIcon()` (`PatchNotesScreen.kt`) only match `buff`, `nerf`, `revamp`, `adjust`, and `reversion`. Live data seen on device (`BUFF+NERF`, `NERF+BUFF`, `VISUAL`) falls through to `else` (flat gray `CircleInfo` icon), making mixed/visual changes look identical.
 - **Real theme colors (`ui/theme/Color.kt:117-121`):** `patchBuff` = green (`SuccessDark`/`SuccessLight`), `patchNerf` = red (`ErrorDark`/`ErrorLight`), `patchRevamp` = **gold** (`Gold`/`GoldDeep`), `patchAdjust` = slate (`InkSecondary`/`#4A5568`), `patchReversion` = amber (`WarningDark`/`WarningLight`). Use these tokens — do not introduce ad-hoc hues.
-- **Skill-slot naming mismatch verified in data:** for 4-skill heroes like **Popol and Kupa** (`id: 94`), `patches/latest.json` labels `"Ultimate: Popol's Surprise"`, while `heroes/skills.json` stores `Popol's Surprise` as `type: "Skill 3"` (`skillId: 9430`) and `We Are Angry!` as `type: "Ultimate"` (`skillId: 9440`). Matching must be **name-first, type-fallback**, never slot-only.
-- **Lane key mismatch & layer boundary:** `laneAssetName()` (`EnemySpellTracker.kt:134`) expects `"EXP"`, `"JG"`, `"MID"`, `"GOLD"`, `"ROAM"` (tested by `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems`), while `Hero.lane` uses `"EXP Lane"`, `"Jungle"`, `"Mid Lane"`, `"Gold Lane"`, `"Roam"`. Screens must not depend on `ui/widgets/`; `LaneIcon` should move to `ui/components/`.
-- **Header truncation & file size:** the top bar subtitle (`Updated 2026-11-11 • Patch 2.2.23 • Season 4...`) clips on narrow phones; `PatchNotesScreen.kt` is already **505 lines** (split before adding features); ~12 inline UI strings remain unextracted (`"Updated ..."`, `"Patch ..."`, `"Tap to inspect hero/item"`, `"OLDER THAN ..."`, `"CURRENT"`, `"Previous patch: ..."`, `"Skills: ..."`, `"Impact: ..."`, `"No additional change details supplied."`, `"CHANGE"`, `"NOTICE"`, `"• META"`).
-- **Scroll container:** currently `Column` + `verticalScroll(rememberScrollState())`, matching `support/docs/main/screens.md` §6 scroll-restoration contract. Any jump-to-card feature must preserve saveable scroll restoration.
+- **Skill-slot naming mismatch verified in data:** for 4-skill heroes like **Popol and Kupa** (`id: 94`), `patches/latest.json` labels `"Ultimate: Popol's Surprise"`, while `heroes/skills.json` stores `Popol's Surprise` as `type: "Skill 3"` (`skillId: 9430`) and `We Are Angry!` as `type: "Ultimate"` (`skillId: 9440`). Matching must be **name-first, type-fallback**, never slot-only (with an additive `skillIds` schema path for long-term accuracy).
+- **Lane key mismatch & layer boundary:** `laneAssetName()` (`EnemySpellTracker.kt:134`) expects `"EXP"`, `"JG"`, `"MID"`, `"GOLD"`, `"ROAM"` (tested by `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems`), while `Hero.lane` uses `"EXP Lane"`, `"Jungle"`, `"Mid Lane"`, `"Gold Lane"`, `"Roam"`. Screens must not depend on `ui/widgets/`; `LaneIcon` moves to `ui/components/`.
+- **Date-bound tab enum & scroll container:** `PatchTab` hardcodes `CURRENT`, `ADVANCED`, and `NOV01`. The screen uses `Column` + `verticalScroll(rememberScrollState())`, which eagerly composes every card; migrating to `LazyColumn` + `rememberLazyListState()` preserves saveable scroll restoration while scaling cleanly to large season patches.
+- **Header truncation, file size & inline strings:** the top bar subtitle (`Updated 2026-11-11 • Patch 2.2.23 • Season 4...`) clips on narrow phones; `PatchNotesScreen.kt` is **505 lines** (split before adding features); ~12 inline UI strings remain unextracted (`"Updated ..."`, `"Patch ..."`, `"Tap to inspect hero/item"`, `"OLDER THAN ..."`, `"CURRENT"`, `"Previous patch: ..."`, `"Skills: ..."`, `"Impact: ..."`, `"No additional change details supplied."`, `"CHANGE"`, `"NOTICE"`, `"• META"`).
 
-### 3.2 Design principles & non-goals
+### 3.3 Design principles & non-goals
 
 - **Bundled offline art only:** never fetch remote splash art, banners, or CDN icons.
 - **Portrait + accent + icon hierarchy** (not heavy full-bleed banners), staying consistent with Home's tonal card surface, hairline borders, concentric radii, tabular numbers, and `TouchTargetMin` (48 dp) hit targets.
-- **No fabricated data:** if a patch references an unknown hero/item ID, an unmatched skill name, or a missing icon file, omit the icon or fall back to the existing clean text/placeholder tile — never guess.
-- **No new JSON schema requirement:** every phase runs on the existing `patches/latest.json`, `catalog/*.json`, `heroes/skills.json`, and `guides/*/meta.json` contracts.
-- **Non-goals:** editing `AppTopBar` globally without checking all screens; changing `patch_notes.json` producer output; altering navigation destinations (`AppRoute.HeroDetail` / `ItemDetail`).
+- **No fabricated data:** if a patch references an unknown hero/item ID, an unmatched skill name, or a missing icon file, omit the icon or fall back cleanly — never guess.
+- **Non-breaking schema evolution:** Phases 0–4 ship with zero required JSON changes. Optional `skillIds: List<Int>` (Phase 3) and dynamic event-tab metadata remain purely additive so older snapshots and APKs stay compatible.
+- **Non-goals:** editing `AppTopBar` globally without checking all screens; breaking `DatasetStore` version/ID checks; altering navigation destinations (`AppRoute.HeroDetail` / `ItemDetail`).
 
-### 3.3 Target layout (wireframe)
+### 3.4 Target layout (wireframe)
 
 ```text
 ┌─────────────────────────────────────────────┐
 │ ↺  Patch Notes                              │
 │    Patch 2.2.23 • Season 42 • Nov 11        │  ← concise, no "Season 4..." clip
 ├─────────────────────────────────────────────┤
-│ [ Current ]  [ Advanced ]  [ Nov 01 ]       │  ← only when tabs.size > 1
+│ [ Current ]  [ Advanced ]  [ Event ]        │  ← data-driven tabs (when > 1)
 ├─────────────────────────────────────────────┤
 │ AT A GLANCE                       10H · 2I  │  ← replaces prose-only Highlights
-│ Revamp   [Popol]                            │     tapping a portrait jumps to card
-│ Buff     [Xavier][Lunox][Freya][Aldous]…    │     (colored status ring per type)
-│ Nerf     [Gloo][Masha][Atlas]               │
+│ Revamp   [Popol]                            │     tapping a portrait auto-expands
+│ Buff     [Xavier][Lunox][Freya][Aldous]…    │     and animates scroll to card
+│ Nerf     [Gloo][Masha][Atlas]               │     (status ring = primary token)
 │ Items    [DHS][Dom Ice]                     │
 ├─────────────────────────────────────────────┤
-│ (All 12) (Revamp 1) (Buff 6) (Nerf 3) …     │  ← horizontal scrollable filter chips
+│ (All 12) (Revamp 1) (Buff 6) (Nerf 3) …     │  ← dynamic chips (count > 0 only)
 ├─────────────────────────────────────────────┤
-│ HERO CHANGES (10)                           │
-│ ▌┌───────────────────────────────────────┐  │  ← 3dp left accent bar = change color
+│ HERO CHANGES (10)             Collapse all  │  ← O(1) via hoisted collapsedKeys
+│ ▌┌───────────────────────────────────────┐  │  ← 3dp accent bar (split if mixed)
 │ ▌│ ┌────┐ Popol and Kupa             ^   │  │     48dp portrait + 16dp lane badge
 │ ▌│ │img │ Marksman • A → A • META        │  │     title keeps full remaining width
 │ ▌│ │  [L]└─                              │  │
 │ ▌│ [↻ REVAMP]        Inspect hero >      │  │     FlowRow (wraps safely at 200% font)
-│ ▌│ Affected: [P] [S1] [S2] [S3]          │  │     28dp skill icons (name-first match)
+│ ▌│ Affected: [P] [S1] [S2] [S3]          │  │     28dp skill icons (name-first / skillIds)
 │ ▌│ ─────────────────────────────────     │  │
-│ ▌│ • Popol can now ride Kupa…            │  │     structured diff rows (bold old → new)
-│ ▌│ • Kupa scales with Popol's level…     │  │     optional Impact callout line
+│ ▌│ • Popol can now ride Kupa…            │  │     structured diff rows (tnum old → new)
+│ ▌│ • Kupa scales with Popol's level…     │  │     optional Impact callout strip
 │ ▌└───────────────────────────────────────┘  │
 │                                             │
-│ ITEM CHANGES (2)                            │  ← ItemImage + equipment-icon fallback
+│ ITEM CHANGES (2)                            │  ← ItemImage → equipment icon → fallback
 │ META HEROES BY LANE                         │  ← lane emblem + portrait row + WR pills
 │ OVERLAY GUIDE COVERAGE                      │  ← lane emblem + role + status badge
 └─────────────────────────────────────────────┘
 ```
 
-### 3.4 Phased implementation plan
+### 3.5 Target module architecture
 
-#### Phase 0 — Foundation, classification & clean splits *(no visual overhaul yet)*
-- [ ] **Split `PatchNotesScreen.kt` (505 lines)** into focused, <350-line files in `ui/screens/` (update `support/docs/main/structure.md` in the same PR):
-  - `PatchNotesScreen.kt`: screen scaffold, tabs, filter state, scroll container, section orchestration.
-  - `PatchNotesSections.kt`: `PatchCard`, summary/quick-jump portrait strip, meta-by-lane portrait rows, overlay coverage card.
-  - `PatchNotesFormatting.kt`: pure Kotlin helpers (change-type classifier, skill matcher, `old → new` delta splitter, lane normalizer bridge) — 100% JVM unit-testable with zero Compose setup.
-- [ ] **Extract `LaneIcon` and `laneAssetName()`** out of `ui/widgets/EnemySpellTracker.kt` into `ui/components/LaneIcon.kt` (keep `EnemySpellTracker.kt` and `MiniSpellCluster.kt` calling it with zero visual change; verify `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems` still passes).
-- [ ] **Add `normalizeLaneKey(lane: String): String?`** mapping `"EXP Lane"`/`"EXP"` → `"EXP"`, `"Jungle"`/`"JG"` → `"JG"`, `"Mid Lane"`/`"Mid"` → `"MID"`, `"Gold Lane"`/`"Gold"` → `"GOLD"`, `"Roam"` → `"ROAM"`; return `null` on unknown values (never guess an icon).
-- [ ] **Fix compound & visual change-type parsing (`classifyPatchType(raw: String)`):**
-  - Handle `"buff"`, `"nerf"`, `"revamp"`, `"adjust"`, `"reversion"`, `"visual"` (neutral-info icon, muted accent), `"bugfix"`/`"fix"`, and compound tags (`"buff+nerf"`, `"nerf+buff"` → primary + secondary color/badge metadata with split-tone or dual-icon cue so `Freya`, `Kagura`, and `Karrie` are immediately distinguishable).
-  - Return a typed `PatchChangeKind` (label, primary color key, optional secondary color key, icon key, filter bucket).
-  - Write pure JVM unit tests covering case variations, whitespace, empty string → `"CHANGE"`, and compound types.
-- [ ] **Extract remaining inline UI strings** in `PatchNotesScreen.kt` into `app/src/main/res/values/strings.xml` using `Locale.ROOT` for any `.uppercase()` / `.lowercase()` calls; keep existing test assertions verbatim (e.g., `"Roam Guide"`, `"Updated %1$s • Patch %2$s"` format contract).
+- **`ui/components/LaneIcon.kt`:** shared `LaneIcon`, `laneAssetName()`, and `normalizeLaneKey()` (removes screen → widget coupling; keeps `LaneRingTest` green).
+- **`ui/screens/PatchNotesFormatting.kt` (pure Kotlin, zero Compose):**
+  - `PatchChangeToken` / `PatchChangeKind` + **tokenized** `classifyPatchType(raw: String)` (splits on `+`, `/`, `,`).
+  - `PatchTabDescriptor` builder replacing hardcoded `PatchTab.NOV01`.
+  - `resolveAffectedSkills()` (optional `skillIds` → normalized name match → unambiguous slot-type fallback).
+  - `formatDeltaLine()` (prefix extraction + `old → new` delta spans).
+  - `buildPatchNotesUiState(data, heroesById, itemsById, liveHeroes, guides)` → immutable `PatchNotesUiState` (`heroCards`, `itemCards`, `glanceGroups`, `filterBuckets`, `metaByLane`, `coverageRows`).
+- **`ui/screens/PatchNotesScreen.kt` (<350 lines):** scaffold, `remember()` UI projection, `rememberSaveable` tab/filter/`collapsedKeys`, `LazyColumn` + `rememberLazyListState()`, `animateScrollToItem` coordinator, section headers & empty states.
+- **`ui/screens/PatchNotesSections.kt` (<350 lines):** `PatchCard` (with accent bar, portrait/fallback chain, skill strip, diff rows, `Impact` callout), `AtAGlanceCard`, `FilterChipRow`, `MetaByLaneCard`, `OverlayCoverageCard`.
+- Update `support/docs/main/structure.md` and `support/docs/main/screens.md` §6 in the same PRs.
 
-#### Phase 1 — Portraits, accent bars & header polish *(biggest visual payoff, low risk)*
-- [ ] **Add portraits to hero & item `PatchCard`s:**
-  - Hero card: `48.dp` rounded `HeroImage(hero, …)` (`AppShapes.Card`, subtle hairline border) beside the title/subtitle column; keep a clean optional `16.dp` lane emblem micro-badge at bottom-right (decorative, `contentDescription = null`) using the shared `LaneIcon`.
-  - Item card: `48.dp` rounded `ItemImage(item, …)` with fallback to `AssetIcon(item.iconPath, …)` (`icons/equipment/{itemId}.webp`) if portrait is absent.
-  - Keep title/subtitle inside `Modifier.weight(1f)` with full remaining width and the expand chevron anchored right — re-verify narrow-phone regression test (`w360dp-h800dp-xhdpi`, plus `fontScale = 1.5f`).
-- [ ] **Add 2-line hero/item card metadata inside the top toggle row:**
-  - Line 1: hero/item name (`titleMedium`).
-  - Line 2 (only when present): compact secondary text (`tierChange` with `->` normalized to `→`, `• META` pill/tag, or hero lane/role) in `bodySmall` / `onSurfaceVariant` so names stay uncluttered.
-- [ ] **Add `3.dp` left vertical accent bar** colored by `classifyPatchType(type)` (or split top/bottom accent for `BUFF+NERF` / `NERF+BUFF`, using `patchBuff` + `patchNerf`).
-- [ ] **Compact top bar subtitle (Patch Notes only):** format concisely as `Patch 2.2.23 • Season 42 • Nov 11` (drop verbose `"Updated "` only after checking `PatchNotesScreenInputsTest.kt:75` — if keeping `"Updated ... • Patch ..."` contract for tests, reorder `PatchNotes` header line or allow `subtitle` max 2 lines cleanly in `PatchNotesScreen` without changing shared `AppTopBar` behavior on other screens).
-- [ ] **Keep `FlowRow` badge + inspect link cleanly below the toggle row** (`SpaceBetween`, `Space8` trailing gap, `TouchTargetMin` height, visible in both expanded and collapsed states). Consider concise button label `"Hero >"` / `"Item >"` or keep `"Tap to inspect hero >"` depending on width/TalkBack clarity (verify existing tests use `testTag`, not label text!).
+### 3.6 Phased implementation plan
 
-#### Phase 2 — "At a Glance" quick-jump portrait strip & filter chips
-- [ ] **Upgrade `Highlights` into a visual "At a Glance" summary card** (falling back to bullet text for non-entity highlights like `"System: Roam gold tuning"`):
-  - Group hero/item changes by bucket (`Revamp`, `Buff`, `Nerf`, `Mixed`, `Visual / Other`, `Items`), using the exact theme patch colors as `1.5.dp` status rings around `36.dp` portraits (`LazyRow` or `FlowRow`).
-  - Tapping a portrait **scrolls smoothly to that card and expands it if collapsed** (also announce `"Jump to <name>"` via semantics).
-  - Add a **Collapse all / Expand all** quiet text action in the `HERO CHANGES (n)` section header when `data.heroChanges.size >= 3`.
-- [ ] **Scroll-to-card container decision:**
-  - Option A (minimal change, preserves `screens.md` §6 word-for-word): keep `Column` + `verticalScroll(rememberScrollState())` and attach a `BringIntoViewRequester` per card key (works cleanly for typical 10–20 card patches).
-  - Option B (scales better for 40+ change patches): migrate to `LazyColumn` with `rememberLazyListState()` (also saveable across rotation/navigation!) + stable `key` + `contentType` + `animateScrollToItem(index)`.
-  - Decide explicitly before Phase 2 coding; Option A is lower risk for typical patch sizes, Option B is better long-term if patches grow.
-- [ ] **Add filter chip row** (`All`, `Revamp`, `Buff`, `Nerf`, `Mixed`, `Visual`, `Items`) showing only buckets with count > 0, plus a count badge inside each chip:
-  - Persist selected filter via `rememberSaveable` **scoped per tab** (`filterKey = tab.name`).
-  - Always show `All` + clear-filter button if a filter yields 0 items (e.g., switching tabs).
-  - Ensure `patch_hero_<id>` / `patch_item_<id>` remain visible under `All` (default), preserving all existing tests.
+#### Phase 0 — Pure foundation, decoupling & tokenized parsing *(no visual overhaul yet)*
+- [ ] **Split `PatchNotesScreen.kt` (505 lines)** into `PatchNotesScreen.kt`, `PatchNotesSections.kt`, and pure Kotlin `PatchNotesFormatting.kt` (update `support/docs/main/structure.md`).
+- [ ] **Extract `LaneIcon`, `laneAssetName()`** from `ui/widgets/EnemySpellTracker.kt` into `ui/components/LaneIcon.kt`; add `normalizeLaneKey(lane: String): String?` (`"EXP Lane"`/`"EXP"` → `"EXP"`, `"Jungle"`/`"JG"` → `"JG"`, `"Mid Lane"`/`"Mid"` → `"MID"`, `"Gold Lane"`/`"Gold"` → `"GOLD"`, `"Roam"` → `"ROAM"`, else `null`). Keep `EnemySpellTracker.kt` and `MiniSpellCluster.kt` unchanged visually and verify `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems`.
+- [ ] **Implement tokenized `classifyPatchType(raw: String)`:**
+  - Split `raw` on `+`, `/`, `,`, trim + lowercase (`Locale.ROOT`), deduplicate preserving order.
+  - Map known tokens (`buff`, `nerf`, `revamp`, `adjust`, `reversion`, `visual`, `bugfix`/`fix`, `new`, `removed`) to semantic color/icon/filter-bucket descriptors using existing `Color.kt` tokens.
+  - Unknown tokens degrade gracefully to neutral `CHANGE` (never throw, never lose original label); multi-token tags like `BUFF+NERF`, `NERF+BUFF`, `REVAMP+NERF` carry both primary and secondary visual cues automatically.
+- [ ] **Replace hardcoded `PatchTab.NOV01` with `PatchTabDescriptor`** (`id`, `labelRes`/dynamic label, `isEventOnly`, `PatchData`, `eventNotes`) so future event-only or archive tabs need no enum changes.
+- [ ] **Extract remaining inline UI strings** into `app/src/main/res/values/strings.xml` with `Locale.ROOT` formatting; keep existing test contracts verbatim (`"Roam Guide"`, `"Updated %1$s • Patch %2$s"`).
 
-#### Phase 3 — Affected skill icon strip & structured diff formatting
-- [ ] **Implement `resolveAffectedSkills(rawLabels: List<String>, skills: List<HeroSkill>): List<ResolvedSkillRef>`** in `PatchNotesFormatting.kt`:
-  1. Split label on `:` if present (e.g., `"Ultimate: Popol's Surprise"` → slot hint `"Ultimate"`, name hint `"Popol's Surprise"`).
-  2. **Match by normalized skill name first** (case-insensitive, punctuation/apostrophe-normalized) — solves `Popol and Kupa`'s `Skill 3` vs `Ultimate` mismatch (`skillId: 9430` vs `9440`).
-  3. **Fall back to normalized slot `type`** (`Passive`, `Skill 1`, `Skill 2`, `Skill 3`, `Ultimate`) only when the name hint is absent and exactly one skill matches that `type`.
-  4. Never guess if ambiguous or missing; return `skill = null` so UI renders the text label cleanly without a wrong icon.
-- [ ] **Render affected skill strip inside `PatchCard`** (between the meta/action row and diff bullets, visible while expanded):
-  - `28.dp` rounded `AssetIcon(skill.iconPath, …)` + tiny slot label (`P`, `S1`, `S2`, `S3`, `Ult`) inside a soft hairline pill; `FlowRow` wrapping cleanly.
-  - Content description combines slot + full skill name (e.g., `"Skill 1: Infinite Extension"`).
-- [ ] **Structure change bullets for fast scanning:**
-  - Parse optional leading prefix (e.g., `"Passive:"`, `"Ultimate:"`, `"Stats:"`) into a compact bold label + indented body line; if the line matches a resolved hero skill, show an inline `20.dp` skill icon.
-  - Highlight numeric delta arrows (`->` / `→`) with `fontFeatureSettings = "tnum"` (tabular numerals) and subtle primary/patch color emphasis via `AnnotatedString` (keep plain readable text for TalkBack!).
-  - Render `ch.impact` as a quiet separated callout strip at the bottom of the card (`Impact` label + icon) rather than trailing raw text.
+#### Phase 1 — State projection, `LazyColumn`, portraits & accent hierarchy
+- [ ] **Precompute immutable `PatchNotesUiState`** via `remember(activeTab.data, heroesById, itemsById, liveHeroes, guides)` — zero regexes, sorting, or skill lookups during scroll or filter changes.
+- [ ] **Migrate scroll container to `LazyColumn`** with `rememberLazyListState()`, stable `key`s, explicit `contentType`s, and hoisted `collapsedKeys: Set<String>` (tab-scoped, `rememberSaveable`, default empty = all expanded).
+- [ ] **Add portraits with safe fallback chain on hero & item `PatchCard`s:**
+  - Hero card: `48.dp` rounded `HeroImage(hero, …)` (`AppShapes.Card`, hairline border) + optional decorative `16.dp` bottom-right `LaneIcon` micro-badge (`contentDescription = null`).
+  - Item card: `48.dp` rounded `ItemImage(item, …)` → fallback `icons/equipment/{itemId}.webp` (`AssetIcon`) → `FallbackPortrait` (handles live `.json` updates referencing items newer than the APK).
+  - Keep title + optional 2nd metadata line (`tierChange` normalized `->` → `→`, `META`, lane/role) inside `Modifier.weight(1f)` beside the expand chevron.
+- [ ] **Add `3.dp` left accent bar:** solid primary patch token for single-token tags; split top/bottom accent using primary + secondary tokens for compound tags (`BUFF+NERF`, `NERF+BUFF`, etc.).
+- [ ] **Keep `FlowRow` badge + inspect link below the toggle row** (`SpaceBetween`, `Space8` trailing gap, `TouchTargetMin` height, visible expanded or collapsed).
+- [ ] **Fix top bar subtitle clipping (Patch Notes only):** concise `Patch 2.2.23 • Season 42 • Nov 11` (or allow 2-line wrap scoped to `PatchNotesScreen`) after reconciling `PatchNotesScreenInputsTest.kt:75`.
 
-#### Phase 4 — Visual "Meta heroes by lane", overlay coverage & polish
-- [ ] **Upgrade "Meta heroes by lane" card:**
-  - Replace plain `Lane: Name 53.2%, Name 52.1%` text with one compact section per lane: `20.dp` `LaneIcon` (via `normalizeLaneKey`) + lane label, followed by a `LazyRow` / `FlowRow` of tappable `36–40.dp` hero portrait chips with name & tabular win-rate pill underneath.
-  - Tapping a chip calls `onHeroClick(hero.id)`.
-  - Preserve text presence / testability (note `PatchNotesScreenInputsTest.kt:78` currently asserts `"Mid Lane: Injected meta hero"` — update the test alongside the UI change only in that PR, keeping `screens.md` §6 accurate!).
-- [ ] **Upgrade "Overlay guide coverage" card:**
-  - Add the `20.dp` `LaneIcon` next to each role row (`Roam`, `Mid`, `Jungle`, `EXP`, `Gold`) beside the `CURRENT` / `OLDER THAN <version>` badge.
-  - Make rows aligned in a crisp `Row` with `weight(1f)` text and trailing badge so status badges line up vertically across roles.
-- [ ] **Polish tab edge cases & provenance footer:**
-  - Ensure `ADVANCED` and `NOV01` tabs display clear empty-state cards when their hero/item lists are empty (never blank space).
-  - Keep `source` / `previousPatch` footer quiet and localized; optionally group `Battlefield`, `System`, `Equipment Changes`, and `Meta Notes` under a crisp `OTHER CHANGES` section header for clearer visual rhythm.
+#### Phase 2 — "At a Glance" quick-jump strip, bulk toggle & dynamic filter chips
+- [ ] **Upgrade `Highlights` into `AtAGlanceCard`** (keeping non-entity bullet notes such as `"System: Roam gold tuning"` cleanly underneath):
+  - Group hero/item portraits by bucket using `PatchNotesUiState.glanceGroups`, with `1.5.dp` status rings colored by each entry's primary token (`LazyRow` / `FlowRow`, `36.dp` portraits).
+  - Tapping a portrait executes: remove key from `collapsedKeys` (auto-expand in O(1)) → `lazyListState.animateScrollToItem(indexForKey)` (including a clear TalkBack action label `"Jump to <name>"`).
+- [ ] **Add `Collapse all / Expand all` action** in `HERO CHANGES (n)` header when `heroCards.size >= 3`, toggling all active keys in `collapsedKeys` in one update — works for off-screen `LazyColumn` cards.
+- [ ] **Add dynamic `FilterChipRow`** built strictly from present buckets with `count > 0` (`All`, plus active token buckets + `Items`), tab-scoped via `rememberSaveable`:
+  - Show a count inside each chip and a clear-filter recovery state if a switch yields 0 matches.
+  - Default `All` keeps every `patch_hero_<id>` / `patch_item_<id>` present for existing tests.
 
-### 3.5 Edge-case & accessibility matrix
+#### Phase 3 — Affected skill icons, optional `skillIds` & structured diff rows
+- [ ] **Implement `resolveAffectedSkills()`** in `PatchNotesFormatting.kt` with 3-tier priority:
+  1. Optional additive `skillIds: List<Int>` on `PatchHeroChange` (matches `HeroSkill.skillId` directly — immune to future skill renames).
+  2. Normalized skill name after `:` (handles **Popol and Kupa**: `"Ultimate: Popol's Surprise"` → `skillId: 9430`, not `9440`).
+  3. Unambiguous slot `type` fallback (`Passive`, `Skill 1`, `Skill 2`, `Skill 3`, `Ultimate`) when no name hint is given; omit icon if ambiguous or missing.
+- [ ] **Soft asset-validator guard (optional, additive):** add a non-fatal warning in `support/scripts/validation/validate_assets.py` when a `patch_notes.json` `skillsAffected` entry fails to match any skill in `heroes/skills.json` (catches renames before shipping).
+- [ ] **Render affected skill strip inside expanded `PatchCard`:** `28.dp` `AssetIcon(skill.iconPath, …)` + short slot pill (`P`, `S1`, `S2`, `S3`, `Ult`) in a wrapping `FlowRow`, with full skill name in semantics.
+- [ ] **Format diff bullets via precomputed `AnnotatedString` spans:** split leading label prefix (`Passive:`, `Stats:`), show inline `20.dp` skill icon when matched, emphasize `old → new` deltas with `fontFeatureSettings = "tnum"` (plain readable text preserved for TalkBack), and render `ch.impact` as a quiet separated callout strip.
+
+#### Phase 4 — Lane-emblem sections, empty states & provenance polish
+- [ ] **Upgrade `MetaByLaneCard`:** `20.dp` `LaneIcon` (via `normalizeLaneKey`) + lane label + `LazyRow` of tappable `36–40.dp` hero portrait chips with name & tabular win-rate pill (`onHeroClick(hero.id)`). Update `PatchNotesScreenInputsTest.kt:78` (`"Mid Lane: Injected meta hero"`) and `screens.md` §6 in the same PR.
+- [ ] **Upgrade `OverlayCoverageCard`:** aligned rows with `20.dp` `LaneIcon`, `weight(1f)` role summary text, and trailing `CURRENT` / `OLDER THAN <version>` status badge.
+- [ ] **Tab empty states & section rhythm:** clean empty-state card when `ADVANCED` or event tabs have no hero/item entries; optional `OTHER CHANGES` header grouping `Battlefield`, `System`, `Equipment Changes`, and `Meta Notes`; localized quiet provenance footer (`source`, `previousPatch`).
+
+### 3.7 Edge-case & accessibility matrix
 
 | Case | Expected behavior |
 |---|---|
-| Unknown `heroId` / `itemId` (not in catalog) | Text-only card (or neutral fallback tile), no inspect link, no crash |
-| Missing portrait `.webp` | `HeroImage` / `ItemImage` fallback tile; items also try `icons/equipment/{id}.webp` |
-| Missing/unmatched skill in `skillsAffected` | Text-only chip or omitted icon — never show a mismatched skill icon |
-| Compound/unknown `ch.type` (`BUFF+NERF`, `VISUAL`, `""`) | Distinct badge + accent styling; unknown values fall back gracefully to `CHANGE` |
-| Narrow phone (`320–360 dp`) / `fontScale = 1.5–2.0×` | Portrait shrinks/stays fixed `44–48.dp`; title keeps full remaining width; badge, inspect chip, skills, and quick-jump strip wrap via `FlowRow` with zero clipping or letter-by-letter wrapping |
-| Dark & light themes | All patch accents read from `AppTheme.colors` (`patchBuff`/`patchNerf`/`patchRevamp`/`patchAdjust`/`patchReversion`); verify AA contrast for pill text on tinted backgrounds |
+| Unknown `heroId` / `itemId` or APK-vs-JSON skew | Text-only card (or `FallbackPortrait`), no inspect link if missing from catalog, no crash |
+| Missing portrait `.webp` | Heroes → `FallbackPortrait`; items → `icons/equipment/{id}.webp` → `FallbackPortrait` |
+| Ambiguous/unmatched skill or future rename | Prefer `skillIds` when present; otherwise name-first → unambiguous slot → omit icon (never show wrong skill) |
+| Unknown/compound `ch.type` (`REVAMP+NERF`, `ADJUST/FIX`, `""`) | Tokenized parser assigns semantic primary/secondary colors and filter buckets; unknown falls back to neutral `CHANGE` |
+| Large season patch (40+ hero/item cards) | `LazyColumn` recycles off-screen cards; `PatchNotesUiState` parses once; bulk toggle updates `collapsedKeys` in O(1) |
+| Narrow phone (`320–360 dp`) / `fontScale = 1.5–2.0×` | Portrait stays fixed `44–48.dp`; title keeps full remaining width; badge, inspect chip, skills, filters, and quick-jump strip wrap via `FlowRow`/`LazyRow` with zero letter-by-letter wrapping |
+| Dark & light themes | All patch accents read exclusively from `AppTheme.colors` (`patchBuff`/`patchNerf`/`patchRevamp`/`patchAdjust`/`patchReversion`); verify AA contrast |
 | TalkBack / Semantics | Toggle row stays `Role.Button` with `stateDescription` (`Expanded`/`Collapsed`); portraits & lane emblems are decorative (`contentDescription = null`) inside labeled rows; inspect chip keeps independent `Role.Button` |
-| State preservation | Tab, expanded card states (`expandKey`), active filter chip, and scroll position survive rotation and round-trips to `HeroDetail` / `ItemDetail` |
+| State preservation | Active tab, filter bucket, `collapsedKeys`, and `LazyListState` scroll position survive rotation and round-trips to `HeroDetail` / `ItemDetail` |
 
-### 3.6 Testing & verification plan
+### 3.8 Testing & verification plan
 
-- **Unit tests (`PatchNotesFormattingTest.kt`):**
-  - `classifyPatchType` covers `buff`, `nerf`, `revamp`, `adjust`, `reversion`, `visual`, `BUFF+NERF`, `NERF+BUFF`, whitespace/case, empty → `CHANGE`.
-  - `resolveAffectedSkills` verifies **Popol and Kupa** (`"Ultimate: Popol's Surprise"` → `skillId: 9430`, NOT `9440`), **Xavier** (`"Skill 1"`, `"Ultimate"`), duplicate/missing labels, and empty `skills`.
-  - `normalizeLaneKey` maps all 5 catalog lane names + short codes + unknown → `null`.
-  - `old → new` delta formatter preserves plain string content and handles non-numeric arrows.
+- **Pure JVM unit tests (`PatchNotesFormattingTest.kt`):**
+  - Tokenized `classifyPatchType`: single tokens, `BUFF+NERF`, `NERF+BUFF`, `REVAMP+NERF`, `ADJUST/FIX`, whitespace/case, unknown token, empty → `CHANGE`.
+  - `resolveAffectedSkills`: optional `skillIds` priority, **Popol and Kupa** (`"Ultimate: Popol's Surprise"` → `9430`, not `9440`), **Xavier** (`"Skill 1"`, `"Ultimate"`), ambiguous/missing labels, empty `skills`.
+  - `normalizeLaneKey`: all 5 catalog lane names + short codes + unknown → `null`.
+  - `PatchTabDescriptor` builder (current only, current + advanced, event-only patch) and `formatDeltaLine()` (`tnum` arrow formatting preserving plain text).
 - **Compose / Robolectric tests (`PatchNotesScreenInputsTest.kt` + new layout tests):**
-  - Existing contracts preserved: `patch_tab_<name>`, `patch_hero_<id>`, `patch_hero_<id>_inspect`, `patch_item_<id>`, `patch_item_<id>_inspect`, `"Roam Guide"`, `Roam: 1 types • patch 9.8.7-build`, expand/collapse toggle, and scroll restoration.
-  - Narrow-phone regression (`w360dp-h800dp-xhdpi`, plus `fontScale = 1.5f`): title keeps ≥60–65% width even **with** the `48.dp` portrait, compound badge, and inspect chip present.
-  - Quick-jump portrait tap expands a collapsed target card and scrolls to it.
-  - Filter chips narrow displayed cards and clear-filter recovers empty matches.
-  - Missing hero/item ID renders without crashing and hides the inspect chip.
-- **Repo gates:** `python3 -m support.scripts.validation.validate_assets`, `python3 -m unittest support.scripts.tests.test_docs_layout`, CI green (`:app:testDebugUnitTest` + `:app:lintDebug`), post-merge hardening build, and `support/docs/main/screens.md` §6 updated in the same PR.
-- **Manual device check (after each release APK):** check a `BUFF+NERF`, `VISUAL`, `NERF+BUFF`, and `REVAMP` card on the phone (`360–412 dp`), test light/dark & large font, tap a quick-jump portrait, tap a hero portrait in **Meta heroes by lane**, and confirm scroll position survives back-navigation.
+  - Preserved contracts: `patch_tab_<id>`, `patch_hero_<id>`, `patch_hero_<id>_inspect`, `patch_item_<id>`, `patch_item_<id>_inspect`, `"Roam Guide"`, `Roam: 1 types • patch 9.8.7-build`, expand/collapse toggle, and `LazyListState` scroll restoration.
+  - Narrow-phone regression (`w360dp-h800dp-xhdpi`, plus `fontScale = 1.5f`): title keeps ≥60–65% width **with** `48.dp` portrait, compound badge, and inspect chip present.
+  - Bulk **Collapse all / Expand all** collapses and expands off-screen `LazyColumn` cards via `collapsedKeys`.
+  - Quick-jump portrait tap removes target from `collapsedKeys` and animates scroll to it.
+  - Dynamic filter chips omit zero-count buckets, filter cards cleanly, and recover empty matches.
+  - Missing hero/item ID and missing portrait fallback render cleanly with zero crash.
+- **Repo gates:** `python3 -m support.scripts.validation.validate_assets` (with optional soft `skillsAffected` warning in Phase 3), `python3 -m unittest support.scripts.tests.test_docs_layout`, CI green (`:app:testDebugUnitTest` + `:app:lintDebug`), post-merge hardening build, and `support/docs/main/structure.md` + `support/docs/main/screens.md` §6 kept in sync.
+- **Manual device check (after each release APK):** verify `BUFF+NERF`, `VISUAL`, `NERF+BUFF`, and `REVAMP` cards on `360–412 dp`, light/dark & large font, bulk collapse/expand, quick-jump tap, **Meta heroes by lane** portrait tap, and scroll restoration across back-navigation.
 
 ## 4. Product ideas — uncommitted backlog, not delivery commitments
 

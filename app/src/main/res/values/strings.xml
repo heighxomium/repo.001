@@ -340,6 +340,12 @@
     <string name="home_launch_ready_role">Ready — %1$s</string>
     <string name="home_launch_running_role">Running — %1$s</string>
     <string name="home_launch_change_guide">Change guide</string>
+    <string name="home_hero_eyebrow">FLOATING GUIDE</string>
+    <string name="home_hero_status_ready">Ready</string>
+    <string name="home_hero_status_running">Running</string>
+    <string name="home_hero_status_setup">Setup needed</string>
+    <string name="home_explore_eyebrow">EXPLORE</string>
+    <string name="home_metric_number">%1$d</string>
     <string name="home_explore_title">Explore MLBB Plus</string>
     <string name="home_explore_subtitle">Jump to hero data, items, patches, or quick guides</string>
     <plurals name="home_explore_heroes_count">

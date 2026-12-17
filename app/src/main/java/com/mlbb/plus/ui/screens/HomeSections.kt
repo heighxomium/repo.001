@@ -3,15 +3,21 @@ package com.mlbb.plus.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -36,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -219,11 +227,13 @@ internal fun HomeSetupCard(
     // first viewport on a second success message; keep this card for actionable setup only.
     if (!overlayPending && !batteryPending) return
 
+    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = AppShapes.CardLarge,
+        shape = HOME_TILE_CARD_SHAPE,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, hairline)
     ) {
         Column(
             modifier = Modifier.padding(AppDimens.Space16),
@@ -231,15 +241,23 @@ internal fun HomeSetupCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppIcon(
-                    icon = AppIcons.TriangleExclamation,
-                    contentDescription = null,
-                    tint = ext.warning,
-                    size = AppDimens.IconSizeSmall
-                )
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(HOME_ICON_TILE_SHAPE)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(
+                        icon = AppIcons.TriangleExclamation,
+                        contentDescription = null,
+                        tint = ext.warning,
+                        size = AppDimens.IconSizeSmall
+                    )
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                     Text(
                         text = stringResource(R.string.home_setup_title),
@@ -264,6 +282,10 @@ internal fun HomeSetupCard(
                     onAction = onLaunchWidget,
                     tag = "home_setup_overlay"
                 )
+            }
+
+            if (overlayPending && batteryPending) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
             }
 
             if (batteryPending) {
@@ -838,18 +860,25 @@ internal fun PickChip(
     }
 }
 
+private val HOME_TILE_CARD_SHAPE = RoundedCornerShape(18.dp)
+private val HOME_ICON_TILE_SHAPE = RoundedCornerShape(10.dp)
+private val HOME_EXPLORE_TWO_COL_BREAKPOINT = 340.dp
+
 private data class HomeExploreEntry(
     val icon: ImageVector,
     val title: String,
     val subtitle: String,
+    val badgeText: String?,
+    val badgeDescription: String?,
     val tag: String,
     val onClick: () -> Unit
 )
 
 /**
- * Quiet overview of the rest of MLBB Plus so new and casual players see what the app offers
- * beyond the floating guide without adding competing primary actions or empty badge grids.
- * Only wired destinations are rendered; counts and patch strings come straight from the snapshot.
+ * Quiet card-grid overview of the rest of MLBB Plus so players see the app's other core
+ * destinations cleanly without competing primary actions or a boxed settings-style list.
+ * Uses an unboxed section header, concentric card/tile radii, subtle hairlines, and tabular
+ * metadata pills. Collapses to a single column on narrow widths or large font scales.
  */
 @Composable
 internal fun HomeExploreSection(
@@ -864,45 +893,48 @@ internal fun HomeExploreSection(
 ) {
     val entries = buildList {
         if (onOpenHeroes != null) {
+            val hasCount = liveHeroCount > 0
             add(
                 HomeExploreEntry(
                     icon = AppIcons.UserGroup,
                     title = stringResource(R.string.nav_heroes),
-                    subtitle = if (liveHeroCount > 0) {
+                    subtitle = stringResource(R.string.home_explore_heroes_fallback),
+                    badgeText = if (hasCount) stringResource(R.string.home_metric_number, liveHeroCount) else null,
+                    badgeDescription = if (hasCount) {
                         pluralStringResource(R.plurals.home_explore_heroes_count, liveHeroCount, liveHeroCount)
-                    } else {
-                        stringResource(R.string.home_explore_heroes_fallback)
-                    },
+                    } else null,
                     tag = "home_explore_heroes",
                     onClick = onOpenHeroes
                 )
             )
         }
         if (onOpenItems != null) {
+            val hasCount = itemCount > 0
             add(
                 HomeExploreEntry(
                     icon = AppIcons.LayerGroup,
                     title = stringResource(R.string.nav_items),
-                    subtitle = if (itemCount > 0) {
+                    subtitle = stringResource(R.string.home_explore_items_fallback),
+                    badgeText = if (hasCount) stringResource(R.string.home_metric_number, itemCount) else null,
+                    badgeDescription = if (hasCount) {
                         pluralStringResource(R.plurals.home_explore_items_count, itemCount, itemCount)
-                    } else {
-                        stringResource(R.string.home_explore_items_fallback)
-                    },
+                    } else null,
                     tag = "home_explore_items",
                     onClick = onOpenItems
                 )
             )
         }
         if (onOpenPatchNotes != null) {
+            val hasPatch = patchVersion.isNotBlank()
             add(
                 HomeExploreEntry(
                     icon = AppIcons.ClockRotateLeft,
                     title = stringResource(R.string.nav_patch),
-                    subtitle = if (patchVersion.isNotBlank()) {
+                    subtitle = stringResource(R.string.home_explore_patch_fallback),
+                    badgeText = if (hasPatch) patchVersion else null,
+                    badgeDescription = if (hasPatch) {
                         stringResource(R.string.home_explore_patch_version, patchVersion)
-                    } else {
-                        stringResource(R.string.home_explore_patch_fallback)
-                    },
+                    } else null,
                     tag = "home_explore_patch",
                     onClick = onOpenPatchNotes
                 )
@@ -914,6 +946,8 @@ internal fun HomeExploreSection(
                     icon = AppIcons.BookOpen,
                     title = stringResource(R.string.home_explore_kb_title),
                     subtitle = stringResource(R.string.home_explore_kb_subtitle),
+                    badgeText = null,
+                    badgeDescription = null,
                     tag = "home_explore_kb",
                     onClick = onOpenKnowledgeBase
                 )
@@ -922,84 +956,169 @@ internal fun HomeExploreSection(
     }
     if (entries.isEmpty()) return
 
-    Surface(
+    val fontScale = LocalDensity.current.fontScale
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag("home_explore_section"),
-        shape = AppShapes.CardLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
     ) {
-        Column(modifier = Modifier.padding(AppDimens.Space16)) {
-            Column(
-                modifier = Modifier.padding(bottom = AppDimens.Space8),
-                verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
-            ) {
-                Text(
-                    text = stringResource(R.string.home_explore_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.semantics { heading() }
-                )
-                Text(
-                    text = stringResource(R.string.home_explore_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            entries.forEachIndexed { index, entry ->
-                if (index > 0) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Column(
+            modifier = Modifier.padding(horizontal = AppDimens.Space4),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+        ) {
+            Text(
+                text = stringResource(R.string.home_explore_eyebrow),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stringResource(R.string.home_explore_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = stringResource(R.string.home_explore_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val useTwoColumns = maxWidth >= HOME_EXPLORE_TWO_COL_BREAKPOINT && fontScale < 1.5f
+            if (useTwoColumns) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.CardGap)
+                ) {
+                    entries.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Max),
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.CardGap)
+                        ) {
+                            pair.forEach { entry ->
+                                HomeExploreTile(
+                                    entry = entry,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                )
+                            }
+                            if (pair.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
                 }
-                HomeExploreRow(entry = entry)
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.CardGap)
+                ) {
+                    entries.forEach { entry ->
+                        HomeExploreTile(
+                            entry = entry,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HomeExploreRow(entry: HomeExploreEntry) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = AppDimens.TouchTargetMin)
-            .clip(AppShapes.Chip)
-            .clickable(role = Role.Button, onClick = entry.onClick)
-            .padding(vertical = AppDimens.Space8)
-            .testTag(entry.tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+private fun HomeExploreTile(
+    entry: HomeExploreEntry,
+    modifier: Modifier = Modifier
+) {
+    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+    Surface(
+        onClick = entry.onClick,
+        modifier = modifier.testTag(entry.tag),
+        shape = HOME_TILE_CARD_SHAPE,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, hairline)
     ) {
-        AppIcon(
-            icon = entry.icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            size = AppDimens.IconSizeSmall
-        )
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(AppDimens.Space16),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
-            Text(
-                text = entry.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = entry.subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(HOME_ICON_TILE_SHAPE)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(
+                        icon = entry.icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        size = AppDimens.IconSizeSmall
+                    )
+                }
+                if (entry.badgeText != null) {
+                    val pillDesc = entry.badgeDescription
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, hairline),
+                        modifier = if (pillDesc != null) {
+                            Modifier.semantics { contentDescription = pillDesc }
+                        } else {
+                            Modifier
+                        }
+                    ) {
+                        Text(
+                            text = entry.badgeText,
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            modifier = Modifier.padding(
+                                horizontal = AppDimens.Space8,
+                                vertical = AppDimens.Space2
+                            )
+                        )
+                    }
+                } else {
+                    AppIcon(
+                        icon = AppIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        size = AppDimens.IconSizeSmall
+                    )
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)) {
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = entry.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
-        AppIcon(
-            icon = AppIcons.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            size = AppDimens.IconSizeSmall
-        )
     }
 }

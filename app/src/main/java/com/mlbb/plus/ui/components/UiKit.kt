@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.theme.AppColorTokens
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 
@@ -211,11 +212,11 @@ fun Modifier.screenBackground(): Modifier {
 
 /** Role-tinted fallback portrait background. */
 fun roleColor(role: String): Color = when (role.trim().lowercase()) {
-    "tank" -> Color(0xFF5B9BD5)
-    "fighter" -> Color(0xFFE07A5F)
-    "assassin" -> Color(0xFFB07AE5)
-    "mage" -> Color(0xFF8B7CF6)
-    "marksman" -> Color(0xFFE6A23C)
-    "support" -> Color(0xFF42BFA5)
-    else -> Color(0xFFC99A25)
+    "tank" -> AppColorTokens.RoleTank
+    "fighter" -> AppColorTokens.RoleFighter
+    "assassin" -> AppColorTokens.RoleAssassin
+    "mage" -> AppColorTokens.RoleMage
+    "marksman" -> AppColorTokens.RoleMarksman
+    "support" -> AppColorTokens.RoleSupport
+    else -> AppColorTokens.RoleFallback
 }

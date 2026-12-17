@@ -326,14 +326,16 @@ private fun PatchNotesContent(
             }
 
             if (tab == PatchTab.CURRENT) {
-                val metaByLane = liveHeroes.filter { it.isMeta }.groupBy { it.lane }
-                if (metaByLane.isNotEmpty()) {
-                    val body = metaByLane.entries.joinToString("\n") { (lane, heroes) ->
+                val metaLaneBody = remember(liveHeroes) {
+                    val metaByLane = liveHeroes.filter { it.isMeta }.groupBy { it.lane }
+                    if (metaByLane.isEmpty()) "" else metaByLane.entries.joinToString("\n") { (lane, heroes) ->
                         "$lane: " + heroes.sortedByDescending { it.winRate }.joinToString(", ") { h ->
-                            if (h.hasLiveStats) "${h.name} ${"%.1f%%".format(h.winRate * 100)}" else h.name
+                            if (h.hasLiveStats) "${h.name} ${percentText(h.winRate)}" else h.name
                         }
                     }
-                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = body, expandKey = "${tab.name}:meta-lane")
+                }
+                if (metaLaneBody.isNotEmpty()) {
+                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = metaLaneBody, expandKey = "${tab.name}:meta-lane")
                 }
 
                 val coverage = guides.values
@@ -411,30 +413,49 @@ private fun PatchCard(
 ) {
     var expanded by rememberSaveable(expandKey) { mutableStateOf(true) }
     AppCard(modifier = modifier) {
+        val stateLabel = stringResource(
+            if (expanded) R.string.patch_state_expanded else R.string.patch_state_collapsed
+        )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = AppDimens.TouchTargetMin)
-                .clip(AppShapes.Card)
-                .semantics {
-                    role = Role.Button
-                    stateDescription = if (expanded) "Expanded" else "Collapsed"
-                }
-                .clickable { expanded = !expanded },
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            if (!badgeLabel.isNullOrBlank() && badgeColor != null) {
-                AppStatusBadge(
-                    text = badgeLabel,
-                    color = badgeColor,
-                    leadingIcon = badgeIcon
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = AppDimens.TouchTargetMin)
+                    .clip(AppShapes.Card)
+                    .semantics {
+                        role = Role.Button
+                        stateDescription = stateLabel
+                    }
+                    .clickable { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!badgeLabel.isNullOrBlank() && badgeColor != null) {
+                    AppStatusBadge(
+                        text = badgeLabel,
+                        color = badgeColor,
+                        leadingIcon = badgeIcon
+                    )
+                }
+                AppIcon(
+                    icon = AppIcons.ChevronDown,
+                    contentDescription = stringResource(
+                        if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
+                        title
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    size = AppDimens.IconSizeSmall,
+                    modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
                 )
             }
             if (!linkHint.isNullOrBlank() && onClick != null) {
@@ -461,16 +482,6 @@ private fun PatchCard(
                     )
                 }
             }
-            AppIcon(
-                icon = AppIcons.ChevronDown,
-                contentDescription = stringResource(
-                    if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
-                    title
-                ),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                size = AppDimens.IconSizeSmall,
-                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
-            )
         }
         if (expanded) {
             Text(

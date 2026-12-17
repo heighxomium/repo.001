@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,6 +68,11 @@ private enum class HeroDetailTab(@StringRes val labelRes: Int) {
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+private val ExpandedBuildKeysSaver = listSaver<Set<String>, String>(
+    save = { it.toList() },
+    restore = { it.toSet() }
+)
+
 @Composable
 fun HeroDetailScreen(
     hero: Hero,
@@ -170,7 +176,7 @@ fun HeroDetailScreen(
                                 }
                                 Text(
                                     text = "${hero.displayRole} • ${hero.academyLanes.ifEmpty { listOf(hero.lane) }.distinct().joinToString("/")}" +
-                                        (if (hero.hasLiveStats) "" else " • ${"%.1f".format(hero.winRate * 100)}% WR"),
+                                        (if (hero.hasLiveStats) "" else " • ${percentText(hero.winRate)} WR"),
                                     style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                     color = heroTierColor(hero.tierValue)
                                 )
@@ -186,9 +192,9 @@ fun HeroDetailScreen(
                         if (hero.hasLiveStats) {
                             SummaryStatsRow(
                                 stats = listOf(
-                                    stringResource(R.string.hero_stat_win_label) to "${"%.1f".format(hero.winRate * 100)}%",
-                                    stringResource(R.string.hero_stat_pick_label) to "${"%.1f".format(hero.pickRate * 100)}%",
-                                    stringResource(R.string.hero_stat_ban_label) to "${"%.1f".format(hero.banRate * 100)}%"
+                                    stringResource(R.string.hero_stat_win_label) to percentText(hero.winRate),
+                                    stringResource(R.string.hero_stat_pick_label) to percentText(hero.pickRate),
+                                    stringResource(R.string.hero_stat_ban_label) to percentText(hero.banRate)
                                 ),
                                 testTag = "hero_summary_stats"
                             )
@@ -409,11 +415,11 @@ fun HeroDetailScreen(
                                             )
                                             if (hero.metaScore > 0f) LabelValueRow(
                                                 label = stringResource(R.string.label_meta_score),
-                                                value = "%.1f".format(hero.metaScore)
+                                                value = decimalOne(hero.metaScore)
                                             )
                                             if (hero.adjustedScore > 0f) LabelValueRow(
                                                 label = stringResource(R.string.label_adjusted_score),
-                                                value = "%.1f".format(hero.adjustedScore)
+                                                value = decimalOne(hero.adjustedScore)
                                             )
                                             if (hero.lowSample) {
                                                 AppStatusBadge(
@@ -457,7 +463,9 @@ fun HeroDetailScreen(
                                 val byLane = remember(hero.id, hero.academyBuilds) { hero.academyBuilds.groupBy { it.lane } }
                                 // Only each lane's most-picked build is expanded; the rest stay one-line rows
                                 // until tapped, so a three-lane hero does not stack a dozen full cards.
-                                val expandedBuilds = remember(hero.id) { mutableStateOf(setOf<String>()) }
+                                val expandedBuilds = rememberSaveable(hero.id, stateSaver = ExpandedBuildKeysSaver) {
+                                    mutableStateOf(emptySet<String>())
+                                }
                                 byLane.forEach { (lane, builds) ->
                                     SectionHeader(
                                         title = "POPULAR BUILDS • $lane".uppercase(),

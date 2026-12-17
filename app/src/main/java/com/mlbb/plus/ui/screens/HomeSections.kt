@@ -761,7 +761,13 @@ private fun RecommendedPicks(
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                 contentPadding = PaddingValues(end = AppDimens.Space24)
             ) {
-                items(guideType.heroes.size) { index ->
+                items(
+                    guideType.heroes.size,
+                    key = { index ->
+                        val pick = guideType.heroes[index]
+                        "${pick.heroId ?: pick.name}_$index"
+                    }
+                ) { index ->
                     PickChip(guideType.heroes[index], heroesById, onHeroClick)
                 }
             }

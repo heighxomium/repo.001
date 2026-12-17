@@ -40,7 +40,7 @@ internal object DownloadLogStore {
         synchronized(lock) {
             try {
                 val file = file(context)
-                file.appendText("${line.level.name}$SEPARATOR${line.text}\n")
+                file.appendText("${line.level.name}$SEPARATOR${sanitize(line.text)}\n")
                 if (file.length() > MAX_BYTES) trim(file)
             } catch (_: Exception) {
                 // A log that cannot be written must not be able to fail a download.
@@ -72,6 +72,9 @@ internal object DownloadLogStore {
             }
         }
     }
+
+    private fun sanitize(text: String): String =
+        text.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' ').replace('\t', ' ')
 
     private fun trim(file: File) {
         val kept = file.readLines().filter { it.isNotEmpty() }.takeLast(MAX_LINES)

@@ -110,6 +110,32 @@ class DatasetUpdateControllerTest {
     }
 
     @Test
+    fun concurrentStartCallsOnlyLaunchOneRun() {
+        val calls = AtomicInteger()
+        val release = CompletableDeferred<Unit>()
+        val controller = controller { _, _ ->
+            calls.incrementAndGet()
+            release.await()
+            emptyList()
+        }
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val threads = List(8) {
+            Thread {
+                gate.await()
+                controller.start(context)
+            }.also(Thread::start)
+        }
+        gate.countDown()
+        threads.forEach { it.join(2_000) }
+        awaitUntil { calls.get() == 1 }
+        Thread.sleep(50)
+        assertEquals("concurrent callers must not overlap runs", 1, calls.get())
+        release.complete(Unit)
+        awaitUntil { !controller.state.value.running }
+        assertEquals(1, calls.get())
+    }
+
+    @Test
     fun aFailureKeepsTheInstalledDataAndSaysWhy() {
         val controller = controller { _, onLog ->
             onLog(DatasetLogLine("2/9  heroes/ranking.json  HTTP 503", DatasetLogLine.Level.ERROR))

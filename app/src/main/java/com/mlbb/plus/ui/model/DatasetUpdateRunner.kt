@@ -60,10 +60,14 @@ internal class DatasetUpdateController(
      * over the top of the first. Two runs would stage two generations and race the pointer.
      */
     fun start(context: Context) {
-        if (_state.value.running) return
         val appContext = context.applicationContext
         val starting = appContext.getString(R.string.dataset_update_starting)
-        _state.value = DatasetUpdateState(running = true, message = starting)
+        val next = DatasetUpdateState(running = true, message = starting)
+        while (true) {
+            val current = _state.value
+            if (current.running) return
+            if (_state.compareAndSet(current, next)) break
+        }
         scope.launch {
             try {
                 val statuses = update(appContext) { line -> append(line) }

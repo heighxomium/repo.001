@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import java.util.Locale
+
 /**
  * The download log's line format, and the only place that decides what a line looks like.
  *
@@ -47,9 +49,9 @@ internal object DownloadTrace {
         val minutes = (totalSeconds / 60) % 60
         val hours = totalSeconds / 3600
         return if (hours > 0) {
-            "%d:%02d:%02d.%d".format(hours, minutes, seconds, tenths)
+            "%d:%02d:%02d.%d".format(Locale.ROOT, hours, minutes, seconds, tenths)
         } else {
-            "%02d:%02d.%d".format(minutes, seconds, tenths)
+            "%02d:%02d.%d".format(Locale.ROOT, minutes, seconds, tenths)
         }
     }
 
@@ -68,13 +70,13 @@ internal object DownloadTrace {
         val safe = millis.coerceAtLeast(0)
         return when {
             safe < 1000 -> "$safe ms"
-            safe < 60_000 -> "%.1f s".format(safe / 1000.0)
-            else -> "%d m %02d s".format(safe / 60_000, (safe % 60_000) / 1000)
+            safe < 60_000 -> "%.1f s".format(Locale.ROOT, safe / 1000.0)
+            else -> "%d m %02d s".format(Locale.ROOT, safe / 60_000, (safe % 60_000) / 1000)
         }
     }
 
     private fun round(count: Long, unit: Long): String {
         val value = count.toDouble() / unit
-        return if (value < 10) "%.1f".format(value) else "%.0f".format(value)
+        return if (value < 10) "%.1f".format(Locale.ROOT, value) else "%.0f".format(Locale.ROOT, value)
     }
 }

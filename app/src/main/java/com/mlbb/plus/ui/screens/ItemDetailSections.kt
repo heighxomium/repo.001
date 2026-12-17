@@ -183,7 +183,7 @@ internal fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
                             initial = label.firstOrNull()?.uppercase() ?: "?",
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(AppDimens.IconSize),
-                            contentDescription = "",
+                            contentDescription = null,
                             stateKey = entry.id
                         )
                     }
@@ -348,7 +348,7 @@ internal fun BuildTreeRows(
 internal fun itemSummaryStats(item: Item, buildWinRate: Float?, buildCount: Int): List<Pair<String, String>> {
     val stats = mutableListOf<Pair<String, String>>()
     if (buildWinRate != null) {
-        stats += "WIN RATE" to "${"%.1f".format(buildWinRate * 100)}%"
+        stats += "WIN RATE" to percentText(buildWinRate)
     }
     if (buildCount > 0) {
         stats += "IN BUILDS" to buildCount.toString()
@@ -371,7 +371,7 @@ internal fun itemTldrBullets(item: Item, buildWinRate: Float?, buildCount: Int):
     item.passiveName?.takeIf { it.isNotBlank() }?.let { name -> bullets += "Passive: $name" }
     if (buildWinRate != null && buildCount > 0) {
         val noun = if (buildCount == 1) "build" else "builds"
-        bullets += "In $buildCount measured $noun · ${"%.1f".format(buildWinRate * 100)}% average win rate"
+        bullets += "In $buildCount measured $noun · ${percentText(buildWinRate)} average win rate"
     }
     item.activeName?.takeIf { it.isNotBlank() }?.let { name -> bullets += "Active: $name" }
     return bullets.distinct().take(3)

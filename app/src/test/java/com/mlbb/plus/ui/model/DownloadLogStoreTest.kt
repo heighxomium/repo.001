@@ -85,6 +85,18 @@ class DownloadLogStoreTest {
     }
 
     @Test
+    fun multilineAndTabContainingTextRoundTripsAsOneLine() {
+        DownloadLogStore.append(
+            context,
+            DatasetLogLine("first line\nsecond line\r\nthird\tcolumn", DatasetLogLine.Level.ERROR)
+        )
+        val read = DownloadLogStore.read(context)
+        assertEquals(1, read.size)
+        assertEquals(DatasetLogLine.Level.ERROR, read.single().level)
+        assertEquals("first line second line third column", read.single().text)
+    }
+
+    @Test
     fun clearingRemovesTheFileAndIsIdempotent() {
         DownloadLogStore.append(context, DatasetLogLine("anything"))
         DownloadLogStore.clear(context)

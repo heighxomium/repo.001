@@ -50,6 +50,8 @@ import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
+private val SKILL_MULTI_SPACE_REGEX = Regex("\\s{2,}")
+
 /**
  * Feature-private sections of the Hero Detail screen, split out of `HeroDetailScreen.kt`.
  *
@@ -242,7 +244,7 @@ internal fun SkillsBody(hero: Hero, enriched: Boolean, onOpenDataStatus: () -> U
                     )
                 }
                 // Upstream separates cooldown and cost with runs of spaces; render them as one chip pair.
-                val cost = skill.cdCost.replace(Regex("\\s{2,}"), " • ").trim()
+                val cost = skill.cdCost.replace(SKILL_MULTI_SPACE_REGEX, " • ").trim()
                 if (cost.isNotBlank() || skill.tags.isNotEmpty()) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),
@@ -309,8 +311,8 @@ internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit, delta: Float? = nul
         // Absent on generations built before the Rone enrichment ran, so the tile is unchanged.
         if (delta != null) {
             Text(
-                text = "${if (delta >= 0f) "+" else ""}${"%.1f".format(delta * 100)}%",
-                style = MaterialTheme.typography.labelSmall,
+                text = "${if (delta >= 0f) "+" else ""}${percentText(delta)}",
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = if (delta >= 0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 maxLines = 1
             )
@@ -395,7 +397,7 @@ internal fun heroTldrBullets(hero: Hero): List<String> {
     }
     heroTrendBullet(hero)?.let { bullets += it }
     if (hero.hasTrackedData) {
-        val standing = "${"%.1f".format(hero.winRate * 100)}% win rate" +
+        val standing = "${percentText(hero.winRate)} win rate" +
             if (hero.compositeRank > 0) " · Meta #${hero.compositeRank}" else ""
         bullets += standing
     }

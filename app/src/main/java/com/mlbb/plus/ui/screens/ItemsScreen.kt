@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -229,7 +228,7 @@ fun ItemsScreen(
                 }
             }
 
-            ExplorerToolbar(resultCount = "${filtered.size} of ${activeItems.size} items") {
+            ExplorerToolbar(resultCount = stringResource(R.string.items_result_count, filtered.size, activeItems.size)) {
                 if (hasFilters) {
                     AppTextButton(
                         onClick = ::clearFilters,
@@ -272,7 +271,8 @@ fun ItemsScreen(
                         AppIcon(
                             icon = AppIcons.ArrowDownWideShort,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = if (sort == ItemSort.RECOMMENDED) MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.primary,
                             size = AppDimens.IconSizeSmall
                         )
                         Text(
@@ -351,6 +351,12 @@ fun ItemsScreen(
                                     is ItemListEntry.Section -> "category:${entry.category}"
                                     is ItemListEntry.Row -> "item:${entry.item.id}"
                                 }
+                            },
+                            contentType = { index ->
+                                when (entries[index]) {
+                                    is ItemListEntry.Section -> "section"
+                                    is ItemListEntry.Row -> "row"
+                                }
                             }
                         ) { index ->
                             when (val entry = entries[index]) {
@@ -359,7 +365,11 @@ fun ItemsScreen(
                             }
                         }
                     } else {
-                        items(filtered.size, key = { filtered[it].id }) { index ->
+                        items(
+                            filtered.size,
+                            key = { filtered[it].id },
+                            contentType = { "row" }
+                        ) { index ->
                             val item = filtered[index]
                             ItemListRow(item = item, academy = academy, onClick = { onItemClick(item) })
                         }

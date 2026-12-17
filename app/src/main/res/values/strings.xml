@@ -527,4 +527,45 @@
     <string name="patch_state_expanded">Expanded</string>
     <string name="patch_state_collapsed">Collapsed</string>
 
+    <!-- Section headers & patch card titles (Batch 3B) -->
+    <string name="hero_section_lore">HERO LORE</string>
+    <string name="hero_section_specialty">SPECIALTY</string>
+    <string name="hero_section_combos">COMBOS</string>
+    <string name="hero_section_meta_standing">META STANDING</string>
+    <string name="hero_section_popular_builds">POPULAR BUILDS • %1$s</string>
+    <string name="hero_section_win_rate_by_length">WIN RATE BY MATCH LENGTH</string>
+    <string name="hero_section_recommended_spells">RECOMMENDED SPELLS</string>
+    <string name="hero_section_emblem_talents">EMBLEM &amp; TALENTS</string>
+    <string name="hero_section_core_build">CORE BUILD</string>
+    <string name="hero_section_skills">SKILLS</string>
+    <string name="item_section_stats">STATS</string>
+    <string name="item_section_overview">OVERVIEW</string>
+    <string name="item_section_unique_passive">UNIQUE PASSIVE</string>
+    <string name="item_section_active_skill">ACTIVE SKILL</string>
+    <string name="item_section_equipment_data">EQUIPMENT DATA</string>
+    <string name="item_section_related">RELATED ITEMS</string>
+    <string name="item_section_build_path">BUILD PATH</string>
+    <string name="item_section_builds_into">BUILDS INTO</string>
+    <string name="item_section_measured_usage">MEASURED USAGE</string>
+    <string name="item_section_built_by">BUILT BY • %1$s</string>
+    <string name="item_section_hero_synergies">HERO SYNERGIES</string>
+    <string name="item_section_effective_against">EFFECTIVE AGAINST</string>
+    <string name="item_section_bad_against_heroes">BAD AGAINST HEROES</string>
+    <string name="item_section_good_against_items">GOOD AGAINST ITEMS</string>
+    <string name="item_section_bad_against_items">BAD AGAINST ITEMS</string>
+    <string name="item_section_boot_enchantments">BOOT ENCHANTMENTS</string>
+    <string name="patch_card_nov01_event">Nov 01 — Original Server: Event ONLY (no balance patch)</string>
+    <string name="patch_card_testing_only">Testing Only</string>
+    <string name="patch_card_highlights">Highlights</string>
+    <string name="patch_section_hero_changes">HERO CHANGES (%1$d)</string>
+    <string name="patch_section_item_changes">ITEM CHANGES (%1$d)</string>
+    <string name="patch_card_battlefield">Battlefield</string>
+    <string name="patch_card_system">System</string>
+    <string name="patch_card_equipment">Equipment Changes</string>
+    <string name="patch_card_meta_notes">Meta Notes</string>
+    <string name="patch_card_meta_by_lane">Meta heroes by lane (%1$s)</string>
+    <string name="patch_card_roam_guide">Roam Guide</string>
+    <string name="heroes_filter_tier">TIER</string>
+    <string name="heroes_filter_lane">LANE</string>
+
 </resources>

@@ -37,6 +37,7 @@ object AppColorTokens {
     val InkSurface = Color(0xFF202A39)
     val InkBorder = Color(0xFF2B394B)
     val InkHeader = Color(0xFF111925)
+    val InkOnGold = Color(0xFF171717)
     val InkText = Color(0xFFF2F5FA)
     val InkSecondary = Color(0xFFADB8C8)
 
@@ -156,7 +157,7 @@ val AppLightColorScheme = lightColorScheme(
 
 val AppDarkColorScheme = darkColorScheme(
     primary = AppColorTokens.Gold,
-    onPrimary = Color(0xFF171717),
+    onPrimary = AppColorTokens.InkOnGold,
     primaryContainer = AppColorTokens.GoldContainerDark,
     onPrimaryContainer = Color(0xFFFFE9A8),
     secondary = AppColorTokens.TealDark,

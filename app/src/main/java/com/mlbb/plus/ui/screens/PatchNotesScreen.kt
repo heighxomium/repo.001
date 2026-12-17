@@ -197,7 +197,7 @@ private fun PatchNotesContent(
                     }
                 }
                 PatchCard(
-                    title = "Nov 01 — Original Server: Event ONLY (no balance patch)",
+                    title = stringResource(R.string.patch_card_nov01_event),
                     expandKey = "${tab.name}:nov01-event",
                     body = body
                 )
@@ -217,7 +217,7 @@ private fun PatchNotesContent(
 
             if (data.warning.isNotBlank()) {
                 PatchCard(
-                    title = "Testing Only",
+                    title = stringResource(R.string.patch_card_testing_only),
                     expandKey = "${tab.name}:warning",
                     body = data.warning,
                     badgeLabel = "NOTICE",
@@ -228,14 +228,14 @@ private fun PatchNotesContent(
 
             if (data.highlights.isNotEmpty()) {
                 PatchCard(
-                    title = "Highlights",
+                    title = stringResource(R.string.patch_card_highlights),
                     expandKey = "${tab.name}:highlights",
                     body = data.highlights.joinToString("\n• ", prefix = "• ")
                 )
             }
 
             if (data.heroChanges.isNotEmpty()) {
-                SectionHeader(title = "HERO CHANGES (${data.heroChanges.size})")
+                SectionHeader(title = stringResource(R.string.patch_section_hero_changes, data.heroChanges.size))
                 data.heroChanges.forEach { ch ->
                     val typeLabel = ch.type.trim().uppercase().ifBlank { "CHANGE" }
                     val known = heroesById[ch.heroId]
@@ -276,7 +276,7 @@ private fun PatchNotesContent(
             }
 
             if (data.itemChanges.isNotEmpty()) {
-                SectionHeader(title = "ITEM CHANGES (${data.itemChanges.size})")
+                SectionHeader(title = stringResource(R.string.patch_section_item_changes, data.itemChanges.size))
                 data.itemChanges.forEach { ic ->
                     val typeLabel = ic.type.trim().uppercase().ifBlank { "CHANGE" }
                     val known = itemsById[ic.itemId]
@@ -302,27 +302,27 @@ private fun PatchNotesContent(
 
             if (data.battlefieldChanges.isNotEmpty()) {
                 PatchCard(
-                    title = "Battlefield",
+                    title = stringResource(R.string.patch_card_battlefield),
                     expandKey = "${tab.name}:battlefield",
                     body = data.battlefieldChanges.joinToString("\n• ", prefix = "• ")
                 )
             }
             if (data.systemChanges.isNotEmpty()) {
                 PatchCard(
-                    title = "System",
+                    title = stringResource(R.string.patch_card_system),
                     expandKey = "${tab.name}:system",
                     body = data.systemChanges.joinToString("\n• ", prefix = "• ")
                 )
             }
             if (data.equipmentChanges.isNotEmpty()) {
                 PatchCard(
-                    title = "Equipment Changes",
+                    title = stringResource(R.string.patch_card_equipment),
                     expandKey = "${tab.name}:equipment",
                     body = data.equipmentChanges.joinToString("\n• ", prefix = "• ")
                 )
             }
             if (data.metaNotes.isNotBlank()) {
-                PatchCard(title = "Meta Notes", body = data.metaNotes, expandKey = "${tab.name}:meta")
+                PatchCard(title = stringResource(R.string.patch_card_meta_notes), body = data.metaNotes, expandKey = "${tab.name}:meta")
             }
 
             if (tab == PatchTab.CURRENT) {
@@ -335,7 +335,7 @@ private fun PatchNotesContent(
                     }
                 }
                 if (metaLaneBody.isNotEmpty()) {
-                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = metaLaneBody, expandKey = "${tab.name}:meta-lane")
+                    PatchCard(title = stringResource(R.string.patch_card_meta_by_lane, notes.shortVersion), body = metaLaneBody, expandKey = "${tab.name}:meta-lane")
                 }
 
                 val coverage = guides.values
@@ -370,7 +370,7 @@ private fun PatchNotesContent(
                 }
 
                 if (data.roamGuideLink.isNotBlank()) {
-                    PatchCard(title = "Roam Guide", body = data.roamGuideLink, expandKey = "${tab.name}:roam-guide")
+                    PatchCard(title = stringResource(R.string.patch_card_roam_guide), body = data.roamGuideLink, expandKey = "${tab.name}:roam-guide")
                 }
             }
 

@@ -47,7 +47,7 @@ import coil3.compose.AsyncImagePainter
 import com.mlbb.plus.ui.icons.AppIcon
 
 internal val TrackerSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
-internal val TrackerSurfaceCooling = Color(0x663A2E0D)
+internal val TrackerSurfaceCooling = MLBBPlusColors.TrackerCooling
 internal val TrackerBorder = MLBBPlusColors.GithubBorder.copy(alpha = 0.50f)
 internal val TrackerGold = MLBBPlusColors.Gold
 private val TrackerMuted = MLBBPlusColors.GithubSecondary

@@ -299,7 +299,7 @@ internal fun HeroFiltersSheet(
             }
 
             FilterChipGroup(
-                title = "TIER",
+                title = stringResource(R.string.heroes_filter_tier),
                 options = tiers,
                 selected = selectedTier,
                 onSelect = onTierSelected,
@@ -309,7 +309,7 @@ internal fun HeroFiltersSheet(
                 tagFor = { tier -> "hero_tier_chip_${tier.lowercase()}" }
             )
             FilterChipGroup(
-                title = "LANE",
+                title = stringResource(R.string.heroes_filter_lane),
                 options = lanes,
                 selected = selectedLane,
                 onSelect = onLaneSelected,

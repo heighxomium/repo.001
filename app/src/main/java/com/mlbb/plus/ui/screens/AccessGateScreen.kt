@@ -287,6 +287,7 @@ internal fun AccessGate(
 }
 
 
+/**
  * The body of a protected destination reached while locked: a back action and the sign-in form,
  * never the destination's content. Restored back stacks and deep links land here too.
  */

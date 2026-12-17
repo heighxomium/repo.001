@@ -320,5 +320,3 @@ private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
     cursorColor = MaterialTheme.colorScheme.primary
 )
-
-/**

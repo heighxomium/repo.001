@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,6 +68,11 @@ private enum class HeroDetailTab(@StringRes val labelRes: Int) {
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+private val ExpandedBuildKeysSaver = listSaver<Set<String>, String>(
+    save = { it.toList() },
+    restore = { it.toSet() }
+)
+
 @Composable
 fun HeroDetailScreen(
     hero: Hero,
@@ -457,7 +463,9 @@ fun HeroDetailScreen(
                                 val byLane = remember(hero.id, hero.academyBuilds) { hero.academyBuilds.groupBy { it.lane } }
                                 // Only each lane's most-picked build is expanded; the rest stay one-line rows
                                 // until tapped, so a three-lane hero does not stack a dozen full cards.
-                                val expandedBuilds = remember(hero.id) { mutableStateOf(setOf<String>()) }
+                                val expandedBuilds = rememberSaveable(hero.id, stateSaver = ExpandedBuildKeysSaver) {
+                                    mutableStateOf(emptySet<String>())
+                                }
                                 byLane.forEach { (lane, builds) ->
                                     SectionHeader(
                                         title = "POPULAR BUILDS • $lane".uppercase(),

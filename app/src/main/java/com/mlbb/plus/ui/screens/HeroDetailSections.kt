@@ -50,6 +50,8 @@ import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 
+private val SKILL_MULTI_SPACE_REGEX = Regex("\\s{2,}")
+
 /**
  * Feature-private sections of the Hero Detail screen, split out of `HeroDetailScreen.kt`.
  *
@@ -242,7 +244,7 @@ internal fun SkillsBody(hero: Hero, enriched: Boolean, onOpenDataStatus: () -> U
                     )
                 }
                 // Upstream separates cooldown and cost with runs of spaces; render them as one chip pair.
-                val cost = skill.cdCost.replace(Regex("\\s{2,}"), " • ").trim()
+                val cost = skill.cdCost.replace(SKILL_MULTI_SPACE_REGEX, " • ").trim()
                 if (cost.isNotBlank() || skill.tags.isNotEmpty()) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6),

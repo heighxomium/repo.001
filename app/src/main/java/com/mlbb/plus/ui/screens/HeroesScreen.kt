@@ -402,6 +402,12 @@ fun HeroesScreen(
                                     is HeroListEntry.Section -> "tier:${entry.tier.display}"
                                     is HeroListEntry.Row -> "hero:${entry.hero.id}"
                                 }
+                            },
+                            contentType = { index ->
+                                when (entries[index]) {
+                                    is HeroListEntry.Section -> "section"
+                                    is HeroListEntry.Row -> "row"
+                                }
                             }
                         ) { index ->
                             when (val entry = entries[index]) {
@@ -410,7 +416,11 @@ fun HeroesScreen(
                             }
                         }
                     } else {
-                        items(filtered.size, key = { filtered[it].id }) { index ->
+                        items(
+                            filtered.size,
+                            key = { filtered[it].id },
+                            contentType = { "row" }
+                        ) { index ->
                             val hero = filtered[index]
                             HeroListRow(hero = hero, onClick = { onHeroClick(hero) })
                         }

@@ -351,6 +351,12 @@ fun ItemsScreen(
                                     is ItemListEntry.Section -> "category:${entry.category}"
                                     is ItemListEntry.Row -> "item:${entry.item.id}"
                                 }
+                            },
+                            contentType = { index ->
+                                when (entries[index]) {
+                                    is ItemListEntry.Section -> "section"
+                                    is ItemListEntry.Row -> "row"
+                                }
                             }
                         ) { index ->
                             when (val entry = entries[index]) {
@@ -359,7 +365,11 @@ fun ItemsScreen(
                             }
                         }
                     } else {
-                        items(filtered.size, key = { filtered[it].id }) { index ->
+                        items(
+                            filtered.size,
+                            key = { filtered[it].id },
+                            contentType = { "row" }
+                        ) { index ->
                             val item = filtered[index]
                             ItemListRow(item = item, academy = academy, onClick = { onItemClick(item) })
                         }

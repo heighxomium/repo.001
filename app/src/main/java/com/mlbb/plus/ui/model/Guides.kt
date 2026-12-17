@@ -4,6 +4,7 @@ import android.content.Context
 import com.mlbb.plus.Diag
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 // ============================================================
 // plus/ui/model/Guides.kt  ->  NEW
@@ -151,12 +152,12 @@ private fun JSONObject.str(key: String): String =
     if (has(key) && !isNull(key)) optString(key).trim() else ""
 
 private fun titleCase(key: String): String =
-    key.split('_').filter { it.isNotEmpty() }.joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
+    key.split('_').filter { it.isNotEmpty() }.joinToString(" ") { part -> part.replaceFirstChar { it.uppercase(Locale.ROOT) } }
 
 object GuideLoader {
 
     /** Display name of the guide asset; the data itself lives under guides/<role>/. */
-    fun assetNameFor(role: String): String = "${role.lowercase()}_guide.json"
+    fun assetNameFor(role: String): String = "${role.lowercase(Locale.ROOT)}_guide.json"
 
     /**
      * Rebuild the legacy single-file guide shape from guides/<role>/:
@@ -164,7 +165,7 @@ object GuideLoader {
      * directory contributes profile.json (identity, picks, conditions) and steps.json (timeline).
      */
     internal fun loadGuideRoot(context: Context, role: String): JSONObject {
-        val key = role.lowercase()
+        val key = role.lowercase(Locale.ROOT)
         val root = JSONObject(DatasetStore.open(context, "guides/$key/meta.json").bufferedReader().use { it.readText() })
         val types = root.optJSONArray("types") ?: error("guides/$key/meta.json is missing the 'types' index.")
         val roles = JSONArray()
@@ -189,7 +190,7 @@ object GuideLoader {
         heroes: List<Hero>,
         diagnostics: DatasetDiagnosticsCollector = DatasetDiagnosticsCollector.DISCARD
     ): Map<String, GuideFile> {
-        val byName = heroes.associateBy { it.name.trim().lowercase() }
+        val byName = heroes.associateBy { it.name.trim().lowercase(Locale.ROOT) }
         val out = LinkedHashMap<String, GuideFile>()
         for (role in RoleTypes.roles) {
             load(context, role, byName, diagnostics)?.let { out[role] = it }
@@ -235,7 +236,7 @@ object GuideLoader {
         val assetName = assetNameFor(role)
         val root = loadGuideRoot(context, role)
         val meta = root.optJSONObject("meta") ?: JSONObject()
-        val key = role.lowercase()
+        val key = role.lowercase(Locale.ROOT)
 
         val mechanics = buildList {
             val m = meta.optJSONObject("${key}_mechanics")
@@ -308,7 +309,7 @@ object GuideLoader {
                                     name = name,
                                     archetype = entry?.str("archetype").orEmpty(),
                                     note = entry?.str("note").orEmpty(),
-                                    heroId = heroesByName[name.lowercase()]?.id
+                                    heroId = heroesByName[name.lowercase(Locale.ROOT)]?.id
                                 )
                             )
                         }
@@ -372,7 +373,7 @@ object GuideLoader {
                 val iter = d.keys()
                 while (iter.hasNext()) {
                     val k = iter.next()
-                    put(k.uppercase(), d.str(k))
+                    put(k.uppercase(Locale.ROOT), d.str(k))
                 }
             }
         }
@@ -404,7 +405,7 @@ object GuideLoader {
         // Never crash on a bad guide asset, but never lose the reason either: a corrupt
         // guides/<role>/ file drops the whole role, and without this the Home card says "missing"
         // while Settings diagnostics and logcat stay silent (P3.04).
-        val path = "guides/${role.lowercase()}"
+        val path = "guides/${role.lowercase(Locale.ROOT)}"
         Diag.data.e(failure) { "$path parse failed" }
         diagnostics.recordFileFailure(path, failure)
     }.getOrNull()

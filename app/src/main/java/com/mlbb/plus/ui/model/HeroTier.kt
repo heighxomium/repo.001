@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import java.util.Locale
+
 /**
  * The tier bands the ranking producer publishes (`support/scripts/datasets/build_hero_rankings.py` writes
  * exactly S+ / S / A / B / C into `heroes/ranking.json`).
@@ -57,7 +59,7 @@ data class HeroTier(val band: TierBand, val sourceLabel: String) {
 
         /** Normalise a raw tier label: trim, upper-case, then resolve the band. */
         fun parse(rawTier: String): HeroTier {
-            val label = rawTier.trim().uppercase()
+            val label = rawTier.trim().uppercase(Locale.ROOT)
             return HeroTier(TierBand.of(label), label)
         }
     }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.mlbb.plus.Diag
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 /**
  * Tolerant reader for the bundled JSON assets: one malformed entry is skipped, never the
@@ -261,7 +262,7 @@ internal object JsonLoader {
                             secondaryRole = o.optStr("secondaryRole").takeIf { it.isNotBlank() },
                             lane = lane,
                             lanes = if (o.has("lanes")) o.optJSONArray("lanes").toStringList().filter { it.isNotBlank() }.ifEmpty { listOf(lane) } else listOf(lane),
-                            tier = o.optStrNonBlank("tier", "A").uppercase().trim(),
+                            tier = o.optStrNonBlank("tier", "A").uppercase(Locale.ROOT).trim(),
                             difficulty = o.optInt("difficulty", 5),
                             specialty = if (o.has("specialty")) o.optJSONArray("specialty").toStringList() else emptyList(),
                             winRate = o.optDouble("winRate", 0.5).toFloat(),
@@ -384,7 +385,7 @@ internal object JsonLoader {
                     out.add(
                         Item(
                             id = id, name = name, slug = o.optStr("slug"),
-                            category = o.optStr("category"), tier = o.optStrNonBlank("tier", "A").uppercase().trim(),
+                            category = o.optStr("category"), tier = o.optStrNonBlank("tier", "A").uppercase(Locale.ROOT).trim(),
                             price = if (o.isNull("price")) 0 else o.optInt("price", 0), sellPrice = o.optInt("sellPrice", 0),
                             stats = if (o.has("stats")) o.optJSONArray("stats").toStringList() else emptyList(),
                             statsDetailed = (0 until sdArr.length()).mapNotNull { j ->
@@ -408,7 +409,7 @@ internal object JsonLoader {
                             recommendedFor = if (o.has("recommendedFor")) o.optJSONArray("recommendedFor").toStringList() else emptyList(),
                             tags = if (o.has("tags")) o.optJSONArray("tags").toStringList() else emptyList(),
                             image = o.optStr("image"), portrait = o.optStr("portrait"),
-                            status = o.optStrNonBlank("status", "active").lowercase(),
+                            status = o.optStrNonBlank("status", "active").lowercase(Locale.ROOT),
                             buildComponents = o.optJSONArray("buildComponents").toBuildComponents(),
                             recipeTier = o.optInt("recipeTier", -1)
                         )

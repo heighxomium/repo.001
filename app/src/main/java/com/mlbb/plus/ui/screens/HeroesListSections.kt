@@ -49,6 +49,7 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroTier
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import java.util.Locale
 
 /**
  * Feature-private sections of the Hero Explorer list, split out of `HeroesScreen.kt`.
@@ -80,7 +81,7 @@ internal fun HeroSectionHeader(section: HeroListEntry.Section) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = AppDimens.Space8, bottom = AppDimens.Space2)
-            .testTag("heroes_section_${section.tier.display.lowercase()}"),
+            .testTag("heroes_section_${section.tier.display.lowercase(Locale.ROOT)}"),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -306,7 +307,7 @@ internal fun HeroFiltersSheet(
                 textFor = { tier ->
                     if (tier == "All") "All Tiers • ${tierCounts.values.sum()}" else "$tier • ${tierCounts[tier] ?: 0}"
                 },
-                tagFor = { tier -> "hero_tier_chip_${tier.lowercase()}" }
+                tagFor = { tier -> "hero_tier_chip_${tier.lowercase(Locale.ROOT)}" }
             )
             FilterChipGroup(
                 title = stringResource(R.string.heroes_filter_lane),
@@ -314,7 +315,7 @@ internal fun HeroFiltersSheet(
                 selected = selectedLane,
                 onSelect = onLaneSelected,
                 textFor = { lane -> if (lane == "All") "All Lanes" else lane },
-                tagFor = { lane -> "hero_lane_chip_${lane.lowercase().replace(' ', '_')}" }
+                tagFor = { lane -> "hero_lane_chip_${lane.lowercase(Locale.ROOT).replace(' ', '_')}" }
             )
 
             AppButton(

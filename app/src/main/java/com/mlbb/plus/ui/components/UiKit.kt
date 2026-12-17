@@ -32,6 +32,7 @@ import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.theme.AppColorTokens
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import java.util.Locale
 
 /** Soft hairline used on cards, search bars, tab rails, and quiet dividers. */
 @Composable
@@ -211,7 +212,7 @@ fun Modifier.screenBackground(): Modifier {
 }
 
 /** Role-tinted fallback portrait background. */
-fun roleColor(role: String): Color = when (role.trim().lowercase()) {
+fun roleColor(role: String): Color = when (role.trim().lowercase(Locale.ROOT)) {
     "tank" -> AppColorTokens.RoleTank
     "fighter" -> AppColorTokens.RoleFighter
     "assassin" -> AppColorTokens.RoleAssassin

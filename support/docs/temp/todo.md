@@ -14,6 +14,7 @@
 - Former dataset confidentiality verification (`P1`, policy decided 2026-12-16: `.json` dataset files only; `.webp` assets stay bundled): merged via PR #173 (`43ab67b`), verified in `Worker (Main)` run `49986057728` (`v.2026.1217.1081.49986057728`), real-device checks marked done and pruned on 2026-12-17 at owner confirmation (not executed in this sandbox).
 - Former device verification section: approved-account sign-out/revocation, patch-notes scroll restoration / timed "find Masha's EXP build" task, and end-to-end overlay setup walkthrough marked done and pruned on 2026-12-17 at owner confirmation (not executed in this sandbox).
 - Batch 1 (quick hygiene & CI safety guardrails): shipped on 2026-12-17 and pruned (unused imports in `GuideControls.kt`, 4 dead `settings_advanced_*` strings, 3 extracted copy/clipboard labels + `HARDCODED_BASELINE` ratcheted `71` → `32`, `deploy_private_dataset.py` `timeout=60`, `supabase.yml` `timeout-minutes: 10` on `edge-tests`/`function-drift` + `setup-python@v7` unification + regression tests, and `HomeLaunchBar` `modifier` parameter ordering fix for `ci: .github#241`).
+- Batch 2 (locale, deletion robustness, notifications & state safety): shipped on 2026-12-17 and pruned (all `57` bare `.lowercase()`/`.uppercase()` calls across `27` Kotlin files migrated to `Locale.ROOT` + Turkish-locale `LocaleSafetyTest`; `DatasetSessionManager.kt:499` silent `runCatching` replaced with `CancellationException`-safe `try/catch` + redacted `Diag.dataset.w` + `AccountUiState.DeletedLocalCleanupFailed` warning UI + unit tests; `DatasetSessionManager.signOut()` moved `SecureSessionStore.clear()` onto `Dispatchers.IO` so zero `.commit()` calls remain on the main thread; non-saveable `remember` states audited and intentionally kept ephemeral; Android 13+ one-time `POST_NOTIFICATIONS` request added in `MainActivity.launchWidget()`; `a11y_hero_usage` converted to `<plurals>`).
 
 ---
 
@@ -21,26 +22,12 @@
 
 | Batch | Focus | Core Values | Risk | Typical Size | Gate / Owner |
 |---|---|---|---|---|---|
-| **Batch 2** | Locale (`Locale.ROOT`), deletion safety, notifications & UI state | Robust · Quality | Low–Med | 1–2 PRs | Code + unit tests |
 | **Batch 3** | Supply-chain SHA pinning, SDK/deps & security/core test coverage | Future-Proof · Robust · Quality | Medium | 2–3 PRs | Code + CI |
 | **Batch 4** | Patch Notes UI/UX overhaul (Phases 0–4) | All 5 values | Medium | 3–5 PRs | Code + tests + device |
 | **Batch 5** | Architecture, Compose stability & oversized file splits (Kotlin + Python) | Efficient · Future-Proof · Flexible | Medium | Multi-PR | Code + CI + docs |
 | **Batch 6** | Ops, secrets & P2 storage retention rollout | Robust · Future-Proof | High (live) | Infra + SQL | Owner / live Supabase |
 | **Batch 7** | On-device & emulator QA verification | Quality · Robust | Low | Manual | Device / owner |
 | **Batch 8** | Uncommitted product backlog (ideas only) | Flexible · Future-Proof | TBD | Post-Batch 6 | Owner scope decision |
-
----
-
-## Batch 2 — Locale, deletion robustness & state safety
-
-*Goal: eliminate locale-dependent string bugs, silent deletion/cleanup failures, missing notification permission flow, and fragile transient UI state.*
-
-- [ ] **Add `Locale.ROOT` to all `57` bare `.lowercase()` / `.uppercase()` calls across `27` Kotlin files** (prevents Turkish-locale `I → ı` lookup failures on roles, lanes, tiers, item/hero keys, and asset paths) and add a Turkish-locale regression test:
-  - `ui/model/Guides.kt` (`8`), `ui/screens/PatchNotesScreen.kt` (`5`), `ui/screens/ItemsScreen.kt` (`4`), `ui/model/GameData.kt` (`3`), `ui/model/JsonLoader.kt` (`3`), `ui/screens/HeroDetailScreen.kt` (`3`), `ui/screens/HeroesListSections.kt` (`3`), `ui/screens/SettingsSections.kt` (`3`), `ui/widgets/EnemySpellTracker.kt` (`3`), `ui/widgets/OverlayWidgets.kt` (`3`), `ui/screens/AssetImage.kt` (`2`), `ui/widgets/LaneRing.kt` (`2`), plus `1` each in `UiKit.kt`, `DatasetStore.kt`, `GameDataRepository.kt`, `HeroTier.kt`, `ItemBuildTree.kt`, `Models.kt`, `HeroDetailSections.kt`, `HeroesScreen.kt`, `HomeSections.kt`, `HomeTimelineSection.kt`, `ItemDetailScreen.kt`, `ItemDetailSections.kt`, `ItemsListSections.kt`, `GuideModel.kt`, `MiniSpellCluster.kt`.
-- [ ] **Fix silent `runCatching { eraseLocalData() }` on account deletion (`DatasetSessionManager.kt:499`):** inside `scope.launch`, `runCatching` swallows both `CancellationException` and real IO errors, allowing `AccountUiState.Deleted` to show even if local dataset cleanup failed. Rethrow `CancellationException`, log redacted non-cancellation failures via `Diag`, and surface cleanup failure explicitly if local data could not be erased.
-- [ ] **Verify `SecureSessionStore.kt:61,77` atomic `.commit()` callers run off the main thread:** synchronous `.commit()` is intentional for atomic Keystore-backed session write/clear; confirm every caller (`save()` and `clear()` via `signOutLocally()`) executes on `Dispatchers.IO`.
-- [ ] **Audit non-saveable `remember { mutableStateOf(...) }` UI state:** `DatasetUpdateCard.kt:85-86,238` (`statuses`, `loadingStatus`, `logCopied`), `HeroesScreen.kt:100` (`sortMenuExpanded`), `ItemsScreen.kt:96` (`sortMenuExpanded`), and `SettingsSubScreens.kt:525` (`copied`). Move any state that should survive rotation/recreation into `rememberSaveable` or ViewModel state (`password` in `AccessGateScreen.kt:356` & `AccessGateSections.kt:298` stays intentionally non-saveable).
-- [ ] **Request `POST_NOTIFICATIONS` at runtime on Android 13+ (or gate/guide it in overlay setup):** `AndroidManifest.xml:7` declares `POST_NOTIFICATIONS`, but no Kotlin file requests it at runtime, leaving the foreground-service notification hidden until enabled manually in system settings.
 
 ---
 

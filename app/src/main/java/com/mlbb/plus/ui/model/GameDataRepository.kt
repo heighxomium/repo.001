@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /** Minimal data summary consumed by the app-level state owner. */
 data class GameDataSummary(
@@ -167,7 +168,7 @@ internal class AssetGameDataRepository : GameDataRepository {
         for ((role, guide) in guides) {
             for (type in guide.types) {
                 for (itemName in type.coreItems) {
-                    index.getOrPut(itemName.trim().lowercase()) { mutableListOf() }
+                    index.getOrPut(itemName.trim().lowercase(Locale.ROOT)) { mutableListOf() }
                         .add(ItemGuideRef(role, type.id, type.shortLabel))
                 }
             }

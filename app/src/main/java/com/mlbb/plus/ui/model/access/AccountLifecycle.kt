@@ -191,6 +191,12 @@ internal sealed interface AccountUiState {
     /** The account is gone on the server and locally; the app is signed out. */
     data object Deleted : AccountUiState
 
+    /**
+     * The account is gone on the server and the app is signed out, but deleting local dataset
+     * files failed. Tell the player truthfully rather than claiming the device was wiped.
+     */
+    data object DeletedLocalCleanupFailed : AccountUiState
+
     data class Failed(val failure: AccountFailure) : AccountUiState
 }
 

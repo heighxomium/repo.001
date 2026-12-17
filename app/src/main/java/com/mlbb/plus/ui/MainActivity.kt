@@ -1,11 +1,15 @@
 package com.mlbb.plus.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.credentials.ClearCredentialStateRequest
@@ -73,6 +77,13 @@ class MainActivity : ComponentActivity() {
      * application context fails with "Failed to launch the selector UI".
      */
     private val credentialManager: CredentialManager by lazy { CredentialManager.create(this) }
+
+    /**
+     * One-time Android 13+ notification request on overlay launch. Foreground-service overlay
+     * startup still proceeds even if denied; granting only lets the persistent notification show.
+     */
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* best-effort */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -269,11 +280,29 @@ class MainActivity : ComponentActivity() {
             startActivity(intent)
             return false
         }
+        requestNotificationPermissionIfNeeded()
         val intent = Intent(this, WidgetOverlayService::class.java).apply {
             putExtra(WidgetOverlayService.EXTRA_ROLE, role)
             putExtra(WidgetOverlayService.EXTRA_ROLE_TYPE, roleType)
         }
         ContextCompat.startForegroundService(this, intent)
         return true
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val prefs = getPreferences(MODE_PRIVATE)
+        if (prefs.getBoolean(PREF_NOTIFICATION_PERMISSION_ASKED, false)) return
+        prefs.edit().putBoolean(PREF_NOTIFICATION_PERMISSION_ASKED, true).apply()
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private companion object {
+        const val PREF_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked"
     }
 }

@@ -49,6 +49,7 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import java.util.Locale
 
 private val SKILL_MULTI_SPACE_REGEX = Regex("\\s{2,}")
 
@@ -225,7 +226,7 @@ internal fun SkillsBody(hero: Hero, enriched: Boolean, onOpenDataStatus: () -> U
                     skill.iconPath?.let { iconPath ->
                         AssetIcon(
                             path = iconPath,
-                            initial = skill.name.firstOrNull()?.uppercase() ?: "?",
+                            initial = skill.name.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(AppDimens.IconSize),
                             contentDescription = skill.name,

@@ -1,7 +1,9 @@
 package com.mlbb.plus.ui.model.access
 
 import androidx.annotation.StringRes
+import com.mlbb.plus.Diag
 import com.mlbb.plus.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -279,10 +281,14 @@ internal class DatasetSessionManager(
     fun signOut() {
         val token = current?.accessToken
         current = null
-        store.clear()
         coordinator.onSessionEnded()
         _authState.value = AuthUiState.SignedOut
-        if (token != null) scope.launch { withContext(Dispatchers.IO) { auth.signOut(token) } }
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                store.clear()
+                if (token != null) auth.signOut(token)
+            }
+        }
     }
 
     /**
@@ -496,10 +502,24 @@ internal class DatasetSessionManager(
         scope.launch {
             when (withContext(Dispatchers.IO) { auth.deleteAccount(session.accessToken) }) {
                 DeletionResult.Deleted -> {
-                    runCatching { eraseLocalData() }
+                    val localErased = try {
+                        withContext(Dispatchers.IO) { eraseLocalData() }
+                        true
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Diag.dataset.w {
+                            "Local dataset cleanup failed after account deletion (${error.javaClass.simpleName})."
+                        }
+                        false
+                    }
                     resetSession = null
                     signOutLocally()
-                    _accountState.value = AccountUiState.Deleted
+                    _accountState.value = if (localErased) {
+                        AccountUiState.Deleted
+                    } else {
+                        AccountUiState.DeletedLocalCleanupFailed
+                    }
                 }
                 DeletionResult.Unauthorized -> {
                     // The token is dead: the account was NOT deleted through this request.

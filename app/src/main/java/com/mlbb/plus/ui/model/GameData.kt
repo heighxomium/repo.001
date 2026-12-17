@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import java.util.Locale
 
 /**
  * Process-wide compatibility facade retained for older callers and tests.
@@ -41,7 +42,7 @@ object GameData : GameDataAppStateProvider {
 
     /** Every guide type that lists this item (by name, case-insensitive) as a core item. */
     fun guideRefsForItem(itemName: String): List<ItemGuideRef> =
-        snapshot.itemGuideIndex[itemName.trim().lowercase()].orEmpty()
+        snapshot.itemGuideIndex[itemName.trim().lowercase(Locale.ROOT)].orEmpty()
 
     /** Heroes that have this item id in their core build. */
     fun heroesUsingItem(itemId: Int): List<Hero> = snapshot.heroesByCoreItem[itemId].orEmpty()
@@ -65,10 +66,10 @@ object GameData : GameDataAppStateProvider {
     val unlinkedGuideItems: List<String>
         get() {
             val data = snapshot
-            val known = data.items.map { it.name.trim().lowercase() }.toSet()
+            val known = data.items.map { it.name.trim().lowercase(Locale.ROOT) }.toSet()
             return data.guides.values
                 .flatMap { guide -> guide.types.flatMap { it.coreItems } }
-                .filter { it.trim().lowercase() !in known }
+                .filter { it.trim().lowercase(Locale.ROOT) !in known }
                 .distinct()
                 .sorted()
         }

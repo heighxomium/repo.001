@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import java.util.Locale
+
 /**
  * Data model for the bundled JSON assets: heroes, items, patch notes and the Academy tables.
  *
@@ -326,7 +328,7 @@ private val ACADEMY_NON_ALNUM_REGEX = Regex("[^\\p{L}\\p{N}]+")
 private val TIER_DIGIT_REGEX = Regex("\\d+")
 
 internal fun normalizeAcademyName(value: String): String =
-    value.trim().lowercase()
+    value.trim().lowercase(Locale.ROOT)
         .replace(ACADEMY_POSSESSIVE_REGEX, "")
         .split(ACADEMY_NON_ALNUM_REGEX)
         .filter { it.isNotEmpty() && it != "the" }

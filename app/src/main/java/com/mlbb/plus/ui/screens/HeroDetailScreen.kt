@@ -255,7 +255,7 @@ fun HeroDetailScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     },
-                                    modifier = Modifier.testTag("hero_tab_${tab.name.lowercase()}")
+                                    modifier = Modifier.testTag("hero_tab_${tab.name.lowercase(Locale.ROOT)}")
                                 )
                             }
                         }
@@ -536,7 +536,7 @@ fun HeroDetailScreen(
                                                         joined.iconPath?.let { iconPath ->
                                                             AssetIcon(
                                                                 path = iconPath,
-                                                                initial = name.firstOrNull()?.uppercase() ?: "?",
+                                                                initial = name.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
                                                                 tint = MaterialTheme.colorScheme.secondary,
                                                                 modifier = Modifier.size(AppDimens.IconSize),
                                                                 contentDescription = name,
@@ -605,7 +605,7 @@ fun HeroDetailScreen(
                                                         talent.iconPath?.let { iconPath ->
                                                             AssetIcon(
                                                                 path = iconPath,
-                                                                initial = talent.name.firstOrNull()?.uppercase() ?: "?",
+                                                                initial = talent.name.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
                                                                 tint = MaterialTheme.colorScheme.primary,
                                                                 modifier = Modifier.size(AppDimens.IconSize),
                                                                 contentDescription = talent.name,

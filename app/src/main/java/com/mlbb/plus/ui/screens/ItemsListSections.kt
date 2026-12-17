@@ -35,6 +35,7 @@ import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import java.util.Locale
 
 /**
  * Feature-private sections of the Item Explorer list, split out of `ItemsScreen.kt`.
@@ -69,7 +70,7 @@ internal fun ItemSectionHeader(section: ItemListEntry.Section) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = AppDimens.Space8, bottom = AppDimens.Space2)
-            .testTag("items_section_${section.category.lowercase()}"),
+            .testTag("items_section_${section.category.lowercase(Locale.ROOT)}"),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

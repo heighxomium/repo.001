@@ -51,6 +51,7 @@ import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import java.util.Locale
 
 /**
  * In-match timeline, role mechanics, and shared disclosure primitive split out of `HomeSections.kt`
@@ -62,7 +63,7 @@ import com.mlbb.plus.ui.theme.AppTheme
 internal fun MechanicsCard(guide: GuideFile, role: String, livePatch: String) {
     val patch = guide.patch.substringBefore("-").ifBlank { livePatch }
     HomeDisclosureCard(
-        title = stringResource(R.string.home_mechanics_title, role.lowercase()),
+        title = stringResource(R.string.home_mechanics_title, role.lowercase(Locale.ROOT)),
         subtitle = stringResource(R.string.home_plan_patch, patch),
         cardTag = "home_mechanics",
         toggleTag = "home_mechanics_toggle",

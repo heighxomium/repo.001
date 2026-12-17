@@ -51,6 +51,7 @@ import com.mlbb.plus.ui.theme.MLBBPlusColors
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import java.util.Locale
 
 /**
  * The five lanes, clockwise from 12 o'clock, in BOTH shapes. The ring and the pentagon put the same
@@ -138,9 +139,9 @@ internal fun showsLaneRing(landscape: Boolean, mini: Boolean, snapshot: LaneRing
  * `LaneRingTest.aLabelIsNeverSoLongItLeaksOutOfTheBand`); an unknown key is clamped rather than
  * trusted to be short.
  */
-internal fun laneShortLabel(lane: String): String = when (lane.uppercase()) {
+internal fun laneShortLabel(lane: String): String = when (lane.uppercase(Locale.ROOT)) {
     "JG", "JGL", "JUNGLE" -> "JGL"
-    else -> lane.uppercase().take(4)
+    else -> lane.uppercase(Locale.ROOT).take(4)
 }
 
 /** The fixed clock position for a lane, or null when the snapshot contains an unknown lane. */

@@ -26,6 +26,7 @@ import coil3.compose.AsyncImagePainter
 import com.mlbb.plus.ui.components.roleColor
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
+import java.util.Locale
 
 /**
  * True when [value] is a path into the bundled asset tree, and nothing else.
@@ -99,7 +100,7 @@ fun HeroImage(
             hero.image.ifBlank { hero.portrait },
             "heroes/portraits/${hero.slug.ifBlank { hero.id.toString() }}.webp"
         ),
-        initial = hero.name.firstOrNull()?.uppercase() ?: "?",
+        initial = hero.name.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
         tint = roleColor(hero.role),
         modifier = modifier,
         contentScale = contentScale,
@@ -117,7 +118,7 @@ fun ItemImage(
 ) {
     AssetPortrait(
         model = assetModel(item.image, "items/portraits/${item.id}.webp"),
-        initial = item.name.firstOrNull()?.uppercase() ?: "?",
+        initial = item.name.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
         tint = MaterialTheme.colorScheme.primary,
         modifier = modifier,
         contentScale = contentScale,

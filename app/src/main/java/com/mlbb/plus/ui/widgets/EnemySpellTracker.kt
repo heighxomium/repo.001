@@ -45,6 +45,7 @@ import com.mlbb.plus.ui.icons.AppIcons
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import com.mlbb.plus.ui.icons.AppIcon
+import java.util.Locale
 
 internal val TrackerSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
 internal val TrackerSurfaceCooling = MLBBPlusColors.TrackerCooling
@@ -138,7 +139,7 @@ internal fun laneAssetName(lane: String): String = when (lane) {
     "MID" -> "mid"
     "GOLD" -> "gold"
     "ROAM" -> "roam"
-    else -> lane.lowercase()
+    else -> lane.lowercase(Locale.ROOT)
 }
 
 /**
@@ -307,7 +308,7 @@ internal fun EnemySpellTrackerWidget(
                             .semantics {
                                 contentDescription = laneSpellDescription(laneSpell.lane, spell.name, remaining)
                             }
-                            .testTag("overlay_spell_${laneSpell.lane.lowercase()}"),
+                            .testTag("overlay_spell_${laneSpell.lane.lowercase(Locale.ROOT)}"),
                         contentAlignment = Alignment.Center
                     ) {
                         // One line per cell: while a cooldown runs, the seconds left replace
@@ -375,7 +376,7 @@ internal fun EnemySpellTrackerWidget(
  * keep their input order, since the sort is stable.
  */
 internal fun <T> inPickerOrder(items: List<T>, nameOf: (T) -> String): List<T> =
-    items.sortedBy { nameOf(it).lowercase() }
+    items.sortedBy { nameOf(it).lowercase(Locale.ROOT) }
 
 /**
  * The long-press menu that changes a lane's battle spell. Shared by the card's tracker row and

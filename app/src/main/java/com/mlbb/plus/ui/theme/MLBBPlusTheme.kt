@@ -44,6 +44,7 @@ object MLBBPlusColors {
     val TierS = Gold
     val TierA = Blue
     val TierB = Color(0xFF8B8EAA)
+    val TrackerCooling = Color(0x663A2E0D)
 
     val PatchBuff = Green
     val PatchNerf = Red
@@ -119,7 +120,7 @@ fun AppUiTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val dynamic = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             if (darkTheme) {
-                dynamic.copy(primary = AppColorTokens.Gold, onPrimary = Color(0xFF171717))
+                dynamic.copy(primary = AppColorTokens.Gold, onPrimary = AppColorTokens.InkOnGold)
             } else {
                 dynamic.copy(primary = AppColorTokens.GoldDeep, onPrimary = Color.White)
             }

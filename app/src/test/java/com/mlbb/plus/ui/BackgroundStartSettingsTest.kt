@@ -124,6 +124,21 @@ class BackgroundStartSettingsTest {
     }
 
     @Test
+    fun miuiBatteryProbeTargetsHiddenAppsConfigWithPackageExtras() {
+        val intent = BackgroundStartSettings.backgroundStartIntents(app).first()
+        assertEquals("com.miui.powerkeeper", intent.component?.packageName)
+        assertEquals(
+            "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
+            intent.component?.className
+        )
+        assertEquals(app.packageName, intent.getStringExtra("package_name"))
+        assertEquals(
+            app.applicationInfo.loadLabel(app.packageManager).toString(),
+            intent.getStringExtra("package_label")
+        )
+    }
+
+    @Test
     fun batteryListIntentIsASettingsRedirectWithoutTheRequestDialog() {
         // Play policy guard: the direct request dialog must never be probed or opened.
         val all = BackgroundStartSettings.autostartIntents() +

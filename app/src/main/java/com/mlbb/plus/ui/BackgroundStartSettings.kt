@@ -94,8 +94,11 @@ object BackgroundStartSettings {
      * below takes over.
      */
     private val backgroundStartComponentProbes: List<Pair<String, String>> = listOf(
-        // Xiaomi MIUI / HyperOS: Security/battery per-app background power list.
-        "com.miui.powerkeeper" to "com.miui.powerkeeper.ui.HiddenAdsConfigActivity",
+        // Xiaomi MIUI / HyperOS: per-app Battery saver screen ("No restrictions",
+        // "Battery saver (recommended)", "Restrict background apps"), plus the container
+        // list if a build hides the single-app entry point.
+        "com.miui.powerkeeper" to "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
+        "com.miui.powerkeeper" to "com.miui.powerkeeper.ui.HiddenAppsContainerManagementActivity",
         // Huawei EMUI: protected/background apps.
         "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
         // Samsung One UI: Device Care per-app battery list.
@@ -103,13 +106,28 @@ object BackgroundStartSettings {
         "com.samsung.android.sm_cn" to "com.samsung.android.sm.ui.battery.AppBatteryListActivity"
     )
 
+    private const val MIUI_POWERKEEPER_PACKAGE = "com.miui.powerkeeper"
+    private const val MIUI_HIDDEN_APPS_CONFIG = "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"
+
     /** The autostart probe intents in preference order (visible for tests). */
     internal fun autostartIntents(): List<Intent> =
         autostartComponentProbes.map { (pkg, cls) -> Intent().setClassName(pkg, cls) }
 
     /** The background-activity/battery probe intents in preference order (visible for tests). */
-    internal fun backgroundStartIntents(): List<Intent> =
-        backgroundStartComponentProbes.map { (pkg, cls) -> Intent().setClassName(pkg, cls) }
+    internal fun backgroundStartIntents(context: Context? = null): List<Intent> =
+        backgroundStartComponentProbes.map { (pkg, cls) ->
+            Intent().setClassName(pkg, cls).apply {
+                // HiddenAppsConfigActivity needs the target package and label to open this app's
+                // Battery saver page directly rather than failing or showing an empty screen.
+                if (context != null && pkg == MIUI_POWERKEEPER_PACKAGE && cls == MIUI_HIDDEN_APPS_CONFIG) {
+                    putExtra("package_name", context.packageName)
+                    putExtra(
+                        "package_label",
+                        context.applicationInfo.loadLabel(context.packageManager).toString()
+                    )
+                }
+            }
+        }
 
     /** Android's battery-optimization list (settings redirect, Play-safe). */
     internal fun batteryOptimizationListIntent(): Intent =
@@ -135,7 +153,12 @@ object BackgroundStartSettings {
      * page. The returned intent is always safe to start.
      */
     fun resolveBackgroundStart(context: Context): BackgroundStartScreen =
-        pick(context, backgroundStartIntents(), ::isResolvableByPackageManager, withBatteryFallback = true)
+        pick(
+            context,
+            backgroundStartIntents(context),
+            ::isResolvableByPackageManager,
+            withBatteryFallback = true
+        )
 
     internal fun pick(
         context: Context,

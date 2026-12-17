@@ -63,6 +63,11 @@ LIBRARIES = (
     "datasets.academy_reference_projectors",
     "datasets.academy_sources",
     "datasets.academy_stages",
+    # build_hero_enrichment.py's family modules (Batch 5): config/constants, the pure
+    # projections, the payload sources and the writing stages.
+    "datasets.enrichment_config",
+    "datasets.enrichment_projections",
+    "datasets.enrichment_stages",
     "delivery.private_dataset_contract",
     "delivery.private_dataset_staging",
     "legacy.mirror_release_assets",

@@ -52,9 +52,13 @@ import com.mlbb.plus.ui.model.HeroTrendDay
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import java.util.Locale
+
+/** Formats a floating-point value with one decimal using [Locale.ROOT] for consistent separators. */
+internal fun decimalOne(value: Float): String = "%.1f".format(Locale.ROOT, value)
 
 /** Formats a 0..1 fraction as a percentage with one decimal, the convention every screen shares. */
-internal fun percentText(fraction: Float): String = "%.1f".format(fraction * 100) + "%"
+internal fun percentText(fraction: Float): String = "${decimalOne(fraction * 100f)}%"
 
 /** One slot of a measured build: the catalogue item it resolved to, when it is one. */
 private data class BuildItemSlot(val academyId: Int, val item: Item?, val fallbackName: String)
@@ -351,8 +355,8 @@ internal fun TrendChart(days: List<HeroTrendDay>, modifier: Modifier = Modifier)
                     size = AppDimens.IconSizeSmall
                 )
                 Text(
-                    text = "${if (rising) "+" else ""}${"%.1f".format(change)} pp",
-                    style = MaterialTheme.typography.labelLarge,
+                    text = "${if (rising) "+" else ""}${decimalOne(change)} pp",
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                     color = changeColor,
                     fontWeight = FontWeight.SemiBold
                 )

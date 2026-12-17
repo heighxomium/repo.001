@@ -326,14 +326,16 @@ private fun PatchNotesContent(
             }
 
             if (tab == PatchTab.CURRENT) {
-                val metaByLane = liveHeroes.filter { it.isMeta }.groupBy { it.lane }
-                if (metaByLane.isNotEmpty()) {
-                    val body = metaByLane.entries.joinToString("\n") { (lane, heroes) ->
+                val metaLaneBody = remember(liveHeroes) {
+                    val metaByLane = liveHeroes.filter { it.isMeta }.groupBy { it.lane }
+                    if (metaByLane.isEmpty()) "" else metaByLane.entries.joinToString("\n") { (lane, heroes) ->
                         "$lane: " + heroes.sortedByDescending { it.winRate }.joinToString(", ") { h ->
-                            if (h.hasLiveStats) "${h.name} ${"%.1f%%".format(h.winRate * 100)}" else h.name
+                            if (h.hasLiveStats) "${h.name} ${percentText(h.winRate)}" else h.name
                         }
                     }
-                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = body, expandKey = "${tab.name}:meta-lane")
+                }
+                if (metaLaneBody.isNotEmpty()) {
+                    PatchCard(title = "Meta heroes by lane (${notes.shortVersion})", body = metaLaneBody, expandKey = "${tab.name}:meta-lane")
                 }
 
                 val coverage = guides.values

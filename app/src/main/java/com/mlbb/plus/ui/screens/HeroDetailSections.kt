@@ -309,8 +309,8 @@ internal fun LinkedHeroTile(hero: Hero, onClick: () -> Unit, delta: Float? = nul
         // Absent on generations built before the Rone enrichment ran, so the tile is unchanged.
         if (delta != null) {
             Text(
-                text = "${if (delta >= 0f) "+" else ""}${"%.1f".format(delta * 100)}%",
-                style = MaterialTheme.typography.labelSmall,
+                text = "${if (delta >= 0f) "+" else ""}${percentText(delta)}",
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = if (delta >= 0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 maxLines = 1
             )
@@ -395,7 +395,7 @@ internal fun heroTldrBullets(hero: Hero): List<String> {
     }
     heroTrendBullet(hero)?.let { bullets += it }
     if (hero.hasTrackedData) {
-        val standing = "${"%.1f".format(hero.winRate * 100)}% win rate" +
+        val standing = "${percentText(hero.winRate)} win rate" +
             if (hero.compositeRank > 0) " · Meta #${hero.compositeRank}" else ""
         bullets += standing
     }

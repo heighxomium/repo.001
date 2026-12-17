@@ -82,6 +82,10 @@ LIBRARIES = (
     "probes.delivery_probe_config",
     "probes.delivery_probe_endpoint",
     "probes.delivery_probe_live",
+    "probes.storage_probe_access",
+    "probes.storage_probe_http",
+    "probes.storage_probe_publisher",
+    "probes.storage_probe_staging",
     "delivery.private_dataset_staging",
     "legacy.mirror_release_assets",
     # validate_assets.py's check families, split by contract (Batch 5): each runs its

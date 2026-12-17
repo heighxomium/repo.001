@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from support.scripts.probes import delivery_probes as probe
 from support.scripts.probes import delivery_probe_live as probe_live
+from support.scripts.probes import delivery_probes as probe
 
 
 def _answer(status: int, cache: str = "no-store, private", body: bytes = b"{}") -> probe.Answer:

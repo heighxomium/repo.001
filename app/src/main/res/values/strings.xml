@@ -295,8 +295,10 @@
     </plurals>
     <string name="hero_trend_title">7-DAY TREND</string>
     <string name="hero_trend_subtitle">Win, pick and ban rate per day</string>
-    <string name="hero_builds_subtitle">%d measured builds • most picked first</string>
-    <string name="hero_builds_subtitle_one">%d measured build • most picked first</string>
+    <plurals name="hero_builds_subtitle">
+        <item quantity="one">%d measured build • most picked first</item>
+        <item quantity="other">%d measured builds • most picked first</item>
+    </plurals>
     <string name="item_usage_subtitle">Hero tiles show pick-weighted win rate across that hero\'s builds with this item</string>
     <string name="item_boot_enchantments_subtitle">Blessings upgrade boots through Roam / Jungle progression — they are not standalone shop items</string>
 

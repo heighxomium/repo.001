@@ -116,14 +116,85 @@ fun ItemImage(
     contentScale: ContentScale = ContentScale.Crop,
     contentDescription: String = item.name
 ) {
-    AssetPortrait(
-        model = assetModel(item.image, "items/portraits/${item.id}.webp"),
+    val primary = assetModel(item.image, "items/portraits/${item.id}.webp")
+    val equipmentFallback = assetModel("", "icons/equipment/${item.id}.webp")
+    val models = remember(item.id, primary, equipmentFallback) {
+        if (item.id > 0 && equipmentFallback != primary) listOf(primary, equipmentFallback) else listOf(primary)
+    }
+    ChainedAssetPortrait(
+        models = models,
         initial = item.name.firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
         tint = MaterialTheme.colorScheme.primary,
         modifier = modifier,
         contentScale = contentScale,
         contentDescription = contentDescription,
         stateKey = item.id
+    )
+}
+
+/**
+ * Tries each bundled `file:///android_asset/…` [models] entry in order, degrading to
+ * [FallbackPortrait] only after every candidate fails to decode.
+ */
+@Composable
+internal fun ChainedAssetPortrait(
+    models: List<String>,
+    initial: String,
+    tint: Color,
+    modifier: Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+    contentDescription: String? = null,
+    stateKey: Any
+) {
+    var index by remember(stateKey, models) { mutableStateOf(0) }
+    val current = models.getOrNull(index)
+    if (current == null) {
+        FallbackPortrait(initial = initial, tint = tint, modifier = modifier, contentDescription = contentDescription)
+    } else {
+        Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            AsyncImage(
+                model = current,
+                contentDescription = contentDescription,
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize(),
+                onState = { state ->
+                    if (state is AsyncImagePainter.State.Error) {
+                        index += 1
+                    }
+                }
+            )
+        }
+    }
+}
+
+/**
+ * Renders a portrait for a patch-notes entry even when the APK catalogue lacks the item row:
+ * tries `item.image` -> `items/portraits/{id}.webp` -> `icons/equipment/{id}.webp` -> initial tile.
+ */
+@Composable
+internal fun PatchItemPortrait(
+    item: Item?,
+    itemId: Int,
+    itemName: String,
+    modifier: Modifier,
+    contentDescription: String? = null
+) {
+    val models = remember(item?.id, item?.image, itemId) {
+        if (itemId <= 0 && item == null) emptyList()
+        else buildList {
+            val id = item?.id ?: itemId
+            add(assetModel(item?.image.orEmpty(), "items/portraits/$id.webp"))
+            val eq = assetModel("", "icons/equipment/$id.webp")
+            if (eq !in this) add(eq)
+        }
+    }
+    ChainedAssetPortrait(
+        models = models,
+        initial = (item?.name ?: itemName).firstOrNull()?.uppercase(Locale.ROOT) ?: "?",
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = modifier,
+        contentDescription = contentDescription,
+        stateKey = "patch_item_${item?.id ?: itemId}"
     )
 }
 

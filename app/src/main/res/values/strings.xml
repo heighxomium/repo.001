@@ -572,6 +572,23 @@
     <string name="patch_card_meta_notes">Meta Notes</string>
     <string name="patch_card_meta_by_lane">Meta heroes by lane (%1$s)</string>
     <string name="patch_card_roam_guide">Roam Guide</string>
+    <string name="patch_subtitle_full">Patch %1$s • %2$s • %3$s</string>
+    <string name="patch_subtitle_updated">Updated %1$s • Patch %2$s</string>
+    <string name="patch_subtitle_version">Patch %1$s</string>
+    <string name="patch_no_additional_details">No additional change details supplied.</string>
+    <string name="patch_default_summary">Patch details are supplied by the heroes.json patch manifest.</string>
+    <string name="patch_inspect_hero">Tap to inspect hero</string>
+    <string name="patch_inspect_item">Tap to inspect item</string>
+    <string name="patch_fallback_hero">Hero</string>
+    <string name="patch_fallback_item">Item</string>
+    <string name="patch_badge_notice">NOTICE</string>
+    <string name="patch_event_live_line">Live patch on Nov 01 was still %1$s.</string>
+    <string name="patch_event_empty_details">No event details in patch_notes.json</string>
+    <string name="patch_skills_label">Skills: %1$s</string>
+    <string name="patch_impact_label">Impact: %1$s</string>
+    <string name="patch_coverage_row">%1$s: %2$d types • patch %3$s</string>
+    <string name="patch_status_current">CURRENT</string>
+    <string name="patch_status_older_than">OLDER THAN %1$s</string>
     <string name="heroes_filter_tier">TIER</string>
     <string name="heroes_filter_lane">LANE</string>
 

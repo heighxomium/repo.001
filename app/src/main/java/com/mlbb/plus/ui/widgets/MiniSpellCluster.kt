@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mlbb.plus.ui.components.LaneIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.icons.AppIcon
 import androidx.compose.ui.semantics.Role
@@ -174,6 +175,7 @@ internal fun MiniSpellCluster(
                             LaneIcon(
                                 lane = lane,
                                 fallbackLetter = laneLetter(lane),
+                                fallbackColor = GuideText,
                                 modifier = Modifier.size(MINI_LANE_ICON_SIZE)
                             )
                         }

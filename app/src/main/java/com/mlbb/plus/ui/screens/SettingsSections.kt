@@ -80,6 +80,7 @@ internal fun WidgetDisplayModeCard() {
     val context = LocalContext.current
     val revision = FloatingGuideSettings.revision
     val selectedMode = remember(revision, context) { FloatingGuideSettings.widgetDisplayMode(context) }
+    val modeLabels = FloatingGuideSettings.MODES.associateWith { stringResource(modeStrings(it).first) }
 
     AppCard(modifier = Modifier.testTag("settings_widget_display_mode_card")) {
         Text(
@@ -96,9 +97,8 @@ internal fun WidgetDisplayModeCard() {
             label = stringResource(R.string.guide_mode_field_label),
             selectedOption = selectedMode,
             options = FloatingGuideSettings.MODES,
-            // displayFor is a plain (String) -> String the menu calls while it composes, not a
-            // composable slot, so its labels come from the context rather than stringResource.
-            displayFor = { mode -> context.getString(modeStrings(mode).first) },
+            // Resolve labels via stringResource above so configuration changes always update them.
+            displayFor = { mode -> modeLabels[mode].orEmpty() },
             onSelect = { FloatingGuideSettings.setWidgetDisplayMode(context, it) },
             fieldModifier = Modifier.testTag("settings_widget_display_mode_menu")
         )
@@ -141,8 +141,8 @@ internal fun modeStrings(mode: String): Pair<Int, Int> = when (mode) {
 @Composable
 internal fun DataFilesSection(
     dataSnapshot: GameDataSnapshot,
-    openRequest: Int = 0,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    openRequest: Int = 0
 ) {
     val ext = AppTheme.colors
     val notes = dataSnapshot.patchNotes

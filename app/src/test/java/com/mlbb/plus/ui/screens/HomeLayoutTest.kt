@@ -4,9 +4,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +26,8 @@ import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroPick
 import com.mlbb.plus.ui.theme.MLBBPlusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,6 +144,25 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun setupCardExposesHeadingAndDistinctFixLabels() {
+        setContent {
+            HomeSetupCard(
+                overlayGranted = false,
+                batteryUnrestricted = false,
+                onLaunchWidget = {},
+                onBackgroundStartReturned = {}
+            )
+        }
+
+        assertTrue(
+            composeRule.onNodeWithText("Finish setup")
+                .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
+        )
+        composeRule.onNodeWithContentDescription("Fix Allow guide over your game").assertExists()
+        composeRule.onNodeWithContentDescription("Fix Allow running in background").assertExists()
+    }
+
+    @Test
     fun launchBarNamesWhatWillLaunch() {
         var launches = 0
         setContent {
@@ -151,6 +178,21 @@ class HomeLayoutTest {
         composeRule.onNodeWithText("Ready — Roam · Initiator").assertExists()
         composeRule.onNodeWithTag("home_launch_button").performClick()
         assertEquals(1, launches)
+    }
+
+    @Test
+    fun launchBarWithoutTypeLabelNamesTheRoleAlone() {
+        setContent {
+            HomeLaunchBar(
+                overlayGranted = true,
+                overlayRunning = false,
+                selectedRole = "Roam",
+                typeLabel = "",
+                onLaunchWidget = {}
+            )
+        }
+
+        composeRule.onNodeWithText("Ready — Roam").assertExists()
     }
 
     @Test
@@ -211,16 +253,134 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun blankLivePatchDoesNotFlagTheGuideAsStale() {
+        setPlanCard(guideFile = guide, livePatch = "")
+
+        composeRule.onNodeWithTag("home_guide_stale_notice").assertDoesNotExist()
+    }
+
+    @Test
     fun planKeepsCompetitiveDetailsBehindAnExplicitDisclosure() {
         setPlanCard(guideFile = guide)
 
-        composeRule.onNodeWithTag("home_plan_details_toggle").assertExists()
+        assertTrue(
+            composeRule.onNodeWithText("Roam Guide")
+                .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
+        )
+        val toggle = composeRule.onNodeWithTag("home_plan_details_toggle")
+        toggle.assertExists()
+        assertEquals(
+            Role.Button,
+            toggle.fetchSemanticsNode().config[SemanticsProperties.Role]
+        )
+        assertEquals(
+            "Collapsed",
+            toggle.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        )
         composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
         composeRule.onNodeWithText("RECOMMENDED PICKS").assertDoesNotExist()
 
-        composeRule.onNodeWithTag("home_plan_details_toggle").performClick()
+        toggle.performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(
+            "Expanded",
+            composeRule.onNodeWithTag("home_plan_details_toggle")
+                .fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        )
         composeRule.onNodeWithTag("home_plan_details_body").assertExists()
         composeRule.onNodeWithText("RECOMMENDED PICKS").assertExists()
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(
+            "Collapsed",
+            composeRule.onNodeWithTag("home_plan_details_toggle")
+                .fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        )
+        composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
+    }
+
+    @Test
+    fun strategyDisclosureRevealsAndCollapsesAndOmitsWhenEmpty() {
+        val emptyGuide = guide.copy(
+            mechanics = emptyList(),
+            globalRules = emptyList(),
+            types = listOf(type.copy(steps = emptyList()))
+        )
+        assertFalse(hasHomeStrategy(emptyGuide, emptyGuide.types.first()))
+        assertTrue(hasHomeStrategy(guide, type))
+
+        val steppedType = type.copy(
+            steps = listOf(
+                GuideTimelineStep(
+                    startSeconds = 0,
+                    timeLabel = "0:00-0:40",
+                    phase = "Early",
+                    description = "Cover the buff"
+                )
+            )
+        )
+        setContent {
+            HomeStrategyDisclosure(
+                guide = guide.copy(types = listOf(steppedType)),
+                guideType = steppedType,
+                role = "Roam",
+                livePatch = "9.9.9"
+            )
+        }
+
+        composeRule.onNodeWithTag("home_strategy_details_toggle").assertExists()
+        composeRule.onNodeWithTag("home_strategy_details_body").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("home_strategy_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_strategy_details_body").assertExists()
+
+        composeRule.onNodeWithTag("home_strategy_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_strategy_details_body").assertDoesNotExist()
+    }
+
+    @Test
+    fun switchingRolesWithSharedPlaystyleIdDoesNotLeakExpandedState() {
+        val sharedType = type.copy(id = "control", label = "Control - Zone objectives")
+        val roamGuide = guide.copy(role = "Roam", types = listOf(sharedType))
+        val midGuide = guide.copy(role = "Mid", types = listOf(sharedType))
+        var current by mutableStateOf(roamGuide)
+
+        setContent {
+            HomePlanCard(
+                selectedRole = current.role,
+                selectedRoleType = sharedType.id,
+                roles = listOf("Roam", "Mid"),
+                typeIds = listOf(sharedType.id),
+                guide = current,
+                guideType = sharedType,
+                livePatch = "9.9.9",
+                heroesById = heroesById,
+                onRoleChange = {},
+                onRoleTypeChange = {},
+                onHeroClick = {},
+                onOpenDataStatus = {}
+            )
+        }
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_picks_see_all")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_pick_4").assertExists()
+
+        // Mid also has a "control" playstyle; neither disclosure should carry Roam's open state.
+        composeRule.runOnIdle { current = midGuide }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("home_plan_details_body").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("home_plan_details_toggle").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("See all 4").assertExists()
     }
 
     @Test
@@ -241,5 +401,92 @@ class HomeLayoutTest {
         // The wrap shows every pick; the row only composed what fit the viewport.
         composeRule.onNodeWithTag("home_pick_4").assertExists()
         composeRule.onNodeWithText("Show fewer").assertExists()
+    }
+
+    @Test
+    fun exploreSectionShowsLiveCountsRoutesAndHeadingSemantics() {
+        var heroesClicks = 0
+        var itemsClicks = 0
+        var patchClicks = 0
+        var kbClicks = 0
+
+        setContent {
+            HomeExploreSection(
+                liveHeroCount = 133,
+                itemCount = 92,
+                patchVersion = "2.2.23",
+                onOpenHeroes = { heroesClicks += 1 },
+                onOpenItems = { itemsClicks += 1 },
+                onOpenPatchNotes = { patchClicks += 1 },
+                onOpenKnowledgeBase = { kbClicks += 1 }
+            )
+        }
+
+        assertTrue(
+            composeRule.onNodeWithText("Explore MLBB Plus")
+                .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
+        )
+        composeRule.onNodeWithText("133 live heroes with tiers, builds, and matchups").assertExists()
+        composeRule.onNodeWithText("92 active items with build trees and hero usage").assertExists()
+        composeRule.onNodeWithText("Latest changes for Patch 2.2.23").assertExists()
+        composeRule.onNodeWithText("Knowledge Base").assertExists()
+
+        assertEquals(
+            Role.Button,
+            composeRule.onNodeWithTag("home_explore_heroes").fetchSemanticsNode().config[SemanticsProperties.Role]
+        )
+        composeRule.onNodeWithTag("home_explore_heroes").performScrollTo().performClick()
+        composeRule.onNodeWithTag("home_explore_items").performScrollTo().performClick()
+        composeRule.onNodeWithTag("home_explore_patch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("home_explore_kb").performScrollTo().performClick()
+
+        assertEquals(1, heroesClicks)
+        assertEquals(1, itemsClicks)
+        assertEquals(1, patchClicks)
+        assertEquals(1, kbClicks)
+    }
+
+    @Test
+    fun exploreSectionFallsBackWithoutCountsAndHidesWhenNoRoutesAreWired() {
+        setContent {
+            HomeExploreSection(
+                liveHeroCount = 0,
+                itemCount = 0,
+                patchVersion = "",
+                onOpenHeroes = {},
+                onOpenItems = {},
+                onOpenPatchNotes = {},
+                onOpenKnowledgeBase = null
+            )
+        }
+
+        composeRule.onNodeWithText("Tiers, builds, and matchups").assertExists()
+        composeRule.onNodeWithText("Build trees, stats, and hero usage").assertExists()
+        composeRule.onNodeWithText("Latest hero and item changes").assertExists()
+        composeRule.onNodeWithTag("home_explore_kb").assertDoesNotExist()
+    }
+
+    @Test
+    fun exploreSectionIsOmittedWhenAllRoutesAreNull() {
+        setContent {
+            HomeExploreSection(
+                liveHeroCount = 10,
+                itemCount = 10,
+                patchVersion = "2.2.23",
+                onOpenHeroes = null,
+                onOpenItems = null,
+                onOpenPatchNotes = null,
+                onOpenKnowledgeBase = null
+            )
+        }
+
+        composeRule.onNodeWithTag("home_explore_section").assertDoesNotExist()
+    }
+
+    @Test
+    fun homeSlugNormalizesNamesConsistently() {
+        assertEquals("mid_game_third_turtle", homeSlug("Mid Game / Third Turtle"))
+        assertEquals("mid_game_third_turtle", guidePhaseSlug("Mid Game / Third Turtle"))
+        assertEquals("exp", homeSlug("EXP"))
     }
 }

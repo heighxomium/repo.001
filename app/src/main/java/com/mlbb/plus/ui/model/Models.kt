@@ -321,10 +321,14 @@ class AcademyCatalogue(
  * ("Blade of Heptaseas" vs "Blade of the Heptaseas"). Everything else must match verbatim —
  * a looser key would start joining items that only look alike.
  */
+private val ACADEMY_POSSESSIVE_REGEX = Regex("'s(?![\\p{L}\\p{N}])")
+private val ACADEMY_NON_ALNUM_REGEX = Regex("[^\\p{L}\\p{N}]+")
+private val TIER_DIGIT_REGEX = Regex("\\d+")
+
 internal fun normalizeAcademyName(value: String): String =
     value.trim().lowercase()
-        .replace(Regex("'s(?![\\p{L}\\p{N}])"), "")
-        .split(Regex("[^\\p{L}\\p{N}]+"))
+        .replace(ACADEMY_POSSESSIVE_REGEX, "")
+        .split(ACADEMY_NON_ALNUM_REGEX)
         .filter { it.isNotEmpty() && it != "the" }
         .joinToString("")
 
@@ -485,7 +489,7 @@ data class Item(
         get() = if (recipeTier >= 0) recipeTier else when {
             tier.equals("Blessing", ignoreCase = true) || tier.equals("Special", ignoreCase = true) -> 0
             category.equals("Consumable", ignoreCase = true) -> 0
-            else -> Regex("\\d+").find(tier)?.value?.toIntOrNull()?.takeIf { it in 1..3 } ?: 3
+            else -> TIER_DIGIT_REGEX.find(tier)?.value?.toIntOrNull()?.takeIf { it in 1..3 } ?: 3
         }
 
     /** Typed availability for the raw [status] text; retired rows stay for id stability. */

@@ -177,14 +177,14 @@ internal fun AccessGate(
     onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
+    modifier: Modifier = Modifier,
     /**
      * "Continue with Google", with the form's own "Remember me" answer. The platform has already
      * obtained the token by the time this fires; this screen only reports the choice.
      */
     onSignInWithGoogle: (Boolean) -> Unit = {},
     account: AccountUiState = AccountUiState.Idle,
-    accountActions: AccountActions = AccountActions(),
-    modifier: Modifier = Modifier
+    accountActions: AccountActions = AccountActions()
 ) {
     // Which half of the account surface is open. Reset replaces the sign-in form instead of
     // covering it, so only one email field is ever on screen and there is no ambiguity about
@@ -698,7 +698,7 @@ private fun SignInCard(
     val canSubmit = validCredentials(email, password) && !working
     // With edge-to-edge the keyboard shrinks the window but nothing scrolls the focused field
     // into view by itself, so focusing a field asks the scroll container to bring it on screen.
-    val bringIntoViewRequester = BringIntoViewRequester()
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
     AppCard(
         modifier = Modifier.padding(top = AppDimens.Space24).testTag(AccessGateTags.SIGN_IN),
@@ -907,10 +907,10 @@ internal fun LockedDestination(
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     onSignInWithGoogle: (Boolean) -> Unit = {},
     account: AccountUiState = AccountUiState.Idle,
-    accountActions: AccountActions = AccountActions(),
-    modifier: Modifier = Modifier
+    accountActions: AccountActions = AccountActions()
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(

@@ -36,6 +36,8 @@ object DatasetStore {
 
     /** Cache stamp for a bundled asset: the APK cannot change while the process lives. */
     private const val BUNDLED_STAMP = -1L
+    private val POSSESSIVE_REGEX = Regex("([a-z])['’]s\\b")
+    private val GENERATION_DIR_REGEX = Regex("set-[a-f0-9-]{36}")
 
     private fun guidePaths(role: String, types: List<String>): List<String> =
         listOf("guides/$role/meta.json") +
@@ -237,7 +239,7 @@ object DatasetStore {
 
     private fun normalizeEntityName(value: String): String =
         value.trim().lowercase()
-            .replace(Regex("([a-z])['’]s\\b")) { match -> match.groupValues[1] }
+            .replace(POSSESSIVE_REGEX) { match -> match.groupValues[1] }
             .filter(Char::isLetterOrDigit)
 
     private fun datasetUpdated(root: JSONObject): String =
@@ -569,7 +571,7 @@ object DatasetStore {
         val pointer = File(root, ACTIVE_GENERATION)
         if (!pointer.isFile) return null
         val name = runCatching { pointer.readText().trim() }.getOrNull() ?: return null
-        return name.takeIf { name.matches(Regex("set-[a-f0-9-]{36}")) && File(root, name).isDirectory }
+        return name.takeIf { name.matches(GENERATION_DIR_REGEX) && File(root, name).isDirectory }
     }
 
     private fun cleanupGenerations(root: File, keep: Set<String>) {

@@ -81,16 +81,17 @@ internal fun AppNavHost(
     onSignUp: (String, String, Boolean) -> Unit,
     onSignOut: () -> Unit,
     onRetryAccess: () -> Unit,
+    modifier: Modifier = Modifier,
     onSignInWithGoogle: (Boolean) -> Unit = {},
     openDataStatusRequest: Int = 0,
     onOpenDataStatusConsumed: () -> Unit = {},
     /** The account surface state; idle unless the user is resetting, confirming or deleting. */
     account: AccountUiState = AccountUiState.Idle,
     /** False until the repository has published its first snapshot; only Home shows it. */
-    isDataReady: Boolean = true,
-    modifier: Modifier = Modifier
+    isDataReady: Boolean = true
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
+    val activeItemCount = remember(dataSnapshot) { dataSnapshot.items.count { it.isActive } }
     // Destination-level enforcement (contract §8.3). Hiding a tab or a button is not the control:
     // a restored back stack, a deep link or a callback can still ask for a destination, so every
     // protected destination composes the lock screen instead unless the state is freshly approved.
@@ -137,21 +138,27 @@ internal fun AppNavHost(
                     LoadingState()
                 }
 
-                else -> HomeScreen(
-                    selectedRole = uiState.selectedRole,
-                    guide = dataSnapshot.guides[uiState.selectedRole],
-                    patchVersion = dataSnapshot.patchNotes.shortVersion,
-                    heroesById = dataSnapshot.heroesById,
-                    onRoleChange = callbacks.onRoleChange,
-                    selectedRoleType = uiState.selectedRoleType,
-                    onRoleTypeChange = callbacks.onRoleTypeChange,
-                    overlayGranted = uiState.overlayGranted,
-                    overlayRunning = uiState.overlayRunning,
-                    onLaunchWidget = callbacks.onLaunchWidget,
-                    onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
-                    onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
-                    onOpenDataStatus = callbacks.onOpenDataStatus
-                )
+                else -> {
+                    val selectedGuide = dataSnapshot.guides[uiState.selectedRole]
+                    val selectedRoleTypeLabel = (selectedGuide?.type(uiState.selectedRoleType)
+                        ?: selectedGuide?.types?.firstOrNull())?.shortLabel.orEmpty()
+                    HomeScreen(
+                        selectedRole = uiState.selectedRole,
+                        selectedRoleTypeLabel = selectedRoleTypeLabel,
+                        patchVersion = dataSnapshot.patchNotes.shortVersion,
+                        overlayGranted = uiState.overlayGranted,
+                        overlayRunning = uiState.overlayRunning,
+                        onLaunchWidget = callbacks.onLaunchWidget,
+                        onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
+                        onOpenGuideSettings = { navigator.openFloatingGuideSettings() },
+                        liveHeroCount = liveHeroes.size,
+                        itemCount = activeItemCount,
+                        onOpenHeroes = { navigator.selectTab(AppTab.HEROES) },
+                        onOpenItems = { navigator.selectTab(AppTab.ITEMS) },
+                        onOpenPatchNotes = { navigator.selectTab(AppTab.PATCH) },
+                        onOpenKnowledgeBase = { navigator.openKnowledgeBase() }
+                    )
+                }
             }
         }
 
@@ -257,7 +264,17 @@ internal fun AppNavHost(
                 overlayGranted = uiState.overlayGranted,
                 onOpenSystemSettings = callbacks.onRequestOverlayPermission,
                 onOpenGuidedSetup = { navigator.openFloatingGuideSetup() },
-                onBack = { navigator.back() }
+                onBack = { navigator.back() },
+                showGuideCard = canShowDataset,
+                selectedRole = uiState.selectedRole,
+                selectedRoleType = uiState.selectedRoleType,
+                guide = if (canShowDataset) dataSnapshot.guides[uiState.selectedRole] else null,
+                patchVersion = if (canShowDataset) dataSnapshot.patchNotes.shortVersion else "",
+                heroesById = if (canShowDataset) dataSnapshot.heroesById else emptyMap(),
+                onRoleChange = callbacks.onRoleChange,
+                onRoleTypeChange = callbacks.onRoleTypeChange,
+                onHeroClick = { heroId -> navigator.openHeroDetail(heroId) },
+                onOpenDataStatus = callbacks.onOpenDataStatus
             )
         }
 

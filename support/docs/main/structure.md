@@ -70,7 +70,7 @@ app/
                                 handed to the handler it replaced
         Diagnostics.kt          the bounded clipboard blob a bug report is made of (version, device,
                                 integrity verdict, download log, last crash)
-        screens/                Home, Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
+        screens/                Home (+ HomeSections, HomeTimelineSection), Heroes, HeroDetail, Items, ItemDetail, PatchNotes, Settings,
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
                                 HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its
                                 feature-private rows, tiles, cards and sheets

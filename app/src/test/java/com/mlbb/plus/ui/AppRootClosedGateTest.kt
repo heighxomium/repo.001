@@ -129,6 +129,6 @@ class AppRootClosedGateTest {
         setAccess(approved)
         // Back on Home, not reopening Heroes: the lock discarded everything above Home.
         composeRule.onNodeWithTag("heroes_search_input").assertDoesNotExist()
-        composeRule.onNodeWithTag("home_role_group").assertExists()
+        composeRule.onNodeWithTag("home_launch_button").assertExists()
     }
 }

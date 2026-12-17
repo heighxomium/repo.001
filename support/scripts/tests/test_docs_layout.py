@@ -35,7 +35,7 @@ class TemporaryDocsTests(unittest.TestCase):
         )
 
     def test_consolidation_links_target_existing_explicit_anchors(self):
-        documents = [ROOT / "README.md", *(ROOT / "support/docs").rglob("*.md")]
+        documents = [ROOT / ".github" / "README.md", *(ROOT / "support/docs").rglob("*.md")]
         checked = 0
         for document in documents:
             for link in re.findall(r"\]\(([^)\s]+)\)", document.read_text(encoding="utf-8")):

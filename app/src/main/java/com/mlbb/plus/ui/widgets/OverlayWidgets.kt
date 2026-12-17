@@ -1,49 +1,21 @@
 package com.mlbb.plus.ui.widgets
 
-/*
- * The in-game roam widget: timer, objective tracker, enemy battle-spell cooldowns and the
- * role/type guide. The overlay engine lives in JetOverlay.kt.
- *
- * Roles: the header selector opens Role -> Type menus. The role loads
- * assets/<role>_guide.json; its type is one entry of that file's "roles" array. A role whose
- * file is missing or invalid still gets the timer, objective and spell tracker.
- * Schema and how to add a role: support/docs/main/overview.md ("What the widget reads").
- */
-
-// Split by concern (every Kotlin file stays under 800 lines):
-//   OverlayWidgets.kt     RoamGuideWidget, the card itself
-//   WidgetLayout.kt       width + mini sizes, WidgetModeLayout
-//   GuideModel.kt         guide JSON model, parsing, objective timers
-//   EnemySpellTracker.kt  enemy spell tracker, lane helpers, picker
-//   MiniSpellCluster.kt   mini mode's pentagon of lane circles
-//   GuideControls.kt      OutlinedText, GuideControl
-// These share one package, so a declaration used by more than one file is `internal`;
-// a `private` top-level class must keep a name no other file in the package uses.
-
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -68,31 +40,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.model.RoleTypes
-import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.icons.AppIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.ui.semantics.Role
 import java.util.Locale
-
-internal val GuideBackground = MLBBPlusColors.GithubBg.copy(alpha = 0.42f)
-internal val GuideSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
-internal val GuideBorder = MLBBPlusColors.GithubBorder.copy(alpha = 0.48f)
-private val GuideAccent = MLBBPlusColors.Blue
-internal val GuideText = MLBBPlusColors.GithubText
-internal val GuideMuted = MLBBPlusColors.GithubSecondary
-private val GuideGold = MLBBPlusColors.Gold
-internal val GuideRed = MLBBPlusColors.Red
 
 /**
  * The roam guide card, in two rows.
@@ -370,43 +326,13 @@ fun RoamGuideWidget(
 
                 // Timer: tap to start or pause the game clock. Always active: the game clock
                 // never joins the idle fade, so it stays readable while everything else dims.
-                val timerProgressWidth by animateFloatAsState(
-                    targetValue = stepProgress,
-                    animationSpec = tween(durationMillis = 250),
-                    label = "timerProgress"
+                OverlayTimerPill(
+                    elapsedSeconds = elapsedSeconds,
+                    isRunning = isRunning,
+                    stepProgress = stepProgress,
+                    contentDescription = timerToggleDescription,
+                    onClick = { isRunning = !isRunning && elapsedSeconds < GAME_CLOCK_MAX_SECONDS }
                 )
-                Box(
-                    modifier = Modifier
-                        .width(58.dp)
-                        .height(26.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(GuideSurface)
-                        .border(
-                            1.dp,
-                            if (isRunning) GuideAccent.copy(alpha = 0.65f) else GuideBorder,
-                            RoundedCornerShape(9.dp)
-                        )
-                        .clickable(role = Role.Button) { isRunning = !isRunning && elapsedSeconds < GAME_CLOCK_MAX_SECONDS }
-                        .semantics { contentDescription = timerToggleDescription }
-                        .testTag("overlay_timer_button"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(timerProgressWidth)
-                            .height(26.dp)
-                            .background(GuideAccent.copy(alpha = 0.28f))
-                            .align(Alignment.CenterStart)
-                    )
-                    OutlinedText(
-                        text = formatGameTime(elapsedSeconds),
-                        color = if (isRunning) GuideText else GuideMuted,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        maxLines = 1
-                    )
-                }
 
                 // Role and plan: "R1" roam plan 1, "E4" EXP plan 4. Tap to change.
                 Box(
@@ -426,104 +352,37 @@ fun RoamGuideWidget(
                         compact = true,
                         onClick = { menuStage = 1 }
                     )
-                    DropdownMenu(
+                    OverlayPlanDropdown(
                         expanded = menuStage != 0,
-                        onDismissRequest = { menuStage = 0 }
-                    ) {
-                        if (menuStage == 1) {
-                            RoleTypes.roles.forEach { r ->
-                                val hasFile = r.lowercase(Locale.ROOT) in guideAssets
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            if (r == activeRole) {
-                                                AppIcon(AppIcons.Check, contentDescription = null, tint = GuideAccent, size = 12.dp)
-                                            }
-                                            Text(
-                                                text = r + (if (hasFile) "" else " · no guide"),
-                                                color = if (hasFile) GuideText else GuideMuted,
-                                                fontSize = 12.sp,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        if (guideFor(r)?.types.isNullOrEmpty()) {
-                                            activeRole = r
-                                            selectedPlanId = ""
-                                            menuStage = 0
-                                        } else {
-                                            pendingRole = r
-                                            menuStage = 2
-                                        }
-                                    }
-                                )
-                            }
-                        } else if (menuStage == 2) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = stringResource(R.string.overlay_pick_plan, pendingRole),
-                                        color = GuideMuted,
-                                        fontSize = 11.sp,
-                                        maxLines = 1
-                                    )
-                                },
-                                onClick = { menuStage = 1 }
-                            )
-                            guideFor(pendingRole)?.types.orEmpty().forEach { plan ->
-                                val isCurrent = pendingRole == activeRole && plan.id == selectedPlan?.id
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            if (isCurrent) {
-                                                AppIcon(AppIcons.Check, contentDescription = null, tint = GuideAccent, size = 12.dp)
-                                            }
-                                            Text(
-                                                text = plan.label,
-                                                color = GuideText,
-                                                fontSize = 12.sp,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        activeRole = pendingRole
-                                        selectedPlanId = plan.id
-                                        menuStage = 0
-                                    }
-                                )
-                            }
+                        menuStage = menuStage,
+                        activeRole = activeRole,
+                        pendingRole = pendingRole,
+                        selectedPlanId = selectedPlan?.id,
+                        guideAssets = guideAssets,
+                        guideFor = guideFor,
+                        onDismiss = { menuStage = 0 },
+                        onStageChange = { menuStage = it },
+                        onPendingRoleChange = { pendingRole = it },
+                        onSelectPlan = { role, planId ->
+                            activeRole = role
+                            selectedPlanId = planId
+                            menuStage = 0
                         }
-                    }
+                    )
                 }
 
                 // Turtle or lord timer. Tap while it is up to mark it slain. Always active:
                 // like the game clock, the objective countdown never joins the idle fade.
-                val animatedObjColor by animateColorAsState(
-                    targetValue = objectiveColor,
-                    animationSpec = tween(durationMillis = 220),
-                    label = "objectiveColor"
-                )
-                GuideControl(
-                    objectiveText,
-                    animatedObjColor,
-                    modifier = Modifier
-                        .width(56.dp)
-                        .testTag("overlay_objective_button"),
-                    background = animatedObjColor.copy(alpha = if (objective.isAlive) 0.24f else if (urgent) 0.16f else 0.08f),
-                    borderColor = animatedObjColor.copy(alpha = if (urgent) 0.72f else 0.35f),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    compact = true,
+                OverlayObjectiveButton(
+                    objectiveText = objectiveText,
+                    objectiveColor = objectiveColor,
+                    isAlive = objective.isAlive,
+                    urgent = urgent,
+                    contentDescription = if (objective.isAlive) {
+                        "Mark ${objective.label} as slain"
+                    } else {
+                        "${objective.label} in ${formatGameTime(objective.secondsUntil)}"
+                    },
                     onClick = {
                         if (objective.isAlive) {
                             previousObjective = ObjectiveSnapshot(
@@ -536,11 +395,6 @@ fun RoamGuideWidget(
                             if (isTurtle) turtleSlain += 1 else lordSlain += 1
                             lastSlainAt = elapsedSeconds
                         }
-                    },
-                    contentDescription = if (objective.isAlive) {
-                        "Mark ${objective.label} as slain"
-                    } else {
-                        "${objective.label} in ${formatGameTime(objective.secondsUntil)}"
                     }
                 )
 
@@ -611,39 +465,15 @@ fun RoamGuideWidget(
                 }
             }
 
-            // ---- Row 2: the guide (open by default; the + / - button folds it) ----
-            // The whole row joins the idle fade; only the header's timers and spell cells
-            // stay lit (see Row 1). Simplified never renders it at all (see widgetModeLayout).
             if (guideRowVisible) {
-                if (objectiveDescription.isNotBlank()) {
-                    OutlinedText(
-                        text = objectiveDescription,
-                        color = GuideText,
-                        fontSize = 10.sp,
-                        lineHeight = 13.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("overlay_guide_text")
-                            .graphicsLayer { alpha = fadeAlpha }
-                    )
-                }
-                // Clock corrections, kept small and only while the guide is open.
-                FlowRow(
-                    modifier = Modifier
-                        .graphicsLayer { alpha = fadeAlpha }
-                        .testTag("overlay_clock_row"),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    GuideControl("−10s", GuideMuted, compact = true) {
-                        elapsedSeconds = (elapsedSeconds - 10).coerceAtLeast(0)
-                    }
-                    GuideControl("+10s", GuideMuted, compact = true) {
-                        elapsedSeconds = (elapsedSeconds + 10).coerceAtMost(GAME_CLOCK_MAX_SECONDS)
-                    }
-                    GuideControl("Reset", GuideMuted, compact = true) {
+                OverlayGuideBody(
+                    objectiveDescription = objectiveDescription,
+                    fadeAlpha = fadeAlpha,
+                    canUndoSlain = previousObjective != null,
+                    onAdjustClock = { delta ->
+                        elapsedSeconds = (elapsedSeconds + delta).coerceIn(0, GAME_CLOCK_MAX_SECONDS)
+                    },
+                    onReset = {
                         elapsedSeconds = 0
                         isRunning = false
                         turtleSlain = 0
@@ -651,30 +481,18 @@ fun RoamGuideWidget(
                         lastSlainAt = null
                         lastSlainWasLord = false
                         previousObjective = null
+                    },
+                    onUndoSlain = {
+                        previousObjective?.let { snapshot ->
+                            turtleSlain = snapshot.turtleSlain
+                            lordSlain = snapshot.lordSlain
+                            lastSlainAt = snapshot.lastSlainAt
+                            lastSlainWasLord = snapshot.lastSlainWasLord
+                        }
+                        previousObjective = null
                     }
-                    if (previousObjective != null) {
-                        GuideControl("Undo slain", GuideGold, compact = true, onClick = {
-                            previousObjective?.let { snapshot ->
-                                turtleSlain = snapshot.turtleSlain
-                                lordSlain = snapshot.lordSlain
-                                lastSlainAt = snapshot.lastSlainAt
-                                lastSlainWasLord = snapshot.lastSlainWasLord
-                            }
-                            previousObjective = null
-                        })
-                    }
-                }
+                )
             }
         }
     }
-}
-
-/** Role letter used in the selector: R, J, M, G or E. */
-private fun roleLetter(role: String): String = when (role) {
-    "Roam" -> "R"
-    "Jungle" -> "J"
-    "Mid" -> "M"
-    "Gold" -> "G"
-    "EXP" -> "E"
-    else -> role.take(1).uppercase(Locale.ROOT)
 }

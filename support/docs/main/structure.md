@@ -46,21 +46,21 @@ app/
         MainActivity.kt         Android entry point only: edge-to-edge, launch gate, repository load, overlay intent,
                                 Google sign-in (Credential Manager — the one call that needs an Activity context)
         AppRoot.kt              MLBBPlusApp — the composition root: theme, effects, shell + destination graph
-        BackgroundStartSettings.kt, FloatingGuideSettings.kt, WidgetBootReceiver.kt, WidgetOverlayService.kt
+        BackgroundStartSettings.kt (+ BackgroundStartProbes.kt), FloatingGuideSettings.kt, WidgetBootReceiver.kt, WidgetOverlayService.kt
         navigation/             AppRoute.kt (sealed routes + AppTab), AppNavigationState.kt (pure route matching),
                                 AppNavigator.kt (every navigation + the detail-id guard), AppShell.kt (bottom bar /
                                 rail / insets / breakpoint), AppNavHost.kt (the destination graph)
         viewmodel/AppViewModel.kt
-        model/                  Models.kt (data classes + RoleTypes), JsonLoader.kt (tolerant JSON reader) + JsonParsingHelpers.kt,
+        model/                  Models.kt (hero data classes + RoleTypes + fallback patch constants), AcademyModels.kt, ItemAndPatchModels.kt, JsonLoader.kt (tolerant JSON reader) + JsonLoaderSidecars.kt + JsonParsingHelpers.kt,
                                 HeroTier.kt + CatalogStatus.kt (typed tier/status/recipe vocabulary),
                                 DatasetDiagnostics.kt (what a load could not use),
-                                access/ DatasetRuntime.kt (the one access stack), DatasetSessionManager.kt
+                                access/ DatasetRuntime.kt (the one access stack), DatasetSessionManager.kt + AuthUiState.kt
                                 (session + account lifecycle), DatasetAuthClient.kt (Supabase Auth),
                                 GoogleSignInNonce.kt (per-attempt nonce + the SHA-256 Google signs),
-                                AccountLifecycle.kt (reset-link parsing, account state and verbs),
+                                AccountLifecycle.kt (reset-link parsing),
                                 DatasetAccessCoordinator.kt, DatasetAccessUiState.kt, SecureSessionStore.kt,
                                 GameData.kt (compatibility facade), GameDataRepository.kt (loading, immutable snapshot),
-                                DatasetStore.kt (manifest, generations,
+                                DatasetStore.kt + DatasetValidator.kt (manifest, generations,
                                 install validation), DatasetUpdater.kt, DownloadTrace.kt (the download
                                 log's line format), DownloadLogStore.kt (its bounded ring file),
                                 Guides.kt, KnowledgeBase.kt, ItemBuildTree.kt, ItemUsageSummary.kt
@@ -77,7 +77,7 @@ app/
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase (+ KnowledgeBaseCards), AssetImage, AcademyComponents (+ AcademyCharts),
                                 HeroTierBadge; each large screen keeps sibling `<Feature>*.kt` files holding its
                                 feature-private tabs, rows, tiles, cards and sheets
-        widgets/                FloatingGuide, JetOverlay, OverlayWidgets, EnemySpellTracker, MiniSpellCluster,
+        widgets/                FloatingGuide, JetOverlay (+ OverlayGeometry), OverlayWidgets (+ OverlayWidgetParts), EnemySpellTracker, MiniSpellCluster,
                                 LaneRing, GuideModel, GuideControls, ScreenProfiles, WidgetLayout
         icons/AppIcons.kt       Tabler registry (icons.md)
         theme/                  MLBBPlusTheme, Color, Type, Dimens

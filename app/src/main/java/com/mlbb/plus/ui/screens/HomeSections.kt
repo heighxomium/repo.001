@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1041,7 +1042,9 @@ private fun HomeExploreTile(
     val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     Surface(
         onClick = entry.onClick,
-        modifier = modifier.testTag(entry.tag),
+        modifier = modifier
+            .testTag(entry.tag)
+            .semantics { role = Role.Button },
         shape = HOME_TILE_CARD_SHAPE,
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, hairline)

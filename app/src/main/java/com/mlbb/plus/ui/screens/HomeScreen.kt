@@ -37,7 +37,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -344,7 +346,8 @@ private fun HomeSpotlightCard(
             onClick = onOpenGuideSettings,
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("home_spotlight_card"),
+                .testTag("home_spotlight_card")
+                .semantics { role = Role.Button },
             shape = HOME_SPOTLIGHT_SHAPE,
             color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(1.dp, hairline),

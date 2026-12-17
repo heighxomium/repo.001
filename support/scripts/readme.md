@@ -49,12 +49,12 @@ workflow call site. Running one with no arguments is the whole instruction.
 
 | Package | Modules | Responsibility |
 |---|---|---|
-| `datasets/` | `rone_client`, `rone_assets`, `build_hero_rankings`, `build_hero_enrichment`, `build_academy_assets`, `build_image_assets`, `fetch_api_testdata`, `sync_attribution` | Rone API client, shared asset helpers, and the producers that write the bundled JSON/WebP datasets |
-| `delivery/` | `private_dataset_contract`, `private_dataset_staging`, `private_dataset_publish`, `deploy_private_dataset`, `sync_cdn_assets` | The private-dataset contract *and its manifest builder*, staging, publishing, Edge Function bundle/drift-check/deploy, and the retired public JSON mirror (library only) |
-| `validation/` | `validate_assets` | Cross-reference, manifest-sync and attribution checks over `app/src/main/assets` |
-| `security/` | `hardening_lanes` | Hardening registry and signed-APK verification |
+| `datasets/` | `rone_client`, `rone_assets`, `build_hero_rankings` + `ranking_calc`/`ranking_merge`, `build_hero_enrichment` + `enrichment_config`/`enrichment_projections`/`enrichment_stages`, `build_academy_assets` + `academy_*` (config, sources, stages, projectors), `build_image_assets` + `image_*` (config, bytes, targets, sources, download, verification), `fetch_api_testdata`, `sync_attribution` | Rone API client, shared asset helpers, and the producers that write the bundled JSON/WebP datasets |
+| `delivery/` | `private_dataset_contract`, `private_dataset_staging`, `private_dataset_publish` + `dataset_publish_core`/`dataset_plan`/`dataset_publisher`/`dataset_upload`, `deploy_private_dataset`, `sync_cdn_assets` | The private-dataset contract *and its manifest builder*, staging, publishing, Edge Function bundle/drift-check/deploy, and the retired public JSON mirror (library only) |
+| `validation/` | `validate_assets` + `asset_check_state` and the `check_catalog`/`check_relations`/`check_guides`/`check_dataset_manifest`/`check_patches`/`check_ranking`/`check_academy`/`check_presentation` family | Cross-reference, manifest-sync and attribution checks over `app/src/main/assets` |
+| `security/` | `hardening_lanes`, `hardening_apk` | Hardening registry and signed-APK verification |
 | `ci/` | `ci_summary`, `android_build_changes` | CI summaries and post-merge Android build detection |
-| `probes/` | `storage_probes`, `delivery_probes` | Explicit live probes, selected with `PROBE=<name>`. Never part of unit-test discovery |
+| `probes/` | `storage_probes` + `storage_probe_http`/`storage_probe_publisher`/`storage_probe_staging`/`storage_probe_access`, `delivery_probes` + `delivery_probe_config`/`delivery_probe_endpoint`/`delivery_probe_live` | Explicit live probes, selected with `PROBE=<name>`. Never part of unit-test discovery |
 | `legacy/` | `mirror_release_assets` | Historical public APK mirror; a library, no active workflow calls it |
 
 ## Module by module
@@ -74,6 +74,10 @@ its exit codes and its safety rules in its docstring.
 | `build_image_assets.py` | Icon art → bundled WebP plus `icons/manifest.json` (build-only provenance; the app never downloads it). Self-checks the manifest against the bytes before returning. |
 | `fetch_api_testdata.py` | Crawls the documented API surface into `test/` for study. Generated data — never hand-edited. |
 | `sync_attribution.py` | Rewrites the provider credit in generated assets to the exact sentence the terms require; idempotent. |
+| `ranking_calc.py`, `ranking_merge.py` | Ranking family: rate parsing/roster loading, and the schema-v2 merge that folds fresh rankings into `ranking.json` while preserving the tier-snapshot siblings. |
+| `academy_config.py`, `academy_sources.py`, `academy_stages.py`, `academy_*_projectors.py` | Academy family: paths/constants, live+captured sources, the five write stages, and the reference/equipment/hero projections. |
+| `enrichment_config.py`, `enrichment_projections.py`, `enrichment_stages.py` | Enrichment family: paths/stage names, pure per-hero projections, and detail/matchups/trends/audit stages. |
+| `image_config.py`, `image_bytes.py`, `image_targets.py`, `image_sources.py`, `image_download.py`, `image_verification.py` | Image family: constants and `IconTarget`, byte sniffing/hashing, payload extraction, sources, the allowlisted downloader and manifest verification. |
 
 ### `delivery/` — the private dataset, and the retired JSON mirror
 
@@ -84,13 +88,16 @@ its exit codes and its safety rules in its docstring.
 | `private_dataset_publish.py` | The publisher. `plan()` is offline and pure; `Publisher` is the HTTP client; `run()` is the step (a dry run is `confirm=False`, `inspect` reads the active epoch, otherwise one confirmed publish with an epoch compare-and-swap). A dry run needs no credentials. |
 | `deploy_private_dataset.py` | Bundles the Edge Function with esbuild into the one inline file the connector accepts, then compares it with what is deployed. Exit 0 identical, 1 drift, 2 could not check. |
 | `sync_cdn_assets.py` | Retired mirror: copies validated JSON into a checkout of the public CDN repo, never deleting outside its own prefix. No workflow invokes it (`test_sync_cdn_assets` asserts that); its unit tests pin the path-containment rules. |
+| `dataset_publish_core.py`, `dataset_plan.py`, `dataset_publisher.py`, `dataset_upload.py` | Publisher family: shared errors/patterns, expected-set planning, rollback transport, upload helpers. The step keeps `Publisher` and `publish()` because the tests monkeypatch `build_opener` and `plan` through it. |
 
 ### `validation/` and `security/`
 
 | Module | What it does |
 |---|---|
 | `validate_assets.py` | The asset gate (see the step table). The checks run as a module body, so `validate()` re-runs them in a fresh interpreter for each tree it is pointed at. |
+| `asset_check_state.py`, `check_catalog.py`, `check_relations.py`, `check_guides.py`, `check_dataset_manifest.py`, `check_patches.py`, `check_ranking.py`, `check_academy.py`, `check_presentation.py` | The gate's check family, one module per contract family; the step imports them in contract order so the shared state tree accumulates exactly as before. `check_ranking` owns `RANKING_TIERS`. |
 | `hardening_lanes.py` | `list_lanes()` prints the registry (r8, andresguard, obfuscapk, rootbeer, rasp, play-integrity, native) with stage, status and location; `verify()` inspects a built APK for R8 renaming and a non-debuggable flag. |
+| `hardening_apk.py` | The APK/AAB verification lane: required entries, signer pin, debuggable flag, R8 renaming evidence, bundled-dataset manifest check. |
 
 ### `ci/`
 
@@ -104,7 +111,9 @@ its exit codes and its safety rules in its docstring.
 | Module | What it does |
 |---|---|
 | `storage_probes.py` | `publisher_probe()` uploads one synthetic object with the service key, reads it back, confirms an unsigned read is denied and deletes exactly that object. `staging_probe()` runs two synthetic files through the real staging code and removes them with independent confirmation. `access_probe()` downloads `default/test.txt` as approved, unapproved and unsigned callers, with optional revocation and cache diagnostics. |
+| `storage_probe_http.py`, `storage_probe_publisher.py`, `storage_probe_staging.py`, `storage_probe_access.py` | Storage-probe family: the bounded HTTP layer (owns `build_opener`), the publisher probe (owns `send`), the staging probe, and the access cluster (owns `request`). Monkeypatch targets follow the call site. |
 | `delivery_probes.py` | `endpoint_probe()` checks the deployed function's refusal shape (status, `no-store`, nothing echoed). `live_probe()` signs in and sweeps the active generation — access, manifest, every listed file against the checked-in bytes — plus the refusals that must hold. |
+| `delivery_probe_config.py`, `delivery_probe_endpoint.py`, `delivery_probe_live.py` | Delivery-probe family: shared constants/errors, the refusal-shape probe, the authenticated sweep (owns the `build_opener` seam the tests patch). |
 
 ### `legacy/`
 
@@ -135,6 +144,11 @@ back the publisher tests; `jni-stub/jni.h` lets the sentinel compile test run wi
 toolchain.
 
 ## Package layout notes
+
+- **Oversized steps split into `<family>_*` libraries beside them.** A step keeps `run()`, its
+  guard, and the names tests and source-pins bind to (monkeypatch targets, AST-pinned constants,
+  the provider-credit line); the family modules hold the contract-specific logic. Everything stays
+  under 400 lines and the step's public surface is re-exported through `__all__`.
 
 - **`private_dataset_contract` also builds manifests.** The limits, path grammar and canonical
   encoding are one contract; a separate manifest module only re-declared and re-wrapped them.

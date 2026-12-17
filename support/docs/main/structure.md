@@ -88,12 +88,14 @@ support/                        everything that is not the app: the pipeline, th
                                 module path: `python3 -m support.scripts.<group>.<module>`)
   scripts/                      Python 3 stdlib pipeline steps and their libraries; see
                                 support/scripts/readme.md
-    datasets/                   Rone client/helpers, capture, producers, attribution
-    delivery/                   Public JSON sync, private datasets, Edge Function bundle/deploy
-    validation/                 Asset/attribution validation
-    security/                   Hardening lanes and APK checks
+    datasets/                   Rone client/helpers, capture, producers (+ family libs: ranking_*,
+                                academy_*, enrichment_*, image_*), attribution
+    delivery/                   Public JSON sync, private datasets (+ dataset_* publisher libs),
+                                Edge Function bundle/deploy
+    validation/                 Asset/attribution validation (validate_assets step + check_* family)
+    security/                   Hardening lanes step + hardening_apk verification lane
     ci/                         Storage-free CI summary
-    probes/                     Explicit live probes (not offline test discovery)
+    probes/                     Explicit live probes (+ probe_* family libs; not offline test discovery)
     legacy/                     Historical migration/public mirror (not automated)
     tests/                      Offline unit and contract tests
     testdata/                   Shared contract vectors, fixtures, JNI stub
@@ -176,7 +178,7 @@ There is no `androidTest` source set; UI is verified through the test tags liste
 
 | To change… | Touch | Also |
 |---|---|---|
-| A dataset's shape | producer stage in `support/scripts/build_*.py`, the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `support/scripts/validation/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
+| A dataset's shape | producer step in `support/scripts/datasets/build_*.py` (steps are thin; contract-family logic lives in the sibling `academy_*`/`enrichment_*`/`image_*`/`ranking_*` libraries), the seed under `app/src/main/assets/`, `Models.kt` model + `JsonLoader` reader, `DatasetStore` validation if the key is required, `support/scripts/validation/validate_assets.py`, tests on both sides | additive keys with defaults only; bump `version`/`updated`; update [`data.md`](data.md) |
 | A new dataset file | producer stage, manifest group in `DatasetStore.files`, `release.yml` commit allow-list, `validate_assets.py`, `JsonLoader` | never make it required for the first release; the public mirror is retired, so nothing else republishes it |
 | A screen's layout | the screen file and its `<Feature>Sections.kt` sibling, shared components in `components/` or `screens/AcademyComponents.kt` | keep test tags; keep absent-safe rendering |
 | A tier / status / recipe rule | `ui/model/HeroTier.kt` or `CatalogStatus.kt`, the readers in `JsonLoader.kt`, the call sites that read `tierValue` / `statusValue` / `recipeTierValue` | `TypedDataContractTest` parity assertions; never invent a band or an availability the producer did not publish |

@@ -1,6 +1,5 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -30,8 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -44,17 +40,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppMetricPill
+import com.mlbb.plus.ui.components.AppStatusDotPill
 import com.mlbb.plus.ui.components.AppTextButton
+import com.mlbb.plus.ui.components.appAmbientWash
+import com.mlbb.plus.ui.components.appDockHairlineBorder
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
+import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 import java.util.Locale
-
-private val HOME_SPOTLIGHT_SHAPE = RoundedCornerShape(22.dp)
-private val HOME_DOCK_SHAPE = RoundedCornerShape(24.dp)
 
 /**
  * Home: *active guide spotlight → unmet setup (when needed) → explore → floating launch dock.*
@@ -164,7 +163,6 @@ private val HOME_WIDE_MARGIN_BREAKPOINT = 600.dp
 /** Quiet brand header sitting directly on the screen wash — no heavy bar or divider slab. */
 @Composable
 private fun HomeMasthead(patchVersion: String) {
-    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -189,19 +187,10 @@ private fun HomeMasthead(patchVersion: String) {
                 .semantics { heading() }
         )
         if (patchVersion.isNotBlank()) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, hairline)
-            ) {
-                Text(
-                    text = stringResource(R.string.home_plan_patch, patchVersion),
-                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = AppDimens.Space10, vertical = AppDimens.Space4)
-                )
-            }
+            AppMetricPill(
+                text = stringResource(R.string.home_plan_patch, patchVersion),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            )
         }
     }
 }
@@ -221,13 +210,8 @@ private fun HomeSpotlightCard(
     onOpenGuideSettings: (() -> Unit)?
 ) {
     val ext = AppTheme.colors
-    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-    val ambientWash = Brush.verticalGradient(
-        listOf(
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
-            Color.Transparent
-        )
-    )
+    val ambientWash = appAmbientWash()
+    val border = appHairlineBorder()
     val indicator = if (overlayGranted) ext.success else ext.warning
     val statusText = stringResource(
         when {
@@ -262,32 +246,7 @@ private fun HomeSpotlightCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(1.dp, hairline)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = AppDimens.Space10,
-                                vertical = AppDimens.Space4
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space6)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .background(indicator, CircleShape)
-                            )
-                            Text(
-                                text = statusText,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1
-                            )
-                        }
-                    }
+                    AppStatusDotPill(text = statusText, dotColor = indicator)
                 }
 
                 Row(
@@ -309,23 +268,7 @@ private fun HomeSpotlightCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         if (typeLabel.isNotBlank()) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                border = BorderStroke(1.dp, hairline)
-                            ) {
-                                Text(
-                                    text = typeLabel,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(
-                                        horizontal = AppDimens.Space10,
-                                        vertical = AppDimens.Space4
-                                    )
-                                )
-                            }
+                            AppMetricPill(text = typeLabel)
                         }
                     }
                     if (onOpenGuideSettings != null) {
@@ -348,9 +291,9 @@ private fun HomeSpotlightCard(
                 .fillMaxWidth()
                 .testTag("home_spotlight_card")
                 .semantics { role = Role.Button },
-            shape = HOME_SPOTLIGHT_SHAPE,
+            shape = AppShapes.Spotlight,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(1.dp, hairline),
+            border = border,
             content = cardContent
         )
     } else {
@@ -358,9 +301,9 @@ private fun HomeSpotlightCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("home_spotlight_card"),
-            shape = HOME_SPOTLIGHT_SHAPE,
+            shape = AppShapes.Spotlight,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(1.dp, hairline),
+            border = border,
             content = cardContent
         )
     }
@@ -437,7 +380,6 @@ internal fun HomeLaunchBar(
 ) {
     val ext = AppTheme.colors
     val haptics = LocalHapticFeedback.current
-    val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)
     val contextText = when {
         !overlayGranted -> stringResource(R.string.home_launch_setup)
         overlayRunning && typeLabel.isNotBlank() ->
@@ -450,9 +392,9 @@ internal fun HomeLaunchBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = HOME_DOCK_SHAPE,
+        shape = AppShapes.Dock,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, hairline),
+        border = appDockHairlineBorder(),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {

@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,16 +33,19 @@ internal fun HeroTierBadge(tier: HeroTier, modifier: Modifier = Modifier) {
     val tint = heroTierColor(tier)
     Box(
         modifier
-            .clip(RoundedCornerShape(7.dp))
+            .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f))
-            .border(1.dp, tint.copy(alpha = 0.72f), RoundedCornerShape(7.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .border(1.dp, tint.copy(alpha = 0.48f), CircleShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.2.sp),
+            style = MaterialTheme.typography.labelSmall.copy(
+                letterSpacing = 0.2.sp,
+                fontFeatureSettings = "tnum"
+            ),
             color = tint,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             maxLines = 1
         )
     }

@@ -1,15 +1,12 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,13 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.R
 import com.mlbb.plus.security.IntegrityReport
@@ -33,6 +28,7 @@ import com.mlbb.plus.security.IntegrityVerdict
 import com.mlbb.plus.ui.FloatingGuideSettings
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
@@ -40,7 +36,6 @@ import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
-import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 
 /**
@@ -227,15 +222,11 @@ internal fun SettingsListRow(
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(AppShapes.Card)
-                    .background(tint.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(icon = icon, contentDescription = null, tint = tint)
-            }
+            IconTile(
+                icon = icon,
+                tint = tint,
+                containerColor = tint.copy(alpha = 0.12f)
+            )
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
@@ -254,7 +245,8 @@ internal fun SettingsListRow(
             AppIcon(
                 icon = AppIcons.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = AppDimens.IconSizeSmall
             )
         }
     }

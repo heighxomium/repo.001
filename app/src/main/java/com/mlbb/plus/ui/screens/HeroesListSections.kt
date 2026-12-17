@@ -1,12 +1,12 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -24,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -38,8 +36,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
+import com.mlbb.plus.ui.components.AppCard
+import com.mlbb.plus.ui.components.AppMetricPill
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.SectionLabel
+import com.mlbb.plus.ui.components.appFilterChipBorder
+import com.mlbb.plus.ui.components.appFilterChipColors
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.Hero
@@ -49,11 +52,6 @@ import com.mlbb.plus.ui.theme.AppShapes
 
 /**
  * Feature-private sections of the Hero Explorer list, split out of `HeroesScreen.kt`.
- *
- * The screen keeps its filter/sort state and the list scaffold; these are the rows it renders and
- * the model that groups them. They are `internal` rather than `private` so tests in this package
- * can render one row, tile or the filter sheet directly against injected data instead of driving
- * the whole screen.
  */
 
 /** One row of the grouped list layout: a tier band header, or a hero under it. */
@@ -75,7 +73,7 @@ internal fun groupedHeroEntries(heroes: List<Hero>): List<HeroListEntry> {
     return entries
 }
 
-/** A tier band header inside the grouped list: the tier badge on the left, the band size on the right. */
+/** A tier band header inside the grouped list: the tier badge on the left, tabular count pill on the right. */
 @Composable
 internal fun HeroSectionHeader(section: HeroListEntry.Section) {
     Row(
@@ -87,12 +85,8 @@ internal fun HeroSectionHeader(section: HeroListEntry.Section) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         HeroTierBadge(tier = section.tier)
-        Text(
-            // "heroes", not "hero" + "s": the band header agrees with the rest of the screen
-            // ("Patch 2.2.23 • 133 heroes") and with the heroes_filter_show_count plurals.
-            text = pluralStringResource(R.plurals.hero_band_count, section.count, section.count),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        AppMetricPill(
+            text = pluralStringResource(R.plurals.hero_band_count, section.count, section.count)
         )
     }
 }
@@ -105,78 +99,81 @@ internal fun trendPoints(hero: Hero): Float? {
 
 @Composable
 internal fun HeroListRow(hero: Hero, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.Card)
-            .semantics { role = Role.Button }
-            .clickable(onClick = onClick)
-            .padding(AppDimens.Space8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+    AppCard(
+        onClick = onClick,
+        contentPadding = PaddingValues(AppDimens.Space12)
     ) {
-        Surface(
-            modifier = Modifier.size(56.dp),
-            shape = AppShapes.Card,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
-            AssetImage(
-                hero = hero,
+            Surface(
                 modifier = Modifier.size(56.dp),
-                contentScale = ContentScale.Crop,
-                contentDescription = hero.name
-            )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
-                Text(
-                    text = hero.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                shape = AppShapes.Card,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = appHairlineBorder()
+            ) {
+                AssetImage(
+                    hero = hero,
+                    modifier = Modifier.size(56.dp),
+                    contentScale = ContentScale.Crop,
+                    contentDescription = hero.name
                 )
-                HeroTierBadge(tier = hero.tierValue)
-                // Position in the measured roster, when the rankings block publishes one.
-                if (hero.hasTrackedData && hero.compositeRank > 0) {
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                ) {
                     Text(
-                        text = "#${hero.compositeRank}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                        text = hero.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    HeroTierBadge(tier = hero.tierValue)
+                    if (hero.hasTrackedData && hero.compositeRank > 0) {
+                        Text(
+                            text = "#${hero.compositeRank}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Text(
+                    text = (listOfNotNull(hero.displayRole.takeIf { it.isNotBlank() }) +
+                        (hero.academyLanes.ifEmpty { hero.lanes.ifEmpty { listOf(hero.lane) } }))
+                        .joinToString(" • "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (hero.hasLiveStats) {
+                    MeterRow(
+                        label = stringResource(R.string.rate_label_win),
+                        fraction = hero.winRate,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.hero_card_pick_ban,
+                            percentText(hero.pickRate),
+                            percentText(hero.banRate)
+                        ) +
+                            if (hero.lowSample) stringResource(R.string.hero_card_low_sample_suffix) else "",
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-            Text(
-                text = (listOfNotNull(hero.displayRole.takeIf { it.isNotBlank() }) +
-                    (hero.academyLanes.ifEmpty { hero.lanes.ifEmpty { listOf(hero.lane) } }))
-                    .joinToString(" • "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (hero.hasLiveStats) {
-                MeterRow(
-                    label = stringResource(R.string.rate_label_win),
-                    fraction = hero.winRate,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = stringResource(
-                        R.string.hero_card_pick_ban,
-                        percentText(hero.pickRate),
-                        percentText(hero.banRate)
-                    ) +
-                        if (hero.lowSample) stringResource(R.string.hero_card_low_sample_suffix) else "",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }
@@ -187,7 +184,6 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(AppShapes.Card)
             .semantics { role = Role.Button }
             .clickable(onClick = onClick)
             .padding(AppDimens.Space2)
@@ -198,9 +194,9 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f),
-            shape = AppShapes.Card,
+            shape = AppShapes.CardLarge,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = appHairlineBorder()
         ) {
             Box(Modifier.fillMaxSize()) {
                 AssetImage(
@@ -213,7 +209,7 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
                     tier = hero.tierValue,
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(AppDimens.Space4)
+                        .padding(AppDimens.Space6)
                 )
             }
         }
@@ -225,10 +221,8 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = AppDimens.Space4)
+            modifier = Modifier.padding(top = AppDimens.Space6)
         )
-        // Measured win rate (and the trend across the published days) under the portrait: the
-        // one number the grid could not show before. Hidden for untracked heroes, as elsewhere.
         if (hero.hasLiveStats) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -237,8 +231,8 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
                 val trend = trendPoints(hero)
                 Text(
                     text = percentText(hero.winRate),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
                 if (trend != null && kotlin.math.abs(trend) >= 0.05f) {
@@ -255,8 +249,7 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
 }
 
 /**
- * Tier and lane filters in one Material 3 bottom sheet, so the list keeps a single chip row. The chips
- * keep their `hero_tier_chip_*` / `hero_lane_chip_*` tags; Clear resets both sections at once.
+ * Tier and lane filters in one Material 3 bottom sheet, so the list keeps a single chip row.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -272,11 +265,15 @@ internal fun HeroFiltersSheet(
     onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = AppShapes.Sheet,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = AppDimens.Space16)
+                .padding(horizontal = AppDimens.Space20)
                 .padding(bottom = AppDimens.Space24),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {
@@ -287,7 +284,7 @@ internal fun HeroFiltersSheet(
             ) {
                 Text(
                     text = stringResource(R.string.heroes_filter_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 AppTextButton(
@@ -338,7 +335,7 @@ internal fun HeroFiltersSheet(
     }
 }
 
-/** A labelled group of single-select chips that wraps instead of scrolling, for the filter sheet. */
+/** A labelled group of single-select hairline chips that wraps instead of scrolling. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun <T> FilterChipGroup(
@@ -357,17 +354,22 @@ internal fun <T> FilterChipGroup(
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
         ) {
             options.forEach { option ->
+                val isSelected = selected == option
                 FilterChip(
-                    selected = selected == option,
+                    selected = isSelected,
                     onClick = { onSelect(option) },
-                    label = { Text(text = textFor(option), style = MaterialTheme.typography.labelMedium) },
+                    shape = AppShapes.Chip,
+                    label = {
+                        Text(
+                            text = textFor(option),
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+                        )
+                    },
                     modifier = Modifier
                         .heightIn(min = AppDimens.TouchTargetMin)
                         .testTag(tagFor(option)),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary
-                    )
+                    colors = appFilterChipColors(),
+                    border = appFilterChipBorder(isSelected)
                 )
             }
         }

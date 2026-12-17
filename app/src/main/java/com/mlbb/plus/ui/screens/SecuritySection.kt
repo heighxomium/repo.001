@@ -32,6 +32,7 @@ import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.SectionLabel
+import com.mlbb.plus.ui.components.appDividerColor
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.theme.AppDimens
@@ -206,7 +207,7 @@ internal fun SecurityDetails(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = appDividerColor())
         Text(
             text = stringResource(R.string.security_hardening_lanes),
             style = MaterialTheme.typography.labelSmall,
@@ -223,14 +224,14 @@ internal fun SecurityDetails(
                 tint = ext.warning,
                 detail = stringResource(R.string.security_lane_play_integrity_detail)
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = appDividerColor())
             HardeningLaneRow(
                 title = stringResource(R.string.security_lane_so_obfuscation_title),
                 status = stringResource(R.string.security_lane_so_obfuscation_status),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 detail = stringResource(R.string.security_lane_so_obfuscation_detail)
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = appDividerColor())
             HardeningLaneRow(
                 title = stringResource(R.string.security_lane_resource_names_title),
                 status = stringResource(R.string.security_lane_resource_names_status),
@@ -239,7 +240,7 @@ internal fun SecurityDetails(
             )
         }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = appDividerColor())
         AppButton(
             onClick = onRunAgain,
             enabled = !running,

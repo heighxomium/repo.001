@@ -1,7 +1,6 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -47,8 +47,10 @@ import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
-import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.components.SectionHeader
+import com.mlbb.plus.ui.components.appAmbientWash
+import com.mlbb.plus.ui.components.appHairlineBorder
+import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
@@ -110,104 +112,108 @@ fun HeroDetailScreen(
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
         ) {
             item(key = "hero_header") {
-                // Hero Header Card
-                AppCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+                // Hero Header Card — spotlight treatment matching Home
+                AppCard(
+                    shape = AppShapes.Spotlight,
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(appAmbientWash())
+                            .padding(AppDimens.Space20),
+                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
                     ) {
-                        Surface(
-                            modifier = Modifier.size(76.dp),
-                            shape = AppShapes.Card,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
                         ) {
-                            AssetImage(
-                                hero = hero,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                                contentDescription = hero.name
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                            Surface(
+                                modifier = Modifier.size(76.dp),
+                                shape = AppShapes.Card,
+                                border = appHairlineBorder()
                             ) {
-                                Text(
-                                    text = hero.name,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
-                                HeroTierBadge(tier = hero.tierValue)
-                            }
-                            if (hero.title.isNotBlank()) {
-                                Text(
-                                    text = hero.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                AssetImage(
+                                    hero = hero,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop,
+                                    contentDescription = hero.name
                                 )
                             }
-                            Text(
-                                // Every lane the hero is published for (Academy lane endpoint when present).
-                                // With measured rates the summary row below carries the win rate as a
-                                // large number, so the suffix stays only on the placeholder path.
-                                text = "${hero.displayRole} • ${hero.academyLanes.ifEmpty { listOf(hero.lane) }.distinct().joinToString("/")}" +
-                                    (if (hero.hasLiveStats) "" else " • ${"%.1f".format(hero.winRate * 100)}% WR"),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = heroTierColor(hero.tierValue)
-                            )
-                            if (hero.tierUpdated.isNotBlank()) {
-                                Text(
-                                    text = stringResource(R.string.hero_meta_snapshot, hero.tierUpdated),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                    if (hero.hasLiveStats) {
-                        // The three measured rates as large numbers: the at-a-glance summary the
-                        // header exists for. Rank and low-sample flags stay as small chips.
-                        SummaryStatsRow(
-                            stats = listOf(
-                                stringResource(R.string.hero_stat_win_label) to "${"%.1f".format(hero.winRate * 100)}%",
-                                stringResource(R.string.hero_stat_pick_label) to "${"%.1f".format(hero.pickRate * 100)}%",
-                                stringResource(R.string.hero_stat_ban_label) to "${"%.1f".format(hero.banRate * 100)}%"
-                            ),
-                            testTag = "hero_summary_stats"
-                        )
-                        if ((hero.hasTrackedData && hero.compositeRank > 0) || hero.lowSample) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
                             ) {
-                                // Rank within the measured roster and the producer's low-sample flag.
-                                if (hero.hasTrackedData && hero.compositeRank > 0) {
-                                    AppStatusBadge(
-                                        text = stringResource(R.string.badge_meta_rank, hero.compositeRank),
-                                        color = MaterialTheme.colorScheme.primary
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                                ) {
+                                    Text(
+                                        text = hero.name,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    HeroTierBadge(tier = hero.tierValue)
+                                }
+                                if (hero.title.isNotBlank()) {
+                                    Text(
+                                        text = hero.title,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                if (hero.lowSample) {
-                                    AppStatusBadge(
-                                        text = stringResource(R.string.badge_low_sample),
-                                        color = MaterialTheme.colorScheme.tertiary
+                                Text(
+                                    text = "${hero.displayRole} • ${hero.academyLanes.ifEmpty { listOf(hero.lane) }.distinct().joinToString("/")}" +
+                                        (if (hero.hasLiveStats) "" else " • ${"%.1f".format(hero.winRate * 100)}% WR"),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = heroTierColor(hero.tierValue)
+                                )
+                                if (hero.tierUpdated.isNotBlank()) {
+                                    Text(
+                                        text = stringResource(R.string.hero_meta_snapshot, hero.tierUpdated),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                }
+                            }
+                        }
+                        if (hero.hasLiveStats) {
+                            SummaryStatsRow(
+                                stats = listOf(
+                                    stringResource(R.string.hero_stat_win_label) to "${"%.1f".format(hero.winRate * 100)}%",
+                                    stringResource(R.string.hero_stat_pick_label) to "${"%.1f".format(hero.pickRate * 100)}%",
+                                    stringResource(R.string.hero_stat_ban_label) to "${"%.1f".format(hero.banRate * 100)}%"
+                                ),
+                                testTag = "hero_summary_stats"
+                            )
+                            if ((hero.hasTrackedData && hero.compositeRank > 0) || hero.lowSample) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space6)
+                                ) {
+                                    if (hero.hasTrackedData && hero.compositeRank > 0) {
+                                        AppStatusBadge(
+                                            text = stringResource(R.string.badge_meta_rank, hero.compositeRank),
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    if (hero.lowSample) {
+                                        AppStatusBadge(
+                                            text = stringResource(R.string.badge_low_sample),
+                                            color = MaterialTheme.colorScheme.tertiary
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-
             }
             // Pinned while scrolling: the solid backdrop keeps scrolling content
             // from showing through the tab row's rounded corners underneath it.
@@ -216,31 +222,36 @@ fun HeroDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background)
+                        .padding(vertical = AppDimens.Space4)
                 ) {
-                    // Material 3 Primary Tabs
-                    PrimaryTabRow(
-                        selectedTabIndex = selectedTab.ordinal,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clip(AppShapes.Card)
+                    Surface(
+                        shape = AppShapes.CardLarge,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = appHairlineBorder()
                     ) {
-                        HeroDetailTab.entries.forEach { tab ->
-                            Tab(
-                                selected = selectedTab == tab,
-                                onClick = { selectedTab = tab },
-                                text = {
-                                    Text(
-                                        text = stringResource(tab.labelRes),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                },
-                                modifier = Modifier.testTag("hero_tab_${tab.name.lowercase()}")
-                            )
+                        PrimaryTabRow(
+                            selectedTabIndex = selectedTab.ordinal,
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            divider = {}
+                        ) {
+                            HeroDetailTab.entries.forEach { tab ->
+                                Tab(
+                                    selected = selectedTab == tab,
+                                    onClick = { selectedTab = tab },
+                                    text = {
+                                        Text(
+                                            text = stringResource(tab.labelRes),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("hero_tab_${tab.name.lowercase()}")
+                                )
+                            }
                         }
                     }
-
                 }
             }
             item(key = "hero_content") {
@@ -280,7 +291,7 @@ fun HeroDetailScreen(
                                             } else {
                                                 "Expand hero lore"
                                             },
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.graphicsLayer {
                                                 rotationZ = if (loreExpanded) 180f else 0f
                                             }
@@ -654,7 +665,7 @@ fun HeroDetailScreen(
                                                     Surface(
                                                         modifier = Modifier.size(44.dp),
                                                         shape = AppShapes.Chip,
-                                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                                        border = appHairlineBorder()
                                                     ) {
                                                         AssetImage(
                                                             item = item,
@@ -678,7 +689,7 @@ fun HeroDetailScreen(
                                                     AppIcon(
                                                         icon = AppIcons.ChevronRight,
                                                         contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.primary
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                 }
                                             }

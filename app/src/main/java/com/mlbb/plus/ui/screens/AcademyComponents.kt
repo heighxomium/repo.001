@@ -1,6 +1,5 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -42,6 +41,8 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppStatusBadge
 import com.mlbb.plus.ui.components.AppTextButton
+import com.mlbb.plus.ui.components.appDividerColor
+import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyData
@@ -136,7 +137,7 @@ internal fun AcademyBuildCard(
                         Surface(
                             shape = AppShapes.Chip,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = appHairlineBorder()
                         ) {
                             Text(
                                 text = slot.fallbackName,
@@ -184,7 +185,7 @@ private fun BuildItemTile(item: Item, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .testTag("academy_build_item_${item.id}"),
         shape = AppShapes.Chip,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = appHairlineBorder()
     ) {
         AssetImage(
             item = item,
@@ -209,7 +210,7 @@ internal fun DurationWinRateChart(
     if (points.isEmpty()) return
     val aboveColor = MaterialTheme.colorScheme.primary
     val belowColor = MaterialTheme.colorScheme.tertiary
-    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    val lineColor = appDividerColor()
     val overallLineColor = MaterialTheme.colorScheme.secondary
     val floor = 0.40f
     val ceiling = 0.60f
@@ -321,7 +322,7 @@ internal fun TrendChart(days: List<HeroTrendDay>, modifier: Modifier = Modifier)
     if (days.isEmpty()) return
     val lineColor = MaterialTheme.colorScheme.primary
     val dotColor = MaterialTheme.colorScheme.secondary
-    val referenceColor = MaterialTheme.colorScheme.outlineVariant
+    val referenceColor = appDividerColor()
     val floor = 0.40f
     val ceiling = 0.60f
     val change = if (days.size >= 2) (days.last().winRate - days.first().winRate) * 100f else 0f
@@ -524,7 +525,7 @@ internal fun CompactBuildRow(
                         Surface(
                             shape = AppShapes.Chip,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = appHairlineBorder()
                         ) {
                             Text(
                                 text = slot.fallbackName,
@@ -545,7 +546,7 @@ internal fun CompactBuildRow(
             if (build.hasRates) {
                 Text(
                     text = percentText(build.winRate),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = if (build.winRate >= 0.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                     maxLines = 1
                 )
@@ -566,7 +567,7 @@ private fun BuildItemIcon(item: Item) {
     Surface(
         modifier = Modifier.size(36.dp),
         shape = AppShapes.Chip,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = appHairlineBorder()
     ) {
         AssetImage(
             item = item,

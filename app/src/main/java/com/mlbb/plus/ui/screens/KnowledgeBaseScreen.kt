@@ -1,8 +1,6 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -35,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -51,6 +48,9 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
+import com.mlbb.plus.ui.components.appDividerColor
+import com.mlbb.plus.ui.components.appHairlineBorder
+import com.mlbb.plus.ui.components.appHairlineColor
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
@@ -120,7 +120,7 @@ fun KnowledgeBaseScreen(
                             .fillMaxHeight()
                             .then(
                                 if (isWide) {
-                                    Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                    Modifier.border(1.dp, appHairlineColor())
                                 } else {
                                     Modifier
                                 }
@@ -140,8 +140,8 @@ fun KnowledgeBaseScreen(
                                     onClick = { selectTopic(entry.id) },
                                     containerColor = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
                                     else MaterialTheme.colorScheme.surfaceContainer,
-                                    borderColor = if (selected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outlineVariant,
+                                    borderColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                                    else appHairlineColor(),
                                     contentPadding = PaddingValues(AppDimens.Space12),
                                     modifier = Modifier.testTag("kb_topic_${entry.id}")
                                 ) {
@@ -316,7 +316,7 @@ fun KnowledgeBaseScreen(
 
                         val related = activeEntry.relatedIds.mapNotNull { rid -> entries.firstOrNull { it.id == rid } }
                         if (related.isNotEmpty()) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HorizontalDivider(color = appDividerColor())
                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                                 Text(
                                     text = stringResource(R.string.kb_related_topics),
@@ -342,7 +342,7 @@ fun KnowledgeBaseScreen(
                                             AppIcon(
                                                 icon = AppIcons.ChevronRight,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 size = AppDimens.IconSizeSmall
                                             )
                                         }
@@ -352,7 +352,7 @@ fun KnowledgeBaseScreen(
                         }
 
                         if (prevEntry != null || nextEntry != null) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HorizontalDivider(color = appDividerColor())
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
@@ -462,7 +462,7 @@ internal fun KbSectionCard(
     bodyTag: String,
     stateKey: String,
     defaultExpanded: Boolean = false,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    borderColor: Color = appHairlineColor(),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -496,7 +496,7 @@ internal fun KbSectionCard(
             AppIcon(
                 icon = AppIcons.ChevronDown,
                 contentDescription = if (expanded) "Collapse $title" else "Expand $title",
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
             )
         }
@@ -508,7 +508,7 @@ internal fun KbSectionCard(
                     .testTag(bodyTag),
                 verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
             ) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = appDividerColor())
                 content()
             }
         }
@@ -536,7 +536,7 @@ internal fun KbReferenceTable(table: KnowledgeTable, modifier: Modifier = Modifi
                             .testTag("kb_table_row_$index"),
                         shape = AppShapes.Card,
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = appHairlineBorder()
                     ) {
                         Column(
                             modifier = Modifier.padding(AppDimens.Space12),
@@ -579,7 +579,7 @@ internal fun KbReferenceTable(table: KnowledgeTable, modifier: Modifier = Modifi
                     .testTag("kb_table_wide"),
                 shape = AppShapes.CardLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = appHairlineBorder()
             ) {
                 Column(Modifier.horizontalScroll(rememberScrollState())) {
                     val colCount = table.headers.size
@@ -599,7 +599,7 @@ internal fun KbReferenceTable(table: KnowledgeTable, modifier: Modifier = Modifi
                         }
                     }
                     table.rows.forEach { row ->
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(color = appDividerColor())
                         Row(
                             modifier = Modifier.padding(horizontal = AppDimens.Space12, vertical = AppDimens.Space10),
                             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)

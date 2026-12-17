@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.theme
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
@@ -41,11 +42,14 @@ object AppDimens {
 }
 
 object AppShapes {
-    val Card = RoundedCornerShape(12.dp)
-    val CardLarge = RoundedCornerShape(16.dp)
+    val Card = RoundedCornerShape(14.dp)
+    val CardLarge = RoundedCornerShape(18.dp)
+    val Spotlight = RoundedCornerShape(22.dp)
+    val Dock = RoundedCornerShape(24.dp)
+    val IconTile = RoundedCornerShape(10.dp)
     val Sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val Dialog = RoundedCornerShape(28.dp)
-    val Input = RoundedCornerShape(12.dp)
-    val Chip = RoundedCornerShape(8.dp)
-    // Buttons use Material 3 full (pill) shape by default.
+    val Input = RoundedCornerShape(14.dp)
+    val Chip = RoundedCornerShape(10.dp)
+    val Pill = CircleShape
 }

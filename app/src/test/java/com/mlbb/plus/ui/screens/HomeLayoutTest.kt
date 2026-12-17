@@ -426,9 +426,21 @@ class HomeLayoutTest {
             composeRule.onNodeWithText("Explore MLBB Plus")
                 .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
         )
-        composeRule.onNodeWithText("133 live heroes with tiers, builds, and matchups").assertExists()
-        composeRule.onNodeWithText("92 active items with build trees and hero usage").assertExists()
-        composeRule.onNodeWithText("Latest changes for Patch 2.2.23").assertExists()
+        composeRule.onNodeWithText("133").assertExists()
+        composeRule.onNodeWithText("92").assertExists()
+        composeRule.onNodeWithText("2.2.23").assertExists()
+        composeRule.onNodeWithContentDescription(
+            "133 live heroes with tiers, builds, and matchups",
+            useUnmergedTree = true
+        ).assertExists()
+        composeRule.onNodeWithContentDescription(
+            "92 active items with build trees and hero usage",
+            useUnmergedTree = true
+        ).assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Latest changes for Patch 2.2.23",
+            useUnmergedTree = true
+        ).assertExists()
         composeRule.onNodeWithText("Knowledge Base").assertExists()
 
         assertEquals(

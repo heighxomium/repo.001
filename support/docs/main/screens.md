@@ -41,22 +41,30 @@ Each large screen keeps its feature-private sections in a sibling file — `Home
 
 ## 3. Home
 
-`HomeScreen` — the setup reminder, quiet Explore overview, and overlay launcher, read top to bottom
-as **am I set up? → explore the app → launch it.** The top bar carries only "MLBB Plus". The role
-guide card (`HomePlanCard`) and **During the match** (`HomeStrategyDisclosure`) now live in
-**Settings → Preferences → Floating guide** (`FloatingGuideSettingsScreen`, §7), reachable directly
-from the launch bar's **Change guide** action. The open validation and refinement plan is recorded
-in [`../temp/todo.md`](../temp/todo.md#1-p0--validate-and-refine-the-home-screen-ux).
+`HomeScreen` — a clean masthead, active-guide spotlight, optional setup reminder, responsive
+Explore card grid, and floating pill launch dock, read top to bottom as **active guide → am I set
+up? → explore the app → launch it.** The top masthead keeps MLBB Plus's own theme colors on the
+open screen wash with a compact tabular `Patch` pill on the right. The role guide card
+(`HomePlanCard`) and **During the match** (`HomeStrategyDisclosure`) now live in **Settings →
+Preferences → Floating guide** (`FloatingGuideSettingsScreen`, §7), reachable directly from the
+spotlight card or the launch dock's **Change guide** action. The open validation and refinement plan
+is recorded in [`../temp/todo.md`](../temp/todo.md#1-p0--validate-and-refine-the-home-screen-ux).
 
-- **Setup card** (`HomeSetupCard`, above Explore): heading semantics on **Finish setup**; one row
-  per *unmet* install item — overlay permission (`home_setup_overlay`, "Allow guide over your game")
-  and, when the OEM has a separate switch, background execution (`home_setup_battery`, "Allow
-  running in background", via `BackgroundStartSettings.launchBackgroundStart`) — each with a
-  compact **Fix** button (`home_setup_fix`) whose `contentDescription` names the row
+- **Spotlight card** (`HomeSpotlightCard`, `home_spotlight_card`): `22 dp` rounded card with a
+  subtle hairline border and whisper top wash using the existing `primary` color; shows the
+  **FLOATING GUIDE** eyebrow, semantic status pill (**Ready** / **Running** / **Setup needed**),
+  bold active role title (`displaySmall`), and playstyle pill. Taps through to Floating guide
+  settings when wired.
+- **Setup card** (`HomeSetupCard`, above Explore): `18 dp` hairline card with a concentric `10 dp`
+  warning icon tile and heading semantics on **Finish setup**; one row per *unmet* install item —
+  overlay permission (`home_setup_overlay`, "Allow guide over your game") and, when the OEM has a
+  separate switch, background execution (`home_setup_battery`, "Allow running in background", via
+  `BackgroundStartSettings.launchBackgroundStart`) — separated by a subtle hairline divider, each
+  with a compact **Fix** button (`home_setup_fix`) whose `contentDescription` names the row
   (`home_setup_fix_named`) so TalkBack distinguishes the two actions out of context. The guided
   setup screen keeps the exact Android/OEM setting names. Once nothing is unmet, the card is
-  omitted because the pinned launch bar already communicates readiness. The overlay row's Fix
-  reuses the launch handler, which routes a missing permission to the guided setup screen.
+  omitted because the launch dock already communicates readiness. The overlay row's Fix reuses the
+  launch handler, which routes a missing permission to the guided setup screen.
 - **Guide card & During the match (moved to Settings → Preferences → Floating guide)**:
   `HomePlanCard` (`{Role} Guide` heading, patch/updated meta line, inline `home_guide_stale_notice`
   with `home_stale_api_source`, `HomeRoleSelectors` wrapping radio groups, `home_empty_plan` when
@@ -67,27 +75,28 @@ in [`../temp/todo.md`](../temp/todo.md#1-p0--validate-and-refine-the-home-screen
   `home_mechanics*`) are rendered inside `FloatingGuideSettingsScreen` directly below
   `WidgetDisplayModeCard`, gated on `showGuideCard = canShowDataset` so the unclassified route fails
   closed when locked. Existing `home_*` test tags remain unchanged.
-- **Explore MLBB Plus** (`HomeExploreSection` in `HomeSections.kt`, card tag
-  `home_explore_section`): a quiet hybrid overview on Home so new and casual players see MLBB Plus's
-  other core areas without duplicating a colorful shortcut grid or competing with **Launch Widget**.
-  Heading semantics on **Explore MLBB Plus**; one bordered card with divider-separated `Role.Button`
-  rows (`TouchTargetMin` height, outlined Tabler icons at 18 dp, no extra badges): **Heroes**
-  (`home_explore_heroes`, live hero count plural or fallback), **Items** (`home_explore_items`,
-  active item count plural or fallback), **Patch** (`home_explore_patch`, live patch version or
-  fallback), and **Knowledge Base** (`home_explore_kb`, direct route that was previously only under
-  Settings). Rows render only when their navigation callback is wired.
-- **Pinned launch bar** (`HomeLaunchBar`): a context line naming what will launch —
-  "Ready — Roam · Initiator", "Running — Roam · Initiator" once the overlay is up, "Ready — Roam"
-  / "Running — Roam" when no playstyle label is present, or "Finish setup to launch" while the
-  overlay permission is missing (`home_launch_context`) — paired with **Change guide**
-  (`home_launch_change_guide`, opens `SettingsFloatingGuideRoute` so Back returns to Home), above
-  the one primary `AppButton` **Launch Widget** (`home_launch_button`; **Enable Widget** while the
-  overlay permission is missing). The tap uses `HapticFeedbackType.Confirm`. The bar is a layout
-  sibling of the scroll viewport, not an overlay, so it cannot obscure content at any scroll
-  position or text scale (WCAG 2.4.11); the success/failure snackbar comes from the shell's
-  `SnackbarHostState` in `AppRoot` (no action, auto-dismiss) and the bar's own state line keeps the
-  result visible after it goes. Launching runs the launch gate, checks `Settings.canDrawOverlays`
-  and starts `WidgetOverlayService` with the selected role and type (`MainActivity.launchWidget`).
+- **Explore MLBB Plus** (`HomeExploreSection` in `HomeSections.kt`, tag `home_explore_section`):
+  an unboxed **EXPLORE** / **Explore MLBB Plus** section header over a responsive 2-column card
+  grid (collapsing to 1 column below `340 dp` or at `fontScale >= 1.5`). Each `18 dp` hairline tile
+  carries a concentric `36 dp` / `10 dp` icon tile, an optional tabular-numeral metadata pill with
+  full TalkBack description (or subtle chevron when none), title, and short subtitle: **Heroes**
+  (`home_explore_heroes`, live hero count pill), **Items** (`home_explore_items`, active item count
+  pill), **Patch** (`home_explore_patch`, live patch pill), and **Knowledge Base**
+  (`home_explore_kb`, direct route that was previously only under Settings). Cards render only when
+  their navigation callback is wired.
+- **Floating pill launch dock** (`HomeLaunchBar`): a `24 dp` rounded hairline dock inset by the
+  screen margin — a context line naming what will launch ("Ready — Roam · Initiator",
+  "Running — Roam · Initiator" once the overlay is up, "Ready — Roam" / "Running — Roam" when no
+  playstyle label is present, or "Finish setup to launch" while the overlay permission is missing;
+  `home_launch_context`) — paired with **Change guide** (`home_launch_change_guide`, opens
+  `SettingsFloatingGuideRoute` so Back returns to Home), above the one primary pill `Button`
+  **Launch Widget** (`home_launch_button`; **Enable Widget** while the overlay permission is
+  missing). The tap uses `HapticFeedbackType.Confirm`. The dock stays a layout sibling of the
+  scroll viewport, not an overlay, so it cannot obscure content at any scroll position or text
+  scale (WCAG 2.4.11); the success/failure snackbar comes from the shell's `SnackbarHostState` in
+  `AppRoot` (no action, auto-dismiss) and the dock's own state line keeps the result visible after
+  it goes. Launching runs the launch gate, checks `Settings.canDrawOverlays` and starts
+  `WidgetOverlayService` with the selected role and type (`MainActivity.launchWidget`).
 
 **Layout.** Single scroll column with a 16 dp margin on compact windows and 24 dp at 600 dp and
 wider, inside the existing 960 dp `MaxContentWidth`; section gap 24 dp, in-card gaps 8/12/16 dp. The

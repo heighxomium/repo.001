@@ -376,6 +376,48 @@ class DatasetStoreTest {
         assertEquals(canonical, folded)
     }
 
+    @Test
+    fun openThrowsWithoutFallbackWhenNoGenerationIsInstalled() {
+        val previous = DatasetStore.allowBundledFallback
+        DatasetStore.setAllowBundledFallbackForTest(false)
+        try {
+            assertFalse(DatasetStore.hasInstalledGeneration(app))
+            assertTrue(DatasetStore.versionStatuses(app).isEmpty())
+            val failure = runCatching {
+                DatasetStore.open(app, "catalog/heroes.json").close()
+            }.exceptionOrNull()
+            assertTrue(
+                "Expected FileNotFoundException when bundled fallback is disabled, got $failure",
+                failure is java.io.FileNotFoundException
+            )
+        } finally {
+            DatasetStore.setAllowBundledFallbackForTest(previous)
+        }
+    }
+
+    @Test
+    fun installedGenerationLoadsWithoutBundledTwinWhenFallbackDisabled() {
+        val older = bundledDatasetBytes().toMutableMap()
+        val roam = org.json.JSONObject(older.getValue("guides/roam/meta.json").toString(Charsets.UTF_8))
+        roam.getJSONObject("meta").put("updated", "2020-01-01")
+        older["guides/roam/meta.json"] = roam.toString().toByteArray()
+        DatasetStore.installGeneration(app, older)
+
+        val previous = DatasetStore.allowBundledFallback
+        DatasetStore.setAllowBundledFallbackForTest(false)
+        try {
+            assertTrue(DatasetStore.hasInstalledGeneration(app))
+            assertTrue(DatasetStore.versionStatuses(app).all { it.isDownloadedOverride })
+            val roamStatus = DatasetStore.versionStatuses(app).single { it.fileName == "roam_guide.json" }
+            assertEquals("2020-01-01", roamStatus.updated)
+            DatasetStore.open(app, "catalog/heroes.json").use { input ->
+                assertTrue(input.readBytes().isNotEmpty())
+            }
+        } finally {
+            DatasetStore.setAllowBundledFallbackForTest(previous)
+        }
+    }
+
     private fun bundledDatasetBytes(): Map<String, ByteArray> = DatasetStore.allPaths.associate { path ->
         path to app.assets.open(path).use { it.readBytes() }
     }

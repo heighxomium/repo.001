@@ -215,8 +215,8 @@ the approval server-side and the app stays locked until that answer), and an exp
 still wins — `ON CONFLICT DO NOTHING` means a revocation survives a later Google sign-in. To make
 Google an owner-approved path instead, the rule has to change (for example, only approve a row for
 an email/password confirmation, and let the owner insert Google users' rows by hand); that is a
-migration plus an owner decision, not a client change, and it is recorded as open in
-[`support/docs/temp/todo.md`](../temp/todo.md#2-p1--account-approval-and-signup-release-gate).
+migration plus an owner decision, not a client change. On 2026-12-16 the owner decided to **keep
+automatic approval** for provider-verified Google sign-in.
 
 A debug build has application id `com.mlbb.plus.debug`, so it needs its own Android
 client (same package suffix and its debug SHA-1) before the chooser will hand it a token; the
@@ -246,11 +246,21 @@ ON CONFLICT (user_id) DO UPDATE SET status = 'revoked', updated_at = now();
 ```
 
 To halt new registrations quickly without a client release, toggle `disable_signup` on in the
-Supabase Auth dashboard. Still awaiting explicit owner policy decisions (tracked in
-[`support/docs/temp/todo.md`](../temp/todo.md#2-p1--account-approval-and-signup-release-gate)):
-who may run approvals/revocations and with what evidence, whether signup stays open past the test
-phase, whether provider-verified Google sign-in keeps automatic approval, and the production mail
-provider beyond Gmail.
+Supabase Auth dashboard.
+
+**Owner policy decisions (recorded 2026-12-16):**
+
+- **Signup gate & population:** signup stays open (`disable_signup = false`) for any player who
+  confirms their email address.
+- **Google sign-in approval:** keep automatic approval for provider-verified Google accounts via
+  `dataset_on_email_confirmed_approval` (explicit `'revoked'` rows still win via
+  `ON CONFLICT (user_id) DO NOTHING`).
+- **Approval & revocation authority:** Supabase organization owners/admins may approve or revoke
+  rows in `public.dataset_access_approvals` via the SQL Editor only with a recorded reason or
+  ticket beforehand. Revocations take effect on the client's next 30-second `/access` recheck.
+- **Mail provider:** keep `smtp.gmail.com:587` (`rate_limit_email_sent = 20`/hour, ~500/day Gmail
+  ceiling) for closed/low-volume testing; migrate to a dedicated transactional mail provider before
+  high-volume public launch.
 
 **Deletion.** Settings → Account → *Delete account* asks twice, then calls the `account` function
 (`support/supabase/functions/account/`) with the session token. The function asks Auth who that token belongs

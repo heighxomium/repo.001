@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.model.DatasetUpdateRunner
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
 import com.mlbb.plus.ui.model.access.AccountActions
 import com.mlbb.plus.ui.model.access.AccountUiState
@@ -95,6 +96,7 @@ internal fun MLBBPlusApp(
     // Collected here rather than in the Activity so a lock recomposes exactly the surfaces that
     // depend on it, and so the function stays testable with a plain StateFlow.
     val access by accessFlow.collectAsStateWithLifecycle()
+    val datasetUpdateState by DatasetUpdateRunner.state.collectAsStateWithLifecycle()
     // Recovery, confirmation and deletion. Collected here for the same reason as access: the gate
     // and the Settings account card are far apart in the tree, and one collected value keeps them
     // telling the same story.
@@ -301,6 +303,8 @@ internal fun MLBBPlusApp(
                     onOpenDataStatusConsumed = { openDataStatusRequest = 0 },
                     account = account,
                     isDataReady = uiState.isDataReady,
+                    datasetUpdateState = datasetUpdateState,
+                    onRetryDatasetSync = { DatasetUpdateRunner.start(ctx) },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)

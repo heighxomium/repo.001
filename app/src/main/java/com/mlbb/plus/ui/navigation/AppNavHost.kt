@@ -2,13 +2,20 @@ package com.mlbb.plus.ui.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,7 +24,9 @@ import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.LoadingState
 import com.mlbb.plus.ui.icons.AppIcons
+import com.mlbb.plus.ui.model.DatasetUpdateState
 import com.mlbb.plus.ui.model.GameDataSnapshot
+import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.model.KnowledgeActionTarget
 import com.mlbb.plus.ui.model.access.AccountActions
 import com.mlbb.plus.ui.model.access.AccountUiState
@@ -88,7 +97,9 @@ internal fun AppNavHost(
     /** The account surface state; idle unless the user is resetting, confirming or deleting. */
     account: AccountUiState = AccountUiState.Idle,
     /** False until the repository has published its first snapshot; only Home shows it. */
-    isDataReady: Boolean = true
+    isDataReady: Boolean = true,
+    datasetUpdateState: DatasetUpdateState = DatasetUpdateState(),
+    onRetryDatasetSync: () -> Unit = {}
 ) {
     val liveHeroes = remember(dataSnapshot) { dataSnapshot.heroes.filter { it.isLive } }
     val activeItemCount = remember(dataSnapshot) { dataSnapshot.items.count { it.isActive } }
@@ -134,9 +145,10 @@ internal fun AppNavHost(
                     accountActions = callbacks.accountActions
                 )
 
-                !isDataReady -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    LoadingState()
-                }
+                !isDataReady -> DatasetSyncState(
+                    updateState = datasetUpdateState,
+                    onRetry = onRetryDatasetSync
+                )
 
                 else -> {
                     val selectedGuide = dataSnapshot.guides[uiState.selectedRole]
@@ -164,7 +176,9 @@ internal fun AppNavHost(
 
         composable<AppRoute.HeroesRoute> {
             Protected(canShowDataset, locked) {
-                HeroesScreen(
+                if (!isDataReady) {
+                    DatasetSyncState(updateState = datasetUpdateState, onRetry = onRetryDatasetSync)
+                } else HeroesScreen(
                     heroes = liveHeroes,
                     patchVersion = dataSnapshot.patchNotes.shortVersion,
                     onHeroClick = { hero -> navigator.openHero(hero) },
@@ -200,7 +214,9 @@ internal fun AppNavHost(
 
         composable<AppRoute.ItemsRoute> {
             Protected(canShowDataset, locked) {
-                ItemsScreen(
+                if (!isDataReady) {
+                    DatasetSyncState(updateState = datasetUpdateState, onRetry = onRetryDatasetSync)
+                } else ItemsScreen(
                     items = dataSnapshot.items,
                     academy = dataSnapshot.academy,
                     patchVersion = dataSnapshot.patchNotes.shortVersion,
@@ -233,7 +249,9 @@ internal fun AppNavHost(
 
         composable<AppRoute.PatchRoute> {
             Protected(canShowDataset, locked) {
-                PatchNotesScreen(
+                if (!isDataReady) {
+                    DatasetSyncState(updateState = datasetUpdateState, onRetry = onRetryDatasetSync)
+                } else PatchNotesScreen(
                     notes = dataSnapshot.patchNotes,
                     heroesById = dataSnapshot.heroesById,
                     itemsById = dataSnapshot.itemsById,
@@ -405,4 +423,42 @@ internal fun Protected(
     content: @Composable () -> Unit
 ) {
     if (canShowDataset) content() else locked()
+}
+
+@Composable
+private fun DatasetSyncState(
+    updateState: DatasetUpdateState,
+    onRetry: () -> Unit
+) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        when {
+            !updateState.running && !updateState.succeeded && updateState.message != null -> {
+                EmptyState(
+                    icon = AppIcons.Download,
+                    titleRes = R.string.dataset_sync_failed_title,
+                    messageRes = R.string.dataset_sync_failed_body,
+                    actionLabelRes = R.string.dataset_sync_retry,
+                    onAction = onRetry
+                )
+            }
+
+            updateState.running -> {
+                Column(
+                    modifier = Modifier.padding(horizontal = AppDimens.Space24),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
+                ) {
+                    LoadingState()
+                    Text(
+                        text = stringResource(R.string.dataset_sync_downloading),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            else -> LoadingState()
+        }
+    }
 }

@@ -47,8 +47,7 @@ up? → explore the app → launch it.** The top masthead keeps MLBB Plus's own 
 open screen wash with a compact tabular `Patch` pill on the right. The role guide card
 (`HomePlanCard`) and **During the match** (`HomeStrategyDisclosure`) now live in **Settings →
 Preferences → Floating guide** (`FloatingGuideSettingsScreen`, §7), reachable directly from the
-spotlight card or the launch dock's **Change guide** action. The open validation and refinement plan
-is recorded in [`../temp/todo.md`](../temp/todo.md#1-p0--validate-and-refine-the-home-screen-ux).
+spotlight card or the launch dock's **Change guide** action.
 
 - **Spotlight card** (`HomeSpotlightCard`, `home_spotlight_card`): `22 dp` rounded card with a
   subtle hairline border and whisper top wash using the existing `primary` color; shows the

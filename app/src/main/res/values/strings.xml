@@ -384,6 +384,10 @@
     <string name="dataset_update_done">All datasets updated. Apply them now, or they load the next time MLBB Plus starts.</string>
     <string name="dataset_update_failed">Update failed; your installed datasets were kept. %1$s</string>
     <string name="dataset_update_error_unknown">Unknown error.</string>
+    <string name="dataset_sync_downloading">Downloading game data…</string>
+    <string name="dataset_sync_failed_title">Game data unavailable</string>
+    <string name="dataset_sync_failed_body">Connect to the internet and try again to download the latest game data.</string>
+    <string name="dataset_sync_retry">Download data</string>
 
     <plurals name="hero_band_count">
         <item quantity="one">%d hero</item>

@@ -9,8 +9,8 @@
          “Auto start from background” is enabled in Settings. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Required on every launch: session restore, the access-approval check and its periodic
-         recheck all authenticate over HTTPS, and the dataset generation is downloaded from the
-         private delivery function. The bundled datasets are a fallback, not an offline mode. -->
+         recheck all authenticate over HTTPS. Release builds ship no bundled JSON datasets and
+         download the active generation from the private delivery function on first launch. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ package visibility. Background-autostart deep links

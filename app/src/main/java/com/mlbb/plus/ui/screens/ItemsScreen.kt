@@ -19,8 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,13 +33,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
-import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.ExplorerClearFiltersButton
+import com.mlbb.plus.ui.components.ExplorerLayoutToggleButton
+import com.mlbb.plus.ui.components.ExplorerSortMenu
 import com.mlbb.plus.ui.components.ExplorerToolbar
 import com.mlbb.plus.ui.components.appFilterChipBorder
 import com.mlbb.plus.ui.components.appFilterChipColors
@@ -94,7 +93,6 @@ fun ItemsScreen(
     var builtOnly by rememberSaveable { mutableStateOf(false) }
     var sort by rememberSaveable { mutableStateOf(ItemSort.RECOMMENDED) }
     var layout by rememberSaveable { mutableStateOf(ItemLayout.GRID) }
-    var sortMenuExpanded by remember { mutableStateOf(false) }
 
     val activeItems = remember(items) { items.filter { item -> item.isActive } }
     val categories = remember(activeItems) {
@@ -231,89 +229,29 @@ fun ItemsScreen(
 
             ExplorerToolbar(resultCount = stringResource(R.string.items_result_count, filtered.size, activeItems.size)) {
                 if (hasFilters) {
-                    AppTextButton(
+                    ExplorerClearFiltersButton(
                         onClick = ::clearFilters,
                         modifier = Modifier.testTag("items_clear_filters")
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_clear),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    )
                 }
 
-                AppTextButton(
-                    onClick = { layout = if (layout == ItemLayout.GRID) ItemLayout.LIST else ItemLayout.GRID },
+                ExplorerLayoutToggleButton(
+                    isGrid = layout == ItemLayout.GRID,
+                    currentLabelRes = layout.labelRes,
+                    nextLabelRes = if (layout == ItemLayout.GRID) ItemLayout.LIST.labelRes else ItemLayout.GRID.labelRes,
+                    onToggle = { layout = if (layout == ItemLayout.GRID) ItemLayout.LIST else ItemLayout.GRID },
                     modifier = Modifier.testTag("items_layout_toggle")
-                ) {
-                    AppIcon(
-                        icon = if (layout == ItemLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
-                        contentDescription = stringResource(
-                            R.string.a11y_switch_view,
-                            stringResource(
-                                if (layout == ItemLayout.GRID) ItemLayout.LIST.labelRes else ItemLayout.GRID.labelRes
-                            )
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        size = AppDimens.IconSizeSmall
-                    )
-                    Text(
-                        text = stringResource(layout.labelRes),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                )
 
-                Box {
-                    AppTextButton(
-                        onClick = { sortMenuExpanded = true },
-                        modifier = Modifier.testTag("items_sort_button")
-                    ) {
-                        AppIcon(
-                            icon = AppIcons.ArrowDownWideShort,
-                            contentDescription = null,
-                            tint = if (sort == ItemSort.RECOMMENDED) MaterialTheme.colorScheme.onSurfaceVariant
-                            else MaterialTheme.colorScheme.primary,
-                            size = AppDimens.IconSizeSmall
-                        )
-                        Text(
-                            text = stringResource(sort.shortLabelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = sortMenuExpanded,
-                        onDismissRequest = { sortMenuExpanded = false }
-                    ) {
-                        ItemSort.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = stringResource(option.labelRes),
-                                        fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (sort == option) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurface
-                                    )
-                                },
-                                trailingIcon = {
-                                    if (sort == option) {
-                                        AppIcon(
-                                            icon = AppIcons.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            size = AppDimens.IconSizeSmall
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    sort = option
-                                    sortMenuExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
+                ExplorerSortMenu(
+                    options = ItemSort.entries,
+                    selected = sort,
+                    defaultOption = ItemSort.RECOMMENDED,
+                    selectedLabelRes = sort.shortLabelRes,
+                    optionLabelRes = { it.labelRes },
+                    onSelect = { sort = it },
+                    modifier = Modifier.testTag("items_sort_button")
+                )
             }
 
             if (filtered.isEmpty()) {

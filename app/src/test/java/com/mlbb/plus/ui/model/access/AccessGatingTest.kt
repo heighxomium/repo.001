@@ -9,6 +9,7 @@ import com.mlbb.plus.ui.navigation.AppTab
 import com.mlbb.plus.ui.navigation.ScreenAccess
 import com.mlbb.plus.ui.navigation.access
 import com.mlbb.plus.ui.navigation.isProtectedRoute
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame

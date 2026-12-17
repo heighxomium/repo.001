@@ -50,7 +50,7 @@ import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.RoleTypes
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme

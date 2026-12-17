@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
 import java.util.Locale
 
 /**
@@ -41,6 +42,7 @@ enum class TierBand(val label: String, val sortRank: Int) {
  * normalised it) so provenance survives: a screen can show what the producer published, while
  * filters, sorting and tinting read the [band] instead of re-parsing strings.
  */
+@Immutable
 data class HeroTier(val band: TierBand, val sourceLabel: String) {
     /** The band label, or the source label when the producer published something unrecognised. */
     val display: String get() = band.label.ifBlank { sourceLabel }

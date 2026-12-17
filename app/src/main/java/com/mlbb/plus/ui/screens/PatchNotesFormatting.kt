@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import androidx.compose.runtime.Immutable
 import com.mlbb.plus.ui.components.normalizeLaneKey
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.Hero
@@ -38,6 +39,7 @@ private val MONTH_NAMES = arrayOf(
 )
 private val DELTA_ARROW = Regex("""\b(\d+(?:\.\d+)?%?(?:\s*[a-zA-Z]+)?)\s*(?:->|→)\s*(\d+(?:\.\d+)?%?(?:\s*[a-zA-Z]+)?)\b""")
 
+@Immutable
 internal data class PatchTabDescriptor(
     val id: String,
     val kind: Kind,
@@ -50,6 +52,7 @@ internal data class PatchTabDescriptor(
     val isEventOnly: Boolean get() = kind == Kind.EVENT
 }
 
+@Immutable
 internal data class ResolvedAffectedSkill(
     val rawRef: String,
     val slotLabel: String,
@@ -57,6 +60,7 @@ internal data class ResolvedAffectedSkill(
     val iconPath: String?
 )
 
+@Immutable
 internal data class PatchHeroCardModel(
     val key: String,
     val change: PatchHeroChange,
@@ -70,6 +74,7 @@ internal data class PatchHeroCardModel(
     val resolvedSkills: List<ResolvedAffectedSkill>
 )
 
+@Immutable
 internal data class PatchItemCardModel(
     val key: String,
     val change: PatchItemChange,
@@ -80,12 +85,14 @@ internal data class PatchItemCardModel(
     val typeLabel: String
 )
 
+@Immutable
 internal data class MetaLaneGroup(
     val laneLabel: String,
     val laneKey: String?,
     val heroes: List<Hero>
 )
 
+@Immutable
 internal data class OverlayCoverageRow(
     val role: String,
     val laneKey: String?,
@@ -96,6 +103,7 @@ internal data class OverlayCoverageRow(
 
 internal const val PATCH_FILTER_ALL = "ALL"
 
+@Immutable
 internal data class PatchFilterBucket(
     val id: String,
     val token: PatchToken?,
@@ -103,6 +111,7 @@ internal data class PatchFilterBucket(
     val count: Int
 )
 
+@Immutable
 internal data class PatchQuickJumpEntity(
     val key: String,
     val name: String,
@@ -112,12 +121,14 @@ internal data class PatchQuickJumpEntity(
     val token: PatchToken
 )
 
+@Immutable
 internal data class PatchQuickJumpGroup(
     val id: String,
     val token: PatchToken?,
     val entities: List<PatchQuickJumpEntity>
 )
 
+@Immutable
 internal data class PatchNotesUiState(
     val tab: PatchTabDescriptor,
     val summaryKey: String,

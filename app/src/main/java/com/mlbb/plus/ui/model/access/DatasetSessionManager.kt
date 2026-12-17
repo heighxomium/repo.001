@@ -3,6 +3,12 @@ package com.mlbb.plus.ui.model.access
 import androidx.annotation.StringRes
 import com.mlbb.plus.Diag
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.state.AccountFailure
+import com.mlbb.plus.ui.state.AccountNotice
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.MIN_PASSWORD_LENGTH
+import com.mlbb.plus.ui.state.validCredentials
+import com.mlbb.plus.ui.state.validEmail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,23 +65,6 @@ internal sealed interface AuthUiState {
     data class Error(val failure: AuthFailure) : AuthUiState
     data object AwaitingApproval : AuthUiState
 }
-
-/**
- * What the sign-in form will accept as a credential pair, defined once.
- *
- * The manager refuses an invalid pair before it spends a round trip, and the form disables its
- * submit button on the same predicate -- two copies of this rule would let a greyed-out button and
- * a server call disagree about which inputs are submittable.
- */
-internal val EMAIL_PATTERN = Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
-
-/** The Auth project's own minimum (project settings, `password_min_length`). Lowered nowhere. */
-internal const val MIN_PASSWORD_LENGTH = 6
-
-internal fun validEmail(email: String): Boolean = email.trim().matches(EMAIL_PATTERN)
-
-internal fun validCredentials(email: String, password: String): Boolean =
-    validEmail(email) && password.length >= MIN_PASSWORD_LENGTH
 
 /**
  * Owns the signed-in session and keeps exactly one access state in sync with it.

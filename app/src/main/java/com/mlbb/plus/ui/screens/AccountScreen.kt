@@ -20,9 +20,9 @@ import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.screenBackground
-import com.mlbb.plus.ui.model.access.AccountActions
-import com.mlbb.plus.ui.model.access.AccountUiState
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.AccountActions
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.theme.AppDimens
 
 /**

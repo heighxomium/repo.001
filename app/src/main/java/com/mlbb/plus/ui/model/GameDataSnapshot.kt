@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
+
 /**
  * One fully constructed, read-only view of the application data and its derived indexes.
  *
@@ -7,6 +9,7 @@ package com.mlbb.plus.ui.model
  * finish. A reader that captures its snapshot therefore sees records and indexes from the same
  * load, instead of observing the former sequence of independently assigned fields.
  */
+@Immutable
 internal data class GameDataSnapshot(
     val heroes: List<Hero> = emptyList(),
     val items: List<Item> = emptyList(),

@@ -1,5 +1,7 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
+
 /**
  * One recorded problem with data the loader could not use.
  *
@@ -12,6 +14,7 @@ package com.mlbb.plus.ui.model
  * @property field the contract that failed (`id`, `name`, `file`, `sidecar`, `parse`).
  * @property detail one-line reason, safe to show to a user.
  */
+@Immutable
 data class DataIssue(
     val source: String,
     val subject: String,
@@ -32,6 +35,7 @@ data class DataIssue(
  * here mean the loader dropped something the validator did not catch (a corrupt bundled file, an
  * unknown sidecar id from a mixed read, or a record without identity keys).
  */
+@Immutable
 data class DatasetDiagnostics(val issues: List<DataIssue> = emptyList()) {
     val isEmpty: Boolean get() = issues.isEmpty()
     val issueCount: Int get() = issues.size

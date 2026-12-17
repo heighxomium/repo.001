@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.model
 
+import androidx.compose.runtime.Immutable
 import java.util.Locale
 
 /**
@@ -46,6 +47,7 @@ object RoleTypes {
  *  falls back to its tinted tile. Produced by support/scripts/datasets/build_image_assets.py. */
 fun mediaIconPath(family: String, id: Int): String? = if (id > 0) "icons/$family/$id.webp" else null
 
+@Immutable
 data class HeroSkill(
     val name: String = "",
     val type: String = "",
@@ -61,6 +63,7 @@ data class HeroSkill(
 }
 
 /** A recorded skill sequence for one hero, e.g. "LANING COMBOS". */
+@Immutable
 data class HeroCombo(
     val title: String = "",
     val description: String = "",
@@ -68,6 +71,7 @@ data class HeroCombo(
 )
 
 /** One day of the published win/pick/ban series (heroes/ranking.json `trendDays`). */
+@Immutable
 data class HeroTrendDay(
     val date: String = "",
     val winRate: Float = 0f,
@@ -75,11 +79,13 @@ data class HeroTrendDay(
     val banRate: Float = 0f
 )
 
+@Immutable
 data class EmblemInfo(
     val emblem: String = "",
     val talents: List<String> = emptyList()
 )
 
+@Immutable
 data class HeroStats(
     val hp: Int = 2500,
     val hpGrowth: Int = 150,
@@ -91,6 +97,7 @@ data class HeroStats(
     val movementSpeed: Int = 260
 )
 
+@Immutable
 data class Hero(
     val id: Int,
     val name: String,
@@ -213,6 +220,7 @@ data class Hero(
     val displayRole: String get() = if (secondaryRole != null) "$role / $secondaryRole" else role
 }
 
+@Immutable
 data class BuildItem(
     val itemId: Int = 0,
     val name: String = "",
@@ -222,6 +230,7 @@ data class BuildItem(
 // ---------- ACADEMY (reference + equipment tables) ----------
 
 /** Battle spell from academy/reference.json; joined to hero recommendations by name. */
+@Immutable
 data class AcademySpell(
     val id: Int = 0,
     val name: String = "",
@@ -233,6 +242,7 @@ data class AcademySpell(
 }
 
 /** Emblem talent from academy/reference.json; joined to hero recommendations by name. */
+@Immutable
 data class AcademyTalent(
     val id: Int = 0,
     val name: String = "",
@@ -244,6 +254,7 @@ data class AcademyTalent(
 }
 
 /** One emblem/role (Tank, Assassin, ...) with the attributes its emblem grants. */
+@Immutable
 data class AcademyRole(
     val id: Int = 0,
     val name: String = "",
@@ -254,6 +265,7 @@ data class AcademyRole(
 }
 
 /** Equipment entry from academy/equipment.json; stats/passives are empty on name-only rows. */
+@Immutable
 data class AcademyEquipment(
     val id: Int = 0,
     val name: String = "",
@@ -274,6 +286,7 @@ data class AcademyEquipment(
     val iconPath: String? get() = mediaIconPath("equipment", id)
 }
 
+@Immutable
 class AcademyReference(
     val version: String = "",
     val updated: String = "",
@@ -296,6 +309,7 @@ class AcademyReference(
     fun role(emblemId: Int): AcademyRole? = rolesById[emblemId]
 }
 
+@Immutable
 class AcademyCatalogue(
     val version: String = "",
     val updated: String = "",
@@ -341,6 +355,7 @@ internal fun normalizeAcademyName(value: String): String =
  * catalogue items through [AcademyData.catalogItemFor]. [talentIds] are opaque: no Academy
  * endpoint names that id space, so they are carried for a future mapping and never shown.
  */
+@Immutable
 data class HeroAcademyBuild(
     val lane: String = "",
     val itemIds: List<Int> = emptyList(),
@@ -357,6 +372,7 @@ data class HeroAcademyBuild(
 }
 
 /** Win rate inside one match-length window; [minutesTo] is null for the open-ended last bucket. */
+@Immutable
 data class HeroDurationBucket(
     val minutesFrom: Int = 0,
     val minutesTo: Int? = null,
@@ -366,6 +382,7 @@ data class HeroDurationBucket(
 }
 
 /** A measured build of [hero] that contains a given catalogue item. */
+@Immutable
 data class HeroBuildUse(val hero: Hero, val build: HeroAcademyBuild)
 
 /**
@@ -379,6 +396,7 @@ data class HeroBuildUse(val hero: Hero, val build: HeroAcademyBuild)
  * an unknown-item chip, never as whichever catalogue row shares its number.
  * Nothing here falls back to `itemsById`.
  */
+@Immutable
 class AcademyData(
     val reference: AcademyReference = AcademyReference(),
     val catalogue: AcademyCatalogue = AcademyCatalogue(),
@@ -427,6 +445,7 @@ class AcademyData(
 
 // ---------- ITEM ----------
 
+@Immutable
 data class ItemStat(val stat: String = "", val value: String = "")
 
 /**
@@ -435,12 +454,14 @@ data class ItemStat(val stat: String = "", val value: String = "")
  * or an unchanged prior component set verified the count; unverified counts stay 1 and the
  * UI shows no `xN` badge rather than inventing one.
  */
+@Immutable
 data class BuildComponent(
     val id: Int = 0,
     val quantity: Int = 1,
     val quantityVerified: Boolean = false
 )
 
+@Immutable
 data class Item(
     val id: Int,
     val name: String,
@@ -519,6 +540,7 @@ data class Item(
 
 // ---------- PATCH NOTES ----------
 
+@Immutable
 data class PatchHeroChange(
     val heroId: Int = 0,
     val heroName: String = "",
@@ -533,6 +555,7 @@ data class PatchHeroChange(
     val isMeta: Boolean = false
 )
 
+@Immutable
 data class PatchItemChange(
     val itemId: Int = 0,
     val itemName: String = "",
@@ -540,6 +563,7 @@ data class PatchItemChange(
     val changes: List<String> = emptyList()
 )
 
+@Immutable
 data class PatchData(
     val version: String = "",
     val date: String = "",
@@ -565,6 +589,7 @@ data class PatchData(
         itemChanges.isNotEmpty() || highlights.isNotEmpty()
 }
 
+@Immutable
 data class PatchNotesFile(
     val version: String = "",
     val latest: Boolean = false,

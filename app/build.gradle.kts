@@ -247,6 +247,12 @@ android {
   }
 }
 
+composeCompiler {
+  stabilityConfigurationFiles.add(
+    layout.projectDirectory.file("compose_compiler_config.conf")
+  )
+}
+
 val prepareReleaseAssets = tasks.register<PrepareReleaseAssetsTask>("prepareReleaseAssets") {
   sourceDir.set(layout.projectDirectory.dir("src/main/assets"))
 }

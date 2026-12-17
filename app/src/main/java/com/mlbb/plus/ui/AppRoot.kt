@@ -31,9 +31,9 @@ import androidx.navigation.compose.rememberNavController
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.model.DatasetUpdateRunner
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
-import com.mlbb.plus.ui.model.access.AccountActions
-import com.mlbb.plus.ui.model.access.AccountUiState
-import com.mlbb.plus.ui.model.access.DatasetAccessUiState
+import com.mlbb.plus.ui.state.AccountActions
+import com.mlbb.plus.ui.state.AccountUiState
+import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppNavHost
 import com.mlbb.plus.ui.navigation.AppNavigator
 import com.mlbb.plus.ui.navigation.AppScreenCallbacks

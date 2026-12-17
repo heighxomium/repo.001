@@ -21,8 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,13 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
-import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
+import com.mlbb.plus.ui.components.ExplorerClearFiltersButton
+import com.mlbb.plus.ui.components.ExplorerLayoutToggleButton
+import com.mlbb.plus.ui.components.ExplorerSortMenu
 import com.mlbb.plus.ui.components.ExplorerToolbar
 import com.mlbb.plus.ui.components.appAssistChipBorder
 import com.mlbb.plus.ui.components.appFilterChipBorder
@@ -98,7 +97,6 @@ fun HeroesScreen(
     var selectedTier by rememberSaveable { mutableStateOf("All") }
     var sort by rememberSaveable { mutableStateOf(HeroSort.RECOMMENDED) }
     var layout by rememberSaveable { mutableStateOf(HeroLayout.GRID) }
-    var sortMenuExpanded by remember { mutableStateOf(false) }
     var filtersSheetVisible by rememberSaveable { mutableStateOf(false) }
 
     val allHeroes = heroes
@@ -259,89 +257,29 @@ fun HeroesScreen(
                 )
             ) {
                 if (hasFilters) {
-                    AppTextButton(
+                    ExplorerClearFiltersButton(
                         onClick = ::clearFilters,
                         modifier = Modifier.testTag("heroes_clear_filters")
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_clear),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    )
                 }
 
-                AppTextButton(
-                    onClick = { layout = if (layout == HeroLayout.GRID) HeroLayout.LIST else HeroLayout.GRID },
+                ExplorerLayoutToggleButton(
+                    isGrid = layout == HeroLayout.GRID,
+                    currentLabelRes = layout.labelRes,
+                    nextLabelRes = if (layout == HeroLayout.GRID) HeroLayout.LIST.labelRes else HeroLayout.GRID.labelRes,
+                    onToggle = { layout = if (layout == HeroLayout.GRID) HeroLayout.LIST else HeroLayout.GRID },
                     modifier = Modifier.testTag("heroes_layout_toggle")
-                ) {
-                    AppIcon(
-                        icon = if (layout == HeroLayout.GRID) AppIcons.ListCheck else AppIcons.LayerGroup,
-                        contentDescription = stringResource(
-                            R.string.a11y_switch_view,
-                            stringResource(
-                                if (layout == HeroLayout.GRID) HeroLayout.LIST.labelRes else HeroLayout.GRID.labelRes
-                            )
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        size = AppDimens.IconSizeSmall
-                    )
-                    Text(
-                        text = stringResource(layout.labelRes),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                )
 
-                Box {
-                    AppTextButton(
-                        onClick = { sortMenuExpanded = true },
-                        modifier = Modifier.testTag("heroes_sort_button")
-                    ) {
-                        AppIcon(
-                            icon = AppIcons.ArrowDownWideShort,
-                            contentDescription = null,
-                            tint = if (sort == HeroSort.RECOMMENDED) MaterialTheme.colorScheme.onSurfaceVariant
-                            else MaterialTheme.colorScheme.primary,
-                            size = AppDimens.IconSizeSmall
-                        )
-                        Text(
-                            text = stringResource(sort.labelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = sortMenuExpanded,
-                        onDismissRequest = { sortMenuExpanded = false }
-                    ) {
-                        HeroSort.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = stringResource(option.labelRes),
-                                        fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (sort == option) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurface
-                                    )
-                                },
-                                trailingIcon = {
-                                    if (sort == option) {
-                                        AppIcon(
-                                            icon = AppIcons.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            size = AppDimens.IconSizeSmall
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    sort = option
-                                    sortMenuExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
+                ExplorerSortMenu(
+                    options = HeroSort.entries,
+                    selected = sort,
+                    defaultOption = HeroSort.RECOMMENDED,
+                    selectedLabelRes = sort.labelRes,
+                    optionLabelRes = { it.labelRes },
+                    onSelect = { sort = it },
+                    modifier = Modifier.testTag("heroes_sort_button")
+                )
             }
 
             // Both layouts below are built from provider data — the tier list in either

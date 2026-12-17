@@ -25,17 +25,34 @@
             <action android:name="android.settings.APPLICATION_DETAILS_SETTINGS" />
             <data android:scheme="package" />
         </intent>
+        <intent>
+            <action android:name="miui.intent.action.OP_AUTO_START" />
+        </intent>
+        <intent>
+            <action android:name="miui.intent.action.POWER_HIDE_MODE_APP_LIST" />
+        </intent>
+        <intent>
+            <action android:name="com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY" />
+        </intent>
         <package android:name="com.miui.securitycenter" />
         <package android:name="com.miui.powerkeeper" />
+        <package android:name="com.oplus.battery" />
         <package android:name="com.coloros.safecenter" />
+        <package android:name="com.coloros.oppoguardelf" />
         <package android:name="com.oppo.safe" />
+        <package android:name="com.oneplus.security" />
         <package android:name="com.vivo.permissionmanager" />
+        <package android:name="com.vivo.abe" />
         <package android:name="com.iqoo.secure" />
         <package android:name="com.huawei.systemmanager" />
+        <package android:name="com.samsung.android.lool" />
         <package android:name="com.samsung.android.sm" />
         <package android:name="com.samsung.android.sm_cn" />
-        <package android:name="com.oneplus.security" />
         <package android:name="com.asus.mobilemanager" />
+        <package android:name="com.transsion.phonemanager" />
+        <package android:name="com.meizu.safe" />
+        <package android:name="com.evenwell.powersaving.g3" />
+        <package android:name="com.letv.android.letvsafe" />
     </queries>
 
     <!-- Backup is disabled, and the extraction rules exclude everything, so a restore

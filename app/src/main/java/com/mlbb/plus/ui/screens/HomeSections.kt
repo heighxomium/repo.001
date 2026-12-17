@@ -271,15 +271,9 @@ internal fun HomeSetupCard(
                     icon = AppIcons.Bolt,
                     labelRes = R.string.home_setup_battery,
                     onAction = {
-                        val screen = BackgroundStartSettings.resolveBackgroundStart(context)
-                        runCatching { backgroundStartLauncher.launch(screen.intent) }
-                            .onFailure {
-                                // Last resort on exotic OEM builds that throw on start: the
-                                // app-info page is a system, always-exported screen.
-                                runCatching {
-                                    context.startActivity(BackgroundStartSettings.appDetailsIntent(context))
-                                }
-                            }
+                        BackgroundStartSettings.launchBackgroundStart(context) { intent ->
+                            backgroundStartLauncher.launch(intent)
+                        }
                     },
                     tag = "home_setup_battery"
                 )

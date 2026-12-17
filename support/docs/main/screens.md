@@ -51,7 +51,7 @@ in [`../temp/todo.md`](../temp/todo.md#1-p0--validate-and-refine-the-home-screen
 - **Setup card** (`HomeSetupCard`, above Explore): heading semantics on **Finish setup**; one row
   per *unmet* install item — overlay permission (`home_setup_overlay`, "Allow guide over your game")
   and, when the OEM has a separate switch, background execution (`home_setup_battery`, "Allow
-  running in background", via `BackgroundStartSettings.resolveBackgroundStart`) — each with a
+  running in background", via `BackgroundStartSettings.launchBackgroundStart`) — each with a
   compact **Fix** button (`home_setup_fix`) whose `contentDescription` names the row
   (`home_setup_fix_named`) so TalkBack distinguishes the two actions out of context. The guided
   setup screen keeps the exact Android/OEM setting names. Once nothing is unmet, the card is

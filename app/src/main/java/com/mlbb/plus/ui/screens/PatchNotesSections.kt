@@ -8,16 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -28,6 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -146,143 +146,140 @@ internal fun PatchCard(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = AppDimens.Space12, vertical = AppDimens.Space16)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
+                .then(
+                    if (badgeColor != null) {
+                        Modifier
+                            .patchAccentBar(primary = badgeColor, secondary = secondaryAccentColor)
+                            .padding(start = AppDimens.Space12)
+                    } else {
+                        Modifier
+                    }
+                ),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
-            if (badgeColor != null) {
-                AccentBar(primary = badgeColor, secondary = secondaryAccentColor)
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppDimens.TouchTargetMin)
-                        .clip(AppShapes.Card)
-                        .semantics {
-                            role = Role.Button
-                            stateDescription = stateLabel
-                        }
-                        .clickable(onClick = onToggle),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
-                ) {
-                    if (portrait != null) {
-                        portrait()
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
-                    ) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (!subtitle.isNullOrBlank()) {
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    AppIcon(
-                        icon = AppIcons.ChevronDown,
-                        contentDescription = stringResource(
-                            if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
-                            title
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        size = AppDimens.IconSizeSmall,
-                        modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
-                    )
-                }
-
-                if (hasBadge || hasInspect) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-                    ) {
-                        if (!badgeLabel.isNullOrBlank() && badgeColor != null) {
-                            AppStatusBadge(
-                                text = badgeLabel,
-                                color = badgeColor,
-                                leadingIcon = badgeIcon,
-                                modifier = Modifier
-                                    .padding(end = AppDimens.Space8)
-                                    .align(Alignment.CenterVertically)
-                            )
-                        }
-                        if (!linkHint.isNullOrBlank() && onClick != null) {
-                            Row(
-                                modifier = Modifier
-                                    .heightIn(min = AppDimens.TouchTargetMin)
-                                    .clip(AppShapes.Card)
-                                    .semantics { role = Role.Button }
-                                    .clickable(onClick = onClick)
-                                    .then(if (inspectTag != null) Modifier.testTag(inspectTag) else Modifier),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-                            ) {
-                                Text(
-                                    text = linkHint,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                AppIcon(
-                                    icon = AppIcons.ChevronRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    size = AppDimens.IconSizeSmall
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (expanded) {
-                    Text(
-                        text = body,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccentBar(primary: Color, secondary: Color?) {
-    Column(
-        modifier = Modifier
-            .width(3.dp)
-            .fillMaxHeight()
-            .clip(CircleShape)
-    ) {
-        Box(
-            modifier = Modifier
-                .width(3.dp)
-                .weight(1f)
-                .background(primary)
-        )
-        if (secondary != null) {
-            Box(
+            Row(
                 modifier = Modifier
-                    .width(3.dp)
-                    .weight(1f)
-                    .background(secondary)
-            )
+                    .fillMaxWidth()
+                    .heightIn(min = AppDimens.TouchTargetMin)
+                    .clip(AppShapes.Card)
+                    .semantics {
+                        role = Role.Button
+                        stateDescription = stateLabel
+                    }
+                    .clickable(onClick = onToggle),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10)
+            ) {
+                if (portrait != null) {
+                    portrait()
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                AppIcon(
+                    icon = AppIcons.ChevronDown,
+                    contentDescription = stringResource(
+                        if (expanded) R.string.action_collapse_named else R.string.action_expand_named,
+                        title
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    size = AppDimens.IconSizeSmall,
+                    modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f }
+                )
+            }
+
+            if (hasBadge || hasInspect) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                ) {
+                    if (!badgeLabel.isNullOrBlank() && badgeColor != null) {
+                        AppStatusBadge(
+                            text = badgeLabel,
+                            color = badgeColor,
+                            leadingIcon = badgeIcon,
+                            modifier = Modifier
+                                .padding(end = AppDimens.Space8)
+                                .align(Alignment.CenterVertically)
+                        )
+                    }
+                    if (!linkHint.isNullOrBlank() && onClick != null) {
+                        Row(
+                            modifier = Modifier
+                                .heightIn(min = AppDimens.TouchTargetMin)
+                                .clip(AppShapes.Card)
+                                .semantics { role = Role.Button }
+                                .clickable(onClick = onClick)
+                                .then(if (inspectTag != null) Modifier.testTag(inspectTag) else Modifier),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                        ) {
+                            Text(
+                                text = linkHint,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            AppIcon(
+                                icon = AppIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (expanded) {
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
+
+/**
+ * Draws the 3 dp left accent bar without `IntrinsicSize.Min` so nested `FlowRow` and weighted
+ * title rows never trigger an intrinsic-height collapse inside `LazyColumn`.
+ */
+private fun Modifier.patchAccentBar(primary: Color, secondary: Color?): Modifier =
+    drawBehind {
+        val barWidth = 3.dp.toPx()
+        val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
+        if (secondary == null) {
+            drawRoundRect(
+                color = primary,
+                topLeft = Offset.Zero,
+                size = Size(barWidth, size.height),
+                cornerRadius = radius
+            )
+        } else {
+            val half = size.height / 2f
+            drawRect(color = primary, topLeft = Offset.Zero, size = Size(barWidth, half))
+            drawRect(color = secondary, topLeft = Offset(0f, half), size = Size(barWidth, half))
+        }
+    }
 
 /** 48 dp hero portrait with an optional decorative 16 dp bottom-right [LaneIcon] badge. */
 @Composable

@@ -74,6 +74,8 @@ LIBRARIES = (
     "datasets.image_sources",
     "datasets.image_targets",
     "datasets.image_verification",
+    "datasets.ranking_calc",
+    "datasets.ranking_merge",
     "delivery.private_dataset_contract",
     "delivery.dataset_plan",
     "delivery.dataset_publish_core",

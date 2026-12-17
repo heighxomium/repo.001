@@ -29,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,10 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.LaneIcon
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcons
-import coil3.compose.AsyncImage
-import coil3.compose.AsyncImagePainter
 import com.mlbb.plus.ui.icons.AppIcon
 import java.util.Locale
 
@@ -51,7 +49,6 @@ internal val TrackerSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
 internal val TrackerSurfaceCooling = MLBBPlusColors.TrackerCooling
 internal val TrackerBorder = MLBBPlusColors.GithubBorder.copy(alpha = 0.50f)
 internal val TrackerGold = MLBBPlusColors.Gold
-private val TrackerMuted = MLBBPlusColors.GithubSecondary
 
 internal data class TrackedSpell(val name: String, val cooldownSeconds: Int)
 internal data class TrackedLaneSpell(
@@ -125,60 +122,6 @@ internal fun laneLetter(lane: String): String = when (lane) {
     "GOLD" -> "G"
     "ROAM" -> "R"
     else -> lane.take(1)
-}
-
-/**
- * Lane key -> the bundled lane emblem under assets/lanes/ (no extension). Internal, and paired with
- * `LaneRingTest.miniAndTheCardResolveTheSameFiveEmblems` plus the emblem check in
- * `support/scripts/validation/validate_assets.py`: this mapping is how BOTH the card's tracker row and mini's pentagon
- * find their art, so a typo here quietly downgrades ten cells to letters.
- */
-internal fun laneAssetName(lane: String): String = when (lane) {
-    "EXP" -> "exp"
-    "JG" -> "jungle"
-    "MID" -> "mid"
-    "GOLD" -> "gold"
-    "ROAM" -> "roam"
-    else -> lane.lowercase(Locale.ROOT)
-}
-
-/**
- * The lane's MLBB emblem (assets/lanes/<lane>.webp) from the community achedon12/mlbb
- * lane visuals, quality-enhanced to 200x200 (4x Lanczos + unsharp) so the ~60px cell
- * rendering downsamples instead of upscales - sharp, not blurry. The emblems carry
- * their own dark rounded tile, so they render untinted inside the 22 dp cell. If the
- * asset is missing or fails to decode, the one-letter fallback keeps the cell legible.
- * Rendered by two shapes at the same 20 dp: the card's 22 dp tracker cell and mini's lane circle
- * inside a 44 dp circle (where a 7 sp lane name took the room a bigger tile used to have). One box
- * size is why the letter fallback needs no per-shape tuning. Decorative either way: the enclosing
- * cell already carries the lane's semantics.
- */
-@Composable
-internal fun LaneIcon(
-    lane: String,
-    fallbackLetter: String,
-    modifier: Modifier = Modifier
-) {
-    var failed by remember(lane) { mutableStateOf(false) }
-    if (failed) {
-        OutlinedText(
-            text = fallbackLetter,
-            color = TrackerMuted,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            modifier = modifier
-        )
-    } else {
-        AsyncImage(
-            model = "file:///android_asset/lanes/${laneAssetName(lane)}.webp",
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = modifier,
-            onState = { state -> failed = state is AsyncImagePainter.State.Error }
-        )
-    }
 }
 
 internal fun initialTrackedSpells(spells: List<TrackedSpell>, defaults: Map<String, String>) =
@@ -334,6 +277,7 @@ internal fun EnemySpellTrackerWidget(
                             LaneIcon(
                                 lane = laneSpell.lane,
                                 fallbackLetter = laneLetter(laneSpell.lane),
+                                fallbackColor = MLBBPlusColors.GithubSecondary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }

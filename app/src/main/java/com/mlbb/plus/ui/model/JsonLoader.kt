@@ -443,6 +443,9 @@ internal object JsonLoader {
                         heroId = h.optInt("heroId", 0), heroName = h.optStr("heroName"), type = h.optStr("type"), title = h.optStr("title"),
                         changes = if (h.has("changes")) h.optJSONArray("changes").toStringList() else emptyList(),
                         skillsAffected = if (h.has("skillsAffected")) h.optJSONArray("skillsAffected").toStringList() else emptyList(),
+                        skillIds = h.optJSONArray("skillIds")?.let { arr ->
+                            (0 until arr.length()).mapNotNull { idx -> arr.optInt(idx, 0).takeIf { it > 0 } }
+                        } ?: emptyList(),
                         impact = h.optStr("impact"), tierChange = h.optStr("tierChange"), isMeta = h.optBoolean("isMeta", false)
                     )
                 }.getOrNull()
@@ -456,6 +459,7 @@ internal object JsonLoader {
             },
             battlefieldChanges = if (o.has("battlefieldChanges")) o.optJSONArray("battlefieldChanges").toStringList() else emptyList(),
             systemChanges = if (o.has("systemChanges")) o.optJSONArray("systemChanges").toStringList() else emptyList(),
+            equipmentChanges = if (o.has("equipmentChanges")) o.optJSONArray("equipmentChanges").toStringList() else emptyList(),
             metaNotes = o.optStr("metaNotes"), warning = o.optStr("warning"),
             source = o.optStr("source"), roamGuideLink = o.optStr("roamGuideLink"), previousPatch = o.optStr("previousPatch")
         )

@@ -526,6 +526,8 @@ data class PatchHeroChange(
     val title: String = "",
     val changes: List<String> = emptyList(),
     val skillsAffected: List<String> = emptyList(),
+    // Optional additive schema field: lets producers pin exact skill IDs when names/slots collide.
+    val skillIds: List<Int> = emptyList(),
     val impact: String = "",
     val tierChange: String = "",
     val isMeta: Boolean = false

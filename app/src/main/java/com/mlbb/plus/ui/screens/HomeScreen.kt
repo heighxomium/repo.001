@@ -375,8 +375,8 @@ internal fun HomeLaunchBar(
     selectedRole: String,
     typeLabel: String,
     onLaunchWidget: () -> Unit,
-    onOpenGuideSettings: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenGuideSettings: (() -> Unit)? = null
 ) {
     val ext = AppTheme.colors
     val haptics = LocalHapticFeedback.current

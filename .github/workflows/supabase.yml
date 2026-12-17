@@ -97,6 +97,7 @@ jobs:
       github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && inputs.task == 'edge-tests')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -106,7 +107,7 @@ jobs:
           node-version: '22'
       - name: Test edge functions
         run: node --experimental-strip-types --test support/supabase/functions/tests/*.test.mjs
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       # The deployed function is the single-file esbuild bundle, not the source tree. Rebuild it
@@ -136,6 +137,7 @@ jobs:
   function-drift:
     if: github.event_name == 'workflow_dispatch' && inputs.task == 'function-drift'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -145,7 +147,7 @@ jobs:
           node-version: '22'
       - name: Install esbuild
         run: npm install -g esbuild
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Compare the deployed function with this checkout

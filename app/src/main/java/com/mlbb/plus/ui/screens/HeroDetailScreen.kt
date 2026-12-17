@@ -443,7 +443,7 @@ fun HeroDetailScreen(
                                 if (hero.trendDays.isNotEmpty()) {
                                     AppCard {
                                         SectionHeader(
-                                            title = "7-DAY TREND",
+                                            title = stringResource(R.string.hero_trend_title),
                                             subtitle = stringResource(R.string.hero_trend_subtitle)
                                         )
                                         TrendChart(days = hero.trendDays)

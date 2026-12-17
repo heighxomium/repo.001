@@ -294,7 +294,9 @@ internal fun DatasetDownloadLogSection(
 private fun copyDownloadLog(context: Context, lines: List<DatasetLogLine>) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     val text = lines.joinToString(separator = "\n") { it.text }
-    clipboard.setPrimaryClip(ClipData.newPlainText("MLBB Plus download log", text))
+    clipboard.setPrimaryClip(
+        ClipData.newPlainText(context.getString(R.string.dataset_card_log_clip_label), text)
+    )
 }
 
 /**

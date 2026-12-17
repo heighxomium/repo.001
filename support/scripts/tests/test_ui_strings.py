@@ -55,7 +55,7 @@ NON_COPY = re.compile(f"^[\\s!{_SEPARATORS}-]*$")
 #:   - `ui/screens/AcademyComponents.kt`, `ItemsScreen.kt` and friends — rank, delta and separator
 #:     strings ("#$rank • $lane", "+1.2 pp"). Home's copy moved to `strings.xml` in the 2026-12-16
 #:     Home overhaul, so `HomeScreen.kt`/`HomeSections.kt` no longer appear in the report.
-HARDCODED_BASELINE = 71
+HARDCODED_BASELINE = 32
 
 
 def _iter_copy_hits():

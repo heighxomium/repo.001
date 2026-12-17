@@ -80,6 +80,7 @@
     <string name="dataset_card_log">Download log</string>
     <string name="dataset_log_empty">No download runs recorded yet.</string>
     <string name="dataset_card_copy_log">Copy log</string>
+    <string name="dataset_card_log_clip_label">MLBB Plus download log</string>
     <string name="dataset_card_log_copied">Copied to the clipboard.</string>
     <string name="dataset_card_explainer">Downloads the current dataset generation from the app\'s authenticated dataset service, and only while this account is approved. Every file is verified and installed together; any download or validation failure keeps the prior set. The bundled datasets need no download at all, and neither the bundled nor a downloaded generation is readable while this account\'s approval is not current. A downloaded generation is used on the next app start, and a running floating guide should be restarted after relaunch to use refreshed guide data.</string>
     <string name="hero_meta_snapshot">Meta snapshot %1$s</string>
@@ -204,6 +205,7 @@
     <string name="settings_diagnostics_title">Copy diagnostics</string>
     <string name="settings_diagnostics_subtitle">App version, device, integrity verdict, the download log and the last crash — as text you can paste into a report</string>
     <string name="settings_diagnostics_copy">Copy</string>
+    <string name="settings_diagnostics_clip_label">MLBB Plus diagnostics</string>
     <string name="settings_diagnostics_copied">Copied to the clipboard.</string>
     <string name="settings_version">MLBB Plus v%1$s</string>
     <string name="settings_data_status_title">Data status &amp; troubleshooting</string>
@@ -291,6 +293,7 @@
         <item quantity="one">Patch %1$s • %2$d item</item>
         <item quantity="other">Patch %1$s • %2$d items</item>
     </plurals>
+    <string name="hero_trend_title">7-DAY TREND</string>
     <string name="hero_trend_subtitle">Win, pick and ban rate per day</string>
     <string name="hero_builds_subtitle">%d measured builds • most picked first</string>
     <string name="hero_builds_subtitle_one">%d measured build • most picked first</string>
@@ -503,10 +506,6 @@
     <string name="settings_delete_account_working">Deleting this account…</string>
     <string name="settings_delete_account_done">Account deleted. Dataset files were removed from this device.</string>
     <string name="settings_support_title">Help &amp; support</string>
-    <string name="settings_advanced_label">ADVANCED</string>
-    <string name="settings_advanced_title">Advanced</string>
-    <string name="settings_advanced_subtitle">Download log and integrity detail for troubleshooting.</string>
-    <string name="settings_advanced_integrity_detail">INTEGRITY DETAIL</string>
     <string name="settings_support_body">Report a problem or ask about this account. The report opens in the app you choose and includes the app version and dataset generation only, never your password, tokens or email.</string>
     <string name="settings_support_action">Share diagnostics</string>
     <string name="settings_support_chooser">Send diagnostics with</string>

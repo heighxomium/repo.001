@@ -766,7 +766,8 @@ private fun RecommendedPicks(
                     key = { index ->
                         val pick = guideType.heroes[index]
                         "${pick.heroId ?: pick.name}_$index"
-                    }
+                    },
+                    contentType = { "pick" }
                 ) { index ->
                     PickChip(guideType.heroes[index], heroesById, onHeroClick)
                 }

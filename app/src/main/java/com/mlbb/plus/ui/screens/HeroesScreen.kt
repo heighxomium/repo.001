@@ -435,7 +435,7 @@ fun HeroesScreen(
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    items(filtered, key = { it.id }) { hero ->
+                    items(filtered, key = { it.id }, contentType = { "hero_tile" }) { hero ->
                         HeroGridTile(hero = hero, onClick = { onHeroClick(hero) })
                     }
                 }

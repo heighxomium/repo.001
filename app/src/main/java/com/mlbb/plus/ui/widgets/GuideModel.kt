@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.widgets
 
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideObjectiveTimers
+import java.util.Locale
 
 // Low-distraction knobs: tweak these first.
 internal const val IDLE_FADE_MS = 4_000L       // no touch for this long -> fade
@@ -39,7 +40,7 @@ internal data class ObjectiveSnapshot(
 
 internal fun formatGameTime(seconds: Int): String {
     val safeSeconds = seconds.coerceAtLeast(0)
-    return "%02d:%02d".format(safeSeconds / 60, safeSeconds % 60)
+    return "%02d:%02d".format(Locale.ROOT, safeSeconds / 60, safeSeconds % 60)
 }
 
 /**

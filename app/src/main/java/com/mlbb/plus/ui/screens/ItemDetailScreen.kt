@@ -36,7 +36,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -417,7 +416,7 @@ fun ItemDetailScreen(
                                     AppCard {
                                         SectionHeader(title = "RELATED ITEMS")
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(relatedItems, key = { it.id }) { rel ->
+                                            items(relatedItems, key = { it.id }, contentType = { "item_tile" }) { rel ->
                                                 LinkedItemTile(item = rel, onClick = { onItemClick(rel) })
                                             }
                                         }
@@ -462,7 +461,7 @@ fun ItemDetailScreen(
                                     AppCard {
                                         SectionHeader(title = "BUILDS INTO")
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(buildsIntoItems, key = { it.id }) { target ->
+                                            items(buildsIntoItems, key = { it.id }, contentType = { "item_tile" }) { target ->
                                                 LinkedItemTile(item = target, onClick = { onItemClick(target) })
                                             }
                                         }
@@ -520,7 +519,7 @@ fun ItemDetailScreen(
                                             ).joinToString(" • ")
                                         )
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(summaries, key = { "${lane}:${it.hero.id}" }) { summary ->
+                                            items(summaries, key = { "${lane}:${it.hero.id}" }, contentType = { "hero_build_tile" }) { summary ->
                                                 HeroBuildTile(
                                                     summary = summary,
                                                     onClick = { onHeroClick(summary.hero) }
@@ -559,7 +558,7 @@ fun ItemDetailScreen(
                                         )
                                     } else {
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(synergyHeroes, key = { it.id }) { hero ->
+                                            items(synergyHeroes, key = { it.id }, contentType = { "hero_tile" }) { hero ->
                                                 LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
                                             }
                                         }
@@ -576,7 +575,7 @@ fun ItemDetailScreen(
                                         )
                                     } else {
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(matchupHeroes, key = { it.id }) { hero ->
+                                            items(matchupHeroes, key = { it.id }, contentType = { "hero_tile" }) { hero ->
                                                 LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
                                             }
                                         }
@@ -587,7 +586,7 @@ fun ItemDetailScreen(
                                     AppCard {
                                         SectionHeader(title = "BAD AGAINST HEROES")
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(badMatchupHeroes, key = { it.id }) { hero ->
+                                            items(badMatchupHeroes, key = { it.id }, contentType = { "hero_tile" }) { hero ->
                                                 LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
                                             }
                                         }
@@ -598,7 +597,7 @@ fun ItemDetailScreen(
                                     AppCard {
                                         SectionHeader(title = "GOOD AGAINST ITEMS")
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(goodAgainstItems, key = { it.id }) { linked ->
+                                            items(goodAgainstItems, key = { it.id }, contentType = { "item_tile" }) { linked ->
                                                 LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
                                             }
                                         }
@@ -609,7 +608,7 @@ fun ItemDetailScreen(
                                     AppCard {
                                         SectionHeader(title = "BAD AGAINST ITEMS")
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-                                            items(badAgainstItems, key = { it.id }) { linked ->
+                                            items(badAgainstItems, key = { it.id }, contentType = { "item_tile" }) { linked ->
                                                 LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
                                             }
                                         }

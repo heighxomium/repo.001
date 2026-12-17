@@ -2,10 +2,6 @@ package com.mlbb.plus.ui.widgets
 
 /* Widget width rules, mini-mode sizes and the display-mode layout table. See OverlayWidgets.kt for the file map. */
 
-import android.content.Context
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp

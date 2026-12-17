@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.icons.AppIcon
+import androidx.compose.ui.semantics.Role
 
 /**
  * Mini mode's whole widget: the five enemy lanes as 44 dp circles at the points of a pentagon, each
@@ -220,7 +221,7 @@ internal fun MiniSpellCluster(
                 .clip(CircleShape)
                 .background(GuideSurface)
                 .border(1.dp, GuideBorder, CircleShape)
-                .clickable(onClick = onReturnToBubble)
+                .clickable(role = Role.Button, onClick = onReturnToBubble)
                 .semantics { contentDescription = returnLabel }
                 .testTag("overlay_mini_return"),
             contentAlignment = Alignment.Center

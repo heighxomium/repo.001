@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from support.scripts.probes import delivery_probe_live as probe_live
 from support.scripts.probes import delivery_probes as probe
 
 
@@ -189,7 +190,7 @@ class LiveSweepTests(unittest.TestCase):
         )
 
     def _run(self, service, config=None):
-        with patch.object(probe, "build_opener", return_value=Opener(service)):
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)):
             probe.run_live(config or self.config, "token-ok")
 
     def test_a_faithful_deployment_passes(self):
@@ -206,7 +207,7 @@ class LiveSweepTests(unittest.TestCase):
         # A GET to the token endpoint carries no body, so sign-in would fail at the real service
         # while every offline assertion about paths still passed.
         service = FakeService()
-        with patch.object(probe, "build_opener", return_value=Opener(service)):
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)):
             probe.sign_in(self.config, "approved@example.test", "secret", "Approved user")
         self.assertEqual(len(service.token_requests), 1)
         method, body = service.token_requests[0]
@@ -350,7 +351,7 @@ class LiveSweepTests(unittest.TestCase):
     def test_the_refusal_line_names_only_checks_that_ran(self):
         """A PASS here used to cover the unapproved denial even when it was never tested."""
         service = FakeService()
-        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)), \
                 contextlib.redirect_stdout(io.StringIO()) as out:
             probe.run_live(self.config, "token-ok")
         text = out.getvalue()
@@ -430,7 +431,7 @@ class HeaderRobustnessTests(unittest.TestCase):
 
         service = ReCased()
         source = self._source_with(service.files)
-        with patch.object(probe, "build_opener", return_value=Opener(service)):
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)):
             probe.run_live(probe.Config(**{**self._config().__dict__, "source": source}), "token-ok")
 
     def test_an_absent_header_names_the_headers_that_did_arrive(self):
@@ -446,7 +447,7 @@ class HeaderRobustnessTests(unittest.TestCase):
             unapproved_email="", unapproved_password="",
             source=Path("support/scripts/testdata/private-dataset/fixtures"), generation=GENERATION,
         )
-        with patch.object(probe, "build_opener", return_value=Opener(NoGenerationHeader())), \
+        with patch.object(probe_live, "build_opener", return_value=Opener(NoGenerationHeader())), \
                 self.assertRaises(probe.LiveTestFailure) as caught:
             probe.run_live(config, "token-ok")
         self.assertIn("did not report its generation", str(caught.exception))
@@ -481,7 +482,7 @@ class StatusDescriptionTests(unittest.TestCase):
         # The function's own 503 for an approval-stage failure, exactly as deployed.
         service = FakeService(refusals={"/access": 503})
         service.open = _refusing(service, {"status": "unavailable", "reason": "approval"})
-        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)), \
                 self.assertRaises(probe.LiveTestFailure) as caught:
             probe.run_live(config, "token-ok")
         self.assertIn("unavailable: approval", str(caught.exception))
@@ -502,7 +503,7 @@ class VerificationHintTests(unittest.TestCase):
         service = FakeService(refusals={"/access": 503})
         service.open = _refusing(service, {"status": "unavailable", "reason": "verification"})
         # Auth accepts /auth/v1/user with this token, so only the function's credential is bad.
-        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)), \
                 self.assertRaises(probe.LiveTestFailure) as caught:
             probe.run_live(self._config(), "token-ok")
         self.assertIn("unavailable: verification", str(caught.exception))
@@ -517,7 +518,7 @@ class VerificationHintTests(unittest.TestCase):
 
         service = RejectingUser(refusals={"/access": 503})
         service.open = _refusing(service, {"status": "unavailable", "reason": "verification"})
-        with patch.object(probe, "build_opener", return_value=Opener(service)), \
+        with patch.object(probe_live, "build_opener", return_value=Opener(service)), \
                 self.assertRaises(probe.LiveTestFailure) as caught:
             probe.run_live(self._config(), "token-ok")
         self.assertIn("sign-in did not produce a usable token", str(caught.exception))

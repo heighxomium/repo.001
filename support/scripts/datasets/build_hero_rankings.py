@@ -31,6 +31,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .ranking_calc import HeroRates, load_roster, parse_rone_pages
+from .ranking_merge import _load_input, merge_ranking_document
 from .rone_assets import (
     RONE_ATTRIBUTION,
     iso_utc,
@@ -106,14 +108,6 @@ LOGGER = logging.getLogger("build_hero_rankings")
 
 
 @dataclass(frozen=True, slots=True)
-class HeroRates:
-    hero_id: int
-    win_rate: float
-    pick_rate: float
-    ban_rate: float
-
-
-@dataclass(frozen=True, slots=True)
 class RankedHero:
     hero_id: int
     win_rate: float
@@ -130,92 +124,6 @@ class RankedHero:
 
 TIER_ORDER = ("S+", "S", "A", "B", "C")
 TIER_THRESHOLDS = (("S+", 56.0), ("S", 53.0), ("A", 50.5), ("B", 48.0))
-
-
-def parse_rone_pages(pages: Sequence[Mapping[str, Any]]) -> tuple[HeroRates, ...]:
-    """Parse a complete set of Rone pages and reject malformed/duplicate data."""
-    if not pages:
-        raise RankingBuildError("source returned no pages")
-    parsed: list[HeroRates] = []
-    expected_total: int | None = None
-    expected_kind: str | None = None
-    for page_number, payload in enumerate(pages, start=1):
-        if not isinstance(payload, Mapping):
-            raise RankingBuildError(f"page {page_number}: response must be an object")
-        if type(payload.get("code")) is not int or payload.get("code") != 0:
-            raise RankingBuildError(f"page {page_number}: API code is not integer zero")
-        data = payload.get("data")
-        if isinstance(data, dict):
-            # Full Rone response returned by --fetch.
-            total = data.get("total")
-            records = data.get("records")
-            response_kind = "full"
-        else:
-            # Compact jq projection recommended for manual/Termux capture.
-            total = payload.get("total")
-            records = payload.get("records")
-            response_kind = "compact"
-        if expected_kind is None:
-            expected_kind = response_kind
-        elif response_kind != expected_kind:
-            raise RankingBuildError("source response shape changed between pages")
-        if type(total) is not int or total < 0:
-            field = "data.total" if response_kind == "full" else "total"
-            raise RankingBuildError(f"page {page_number}: {field} must be a non-negative integer")
-        if expected_total is None:
-            expected_total = total
-        elif total != expected_total:
-            raise RankingBuildError("source total changed between pages")
-        if not isinstance(records, list):
-            field = "data.records" if response_kind == "full" else "records"
-            raise RankingBuildError(f"page {page_number}: {field} must be an array")
-        for record_number, record in enumerate(records, start=1):
-            context = f"page {page_number} record {record_number}"
-            if not isinstance(record, dict):
-                raise RankingBuildError(f"{context}: record must be an object")
-            if response_kind == "full":
-                row = record.get("data")
-                if not isinstance(row, dict):
-                    raise RankingBuildError(f"{context}: expected record.data object")
-                fields = ("main_heroid", "main_hero_win_rate", "main_hero_appearance_rate", "main_hero_ban_rate")
-            else:
-                row = record
-                fields = ("heroId", "winRate", "pickRate", "banRate")
-            if not isinstance(row, dict):
-                raise RankingBuildError(f"{context}: expected a hero record object")
-            hero_id_field, win_field, pick_field, ban_field = fields
-            parsed.append(HeroRates(
-                hero_id=_positive_int(row.get(hero_id_field), f"{context}.{hero_id_field}"),
-                win_rate=_fraction(row.get(win_field), f"{context}.{win_field}"),
-                pick_rate=_fraction(row.get(pick_field), f"{context}.{pick_field}"),
-                ban_rate=_fraction(row.get(ban_field), f"{context}.{ban_field}"),
-            ))
-    if expected_total is None:
-        raise RankingBuildError("source pages did not provide a total")
-    if len(parsed) != expected_total:
-        raise RankingBuildError(f"pagination incomplete: received {len(parsed)} rows, expected {expected_total}")
-    ids = [row.hero_id for row in parsed]
-    if len(ids) != len(set(ids)):
-        raise RankingBuildError("source contains duplicate hero IDs")
-    return tuple(parsed)
-
-
-def load_roster(path: Path) -> tuple[int, ...]:
-    """Read stable positive hero IDs from the app's existing heroes asset."""
-    try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RankingBuildError(f"cannot read hero roster {path}: {exc}") from exc
-    if not isinstance(document, dict) or not isinstance(document.get("heroes"), list):
-        raise RankingBuildError("hero roster must be an object with a heroes array")
-    ids: list[int] = []
-    for index, hero in enumerate(document["heroes"], start=1):
-        if not isinstance(hero, dict):
-            raise RankingBuildError(f"roster hero {index} must be an object")
-        ids.append(_positive_int(hero.get("id"), f"roster hero {index}.id"))
-    if not ids or len(ids) != len(set(ids)):
-        raise RankingBuildError("hero roster must be non-empty and have unique IDs")
-    return tuple(sorted(ids))
 
 
 def _js_round_2(value: float) -> float:
@@ -425,77 +333,6 @@ def write_asset_atomic(asset: Mapping[str, Any], path: Path, expected_ids: Seque
 
 # Sibling keys that must already exist in heroes/ranking.json before a merge:
 # the tier snapshot (version/updated/tierSnapshot/heroes) is produced by the
-# data pipeline, not by this script, and must survive every regeneration.
-RANKING_SIBLING_KEYS = ("version", "updated", "tierSnapshot", "heroes")
-
-# Row keys the block's `heroes[]` rows fold into the tier snapshot (schema v2 —
-# "merge the duplicated ranking rows", support/docs/main/data.md): rates and tier
-# overwrite the snapshot's values (the app already displayed the block's fresher
-# ones through the loader overlay), and the rank-only fields join them.
-MERGED_RANKING_FIELDS = ("winRate", "pickRate", "banRate", "tier", "score", "adjustedScore",
-                         "lowSample", "compositeRank", "winRateRank")
-
-
-def merge_ranking_document(existing: Mapping[str, Any], rankings: Mapping[str, Any]) -> dict[str, Any]:
-    """Place a fresh Rone doc under `rankings`, folding its rows into the snapshot.
-
-    Schema v2: `rankings.heroes[]` duplicated the snapshot's rate/tier fields, so
-    the block's rows merge into `heroes[]` by hero id and the published block
-    keeps its metadata only (`schemaVersion` 2). Generations that still carry
-    `rankings.heroes[]` (schema v1) keep loading — the app's loader overlays
-    either shape. The incoming rows must already be validated
-    ([validate_asset] runs first in the write path).
-
-    Top-level `updated` drives the app's per-file staleness check for this
-    file, so it advances to the generation date (never backwards); otherwise an
-    older in-app override would keep shadowing the regenerated snapshot.
-    """
-    if not isinstance(existing, Mapping):
-        raise RankingBuildError("existing heroes/ranking.json must be a JSON object")
-    missing = [key for key in RANKING_SIBLING_KEYS if key not in existing]
-    if missing:
-        raise RankingBuildError(
-            f"existing heroes/ranking.json is missing {', '.join(missing)}; refusing to overwrite the tier snapshot"
-        )
-    if not isinstance(existing.get("heroes"), list) or not existing["heroes"]:
-        raise RankingBuildError("existing heroes/ranking.json tier snapshot heroes must be a non-empty array")
-    block_rows = rankings.get("heroes")
-    if not isinstance(block_rows, list) or not block_rows:
-        raise RankingBuildError("rankings document has no heroes to merge into the tier snapshot")
-    merged_rows: dict[int, dict[str, Any]] = {}
-    order: list[int] = []
-    for index, row in enumerate(existing["heroes"], start=1):
-        if not isinstance(row, dict):
-            raise RankingBuildError(f"existing heroes/ranking.json heroes[{index}] must be an object")
-        hero_id = _positive_int(row.get("id"), f"existing heroes[{index}].id")
-        if hero_id in merged_rows:
-            raise RankingBuildError(f"existing heroes/ranking.json has duplicate hero id {hero_id}")
-        merged_rows[hero_id] = dict(row)
-        order.append(hero_id)
-    for index, rank in enumerate(block_rows, start=1):
-        if not isinstance(rank, dict):
-            raise RankingBuildError(f"rankings heroes[{index}] must be an object")
-        hero_id = _positive_int(rank.get("heroId"), f"rankings heroes[{index}].heroId")
-        target = merged_rows.get(hero_id)
-        if target is None:
-            raise RankingBuildError(
-                f"rankings heroes[{index}] references hero id {hero_id} missing from the tier snapshot"
-            )
-        for field in MERGED_RANKING_FIELDS:
-            if field in rank:
-                target[field] = rank[field]
-    merged = dict(existing)
-    merged["heroes"] = [merged_rows[hero_id] for hero_id in order]
-    block = {key: value for key, value in rankings.items() if key != "heroes"}
-    block["schemaVersion"] = 2
-    merged["rankings"] = block
-    generated_at = rankings.get("generatedAt")
-    if isinstance(generated_at, str) and len(generated_at) >= 10:
-        stamp = generated_at[:10]
-        current = merged.get("updated")
-        merged["updated"] = stamp if not (isinstance(current, str) and current > stamp) else current
-    return merged
-
 
 def write_merged_ranking_atomic(path: Path, rankings: Mapping[str, Any], expected_ids: Sequence[int]) -> None:
     """Validate the rankings doc, merge it into the existing file, write atomically."""
@@ -505,17 +342,6 @@ def write_merged_ranking_atomic(path: Path, rankings: Mapping[str, Any], expecte
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise RankingBuildError(f"cannot read existing tier snapshot {path}: {exc}") from exc
     _atomic_write_json(path, merge_ranking_document(existing, rankings))
-
-
-def _load_input(path: Path) -> tuple[Mapping[str, Any], ...]:
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RankingBuildError(f"cannot read source JSON {path}: {exc}") from exc
-    pages = payload if isinstance(payload, list) else [payload]
-    if any(not isinstance(page, dict) for page in pages):
-        raise RankingBuildError("source JSON must be one response object or an array of response objects")
-    return tuple(pages)
 
 
 def run(

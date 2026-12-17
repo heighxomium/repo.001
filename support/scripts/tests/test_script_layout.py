@@ -55,9 +55,53 @@ MANUAL_STEPS = (
 LIBRARIES = (
     "datasets.rone_client",
     "datasets.rone_assets",
+    # build_academy_assets.py's family modules (Batch 5): config/constants, the three
+    # pure-projector groups, the payload sources and the pipeline stages.
+    "datasets.academy_config",
+    "datasets.academy_equipment_projectors",
+    "datasets.academy_hero_projectors",
+    "datasets.academy_reference_projectors",
+    "datasets.academy_sources",
+    "datasets.academy_stages",
+    # build_hero_enrichment.py's family modules (Batch 5): config/constants, the pure
+    # projections, the payload sources and the writing stages.
+    "datasets.enrichment_config",
+    "datasets.enrichment_projections",
+    "datasets.enrichment_stages",
+    "datasets.image_bytes",
+    "datasets.image_config",
+    "datasets.image_download",
+    "datasets.image_sources",
+    "datasets.image_targets",
+    "datasets.image_verification",
+    "datasets.ranking_calc",
+    "datasets.ranking_merge",
+    "security.hardening_apk",
     "delivery.private_dataset_contract",
+    "delivery.dataset_plan",
+    "delivery.dataset_publish_core",
+    "delivery.dataset_publisher",
+    "delivery.dataset_upload",
+    "probes.delivery_probe_config",
+    "probes.delivery_probe_endpoint",
+    "probes.delivery_probe_live",
+    "probes.storage_probe_access",
+    "probes.storage_probe_http",
+    "probes.storage_probe_publisher",
+    "probes.storage_probe_staging",
     "delivery.private_dataset_staging",
     "legacy.mirror_release_assets",
+    # validate_assets.py's check families, split by contract (Batch 5): each runs its
+    # module body as an import side effect, in the step's declared order.
+    "validation.asset_check_state",
+    "validation.check_academy",
+    "validation.check_catalog",
+    "validation.check_dataset_manifest",
+    "validation.check_guides",
+    "validation.check_patches",
+    "validation.check_presentation",
+    "validation.check_ranking",
+    "validation.check_relations",
 )
 
 

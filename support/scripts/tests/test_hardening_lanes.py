@@ -354,6 +354,65 @@ class VerifyApkTests(unittest.TestCase):
         broken = make_apk(self.root / "broken.apk", entries=("AndroidManifest.xml",))
         self.assertEqual(self.verify_quietly(broken), 1)
 
+    def test_apk_with_json_dataset_fails(self):
+        entries = (*hardening.APK_REQUIRED_ENTRIES, "assets/catalog/heroes.json", "assets/heroes/portraits/1.webp")
+        apk = make_apk(self.root / "leak.apk", entries=entries)
+        checks, failures = hardening.verify_apk(apk, None, None)
+        check = next(item for item in checks if item.name == "no bundled datasets")
+        self.assertEqual(check.status, "fail")
+        self.assertIn("assets/catalog/heroes.json", check.detail)
+        self.assertTrue(any("no bundled datasets" in failure for failure in failures))
+
+    def test_apk_manifest_listing_json_dataset_fails(self):
+        apk = self.root / "stale_manifest.apk"
+        with zipfile.ZipFile(apk, "w") as archive:
+            for entry in hardening.APK_REQUIRED_ENTRIES:
+                if entry == "assets/integrity/bundled.sha256":
+                    archive.writestr(entry, "00" * 32 + "  catalog/heroes.json\n")
+                else:
+                    archive.writestr(entry, b"stub")
+        checks, failures = hardening.verify_apk(apk, None, None)
+        check = next(item for item in checks if item.name == "no bundled datasets")
+        self.assertEqual(check.status, "fail")
+        self.assertIn("catalog/heroes.json", check.detail)
+        self.assertTrue(any("no bundled datasets" in failure for failure in failures))
+
+    def test_clean_apk_with_webp_and_filtered_manifest_passes(self):
+        apk = self.root / "clean.apk"
+        with zipfile.ZipFile(apk, "w") as archive:
+            for entry in (*hardening.APK_REQUIRED_ENTRIES, "assets/heroes/portraits/1.webp"):
+                if entry == "assets/integrity/bundled.sha256":
+                    archive.writestr(
+                        entry,
+                        "# sha256  path - non-dataset packaged assets\n"
+                        + ("11" * 32)
+                        + "  heroes/portraits/1.webp\n",
+                    )
+                else:
+                    archive.writestr(entry, b"stub")
+        checks, failures = hardening.verify_apk(apk, None, None)
+        check = next(item for item in checks if item.name == "no bundled datasets")
+        self.assertEqual(check.status, "pass")
+        self.assertEqual(failures, [])
+
+    def test_aab_no_bundled_datasets(self):
+        apk = make_apk(self.root / "app.apk")
+        clean_aab = self.root / "clean.aab"
+        with zipfile.ZipFile(clean_aab, "w") as archive:
+            archive.writestr("base/assets/heroes/portraits/1.webp", b"webp")
+            archive.writestr("base/assets/integrity/bundled.sha256", ("22" * 32) + "  heroes/portraits/1.webp\n")
+        self.assertEqual(self.verify_quietly(apk, aab=clean_aab), 0)
+
+        leaky_aab = self.root / "leak.aab"
+        with zipfile.ZipFile(leaky_aab, "w") as archive:
+            archive.writestr("base/assets/guides/roam/meta.json", b"{}")
+        self.assertEqual(self.verify_quietly(apk, aab=leaky_aab), 1)
+
+        feature_leaky_aab = self.root / "feature_leak.aab"
+        with zipfile.ZipFile(feature_leaky_aab, "w") as archive:
+            archive.writestr("feature_data/assets/catalog/heroes.json", b"{}")
+        self.assertEqual(self.verify_quietly(apk, aab=feature_leaky_aab), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

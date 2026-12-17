@@ -24,6 +24,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.mlbb.plus.BuildConfig
 import com.mlbb.plus.Diag
+import com.mlbb.plus.ui.model.DatasetStore
+import com.mlbb.plus.ui.model.DatasetUpdateRunner
 import com.mlbb.plus.ui.model.GameDataRepositories
 import com.mlbb.plus.ui.model.GameDataRepository
 import com.mlbb.plus.ui.model.GameDataSnapshotGate
@@ -33,7 +35,9 @@ import com.mlbb.plus.ui.model.access.newGoogleNonce
 import com.mlbb.plus.ui.navigation.permitsProtectedContent
 import com.mlbb.plus.ui.viewmodel.AppViewModel
 import com.mlbb.plus.ui.viewmodel.AppViewModelFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Platform entry point: lifecycle, the launch-time integrity gate and the overlay-service intent.
@@ -85,14 +89,52 @@ class MainActivity : ComponentActivity() {
         // Collect the one merged access value here: the composition needs the current state, and
         // this screen is the only place that may trigger the repository load. Loading is deferred
         // to the first approved state, so a locked launch never reads a single dataset file.
+        // In release builds (no bundled JSON datasets), an approved launch with no installed
+        // generation starts the private dataset download automatically and drops the in-memory
+        // snapshot whenever access locks again.
         lifecycleScope.launch {
+            var autoSyncStarted = false
             runtime.uiAccess.collect { state ->
                 val approved = state.permitsProtectedContent
                 snapshotGate.setUnlocked(approved)
                 if (approved) {
-                    // Parsing and index building move off the frame thread (P2.04); the state
-                    // refresh that follows the load is what re-validates the saved playstyle
-                    // (P2.03), so it stays ordered behind it.
+                    val needsFirstRunCheck =
+                        !gameDataRepository.snapshot.isLoaded && !DatasetStore.allowBundledFallback
+                    val installed = if (needsFirstRunCheck) {
+                        withContext(Dispatchers.IO) {
+                            DatasetStore.hasInstalledGeneration(this@MainActivity)
+                        }
+                    } else {
+                        true
+                    }
+                    if (!installed) {
+                        if (!autoSyncStarted) {
+                            autoSyncStarted = true
+                            DatasetUpdateRunner.start(this@MainActivity)
+                        }
+                    } else {
+                        // Parsing and index building move off the frame thread (P2.04); the state
+                        // refresh that follows the load is what re-validates the saved playstyle
+                        // (P2.03), so it stays ordered behind it.
+                        gameDataRepository.loadOffMainThread(this@MainActivity)
+                        appViewModel.refreshDataState()
+                    }
+                } else {
+                    autoSyncStarted = false
+                    gameDataRepository.invalidate()
+                    appViewModel.refreshDataState()
+                }
+            }
+        }
+        // Reload automatically once a download finishes installing while approved, so a first-run
+        // player never has to restart the app to see the newly downloaded generation.
+        lifecycleScope.launch {
+            var lastSucceeded = DatasetUpdateRunner.state.value.succeeded
+            DatasetUpdateRunner.state.collect { state ->
+                val newlySucceeded = state.succeeded && !lastSucceeded
+                lastSucceeded = state.succeeded
+                if (newlySucceeded && runtime.isApprovedNow()) {
+                    gameDataRepository.invalidate()
                     gameDataRepository.loadOffMainThread(this@MainActivity)
                     appViewModel.refreshDataState()
                 }

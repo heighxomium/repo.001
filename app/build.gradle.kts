@@ -2,6 +2,14 @@ import java.io.File
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.Certificate
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 
 plugins {
   alias(libs.plugins.android.application)
@@ -128,6 +136,7 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       isDebuggable = false
+      buildConfigField("boolean", "ALLOW_BUNDLED_DATASET_FALLBACK", "false")
       externalNativeBuild {
         cmake {
           arguments += sentinelArgs("com.mlbb.plus")
@@ -146,6 +155,7 @@ android {
     debug {
       isMinifyEnabled = false
       isShrinkResources = false
+      buildConfigField("boolean", "ALLOW_BUNDLED_DATASET_FALLBACK", "true")
       applicationIdSuffix = ".debug"
       versionNameSuffix = "-debug"
       externalNativeBuild {
@@ -227,6 +237,27 @@ android {
     includeInApk = false
     includeInBundle = true
   }
+
+  // Confidential dataset policy (support/docs/main/hardening.md): keep app/src/main/assets intact
+  // in Git for validation, publishing, and JVM tests, route full assets only to debug/unit-test
+  // builds, and feed release APK/AAB builds through prepareReleaseAssets (zero JSON records).
+  sourceSets {
+    getByName("main").assets.directories.clear()
+    getByName("debug").assets.directories.add("src/main/assets")
+  }
+}
+
+val prepareReleaseAssets = tasks.register<PrepareReleaseAssetsTask>("prepareReleaseAssets") {
+  sourceDir.set(layout.projectDirectory.dir("src/main/assets"))
+}
+
+androidComponents {
+  onVariants(selector().withBuildType("release")) { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(
+      prepareReleaseAssets,
+      PrepareReleaseAssetsTask::outputDir
+    )
+  }
 }
 
 dependencies {
@@ -304,4 +335,55 @@ fun testKeyFingerprint(keystore: File, password: String): String {
         .joinToString("") { byte: Byte -> "%02X".format(byte) }
     }
   }.getOrDefault("")
+}
+
+@CacheableTask
+abstract class PrepareReleaseAssetsTask : DefaultTask() {
+  @get:InputDirectory
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val sourceDir: DirectoryProperty
+
+  @get:OutputDirectory
+  abstract val outputDir: DirectoryProperty
+
+  @TaskAction
+  fun run() {
+    val src: File = sourceDir.get().asFile
+    val out: File = outputDir.get().asFile
+    out.deleteRecursively()
+    out.mkdirs()
+
+    val manifestLines = mutableListOf<String>()
+    val files = src.walkTopDown()
+      .filter { file: File -> file.isFile }
+      .sortedBy { file: File -> file.relativeTo(src).invariantSeparatorsPath }
+      .toList()
+
+    files.forEach { file: File ->
+      val rel = file.relativeTo(src).invariantSeparatorsPath
+      // Exclude all structured dataset JSON records and the committed full manifest;
+      // regenerate integrity/bundled.sha256 below for the remaining packaged assets only.
+      if (rel == "integrity/bundled.sha256" || rel.endsWith(".json", ignoreCase = true)) {
+        return@forEach
+      }
+      val bytes = file.readBytes()
+      val dest = File(out, rel)
+      dest.parentFile?.mkdirs()
+      dest.writeBytes(bytes)
+      val sha256 = MessageDigest.getInstance("SHA-256")
+        .digest(bytes)
+        .joinToString("") { byte: Byte -> "%02X".format(byte) }
+      manifestLines.add("$sha256  $rel")
+    }
+
+    val manifest = File(out, "integrity/bundled.sha256")
+    manifest.parentFile?.mkdirs()
+    manifest.writeText(
+      buildString {
+        append("# sha256  path - non-dataset packaged assets (JSON datasets delivered privately)\n")
+        manifestLines.forEach { line: String -> append(line).append('\n') }
+      },
+      Charsets.UTF_8
+    )
+  }
 }

@@ -1,9 +1,11 @@
 package com.mlbb.plus.ui.model
 
 import android.content.Context
+import com.mlbb.plus.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -32,7 +34,25 @@ object DatasetStore {
     private const val MAX_FILE_BYTES = 8 * 1024 * 1024
     private val sourceCacheLock = Any()
     @Volatile private var sourceCacheGeneration: String? = null
+    @Volatile private var sourceCacheFallback: Boolean = BuildConfig.ALLOW_BUNDLED_DATASET_FALLBACK
     private val usableOverrides = mutableMapOf<String, Boolean>()
+
+    /**
+     * False in release builds (confidential dataset policy): never fall back to bundled APK JSON
+     * assets when no complete generation has been downloaded. True in debug/unit-test builds so
+     * local development and Robolectric suites keep reading fixtures from `src/main/assets`.
+     */
+    @Volatile
+    internal var allowBundledFallback: Boolean = BuildConfig.ALLOW_BUNDLED_DATASET_FALLBACK
+
+    internal fun setAllowBundledFallbackForTest(enabled: Boolean) {
+        synchronized(sourceCacheLock) {
+            allowBundledFallback = enabled
+            sourceCacheFallback = enabled
+            usableOverrides.clear()
+        }
+        statusCache.clear()
+    }
 
     /** Cache stamp for a bundled asset: the APK cannot change while the process lives. */
     private const val BUNDLED_STAMP = -1L
@@ -101,10 +121,21 @@ object DatasetStore {
     /** Membership test for the manifest; keeps per-file lookups off a freshly built set. */
     private val allPathsSet: Set<String> = allPaths.toSet()
 
-    /** Read an installed dataset override, falling back to the immutable APK asset. [path] is an assets/-relative file path. */
+    /** True when a complete downloaded generation directory is currently active on disk. */
+    fun hasInstalledGeneration(context: Context): Boolean =
+        activeGeneration(File(context.filesDir, DIRECTORY)) != null
+
+    /**
+     * Read an installed dataset generation file. Falls back to the APK asset only when
+     * [allowBundledFallback] is true (debug/unit-test builds); release builds fail closed.
+     */
     fun open(context: Context, path: String): InputStream {
         val override = usableOverrideFile(context, path)
-        return if (override != null) override.inputStream() else context.assets.open(path)
+        if (override != null) return override.inputStream()
+        if (!allowBundledFallback) {
+            throw FileNotFoundException("Dataset '$path' is not installed and bundled fallback is disabled.")
+        }
+        return context.assets.open(path)
     }
 
     /**
@@ -122,17 +153,20 @@ object DatasetStore {
      * not changed, so rows are cached behind a source stamp instead of being re-parsed. Only the
      * nine primary files are read; the sidecars carry no version or date of their own.
      */
-    fun versionStatuses(context: Context): List<DatasetVersionStatus> = files.map { group ->
-        val primary = group.paths.first()
-        val override = usableOverrideFile(context, primary)
-        val stamp = override?.let { (it.lastModified() shl 2) xor it.length() } ?: BUNDLED_STAMP
-        val cached = statusCache[primary]
-        if (cached != null && cached.source == override?.absolutePath && cached.stamp == stamp) {
-            cached.status
-        } else {
-            val status = readVersionStatus(context, group, primary, override)
-            statusCache[primary] = CachedStatus(override?.absolutePath, stamp, status)
-            status
+    fun versionStatuses(context: Context): List<DatasetVersionStatus> {
+        if (!allowBundledFallback && !hasInstalledGeneration(context)) return emptyList()
+        return files.map { group ->
+            val primary = group.paths.first()
+            val override = usableOverrideFile(context, primary)
+            val stamp = override?.let { (it.lastModified() shl 2) xor it.length() } ?: BUNDLED_STAMP
+            val cached = statusCache[primary]
+            if (cached != null && cached.source == override?.absolutePath && cached.stamp == stamp) {
+                cached.status
+            } else {
+                val status = readVersionStatus(context, group, primary, override)
+                statusCache[primary] = CachedStatus(override?.absolutePath, stamp, status)
+                status
+            }
         }
     }
 
@@ -540,14 +574,16 @@ object DatasetStore {
         val generation = activeGeneration(root) ?: return null
         val groupPaths = files.firstOrNull { path in it.paths }?.paths ?: return null
         val generationDir = File(root, generation)
+        val fallback = allowBundledFallback
         val usable = synchronized(sourceCacheLock) {
-            if (sourceCacheGeneration != generation) {
+            if (sourceCacheGeneration != generation || sourceCacheFallback != fallback) {
                 sourceCacheGeneration = generation
+                sourceCacheFallback = fallback
                 usableOverrides.clear()
             }
             groupPaths.all { candidate ->
                 usableOverrides.getOrPut(candidate) {
-                    pathUsableAgainstBundled(context, generationDir, candidate)
+                    pathUsableAgainstBundled(context, generationDir, candidate, fallback)
                 }
             }
         }
@@ -555,16 +591,22 @@ object DatasetStore {
         return File(generationDir, path).takeIf { it.isFile }
     }
 
-    private fun pathUsableAgainstBundled(context: Context, generationDir: File, path: String): Boolean {
+    private fun pathUsableAgainstBundled(
+        context: Context,
+        generationDir: File,
+        path: String,
+        checkAgainstBundled: Boolean
+    ): Boolean {
         val overrideFile = File(generationDir, path)
         if (!overrideFile.isFile) return false
+        val overrideDate = runCatching {
+            overrideFile.bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
+        }.getOrDefault("").toLocalDateOrNull() ?: return false
+        if (!checkAgainstBundled) return true
         val bundledDate = runCatching {
             context.assets.open(path).bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
         }.getOrDefault("").toLocalDateOrNull()
-        val overrideDate = runCatching {
-            overrideFile.bufferedReader().use { datasetUpdated(JSONObject(it.readText())) }
-        }.getOrDefault("").toLocalDateOrNull()
-        return bundledDate != null && overrideDate != null && !overrideDate.isBefore(bundledDate)
+        return bundledDate != null && !overrideDate.isBefore(bundledDate)
     }
 
     private fun activeGeneration(root: File): String? {

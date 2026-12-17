@@ -213,6 +213,66 @@ def _pinned_signer_cert() -> Check:
     )
 
 
+def _check_no_bundled_datasets(
+    archive: zipfile.ZipFile,
+    prefix: str | None,
+    manifest_entry: str,
+    check_name: str,
+) -> Check:
+    """Fail if a release archive packages any confidential JSON dataset file or manifest entry."""
+    # Match any module's assets/ segment in AABs (prefix=None), or exact prefix in APKs.
+    json_entries = sorted(
+        name for name in archive.namelist()
+        if (
+            (prefix is None and "assets" in name.split("/")[:-1])
+            or (prefix is not None and name.startswith(prefix))
+        )
+        and name.lower().endswith(".json")
+    )
+    if json_entries:
+        sample = ", ".join(json_entries[:5])
+        suffix = f" (+{len(json_entries) - 5} more)" if len(json_entries) > 5 else ""
+        return Check(check_name, "fail", f"found {len(json_entries)} JSON dataset file(s): {sample}{suffix}")
+
+    manifest_json: list[str] = []
+    if manifest_entry in archive.namelist():
+        raw = archive.read(manifest_entry).decode("utf-8", errors="replace")
+        for line in raw.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "  " not in stripped:
+                continue
+            _digest, rel_path = stripped.split("  ", 1)
+            if rel_path.strip().lower().endswith(".json"):
+                manifest_json.append(rel_path.strip())
+    if manifest_json:
+        manifest_json.sort()
+        sample = ", ".join(manifest_json[:5])
+        suffix = f" (+{len(manifest_json) - 5} more)" if len(manifest_json) > 5 else ""
+        return Check(
+            check_name,
+            "fail",
+            f"{manifest_entry} still lists {len(manifest_json)} JSON dataset file(s): {sample}{suffix}",
+        )
+
+    scope = prefix if prefix is not None else "*/assets/"
+    return Check(check_name, "pass", f"no .json dataset entries under {scope} or in {manifest_entry}")
+
+
+def verify_aab_no_bundled_datasets(aab: Path) -> Check:
+    """Verify a release AAB packages no confidential JSON dataset files in any module's assets/."""
+    if not aab.is_file():
+        return Check("aab no bundled datasets", "fail", f"{aab} does not exist")
+    if not zipfile.is_zipfile(aab):
+        return Check("aab no bundled datasets", "fail", f"{aab} is not a zip/AAB file")
+    with zipfile.ZipFile(aab) as archive:
+        return _check_no_bundled_datasets(
+            archive,
+            None,
+            "base/assets/integrity/bundled.sha256",
+            "aab no bundled datasets",
+        )
+
+
 def verify_apk(
     apk: Path,
     mapping: Path | None,
@@ -235,6 +295,12 @@ def verify_apk(
 
     with zipfile.ZipFile(apk) as archive:
         names = set(archive.namelist())
+        dataset_check = _check_no_bundled_datasets(
+            archive,
+            "assets/",
+            "assets/integrity/bundled.sha256",
+            "no bundled datasets",
+        )
     missing = [entry for entry in APK_REQUIRED_ENTRIES if entry not in names]
     checks.append(
         Check(
@@ -245,6 +311,7 @@ def verify_apk(
             else "AndroidManifest.xml, classes.dex, resources.arsc, both sentinels and the asset manifest present",
         )
     )
+    checks.append(dataset_check)
 
     if mapping is None:
         checks.append(Check("r8 mapping", "skip", "no --mapping given; R8 renaming not verified"))
@@ -334,12 +401,13 @@ def list_lanes(as_json: bool = False) -> int:
 # The release build the pipeline produces, and the artifacts that describe it. The script's
 # job is to verify what was just built, so these are the paths a bare run uses.
 DEFAULT_APK_GLOB = "app/build/outputs/apk/release/*.apk"
+DEFAULT_AAB_GLOB = "app/build/outputs/bundle/release/*.aab"
 DEFAULT_MAPPING = "app/build/outputs/mapping/release/mapping.txt"
 DEFAULT_REPORT = "build/hardening/report.json"
 
 
 def run() -> int:
-    """Verify the release APK the build produced; 0 all checks passed, 1 any failed.
+    """Verify the release APK (and AAB, when present) the build produced; 0 all passed, 1 any failed.
 
     The signer pin joins the gate when ``EXPECTED_CERT_SHA256`` is in the build environment,
     which is exactly when the app was pinned and the check can mean something.
@@ -348,9 +416,11 @@ def run() -> int:
     if not apks:
         print(f"FAIL: no release APK at {DEFAULT_APK_GLOB}; build one first.", file=sys.stderr)
         return 1
+    aabs = sorted(ROOT.glob(DEFAULT_AAB_GLOB))
     mapping = ROOT / DEFAULT_MAPPING
     return verify(
         apks[-1],
+        aab=aabs[-1] if aabs else None,
         mapping=mapping if mapping.is_file() else None,
         report=ROOT / DEFAULT_REPORT,
         require_signer_pin=bool(os.environ.get("EXPECTED_CERT_SHA256", "").strip()),
@@ -360,14 +430,20 @@ def run() -> int:
 def verify(
     apk: Path,
     *,
+    aab: Path | None = None,
     mapping: Path | None = None,
     report: Path | None = None,
     require_signer_pin: bool = False,
     apkanalyzer: str | None = None,
 ) -> int:
-    """Inspect a built APK; 0 all checks passed, 1 any check failed."""
+    """Inspect a built APK (and optional AAB); 0 all checks passed, 1 any check failed."""
     tool = _find_apkanalyzer(apkanalyzer)
     checks, failures = verify_apk(apk, mapping, tool, require_pin=require_signer_pin)
+    if aab is not None:
+        aab_check = verify_aab_no_bundled_datasets(aab)
+        checks.append(aab_check)
+        if aab_check.status == "fail":
+            failures.append(f"{aab_check.name}: {aab_check.detail}")
     document = build_report(apk, checks, failures)
     if report is not None:
         write_report(report, document)

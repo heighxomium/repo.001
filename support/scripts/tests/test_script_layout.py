@@ -76,6 +76,7 @@ LIBRARIES = (
     "datasets.image_verification",
     "datasets.ranking_calc",
     "datasets.ranking_merge",
+    "security.hardening_apk",
     "delivery.private_dataset_contract",
     "delivery.dataset_plan",
     "delivery.dataset_publish_core",

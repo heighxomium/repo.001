@@ -189,7 +189,7 @@ internal fun SkillsCard(hero: Hero, onOpenDataStatus: () -> Unit = {}) {
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
             SectionHeader(
-                title = "SKILLS",
+                title = stringResource(R.string.hero_section_skills),
                 subtitle = hero.skillPriorityLabels.takeIf { it.isNotEmpty() }?.joinToString(" › ")?.let { "Priority $it" },
                 modifier = Modifier.weight(1f)
             )

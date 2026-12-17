@@ -150,7 +150,7 @@ internal fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
     if (groups.isEmpty()) return
     AppCard(modifier = Modifier.testTag("item_boot_enchantments_card")) {
         SectionHeader(
-            title = "BOOT ENCHANTMENTS",
+            title = stringResource(R.string.item_section_boot_enchantments),
             subtitle = stringResource(R.string.item_boot_enchantments_subtitle)
         )
         groups.forEach { group ->

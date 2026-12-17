@@ -55,6 +55,7 @@ import com.mlbb.plus.ui.model.ItemBuildTree
 import com.mlbb.plus.ui.model.groupBuildUsesByLane
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
+import java.util.Locale
 
 private enum class ItemDetailTab(@StringRes val labelRes: Int) {
     OVERVIEW(R.string.item_tab_overview),
@@ -279,7 +280,7 @@ fun ItemDetailScreen(
 
                                 if (item.statsDetailed.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "STATS")
+                                        SectionHeader(title = stringResource(R.string.item_section_stats))
                                         item.statsDetailed.forEach { stat ->
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -300,7 +301,7 @@ fun ItemDetailScreen(
                                     }
                                 } else if (item.stats.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "STATS")
+                                        SectionHeader(title = stringResource(R.string.item_section_stats))
                                         item.stats.forEach { line ->
                                             Text(
                                                 text = "• $line",
@@ -313,7 +314,7 @@ fun ItemDetailScreen(
 
                                 if (item.description.isNotBlank()) {
                                     AppCard {
-                                        SectionHeader(title = "OVERVIEW")
+                                        SectionHeader(title = stringResource(R.string.item_section_overview))
                                         Text(
                                             text = item.description,
                                             style = MaterialTheme.typography.bodyMedium,
@@ -324,7 +325,7 @@ fun ItemDetailScreen(
 
                                 if (!item.passiveDescription.isNullOrBlank()) {
                                     AppCard {
-                                        SectionHeader(title = item.passiveName?.takeIf { it.isNotBlank() }?.uppercase() ?: "UNIQUE PASSIVE")
+                                        SectionHeader(title = item.passiveName?.takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT) ?: stringResource(R.string.item_section_unique_passive))
                                         Text(
                                             text = item.passiveDescription,
                                             style = MaterialTheme.typography.bodyMedium,
@@ -335,7 +336,7 @@ fun ItemDetailScreen(
 
                                 if (!item.activeDescription.isNullOrBlank()) {
                                     AppCard {
-                                        SectionHeader(title = item.activeName?.takeIf { it.isNotBlank() }?.uppercase() ?: "ACTIVE SKILL")
+                                        SectionHeader(title = item.activeName?.takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT) ?: stringResource(R.string.item_section_active_skill))
                                         Text(
                                             text = item.activeDescription,
                                             style = MaterialTheme.typography.bodyMedium,
@@ -353,7 +354,7 @@ fun ItemDetailScreen(
                                 val academyType = academyEntry?.typeName?.takeIf { it.isNotBlank() }
                                 if (showAcademyStats || showAcademyPassives || academyType != null) {
                                     AppCard {
-                                        SectionHeader(title = "EQUIPMENT DATA")
+                                        SectionHeader(title = stringResource(R.string.item_section_equipment_data))
                                         // The Academy table's provider credit moved to Settings →
                                         // Data status & troubleshooting; this opens it.
                                         if (academy.catalogue.attribution.isNotBlank()) {
@@ -414,7 +415,7 @@ fun ItemDetailScreen(
 
                                 if (relatedItems.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "RELATED ITEMS")
+                                        SectionHeader(title = stringResource(R.string.item_section_related))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                             items(relatedItems, key = { it.id }, contentType = { "item_tile" }) { rel ->
                                                 LinkedItemTile(item = rel, onClick = { onItemClick(rel) })
@@ -435,7 +436,7 @@ fun ItemDetailScreen(
                             } else {
                                 AppCard(modifier = Modifier.testTag("item_build_path_card")) {
                                     SectionHeader(
-                                        title = "BUILD PATH",
+                                        title = stringResource(R.string.item_section_build_path),
                                         subtitle = if (item.buildComponents.isNotEmpty()) {
                                             "Live upgrade graph • tap a component to open it"
                                         } else {
@@ -459,7 +460,7 @@ fun ItemDetailScreen(
 
                                 if (buildsIntoItems.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "BUILDS INTO")
+                                        SectionHeader(title = stringResource(R.string.item_section_builds_into))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                             items(buildsIntoItems, key = { it.id }, contentType = { "item_tile" }) { target ->
                                                 LinkedItemTile(item = target, onClick = { onItemClick(target) })
@@ -482,7 +483,7 @@ fun ItemDetailScreen(
                                 // What the measured builds say about this item as a whole, before the per-lane bands.
                                 AppCard(modifier = Modifier.testTag("item_usage_summary")) {
                                     SectionHeader(
-                                        title = "MEASURED USAGE",
+                                        title = stringResource(R.string.item_section_measured_usage),
                                         subtitle = stringResource(R.string.item_usage_subtitle)
                                     )
                                     LabelValueRow(
@@ -511,7 +512,7 @@ fun ItemDetailScreen(
                                     val laneAverage = laneRates.takeIf { it.isNotEmpty() }?.average()?.toFloat()
                                     AppCard {
                                         SectionHeader(
-                                            title = "BUILT BY • ${lane.uppercase()}",
+                                            title = stringResource(R.string.item_section_built_by, lane.uppercase(Locale.ROOT)),
                                             subtitle = listOfNotNull(
                                                 "${summaries.size} hero${if (summaries.size == 1) "" else "es"}",
                                                 "${laneBuilds.size} build${if (laneBuilds.size == 1) "" else "s"}",
@@ -549,7 +550,7 @@ fun ItemDetailScreen(
                                 )
                             } else {
                                 AppCard {
-                                    SectionHeader(title = "HERO SYNERGIES")
+                                    SectionHeader(title = stringResource(R.string.item_section_hero_synergies))
                                     if (synergyHeroes.isEmpty()) {
                                         Text(
                                             text = stringResource(R.string.item_no_synergy),
@@ -566,7 +567,7 @@ fun ItemDetailScreen(
                                 }
 
                                 AppCard {
-                                    SectionHeader(title = "EFFECTIVE AGAINST")
+                                    SectionHeader(title = stringResource(R.string.item_section_effective_against))
                                     if (matchupHeroes.isEmpty()) {
                                         Text(
                                             text = stringResource(R.string.item_no_matchups),
@@ -584,7 +585,7 @@ fun ItemDetailScreen(
 
                                 if (badMatchupHeroes.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "BAD AGAINST HEROES")
+                                        SectionHeader(title = stringResource(R.string.item_section_bad_against_heroes))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                             items(badMatchupHeroes, key = { it.id }, contentType = { "hero_tile" }) { hero ->
                                                 LinkedHeroTile(hero = hero, onClick = { onHeroClick(hero) })
@@ -595,7 +596,7 @@ fun ItemDetailScreen(
 
                                 if (goodAgainstItems.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "GOOD AGAINST ITEMS")
+                                        SectionHeader(title = stringResource(R.string.item_section_good_against_items))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                             items(goodAgainstItems, key = { it.id }, contentType = { "item_tile" }) { linked ->
                                                 LinkedItemTile(item = linked, onClick = { onItemClick(linked) })
@@ -606,7 +607,7 @@ fun ItemDetailScreen(
 
                                 if (badAgainstItems.isNotEmpty()) {
                                     AppCard {
-                                        SectionHeader(title = "BAD AGAINST ITEMS")
+                                        SectionHeader(title = stringResource(R.string.item_section_bad_against_items))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                             items(badAgainstItems, key = { it.id }, contentType = { "item_tile" }) { linked ->
                                                 LinkedItemTile(item = linked, onClick = { onItemClick(linked) })

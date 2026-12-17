@@ -59,6 +59,7 @@ import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import java.util.Locale
 
 private enum class HeroDetailTab(@StringRes val labelRes: Int) {
     OVERVIEW(R.string.hero_tab_overview),
@@ -287,7 +288,7 @@ fun HeroDetailScreen(
                                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
                                     ) {
                                         SectionHeader(
-                                            title = "HERO LORE",
+                                            title = stringResource(R.string.hero_section_lore),
                                             modifier = Modifier.weight(1f)
                                         )
                                         AppIcon(
@@ -325,7 +326,7 @@ fun HeroDetailScreen(
 
                             if (hero.specialty.isNotEmpty()) {
                                 AppCard {
-                                    SectionHeader(title = "SPECIALTY")
+                                    SectionHeader(title = stringResource(R.string.hero_section_specialty))
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                                         verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
@@ -339,7 +340,7 @@ fun HeroDetailScreen(
 
                             if (hero.combos.isNotEmpty()) {
                                 AppCard {
-                                    SectionHeader(title = "COMBOS")
+                                    SectionHeader(title = stringResource(R.string.hero_section_combos))
                                     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
                                         hero.combos.forEach { combo ->
                                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
@@ -373,7 +374,7 @@ fun HeroDetailScreen(
                                 )
                             } else {
                                 AppCard(modifier = Modifier.testTag("hero_meta_standing")) {
-                                    SectionHeader(title = "META STANDING")
+                                    SectionHeader(title = stringResource(R.string.hero_section_meta_standing))
                                     // The meters below are provider data, so the card carries the pointer
                                     // to the credit. It used to print the provider, the rank scope, the
                                     // trailing window and the snapshot date here; those now live in
@@ -468,7 +469,7 @@ fun HeroDetailScreen(
                                 }
                                 byLane.forEach { (lane, builds) ->
                                     SectionHeader(
-                                        title = "POPULAR BUILDS • $lane".uppercase(),
+                                        title = stringResource(R.string.hero_section_popular_builds, lane.uppercase(Locale.ROOT)),
                                         subtitle = stringResource(
                                             if (builds.size == 1) R.string.hero_builds_subtitle_one
                                             else R.string.hero_builds_subtitle,
@@ -507,7 +508,7 @@ fun HeroDetailScreen(
                             if (hero.durationWinRate.isNotEmpty()) {
                                 AppCard {
                                     SectionHeader(
-                                        title = "WIN RATE BY MATCH LENGTH",
+                                        title = stringResource(R.string.hero_section_win_rate_by_length),
                                         subtitle = listOfNotNull(
                                             hero.durationLane.takeIf { it.isNotBlank() },
                                             hero.durationTotalWinRate?.let { "overall ${percentText(it)}" }
@@ -522,7 +523,7 @@ fun HeroDetailScreen(
                                     // Each recommendation is joined to the Academy spell table by name for its
                                     // published description; the name badge alone is shown when the table lacks it.
                                     val spells = hero.recommendedSpells.map { it to reference.spell(it) }
-                                    SectionHeader(title = "RECOMMENDED SPELLS")
+                                    SectionHeader(title = stringResource(R.string.hero_section_recommended_spells))
                                     Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
                                         spells.forEach { (name, spell) ->
                                             Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
@@ -572,7 +573,7 @@ fun HeroDetailScreen(
                             if (emblem.emblem.isNotBlank() || emblemRole != null || talents.isNotEmpty()) {
                                 AppCard {
                                     SectionHeader(
-                                        title = "EMBLEM & TALENTS",
+                                        title = stringResource(R.string.hero_section_emblem_talents),
                                         subtitle = listOfNotNull(
                                             emblem.emblem.takeIf { it.isNotBlank() },
                                             emblemRole?.name?.takeIf { it != emblem.emblem }
@@ -654,7 +655,7 @@ fun HeroDetailScreen(
                             }
 
                             if (coreBuild.isNotEmpty()) {
-                                SectionHeader(title = "CORE BUILD")
+                                SectionHeader(title = stringResource(R.string.hero_section_core_build))
                                 Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
                                     coreBuild.forEach { build ->
                                         val item = itemsById[build.itemId]

@@ -42,6 +42,7 @@ import com.mlbb.plus.Diagnostics
 import com.mlbb.plus.R
 import com.mlbb.plus.security.IntegrityReport
 import com.mlbb.plus.ui.BackgroundStartSettings
+import com.mlbb.plus.ui.OemFamily
 import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppTopBar
@@ -315,22 +316,16 @@ internal fun FloatingGuideSetupScreen(
             onOpenSystemSettings = onOpenSystemSettings
         )
         AutostartCard(onOpen = {
-            val screen = BackgroundStartSettings.resolveAutostart(context)
-            runCatching { permissionLauncher.launch(screen.intent) }
-                .onFailure {
-                    // Exotic OEM builds can throw on start; the app-info page is a system,
-                    // always-exported screen and never fails.
-                    runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
-                }
+            BackgroundStartSettings.launchAutostart(context) { intent ->
+                permissionLauncher.launch(intent)
+            }
         })
         BackgroundStartCard(
             allowed = batteryUnrestricted,
             onOpen = {
-                val screen = BackgroundStartSettings.resolveBackgroundStart(context)
-                runCatching { permissionLauncher.launch(screen.intent) }
-                    .onFailure {
-                        runCatching { context.startActivity(BackgroundStartSettings.appDetailsIntent(context)) }
-                    }
+                BackgroundStartSettings.launchBackgroundStart(context) { intent ->
+                    permissionLauncher.launch(intent)
+                }
             }
         )
         AppButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
@@ -413,6 +408,7 @@ internal fun OverlayPermissionCard(overlayGranted: Boolean, onOpenSystemSettings
 @Composable
 internal fun AutostartCard(onOpen: () -> Unit) {
     val ext = AppTheme.colors
+    val oemFamily = remember { BackgroundStartSettings.detectedOemFamily() }
     AppCard(modifier = Modifier.testTag("settings_autostart_card")) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -450,7 +446,7 @@ internal fun AutostartCard(onOpen: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.settings_autostart_steps),
+            text = stringResource(autostartStepsRes(oemFamily)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -461,6 +457,7 @@ internal fun AutostartCard(onOpen: () -> Unit) {
 @Composable
 internal fun BackgroundStartCard(allowed: Boolean, onOpen: () -> Unit) {
     val ext = AppTheme.colors
+    val oemFamily = remember { BackgroundStartSettings.detectedOemFamily() }
     AppCard(modifier = Modifier.testTag("settings_background_start_card")) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -506,11 +503,31 @@ internal fun BackgroundStartCard(allowed: Boolean, onOpen: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.settings_battery_steps),
+            text = stringResource(batteryStepsRes(oemFamily)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+private fun autostartStepsRes(family: OemFamily?): Int = when (family) {
+    OemFamily.XIAOMI -> R.string.settings_autostart_steps_xiaomi
+    OemFamily.OPLUS -> R.string.settings_autostart_steps_oplus
+    OemFamily.VIVO -> R.string.settings_autostart_steps_vivo
+    OemFamily.HUAWEI, OemFamily.HONOR -> R.string.settings_autostart_steps_huawei_honor
+    OemFamily.TRANSSION -> R.string.settings_autostart_steps_transsion
+    OemFamily.ASUS -> R.string.settings_autostart_steps_asus
+    else -> R.string.settings_autostart_steps
+}
+
+private fun batteryStepsRes(family: OemFamily?): Int = when (family) {
+    OemFamily.XIAOMI -> R.string.settings_battery_steps_xiaomi
+    OemFamily.SAMSUNG -> R.string.settings_battery_steps_samsung
+    OemFamily.OPLUS -> R.string.settings_battery_steps_oplus
+    OemFamily.VIVO -> R.string.settings_battery_steps_vivo
+    OemFamily.HUAWEI, OemFamily.HONOR -> R.string.settings_battery_steps_huawei_honor
+    OemFamily.TRANSSION -> R.string.settings_battery_steps_transsion
+    else -> R.string.settings_battery_steps
 }
 
 /**

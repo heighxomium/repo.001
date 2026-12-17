@@ -1,10 +1,14 @@
 package com.mlbb.plus.ui
 
 import android.app.Application
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,12 +18,10 @@ import org.robolectric.annotation.Config
 /**
  * app/src/test/java/com/mlbb/plus/ui/BackgroundStartSettingsTest.kt
  *
- * The two background-permission deep-link chains — autostart (vendor auto-launch
- * screens) and background start (vendor background-activity/battery screens, then
- * Android's battery-optimization list) — both ending at the app's details page as the
- * terminal fallback. Every probe is an explicit component checked with
- * PackageManager.resolveActivity; the resolve predicate is a lambda here, so the chains
- * are tested without emulating vendor packages.
+ * Tests for the two background-permission deep-link chains — autostart (vendor
+ * auto-launch screens) and background start (vendor background-activity/battery screens,
+ * then Android's battery-optimization list) — including device-first ordering, launchability
+ * guards (exported / enabled / permission), and runtime launch cascade down to App info.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -27,32 +29,190 @@ class BackgroundStartSettingsTest {
 
     private val app: Application get() = ApplicationProvider.getApplicationContext()
 
+    private fun probeKey(intent: Intent): String = listOf(
+        intent.component?.flattenToString().orEmpty(),
+        intent.action.orEmpty(),
+        intent.`package`.orEmpty(),
+        intent.dataString.orEmpty()
+    ).joinToString("|")
+
     @Test
-    fun autostartProbesAreExplicitComponentsAndDistinct() {
+    fun autostartProbesAreTargetedAndDistinct() {
         val intents = BackgroundStartSettings.autostartIntents()
         assertTrue("probe list must not be empty", intents.isNotEmpty())
         intents.forEach { intent ->
-            assertTrue("every probe must target an explicit component", intent.component != null)
+            assertTrue(
+                "every probe must target an explicit component or action",
+                intent.component != null || intent.action != null
+            )
         }
         assertEquals(
-            "probe components must be distinct",
+            "probe targets must be distinct",
             intents.size,
-            intents.map { it.component?.flattenToString() }.distinct().size
+            intents.map(::probeKey).distinct().size
         )
     }
 
     @Test
-    fun backgroundStartProbesAreExplicitComponentsAndDistinct() {
+    fun backgroundStartProbesAreTargetedAndDistinct() {
         val intents = BackgroundStartSettings.backgroundStartIntents()
         assertTrue("probe list must not be empty", intents.isNotEmpty())
         intents.forEach { intent ->
-            assertTrue("every probe must target an explicit component", intent.component != null)
+            assertTrue(
+                "every probe must target an explicit component or action",
+                intent.component != null || intent.action != null
+            )
         }
         assertEquals(
-            "probe components must be distinct",
+            "probe targets must be distinct",
             intents.size,
-            intents.map { it.component?.flattenToString() }.distinct().size
+            intents.map(::probeKey).distinct().size
         )
+    }
+
+    @Test
+    fun detectedOemFamilyCoversMajorBrandsAndSubBrands() {
+        assertEquals(OemFamily.XIAOMI, BackgroundStartSettings.detectedOemFamily("Xiaomi", "Redmi"))
+        assertEquals(OemFamily.XIAOMI, BackgroundStartSettings.detectedOemFamily("Xiaomi", "POCO"))
+        assertEquals(OemFamily.XIAOMI, BackgroundStartSettings.detectedOemFamily("blackshark", "blackshark"))
+        assertEquals(OemFamily.OPLUS, BackgroundStartSettings.detectedOemFamily("OPPO", "realme"))
+        assertEquals(OemFamily.OPLUS, BackgroundStartSettings.detectedOemFamily("OnePlus", "OnePlus"))
+        assertEquals(OemFamily.VIVO, BackgroundStartSettings.detectedOemFamily("vivo", "iQOO"))
+        assertEquals(OemFamily.HONOR, BackgroundStartSettings.detectedOemFamily("HONOR", "HONOR"))
+        assertEquals(OemFamily.HUAWEI, BackgroundStartSettings.detectedOemFamily("HUAWEI", "HUAWEI"))
+        assertEquals(OemFamily.SAMSUNG, BackgroundStartSettings.detectedOemFamily("samsung", "samsung"))
+        assertEquals(OemFamily.TRANSSION, BackgroundStartSettings.detectedOemFamily("TECNO", "TECNO"))
+        assertEquals(OemFamily.TRANSSION, BackgroundStartSettings.detectedOemFamily("Infinix", "Infinix"))
+        assertEquals(OemFamily.TRANSSION, BackgroundStartSettings.detectedOemFamily("itel", "itel"))
+        assertEquals(OemFamily.ASUS, BackgroundStartSettings.detectedOemFamily("asus", "asus"))
+        assertEquals(OemFamily.MEIZU, BackgroundStartSettings.detectedOemFamily("Meizu", "Meizu"))
+        assertEquals(OemFamily.NOKIA, BackgroundStartSettings.detectedOemFamily("HMD Global", "Nokia"))
+        assertEquals(OemFamily.LETV, BackgroundStartSettings.detectedOemFamily("LeEco", "LeTV"))
+        assertNull(BackgroundStartSettings.detectedOemFamily("Google", "google"))
+        assertNull(BackgroundStartSettings.detectedOemFamily("motorola", "motorola"))
+    }
+
+    @Test
+    fun samsungBackgroundProbePrioritizesOfficialNeverSleepingDeeplink() {
+        val intent = BackgroundStartSettings.backgroundStartIntents(
+            context = app,
+            manufacturer = "samsung",
+            brand = "samsung"
+        ).first()
+        assertEquals("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY", intent.action)
+        assertEquals("com.samsung.android.lool", intent.`package`)
+        assertEquals(2, intent.getIntExtra("activity_type", -1))
+    }
+
+    @Test
+    fun oplusAutostartProbePrioritizesOplusAndColorOsScreens() {
+        val first = BackgroundStartSettings.autostartIntents(
+            manufacturer = "realme",
+            brand = "realme"
+        ).first()
+        assertEquals("com.oplus.battery", first.component?.packageName)
+        assertEquals("com.oplus.startupapp.view.StartupAppListActivity", first.component?.className)
+    }
+
+    @Test
+    fun honorAutostartPrioritizesHuaweiSystemManagerFallback() {
+        val first = BackgroundStartSettings.autostartIntents(
+            manufacturer = "HONOR",
+            brand = "HONOR"
+        ).first()
+        assertEquals("com.huawei.systemmanager", first.component?.packageName)
+        assertEquals(
+            "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            first.component?.className
+        )
+    }
+
+    @Test
+    fun miuiBatteryProbeTargetsHiddenAppsConfigWithPackageExtras() {
+        val intent = BackgroundStartSettings.backgroundStartIntents(
+            context = app,
+            manufacturer = "Xiaomi",
+            brand = "POCO"
+        ).first()
+        assertEquals("com.miui.powerkeeper", intent.component?.packageName)
+        assertEquals(
+            "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
+            intent.component?.className
+        )
+        assertEquals(app.packageName, intent.getStringExtra("package_name"))
+        assertEquals(
+            app.applicationInfo.loadLabel(app.packageManager).toString(),
+            intent.getStringExtra("package_label")
+        )
+    }
+
+    @Test
+    fun isActivityInfoLaunchableEnforcesExportedEnabledAndPermissionGates() {
+        val base = {
+            ActivityInfo().apply {
+                enabled = true
+                exported = true
+                permission = null
+                applicationInfo = ApplicationInfo().apply { enabled = true }
+            }
+        }
+        assertTrue(BackgroundStartSettings.isActivityInfoLaunchable(base()) { false })
+        assertFalse(BackgroundStartSettings.isActivityInfoLaunchable(null) { true })
+        assertFalse(
+            BackgroundStartSettings.isActivityInfoLaunchable(base().apply { exported = false }) { true }
+        )
+        assertFalse(
+            BackgroundStartSettings.isActivityInfoLaunchable(base().apply { enabled = false }) { true }
+        )
+        assertFalse(
+            BackgroundStartSettings.isActivityInfoLaunchable(
+                base().apply { applicationInfo = ApplicationInfo().apply { enabled = false } }
+            ) { true }
+        )
+        assertFalse(
+            BackgroundStartSettings.isActivityInfoLaunchable(
+                base().apply { permission = "oplus.permission.OPLUS_COMPONENT_SAFE" }
+            ) { false }
+        )
+        assertTrue(
+            BackgroundStartSettings.isActivityInfoLaunchable(
+                base().apply { permission = "com.example.GRANTED_PERMISSION" }
+            ) { perm -> perm == "com.example.GRANTED_PERMISSION" }
+        )
+    }
+
+    @Test
+    fun launchFirstCascadesPastBlockedOemScreensBeforeAppDetails() {
+        val firstOem = BackgroundStartScreen(
+            Intent().setClassName("com.oplus.battery", "com.oplus.startupapp.view.StartupAppListActivity"),
+            isOemAutostartScreen = true
+        )
+        val secondOem = BackgroundStartScreen(
+            Intent().setClassName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+            isOemAutostartScreen = true
+        )
+        val batteryList = BackgroundStartScreen(
+            BackgroundStartSettings.batteryOptimizationListIntent(),
+            isOemAutostartScreen = false
+        )
+        val appDetails = BackgroundStartScreen(
+            BackgroundStartSettings.appDetailsIntent(app),
+            isOemAutostartScreen = false
+        )
+        val attempted = mutableListOf<Intent>()
+        val launched = BackgroundStartSettings.launchFirst(
+            listOf(firstOem, secondOem, batteryList, appDetails)
+        ) { intent ->
+            attempted += intent
+            if (intent.component == firstOem.intent.component) {
+                throw SecurityException("blocked by OEM permission")
+            }
+            if (intent.component == secondOem.intent.component) {
+                throw IllegalStateException("activity unavailable")
+            }
+        }
+        assertEquals(batteryList, launched)
+        assertEquals(listOf(firstOem.intent, secondOem.intent, batteryList.intent), attempted)
     }
 
     @Test

@@ -71,7 +71,7 @@ app/
         Diagnostics.kt          the bounded clipboard blob a bug report is made of (version, device,
                                 integrity verdict, download log, last crash)
         components/             AppComponents, UiKit, LaneIcon (shared lane emblem + key normalization),
-        screens/                Home (+ HomeSections, HomeBriefingSection, HomeExploreSection, HomeTimelineSection), Heroes, HeroDetail, Items, ItemDetail, PatchNotes (+ PatchNotesFormatting, PatchNotesSections), Settings, AccessGate (+ AccessGateSections),
+        screens/                Home (+ HomeSections, HomeBriefingSection, HomeExploreSection, HomeTimelineSection), Heroes, HeroDetail, Items, ItemDetail, PatchNotes (+ PatchNotesFormatting, PatchNotesSections, PatchNotesMetaSections), Settings, AccessGate (+ AccessGateSections),
                                 DatasetUpdateCard, SecuritySection, KnowledgeBase, AssetImage, AcademyComponents,
                                 HeroTierBadge; each large screen keeps a sibling `<Feature>Sections.kt` holding its
                                 feature-private rows, tiles, cards and sheets

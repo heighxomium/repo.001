@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.width
 import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.GuideType
 import com.mlbb.plus.ui.model.Hero
+import com.mlbb.plus.ui.model.HeroSkill
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.model.PatchData
 import com.mlbb.plus.ui.model.PatchHeroChange
@@ -33,8 +34,13 @@ class PatchNotesScreenInputsTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun rendersInjectedPatchAndResolvesHeroAndItemActionsFromProvidedIndexes() {
-        val hero = Hero(id = 991, name = "Injected Hero")
+    fun rendersInjectedPatchAndResolvesHeroItemMetaAndSkillActions() {
+        val hero = Hero(
+            id = 991,
+            name = "Injected Hero",
+            lane = "Gold Lane",
+            skills = listOf(HeroSkill(name = "Popol's Surprise", type = "Skill 3", skillId = 9430))
+        )
         val item = Item(id = 992, name = "Injected Item")
         val metaHero = Hero(id = 993, name = "Injected meta hero", lane = "Mid Lane", isMeta = true)
         val guide = GuideFile(
@@ -50,7 +56,13 @@ class PatchNotesScreenInputsTest {
                 title = "Injected patch title",
                 summary = "Injected patch summary",
                 heroChanges = listOf(
-                    PatchHeroChange(heroId = hero.id, heroName = hero.name, type = "buff", changes = listOf("Injected hero change"))
+                    PatchHeroChange(
+                        heroId = hero.id,
+                        heroName = hero.name,
+                        type = "buff",
+                        changes = listOf("Damage: 100 -> 120"),
+                        skillsAffected = listOf("Ultimate: Popol's Surprise")
+                    )
                 ),
                 itemChanges = listOf(
                     PatchItemChange(itemId = item.id, itemName = item.name, type = "nerf", changes = listOf("Injected item change"))
@@ -75,26 +87,85 @@ class PatchNotesScreenInputsTest {
         }
 
         composeRule.onNodeWithText("Updated fixture date • Patch 9.8.7").assertExists()
-        // Cards start expanded behind their 48dp expand rows, so the notes open complete.
         composeRule.onNodeWithText("Injected patch summary").assertExists()
-        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_hero_991"))
-        composeRule.onNodeWithText("Injected hero change", substring = true).assertExists()
+        composeRule.onNodeWithText("At a Glance").assertExists()
 
-        // The header row is the toggle: tapping the title collapses the card's body.
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_hero_991"))
+        composeRule.onNodeWithText("Damage: 100 → 120").assertExists()
+        composeRule.onNodeWithText("Popol's Surprise").assertExists()
+
+        // The header row toggles the card body.
         composeRule.onNodeWithText("Injected Hero").performClick()
-        composeRule.onNodeWithText("Injected hero change", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Damage: 100 → 120").assertDoesNotExist()
 
         // Navigation lives on the header's inspect chip, visible in either state.
         composeRule.onNodeWithTag("patch_hero_991_inspect").performClick()
         composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_item_992"))
         composeRule.onNodeWithTag("patch_item_992_inspect").performClick()
 
-        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasText("Mid Lane: Injected meta hero"))
-        composeRule.onNodeWithText("Mid Lane: Injected meta hero").assertExists()
+        // Meta heroes by lane renders tappable hero portrait pills.
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_meta_hero_993"))
+        composeRule.onNodeWithText("Mid Lane").assertExists()
+        composeRule.onNodeWithTag("patch_meta_hero_993").performClick()
+
         composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasText("Roam: 1 types • patch 9.8.7-build"))
         composeRule.onNodeWithText("Roam: 1 types • patch 9.8.7-build").assertExists()
-        assertEquals(listOf(hero.id), clickedHeroes)
+
+        assertEquals(listOf(hero.id, metaHero.id), clickedHeroes)
         assertEquals(listOf(item.id), clickedItems)
+    }
+
+    @Test
+    fun supportsBulkToggleFilterChipsQuickJumpAutoExpandAndEmptyState() {
+        val h1 = Hero(id = 1, name = "Alpha")
+        val h2 = Hero(id = 2, name = "Beta")
+        val h3 = Hero(id = 3, name = "Gamma")
+        val notes = PatchNotesFile(
+            updated = "2026-11-11",
+            originalServer = PatchData(
+                version = "2.2.23",
+                season = "Season 42",
+                heroChanges = listOf(
+                    PatchHeroChange(heroId = 1, heroName = "Alpha", type = "buff", changes = listOf("Alpha change")),
+                    PatchHeroChange(heroId = 2, heroName = "Beta", type = "nerf", changes = listOf("Beta change")),
+                    PatchHeroChange(heroId = 3, heroName = "Gamma", type = "buff", changes = listOf("Gamma change"))
+                )
+            ),
+            nov01OriginalEvent = listOf("Event note only")
+        )
+
+        composeRule.setContent {
+            MLBBPlusTheme {
+                PatchNotesScreen(
+                    notes = notes,
+                    heroesById = mapOf(1 to h1, 2 to h2, 3 to h3),
+                    itemsById = emptyMap(),
+                    liveHeroes = emptyList(),
+                    guides = emptyMap()
+                )
+            }
+        }
+
+        // Bulk collapse hides hero bodies; quick-jump portrait auto-expands the target card.
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_bulk_toggle"))
+        composeRule.onNodeWithTag("patch_bulk_toggle").performClick()
+        composeRule.onNodeWithText("Expand all").assertExists()
+        composeRule.onNodeWithText("Alpha change").assertDoesNotExist()
+
+        // Filter to NERF only, then tap Alpha quick-jump portrait to clear filter & expand Alpha.
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_filter_nerf"))
+        composeRule.onNodeWithTag("patch_filter_nerf").performClick()
+        composeRule.onNodeWithTag("patch_hero_1").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_jump_CURRENT:hero:1"))
+        composeRule.onNodeWithTag("patch_jump_CURRENT:hero:1").performClick()
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_hero_1"))
+        composeRule.onNodeWithText("Alpha change").assertExists()
+
+        // Event-only tab renders clean empty state when no hero/item balance rows exist.
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_tab_nov01"))
+        composeRule.onNodeWithTag("patch_tab_nov01").performClick()
+        composeRule.onNodeWithText("No hero or item balance changes listed for this tab.").assertExists()
     }
 
     @Test
@@ -143,7 +214,6 @@ class PatchNotesScreenInputsTest {
         val title = composeRule.onNodeWithText("Freya", useUnmergedTree = true).getBoundsInRoot()
         val inspect = composeRule.onNodeWithTag("patch_hero_12_inspect").getBoundsInRoot()
 
-        // Accounts for 3 dp accent bar + 48 dp portrait + 18 dp chevron on a 360 dp phone.
         assertTrue(
             "Expected hero title (${title.width}) to span at least 55% of card (${card.width})",
             title.width >= card.width * 0.55f

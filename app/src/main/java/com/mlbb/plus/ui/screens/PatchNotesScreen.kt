@@ -3,6 +3,7 @@ package com.mlbb.plus.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,10 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.SectionHeader
 import com.mlbb.plus.ui.components.screenBackground
@@ -39,6 +41,8 @@ import com.mlbb.plus.ui.model.PatchNotesFile
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
+import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun PatchNotesScreen(
@@ -105,17 +109,94 @@ private fun PatchNotesContent(
     val data = tab.data
     val tabPrefix = tab.id.uppercase(Locale.ROOT)
 
-    // Hoisted tab-scoped collapsed card keys: empty by default so every card opens expanded.
     val collapsedSaver = remember {
         listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })
     }
     var collapsedKeys by rememberSaveable(tab.id, stateSaver = collapsedSaver) { mutableStateOf(emptySet()) }
+    var requestedFilterId by rememberSaveable(tab.id) { mutableStateOf(PATCH_FILTER_ALL) }
+    val activeFilterId = if (state.filterBuckets.any { it.id == requestedFilterId }) requestedFilterId else PATCH_FILTER_ALL
+    val activeToken = state.filterBuckets.firstOrNull { it.id == activeFilterId }?.token
+
+    val visibleHeroes = remember(state.heroCards, activeToken) {
+        if (activeToken == null) state.heroCards else state.heroCards.filter { activeToken in it.tokens }
+    }
+    val visibleItems = remember(state.itemCards, activeToken) {
+        if (activeToken == null) state.itemCards else state.itemCards.filter { activeToken in it.tokens }
+    }
+
     val toggleKey: (String) -> Unit = remember(tab.id) {
         { key ->
             collapsedKeys = if (key in collapsedKeys) collapsedKeys - key else collapsedKeys + key
         }
     }
+
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val showTabs = tabs.size > 1
+    val showAtAGlance = state.quickJumpGroups.isNotEmpty()
+    val showHighlightsOnly = !showAtAGlance && state.highlights.isNotEmpty()
+    val showFilterChips = state.filterBuckets.size > 2
+    val hasNoEntityChanges = state.heroCards.isEmpty() && state.itemCards.isEmpty()
+    val filterMatchedNothing = !hasNoEntityChanges && visibleHeroes.isEmpty() && visibleItems.isEmpty()
+
+    val itemKeyOrder = remember(
+        showTabs, tab.isEventOnly, state.summaryKey, state.warningBody,
+        showAtAGlance, showHighlightsOnly, showFilterChips, hasNoEntityChanges,
+        filterMatchedNothing, visibleHeroes, visibleItems, tabPrefix
+    ) {
+        buildList {
+            if (showTabs) add("tabs")
+            if (tab.isEventOnly) add("$tabPrefix:event")
+            add(state.summaryKey)
+            if (state.warningBody.isNotBlank()) add("$tabPrefix:warning")
+            if (showAtAGlance) add("$tabPrefix:glance")
+            if (showHighlightsOnly) add("$tabPrefix:highlights")
+            if (showFilterChips) add("$tabPrefix:filters")
+            if (hasNoEntityChanges) add("$tabPrefix:empty")
+            if (filterMatchedNothing) add("$tabPrefix:filter-empty")
+            if (visibleHeroes.isNotEmpty()) {
+                add("$tabPrefix:hero-header")
+                visibleHeroes.forEach { add(it.key) }
+            }
+            if (visibleItems.isNotEmpty()) {
+                add("$tabPrefix:item-header")
+                visibleItems.forEach { add(it.key) }
+            }
+        }
+    }
+
+    val unfilteredKeyOrder = remember(
+        showTabs, tab.isEventOnly, state.summaryKey, state.warningBody,
+        showAtAGlance, showHighlightsOnly, showFilterChips, state.heroCards, state.itemCards, tabPrefix
+    ) {
+        buildList {
+            if (showTabs) add("tabs")
+            if (tab.isEventOnly) add("$tabPrefix:event")
+            add(state.summaryKey)
+            if (state.warningBody.isNotBlank()) add("$tabPrefix:warning")
+            if (showAtAGlance) add("$tabPrefix:glance")
+            if (showHighlightsOnly) add("$tabPrefix:highlights")
+            if (showFilterChips) add("$tabPrefix:filters")
+            if (state.heroCards.isNotEmpty()) {
+                add("$tabPrefix:hero-header")
+                state.heroCards.forEach { add(it.key) }
+            }
+            if (state.itemCards.isNotEmpty()) {
+                add("$tabPrefix:item-header")
+                state.itemCards.forEach { add(it.key) }
+            }
+        }
+    }
+
+    val jumpToKey: (String) -> Unit = { targetKey ->
+        collapsedKeys = collapsedKeys - targetKey
+        val clearingFilter = activeFilterId != PATCH_FILTER_ALL && targetKey !in itemKeyOrder
+        if (clearingFilter) requestedFilterId = PATCH_FILTER_ALL
+        val targetIndex = (if (clearingFilter) unfilteredKeyOrder else itemKeyOrder).indexOf(targetKey)
+        if (targetIndex >= 0) {
+            scope.launch { listState.animateScrollToItem(targetIndex) }
+        }
+    }
 
     val noDetailsText = stringResource(R.string.patch_no_additional_details)
     val defaultSummaryText = stringResource(R.string.patch_default_summary)
@@ -124,6 +205,7 @@ private fun PatchNotesContent(
     val heroFallbackText = stringResource(R.string.patch_fallback_hero)
     val itemFallbackText = stringResource(R.string.patch_fallback_item)
     val noticeLabel = stringResource(R.string.patch_badge_notice)
+    val contentMod = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
 
     LazyColumn(
         state = listState,
@@ -132,14 +214,10 @@ private fun PatchNotesContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
     ) {
-        if (tabs.size > 1) {
+        if (showTabs) {
             item(key = "tabs", contentType = "tabs") {
-                Column(modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()) {
-                    PatchTabRow(
-                        tabs = tabs,
-                        selectedTab = tab,
-                        onSelect = { requestedTabId = it.id }
-                    )
+                Column(modifier = contentMod) {
+                    PatchTabRow(tabs = tabs, selectedTab = tab, onSelect = { requestedTabId = it.id })
                 }
             }
         }
@@ -151,20 +229,15 @@ private fun PatchNotesContent(
                 val emptyDetails = stringResource(R.string.patch_event_empty_details)
                 val eventBody = buildString {
                     append(liveLine)
-                    if (tab.eventNotes.isNotEmpty()) {
-                        append("\n")
-                        append(tab.eventNotes.joinToString("\n• ", prefix = "• "))
-                    } else {
-                        append("\n")
-                        append(emptyDetails)
-                    }
+                    if (tab.eventNotes.isNotEmpty()) append("\n" + tab.eventNotes.joinToString("\n• ", prefix = "• "))
+                    else append("\n$emptyDetails")
                 }
                 PatchCard(
                     title = stringResource(R.string.patch_card_nov01_event),
                     body = eventBody,
                     expanded = eventKey !in collapsedKeys,
                     onToggle = { toggleKey(eventKey) },
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                    modifier = contentMod
                 )
             }
         }
@@ -175,7 +248,7 @@ private fun PatchNotesContent(
                 body = state.summaryBody.ifBlank { defaultSummaryText },
                 expanded = state.summaryKey !in collapsedKeys,
                 onToggle = { toggleKey(state.summaryKey) },
-                modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                modifier = contentMod
             )
         }
 
@@ -190,12 +263,23 @@ private fun PatchNotesContent(
                     badgeLabel = noticeLabel,
                     badgeColor = AppTheme.colors.warning,
                     badgeIcon = AppIcons.TriangleExclamation,
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                    modifier = contentMod
                 )
             }
         }
 
-        if (state.highlights.isNotEmpty()) {
+        if (showAtAGlance) {
+            item(key = "$tabPrefix:glance", contentType = "glance") {
+                AtAGlanceCard(
+                    groups = state.quickJumpGroups,
+                    heroCount = state.heroCards.size,
+                    itemCount = state.itemCards.size,
+                    highlights = state.highlights,
+                    onJumpToKey = jumpToKey,
+                    modifier = contentMod
+                )
+            }
+        } else if (showHighlightsOnly) {
             val hlKey = "$tabPrefix:highlights"
             item(key = hlKey, contentType = "card") {
                 PatchCard(
@@ -203,91 +287,113 @@ private fun PatchNotesContent(
                     body = state.highlights.joinToString("\n• ", prefix = "• "),
                     expanded = hlKey !in collapsedKeys,
                     onToggle = { toggleKey(hlKey) },
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                    modifier = contentMod
                 )
             }
         }
 
-        if (state.heroCards.isNotEmpty()) {
-            item(key = "$tabPrefix:hero-header", contentType = "header") {
-                SectionHeader(
-                    title = stringResource(R.string.patch_section_hero_changes, state.heroCards.size),
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+        if (showFilterChips) {
+            item(key = "$tabPrefix:filters", contentType = "filters") {
+                PatchFilterChipRow(
+                    buckets = state.filterBuckets,
+                    selectedId = activeFilterId,
+                    onSelect = { requestedFilterId = it },
+                    modifier = contentMod
                 )
             }
-            items(
-                items = state.heroCards,
-                key = { it.key },
-                contentType = { "hero_card" }
-            ) { card ->
-                val ch = card.change
-                val skillsLine = if (ch.skillsAffected.isNotEmpty()) {
-                    stringResource(R.string.patch_skills_label, ch.skillsAffected.joinToString(", "))
-                } else ""
-                val impactLine = if (ch.impact.isNotBlank()) {
-                    stringResource(R.string.patch_impact_label, ch.impact)
-                } else ""
-                val body = buildString {
-                    if (ch.title.isNotBlank() && !ch.title.trim().equals(ch.type.trim(), ignoreCase = true)) {
-                        append("${ch.title}\n")
-                    }
-                    if (ch.changes.isNotEmpty()) {
-                        append(ch.changes.joinToString("\n• ", prefix = "• "))
-                    } else {
-                        append(noDetailsText)
-                    }
-                    if (skillsLine.isNotEmpty()) {
-                        append("\n\n$skillsLine")
-                    }
-                    if (impactLine.isNotEmpty()) {
-                        append("\n$impactLine")
+        }
+
+        if (hasNoEntityChanges) {
+            item(key = "$tabPrefix:empty", contentType = "empty") {
+                PatchEmptyStateCard(message = stringResource(R.string.patch_empty_changes), modifier = contentMod)
+            }
+        } else if (filterMatchedNothing) {
+            item(key = "$tabPrefix:filter-empty", contentType = "empty") {
+                PatchEmptyStateCard(
+                    message = stringResource(R.string.patch_filter_empty),
+                    actionLabel = stringResource(R.string.patch_filter_show_all),
+                    onAction = { requestedFilterId = PATCH_FILTER_ALL },
+                    modifier = contentMod
+                )
+            }
+        }
+
+        if (visibleHeroes.isNotEmpty()) {
+            item(key = "$tabPrefix:hero-header", contentType = "header") {
+                val heroKeys = visibleHeroes.map { it.key }
+                val allCollapsed = heroKeys.all { it in collapsedKeys }
+                Row(
+                    modifier = contentMod,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SectionHeader(title = stringResource(R.string.patch_section_hero_changes, visibleHeroes.size))
+                    if (visibleHeroes.size >= 3) {
+                        AppTextButton(
+                            onClick = {
+                                collapsedKeys = if (allCollapsed) collapsedKeys - heroKeys.toSet() else collapsedKeys + heroKeys.toSet()
+                            },
+                            modifier = Modifier.testTag("patch_bulk_toggle")
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (allCollapsed) R.string.patch_expand_all else R.string.patch_collapse_all
+                                )
+                            )
+                        }
                     }
                 }
+            }
+            items(items = visibleHeroes, key = { it.key }, contentType = { "hero_card" }) { card ->
+                val ch = card.change
                 val known = card.hero
+                val accent = patchTokenColor(card.primaryToken)
+                val showCustomTitle = ch.title.isNotBlank() && !ch.title.trim().equals(ch.type.trim(), ignoreCase = true)
                 PatchCard(
                     title = ch.heroName.ifBlank { heroFallbackText },
                     subtitle = card.metaLine.ifBlank { null },
-                    body = body,
+                    body = "",
                     expanded = card.key !in collapsedKeys,
                     onToggle = { toggleKey(card.key) },
                     badgeLabel = card.typeLabel,
-                    badgeColor = patchTokenColor(card.primaryToken),
+                    badgeColor = accent,
                     secondaryAccentColor = card.secondaryToken?.let { patchTokenColor(it) },
                     badgeIcon = patchTokenIcon(card.primaryToken),
                     portrait = { PatchHeroPortrait(card) },
                     linkHint = if (known != null) inspectHeroText else null,
                     inspectTag = if (known != null) "patch_hero_${ch.heroId}_inspect" else null,
                     onClick = if (known != null) ({ onHeroClick(known.id) }) else null,
-                    modifier = Modifier
-                        .widthIn(max = AppDimens.MaxContentWidth)
-                        .fillMaxWidth()
-                        .testTag("patch_hero_${ch.heroId}")
+                    expandedContent = {
+                        Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
+                            if (card.resolvedSkills.isNotEmpty()) {
+                                AffectedSkillsRow(skills = card.resolvedSkills, accentColor = accent)
+                            }
+                            PatchDiffBulletList(
+                                title = ch.title.takeIf { showCustomTitle },
+                                changes = ch.changes,
+                                impact = ch.impact,
+                                emptyText = noDetailsText
+                            )
+                        }
+                    },
+                    modifier = contentMod.testTag("patch_hero_${ch.heroId}")
                 )
             }
         }
 
-        if (state.itemCards.isNotEmpty()) {
+        if (visibleItems.isNotEmpty()) {
             item(key = "$tabPrefix:item-header", contentType = "header") {
                 SectionHeader(
-                    title = stringResource(R.string.patch_section_item_changes, state.itemCards.size),
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                    title = stringResource(R.string.patch_section_item_changes, visibleItems.size),
+                    modifier = contentMod
                 )
             }
-            items(
-                items = state.itemCards,
-                key = { it.key },
-                contentType = { "item_card" }
-            ) { card ->
+            items(items = visibleItems, key = { it.key }, contentType = { "item_card" }) { card ->
                 val ic = card.change
                 val known = card.item
-                val body = if (ic.changes.isNotEmpty()) {
-                    ic.changes.joinToString("\n• ", prefix = "• ")
-                } else {
-                    noDetailsText
-                }
                 PatchCard(
                     title = ic.itemName.ifBlank { itemFallbackText },
-                    body = body,
+                    body = "",
                     expanded = card.key !in collapsedKeys,
                     onToggle = { toggleKey(card.key) },
                     badgeLabel = card.typeLabel,
@@ -305,10 +411,10 @@ private fun PatchNotesContent(
                     linkHint = if (known != null) inspectItemText else null,
                     inspectTag = if (known != null) "patch_item_${ic.itemId}_inspect" else null,
                     onClick = if (known != null) ({ onItemClick(known.id) }) else null,
-                    modifier = Modifier
-                        .widthIn(max = AppDimens.MaxContentWidth)
-                        .fillMaxWidth()
-                        .testTag("patch_item_${ic.itemId}")
+                    expandedContent = {
+                        PatchDiffBulletList(changes = ic.changes, emptyText = noDetailsText)
+                    },
+                    modifier = contentMod.testTag("patch_item_${ic.itemId}")
                 )
             }
         }
@@ -333,31 +439,24 @@ private fun PatchNotesContent(
                 body = body,
                 expanded = key !in collapsedKeys,
                 onToggle = { toggleKey(key) },
-                modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                modifier = contentMod
             )
         }
 
         if (state.metaLaneGroups.isNotEmpty()) {
-            val metaLaneKey = "$tabPrefix:meta-lane"
-            val metaLaneBody = state.metaLaneGroups.joinToString("\n") { group ->
-                "${group.laneLabel}: " + group.heroes.joinToString(", ") { h ->
-                    if (h.hasLiveStats) "${h.name} ${percentText(h.winRate)}" else h.name
-                }
-            }
-            item(key = metaLaneKey, contentType = "card") {
-                PatchCard(
-                    title = stringResource(R.string.patch_card_meta_by_lane, notes.shortVersion),
-                    body = metaLaneBody,
-                    expanded = metaLaneKey !in collapsedKeys,
-                    onToggle = { toggleKey(metaLaneKey) },
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+            item(key = "$tabPrefix:meta-lane", contentType = "meta_lane") {
+                MetaByLaneCard(
+                    shortVersion = notes.shortVersion,
+                    groups = state.metaLaneGroups,
+                    onHeroClick = onHeroClick,
+                    modifier = contentMod
                 )
             }
         }
 
         if (state.coverageRows.isNotEmpty()) {
             item(key = "$tabPrefix:coverage", contentType = "coverage") {
-                Column(modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()) {
+                Column(modifier = contentMod) {
                     OverlayCoverageCard(shortVersion = notes.shortVersion, rows = state.coverageRows)
                 }
             }
@@ -371,7 +470,7 @@ private fun PatchNotesContent(
                     body = data.roamGuideLink,
                     expanded = roamKey !in collapsedKeys,
                     onToggle = { toggleKey(roamKey) },
-                    modifier = Modifier.widthIn(max = AppDimens.MaxContentWidth).fillMaxWidth()
+                    modifier = contentMod
                 )
             }
         }
@@ -382,10 +481,7 @@ private fun PatchNotesContent(
                     text = state.footerLines.joinToString("\n"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .widthIn(max = AppDimens.MaxContentWidth)
-                        .fillMaxWidth()
-                        .padding(top = AppDimens.Space4)
+                    modifier = contentMod.padding(top = AppDimens.Space4)
                 )
             }
         }

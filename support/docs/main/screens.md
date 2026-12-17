@@ -154,7 +154,14 @@ Header: icon, name, price, category, tier; when measured builds contain the item
 
 ## 6. Patch Notes
 
-Header "Patch Notes" with the version and server summary; badges for Original / Advanced server and "Testing Only". Tabs `CURRENT` (Original Server) and `ADVANCED`. Sections: Highlights, `HERO CHANGES (n)` and `ITEM CHANGES (n)` (rows link to the hero/item; "• META" when `isMeta`), Battlefield, System, Equipment Changes, Meta Notes, **Meta heroes by lane** (live heroes with `isMeta`), Overlay guide coverage, Roam Guide. Data: `patches/latest.json`. Every `PatchCard` sits behind a full-width 48 dp expand row (`TouchTargetMin` height: title, change badge, chevron with Expand/Collapse state); cards start expanded so the notes open complete, and collapsing is saved per tab-scoped key. Hero/item navigation is the header's **Tap to inspect…** chip (`patch_hero_<id>_inspect` / `patch_item_<id>_inspect`), not the whole card, so inspecting never fights the toggle. Scroll restoration is the column's saveable `rememberScrollState`, unchanged.
+Header "Patch Notes" with a concise subtitle (`Patch <ver> • <season> • <Mon D>` when season is set, avoiding narrow-phone clipping). Data-driven tabs built by `PatchTabDescriptor` (`CURRENT`, `ADVANCED`, and event-only tabs when populated). Inside a `LazyColumn` (`rememberLazyListState()`, stable keys, `contentType`, hoisted tab-scoped `collapsedKeys`):
+
+- **At a Glance** quick-jump card (`AtAGlanceCard`): groups changed heroes by primary `PatchToken` plus changed items with status-ringed `36–38 dp` portraits (tapping clears active filter, auto-expands the target card, and smoothly scrolls to it), keeping non-entity bullet highlights underneath.
+- Dynamic **filter chip row** (`PatchFilterChipRow`): shows only non-empty buckets with counts, tab-scoped via `rememberSaveable`, with empty-match clear recovery.
+- `HERO CHANGES (n)` header adds an O(1) **Collapse all / Expand all** toggle when `>= 3` hero cards are shown.
+- Expandable **`PatchCard`** rows carry a `3 dp` `drawBehind` left accent bar (split vertically for compound types such as `BUFF+NERF`), `48 dp` portrait (`HeroImage` + decorative `LaneIcon` micro-badge; `PatchItemPortrait` chaining `item.image` → `items/portraits/{id}.webp` → `icons/equipment/{id}.webp` → initial tile), full-width title + `tnum` meta line beside the chevron, wrapping `FlowRow` status badge + **Tap to inspect…** chip (`patch_hero_<id>_inspect` / `patch_item_<id>_inspect`), affected-skill icon pills (3-tier resolver: explicit `skillIds` → normalized skill name → unambiguous slot type; `AssetIcon` shown only when bundled art exists), `tnum` `old → new` diff bullets, and quiet `Impact` callout.
+- **Meta heroes by lane** (`MetaByLaneCard`): `20 dp` `LaneIcon` + lane heading + `LazyRow` of tappable hero portrait pills with live win rates (`patch_meta_hero_<id>`).
+- **Overlay guide coverage** (`OverlayCoverageCard`): `LaneIcon` + `weight(1f)` summary beside trailing `CURRENT` / `OLDER THAN <ver>` badge; empty-state card when a tab carries no hero/item balance rows. Data: `patches/latest.json`.
 
 ## 7. Settings
 

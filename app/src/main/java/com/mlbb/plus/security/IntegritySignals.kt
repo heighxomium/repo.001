@@ -7,6 +7,7 @@ import android.os.Debug
 import com.mlbb.plus.BuildConfig
 import java.io.File
 import java.security.MessageDigest
+import java.util.Locale
 
 /**
  * Runtime (RASP) signals that do not need a third-party library: the signing
@@ -46,7 +47,7 @@ object IntegritySignals {
     }.getOrDefault("")
 
     fun sha256Hex(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02X".format(it) }
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02X".format(Locale.ROOT, it) }
 
     /**
      * True when the *installed* manifest carries `android:debuggable="true"`.

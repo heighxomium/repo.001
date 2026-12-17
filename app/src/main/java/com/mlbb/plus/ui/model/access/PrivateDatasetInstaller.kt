@@ -11,9 +11,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import java.io.File
-import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.Locale
 
 /** What one private-dataset update did. */
 internal sealed interface InstallOutcome {
@@ -282,7 +282,7 @@ internal class PrivateDatasetInstaller(
             target.delete()
             return false
         }
-        val hex = digest.digest().joinToString("") { "%02x".format(it) }
+        val hex = digest.digest().joinToString("") { "%02x".format(Locale.ROOT, it) }
         if (hex != entry.sha256) {
             target.delete()
             return false

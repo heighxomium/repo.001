@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.model.access
 
 import org.json.JSONObject
 import java.security.MessageDigest
+import java.util.Locale
 
 /**
  * The client's copy of the private dataset contract, schema 1.
@@ -75,7 +76,7 @@ internal object PrivateDatasetContract {
     }
 
     fun sha256Hex(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(Locale.ROOT, it) }
 
     /** Builds a Storage object name only from values the contract has already validated. */
     fun objectNameForFile(generation: String, path: String): String =

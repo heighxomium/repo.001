@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.model.access
 
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Locale
 
 /**
  * The nonce half of Google sign-in: the value this device sends to Google, and the value it keeps.
@@ -30,4 +31,4 @@ internal fun newGoogleNonce(random: SecureRandom = SecureRandom()): String {
 internal fun googleNonceHash(nonce: String): String =
     MessageDigest.getInstance("SHA-256").digest(nonce.toByteArray(Charsets.UTF_8)).toHex()
 
-private fun ByteArray.toHex(): String = joinToString("") { byte -> "%02x".format(byte) }
+private fun ByteArray.toHex(): String = joinToString("") { byte -> "%02x".format(Locale.ROOT, byte) }

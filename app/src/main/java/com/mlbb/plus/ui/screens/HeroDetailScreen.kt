@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -443,7 +444,7 @@ fun HeroDetailScreen(
                                 if (hero.trendDays.isNotEmpty()) {
                                     AppCard {
                                         SectionHeader(
-                                            title = "7-DAY TREND",
+                                            title = stringResource(R.string.hero_trend_title),
                                             subtitle = stringResource(R.string.hero_trend_subtitle)
                                         )
                                         TrendChart(days = hero.trendDays)
@@ -470,9 +471,9 @@ fun HeroDetailScreen(
                                 byLane.forEach { (lane, builds) ->
                                     SectionHeader(
                                         title = stringResource(R.string.hero_section_popular_builds, lane.uppercase(Locale.ROOT)),
-                                        subtitle = stringResource(
-                                            if (builds.size == 1) R.string.hero_builds_subtitle_one
-                                            else R.string.hero_builds_subtitle,
+                                        subtitle = pluralStringResource(
+                                            R.plurals.hero_builds_subtitle,
+                                            builds.size,
                                             builds.size
                                         )
                                     )

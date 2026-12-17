@@ -98,21 +98,25 @@ def bundle() -> Path:
     if not ENTRY.is_file():
         raise DeployError(f"missing function source: {ENTRY.relative_to(ROOT)}")
     BUNDLE.parent.mkdir(parents=True, exist_ok=True)
-    result = subprocess.run(
-        [
-            esbuild(),
-            str(ENTRY),
-            "--bundle",
-            "--format=esm",
-            "--target=es2022",
-            "--platform=neutral",
-            f"--outfile={BUNDLE.with_suffix('.bundle.js')}",
-        ],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            [
+                esbuild(),
+                str(ENTRY),
+                "--bundle",
+                "--format=esm",
+                "--target=es2022",
+                "--platform=neutral",
+                f"--outfile={BUNDLE.with_suffix('.bundle.js')}",
+            ],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise DeployError("esbuild timed out after 60s") from error
     if result.returncode != 0:
         detail = (result.stdout + result.stderr).strip().splitlines()
         raise DeployError("esbuild failed: " + (detail[-1] if detail else "unknown error"))

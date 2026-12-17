@@ -177,6 +177,15 @@ class PublishSafetyTests(unittest.TestCase):
         step = step if following == -1 else step[:following]
         self.assertIn("if: ${{ inputs.task == 'publish-rollback' }}", step)
 
+    def test_every_job_sets_timeout_minutes(self):
+        for job in ("edge-tests", "function-drift", *LIVE_JOBS.keys(), "publish", "retention"):
+            with self.subTest(job=job):
+                self.assertIn("timeout-minutes:", job_block(job))
+
+    def test_setup_python_uses_one_major_version(self):
+        versions = set(re.findall(r"actions/setup-python@(\S+)", workflow_text()))
+        self.assertEqual(versions, {"v7"})
+
 
 if __name__ == "__main__":
     unittest.main()

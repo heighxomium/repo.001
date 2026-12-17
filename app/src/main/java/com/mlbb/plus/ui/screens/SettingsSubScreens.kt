@@ -566,6 +566,9 @@ private fun DiagnosticsCard(verdict: String?) {
 private fun copyDiagnostics(context: Context, verdict: String?) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     clipboard.setPrimaryClip(
-        ClipData.newPlainText("MLBB Plus diagnostics", Diagnostics.text(context, verdict))
+        ClipData.newPlainText(
+            context.getString(R.string.settings_diagnostics_clip_label),
+            Diagnostics.text(context, verdict)
+        )
     )
 }

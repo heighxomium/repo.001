@@ -13,6 +13,7 @@
 - Former account approval & signup release gate (`P1`): closed and pruned on 2026-12-16; owner policy decisions live in `support/docs/main/setup.md` §7. OAuth debug-client/device-checklist and non-team email delivery items marked done at owner direction (not executed in this sandbox).
 - Former dataset confidentiality verification (`P1`, policy decided 2026-12-16: `.json` dataset files only; `.webp` assets stay bundled): merged via PR #173 (`43ab67b`), verified in `Worker (Main)` run `49986057728` (`v.2026.1217.1081.49986057728`), real-device checks marked done and pruned on 2026-12-17 at owner confirmation (not executed in this sandbox).
 - Former device verification section: approved-account sign-out/revocation, patch-notes scroll restoration / timed "find Masha's EXP build" task, and end-to-end overlay setup walkthrough marked done and pruned on 2026-12-17 at owner confirmation (not executed in this sandbox).
+- Batch 1 (quick hygiene & CI safety guardrails): shipped on 2026-12-17 and pruned (unused imports in `GuideControls.kt`, 4 dead `settings_advanced_*` strings, 3 extracted copy/clipboard labels + `HARDCODED_BASELINE` ratcheted `71` → `32`, `deploy_private_dataset.py` `timeout=60`, `supabase.yml` `timeout-minutes: 10` on `edge-tests`/`function-drift` + `setup-python@v7` unification + regression tests, and `HomeLaunchBar` `modifier` parameter ordering fix for `ci: .github#241`).
 
 ---
 
@@ -20,7 +21,6 @@
 
 | Batch | Focus | Core Values | Risk | Typical Size | Gate / Owner |
 |---|---|---|---|---|---|
-| **Batch 1** | Quick hygiene, unused code, CI timeouts & lint pinpoint | Quality · Robust · Future-Proof | Low | 1 PR | Code + CI |
 | **Batch 2** | Locale (`Locale.ROOT`), deletion safety, notifications & UI state | Robust · Quality | Low–Med | 1–2 PRs | Code + unit tests |
 | **Batch 3** | Supply-chain SHA pinning, SDK/deps & security/core test coverage | Future-Proof · Robust · Quality | Medium | 2–3 PRs | Code + CI |
 | **Batch 4** | Patch Notes UI/UX overhaul (Phases 0–4) | All 5 values | Medium | 3–5 PRs | Code + tests + device |
@@ -28,20 +28,6 @@
 | **Batch 6** | Ops, secrets & P2 storage retention rollout | Robust · Future-Proof | High (live) | Infra + SQL | Owner / live Supabase |
 | **Batch 7** | On-device & emulator QA verification | Quality · Robust | Low | Manual | Device / owner |
 | **Batch 8** | Uncommitted product backlog (ideas only) | Flexible · Future-Proof | TBD | Post-Batch 6 | Owner scope decision |
-
----
-
-## Batch 1 — Quick hygiene & CI safety guardrails
-
-*Goal: clear low-risk dead code, unguarded timeouts, version skew, and the unlocated Compose lint warning in one small PR.*
-
-- [ ] **Remove `2` unused Compose delegate imports** in `ui/widgets/GuideControls.kt:16-17` (`androidx.compose.runtime.getValue`, `setValue`; file has no `by ` property delegation).
-- [ ] **Remove `4` unused `strings.xml` entries** left over from Settings reorganization (`settings_advanced_label`, `settings_advanced_title`, `settings_advanced_subtitle`, `settings_advanced_integrity_detail` at `app/src/main/res/values/strings.xml:506-509`).
-- [ ] **Extract `3` remaining hardcoded UI/clipboard labels** into `strings.xml`: `HeroDetailScreen.kt:446` (`title = "7-DAY TREND"`), `DatasetUpdateCard.kt:297` (`"MLBB Plus download log"`), and `SettingsSubScreens.kt:569` (`"MLBB Plus diagnostics"`).
-- [ ] **Add explicit `timeout=` to `subprocess.run(...)`** in `support/scripts/delivery/deploy_private_dataset.py:101` (only Python `subprocess`/`urlopen` call in `support/` without an explicit timeout).
-- [ ] **Add `timeout-minutes:` to the `2` unguarded jobs in `.github/workflows/supabase.yml`:** `edge-tests` and `function-drift` (the other 5 jobs in `supabase.yml` and all 5 jobs in `release.yml` already have timeouts).
-- [ ] **Unify `setup-python` version skew in `.github/workflows/supabase.yml`:** lines `109` and `148` use `actions/setup-python@v6` while the rest of `supabase.yml` and `release.yml` use `v7`.
-- [ ] **Locate and fix Compose lint warning (`ci: .github#241`):** `Modifier parameter should be the first optional parameter` appeared on PRs `#177`–`#180`, but regex scans did not locate the offending composable; inspect Gradle's lint XML/HTML report in CI to pinpoint and reorder the parameter.
 
 ---
 
@@ -62,7 +48,7 @@
 
 *Goal: harden CI supply-chain integrity, remove hardcoded patch-version drift, keep dependencies/SDK targets current, and cover untested security/lifecycle/navigation files.*
 
-- [ ] **Pin GitHub Actions to full commit SHAs:** `.github/workflows/release.yml` has `8` mutable tag references (`actions/checkout@v7`, `actions/setup-python@v7`); `.github/workflows/supabase.yml` has `17` mutable tag references (`checkout@v7`, `setup-node@v6`, `setup-python@v6`/`v7`). Pin all actions to immutable SHAs (coordinate with Batch 1 `setup-python` unification).
+- [ ] **Pin GitHub Actions to full commit SHAs:** `.github/workflows/release.yml` has `8` mutable tag references (`actions/checkout@v7`, `actions/setup-python@v7`); `.github/workflows/supabase.yml` has `17` mutable tag references (`checkout@v7`, `setup-node@v6`, `setup-python@v7`). Pin all actions to immutable SHAs.
 - [ ] **Eliminate hardcoded patch fallback drift (`Models.kt:16-17`):** `FALLBACK_PATCH_VERSION = "2.2.23"` and `FALLBACK_ADVANCED_PATCH_VERSION = "2.2.32"` go stale as live patches advance. Derive fallbacks from bundled asset metadata (or assert parity in `validate_assets.py`).
 - [ ] **Review Android manifest/SDK lint advisories (PRs `#177`–`#180`):** `enableOnBackInvokedCallback` is API 33+ while `minSdk` is `29` (`ci: .github#174`), and `targetSdk` (`36`) emits a newer-version advisory (`ci: .github#152`).
 - [ ] **Evaluate `7` dependency update notices (PRs `#177`–`#180`):** `io.coil-kt.coil3:coil-compose` `3.6.3` → `3.7.0`, `org.jetbrains.kotlin.plugin.serialization` `2.4.21` → `2.5.0`, `org.jetbrains.kotlin.plugin.compose` `2.4.21` → `2.5.0`, `androidx.compose:compose-bom` `2026.11.01` → `2026.12.00`, `androidx.core:core-ktx` `1.19.1` → `1.20.0`, `com.android.application` (AGP) `9.1.1` → `9.5.3`, and Gradle `9.3.1` → `9.9.4`.

@@ -37,8 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
@@ -251,7 +249,7 @@ fun HeroesScreen(
                 }
             }
 
-            ExplorerToolbar(resultCount = "${filtered.size} of ${allHeroes.size} heroes") {
+            ExplorerToolbar(resultCount = stringResource(R.string.heroes_result_count, filtered.size, allHeroes.size)) {
                 if (hasFilters) {
                     AppTextButton(
                         onClick = ::clearFilters,
@@ -294,7 +292,8 @@ fun HeroesScreen(
                         AppIcon(
                             icon = AppIcons.ArrowDownWideShort,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = if (sort == HeroSort.RECOMMENDED) MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.primary,
                             size = AppDimens.IconSizeSmall
                         )
                         Text(

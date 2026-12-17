@@ -512,5 +512,19 @@
     <string name="settings_support_chooser">Send diagnostics with</string>
     <string name="settings_support_subject">MLBB Plus %1$s report</string>
     <string name="settings_support_template">Describe the problem above this line.\n\nApp version: %1$s\nAccess: %2$s</string>
+    <string name="dataset_card_reading_versions">Reading installed versions…</string>
+    <string name="dataset_card_versions_unavailable">Dataset version information could not be read.</string>
+    <string name="dataset_card_update_all">Update all datasets</string>
+    <string name="dataset_card_updating">Updating datasets…</string>
+    <string name="kb_title">Knowledge Base</string>
+    <string name="kb_mobile_subtitle">Tap Back for all topics</string>
+    <plurals name="kb_subtitle_guides">
+        <item quantity="one">%1$d reference guide for MLBB mechanics</item>
+        <item quantity="other">%1$d reference guides for MLBB mechanics</item>
+    </plurals>
+    <string name="heroes_result_count">%1$d of %2$d heroes</string>
+    <string name="items_result_count">%1$d of %2$d items</string>
+    <string name="patch_state_expanded">Expanded</string>
+    <string name="patch_state_collapsed">Collapsed</string>
 
 </resources>

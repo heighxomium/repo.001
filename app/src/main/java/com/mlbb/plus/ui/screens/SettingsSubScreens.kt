@@ -7,16 +7,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -49,7 +45,6 @@ import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.IconTile
 import com.mlbb.plus.ui.components.SectionLabel
 import com.mlbb.plus.ui.components.screenBackground
-import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.GameDataSnapshot
 import com.mlbb.plus.ui.model.GuideFile
@@ -58,7 +53,6 @@ import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.model.access.DatasetAccessUiState
 import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
-import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
 
 /**
@@ -348,19 +342,13 @@ internal fun OverlayPermissionCard(overlayGranted: Boolean, onOpenSystemSettings
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
             val statusTint = if (overlayGranted) ext.success else ext.warning
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(AppShapes.Card)
-                    .background(statusTint.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(
-                    icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation,
-                    contentDescription = null,
-                    tint = statusTint
-                )
-            }
+            IconTile(
+                icon = if (overlayGranted) AppIcons.CircleCheck else AppIcons.TriangleExclamation,
+                size = 40.dp,
+                iconSize = AppDimens.IconSize,
+                tint = statusTint,
+                containerColor = statusTint.copy(alpha = 0.16f)
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                 Text(
                     text = stringResource(
@@ -414,15 +402,13 @@ internal fun AutostartCard(onOpen: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(AppShapes.Card)
-                    .background(ext.info.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(icon = AppIcons.Rocket, contentDescription = null, tint = ext.info)
-            }
+            IconTile(
+                icon = AppIcons.Rocket,
+                size = 40.dp,
+                iconSize = AppDimens.IconSize,
+                tint = ext.info,
+                containerColor = ext.info.copy(alpha = 0.16f)
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                 Text(
                     text = stringResource(R.string.settings_autostart_title),
@@ -464,19 +450,13 @@ internal fun BackgroundStartCard(allowed: Boolean, onOpen: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
         ) {
             val statusTint = if (allowed) ext.success else ext.warning
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(AppShapes.Card)
-                    .background(statusTint.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(
-                    icon = if (allowed) AppIcons.CircleCheck else AppIcons.Bolt,
-                    contentDescription = null,
-                    tint = statusTint
-                )
-            }
+            IconTile(
+                icon = if (allowed) AppIcons.CircleCheck else AppIcons.Bolt,
+                size = 40.dp,
+                iconSize = AppDimens.IconSize,
+                tint = statusTint,
+                containerColor = statusTint.copy(alpha = 0.16f)
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
                 Text(
                     text = stringResource(

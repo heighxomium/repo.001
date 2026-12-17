@@ -144,12 +144,12 @@ internal fun DatasetUpdateCard(
                 )
                 when {
                     loadingStatus -> Text(
-                        "Reading installed versions…",
+                        stringResource(R.string.dataset_card_reading_versions),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     versionRows.isEmpty() -> Text(
-                        "Dataset version information could not be read.",
+                        stringResource(R.string.dataset_card_versions_unavailable),
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.warning
                     )
@@ -166,7 +166,12 @@ internal fun DatasetUpdateCard(
                     loading = updateState.running,
                     modifier = Modifier.testTag("settings_update_all_datasets_button")
                 ) {
-                    Text(if (updateState.running) "Updating datasets…" else "Update all datasets")
+                    Text(
+                        stringResource(
+                            if (updateState.running) R.string.dataset_card_updating
+                            else R.string.dataset_card_update_all
+                        )
+                    )
                 }
 
                 updateState.message?.let { text ->

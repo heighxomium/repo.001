@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +14,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -53,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -825,22 +827,36 @@ private fun SignInCard(
                 modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space12),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Checkbox(
-                    checked = rememberMe,
-                    onCheckedChange = { rememberMe = it },
-                    enabled = !working,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = MaterialTheme.colorScheme.primary,
-                        uncheckedColor = MaterialTheme.colorScheme.outline
-                    ),
-                    modifier = Modifier.testTag(AccessGateTags.REMEMBER)
-                )
-                Text(
-                    text = stringResource(R.string.access_remember_me),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.clickable(enabled = !working) { rememberMe = !rememberMe }
-                )
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .clip(AppShapes.Card)
+                        .toggleable(
+                            value = rememberMe,
+                            enabled = !working,
+                            role = Role.Checkbox,
+                            onValueChange = { rememberMe = it }
+                        )
+                        .padding(end = AppDimens.Space8)
+                        .testTag(AccessGateTags.REMEMBER),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                ) {
+                    Checkbox(
+                        checked = rememberMe,
+                        onCheckedChange = null,
+                        enabled = !working,
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = MaterialTheme.colorScheme.primary,
+                            uncheckedColor = MaterialTheme.colorScheme.outline
+                        )
+                    )
+                    Text(
+                        text = stringResource(R.string.access_remember_me),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 Spacer(Modifier.weight(1f))
                 // Recovery needs nothing typed here beyond the address, so it is offered without
                 // waiting for a valid password: someone who forgot theirs cannot produce one.

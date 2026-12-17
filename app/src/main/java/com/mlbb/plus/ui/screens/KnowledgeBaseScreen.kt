@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,9 +98,9 @@ fun KnowledgeBaseScreen(
 
         Column(Modifier.fillMaxSize()) {
             AppTopBar(
-                title = if (!isWide && mobileReading) activeEntry.title else "Knowledge Base",
-                subtitle = if (!isWide && mobileReading) "Tap Back for all topics"
-                else "${entries.size} reference guides for MLBB mechanics",
+                title = if (!isWide && mobileReading) activeEntry.title else stringResource(R.string.kb_title),
+                subtitle = if (!isWide && mobileReading) stringResource(R.string.kb_mobile_subtitle)
+                else pluralStringResource(R.plurals.kb_subtitle_guides, entries.size, entries.size),
                 onBack = {
                     if (!isWide && mobileReading) {
                         mobileReading = false

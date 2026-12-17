@@ -183,7 +183,7 @@ internal fun BootEnchantmentsCard(academy: AcademyData, items: List<Item>) {
                             initial = label.firstOrNull()?.uppercase() ?: "?",
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(AppDimens.IconSize),
-                            contentDescription = "",
+                            contentDescription = null,
                             stateKey = entry.id
                         )
                     }

@@ -51,6 +51,15 @@ object AppColorTokens {
     val InfoLight = Color(0xFF0057A8)
     val TealDark = Color(0xFF42D6C5)
     val TealLight = Color(0xFF006A5E)
+
+    // Hero role badge / fallback portrait hues
+    val RoleTank = Color(0xFF5B9BD5)
+    val RoleFighter = Color(0xFFE07A5F)
+    val RoleAssassin = Color(0xFFB07AE5)
+    val RoleMage = Color(0xFF8B7CF6)
+    val RoleMarksman = Color(0xFFE6A23C)
+    val RoleSupport = Color(0xFF42BFA5)
+    val RoleFallback = Color(0xFFC99A25)
 }
 
 @Immutable

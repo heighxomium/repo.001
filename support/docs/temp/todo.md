@@ -15,6 +15,7 @@
 - Former device verification section: approved-account sign-out/revocation, patch-notes scroll restoration / timed "find Masha's EXP build" task, and end-to-end overlay setup walkthrough marked done and pruned on 2026-12-17 at owner confirmation (not executed in this sandbox).
 - Batch 1 (quick hygiene & CI safety guardrails): shipped on 2026-12-17 and pruned (unused imports in `GuideControls.kt`, 4 dead `settings_advanced_*` strings, 3 extracted copy/clipboard labels + `HARDCODED_BASELINE` ratcheted `71` → `32`, `deploy_private_dataset.py` `timeout=60`, `supabase.yml` `timeout-minutes: 10` on `edge-tests`/`function-drift` + `setup-python@v7` unification + regression tests, and `HomeLaunchBar` `modifier` parameter ordering fix for `ci: .github#241`).
 - Batch 2 (locale, deletion robustness, notifications & state safety): shipped on 2026-12-17 and pruned (all `57` bare `.lowercase()`/`.uppercase()` calls across `27` Kotlin files migrated to `Locale.ROOT` + Turkish-locale `LocaleSafetyTest`; `DatasetSessionManager.kt:499` silent `runCatching` replaced with `CancellationException`-safe `try/catch` + redacted `Diag.dataset.w` + `AccountUiState.DeletedLocalCleanupFailed` warning UI + unit tests; `DatasetSessionManager.signOut()` moved `SecureSessionStore.clear()` onto `Dispatchers.IO` so zero `.commit()` calls remain on the main thread; non-saveable `remember` states audited and intentionally kept ephemeral; Android 13+ one-time `POST_NOTIFICATIONS` request added in `MainActivity.launchWidget()`; `a11y_hero_usage` converted to `<plurals>`).
+- Batch 3 (partial — supply-chain SHA pinning, patch fallback parity, plural fix & unit tests): shipped on 2026-12-17 and pruned (`29/29` external GitHub Actions pinned to 40-char SHAs across `release.yml`, `supabase.yml`, and `.github/actions/android-setup/action.yml` + regression assertions in `test_supabase_workflow.py` and `test_release_dispatch.py`; `validate_assets.py` enforces `Models.kt` `FALLBACK_*_PATCH_VERSION` parity with `patches/latest.json`; `access_password_hint` converted to `<plurals>`; added `SecuritySignalsTest`, `WidgetBootReceiverTest`, `AppViewModelFactoryTest`, `HeroTierBadgeTest`, and `GuideControlsTest`; `BootApprovalWaitTest.kt` already existed). Left open below: separate toolchain/SDK upgrade PR (requires Maven Google access / compatibility testing) and remaining 5 heavy UI/service test gaps.
 
 ---
 
@@ -22,7 +23,7 @@
 
 | Batch | Focus | Core Values | Risk | Typical Size | Gate / Owner |
 |---|---|---|---|---|---|
-| **Batch 3** | Supply-chain SHA pinning, SDK/deps & security/core test coverage | Future-Proof · Robust · Quality | Medium | 2–3 PRs | Code + CI |
+| **Batch 3 (rem.)** | Toolchain/SDK upgrades & 5 remaining heavy UI/service test gaps | Future-Proof · Robust · Quality | Medium | 2 PRs | Code + CI + Maven |
 | **Batch 4** | Patch Notes UI/UX overhaul (Phases 0–4) | All 5 values | Medium | 3–5 PRs | Code + tests + device |
 | **Batch 5** | Architecture, Compose stability & oversized file splits (Kotlin + Python) | Efficient · Future-Proof · Flexible | Medium | Multi-PR | Code + CI + docs |
 | **Batch 6** | Ops, secrets & P2 storage retention rollout | Robust · Future-Proof | High (live) | Infra + SQL | Owner / live Supabase |
@@ -31,17 +32,13 @@
 
 ---
 
-## Batch 3 — Supply-chain pinning, SDK/deps & core test coverage
+## Batch 3 (remaining) — Toolchain/SDK upgrade PR & heavy UI/service test gaps
 
-*Goal: harden CI supply-chain integrity, remove hardcoded patch-version drift, keep dependencies/SDK targets current, and cover untested security/lifecycle/navigation files.*
+*Deferred intentionally from the Batch 3 hardening PR: Gradle/Maven upgrades require `maven.google.com` verification and isolated compatibility testing, and `tools:targetApi="33"` on `<application>` was avoided as an overly broad lint suppression.*
 
-- [ ] **Pin GitHub Actions to full commit SHAs:** `.github/workflows/release.yml` has `8` mutable tag references (`actions/checkout@v7`, `actions/setup-python@v7`); `.github/workflows/supabase.yml` has `17` mutable tag references (`checkout@v7`, `setup-node@v6`, `setup-python@v7`). Pin all actions to immutable SHAs.
-- [ ] **Eliminate hardcoded patch fallback drift (`Models.kt:16-17`):** `FALLBACK_PATCH_VERSION = "2.2.23"` and `FALLBACK_ADVANCED_PATCH_VERSION = "2.2.32"` go stale as live patches advance. Derive fallbacks from bundled asset metadata (or assert parity in `validate_assets.py`).
-- [ ] **Review Android manifest/SDK lint advisories (PRs `#177`–`#180`):** `enableOnBackInvokedCallback` is API 33+ while `minSdk` is `29` (`ci: .github#174`), and `targetSdk` (`36`) emits a newer-version advisory (`ci: .github#152`).
-- [ ] **Evaluate `7` dependency update notices (PRs `#177`–`#180`):** `io.coil-kt.coil3:coil-compose` `3.6.3` → `3.7.0`, `org.jetbrains.kotlin.plugin.serialization` `2.4.21` → `2.5.0`, `org.jetbrains.kotlin.plugin.compose` `2.4.21` → `2.5.0`, `androidx.compose:compose-bom` `2026.11.01` → `2026.12.00`, `androidx.core:core-ktx` `1.19.1` → `1.20.0`, `com.android.application` (AGP) `9.1.1` → `9.5.3`, and Gradle `9.3.1` → `9.9.4`.
-- [ ] **Close test coverage gaps (`13 / 102` non-theme/icon Kotlin files with zero test references):**
-  - *High priority (security/lifecycle/navigation):* `security/IntegritySignals.kt`, `security/PlayIntegrity.kt`, `security/RootDetector.kt`, `ui/model/access/BootApprovalWait.kt`, `ui/WidgetBootReceiver.kt`, `ui/WidgetOverlayService.kt`, `ui/navigation/AppNavHost.kt`.
-  - *Medium priority (UI/factory/widgets):* `ui/screens/AccessGateSections.kt`, `ui/screens/HeroTierBadge.kt`, `ui/viewmodel/AppViewModelFactory.kt`, `ui/widgets/GuideControls.kt`, `ui/widgets/MiniSpellCluster.kt`, `MLBBPlusApplication.kt`.
+- [ ] **Review Android manifest/SDK lint advisories (PRs `#177`–`#189`):** `enableOnBackInvokedCallback` is API 33+ while `minSdk` is `29` (`ci: .github#174`, harmlessly ignored on API 29–32), and `targetSdk` (`36`) emits a newer-version advisory (`ci: .github#152`).
+- [ ] **Dedicated toolchain & dependency upgrade PR (`7` notices + transitive `androidx.fragment`):** `io.coil-kt.coil3:coil-compose` `3.6.3` → `3.7.0`, `org.jetbrains.kotlin.plugin.serialization` `2.4.21` → `2.5.0`, `org.jetbrains.kotlin.plugin.compose` `2.4.21` → `2.5.0`, `androidx.compose:compose-bom` `2026.11.01` → `2026.12.00`, `androidx.core:core-ktx` `1.19.1` → `1.20.0`, `com.android.application` (AGP) `9.1.1` → `9.5.3`, Gradle `9.3.1` → `9.9.4`, and align transitive `androidx.fragment` ≥ `1.3.0` (so `ComponentActivity.registerForActivityResult` can be used without `InvalidFragmentVersionForActivityResult`).
+- [ ] **Close remaining `5` test coverage gaps:** `ui/WidgetOverlayService.kt`, `ui/navigation/AppNavHost.kt`, `ui/screens/AccessGateSections.kt`, `ui/widgets/MiniSpellCluster.kt`, and `MLBBPlusApplication.kt`.
 
 ---
 

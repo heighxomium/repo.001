@@ -101,16 +101,22 @@ object BackgroundStartSettings {
         val addDefaultCategory: Boolean = false,
         val configureExtras: (Intent.(Context?) -> Unit)? = null
     ) {
-        fun toIntent(context: Context?): Intent = Intent().apply {
-            if (action != null) {
-                setAction(action)
-                if (addDefaultCategory) addCategory(Intent.CATEGORY_DEFAULT)
-                if (pkg != null) setPackage(pkg)
-            } else if (pkg != null && cls != null) {
-                setClassName(pkg, cls)
+        fun toIntent(context: Context?): Intent {
+            val targetAction = action
+            val targetPkg = pkg
+            val targetCls = cls
+            val targetDataUri = dataUri
+            return Intent().apply {
+                if (targetAction != null) {
+                    setAction(targetAction)
+                    if (addDefaultCategory) addCategory(Intent.CATEGORY_DEFAULT)
+                    if (targetPkg != null) setPackage(targetPkg)
+                } else if (targetPkg != null && targetCls != null) {
+                    setClassName(targetPkg, targetCls)
+                }
+                if (targetDataUri != null) data = targetDataUri.toUri()
+                configureExtras?.invoke(this, context)
             }
-            if (dataUri != null) data = dataUri.toUri()
-            configureExtras?.invoke(this, context)
         }
     }
 

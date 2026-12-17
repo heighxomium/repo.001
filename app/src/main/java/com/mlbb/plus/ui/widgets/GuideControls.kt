@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mlbb.plus.ui.icons.AppIcon
+import androidx.compose.ui.semantics.Role
 
 @Composable
 internal fun OutlinedText(
@@ -103,7 +104,7 @@ internal fun GuideControl(
             .clip(RoundedCornerShape(9.dp))
             .background(background)
             .border(1.dp, borderColor, RoundedCornerShape(9.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = if (compact) 5.dp else 7.dp, vertical = if (compact) 2.dp else 4.dp)
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center

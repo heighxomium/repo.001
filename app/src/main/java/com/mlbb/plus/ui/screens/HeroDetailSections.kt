@@ -151,7 +151,7 @@ internal fun MatchupSection(
             )
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)) {
-            items(targets, key = { it.id }) { target ->
+            items(targets, key = { it.id }, contentType = { "hero_tile" }) { target ->
                 LinkedHeroTile(
                     hero = target,
                     onClick = { onHeroClick(target) },

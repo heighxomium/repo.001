@@ -82,6 +82,7 @@ import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.icons.AppIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.semantics.Role
 
 internal val GuideBackground = MLBBPlusColors.GithubBg.copy(alpha = 0.42f)
 internal val GuideSurface = MLBBPlusColors.GithubCard.copy(alpha = 0.46f)
@@ -384,7 +385,7 @@ fun RoamGuideWidget(
                             if (isRunning) GuideAccent.copy(alpha = 0.65f) else GuideBorder,
                             RoundedCornerShape(9.dp)
                         )
-                        .clickable { isRunning = !isRunning && elapsedSeconds < GAME_CLOCK_MAX_SECONDS }
+                        .clickable(role = Role.Button) { isRunning = !isRunning && elapsedSeconds < GAME_CLOCK_MAX_SECONDS }
                         .semantics { contentDescription = timerToggleDescription }
                         .testTag("overlay_timer_button"),
                     contentAlignment = Alignment.Center

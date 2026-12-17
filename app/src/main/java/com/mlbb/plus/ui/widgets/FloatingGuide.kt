@@ -35,6 +35,7 @@ import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.theme.MLBBPlusColors
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
+import androidx.compose.ui.semantics.Role
 
 /**
  * The floating roam guide in its two shapes:
@@ -150,7 +151,7 @@ fun FloatingGuide(
                     // drawBehind, so the sectors and their lane names land on top of the glass and under
                     // the shield icon (the names sit on the band, clear of the 26 dp shield).
                     .laneRing(miniRing)
-                    .clickable(enabled = landscape) { expanded = true }
+                    .clickable(enabled = landscape, role = Role.Button) { expanded = true }
                     .semantics {
                         contentDescription = when {
                             !landscape -> "Roam guide. Turn the phone sideways to open it."

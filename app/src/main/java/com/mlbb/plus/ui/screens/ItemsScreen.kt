@@ -385,7 +385,7 @@ fun ItemsScreen(
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    items(filtered, key = { it.id }) { item ->
+                    items(filtered, key = { it.id }, contentType = { "item_tile" }) { item ->
                         ItemGridTile(item = item, academy = academy, onClick = { onItemClick(item) })
                     }
                 }

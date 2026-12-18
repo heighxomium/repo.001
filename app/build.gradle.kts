@@ -60,6 +60,10 @@ android {
   defaultConfig {
     applicationId = "com.mlbb.plus"
     minSdk = 29
+    // targetSdk stays on the stable API 36 line while compileSdk rides one ahead (37)
+    // for forward-compatible builds. Lint's "not targeting the latest version of Android"
+    // advisory on this value is accepted deliberately (documented in the todo appendix,
+    // "do not re-flag" list); moving targetSdk needs its own device-verification pass.
     targetSdk = 36
     versionCode = releaseVersionCode
     versionName = releaseVersionName

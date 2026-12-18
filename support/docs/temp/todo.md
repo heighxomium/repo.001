@@ -36,7 +36,6 @@
 
 *Deferred intentionally from the Batch 3 hardening PR: Gradle/Maven upgrades require `maven.google.com` verification and isolated compatibility testing, and `tools:targetApi="33"` on `<application>` was avoided as an overly broad lint suppression.*
 
-- [ ] **Review Android manifest/SDK lint advisories (PRs `#177`–`#189`):** `enableOnBackInvokedCallback` is API 33+ while `minSdk` is `29` (`ci: .github#174`, harmlessly ignored on API 29–32), and `targetSdk` (`36`) emits a newer-version advisory (`ci: .github#152`).
 - [ ] **Dedicated toolchain & dependency upgrade PR (`7` notices + transitive `androidx.fragment`):** `io.coil-kt.coil3:coil-compose` `3.6.3` → `3.7.0`, `org.jetbrains.kotlin.plugin.serialization` `2.4.21` → `2.5.0`, `org.jetbrains.kotlin.plugin.compose` `2.4.21` → `2.5.0`, `androidx.compose:compose-bom` `2026.11.01` → `2026.12.00`, `androidx.core:core-ktx` `1.19.1` → `1.20.0`, `com.android.application` (AGP) `9.1.1` → `9.5.3`, Gradle `9.3.1` → `9.9.4`, and align transitive `androidx.fragment` ≥ `1.3.0` (so `ComponentActivity.registerForActivityResult` can be used without `InvalidFragmentVersionForActivityResult`).
 - [ ] **Close remaining `5` test coverage gaps:** `ui/WidgetOverlayService.kt`, `ui/navigation/AppNavHost.kt`, `ui/screens/AccessGateSections.kt`, `ui/widgets/MiniSpellCluster.kt`, and `MLBBPlusApplication.kt`.
 
@@ -72,6 +71,7 @@
 ---
 
 ## Appendix — Verified clean invariants & intentional exceptions (do not re-flag)
+- **Manifest/SDK lint advisories from PRs `#177`–`#189` (reviewed 2026-12-17):** the `UnusedAttribute` finding on `android:enableOnBackInvokedCallback` (API 33+ vs `minSdk 29`, `ci: .github#174`) is suppressed with a narrow `tools:ignore="UnusedAttribute"` on `<application>` — the flag is a deliberate predictive-back opt-in that `BackHandler` (KnowledgeBaseScreen) uses, it is ignored on API 29–32, and the broad `tools:targetApi="33"` alternative was rejected as masking every API-gated finding under the element. The `targetSdk 36` "not targeting the latest version of Android" advisory (`ci: .github#152`) is accepted: `compileSdk 37` rides ahead of the stable target line; moving `targetSdk` needs its own device-verification pass.
 
 - **Main Kotlin (`102` files):** `0` `!!`, `GlobalScope`, `runBlocking`, `Thread.sleep`, `TODO`/`FIXME`, `http://` URLs, insecure WebView/TLS/file-mode flags, empty `catch` blocks, `println`/`System.out`, mutable collections in `data class` fields, bare `.format(`, non-top-level `Regex(`, or `suspend fun` `runCatching` without `CancellationException` handling (note: `DatasetSessionManager.kt:499` is inside `scope.launch`, tracked in Batch 2).
 - **Non-test Python (`36` files):** `0` bare `except:`, `0` silent `except Exception: pass`, `0` syntax errors, `0` `urlopen` calls without `timeout`.

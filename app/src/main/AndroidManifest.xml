@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -57,7 +58,16 @@
 
     <!-- Backup is disabled, and the extraction rules exclude everything, so a restore
          never carries stale settings onto a new device. -->
+    <!-- android:enableOnBackInvokedCallback is API 33+ while minSdk is 29, which lint
+         reports as UnusedAttribute. The flag is a deliberate predictive-back opt-in:
+         on API 33-35 it routes back through the new dispatcher (BackHandler in
+         KnowledgeBaseScreen keeps working through the compat path either way), and on
+         Android 16+ / targetSdk 36 the new path is the default anyway. It is ignored on
+         API 29-32. The issue-scoped tools:ignore below silences exactly this finding —
+         unlike the broad tools:targetApi="33" on <application> that was considered and
+         rejected, which would mask every API-gated finding under this element. -->
     <application
+        tools:ignore="UnusedAttribute"
         android:name=".MLBBPlusApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

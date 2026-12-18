@@ -121,18 +121,18 @@ class AccessGateSectionsTest {
         }
 
         // A check in flight must not offer a second signal beside the status.
-        wearing(DatasetAccessUiState.Phase.CHECKING, signedIn = true)
+        wearing(DatasetAccessUiState.Phase.CHECKING, true)
         composeRule.onNodeWithTag(AccessGateTags.RETRY).assertDoesNotExist()
 
         // Nothing to retry after an approval; nothing to retry without an account.
-        wearing(DatasetAccessUiState.Phase.APPROVED, signedIn = true)
+        wearing(DatasetAccessUiState.Phase.APPROVED, true)
         composeRule.onNodeWithTag(AccessGateTags.RETRY).assertDoesNotExist()
 
-        wearing(DatasetAccessUiState.Phase.DENIED, signedIn = false)
+        wearing(DatasetAccessUiState.Phase.DENIED, false)
         composeRule.onNodeWithTag(AccessGateTags.RETRY).assertDoesNotExist()
 
         // An unavailable answer is a finished, bad check: retry belongs there too.
-        wearing(DatasetAccessUiState.Phase.UNAVAILABLE, signedIn = true)
+        wearing(DatasetAccessUiState.Phase.UNAVAILABLE, true)
         composeRule.onNodeWithTag(AccessGateTags.RETRY).assertExists()
     }
 

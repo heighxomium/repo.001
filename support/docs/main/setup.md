@@ -4,11 +4,11 @@
 
 | Tool | Version | Why |
 |---|---|---|
-| JDK | 17 | AGP 9.1.1 / Kotlin 2.4.21 toolchain (CI uses Temurin 17) |
+| JDK | 17 | AGP 9.5.3 / Kotlin 2.5.0 toolchain (CI uses Temurin 17) |
 | Android SDK | Platform 37, Build-Tools 37.0.0, platform-tools | `compileSdk 37`, `targetSdk 36` |
 | NDK | 27.2.12479018 | builds `libsentinel.so` (pinned in `app/build.gradle.kts` and in the shared CI setup action, `.github/actions/android-setup`; the `ci` job does not install it) |
 | CMake | 3.22.1 | same |
-| Gradle | 9.3.1 | via the committed wrapper (`./gradlew`) — do not use a system Gradle |
+| Gradle | 9.9.4 | via the committed wrapper (`./gradlew`) — do not use a system Gradle |
 | Python | 3.12, standard library only | `support/scripts/` producers, validator, tooling tests (not needed to build the APK) |
 | `apkanalyzer` (cmdline-tools) | latest | optional; `hardening_lanes.py` skips the `debuggable` check without it |
 
@@ -34,7 +34,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | Signing | AGP's auto-generated debug key | upload key from env, else the committed test key |
 | Installable next to the other variant | yes (different id) | yes |
 
-The first build downloads AGP, Compose BOM 2026.11.01, Navigation Compose 2.10.2, Coil 3.6.3, kotlinx-serialization, RootBeer 0.1.2, the Tabler icons KMP library and the three Google sign-in artifacts (`androidx.credentials`, `credentials-play-services-auth`, `googleid` 1.2.1); nothing else is needed, and no repository beyond `google()`/`mavenCentral()` is configured.
+The first build downloads AGP, Compose BOM 2026.12.00, Navigation Compose 2.10.2, Coil 3.7.0, kotlinx-serialization, RootBeer 0.1.2, the Tabler icons KMP library and the three Google sign-in artifacts (`androidx.credentials`, `credentials-play-services-auth`, `googleid` 1.2.1); nothing else is needed, and no repository beyond `google()`/`mavenCentral()` is configured.
 
 ## 3. Signing and the signer pin
 

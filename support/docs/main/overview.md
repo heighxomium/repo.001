@@ -119,11 +119,11 @@ Two consequences, both deliberate:
 
 | Layer | Choice |
 |---|---|
-| Language / UI | Kotlin 2.4, Jetpack Compose (BOM 2026.11.01), Material 3, Navigation Compose 2.10 |
+| Language / UI | Kotlin 2.5, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation Compose 2.10 |
 | Data | Bundled JSON under `app/src/main/assets/`, parsed with `org.json` into immutable models; a generated dataset is downloaded as a pinned generation and overlaid on the bundled one |
 | Images | Bundled WebP via Coil 3 |
 | Native | A tiny C++ sentinel (`libsentinel.so`, NDK 27.2 + CMake) that re-checks the signer and package at library load |
-| Build | AGP 9.1.1, Gradle 9.3.1 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
+| Build | AGP 9.5.3, Gradle 9.9.4 (wrapper), JDK 17, R8 + resource shrinking, universal `arm64-v8a` + `armeabi-v7a` release packaging |
 | Tooling | Python 3 standard library only: producers, validator, hardening gate; GitHub Actions for CI, dataset refresh, private publication and release |
 | Tests | 551 JVM test methods in 77 files (JUnit 4, Robolectric), 702 Python tests in 41 modules |
 

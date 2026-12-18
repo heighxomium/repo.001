@@ -235,7 +235,7 @@ class ToolchainSetupTests(unittest.TestCase):
         self.assertIn("actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6", action)
         self.assertIn("android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4", action)
         self.assertIn("gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5", action)
-        self.assertIn("platforms;android-37.0 build-tools;37.0.0", action)
+        self.assertIn("platforms;android-37.1 build-tools;37.0.0", action)
         self.assertIn("ndk;27.2.12479018 cmake;3.22.1", action)
         self.assertIn("inputs.native_components == 'true'", action)
         # Only the native installs are cached (measured: saving the whole SDK root cost

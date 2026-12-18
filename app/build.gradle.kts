@@ -43,7 +43,14 @@ val releaseVersionCode = if (releaseVersionCodeValue == null) 1 else {
 
 android {
   namespace = "com.mlbb.plus"
-  compileSdk = 37
+  // AGP 9's minor-level form: coil 3.7.0 / core-ktx 1.20.0 / Compose 2026.12.00 AARs
+  // declare minCompileSdk 37.1 in their metadata, which plain `compileSdk = 37` (= 37.0)
+  // fails at checkDebugAarMetadata. Compile-only: min/targetSdk below are untouched.
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 1
+    }
+  }
 
   // Native integrity sentinel (libsentinel.so, support/docs/main/hardening.md §5). Pinned so CI
   // and local builds produce the same binary; Android Studio fetches both components
@@ -60,7 +67,7 @@ android {
   defaultConfig {
     applicationId = "com.mlbb.plus"
     minSdk = 29
-    // targetSdk stays on the stable API 36 line while compileSdk rides one ahead (37)
+    // targetSdk stays on the stable API 36 line while compileSdk rides one ahead (37.1)
     // for forward-compatible builds. Lint's "not targeting the latest version of Android"
     // advisory on this value is accepted deliberately (documented in the todo appendix,
     // "do not re-flag" list); moving targetSdk needs its own device-verification pass.
@@ -272,6 +279,7 @@ androidComponents {
 
 dependencies {
   implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.fragment)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.viewmodel.compose)

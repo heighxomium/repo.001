@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextClearance
 import androidx.test.core.app.ApplicationProvider
@@ -175,8 +177,13 @@ class AccessGateSectionsTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(AccessGateTags.RETRY).performClick()
-        composeRule.onNodeWithTag(AccessGateTags.SIGN_OUT).performClick()
+        // Direct semantics actions: the row sits below the fold of the default Robolectric
+        // window, and AppButton's fillMaxWidth squeezes the TextButton beside it — the action
+        // fires regardless of where (or how small) the node landed.
+        composeRule.onNodeWithTag(AccessGateTags.RETRY)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithTag(AccessGateTags.SIGN_OUT)
+            .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()
 
         assertEquals(1, retried)

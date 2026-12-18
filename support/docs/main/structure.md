@@ -30,7 +30,7 @@ Two hard boundaries:
 
 ```
 app/
-  build.gradle.kts              single module; SDK 37/29/36, R8 + shrink, signing lanes, sentinel pin, NDK/CMake
+  build.gradle.kts              single module; SDK 37.1/29/36, R8 + shrink, signing lanes, sentinel pin, NDK/CMake
   proguard-rules.pro            R8 keep rules
   keystore/                     committed TEST release key (public password) used when KEYSTORE_PATH is unset
   src/main/

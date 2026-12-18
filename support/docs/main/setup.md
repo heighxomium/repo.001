@@ -5,7 +5,7 @@
 | Tool | Version | Why |
 |---|---|---|
 | JDK | 17 | AGP 9.5.3 / Kotlin 2.5.0 toolchain (CI uses Temurin 17) |
-| Android SDK | Platform 37, Build-Tools 37.0.0, platform-tools | `compileSdk 37`, `targetSdk 36` |
+| Android SDK | Platform 37.1, Build-Tools 37.0.0, platform-tools | `compileSdk 37.1`, `targetSdk 36` |
 | NDK | 27.2.12479018 | builds `libsentinel.so` (pinned in `app/build.gradle.kts` and in the shared CI setup action, `.github/actions/android-setup`; the `ci` job does not install it) |
 | CMake | 3.22.1 | same |
 | Gradle | 9.9.4 | via the committed wrapper (`./gradlew`) — do not use a system Gradle |

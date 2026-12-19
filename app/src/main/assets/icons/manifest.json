@@ -7323,6 +7323,1072 @@
         "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_64ef8e6e240938f10705dd24e0989d30.png&w=96&h=96&fit=cover&output=webp",
         "width": 96
       }
+    },
+    "wallpapers": {
+      "heroes/wallpapers/1.webp": {
+        "bytes": 40460,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "66235d1f6abaaf7822fac4620d48974d5fdb5666dbf35b11b748348809b5c011",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F52ffa4191d18fd4ae07d55b6915f05efe67c93a2d0284384be732cefc74654c9.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/10.webp": {
+        "bytes": 52942,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "779396be769c175de19567a92f4384d136efbc027b23ca2c7b87ab6869eeaf9f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F6ad840aa1230c146a56dfb0a3ff1a90e734dde52bb0c249e0e0feadf1b172c40.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/100.webp": {
+        "bytes": 58624,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "77899e9c27cbf8f153518ec24a5bd66ab5639b06c88be6eac42077f46267e9b3",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2Fad35678082d61842540060b1ce1ec52c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/101.webp": {
+        "bytes": 49990,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "5055f2ce1f1594c2ab9c43fba3747f28848b3007ae705a43043ad7c52ebb792a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Feb7c6d8896e13372cc47158f5e162c5a9b9fcf84a1ca5c79dbc1a51af0ef08d5.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/102.webp": {
+        "bytes": 44358,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "9b95d21681e4acb7ad714034b33bc23962db98710813aa8be156b5bc635f0587",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F6fbb4a2cee1c5fdf09da9001b99c5380f26f373e84b7e50df8a0a5b1c44bee49.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/103.webp": {
+        "bytes": 38354,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "0c1679771a6b49b25156f5c557802b54db95de7fa0238d7a8a263135a15ca4ba",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2F53f68c869071f296eed79ac5d66f7614.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/104.webp": {
+        "bytes": 41096,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b9cb4afac82730994119b8a9270630b1d070e3048ce55d7625a8f12ebaab669a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fc8b8de78cecf1a13d0dd23c83b0a9574c3397924e88b289c857720740d506fee.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/105.webp": {
+        "bytes": 48410,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "e02f09252f1c78845a18a0167c012bb3bc008d3dfed70e15831d14dc5f83b59a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fb7a1e8c649402de7bbc8e3ae99e99fb2773a53d77d7ad557960d1aafb018e6a9.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/106.webp": {
+        "bytes": 47478,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "85bd1a25f7f498178570a26ee0e132fa54877a3f1b215b6393450d898268cb73",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fa2f9a52e43b735658f1ab93032e0137887c644d5c058a6856cfece7536d98b05.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/107.webp": {
+        "bytes": 40338,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "22f7f742d6ba25d97796db6ee1f9c9c0106df32a4b8c45b61834202699e94719",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F91f31128493ad1188c00a07aa311579ee6bbb7f868c03afa725d4cc80efd9fca.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/108.webp": {
+        "bytes": 48634,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b4c98b651f386a40e2fc27c7e8d13a4feb064072083875d45829ca72f9a615e3",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fa3d7fc2aa455904acb16c5c6a14af64af01ec4c4994f2cf4e2c824061cbfd7e2.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/109.webp": {
+        "bytes": 42884,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b9de6528a12947a1e5a61fa1516996caa4acc3802b0321903682b2d3ec4d27a0",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F96e526117f4ebbefbfacb1231cdfee98483eca6553f4b830af3f9de481149228.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/11.webp": {
+        "bytes": 33984,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "2ac5ab6242c86af195ec4e105be01a2c98e4500a9293c8d83982ad193f8e78cc",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fd2247aeb5291ae644a934fd5622185b89d891f168b51ab8d358b0f892da8a275.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/110.webp": {
+        "bytes": 33068,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "1c04fefd36e41434ad00caa4b380c6b8242f54c9a4c12d9b11e368f8736fc3ed",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F1eac9a6de77851f3cb39189ec82d07b90f972cc7ae9461f8bd86a33352b2781f.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/111.webp": {
+        "bytes": 45274,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ffcd31141c04085930dd4dbd14d5817e7e82ca66bb83d4a9c86d80e3096a5b6d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F138149d82ab22c26649ba5e866ed6449045473c235eeee9a43f7665f07d8cb05.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/112.webp": {
+        "bytes": 36142,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "a418d41841448003390a3ec1a077c580d1fd0b50000216fcf395c135aa2ed29e",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F87abd0cc3840fef5eee9bd307841f1846c9ac5e78520f07008a9c561876b44ed.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/113.webp": {
+        "bytes": 41320,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ee02761d006021cd8f025d6a35994e4f2ce8e4d188ad2b28ac9915239b5a5ab1",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F4a99853cc665007e1d23888581c5fd6cdaabdc16e47db672801b3d4d31101be4.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/114.webp": {
+        "bytes": 40242,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b662f5c2e7078d2900d8b01dd4cd31010560a070a80de679aa295fdc52407330",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Facf6a639a21a812114b4754fa0fbdc03d7ad1ec33d1bd93088a6187a2d7cae24.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/115.webp": {
+        "bytes": 43552,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "0f066c8781b020c0bcc9bad4c68087d42f313bb831c4bf64817c377fd0cf691f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F99938a09a09823ae959769a64473ef35e89b630bf511d206340b8ea85d66e759.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/116.webp": {
+        "bytes": 40064,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "06627b99f515db05dfb5eea975161610f55539500812dcecbcac76e4187fef79",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F66dd8e594c08879f5db6bdf41d4f3b4aa34cfaebb64adbaadc9b8e6fb7b409be.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/117.webp": {
+        "bytes": 47934,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8db49fae87ffc3e17a294a3067fc624ae6fac9afdd655c16abd9ed7522d3622d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F9a44fca176823f01a62a9a49db693b44f1f69d7001d3ad09f5af9fae55d87985.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/118.webp": {
+        "bytes": 51084,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "a8f22fdd003d637bb34cf320432bd3daa60ddc6725df26932efa40dc55c4d3f2",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F4f69a4dceeb00c296b1af766ce55000d4705de63da17a2372d335b4467292090.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/119.webp": {
+        "bytes": 46336,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "9a7c373d0ed2b16b0b4d66f5e8c5943a9e80322cabfce73c3d90149221d1548f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fe5bbd660e831c16cf4ae902919679893a2ed6f979dfbc8c0ecd1abc42587418c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/12.webp": {
+        "bytes": 48052,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "48b6ae9bf99f29f4cac8d04be4b8f0638eabe901d124bef89e57e3ff2063cb7b",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2Feaa254a2ed0dc7349d82526f5c5845d0.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/120.webp": {
+        "bytes": 36388,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "d8b11b1205ed6efa18c36c7610ec598e43cec174e4a307a35247dfdd78756e16",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F31f02425e99cb4bab1d5c734dcc3f51f8fa94d4a9c84142476c74ff97d86d668.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/121.webp": {
+        "bytes": 42366,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "701ad70a77ded0aaf7a4309cc0da76ecccb31a692799ed589e4f887afb755310",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F3ad126cb808512610c059d811b7284e9ec986e3b3e2862ca729b7f2de2394bfd.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/122.webp": {
+        "bytes": 49478,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "e97b839d7edab8defa267e7f89b0d2f1f658f0c8efa4bd0ad1df18333ff50ee6",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F930c775cebf8dee0906c44f5dc94b871e64ac9e5825cce0e164cd94be4704369.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/123.webp": {
+        "bytes": 55078,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "abcee1b2143d57901a2358443a077211f26fc1fba53da7ba9100861a24a7a728",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fbe28acb9a3dfec95ced5baf9def915c7d8654634c1f0180eebd09a1e3b47316e.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/124.webp": {
+        "bytes": 53572,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ee7ba6ba861614da5d9283ae801b87b3a5e9d1dff71855e6a56851205a0eb82f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F7f8b5d434dc24bbac8392140dafbd6b653a59362b2a523dfed5a56935a749ce1.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/125.webp": {
+        "bytes": 47750,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "21883dcf5b09cf74263aaee4d3d4ae6c1d47de66117de5637737faf107857b31",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F4d8542bb9869b6340e4280990b0710e0f6c376eb348e5d7548e4933de737d168.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/126.webp": {
+        "bytes": 54938,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b017d57ccbaf507080cce1b9e8065ea7b7192a591e66ff945f89215e49b79300",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F49b88c2fbc0acff8fa47c4f19bfd41cfc7ba40a4d494804b53377de8967de7ea.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/127.webp": {
+        "bytes": 53474,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8fadc47235322adb39bc1e12eb020c47998249052fb196d65eaaeb0095e47661",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F55e51e15999542020e43a70e2bd04913d328df464d3fde060912ef6d2601cf99.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/128.webp": {
+        "bytes": 72302,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "38b27e8b57e04d38a81216ae6c0d631694e940b80174abd48b6fe64ec319c21d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fdf3b31d4fc724a4b26919f02652d4f1d994d2bbe09f2b2aeb8ed6553bb4991c7.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/129.webp": {
+        "bytes": 62390,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ed2f12f9cda4db6ad201e0a43c491c656df7206c67577139890aae55c33bd91a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F10b5a4a2c089ead01f145e8a1a2e346d4fe57a4a714f549701fe49cb1787cf24.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/13.webp": {
+        "bytes": 42032,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "19ac58b7cc1916152aff608155f5c6ebc566021efb9d0fad86f9ff4420ce6b2b",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2F255f4ac6f9b86593019aa046af676b50.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/130.webp": {
+        "bytes": 43052,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "25c28325f70f020e7e11d027bc17fa33fe1d726e4fcb87001b4d510f834b0483",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F9defeee30f130d5f03af36dd1f825dfce7e0866f8bb730623b431b41268b8dd4.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/131.webp": {
+        "bytes": 54012,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "51e509f0687fa04a961db8ec8053c8e39724573463c6ad9c690ffaf12a6ab981",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F6ba2f82cae75d25de615034d98b7dc6232445dd2a643cebeb90b70c4e6295e07.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/132.webp": {
+        "bytes": 64450,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "217865f662194c25dc540ff155fee4d11a79210b9b6767b948942a3870efd89f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fd9c3bbdbe41a5d5d475555998020f5a6435b533ef54d492fa465f46fa5d58dda.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/133.webp": {
+        "bytes": 54724,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "6cc9a9001d5b740c926dfa36cfeb70bfa9a16237d7c9909c02fb1f4bac6d98e2",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2Fe8f771efbcc91aabb49b7660c601a488.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/14.webp": {
+        "bytes": 54774,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "89de1172d15312c95b3133f3ac7ff9c982d81b475e28423097147f76cce848ed",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F66c93464e2b62928d6c1c2adf32f4df1a95e05cebea7743649612e295838d289.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/15.webp": {
+        "bytes": 65192,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "c4a2b9f562e70593d114a100b348fb73182c0a3ba654bf20a6932af6390fd021",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fb8d73b03430ce2de4a82ce3b899c46b57808543d627b1234d3e300f4c3d5a277.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/16.webp": {
+        "bytes": 50686,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "49b112df0dc2648caabb87ef44ccf54a4e6ebde33b3f6bafe36cc320d745c039",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F793c8dcbc5feaaadc5d0afbf0170a575be6bd48c03ff448a35f01871426ca244.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/17.webp": {
+        "bytes": 51738,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "1cff60087424c21c83a36bba3d63a40b412eca67ef1fdedbba6c9bcc0e661492",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F7f5dcf146d6f77b0369612640724c8a6b3e013016031864f3de91f8b45a71b4a.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/18.webp": {
+        "bytes": 46308,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "414de63e55760e44c51bf2a8bd95e0765e3f1f0a4be1c6f1f5d3046f4d0bad63",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F3c1784f5e537224752d8996ecc71456f8995ff8857060c544de83e20c0627859.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/19.webp": {
+        "bytes": 51814,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "f1348aa925e7a0fb4a36d84397146545ce6cff30b683a4c108682578a4edb512",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F3c380e47dd15ac8812563ee8ca0a5ab8e68c9b845c39b09b6a6c5b4034753107.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/2.webp": {
+        "bytes": 45032,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "297e5cc48e61d20f289671ef7e6a76ad2b3750d8044cc545178079da4308d7cd",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F1da97c0660537791f1df573d876f6e679cc6bd2120ad5da92c20bd75fdfb5b42.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/20.webp": {
+        "bytes": 50574,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "45503f04492a0ed726a5c8651c28d0f7deb13cb3aec058b09c4fefe79f738d42",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fce6e13799e67800d8568463e4103c1eab84131855384266bc31aed70b772566c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/21.webp": {
+        "bytes": 29552,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "13b70b5fc5a4141295a8f6809c8b495a77f70e451cee27b22f91ff8916024774",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F81b4a71e8ec9f217d037d0af924491a460de953c6574bf75b6023a56ef051782.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/22.webp": {
+        "bytes": 65768,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "9d04fc95de02c7e43a351b2d04a9c4f72fe05598e1ee2e9283cf1b7a3240aca4",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F080947d627758dfaf4ebb067910d650209f49dcaf614083a6952eed4e2b79695.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/23.webp": {
+        "bytes": 52278,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ece8e535aebdaa5d8dde474f2268263b990fc5a9e984d1abd75e653ed54368e3",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F6b63c9e3597079dc50d7b124742318a2af83852274b723f1b92789dd67956bff.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/24.webp": {
+        "bytes": 47244,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "1d2293c6edc89fcc4190a014fc6f73fa1f55f0ef0e18aecaf1f4970ddc990f7a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fb46c5c37ca219d813e85d01e52087b8b51d86d62286a6fe67c56050a9bc47218.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/25.webp": {
+        "bytes": 44012,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b952b34198a89e2af1c4fcaba889ad5639c5d3800bc1f1fe0b39764c66722b6d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fefe1e101ca8b09fe28741b468ce6a2a82dc93dbf24dc246424fdc6860ca8567c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/26.webp": {
+        "bytes": 51984,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "5a2e29bbd276c9cc3cf047b8386b7683d25f78e46f2ca04a5021ff15bb8f22b8",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F246a491f1c3d75e59b7343ed8aa0c220dcbe3df2aa65da28a4ec339d2cce1da4.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/27.webp": {
+        "bytes": 53840,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "9573401b3100cbc41beed99185e4f1e1e6096859733485717405b95d03850ba5",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F407efd61de5fe25b5332c7388a2522df6e3a33f58c31f1a69b5c0f879e302e06.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/28.webp": {
+        "bytes": 52844,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8f0449de3e3b8e9232b747e7bd291e115167f00d1c63699a4f2db936b7d4e092",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fad57c71cc3838e8ad42c3078fa9884a298e8ed3c5b418bd4b1f8b3ca10e93c8a.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/29.webp": {
+        "bytes": 35168,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "2ed529d9247f1b7bea4521c2421f4cab954e16e7bffada27aaf81a6cb3023fdb",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fe8ef5618e3c63cc38d5efde23c8a7d8e7bc6d649d548f3e375da5a09514d9943.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/3.webp": {
+        "bytes": 49276,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "d9a6c4fed1855b6a207866c35dfdb4b0774009bdbd648fb824d6c1c9aa231c13",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F160a14c6e96a08f631b5aa9eff3cb1010f98feafc8063d63f155ff647e7eb476.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/30.webp": {
+        "bytes": 39176,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8b56fd56bfd8d2be4c31d950deebca575280a8d074609d847e89391e5cf898a3",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fb7020017e478d84b62d9e3e092faaf8a75d44551e26022454bbd6825c4f348d9.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/31.webp": {
+        "bytes": 42742,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "19bd9d956d2859343b88843896ff1a86bc23bf1e337b413aabac73673f0770e1",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Ff6d50bad80c60683de9476af24f9215b4806ec3de046875475e8652f8a3dbcb5.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/32.webp": {
+        "bytes": 53542,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "797dec0c8ed982509b4d5f199e850db3100bf1c65afc7f525ff674ebc098154d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F71344c8c5ccf212e18831e26f0c2025c3e444de701c63f28e82997bff4976168.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/33.webp": {
+        "bytes": 44178,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "64d27acd342fae8dd686567ab99346ce1f6e0ab998e5ba52ffe2c9bca36370bc",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fcec39ad2b7e2c49973b1a0a3a63391ea0f01a22c7cc93e920a938e3f21e47444.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/34.webp": {
+        "bytes": 43524,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "4aad02d8b635199bd9df43c981d50f7410884a9412697a48fd1384e9da85d947",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fceb3f4ab6bbbeb65effe2d41a6d9cdbe9675e80dce79145236e733b94a092a56.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/35.webp": {
+        "bytes": 40404,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "eb7498aaa79cd713f0bfba4de055f5beb1dafba75396be8e98ce77020d4456e2",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F9ff6d88228748ef05121d1f2ee23e8409d7118b00ebfff9c4f482f5491b63420.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/36.webp": {
+        "bytes": 44866,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ffc9f4ac7a6b4582d125be612109493b01641250dbad73daca42640be424e0a4",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F8fed79fef4341f913cc94a5e2c4ef8a7e94ace58d0391383b80beee9643f1c50.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/37.webp": {
+        "bytes": 48038,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "e1e406517d4e060af1a860d13e33e9176063e06848c05a581722388f3878562e",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F9186761dadd5e448cccb68bea277ed213e17f7fbd1ed35ea077ca4df865152ac.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/38.webp": {
+        "bytes": 38280,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "e1fd11c458a4fc119c9cc1ce2454d294d2c2141979f9c5aba20a225811544a2b",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fca157c0a3be54538a46e003e5c22be82482b8a635420aafaeb82040edeca484d.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/39.webp": {
+        "bytes": 40086,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "de8d272630e47d7f1cb11b301da955c2b2acd986f60b2b733629d66871f66cd3",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F2db30c90e96a1bd74d37ca6595f9febcef98cd568a043ff2b32da66e407eaeee.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/4.webp": {
+        "bytes": 36602,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ed71d77c80efa2663c2cd8334ef056e424197a6d41317313d1e324da2ff79275",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Ff621bf4fcfab6ed379c7b196b32d059b5f392a7327701ec5edd0cb4e11b9c1f1.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/40.webp": {
+        "bytes": 59826,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "9b38b41ad70dc88c294ed308f5db2eec7bc5c4a132652122974935277ce7842b",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F41a111b46f1fd40499262ce32cff33cc88c5e9fd6724d7693f4b5738783801a9.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/41.webp": {
+        "bytes": 59994,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "46f62794c1258fc463dacd365a2fa6705e8e9e9e7de54fa0b97e4599b7d8a05d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F99bca8b3cbbd1d80280de585daa63bb14aa95ac2b10a802e7d89c37553bdafd3.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/42.webp": {
+        "bytes": 53794,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b1a3458d6bc1b279ea8f2e29441896e4657f6030be719fe164993e4dd94235bd",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fec57dde75ece088693c790f8eeb7a6a23ef8b8d468e0f6fee462adb8c32f131a.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/43.webp": {
+        "bytes": 46092,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "f8103a04c819d5b592b4d1d65015b3dea14a41fc9b12441bce53a6f487c23ea4",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F3099ad90d016acb58e0771fc204e38668a56b00ffc0a4ff8d4a2ee1a3bfaf078.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/44.webp": {
+        "bytes": 48434,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "6f1b89b39dd4dea242c492452c2770c35dde2ac54df84b7c4e334d00048f31f9",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Ff0460cf87c952e0aff3235b1b01724d89105b02286b85d716d16ecd1e47ee76f.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/45.webp": {
+        "bytes": 43306,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "724eac66b25d1fcc41d98ee734f0de75ddacb124c97f8b26ebc174f606398167",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F004dc7e44f0d6674e44fc2b74b6e15693f3ce9205f442c8aa6a29b14ddaba9e2.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/46.webp": {
+        "bytes": 52848,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "33eba061444a34cc5faa493837475a6be5767e8febbc1c0db67a7adbcd0cc029",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fbb7af878324b17687f89062d078a3ab514c8c13b9bde1bac92fd5d4a5d05686d.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/47.webp": {
+        "bytes": 40134,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "46dfeb9df20eba92c049929a4bc8c73d768bf248709adbaccd8770623efa576a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F8b941ab3f5c30a2361c5a04c5731209a395bdd527e4ee07accf7a2b6a3d01c7c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/48.webp": {
+        "bytes": 46152,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "36b9b6ade76d5a02d1db486c9bb75448d36b0bcf49c658bce50ca7a9006e8714",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F224585b02d23257d7c5d5df80aca99914b8113f9dce52285cb5682b501fc07f5.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/49.webp": {
+        "bytes": 51154,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "563febe103a40c1528b1d8cb3e178eeb998fdd478d5004db02652895da56d01c",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fe38efc2fc462df448e38fb55b8eda366c376724eaff73e4e441762efbc901e19.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/5.webp": {
+        "bytes": 60218,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "6eafdb9704cd6bd957cb1ae89a14a0f7fd8352540f34e10e8010e6eb6d5fed62",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F8dc6b6a714a07242f50dcc11813f41a1ad1512a1137451b93a8abb8f8e7af9f0.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/50.webp": {
+        "bytes": 37958,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "3a4c3cee1d5e4f439c26842bf7e2ede53361ca9b50ca1a8daffeefe5c49c811f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F21bcf069fb2ce03d0493e771a5786c7c27edb6998d142140b61f5d7d10fee35f.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/51.webp": {
+        "bytes": 40984,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "f84463bf28560d14cfca6e719181c702bc3577dd2a9d82a5ab65c36d48da473e",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F71df991ff0b7cebf54e2c8b44801a44ffa07c5eee54bc03e64c874164e85a655.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/52.webp": {
+        "bytes": 28796,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "42a62165e586e9b4e3670ac14c5fe3d131c0c4dd4bde328e44c5bfd21b93d1dc",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F018542ffdf0408b47f9bc158d653ef39e6b038e39b685b61d888a7e8bdc67771.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/53.webp": {
+        "bytes": 41662,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "12ea953fc8b913903bdc68e5cfc4e1778a24b99c0316c56385531e296b14281f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fa49f63fd2938312e2124f8202b55e6076b9902f90c08c2c6ca4a424d0a840eb9.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/54.webp": {
+        "bytes": 58240,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "89b9cfbb263d86549fe2c349ae82e6c392b1ad9b7042eb8c7d48633bd08ffc32",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F68b90579c43597e5ee805eeaa2ec40c424d7685faefa8a9234d92799769b150d.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/55.webp": {
+        "bytes": 41512,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "2cb6e85354f0e7fc980410f0789922885834f2620ef3983c4a4a264c964a0f72",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F549270447bad254e257f9f7b26305016277a7ada8b65c36615770caadee3fff6.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/56.webp": {
+        "bytes": 33954,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "9e9318f29ff55fa38fc859adb87e7a78eea4e75ec1adf45acf40ab56eb1e0e6e",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F5a501325d85bbeff367899b6405991afa28143eed6782d9e8861e0cc40bbbaec.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/57.webp": {
+        "bytes": 55214,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ef8e72acd73239ac50ecb21bc1fe06adb1d448ba1ad0c9f43304c304586d47d1",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F0f7dc0834017acbd695f0a9717bbb5122bba5080de04b10c065db345e6a19bb2.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/58.webp": {
+        "bytes": 32060,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "870d63e4b8c83660d1a22dc9b04569a1df43fa3b5437736e0ca8e41a44b95ac2",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fc122328f15c1e7ae8a308b970bd3f030003efbd54630cd31ca6109dd5a8a164f.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/59.webp": {
+        "bytes": 47468,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "6759f78837fa71458901210c2b704707eb383469727f6ff38ca8390679b7cddf",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fc8b36bac116b2a60fcc8cf3bb0c5730c73b4dfc5996cc707948916c44f83bcb9.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/6.webp": {
+        "bytes": 40688,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "7f6b6ec75ac32bbc080a5c83b1317995c781fcc199415fc3d6ee7edc12453234",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F7e6e8858cc7f4184cdc4ac2035f9201cd3dafede14499a3372d968ca515f90ee.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/60.webp": {
+        "bytes": 44282,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8a997ca0782f8a8f418b35c26cae86239642506a03e0dce1d84fcd5b194eda34",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F218f38c5a879f9030f7df95c7616bc7a18ab8f54eb4ad9189aafbdc8183d6589.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/61.webp": {
+        "bytes": 51460,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "01398d686ebb1ae309e71df2d76ec67fd548bc586caa04b5aef07c1436cbcf9c",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F0a209434e80b1269a59bfa53988fa70452e7b670247b95cdfb9d3fb3124d99f2.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/62.webp": {
+        "bytes": 52180,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "aa1024d2a9f4e9497b7dfbc7da7d13803e08855545b3f58afb9d90e3ebab74a4",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2Fe6cc364a4ac66adad8a433b501118b11.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/63.webp": {
+        "bytes": 29036,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "7c09630fc39fd18b019cc601f3eee732d36bb33e425a277fc2420f249905b545",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F8be1886eebcdd2a387ba55b8276ec9f18b162a86013734ac2475d00f100d9929.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/64.webp": {
+        "bytes": 33752,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "5494c55f8a7886f6857b9b6c2e3929d3b62c5d915eeb43054f9cbac70c402720",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F80e57c70335c375ae74243a675c9600d403e04421e7c9709d638d0200fcd7cc6.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/65.webp": {
+        "bytes": 38158,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "525262b30d448fe1f62f5216891de190c0896d2e81086cd0ad2f05131cc9d3b4",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fdbc7339ba6e55e17f2b0a71a4353ffc847105c64a2f5d0c40e28517bd594a53b.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/66.webp": {
+        "bytes": 64184,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "e4e9acdfbdf28592c06a14b2c6ef1e2fd0e07a480a13d86ea5ec3744c481e4a8",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F3d664e77137ddc4127a4b164fdbb54598a11f9932a06b6551aeff07c4ae71584.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/67.webp": {
+        "bytes": 35808,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "2d39ce37aece41599a5a3359c1a98632153fdf54284b4270381a1f672786dad9",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F3c17cc774deb2325a1aac948e6c4e576aa9cf6e530965e0a21f2373fdede26df.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/68.webp": {
+        "bytes": 47374,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "322213ced8bbe6dc6440120db68b37ad86acc36b58bc718133119765df819d6f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F2b42631e443d5a1b417b82cba84d8dc7fb4eb4ae7961a8b4ea4eefd4b1d76661.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/69.webp": {
+        "bytes": 42462,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "f9be77918181d0a1566dd95366d31ba9ac32669cd7aa3f47a4ceca70fefa86a6",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F9ee7d01915a75f6fc178ab6e1867542d159db19da4ee99b5617a75d098c962ce.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/7.webp": {
+        "bytes": 54668,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "df96cc4292bc68c46b5386b56f9a191d0081a07b749cea9679d3e9dfaed57bca",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Febd122ac3bb9a90a806c63162b6c94450f24089dfbe6038a754c3d65915321aa.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/70.webp": {
+        "bytes": 43204,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "94cbfc1afd4923a27e6dc7562ea06e734ecc197422460c60e574bca75b211d46",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Ff8a0836c30d16290878b321258e3b744c43867c2222e5301724266227e43314d.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/71.webp": {
+        "bytes": 47704,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "794d3197fb008effee7330744457bc19ad1afa03424125a36f680e3c0aa362af",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Ff64130a6cc99b3b92a35af1f65d5e9f6d5652a93d378d8cc78dee1cf36a523a6.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/72.webp": {
+        "bytes": 43280,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ae9d62e5cb6ef41987dec30cfaef13c54b8d3bb30abeb016766d252196f7cd5e",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F340df546edcc79844bcca227f884e956bf131f428e0c863d35fc23fae0ca2d5b.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/73.webp": {
+        "bytes": 57118,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "777a6842995abdcf25057b1992123ccf3ba58623aea64904db62105464ec3af0",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F34c34958814ba7524e3ea0f8aac43126e42fbb910e5717690e682319ad0a747c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/74.webp": {
+        "bytes": 40430,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "edf0869c2696c60e77479641730a7fe30dfc1660707b74259f220bf07feaefe6",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fd899abb25a0494c3dda37bdd3a3eceb630d9f14353ab018d84552f34b3bd2fd6.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/75.webp": {
+        "bytes": 64500,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "d2709ac45edb1b058ffb9b74ba4320b3c8854c01a74ba3e1efe926a2b6624460",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2Fee19bf55b52649d5fdf8c7cd9a878cfa.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/76.webp": {
+        "bytes": 37240,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "3df13b4e1e5e47e341de8e9d714019eda354d2fc26b6e54a7808c134fb5b4d54",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F407a134a37488e57d9e697754b7766f4de770168acda96709633110edc8e4143.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/77.webp": {
+        "bytes": 54434,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "1faf9727f49b5d64fd69e3067da03e4727f721f611656f5a7c030905cdcc35b5",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2F03eea1c431d2a79282dd9ae96955b54c.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/78.webp": {
+        "bytes": 47614,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "94f8731a9817f45ff7f201135930d252c068af9fb212d77d943e9c1716e0a378",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fe1e5be0efe888ed26b365249ea5d7e1bbfbe846649eeed8c93d215e54792c817.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/79.webp": {
+        "bytes": 50640,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "2039e278cadfe6e64d28e6c7fc3115c33ba22b3d74c14027d22299324906f682",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F6e6648f2016e0c8002986a2ea65d37403746e99eea453f4476fd7d23cf610b59.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/8.webp": {
+        "bytes": 52202,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "6752607834303b4b266fa4da777f2260eecae96b2ea5b3a9f3748340f69bad06",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fb24670c6677d254732423ed6b35f259b1cd0fdd58ec52a2bd0e09162219abeef.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/80.webp": {
+        "bytes": 40092,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "e2fd35e80882c84edae3bcfbfe9b0e49944fff52bfd9ee91db39a43900b859ff",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fd866b129b52fabcbf45e6ab3881eeb9bb5c8f4ebef9a24e05bfb2d350b03e587.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/81.webp": {
+        "bytes": 52000,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8d1bc5065676dca7ef370eb1d773938970cf09a0b5f2c301195fa61400903580",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F9a4cfa52cd933a5c71c3daf8156fda6d6133dc901e46f16f9e9306f3cc6c3eea.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/82.webp": {
+        "bytes": 40842,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ebe2de6a26b70d5d4950c032b204ffe5937d753fde106b2b57f3361247dc0c7a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F46c281cccd820fe5d1b9d7d5b0da9e0bd0348fd9026826e0896b0b9cc7be629f.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/83.webp": {
+        "bytes": 53914,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "f216e8e0afb31443bfa462172aff8a23302af8bdf96ce0c2430091beeba77639",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fa9f387833c5b19e14b7dfad4c3199894687ff61e30f449ca5630586c864b536e.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/84.webp": {
+        "bytes": 58926,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "730ef82daa711b239e2a4ccbfe689c1657d45312b24fe06073d0f841c22357a7",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F475562bdda64c209f0e5c99c0bd25df642e1d92dbb0852ba3638768db4f4b3d4.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/85.webp": {
+        "bytes": 38132,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "0723e60bbf53ea5b005fedba516ced68445f0e05c0bed0da079d37e8a2180a3a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F613305195c5802ac7c4b7a9d931f901868953d86b7f31660cc02ed7b971f6485.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/86.webp": {
+        "bytes": 63508,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "2a8ef0e4437bdc45b179631a46ae3df63532462245d491a6454b379b9cbf9e58",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F2f3cf52f13eff43b12efa21e09727b913e4f4a96c9d9ec03e44f383aaae4581b.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/87.webp": {
+        "bytes": 38210,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "8d3b35e53fc6c6563f9ee6a8b2c760e8602eb634eda329c2b6e70f5f9d733aca",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F05095427c072ee3c56e7cd7c480148e3c2111b661adbfb8f979a6fadf95be82e.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/88.webp": {
+        "bytes": 48778,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "b6187bcf2622e688db8576a53d10ddc1cb2f3b717d928d7899c7ef38ee179c8a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2Fc71e946cb82747573c9318ac4d243665.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/89.webp": {
+        "bytes": 26370,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "6c42cd01d4c65c1e853c94fb7f402177e6e69f8269e8de87c4b9ac92c1b33dd6",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fe23c45c415ece955d3a40c401491a793a796dc4391b4088af0343f9a0ea4fe78.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/9.webp": {
+        "bytes": 52596,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "95c4582bf00f0df042196a6cc54e1553dc4f44f5319c05171e6ad98fb9b41378",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F03dcb324b3fb022f02f73a52dd407d77a25ccdfeeaa2edbb0308cb5904081194.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/90.webp": {
+        "bytes": 40538,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "21f7266ce69378a69bc5f8ca6227e90b793cdb642f4bda3e495d595611a3edba",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fd277f3abe442cade8abd6a23f25b3d9ecc2dbea63153a069196ebd19fed968e7.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/91.webp": {
+        "bytes": 26924,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "44c5e1fffabb6c0ef07fea1c49704206bbdf29c454261c12da9a894ccdd0780d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fc2440f1a1ddc41b576aeb3bc0f541860e17e5d4ae2468f6b7b0a3789918c23a0.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/92.webp": {
+        "bytes": 24416,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "808d8253143c546d8903dabd4d289116056796ea74b4f9d936e9caeb2d75390d",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fdf9ff1b9f912eac4719913bac302699b7026daf13116ad2bc77c0d75221e9931.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/93.webp": {
+        "bytes": 58546,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "fe3f321dfc562c89d26d0f0a750c893cdf558e2cd7563e6ef000e14030bbd4d2",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F2d39adcdcb2f43b1a8f6a5574bce715a9c462762086a5bedac94118585739a66.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/94.webp": {
+        "bytes": 51554,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "f41741b42efc34f5274124b2ae3c7ead60931d6bef10cb8cd8414918c709d23a",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F49390ef93364f6c7224c012f7a3a0aea5ddd1d0edc094d6f55db0093d1c039de.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/95.webp": {
+        "bytes": 41396,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "62e9441647cc229825990bce06d8e2bf87beff56b42bf181ac6450483611caf1",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fda49576252549e69f3c79ecb4920e386ddeb564ca0375e213ee3d5bbba46a3a3.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/96.webp": {
+        "bytes": 48528,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "ea2e339db213df2bc0621e444449445e4a02a217ed62d589112f6625522c1bae",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fimage%2F31661613b2a45f4237ea245e26a50cdc.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/97.webp": {
+        "bytes": 28364,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "1d9cce647cbdbc4bc12c06179380459ebc7c4f37546ca1bd04337a438b99ab62",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fc3f8c67a3df1a79cd53c6cc1ccd0600946baea4e606fac5cd6a648089c0e599e.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/98.webp": {
+        "bytes": 50040,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "051bba21ba6a392c24160c81cd4415de78b219ddeda7e47f55fdf25a93146814",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2F94e6ae21e9af86174679f25f450b17aaaaa5f14464ef1f336386a8ed996c3035.jpg&w=960&output=webp&q=78",
+        "width": 960
+      },
+      "heroes/wallpapers/99.webp": {
+        "bytes": 39938,
+        "fetchedAt": "2026-12-19",
+        "height": 540,
+        "sha256": "96ca81b81453f37496199129e0df9aa3d5e1873e3444318f66227387473d5cd7",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fgms%2Fb9a8c59f8bbed806bd326253963800711bf884b7ba06de0c6599193dfa335253.jpg&w=960&output=webp&q=78",
+        "width": 960
+      }
     }
   },
   "schemaVersion": 1,

@@ -3551,6 +3551,38 @@
         "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_7adb0a322810b79addc40db494bd1b83.png&w=96&h=96&fit=cover&output=webp",
         "width": 96
       },
+      "icons/skills/13410.webp": {
+        "bytes": 3504,
+        "fetchedAt": "2026-12-19",
+        "height": 96,
+        "sha256": "3be6c27b655ab7e4703a4a0e3215059fedfcf799e2be310935fda812da9bac73",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_38_1258_1%2F100_5eb31d65e0545bd83b4360df27e42144.png&w=96&h=96&fit=cover&output=webp",
+        "width": 96
+      },
+      "icons/skills/13420.webp": {
+        "bytes": 3798,
+        "fetchedAt": "2026-12-19",
+        "height": 96,
+        "sha256": "04c526eeaad6540dea8a4489cd0382fd16e27fcb6c5488e4f1044152e611109f",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_38_1258_1%2F100_5b77723d36ac56b7e406477975cf5e44.png&w=96&h=96&fit=cover&output=webp",
+        "width": 96
+      },
+      "icons/skills/13430.webp": {
+        "bytes": 3796,
+        "fetchedAt": "2026-12-19",
+        "height": 96,
+        "sha256": "ea7cd10503e56111e035a0e27da703cb9176825e2b30ded9ace20da9ead05900",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_38_1258_1%2F100_3bcb57d189682c7bf180224305987bba.png&w=96&h=96&fit=cover&output=webp",
+        "width": 96
+      },
+      "icons/skills/13440.webp": {
+        "bytes": 3288,
+        "fetchedAt": "2026-12-19",
+        "height": 96,
+        "sha256": "c812509054d58cf023473728b50a79159bdc5d02bc6b06a0c056819e790a46b0",
+        "source": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_38_1258_1%2F100_9be7184a0da367981f90d433bbfa2b0a.png&w=96&h=96&fit=cover&output=webp",
+        "width": 96
+      },
       "icons/skills/140.webp": {
         "bytes": 4464,
         "fetchedAt": "2026-12-07",
@@ -7294,5 +7326,5 @@
     }
   },
   "schemaVersion": 1,
-  "updated": "2026-12-07"
+  "updated": "2026-12-19"
 }

@@ -596,5 +596,17 @@
         <item quantity="one">Filter heroes (%1$d active)</item>
         <item quantity="other">Filter heroes (%1$d active)</item>
     </plurals>
+    <string name="items_filter_title">Filter items</string>
+    <string name="items_filter_usage">USAGE</string>
+    <string name="items_filter_category">CATEGORY</string>
+    <string name="items_filter_all_categories">All Categories • %1$d</string>
+    <plurals name="items_filter_active_count">
+        <item quantity="one">Filter items (%1$d active)</item>
+        <item quantity="other">Filter items (%1$d active)</item>
+    </plurals>
+    <plurals name="items_filter_show_count">
+        <item quantity="one">Show %1$d item</item>
+        <item quantity="other">Show %1$d items</item>
+    </plurals>
 
 </resources>

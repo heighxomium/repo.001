@@ -11,7 +11,7 @@ This module is the one place that decides the value. It prefers, in order:
 1. ``EXPECTED_CERT_SHA256`` from the environment — the explicit answer, and the only correct
    one when the installed signer is not the upload key (Play App Signing re-signs with the
    app-signing certificate, so pinning the upload key would flag every Play install).
-2. The upload keystore itself (``KEYSTORE_PATH`` + ``PASS`` + ``ALIAS``, read
+2. The upload keystore itself (``P12_PATH`` + ``PASS`` + ``ALIAS``, read
    with ``keytool``) — right for the sideload path this repository ships: the APK on the
    release page is signed by that key and installed as-is.
 3. Nothing, when neither is available (a debug-only run, or a knowingly test-signed build).
@@ -41,7 +41,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 PIN_ENV = "EXPECTED_CERT_SHA256"
-KEYSTORE_ENV = "KEYSTORE_PATH"
+KEYSTORE_ENV = "P12_PATH"
 PASS_ENV = "PASS"
 ALIAS_ENV = "ALIAS"
 DEFAULT_ALIAS = "upload"

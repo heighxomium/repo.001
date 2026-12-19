@@ -32,7 +32,7 @@ Two hard boundaries:
 app/
   build.gradle.kts              single module; SDK 37.1/29/36, R8 + shrink, signing lanes, sentinel pin, NDK/CMake
   proguard-rules.pro            R8 keep rules
-  keystore/                     committed TEST release key (public password) used when KEYSTORE_PATH is unset
+  keystore/                     committed TEST release key (public password) used when P12_PATH is unset
   src/main/
     AndroidManifest.xml         application, MainActivity (launcher + the mlbbplus://auth/reset recovery
                                 filter), WidgetOverlayService, WidgetBootReceiver, backup rules

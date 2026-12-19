@@ -472,7 +472,7 @@ jobs:
       # The committed keystore in app/keystore/ is the public TEST key: it proves a build
       # verifies, and nothing more. A publishable build needs the real upload key, which
       # this repository does not store. This step materialises it from a secret and
-      # exports KEYSTORE_PATH for Gradle. On a publish run the mode step above has already
+      # exports P12_PATH for Gradle. On a publish run the mode step above has already
       # required the secret, so the fallback below only ever applies
       # to a build nobody will publish (the mode step above downgraded it).
       - name: Prepare the release keystore
@@ -489,7 +489,7 @@ jobs:
           umask 077
           printf '%s' "$P12" | base64 -d > "$RUNNER_TEMP/release-upload.p12"
           chmod 600 "$RUNNER_TEMP/release-upload.p12"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.p12" >> "$GITHUB_ENV"
+          echo "P12_PATH=$RUNNER_TEMP/release-upload.p12" >> "$GITHUB_ENV"
           echo "Upload keystore materialised; the release build will use it."
 
       # The pin is compiled into BuildConfig and into libsentinel.so, so it has to be right

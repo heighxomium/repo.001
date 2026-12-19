@@ -7,7 +7,7 @@ import com.mlbb.plus.R
  * Which key the running APK was signed with. The committed test key in
  * `app/keystore/` has a public password, so a test-signed release cannot vouch for
  * anything — anyone can rebuild an APK with the same key. Only a build signed with
- * the private upload key (KEYSTORE_PATH secrets in CI) can reach [IntegrityVerdict.VERIFIED].
+ * the private upload key (P12_PATH secrets in CI) can reach [IntegrityVerdict.VERIFIED].
  * See support/docs/main/hardening.md for the signing lanes.
  */
 enum class SignerKind {

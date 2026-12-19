@@ -155,8 +155,11 @@ def calculate_rankings(rates: Sequence[HeroRates], expected_ids: Sequence[int]) 
         raise RankingBuildError("duplicate hero IDs in rates")
     missing = sorted(expected - actual)
     unknown = sorted(actual - expected)
-    if missing or unknown:
+    if missing:
         raise RankingBuildError(f"hero roster mismatch; missing={missing}, unknown={unknown}")
+    if unknown:
+        LOGGER.warning("ignoring unknown upstream hero ID(s) not yet in catalog: %s", unknown)
+        rates = tuple(row for row in rates if row.hero_id in expected)
 
     calculated: list[RankedHero] = []
     for row in rates:
@@ -361,6 +364,11 @@ def run(
         pages = _load_input(input_json) if input_json is not None else fetch_rone_pages(api_base)
         rates = parse_rone_pages(pages)
         roster_ids = load_roster(roster)
+        expected_set = set(roster_ids)
+        unknown_ids = sorted({row.hero_id for row in rates if row.hero_id not in expected_set})
+        if unknown_ids:
+            LOGGER.warning("ignoring unknown upstream hero ID(s) not yet in catalog: %s", unknown_ids)
+            rates = tuple(row for row in rates if row.hero_id in expected_set)
         rankings = calculate_rankings(rates, roster_ids)
         asset = make_asset(rankings, rates, generated_at=datetime.now(timezone.utc), source_base=api_base)
         write_merged_ranking_atomic(output, asset, roster_ids)

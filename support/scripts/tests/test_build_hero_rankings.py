@@ -200,6 +200,11 @@ class ReferenceCalculationTests(unittest.TestCase):
         with self.assertRaisesRegex(RankingBuildError, "roster mismatch"):
             calculate_rankings((HeroRates(2, 0.5, 0.1, 0.1),), (1,))
 
+    def test_unknown_upstream_hero_is_ignored_when_roster_is_complete(self) -> None:
+        rates = (HeroRates(1, 0.52, 0.1, 0.1), HeroRates(134, 0.60, 0.2, 0.3))
+        ranked = calculate_rankings(rates, (1,))
+        self.assertEqual([row.hero_id for row in ranked], [1])
+
     def test_calculator_rejects_invalid_direct_rate_records(self) -> None:
         with self.assertRaisesRegex(RankingBuildError, "finite"):
             calculate_rankings((HeroRates(1, float("nan"), 0.1, 0.1),), (1,))

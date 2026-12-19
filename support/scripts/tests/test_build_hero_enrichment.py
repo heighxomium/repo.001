@@ -343,6 +343,20 @@ class MatchupsProjectionTests(unittest.TestCase):
         self.assertTrue(meta["matchupDataSourceUrl"].endswith("/api/heroes/{id}/counters"))
         self.assertIn("arena.rone.dev", meta["matchupAttribution"])
 
+    def test_filters_unknown_pairing_ids_before_slicing_and_deltas(self) -> None:
+        known = {34, 112, 83, 11, 121, 3, 21, 51, 35, 118, 101, 110, 125, 81}
+        stats_payload = pairing("1")
+        counters_payload = pairing("0")
+        counters_payload["data"]["records"][0]["data"]["sub_hero_last"].append(
+            {"heroid": 134, "increase_win_rate": -0.09}
+        )
+        update = project_matchups(stats_payload, counters_payload, known_ids=known)
+        self.assertNotIn(134, update["counteredBy"])
+        self.assertNotIn("134", update["winRateDelta"])
+        self.assertNotIn(24, update["counteredBy"])
+        self.assertNotIn("24", update["winRateDelta"])
+        self.assertEqual(update["counteredBy"], [3, 21, 51, 35])
+
 
 class TrendsProjectionTests(unittest.TestCase):
     def test_sorts_ascending_and_derives_a_real_patch_trend(self) -> None:

@@ -63,8 +63,8 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         # and builds debug. Nothing in the job may hard-fail over publishing config.
         build = job_text("build")
         self.assertIn("Decide whether this build publishes", build)
-        self.assertIn("RELEASE_KEYSTORE_BASE64", build)
-        self.assertIn("::warning::Publishing was intended but RELEASE_KEYSTORE_BASE64 is not configured", build)
+        self.assertIn("P12", build)
+        self.assertIn("::warning::Publishing was intended but P12 is not configured", build)
         self.assertIn('echo "publish=false" >> "$GITHUB_OUTPUT"', build)
         self.assertLess(build.index("Decide whether this build publishes"),
                         build.index("Build the app"))

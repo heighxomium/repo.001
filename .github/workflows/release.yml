@@ -450,15 +450,15 @@ jobs:
         id: mode
         env:
           PUBLISH_INTENDED: ${{ github.event_name == 'push' || inputs.publish_release == 'yes' }}
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          P12: ${{ secrets.P12 }}
         shell: bash
         run: |
           if [ "$PUBLISH_INTENDED" != "true" ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
-            echo "::warning::Publishing was intended but RELEASE_KEYSTORE_BASE64 is not configured; building debug and skipping the release uploads."
+          if [ -z "${P12:-}" ]; then
+            echo "::warning::Publishing was intended but P12 is not configured; building debug and skipping the release uploads."
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -481,17 +481,18 @@ jobs:
       - name: Prepare the release keystore
         if: steps.mode.outputs.publish == 'true'
         env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          P12: ${{ secrets.P12 }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+          if [ -z "${P12:-}" ]; then
             echo "No upload keystore configured; this release build will be test-signed and can never be published."
             exit 0
           fi
           umask 077
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release-upload.jks"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.jks" >> "$GITHUB_ENV"
+          printf '%s' "$P12" | base64 -d > "$RUNNER_TEMP/release-upload.p12"
+          chmod 600 "$RUNNER_TEMP/release-upload.p12"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.p12" >> "$GITHUB_ENV"
           echo "Upload keystore materialised; the release build will use it."
 
       # The pin is compiled into BuildConfig and into libsentinel.so, so it has to be right
@@ -505,8 +506,8 @@ jobs:
         if: steps.mode.outputs.publish == 'true'
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.PASS }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
         run: python3 -m support.scripts.security.pin_signer
 
       # The shared toolchain action (JDK, pinned SDK incl. NDK/CMake for the native
@@ -528,9 +529,9 @@ jobs:
           TASKS: ${{ steps.mode.outputs.publish == 'true' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.PASS }}
+          KEY_PASSWORD: ${{ secrets.PASS }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
         run: |
           set -o pipefail
           # `if` is errexit-exempt (this script runs under bash -e), so a failing
@@ -565,6 +566,12 @@ jobs:
             echo "::error::${escaped}"
           done < "$RUNNER_TEMP/gradle-errors.txt"
           exit "$status"
+
+      # Remove the materialised upload keystore once the build finishes so it never
+      # lingers on the runner after signing.
+      - name: Clean up the release keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-upload.p12"
 
       # Only a publish run builds release artifacts (`TASKS` above), so this gate belongs to
       # that case: a debug or downgraded build has no release APK to verify, and the step

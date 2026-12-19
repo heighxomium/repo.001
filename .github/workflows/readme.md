@@ -6,14 +6,21 @@ Configure under **Settings → Secrets and variables → Actions**. Never commit
 
 ## Android release signing
 
+This repo signs a single `.p12` (PKCS#12) upload keystore via GitHub Actions. PKCS#12 uses one password for both the store and the key, so there is no separate store/key password secret.
+
 | Secret | Required | Scope | Workflow / job | Purpose |
 | --- | --- | --- | --- | --- |
-| `RELEASE_KEYSTORE_BASE64` | For publish | Repository | `release.yml` → `build` | Base64 upload keystore; if unset, publishing skips and builds debug |
-| `STORE_PASSWORD` | With keystore | Repository | `release.yml` → `build` | Release keystore password |
-| `KEY_ALIAS` | With keystore | Repository | `release.yml` → `build` | Signing key alias inside the keystore |
-| `KEY_PASSWORD` | With keystore | Repository | `release.yml` → `build` | Password for `KEY_ALIAS` |
+| `P12` | For publish | Repository | `release.yml` → `build` | Base64-encoded `.p12` upload keystore; if unset, publishing skips and builds debug |
+| `PASS` | With `.p12` | Repository | `release.yml` → `build` | Single password for the `.p12` (passed as both `STORE_PASSWORD` and `KEY_PASSWORD`) |
+| `ALIAS` | With `.p12` | Repository | `release.yml` → `build` | Signing key alias inside the `.p12` |
 
 Optional: `EXPECTED_CERT_SHA256` — installed-cert SHA-256 pin; defaults to the upload key, set it for Play App Signing.
+
+## Signing key rules
+
+- Never put secret **values** in this file, the workflow, or any committed file — document names only.
+- The `.p12` itself must never exist in the repo, including git history.
+- If the `.p12` was ever pushed to this repo: the key is compromised. Generate a new `.p12`, re-add it as `P12`, rotate everything that used the old one, and delete the old file (including from history with `git filter-repo` if you want the log clean).
 
 ## Supabase & test accounts
 

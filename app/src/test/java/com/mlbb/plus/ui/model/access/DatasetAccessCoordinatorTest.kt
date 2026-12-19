@@ -258,6 +258,45 @@ class DatasetAccessCoordinatorTest {
     }
 
     @Test
+    fun unavailableRetriesContinuouslyWithCappedBackoffUntilRecovery() {
+        val coordinator = coordinator()
+        coordinator.onSessionStarted("user-1")
+        var calls = 0
+        val job = coordinator.startPeriodicRecheck { identity ->
+            calls += 1
+            if (calls < 3) AccessEvent.Unavailable("offline")
+            else AccessEvent.Approved(identity)
+        }
+
+        scope.runCurrent()
+        assertEquals(1, calls)
+        assertEquals(AccessState.Unavailable("offline"), coordinator.state.value)
+        assertEquals(
+            DatasetAccessCoordinator.UNAVAILABLE_RETRY_INITIAL_MILLIS,
+            coordinator.nextDelayMillis()
+        )
+
+        // Second attempt fires at the initial backoff (2s), not the 30s steady-state interval.
+        scope.advanceTimeBy(DatasetAccessCoordinator.UNAVAILABLE_RETRY_INITIAL_MILLIS + 1)
+        assertEquals(2, calls)
+        assertEquals(AccessState.Unavailable("offline"), coordinator.state.value)
+        assertEquals(
+            DatasetAccessCoordinator.UNAVAILABLE_RETRY_INITIAL_MILLIS * 2,
+            coordinator.nextDelayMillis()
+        )
+
+        // Third attempt recovers at 4s and resets back to the normal 30s cadence.
+        scope.advanceTimeBy(DatasetAccessCoordinator.UNAVAILABLE_RETRY_INITIAL_MILLIS * 2 + 1)
+        assertEquals(3, calls)
+        assertEquals(AccessState.Approved, coordinator.state.value)
+        assertEquals(
+            DatasetAccessCoordinator.RECHECK_INTERVAL_MILLIS,
+            coordinator.nextDelayMillis()
+        )
+        job.cancel()
+    }
+
+    @Test
     fun aFailedRecheckLocksButKeepsTheRevocationSignalQuiet() {
         val coordinator = coordinator()
         approved(coordinator)

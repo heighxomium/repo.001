@@ -10,9 +10,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -67,7 +69,16 @@ internal class DatasetSessionManager(
      */
     @Volatile
     private var current: AuthSession? = null
+    @Volatile
+    private var pendingRestore: StoredSession? = null
+    private var restoreRetryJob: Job? = null
     private var recheckJob: Job? = null
+
+    private sealed interface TokenResult {
+        data class Ready(val accessToken: String) : TokenResult
+        data object Expired : TokenResult
+        data object Unavailable : TokenResult
+    }
 
     /**
      * The tokens a reset link handed back, held in memory only and only until a new password is
@@ -106,19 +117,50 @@ internal class DatasetSessionManager(
             // must not sign it back out or replace it.
             if (current != null) return@launch
             if (stored == null) {
+                pendingRestore = null
                 coordinator.onSessionEnded()
                 _authState.value = AuthUiState.SignedOut
                 return@launch
             }
+            pendingRestore = stored
             val result = withContext(Dispatchers.IO) { auth.refresh(stored.refreshToken) }
             if (current != null) return@launch
             when (result) {
                 is AuthResult.Success -> adopt(result.session)
                 is AuthResult.SessionExpired, is AuthResult.InvalidCredentials -> signOutLocally()
                 else -> {
-                    // Could not reach Auth: keep the identity, stay locked, and let the UI retry.
+                    // Could not reach Auth: keep the identity, stay locked, and keep retrying
+                    // in the background until Auth responds or the user signs out.
                     coordinator.onSessionStarted(stored.userId)
                     _authState.value = AuthUiState.Error(AuthFailure.SESSION_UNVERIFIED)
+                    scheduleRestoreRetry(stored)
+                }
+            }
+        }
+    }
+
+    private fun scheduleRestoreRetry(stored: StoredSession) {
+        restoreRetryJob?.cancel()
+        restoreRetryJob = scope.launch {
+            var attempt = 0
+            while (isActive && current == null && pendingRestore != null) {
+                val shift = attempt.coerceIn(0, 6)
+                val waitMillis = (DatasetAccessCoordinator.UNAVAILABLE_RETRY_INITIAL_MILLIS * (1L shl shift))
+                    .coerceAtMost(DatasetAccessCoordinator.UNAVAILABLE_RETRY_MAX_MILLIS)
+                delay(waitMillis)
+                if (current != null || pendingRestore == null) return@launch
+                val result = withContext(Dispatchers.IO) { auth.refresh(stored.refreshToken) }
+                if (current != null || pendingRestore == null) return@launch
+                when (result) {
+                    is AuthResult.Success -> {
+                        adopt(result.session)
+                        return@launch
+                    }
+                    is AuthResult.SessionExpired, is AuthResult.InvalidCredentials -> {
+                        signOutLocally()
+                        return@launch
+                    }
+                    else -> attempt = (attempt + 1).coerceAtMost(10)
                 }
             }
         }
@@ -195,6 +237,9 @@ internal class DatasetSessionManager(
     fun signOut() {
         val token = current?.accessToken
         current = null
+        pendingRestore = null
+        restoreRetryJob?.cancel()
+        restoreRetryJob = null
         coordinator.onSessionEnded()
         _authState.value = AuthUiState.SignedOut
         scope.launch {
@@ -210,20 +255,31 @@ internal class DatasetSessionManager(
      * failure locks (the coordinator's check will report unavailable) rather than reusing a
      * token that may already be dead.
      */
-    suspend fun ensureFreshToken(): String? {
-        val session = current ?: return null
+    suspend fun ensureFreshToken(): String? = when (val result = ensureFreshTokenResult()) {
+        is TokenResult.Ready -> result.accessToken
+        TokenResult.Expired, TokenResult.Unavailable -> null
+    }
+
+    private suspend fun ensureFreshTokenResult(): TokenResult {
+        val session = current ?: return if (pendingRestore != null) {
+            TokenResult.Unavailable
+        } else {
+            TokenResult.Expired
+        }
         val now = System.currentTimeMillis()
-        if (session.expiresAtEpochMillis() - REFRESH_SKEW_MILLIS > now) return session.accessToken
+        if (session.expiresAtEpochMillis() - REFRESH_SKEW_MILLIS > now) {
+            return TokenResult.Ready(session.accessToken)
+        }
         return when (val result = withContext(Dispatchers.IO) { auth.refresh(session.refreshToken) }) {
             is AuthResult.Success -> {
                 adopt(result.session, recheck = false)
-                current?.accessToken
+                current?.accessToken?.let { TokenResult.Ready(it) } ?: TokenResult.Expired
             }
             is AuthResult.SessionExpired, is AuthResult.InvalidCredentials -> {
                 signOutLocally()
-                null
+                TokenResult.Expired
             }
-            else -> null
+            else -> TokenResult.Unavailable
         }
     }
 
@@ -235,10 +291,19 @@ internal class DatasetSessionManager(
      * still decides what the answer may do: a late one is discarded by [coordinator].
      */
     fun recheckNow() {
-        if (current?.userId == null) return
+        if (current?.userId == null) {
+            if (pendingRestore != null) restore()
+            return
+        }
         scope.launch {
-            val token = ensureFreshToken() ?: return@launch
-            coordinator.launchCheck { session -> api.checkAccess(token, session) }
+            val tokenResult = ensureFreshTokenResult()
+            coordinator.launchCheck { session ->
+                when (tokenResult) {
+                    is TokenResult.Ready -> api.checkAccess(tokenResult.accessToken, session)
+                    TokenResult.Unavailable -> AccessEvent.Unavailable("token refresh unavailable")
+                    TokenResult.Expired -> AccessEvent.Unauthorized
+                }
+            }
         }
     }
 
@@ -249,8 +314,11 @@ internal class DatasetSessionManager(
     fun startBackgroundRecheck() {
         recheckJob?.cancel()
         recheckJob = coordinator.startPeriodicRecheck { session ->
-            val token = ensureFreshToken() ?: return@startPeriodicRecheck AccessEvent.Unauthorized
-            api.checkAccess(token, session)
+            when (val tokenResult = ensureFreshTokenResult()) {
+                is TokenResult.Ready -> api.checkAccess(tokenResult.accessToken, session)
+                TokenResult.Unavailable -> AccessEvent.Unavailable("token refresh unavailable")
+                TokenResult.Expired -> AccessEvent.Unauthorized
+            }
         }
     }
 
@@ -437,6 +505,9 @@ internal class DatasetSessionManager(
     private suspend fun adopt(session: AuthSession, recheck: Boolean = true) {
         val previousUser = current?.userId
         current = session
+        pendingRestore = null
+        restoreRetryJob?.cancel()
+        restoreRetryJob = null
         if (previousUser != null && previousUser != session.userId) {
             // Account switch: end the old session first so no in-flight answer can leak across.
             coordinator.onSessionEnded()
@@ -479,6 +550,9 @@ internal class DatasetSessionManager(
 
     private suspend fun signOutLocally() {
         current = null
+        pendingRestore = null
+        restoreRetryJob?.cancel()
+        restoreRetryJob = null
         withContext(Dispatchers.IO) { store.clear() }
         coordinator.onSessionEnded()
         _authState.value = AuthUiState.SignedOut

@@ -224,7 +224,8 @@
     <string name="access_state_denied">Access denied</string>
     <string name="access_state_denied_detail">This account is not approved for the datasets. Ask the owner to approve it, then choose Retry.</string>
     <string name="access_state_unavailable">Access could not be verified</string>
-    <string name="access_state_unavailable_detail">The server could not be reached, so the dataset screens stay locked. Check your connection and choose Retry. This is not a removal of access.</string>
+    <string name="access_state_unavailable_detail">The server could not be reached, so the dataset screens stay locked. Retrying automatically — or choose Retry now. This is not a removal of access.</string>
+    <string name="access_state_retrying_auto">Retrying automatically…</string>
     <string name="access_retry">Retry</string>
     <string name="access_sign_in">Sign in</string>
     <string name="access_sign_up">Create account</string>

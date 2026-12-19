@@ -329,7 +329,7 @@ fun HeroesScreen(
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 150.dp),
+                    columns = GridCells.Adaptive(minSize = 120.dp),
                     contentPadding = PaddingValues(vertical = AppDimens.Space4),
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                     verticalArrangement = Arrangement.spacedBy(AppDimens.Space10),

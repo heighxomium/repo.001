@@ -106,18 +106,20 @@ fun AppSearchBar(
     )
 }
 
-/** Keeps result counts readable and actions reachable on narrow screens and at large font sizes. */
+/** Keeps explorer actions reachable on narrow screens and at large font sizes, with an optional result count. */
 @Composable
 fun ExplorerToolbar(
-    resultCount: String,
+    resultCount: String? = null,
     actions: @Composable RowScope.() -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = resultCount,
-            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (!resultCount.isNullOrBlank()) {
+            Text(
+                text = resultCount,
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()

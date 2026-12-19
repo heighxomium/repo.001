@@ -242,14 +242,7 @@ fun HeroesScreen(
                 }
             )
 
-            ExplorerToolbar(
-                resultCount = pluralStringResource(
-                    R.plurals.heroes_result_count,
-                    filtered.size,
-                    filtered.size,
-                    allHeroes.size
-                )
-            ) {
+            ExplorerToolbar {
                 if (hasFilters) {
                     ExplorerClearFiltersButton(
                         onClick = ::clearFilters,

@@ -518,11 +518,6 @@
         <item quantity="one">%1$d reference guide for MLBB mechanics</item>
         <item quantity="other">%1$d reference guides for MLBB mechanics</item>
     </plurals>
-    <plurals name="heroes_result_count">
-        <item quantity="one">%1$d of %2$d hero</item>
-        <item quantity="other">%1$d of %2$d heroes</item>
-    </plurals>
-    <string name="items_result_count">%1$d of %2$d items</string>
     <string name="patch_state_expanded">Expanded</string>
     <string name="patch_state_collapsed">Collapsed</string>
 

@@ -227,7 +227,7 @@ fun ItemsScreen(
                 }
             }
 
-            ExplorerToolbar(resultCount = stringResource(R.string.items_result_count, filtered.size, activeItems.size)) {
+            ExplorerToolbar {
                 if (hasFilters) {
                     ExplorerClearFiltersButton(
                         onClick = ::clearFilters,

@@ -582,6 +582,38 @@
     <string name="patch_empty_changes">No hero or item balance changes listed for this tab.</string>
     <string name="patch_affected_skills">Affected skills</string>
     <string name="patch_impact_heading">Impact</string>
+    <!-- Patch highlight: first card on the Patch Notes screen (PatchHighlightCard) -->
+    <string name="patch_highlight_eyebrow">PATCH HIGHLIGHT</string>
+    <string name="patch_highlight_kind_new_hero">NEW HERO</string>
+    <string name="patch_highlight_kind_new_item">NEW ITEM</string>
+    <string name="patch_highlight_kind_revamp_hero">HERO REVAMP</string>
+    <string name="patch_highlight_kind_revamp_item">ITEM REVAMP</string>
+    <string name="patch_highlight_kind_mechanics">GAME MECHANICS</string>
+    <string name="patch_highlight_kind_ui">GAME UI</string>
+    <string name="patch_highlight_kind_headline">PATCH HEADLINE</string>
+    <string name="patch_highlight_mechanics_title">Major mechanics update</string>
+    <string name="patch_highlight_ui_title">Game UI update</string>
+    <string name="patch_highlight_view_change">View change</string>
+    <plurals name="patch_kpi_changes">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <plurals name="patch_kpi_new_heroes">
+        <item quantity="one">%1$d new hero</item>
+        <item quantity="other">%1$d new heroes</item>
+    </plurals>
+    <plurals name="patch_kpi_new_items">
+        <item quantity="one">%1$d new item</item>
+        <item quantity="other">%1$d new items</item>
+    </plurals>
+    <plurals name="patch_kpi_revamped">
+        <item quantity="one">%1$d revamped</item>
+        <item quantity="other">%1$d revamped</item>
+    </plurals>
+    <plurals name="patch_kpi_system_changes">
+        <item quantity="one">%1$d system change</item>
+        <item quantity="other">%1$d system changes</item>
+    </plurals>
     <string name="heroes_filter_tier">TIER</string>
     <string name="heroes_filter_lane">LANE</string>
     <string name="heroes_filter_type">TYPE</string>

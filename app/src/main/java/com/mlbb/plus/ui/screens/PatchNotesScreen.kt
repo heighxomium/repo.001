@@ -135,19 +135,32 @@ private fun PatchNotesContent(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val showTabs = tabs.size > 1
+    val highlight = state.highlight
+    val showHighlight = highlight != null
+    // The HEADLINE story borrows the first bullet, so glance/Highlights cards show the rest.
+    val glanceHighlights = if (highlight?.kind == PatchHighlightKind.HEADLINE) {
+        state.highlights.drop(1)
+    } else {
+        state.highlights
+    }
     val showAtAGlance = state.quickJumpGroups.isNotEmpty()
-    val showHighlightsOnly = !showAtAGlance && state.highlights.isNotEmpty()
+    val showHighlightsOnly = !showAtAGlance && glanceHighlights.isNotEmpty()
     val showFilterChips = state.filterBuckets.size > 2
     val hasNoEntityChanges = state.heroCards.isEmpty() && state.itemCards.isEmpty()
     val filterMatchedNothing = !hasNoEntityChanges && visibleHeroes.isEmpty() && visibleItems.isEmpty()
 
-    val itemKeyOrder = remember(
-        showTabs, tab.isEventOnly, state.summaryKey, state.warningBody,
+    // Jump indexes for jumpToKey: fixed section keys are identical in both views, hero/item
+    // keys differ per view, and tail keys mirror every card rendered after the item list so
+    // any target — including the highlight card's Battlefield/System link — resolves to the
+    // correct LazyColumn index.
+    val fixedKeys = remember(
+        showTabs, showHighlight, tab.isEventOnly, state.summaryKey, state.warningBody,
         showAtAGlance, showHighlightsOnly, showFilterChips, hasNoEntityChanges,
-        filterMatchedNothing, visibleHeroes, visibleItems, tabPrefix
+        filterMatchedNothing, tabPrefix
     ) {
         buildList {
             if (showTabs) add("tabs")
+            if (showHighlight) add("$tabPrefix:highlight")
             if (tab.isEventOnly) add("$tabPrefix:event")
             add(state.summaryKey)
             if (state.warningBody.isNotBlank()) add("$tabPrefix:warning")
@@ -156,37 +169,56 @@ private fun PatchNotesContent(
             if (showFilterChips) add("$tabPrefix:filters")
             if (hasNoEntityChanges) add("$tabPrefix:empty")
             if (filterMatchedNothing) add("$tabPrefix:filter-empty")
-            if (visibleHeroes.isNotEmpty()) {
-                add("$tabPrefix:hero-header")
-                visibleHeroes.forEach { add(it.key) }
-            }
-            if (visibleItems.isNotEmpty()) {
-                add("$tabPrefix:item-header")
-                visibleItems.forEach { add(it.key) }
-            }
         }
     }
 
-    val unfilteredKeyOrder = remember(
-        showTabs, tab.isEventOnly, state.summaryKey, state.warningBody,
-        showAtAGlance, showHighlightsOnly, showFilterChips, state.heroCards, state.itemCards, tabPrefix
+    val tailKeys = remember(
+        data.battlefieldChanges, data.systemChanges, data.equipmentChanges, data.metaNotes,
+        state.metaLaneGroups, state.coverageRows, state.footerLines, tabPrefix
     ) {
         buildList {
-            if (showTabs) add("tabs")
-            if (tab.isEventOnly) add("$tabPrefix:event")
-            add(state.summaryKey)
-            if (state.warningBody.isNotBlank()) add("$tabPrefix:warning")
-            if (showAtAGlance) add("$tabPrefix:glance")
-            if (showHighlightsOnly) add("$tabPrefix:highlights")
-            if (showFilterChips) add("$tabPrefix:filters")
-            if (state.heroCards.isNotEmpty()) {
+            if (data.battlefieldChanges.isNotEmpty()) add("$tabPrefix:battlefield")
+            if (data.systemChanges.isNotEmpty()) add("$tabPrefix:system")
+            if (data.equipmentChanges.isNotEmpty()) add("$tabPrefix:equipment")
+            if (data.metaNotes.isNotBlank()) add("$tabPrefix:meta")
+            if (state.metaLaneGroups.isNotEmpty()) add("$tabPrefix:meta-lane")
+            if (state.coverageRows.isNotEmpty()) add("$tabPrefix:coverage")
+            if (state.footerLines.isNotEmpty()) add("$tabPrefix:footer")
+        }
+    }
+
+    val heroKeys = remember(visibleHeroes) { visibleHeroes.map { it.key } }
+    val itemKeys = remember(visibleItems) { visibleItems.map { it.key } }
+    val allHeroKeys = remember(state.heroCards) { state.heroCards.map { it.key } }
+    val allItemKeys = remember(state.itemCards) { state.itemCards.map { it.key } }
+
+    val itemKeyOrder = remember(fixedKeys, tailKeys, heroKeys, itemKeys, tabPrefix) {
+        buildList {
+            addAll(fixedKeys)
+            if (heroKeys.isNotEmpty()) {
                 add("$tabPrefix:hero-header")
-                state.heroCards.forEach { add(it.key) }
+                addAll(heroKeys)
             }
-            if (state.itemCards.isNotEmpty()) {
+            if (itemKeys.isNotEmpty()) {
                 add("$tabPrefix:item-header")
-                state.itemCards.forEach { add(it.key) }
+                addAll(itemKeys)
             }
+            addAll(tailKeys)
+        }
+    }
+
+    val unfilteredKeyOrder = remember(fixedKeys, tailKeys, allHeroKeys, allItemKeys, tabPrefix) {
+        buildList {
+            addAll(fixedKeys)
+            if (allHeroKeys.isNotEmpty()) {
+                add("$tabPrefix:hero-header")
+                addAll(allHeroKeys)
+            }
+            if (allItemKeys.isNotEmpty()) {
+                add("$tabPrefix:item-header")
+                addAll(allItemKeys)
+            }
+            addAll(tailKeys)
         }
     }
 
@@ -221,6 +253,18 @@ private fun PatchNotesContent(
                 Column(modifier = contentMod) {
                     PatchTabRow(tabs = tabs, selectedTab = tab, onSelect = { requestedTabId = it.id })
                 }
+            }
+        }
+
+        // First card: the lead story chosen by the PatchHighlightKind hierarchy.
+        val leadHighlight = highlight
+        if (leadHighlight != null) {
+            item(key = "$tabPrefix:highlight", contentType = "highlight") {
+                PatchHighlightCard(
+                    highlight = leadHighlight,
+                    onJump = leadHighlight.jumpKey?.let { target -> { jumpToKey(target) } },
+                    modifier = contentMod.testTag("patch_highlight")
+                )
             }
         }
 
@@ -276,7 +320,7 @@ private fun PatchNotesContent(
                     groups = state.quickJumpGroups,
                     heroCount = state.heroCards.size,
                     itemCount = state.itemCards.size,
-                    highlights = state.highlights,
+                    highlights = glanceHighlights,
                     onJumpToKey = jumpToKey,
                     modifier = contentMod
                 )
@@ -286,7 +330,7 @@ private fun PatchNotesContent(
             item(key = hlKey, contentType = "card") {
                 PatchCard(
                     title = stringResource(R.string.patch_card_highlights),
-                    body = state.highlights.joinToString("\n• ", prefix = "• "),
+                    body = glanceHighlights.joinToString("\n• ", prefix = "• "),
                     expanded = hlKey !in collapsedKeys,
                     onToggle = { toggleKey(hlKey) },
                     modifier = contentMod

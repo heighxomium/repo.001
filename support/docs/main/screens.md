@@ -41,19 +41,14 @@ Each large screen keeps its feature-private sections in a sibling file — `Home
 
 ## 3. Home
 
-`HomeScreen` — a clean masthead, active-guide spotlight, optional setup reminder, responsive
-Explore card grid, and floating pill launch dock, read top to bottom as **active guide → am I set
-up? → explore the app → launch it.** The top masthead keeps MLBB Plus's own theme colors on the
-open screen wash with a compact tabular `Patch` pill on the right. The role guide card
-(`HomePlanCard`) and **During the match** (`HomeStrategyDisclosure`) now live in **Settings →
-Preferences → Floating guide** (`FloatingGuideSettingsScreen`, §7), reachable directly from the
-spotlight card or the launch dock's **Change guide** action.
+`HomeScreen` — a clean masthead, optional setup reminder, responsive Explore card grid, and
+floating pill launch dock, read top to bottom as **am I set up? → explore the app → launch it.**
+The top masthead keeps MLBB Plus's own theme colors on the open screen wash with a compact tabular
+`Patch` pill on the right. The role guide card (`HomePlanCard`) and **During the match**
+(`HomeStrategyDisclosure`) now live in **Settings → Preferences → Floating guide**
+(`FloatingGuideSettingsScreen`, §7), reachable directly from the launch dock's **Change guide**
+action.
 
-- **Spotlight card** (`HomeSpotlightCard`, `home_spotlight_card`): `22 dp` rounded card with a
-  subtle hairline border and whisper top wash using the existing `primary` color; shows the
-  **FLOATING GUIDE** eyebrow, semantic status pill (**Ready** / **Running** / **Setup needed**),
-  bold active role title (`displaySmall`), and playstyle pill. Taps through to Floating guide
-  settings when wired.
 - **Setup card** (`HomeSetupCard`, above Explore): `18 dp` hairline card with a concentric `10 dp`
   warning icon tile and heading semantics on **Finish setup**; shown only while overlay permission
   (`home_setup_overlay`, "Allow guide over your game") is missing, with a compact **Fix** button

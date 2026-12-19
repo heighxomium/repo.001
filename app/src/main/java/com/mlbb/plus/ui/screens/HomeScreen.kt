@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,19 +31,14 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppMetricPill
-import com.mlbb.plus.ui.components.AppStatusDotPill
 import com.mlbb.plus.ui.components.AppTextButton
-import com.mlbb.plus.ui.components.appAmbientWash
 import com.mlbb.plus.ui.components.appDockHairlineBorder
-import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
@@ -55,7 +48,7 @@ import com.mlbb.plus.ui.theme.AppTheme
 import java.util.Locale
 
 /**
- * Home: *active guide spotlight → unmet setup (when needed) → explore → floating launch dock.*
+ * Home: *unmet setup (when needed) → explore → floating launch dock.*
  *
  * Keeps MLBB Plus's own theme colors untouched while using generous whitespace, soft hairline
  * borders, concentric corners, tabular numeric pills, and a clean floating launch dock.
@@ -106,13 +99,6 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(AppDimens.SectionGap)
                 ) {
                     HomeMasthead(patchVersion = patchVersion)
-                    HomeSpotlightCard(
-                        selectedRole = selectedRole,
-                        typeLabel = selectedRoleTypeLabel,
-                        overlayGranted = overlayGranted,
-                        overlayRunning = overlayRunning,
-                        onOpenGuideSettings = onOpenGuideSettings
-                    )
                     HomeSetupCard(
                         overlayGranted = overlayGranted,
                         onLaunchWidget = onLaunchWidget
@@ -184,120 +170,6 @@ private fun HomeMasthead(patchVersion: String) {
                 containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
         }
-    }
-}
-
-/**
- * Calm focal card showing the active guide selection and live readiness state.
- * Keeps text clean ("Roam" + "Initiator" pill rather than a duplicated guide card heading) and
- * lets the player tap through to Floating guide settings when wired.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HomeSpotlightCard(
-    selectedRole: String,
-    typeLabel: String,
-    overlayGranted: Boolean,
-    overlayRunning: Boolean,
-    onOpenGuideSettings: (() -> Unit)?
-) {
-    val ext = AppTheme.colors
-    val ambientWash = appAmbientWash()
-    val border = appHairlineBorder()
-    val indicator = if (overlayGranted) ext.success else ext.warning
-    val statusText = stringResource(
-        when {
-            !overlayGranted -> R.string.home_hero_status_setup
-            overlayRunning -> R.string.home_hero_status_running
-            else -> R.string.home_hero_status_ready
-        }
-    )
-    val roleTitle = selectedRole.ifBlank { stringResource(R.string.settings_row_floating_title) }
-
-    val cardContent: @Composable () -> Unit = {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ambientWash)
-                .padding(AppDimens.Space20)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_hero_eyebrow),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    AppStatusDotPill(text = statusText, dotColor = indicator)
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-                ) {
-                    FlowRow(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space10),
-                        verticalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                        itemVerticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = roleTitle,
-                            style = MaterialTheme.typography.displaySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (typeLabel.isNotBlank()) {
-                            AppMetricPill(text = typeLabel)
-                        }
-                    }
-                    if (onOpenGuideSettings != null) {
-                        AppIcon(
-                            icon = AppIcons.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            size = AppDimens.IconSizeSmall
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (onOpenGuideSettings != null) {
-        Surface(
-            onClick = onOpenGuideSettings,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("home_spotlight_card")
-                .semantics { role = Role.Button },
-            shape = AppShapes.Spotlight,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            border = border,
-            content = cardContent
-        )
-    } else {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("home_spotlight_card"),
-            shape = AppShapes.Spotlight,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            border = border,
-            content = cardContent
-        )
     }
 }
 

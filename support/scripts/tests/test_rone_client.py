@@ -12,21 +12,28 @@ import sys
 import unittest
 import urllib.error
 from pathlib import Path
+from unittest import mock
 
 if str(Path(__file__).resolve().parents[3]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+from support.scripts.datasets import rone_client
 from support.scripts.datasets.rone_client import (
     API_BASES,
+    HOST_COOLDOWN_SECONDS,
     MAX_ATTEMPTS,
     MAX_RESPONSE_BYTES,
     MIN_REQUEST_INTERVAL_SECONDS,
+    MIRROR_ATTEMPTS,
+    PRIMARY_FAILURE_THRESHOLD,
     AllowlistedRedirectHandler,
     RoneError,
+    _select_base,
     build_url,
     decode_json_object,
     fetch_pages,
     request_json,
+    reset_host_state,
     validated_base,
 )
 
@@ -113,21 +120,35 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(slept, [3.0])
 
-    def test_429_without_retry_after_backs_off_and_fails_over_to_mirror(self) -> None:
+    def test_429_without_retry_after_backs_off_and_fails_over_after_10_failures(self) -> None:
         calls: list[str] = []
         slept: list[float] = []
 
         def transport(url: str, timeout: float) -> bytes:
             calls.append(url)
-            if len(calls) == 1:
+            if len(calls) <= PRIMARY_FAILURE_THRESHOLD:
                 raise urllib.error.HTTPError(url, 429, "rate limited", {}, io.BytesIO(b""))
             return json.dumps(envelope([])).encode("utf-8")
 
         request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
-        self.assertEqual(len(calls), 2)
-        self.assertTrue(calls[0].startswith(API_BASES[0] + "/"))
-        self.assertTrue(calls[1].startswith(API_BASES[1] + "/"))
-        self.assertEqual(slept, [5.0])
+        self.assertEqual(len(calls), PRIMARY_FAILURE_THRESHOLD + 1)
+        self.assertTrue(all(url.startswith(API_BASES[0] + "/") for url in calls[:PRIMARY_FAILURE_THRESHOLD]))
+        self.assertTrue(calls[PRIMARY_FAILURE_THRESHOLD].startswith(API_BASES[1] + "/"))
+        self.assertEqual(slept, [5.0, 10.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0])
+
+    def test_primary_does_not_fall_back_before_10_failures(self) -> None:
+        calls: list[str] = []
+        slept: list[float] = []
+
+        def transport(url: str, timeout: float) -> bytes:
+            calls.append(url)
+            if len(calls) < PRIMARY_FAILURE_THRESHOLD:
+                raise urllib.error.HTTPError(url, 429, "rate limited", {"Retry-After": "0"}, io.BytesIO(b""))
+            return json.dumps(envelope([])).encode("utf-8")
+
+        request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
+        self.assertEqual(len(calls), PRIMARY_FAILURE_THRESHOLD)
+        self.assertTrue(all(url.startswith(API_BASES[0] + "/") for url in calls))
 
     def test_non_transient_http_error_fails_without_sleeping(self) -> None:
         error = urllib.error.HTTPError(
@@ -142,43 +163,45 @@ class RetryTests(unittest.TestCase):
             request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
         self.assertEqual(slept, [])
 
-    def test_503_switches_to_the_alternative_endpoint_the_service_names(self) -> None:
+    def test_503_switches_to_the_alternative_endpoint_after_10_primary_failures(self) -> None:
         body = json.dumps({"alternative_endpoint": "https://arena.rone.dev/api"}).encode()
-        error = urllib.error.HTTPError(
-            "https://arena.fastapicloud.dev/api/heroes/122", 503, "busy", {"Retry-After": "0"}, io.BytesIO(body)
-        )
         requested: list[str] = []
 
         def transport(url: str, timeout: float) -> bytes:
             requested.append(url)
-            if len(requested) == 1:
-                raise error
+            if len(requested) <= PRIMARY_FAILURE_THRESHOLD:
+                raise urllib.error.HTTPError(
+                    url, 503, "busy", {"Retry-After": "0"}, io.BytesIO(body)
+                )
             return json.dumps(envelope([])).encode("utf-8")
 
         request_json("/api/heroes/122", transport=transport, sleeper=lambda _: None)
-        self.assertTrue(requested[0].startswith("https://arena.fastapicloud.dev/"))
-        self.assertTrue(requested[1].startswith("https://arena.rone.dev/"))
+        self.assertEqual(len(requested), PRIMARY_FAILURE_THRESHOLD + 1)
+        self.assertTrue(
+            all(url.startswith("https://arena.fastapicloud.dev/") for url in requested[:PRIMARY_FAILURE_THRESHOLD])
+        )
+        self.assertTrue(requested[PRIMARY_FAILURE_THRESHOLD].startswith("https://arena.rone.dev/"))
 
     def test_503_ignores_an_undocumented_alternative_endpoint(self) -> None:
         body = json.dumps({"alternative_endpoint": "https://attacker.invalid/api"}).encode()
-        error = urllib.error.HTTPError(
-            "https://arena.fastapicloud.dev/api/heroes/122", 503, "busy", {"Retry-After": "0"}, io.BytesIO(body)
-        )
         requested: list[str] = []
 
         def transport(url: str, timeout: float) -> bytes:
             requested.append(url)
-            if len(requested) == 1:
-                raise error
+            if len(requested) <= PRIMARY_FAILURE_THRESHOLD:
+                raise urllib.error.HTTPError(
+                    url, 503, "busy", {"Retry-After": "0"}, io.BytesIO(body)
+                )
             return json.dumps(envelope([])).encode("utf-8")
 
         request_json("/api/heroes/122", transport=transport, sleeper=lambda _: None)
-        self.assertTrue(all(url.startswith("https://arena.fastapicloud.dev/") for url in requested))
+        self.assertTrue(all("attacker.invalid" not in url for url in requested))
+        self.assertTrue(
+            all(url.startswith("https://arena.fastapicloud.dev/") for url in requested[:PRIMARY_FAILURE_THRESHOLD])
+        )
+        self.assertTrue(requested[PRIMARY_FAILURE_THRESHOLD].startswith("https://arena.rone.dev/"))
 
     def test_transport_failure_fails_over_then_gives_up_at_the_ceiling(self) -> None:
-        # A transport failure means no response arrived, so there is no 503 body to
-        # read a failover hint from: the documented mirror hosts are tried instead of
-        # backing off against the same unreachable host.
         requested: list[str] = []
         slept: list[float] = []
 
@@ -189,18 +212,16 @@ class RetryTests(unittest.TestCase):
         with self.assertRaisesRegex(RoneError, "request failed"):
             request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
 
-        # MAX_ATTEMPTS is a ceiling on network calls: with two documented hosts the
-        # second attempt fails over to the mirror, the third reuses it, then it stops.
+        # Primary is retried PRIMARY_FAILURE_THRESHOLD times before falling back to
+        # the mirror for MIRROR_ATTEMPTS attempts, then it stops.
         self.assertEqual(len(requested), MAX_ATTEMPTS)
-        self.assertTrue(requested[0].startswith(API_BASES[0] + "/"))
-        self.assertTrue(requested[1].startswith(API_BASES[1] + "/"))
-        self.assertTrue(requested[2].startswith(API_BASES[1] + "/"))
-        # Failover itself must not sleep; only a retry against the same host backs off.
-        self.assertEqual(len(slept), 1)
+        self.assertEqual(MAX_ATTEMPTS, PRIMARY_FAILURE_THRESHOLD + MIRROR_ATTEMPTS)
+        self.assertTrue(all(url.startswith(API_BASES[0] + "/") for url in requested[:PRIMARY_FAILURE_THRESHOLD]))
+        self.assertTrue(all(url.startswith(API_BASES[1] + "/") for url in requested[PRIMARY_FAILURE_THRESHOLD:]))
+        # 9 sleeps between the 10 primary attempts + 1 sleep between the 2 mirror attempts.
+        self.assertEqual(len(slept), (PRIMARY_FAILURE_THRESHOLD - 1) + (MIRROR_ATTEMPTS - 1))
 
     def test_transport_failure_fails_over_to_the_mirror_and_succeeds(self) -> None:
-        # The exact CI shape: the primary's TLS handshake fails. The mirror serves the
-        # same code and data (support/docs/main/links.md), so the fetch must not abort.
         requested: list[str] = []
 
         def transport(url: str, timeout: float) -> bytes:
@@ -212,9 +233,9 @@ class RetryTests(unittest.TestCase):
         payload = request_json("/api/heroes/122", transport=transport, sleeper=lambda _: None)
 
         self.assertEqual(payload["code"], 0)
-        self.assertEqual(len(requested), 2)
-        self.assertTrue(requested[0].startswith(API_BASES[0] + "/"))
-        self.assertTrue(requested[1].startswith(API_BASES[1] + "/"))
+        self.assertEqual(len(requested), PRIMARY_FAILURE_THRESHOLD + 1)
+        self.assertTrue(all(url.startswith(API_BASES[0] + "/") for url in requested[:PRIMARY_FAILURE_THRESHOLD]))
+        self.assertTrue(requested[PRIMARY_FAILURE_THRESHOLD].startswith(API_BASES[1] + "/"))
 
     def test_failover_host_is_the_one_kept_for_the_next_page(self) -> None:
         # Pagination must continue on whichever host answered, not fall back to the
@@ -229,11 +250,34 @@ class RetryTests(unittest.TestCase):
             requested.append(url)
             if url.startswith(API_BASES[0] + "/"):
                 raise urllib.error.URLError("connection reset")
-            return json.dumps(pages[min(len(requested) - 2, 1)]).encode("utf-8")
+            mirror_index = sum(1 for item in requested if item.startswith(API_BASES[1] + "/")) - 1
+            return json.dumps(pages[mirror_index]).encode("utf-8")
 
         fetch_pages("/api/heroes/rank", {}, transport=transport, sleeper=lambda _: None)
 
         self.assertTrue(requested[-1].startswith(API_BASES[1] + "/"), requested)
+        self.assertTrue(requested[-2].startswith(API_BASES[1] + "/"), requested)
+
+    def test_default_transport_steers_to_mirror_after_10_primary_failures(self) -> None:
+        reset_host_state()
+        self.addCleanup(reset_host_state)
+        requested: list[str] = []
+
+        def fake_http_get(url: str, timeout: float) -> bytes:
+            requested.append(url)
+            if url.startswith(API_BASES[0] + "/"):
+                raise urllib.error.HTTPError(url, 429, "rate limited", {"Retry-After": "0"}, io.BytesIO(b""))
+            return json.dumps(envelope([])).encode("utf-8")
+
+        with mock.patch.object(rone_client, "http_get", fake_http_get):
+            request_json("/api/heroes/122", transport=rone_client.http_get, sleeper=lambda _: None)
+            request_json("/api/heroes/123", transport=rone_client.http_get, sleeper=lambda _: None)
+
+        self.assertEqual(sum(1 for u in requested if u.startswith(API_BASES[0] + "/")), PRIMARY_FAILURE_THRESHOLD)
+        self.assertEqual(sum(1 for u in requested if u.startswith(API_BASES[1] + "/")), 2)
+        cooldown_until = rone_client._primary_state["cooldown_until"]
+        self.assertEqual(_select_base(API_BASES[0], now=cooldown_until - 1), API_BASES[1])
+        self.assertEqual(_select_base(API_BASES[0], now=cooldown_until + HOST_COOLDOWN_SECONDS), API_BASES[0])
 
 
 class PaginationTests(unittest.TestCase):

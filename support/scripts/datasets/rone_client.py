@@ -3,10 +3,11 @@
 
 Every producer in this repository that talks to Rone goes through this module,
 so the transport rules live in exactly one place: documented HTTPS hosts only,
-bounded response bodies, bounded retries that honour ``Retry-After``, 503
-failover to the alternative endpoint the service itself names, redirects
-restricted to the documented hosts, and a request throttle that stays inside
-the published 50 requests / 10 seconds limit.
+bounded response bodies, bounded retries that honour ``Retry-After``, primary
+host ``https://arena.fastapicloud.dev`` with fallback to ``https://arena.rone.dev``
+only after 10 failures on the primary, redirects restricted to the documented
+hosts, and a request throttle that stays inside the published 50 requests / 10
+seconds limit.
 
 The transport and the sleep function are injectable, so unit tests run offline
 and deterministically. Importing this module has no side effects.
@@ -35,11 +36,19 @@ API_BASES = (
 USER_AGENT = "MLBBPlus-DataBuilder/1.0 (dataset snapshot; contact: heighxomium@users.noreply.github.com)"
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 HTTP_TIMEOUT_SECONDS = 15
-MAX_ATTEMPTS = 3
+# Primary host (arena.fastapicloud.dev) must fail this many times before falling
+# back to the mirror host (arena.rone.dev).
+PRIMARY_FAILURE_THRESHOLD = 10
+MIRROR_ATTEMPTS = 2
+MAX_ATTEMPTS = PRIMARY_FAILURE_THRESHOLD + MIRROR_ATTEMPTS
 MAX_RETRY_AFTER_SECONDS = 20
 # The hosted service documents a limit of 50 requests / 10 seconds.
 MIN_REQUEST_INTERVAL_SECONDS = 0.2
 MAX_PAGES = 1000
+# After the primary hits PRIMARY_FAILURE_THRESHOLD failures, stay on the mirror
+# for this cooldown window before probing the primary again.
+HOST_COOLDOWN_SECONDS = 300.0
+_primary_state: dict[str, float] = {"failures": 0.0, "cooldown_until": 0.0}
 
 LOGGER = logging.getLogger("rone_client")
 Transport = Callable[[str, float], bytes]
@@ -161,6 +170,22 @@ def _failover_base(base: str) -> str | None:
     return API_BASES[index + 1] if index + 1 < len(API_BASES) else None
 
 
+def reset_host_state() -> None:
+    """Clear remembered primary failure count and mirror cooldown (for tests)."""
+    _primary_state["failures"] = 0.0
+    _primary_state["cooldown_until"] = 0.0
+
+
+def _select_base(base: str, *, now: float | None = None) -> str:
+    """Prefer the primary unless it is inside its post-fallback cooldown window."""
+    if base != API_BASES[0]:
+        return base
+    current = time.monotonic() if now is None else now
+    if _primary_state["cooldown_until"] > current:
+        return API_BASES[1]
+    return base
+
+
 def _get_with_retries(
     base: str,
     path: str,
@@ -169,71 +194,140 @@ def _get_with_retries(
     transport: Transport,
     sleeper: Sleeper,
 ) -> tuple[bytes, str]:
-    """GET one URL, retrying transient failures and following a 503 failover hint.
+    """GET one URL, retrying the primary up to 10 failures before falling back.
 
-    A transport failure (DNS, TLS, connection reset, timeout) is different from an
-    HTTP error status: no response arrived at all, so there is nothing to read a
-    failover hint from. In that case the next documented mirror host is tried, because
-    the two hosts serve the same code and data; retrying a dead host only burns the
-    backoff budget. MAX_ATTEMPTS remains the ceiling on network calls either way.
+    ``https://arena.fastapicloud.dev`` (``API_BASES[0]``) is the primary host and
+    is retried on transient failures (HTTP 429/503, DNS/TLS/timeout errors) until
+    it has failed ``PRIMARY_FAILURE_THRESHOLD`` (10) times. Only then does the
+    client fall back to ``https://arena.rone.dev`` (``API_BASES[1]``), keeping
+    that mirror for ``HOST_COOLDOWN_SECONDS`` so subsequent requests in the same
+    run do not stall repeatedly on a down primary.
 
-    Returns the response body together with the base that produced it, so a
-    paginating caller can keep using the host that answered.
+    Non-transient HTTP errors (such as 404) fail immediately. Returns the response
+    body together with the base that produced it, so a paginating caller keeps
+    using the host that answered.
     """
-    body: bytes | None = None
-    # Every transport call consumes one attempt. A failover just changes the base for
-    # the *next* attempt, so MAX_ATTEMPTS stays the hard ceiling on network calls.
+    track_health = transport is http_get
+    if track_health:
+        base = _select_base(base)
+    local_primary_failures = 0
+    mirror_attempts = 0
+    primary_attempt = 0
+
     for attempt in range(MAX_ATTEMPTS):
         url = build_url(base, path, params)
+        is_primary = base == API_BASES[0]
+        if not is_primary:
+            mirror_attempts += 1
         try:
             body = transport(url, HTTP_TIMEOUT_SECONDS)
-            break
+            if track_health and is_primary:
+                _primary_state["failures"] = 0.0
+            return body, base
         except HTTPError as exc:
-            if exc.code not in (429, 503) or attempt + 1 >= MAX_ATTEMPTS:
+            if exc.code not in (429, 503):
                 exc.close()
                 raise RoneError(f"Rone API returned HTTP {exc.code} for {path}") from exc
-            delay = _retry_delay(exc, attempt)
-            if exc.code == 503:
-                alternative = _alternative_base(exc)
-                if alternative is not None:
-                    base = alternative
-            elif exc.code == 429:
-                mirror = _failover_base(base)
-                if mirror is not None:
-                    base = mirror
+            if is_primary:
+                if track_health:
+                    _primary_state["failures"] += 1.0
+                    failures = int(_primary_state["failures"])
+                else:
+                    local_primary_failures += 1
+                    failures = local_primary_failures
+                delay = _retry_delay(exc, primary_attempt)
+                primary_attempt += 1
+                if failures >= PRIMARY_FAILURE_THRESHOLD:
+                    alternative = _alternative_base(exc) if exc.code == 503 else None
+                    mirror = alternative if alternative is not None else _failover_base(base)
+                    exc.close()
+                    if mirror is not None and mirror != base:
+                        if track_health:
+                            _primary_state["cooldown_until"] = time.monotonic() + HOST_COOLDOWN_SECONDS
+                        LOGGER.warning(
+                            "Rone API primary %s failed %d time(s) (HTTP %d); falling back to %s",
+                            base,
+                            failures,
+                            exc.code,
+                            mirror,
+                        )
+                        base = mirror
+                        continue
+                    raise RoneError(f"Rone API returned HTTP {exc.code} for {path}") from exc
+                exc.close()
+                LOGGER.warning(
+                    "Rone API HTTP %d on %s; retrying in %.1fs (primary failure %d/%d)",
+                    exc.code,
+                    base,
+                    delay,
+                    failures,
+                    PRIMARY_FAILURE_THRESHOLD,
+                )
+                sleeper(delay)
+                continue
+
+            if mirror_attempts >= MIRROR_ATTEMPTS or attempt + 1 >= MAX_ATTEMPTS:
+                exc.close()
+                raise RoneError(f"Rone API returned HTTP {exc.code} for {path}") from exc
+            delay = _retry_delay(exc, mirror_attempts - 1)
             exc.close()
             LOGGER.warning(
-                "Rone API HTTP %d; retrying on %s in %.1fs (attempt %d/%d)",
+                "Rone API HTTP %d on mirror %s; retrying in %.1fs (attempt %d/%d)",
                 exc.code,
                 base,
                 delay,
-                attempt + 1,
-                MAX_ATTEMPTS,
+                mirror_attempts,
+                MIRROR_ATTEMPTS,
             )
             sleeper(delay)
         except (URLError, TimeoutError) as exc:
-            # No response arrived, so there is no 503 body to read a failover hint
-            # from. Move to an untried documented mirror instead of spending the
-            # remaining attempts against the same dead host; once every host has
-            # been tried, fall back to the ordinary backoff retry.
-            mirror = _failover_base(base)
-            if mirror is not None and attempt + 1 < MAX_ATTEMPTS:
-                LOGGER.warning("Rone API request failed (%s); failing over to %s", exc, mirror)
-                base = mirror
+            if is_primary:
+                if track_health:
+                    _primary_state["failures"] += 1.0
+                    failures = int(_primary_state["failures"])
+                else:
+                    local_primary_failures += 1
+                    failures = local_primary_failures
+                delay = min(float(2 ** primary_attempt), MAX_RETRY_AFTER_SECONDS)
+                primary_attempt += 1
+                if failures >= PRIMARY_FAILURE_THRESHOLD:
+                    mirror = _failover_base(base)
+                    if mirror is not None and mirror != base:
+                        if track_health:
+                            _primary_state["cooldown_until"] = time.monotonic() + HOST_COOLDOWN_SECONDS
+                        LOGGER.warning(
+                            "Rone API primary %s failed %d time(s) (%s); falling back to %s",
+                            base,
+                            failures,
+                            exc,
+                            mirror,
+                        )
+                        base = mirror
+                        continue
+                    raise RoneError(f"Rone API request failed: {exc}") from exc
+                LOGGER.warning(
+                    "Rone API request failed on %s (%s); retrying in %.1fs (primary failure %d/%d)",
+                    base,
+                    exc,
+                    delay,
+                    failures,
+                    PRIMARY_FAILURE_THRESHOLD,
+                )
+                sleeper(delay)
                 continue
-            if attempt + 1 >= MAX_ATTEMPTS:
+
+            if mirror_attempts >= MIRROR_ATTEMPTS or attempt + 1 >= MAX_ATTEMPTS:
                 raise RoneError(f"Rone API request failed: {exc}") from exc
-            delay = min(float(2 ** attempt), MAX_RETRY_AFTER_SECONDS)
+            delay = min(float(2 ** (mirror_attempts - 1)), MAX_RETRY_AFTER_SECONDS)
             LOGGER.warning(
-                "Rone API request failed; retrying in %.1fs (attempt %d/%d)",
+                "Rone API request failed on mirror %s; retrying in %.1fs (attempt %d/%d)",
+                base,
                 delay,
-                attempt + 1,
-                MAX_ATTEMPTS,
+                mirror_attempts,
+                MIRROR_ATTEMPTS,
             )
             sleeper(delay)
-    if body is None:
-        raise RoneError("Rone API returned no response body")
-    return body, base
+    raise RoneError("Rone API returned no response body")
 
 
 def request_json(

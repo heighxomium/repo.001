@@ -117,26 +117,30 @@ class RonePageParsingTests(unittest.TestCase):
         self.assertEqual(params["size"], ["1000"])
 
     def test_retries_503_using_only_a_documented_alternative_host(self) -> None:
+        from support.scripts.datasets.rone_client import PRIMARY_FAILURE_THRESHOLD
+
         error_payload = json.dumps({"alternative_endpoint": "https://arena.rone.dev/api"}).encode()
-        error = HTTPError(
-            "https://arena.fastapicloud.dev/api/heroes/rank",
-            503,
-            "busy",
-            {"Retry-After": "0"},
-            io.BytesIO(error_payload),
-        )
         requested: list[str] = []
 
         def transport(url: str, timeout: float) -> bytes:
             requested.append(url)
-            if len(requested) == 1:
-                raise error
+            if len(requested) <= PRIMARY_FAILURE_THRESHOLD:
+                raise HTTPError(
+                    url,
+                    503,
+                    "busy",
+                    {"Retry-After": "0"},
+                    io.BytesIO(error_payload),
+                )
             return json.dumps(response([], total=0)).encode()
 
         pages = fetch_rone_pages(transport=transport, sleeper=lambda _: None)
         self.assertEqual(len(pages), 1)
-        self.assertTrue(requested[0].startswith("https://arena.fastapicloud.dev/"))
-        self.assertTrue(requested[1].startswith("https://arena.rone.dev/"))
+        self.assertEqual(len(requested), PRIMARY_FAILURE_THRESHOLD + 1)
+        self.assertTrue(
+            all(url.startswith("https://arena.fastapicloud.dev/") for url in requested[:PRIMARY_FAILURE_THRESHOLD])
+        )
+        self.assertTrue(requested[PRIMARY_FAILURE_THRESHOLD].startswith("https://arena.rone.dev/"))
 
     def test_redirect_handler_rejects_unapproved_hosts(self) -> None:
         handler = AllowlistedRedirectHandler()

@@ -81,8 +81,8 @@ android {
     }
   }
 
-  // Release signing. A real upload key can be supplied through KEYSTORE_PATH, STORE_PASSWORD,
-  // KEY_PASSWORD and (optionally) KEY_ALIAS, for example from CI secrets. Without them the
+  // Release signing. A real upload key can be supplied through KEYSTORE_PATH, PASS,
+  // and (optionally) ALIAS, for example from CI secrets. Without them the
   // release is signed with the committed TEST key in app/keystore/. Its password is public
   // on purpose, so a test-signed APK is for testing and sideloading only. Never publish it.
   // Debug builds keep AGP's auto-generated debug key.
@@ -92,10 +92,11 @@ android {
   signingConfigs {
     create("release") {
       if (uploadKeystorePath != null) {
+        val uploadPassword = System.getenv("PASS")
         storeFile = file(uploadKeystorePath)
-        storePassword = System.getenv("STORE_PASSWORD")
-        keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
-        keyPassword = System.getenv("KEY_PASSWORD")
+        storePassword = uploadPassword
+        keyAlias = System.getenv("ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
+        keyPassword = uploadPassword
       } else {
         storeFile = file("keystore/mlbb-test-release.jks")
         storePassword = testStorePassword

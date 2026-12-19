@@ -11,7 +11,7 @@ This repo signs a single `.p12` (PKCS#12) upload keystore via GitHub Actions. PK
 | Secret | Required | Scope | Workflow / job | Purpose |
 | --- | --- | --- | --- | --- |
 | `P12` | For publish | Repository | `release.yml` → `build` | Base64-encoded `.p12` upload keystore; if unset, publishing skips and builds debug |
-| `PASS` | With `.p12` | Repository | `release.yml` → `build` | Single password for the `.p12` (passed as both `STORE_PASSWORD` and `KEY_PASSWORD`) |
+| `PASS` | With `.p12` | Repository | `release.yml` → `build` | Single password for the `.p12` (PKCS#12 uses one password for both store and key) |
 | `ALIAS` | With `.p12` | Repository | `release.yml` → `build` | Signing key alias inside the `.p12` |
 
 Optional: `EXPECTED_CERT_SHA256` — installed-cert SHA-256 pin; defaults to the upload key, set it for Play App Signing.

@@ -92,7 +92,7 @@ class ResolveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             keystore = fake_keystore(Path(directory))
             pin, source = pin_signer.resolve(
-                {"KEYSTORE_PATH": str(keystore), "STORE_PASSWORD": "secret", "KEY_ALIAS": "upload"},
+                {"KEYSTORE_PATH": str(keystore), "PASS": "secret", "ALIAS": "upload"},
                 runner=runner,
             )
         self.assertEqual(pin, FINGERPRINT_FLAT)

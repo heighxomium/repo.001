@@ -503,8 +503,8 @@ jobs:
         if: steps.mode.outputs.publish == 'true'
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
-          STORE_PASSWORD: ${{ secrets.PASS }}
-          KEY_ALIAS: ${{ secrets.ALIAS }}
+          PASS: ${{ secrets.PASS }}
+          ALIAS: ${{ secrets.ALIAS }}
         run: python3 -m support.scripts.security.pin_signer
 
       # The shared toolchain action (JDK, pinned SDK incl. NDK/CMake for the native
@@ -526,9 +526,8 @@ jobs:
           TASKS: ${{ steps.mode.outputs.publish == 'true' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
-          STORE_PASSWORD: ${{ secrets.PASS }}
-          KEY_PASSWORD: ${{ secrets.PASS }}
-          KEY_ALIAS: ${{ secrets.ALIAS }}
+          PASS: ${{ secrets.PASS }}
+          ALIAS: ${{ secrets.ALIAS }}
         run: |
           set -o pipefail
           # `if` is errexit-exempt (this script runs under bash -e), so a failing

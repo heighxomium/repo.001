@@ -11,7 +11,7 @@ This module is the one place that decides the value. It prefers, in order:
 1. ``EXPECTED_CERT_SHA256`` from the environment — the explicit answer, and the only correct
    one when the installed signer is not the upload key (Play App Signing re-signs with the
    app-signing certificate, so pinning the upload key would flag every Play install).
-2. The upload keystore itself (``KEYSTORE_PATH`` + ``STORE_PASSWORD`` + ``KEY_ALIAS``, read
+2. The upload keystore itself (``KEYSTORE_PATH`` + ``PASS`` + ``ALIAS``, read
    with ``keytool``) — right for the sideload path this repository ships: the APK on the
    release page is signed by that key and installed as-is.
 3. Nothing, when neither is available (a debug-only run, or a knowingly test-signed build).
@@ -42,8 +42,8 @@ from pathlib import Path
 
 PIN_ENV = "EXPECTED_CERT_SHA256"
 KEYSTORE_ENV = "KEYSTORE_PATH"
-STORE_PASSWORD_ENV = "STORE_PASSWORD"
-KEY_ALIAS_ENV = "KEY_ALIAS"
+PASS_ENV = "PASS"
+ALIAS_ENV = "ALIAS"
 DEFAULT_ALIAS = "upload"
 
 # The value the Gradle build substitutes when nothing was pinned (see app/build.gradle.kts);
@@ -103,7 +103,7 @@ def from_keystore(
     base: list[str] = [keytool, "-list", "-v", "-keystore", str(path), "-alias", alias]
     attempts: list[list[str]] = []
     if store_password:
-        attempts.append([*base, "-storepass:env", STORE_PASSWORD_ENV])
+        attempts.append([*base, "-storepass:env", PASS_ENV])
         attempts.append([*base, "-storepass", store_password])
     attempts.append(base)
 
@@ -144,8 +144,8 @@ def resolve(
         )
     pin = from_keystore(
         keystore,
-        alias=(environment.get(KEY_ALIAS_ENV) or DEFAULT_ALIAS).strip() or DEFAULT_ALIAS,
-        store_password=(environment.get(STORE_PASSWORD_ENV) or "").strip(),
+        alias=(environment.get(ALIAS_ENV) or DEFAULT_ALIAS).strip() or DEFAULT_ALIAS,
+        store_password=(environment.get(PASS_ENV) or "").strip(),
         keytool=keytool,
         runner=runner,
     )

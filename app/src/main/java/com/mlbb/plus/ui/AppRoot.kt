@@ -37,6 +37,7 @@ import com.mlbb.plus.ui.state.DatasetAccessUiState
 import com.mlbb.plus.ui.navigation.AppNavHost
 import com.mlbb.plus.ui.navigation.AppNavigator
 import com.mlbb.plus.ui.navigation.AppScreenCallbacks
+import com.mlbb.plus.ui.navigation.AppSharedTransitionHost
 import com.mlbb.plus.ui.navigation.AppShell
 import com.mlbb.plus.ui.navigation.DetailRouteResolver
 import com.mlbb.plus.ui.navigation.activeRoutes
@@ -287,6 +288,7 @@ internal fun MLBBPlusApp(
                 // Only reachable while approved. The per-destination lock inside `AppNavHost`
                 // stays as the layer underneath: a graph composed directly (preview, test, or a
                 // future caller) still refuses protected destinations while locked.
+                AppSharedTransitionHost {
                 AppNavHost(
                     navController = navController,
                     navigator = navigator,
@@ -310,6 +312,7 @@ internal fun MLBBPlusApp(
                         .padding(padding)
                         .consumeWindowInsets(padding)
                 )
+                }
             }
         }
     }

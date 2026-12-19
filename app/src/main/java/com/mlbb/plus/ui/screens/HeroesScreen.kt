@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +85,6 @@ fun HeroesScreen(
     var sort by rememberSaveable { mutableStateOf(HeroSort.RECOMMENDED) }
     var layout by rememberSaveable { mutableStateOf(HeroLayout.GRID) }
     var filtersSheetVisible by rememberSaveable { mutableStateOf(false) }
-    val gridState = rememberLazyGridListState()
 
     val allHeroes = heroes
 
@@ -136,17 +134,15 @@ fun HeroesScreen(
         }
     }
 
-    // Preload portraits for the visible grid window (Batch 9 item 0.6); Coil's cache makes
-    // repeat scrolls cheap, and AsyncImage remains the fallback when a preload misses.
+    // Preload the initial grid window's portraits (Batch 9 item 0.6); Coil's cache makes
+    // repeat visits cheap, and AsyncImage remains the fallback when a preload misses.
     val gridContext = LocalContext.current
-    LaunchedEffect(gridState.layoutInfo, filtered) {
-        val models = gridState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
-            filtered.getOrNull(info.index)?.let { hero ->
-                assetModel(
-                    hero.image.ifBlank { hero.portrait },
-                    "heroes/portraits/${hero.slug.ifBlank { hero.id.toString() }}.webp"
-                )
-            }
+    LaunchedEffect(filtered) {
+        val models = filtered.take(24).map { hero ->
+            assetModel(
+                hero.image.ifBlank { hero.portrait },
+                "heroes/portraits/${hero.slug.ifBlank { hero.id.toString() }}.webp"
+            )
         }.distinct()
         preloadAssetModels(gridContext, models)
     }
@@ -333,7 +329,6 @@ fun HeroesScreen(
                 }
             } else {
                 LazyVerticalGrid(
-                    state = gridState,
                     columns = GridCells.Adaptive(minSize = 104.dp),
                     contentPadding = PaddingValues(vertical = AppDimens.Space4),
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),

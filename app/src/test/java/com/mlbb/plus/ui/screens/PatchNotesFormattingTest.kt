@@ -243,6 +243,6 @@ class PatchNotesFormattingTest {
             ),
             patchChangeCounts(heroes, items)
         )
-        assertEquals(emptyMap(), patchChangeCounts(emptyList(), emptyList()))
+        assertEquals(emptyMap<PatchToken, Int>(), patchChangeCounts(emptyList(), emptyList()))
     }
 }

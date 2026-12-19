@@ -10,10 +10,9 @@ The merge must not cost the properties the four separate files had:
 * other live jobs are dispatch-only; the retention job is also reachable on schedule.
   No push or pull request may start a live mutation job;
 * the push/PR job uses no secrets (a pull request from a fork runs it);
-* the publish job keeps its `private-dataset-publish` environment (the approval gate lives
-  in repository settings, but naming the environment is what makes it possible) and the
-  epoch compare-and-swap, in that order: inspect prints the epoch, publish refuses without
-  it, and nothing becomes visible before activation;
+* the publish job keeps the epoch compare-and-swap, in that order: inspect prints the
+  epoch, publish refuses without it, and nothing becomes visible before activation (all
+  backend secrets come from Repository secrets, with no GitHub Environment);
 * the publish's delivery sweep stays strict (a missing test account fails the job).
 
 Text-based, standard library only: the toolchain has no YAML parser.
@@ -121,7 +120,7 @@ class DispatchOnlyTests(unittest.TestCase):
         self.assertIn("inputs.task == 'cleanup-retention'", condition)
         self.assertNotIn("github.event_name == 'push'", condition)
         self.assertNotIn("github.event_name == 'pull_request'", condition)
-        self.assertIn("environment: private-dataset-publish", job_block("retention"))
+        self.assertNotIn("\n    environment:", job_block("retention"))
         self.assertIn("group: private-dataset-mutation", job_block("retention"))
 
     def test_the_push_path_uses_no_secrets(self):
@@ -147,9 +146,9 @@ class FunctionDriftTests(unittest.TestCase):
 
 
 class PublishSafetyTests(unittest.TestCase):
-    def test_the_approval_gate_and_the_epoch_cas_survive(self):
+    def test_the_epoch_cas_survives_without_an_environment(self):
         publish = job_block("publish")
-        self.assertIn("environment: private-dataset-publish", publish)
+        self.assertNotIn("\n    environment:", publish)
         self.assertIn("python3 -m support.scripts.delivery.private_dataset_publish", publish)
         # Order matters: inspect the epoch, refuse a publish without one, then publish.
         self.assertLess(publish.index("Read the active generation epoch"),

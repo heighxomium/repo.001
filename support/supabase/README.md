@@ -51,8 +51,8 @@ or the CLI form above. If the CLI is your habit, the flag is the entire differen
   - *Completion refused*: inspect `dataset_active_generation` and `retired_at` — the generation
     may still be retained or within grace.
 - **Rollout order:** (1) apply `20261215190000_dataset_retention.sql` in a non-production Postgres /
-  Supabase branch and verify Storage API behavior; (2) confirm `private-dataset-publish`
-  protection rules and monitoring owner; (3) apply to production and trigger one supervised
+  Supabase branch and verify Storage API behavior; (2) confirm Repository secrets and
+  monitoring owner; (3) apply to production and trigger one supervised
   `cleanup-retention` dispatch before relying on the daily `21 4 * * *` schedule.
 - **Rollback:** disable or pause the `retention` schedule in `.github/workflows/supabase.yml`, or
   revoke `EXECUTE` on `public.dataset_gc_candidates()`, `public.dataset_gc_claim(text)`, and

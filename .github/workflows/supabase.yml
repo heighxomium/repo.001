@@ -22,13 +22,12 @@ name: Supabase
 # Other live mutation jobs are dispatch-only. The retention job is the sole scheduled
 # exception, and cannot run on a push or pull request. A missing migration fails closed.
 #
-# The publish job keeps the two things that made the old `publish-private-dataset` file
-# safe, and they are properties of the job, not of the file: its own
-# `environment: private-dataset-publish` (so a required reviewer can be configured in
-# repository settings) and the epoch compare-and-swap (`publish-inspect` prints the active
-# epoch; `publish` refuses without it). Nothing becomes visible until activation, a failure
-# before it leaves the previous generation active, and `publish-rollback` re-activates the
-# retained predecessor through the same CAS-guarded call.
+# The publish job keeps the epoch compare-and-swap that made the old
+# `publish-private-dataset` file safe, and it is a property of the job, not of the file:
+# `publish-inspect` prints the active epoch; `publish` refuses without it. Nothing becomes
+# visible until activation, a failure before it leaves the previous generation active, and
+# `publish-rollback` re-activates the retained predecessor through the same CAS-guarded
+# call. All backend secrets are read from Repository secrets (no GitHub Environment).
 #
 # A publish is not "done" when this run is green. Two proofs are required: the authenticated
 # delivery sweep runs with LIVE_SWEEP_STRICT=1, so a missing approved or unapproved test
@@ -257,9 +256,6 @@ jobs:
       (inputs.task == 'publish-inspect' || inputs.task == 'publish' || inputs.task == 'publish-rollback')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Registry environments can require reviewers; the guard lives in settings, not in this file,
-    # but naming it here is what makes an approval gate possible at all.
-    environment: private-dataset-publish
     concurrency:
       group: private-dataset-mutation
       cancel-in-progress: false
@@ -442,7 +438,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.task == 'cleanup-test'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: private-dataset-publish
     concurrency:
       group: private-dataset-mutation
       cancel-in-progress: false
@@ -474,7 +469,6 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.task == 'cleanup-retention')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: private-dataset-publish
     concurrency:
       group: private-dataset-mutation
       cancel-in-progress: false

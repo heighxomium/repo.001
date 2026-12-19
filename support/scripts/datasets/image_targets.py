@@ -384,21 +384,26 @@ def collect_targets(
                 results.extend(extract_wallpapers(pages, hero_id=hid))
         return results
 
-    fetches: dict[str, Callable[[], list[Mapping[str, Any]]]] = {
-        "heroes": lambda: [page for hero_id in get_hero_ids() for page in source.hero_detail(hero_id)],
-        "spells": lambda: source.spells(),
-        "emblems": lambda: source.emblems(),
-        "roles": lambda: source.roles(),
-        "equipment": lambda: source.equipment(),
-    }
     # One fetch per source name; the manifest is written with sort_keys, so caching
-    # cannot change file order or output bytes.
+    # cannot change file order or output bytes. Look up methods lazily so single-family
+    # callers/stubs only need to implement the source they actually request.
     memo: dict[str, list[Mapping[str, Any]]] = {}
 
     def pages_for(family: str) -> list[Mapping[str, Any]]:
         name = sources[family]
         if name not in memo:
-            memo[name] = fetches[name]()
+            if name == "heroes":
+                memo[name] = [page for hero_id in get_hero_ids() for page in source.hero_detail(hero_id)]
+            elif name == "spells":
+                memo[name] = source.spells()
+            elif name == "emblems":
+                memo[name] = source.emblems()
+            elif name == "roles":
+                memo[name] = source.roles()
+            elif name == "equipment":
+                memo[name] = source.equipment()
+            else:
+                raise RoneError(f"unknown image source: {name}")
         return memo[name]
 
     for family in wanted:

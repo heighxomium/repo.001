@@ -77,7 +77,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         # server hiccup) must never turn a green build red.
         build = job_text("build")
         self.assertEqual(build.count("continue-on-error: true"), 2)
-        self.assertIn('echo "::warning::SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; '
+        self.assertIn('echo "::warning::SB_URL and/or SB_SKEY are not configured; '
                       'skipping the dataset publish', build)
         self.assertNotIn("::error::publish_release is yes but SUPABASE", build)
 

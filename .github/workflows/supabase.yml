@@ -151,8 +151,8 @@ jobs:
           python-version: '3.12'
       - name: Compare the deployed function with this checkout
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
         run: |
           set +e
           output=$(python3 -m support.scripts.delivery.deploy_private_dataset 2>&1)
@@ -209,12 +209,12 @@ jobs:
           python-version: '3.12'
       - name: Probe test-only upload, private access and cleanup
         env:
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SB_PKEY }}
         run: PROBE=publisher python3 -m support.scripts.probes.storage_probes
       - name: Probe synthetic generation staging and cleanup
         env:
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
         # tee so the verdict line lands in the job summary below even though the raw log is not
         # always retrievable; the step still fails on the probe's exit code.
         run: |
@@ -242,7 +242,7 @@ jobs:
       # refused, so this runs safely before the first real generation exists.
       - name: Probe the delivery endpoint's refusals
         env:
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SB_PKEY }}
         run: PROBE=endpoint python3 -m support.scripts.probes.delivery_probes
 
   # ---------------------------------------------------------------------------
@@ -276,8 +276,8 @@ jobs:
       - name: Read the active generation epoch
         if: ${{ inputs.task == 'publish-inspect' }}
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
         run: |
           set -o pipefail
           status=0
@@ -316,8 +316,8 @@ jobs:
         id: publish
         if: ${{ inputs.task == 'publish' }}
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
           # The operator's choices reach the script through the environment: the same script,
           # two runs (inspect, then publish the epoch it printed), never a flag surface.
           EXPECTED_EPOCH: ${{ inputs.expected_epoch }}
@@ -355,8 +355,8 @@ jobs:
       - name: Roll back to the retained predecessor
         if: ${{ inputs.task == 'publish-rollback' }}
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
           PUBLISH_MODE: rollback
           PUBLISH_ACTOR: ci:github-actions:${{ github.run_id }}:rollback
         run: |
@@ -383,7 +383,7 @@ jobs:
       - name: Confirm the endpoint still refuses unauthenticated requests
         if: ${{ inputs.task == 'publish' }}
         env:
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SB_PKEY }}
         run: PROBE=endpoint python3 -m support.scripts.probes.delivery_probes
 
       # A generation is not published until a client can actually fetch it. This walks the same
@@ -395,8 +395,8 @@ jobs:
       - name: Fetch the published generation the way a device would (required)
         if: ${{ inputs.task == 'publish' }}
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SB_PKEY }}
           TEST_APPROVED_EMAIL: ${{ vars.DATASET_APPROVED_EMAIL || 'ph.server@pm.me' }}
           # Both accounts share the one password secret the access test already uses.
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
@@ -450,8 +450,8 @@ jobs:
           python-version: "3.12"
       - name: Test and run the one-off cleanup
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
           TEST_CLEANUP_GENERATIONS: ${{ inputs.cleanup_generations }}
           TEST_CLEANUP_CONFIRM: delete-listed-test-prefixes
         run: |
@@ -490,8 +490,8 @@ jobs:
           EMBEDDED_POSTGRES_MODULE="$RUNNER_TEMP/gc-test/node_modules/embedded-postgres/dist/index.js" node support/scripts/tests/test_dataset_gc_concurrency.mjs
       - name: Retire eligible generations and clean expired retired objects
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SB_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
         run: |
           set -o pipefail
           status=0

@@ -3,7 +3,7 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 coreKtx = "1.20.0"
 lifecycle = "2.11.1"
-activityCompose = "1.13.0"
+activityCompose = "1.13.1"
 composeBom = "2026.12.00"
 navigationCompose = "2.10.2"
 kotlinxSerializationJson = "1.13.0"
@@ -17,7 +17,7 @@ robolectric = "4.18.1"
 # Declared so lint's InvalidFragmentVersionForActivityResult sees a modern androidx.fragment
 # next to ComponentActivity.registerForActivityResult (the todo's "align transitive
 # androidx.fragment >= 1.3.0"); nothing else in the graph declares it.
-fragment = "1.8.9"
+fragment = "1.9.2"
 tablerIconsKmp = "1.0.0"
 rootbeer = "0.1.2"
 credentials = "1.6.0"

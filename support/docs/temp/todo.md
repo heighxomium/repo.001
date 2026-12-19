@@ -29,7 +29,7 @@
 |---|---|---|---|---|---|
 | **Batch 6** | Ops, secrets & P2 storage retention rollout | Robust · Future-Proof | High (live) | Infra + SQL | Owner / live Supabase |
 | **Batch 8** | Uncommitted product backlog (ideas only) | Flexible · Future-Proof | TBD | Post-Batch 6 | Owner scope decision |
-| **Batch 9** | Heroes & Patch Notes UI/UX overhaul (proposed) | Quality · Flexible | Medium | Phased UI | Owner scope decision |
+| **Batch 9** | Heroes & Patch Notes UI/UX overhaul (proposed, rev. 2) | Quality · Robust · Future-Proof | Medium | Phased UI | Owner scope decision |
 
 ---
 
@@ -62,22 +62,84 @@
 
 ---
 
-## Batch 9 — Heroes & Patch Notes UI/UX overhaul (proposed 2026-12-19)
+## Batch 9 — Heroes & Patch Notes UI/UX overhaul (proposed 2026-12-19, rev. 2)
 
-*Goal: make hero artwork the content, not the decoration, on the Heroes and Patch Notes screens. Builds only on existing infrastructure: 133 bundled 960×540 wallpapers (`app/src/main/assets/heroes/wallpapers/{heroId}.webp`), `Hero.wallpaperPath` (`Models.kt:224`), `HeroWallpaperBackdrop` (`AssetImage.kt`), Coil 3 asset loading. Proposal only — each phase is independently shippable and testable; requires owner scope decision before implementation.*
+*Goal: make hero artwork the content, not the decoration, on the Heroes and Patch Notes screens — and make patch highlights fully data-driven so future patches (new hero releases, new items, revamps, removals) need zero UI code changes. Builds only on existing infrastructure: 133 bundled 960×540 wallpapers (`app/src/main/assets/heroes/wallpapers/{heroId}.webp`), 133 portraits (`heroes/portraits/`), `Hero.wallpaperPath` (`Models.kt:224`), `HeroWallpaperBackdrop` + `assetModel` (`AssetImage.kt`), Coil 3 asset loading, and the existing patch token system (`PatchToken` / `classifyPatchType` in `PatchNotesFormatting.kt`). Proposal only — every phase is independently shippable and testable; requires owner scope decision before implementation.*
 
-**Design principles:** art first, chrome second · motion with meaning (grid → detail spatial continuity) · scannability over reading · graceful degradation when a wallpaper is missing · accessibility non-negotiable.
+**Design principles:** art first, chrome second · motion with meaning (grid → detail spatial continuity) · scannability over reading · graceful degradation when an asset is missing · accessibility non-negotiable · data-driven over hardcoded (highlights and focus selection are never keyed to specific heroes or patches).
 
-- [ ] **Phase 0 — Foundation (no visual change):** palette extraction from wallpapers cached per hero id (feeds 1.4/2.2); `SharedTransitionLayout` setup with `hero_wallpaper_${id}` / `hero_portrait_${id}` keys; Coil preloading of the visible grid/list window; blurred-wallpaper placeholder while portraits decode (replaces flat color flash).
-- [ ] **Phase 1 — Heroes screen:** wallpaper-first 16:9 grid tiles with name/tier/win-rate overlaid on a bottom scrim (fallback to current portrait tile on missing asset); spotlight header showing the top hero of the *current sort* with giant name + tier + key stats, recomputed on sort/filter change; shared element transition on hero tap into `HeroDetailScreen` plus a wallpaper header there (detail currently uses no wallpaper); ambient accent theming on the detail screen from the hero's dominant wallpaper color; reduce list-row scrim so the wallpaper is visible; compare tray (long-press multi-select → side-by-side) — candidate to split into its own item.
-- [ ] **Phase 2 — Patch Notes screen:** **Patch Focus card** as the first list item (below tabs, above summary) — full-bleed hero wallpaper or item portrait with name + change title over a scrim, skill icons and meta chips, tap reuses existing `jumpToKey` scroll (concrete case: Popol and Kupa revamp, patch 2.2.23, `heroId 94` / `type: revamp`); **future-proof focus selection** as a pure function in `PatchNotesFormatting.kt` built on the existing `PatchToken` enum / `classifyPatchType`: priority chain `NEW` → `REVAMP` → `REMOVED` → meta (`isMeta`) `NERF`/`BUFF` → first change, generic across heroes and items, unknown types fall back to `CHANGE`; optional curator override `"focus": { "kind": "hero", "id": 94 }` in patch JSON (absent = automatic, backward compatible); adaptive highlights area = primary focus card + secondary chip strip + computed counts line (`1 new · 1 revamp · 6 buffs · 3 nerfs · 2 items`); visual at-a-glance carousel of changed-hero wallpaper cards; buff/debuff scrim tinting (green/red/neutral), text badges remain the accessible source of truth; reading progress indicator + sticky tab row; inline stat diff chips (`+12%` rising / `-5%` falling, `new`/`removed` badges) with plain-text fallback for unparseable strings.
-- [ ] **Phase 3 — Polish:** card enter/exit motion respecting reduced-motion settings; haptic feedback on tap/selection; accessibility pass (scrim contrast ≥ 4.5:1 in both themes, content descriptions, ≥ 48 dp targets); scroll performance pass (Coil cache hit rates, scrim overdraw).
+**Reference patterns (inspiration only):** WildRift Alpha patch-notes layout (version header with change counts, per-skill stat diffs with delta chips, new-champion spotlights) and Figma game UI kits (Hero Selection UI Kit, mobile game UI kits) as component references. The WildRift Alpha content licence restricts derivative works — adopt patterns only, never copy their content or design.
 
-**Testing:** keep all existing test tags stable or update tests in the same commit (`hero_card_${id}`, `patch_hero_${id}_inspect`, …); new unit tests for spotlight recomputation, carousel/focus-card jump, focus priority chain (`NEW` → `REVAMP` → `REMOVED` → meta → first), change-count computation, curator-override parsing, buff/debuff tint mapping, diff-chip parsing, palette cache. Run `./gradlew test` + lint per phase.
+**Baseline (current state to diff against):**
+- Heroes: `HeroesScreen.kt` + `HeroesListSections.kt` — search/filter/sort toolbar, GRID layout (square portraits only) and LIST layout (tier-banded rows with a near-invisible wallpaper scrim); `HeroDetailScreen` uses no wallpaper and has no transition.
+- Patch Notes: `PatchNotesScreen.kt` + `PatchNotesSections.kt` / `PatchNotesMetaSections.kt` / `PatchNotesFormatting.kt` — tabs, summary/warning/highlights cards, filter chips, hero/item `PatchCard`s with a 108 dp wallpaper strip, diff bullets, quick-jump, bulk collapse; `PatchToken` already classifies `revamp/buff/nerf/adjust/reversion/visual/fix/new/removed/change`.
+- Data: `assets/patches/latest.json` (v2.2.23, Popol and Kupa revamp) carries `title`, `summary`, `highlights`, `heroChanges` (`type`, `skillsAffected`, `impact`, `tierChange`, `isMeta`), `itemChanges`, `battlefieldChanges`, `systemChanges`, `metaNotes`.
 
-**Risks:** wallpaper grid overdraw/jank (mitigate: Coil caching, perf pass) · unreadable overlaid text (stronger scrims, contrast pass) · shared-transition issues on configuration change · scope creep on compare tray (time-box/split) · unexpected new patch change types (mitigate: `classifyPatchType` fallback to `CHANGE` + priority-chain unit tests).
+### Phase 0 — Foundation (pure logic + no visual change)
 
-**Open questions:** spotlight header dismissible/collapsible vs always-on · compare tray in-scope or separate · ambient theming on grid selection state · user-adjustable scrim strength setting.
+- [ ] **0.1 Focus selection (pure Kotlin):** `selectPatchFocus(heroCards, itemCards)` in `PatchNotesFormatting.kt` — priority chain `NEW` → `REVAMP` → `REMOVED` → meta (`isMeta`) `NERF`/`BUFF` → first change; generic across heroes and items; unknown types fall back to `CHANGE`; unit-tested for every priority branch and empty input.
+- [ ] **0.2 Change counts (pure Kotlin):** `patchChangeCounts(...)` → token → count map driving the highlights counts line (`1 new · 1 revamp · 6 buffs · 3 nerfs · 2 items`); unit-tested.
+- [ ] **0.3 Curator override parsing:** optional `"focus": { "kind": "hero"|"item", "id": <id> }` in patch JSON; absent = automatic selection (backward compatible); invalid ids fall back to automatic; unit-tested.
+- [ ] **0.4 Palette extraction:** dominant color from wallpapers, cached per hero id (feeds 1.4 / 2.4 tinting).
+- [ ] **0.5 Shared transition setup:** `SharedTransitionLayout` with keys `hero_wallpaper_${id}` / `hero_portrait_${id}`.
+- [ ] **0.6 Image loading polish:** Coil preloading of the visible grid/list window; blurred-wallpaper placeholder while portraits decode (replaces flat color flash).
+
+### Phase 1 — Heroes screen
+
+- [ ] **1.1 Wallpaper-first grid tiles:** 16:9 full-bleed wallpaper cards with name + tier + win rate over a bottom scrim; fallback to the current portrait tile on missing asset; keep test tag `hero_card_${id}`.
+- [ ] **1.2 Spotlight header:** top hero of the *current sort/filter* as a full-width poster (giant name, tier, key stats over the wallpaper); recomputes on sort/filter change; collapses on scroll to reclaim space.
+- [ ] **1.3 Shared element transition:** hero tap animates the wallpaper/portrait into `HeroDetailScreen`; add a wallpaper header to the detail screen (currently none).
+- [ ] **1.4 Ambient theming (detail screen):** accents tinted from the hero's dominant wallpaper color, mixed with theme colors to preserve light/dark contrast.
+- [ ] **1.5 List-row scrim reduction:** wallpaper actually visible behind row content.
+- [ ] **1.6 Compare tray (candidate to split into its own item):** long-press multi-select → bottom bar → side-by-side comparison with wallpapers.
+
+### Phase 2 — Patch Notes screen
+
+- [ ] **2.1 Patch Focus card:** first list item (below tabs, above summary) — full-bleed hero wallpaper or item portrait with name + change title over a scrim, skill icons and meta chips (e.g. `4 skills · A→A (watch)`); tap reuses existing `jumpToKey` scroll. Concrete case: Popol and Kupa revamp (patch 2.2.23, `heroId 94`, `type: revamp`). Supersedes the earlier collage-header idea.
+- [ ] **2.2 Adaptive highlights area:** primary focus card (from 0.1 / 0.3) + secondary chip strip for other notable changes + computed counts line (from 0.2). Must work unchanged when a future patch introduces a new hero, a new item, or a removal.
+- [ ] **2.3 Visual at-a-glance carousel:** changed-hero wallpaper cards in a horizontal row; tap jumps to the card.
+- [ ] **2.4 Buff/debuff visual language:** scrim tinting (green/red/neutral) derived from patch tokens; text badges remain the accessible source of truth.
+- [ ] **2.5 Skill-grouped changes & diff chips:** group change rows under Q/W/E/R skill headers using existing `resolvedSkills`; inline delta chips (`+12%` rising / `-5%` falling / `new` / `removed`) with plain-text fallback for unparseable strings.
+- [ ] **2.6 Reading progress + sticky tabs:** progress indicator derived from `listState`; sticky tab row while scrolling.
+
+### Phase 3 — Polish
+
+- [ ] **3.1 Motion:** card enter/exit animations respecting reduced-motion settings.
+- [ ] **3.2 Haptics:** on card tap and compare selection.
+- [ ] **3.3 Accessibility pass:** scrim contrast ≥ 4.5:1 in both themes, content descriptions on meaningful images, ≥ 48 dp touch targets.
+- [ ] **3.4 Performance pass:** scroll jank, Coil cache hit rates, scrim overdraw.
+
+### Testing strategy
+
+- Keep all existing test tags stable or update tests in the same commit (`hero_card_${id}`, `patch_hero_${id}_inspect`, …).
+- New pure-JVM unit tests (mirroring `PatchNotesFormattingTest` style): focus priority chain (every branch + empty input), change-count computation, curator-override parsing (valid / invalid / absent), spotlight recomputation, carousel/focus-card jump, buff/debuff tint mapping, diff-chip parsing, palette cache.
+- UI tests for new test tags: `patch_focus_card`, `patch_focus_jump`, `patch_counts_line`.
+- Run `./gradlew test` + lint per phase; on-device visual pass before any phase is marked done (owner confirms device verification, per repo convention).
+
+### Risks & mitigations
+
+- Wallpaper grid overdraw/jank → Coil caching (0.6), bounded windows, Phase 3.4 measurement.
+- Unreadable overlaid text → stronger scrims + 3.3 contrast pass.
+- Shared-transition issues on configuration change → follow `SharedTransitionScope` guidance; rotation tests.
+- Scope creep (compare tray, ambient theming) → time-box; split into follow-up items.
+- New/unexpected patch change types → `classifyPatchType` fallback to `CHANGE` + priority-chain unit tests; curator override (0.3) as escape hatch.
+- Missing wallpapers/portraits → existing fallback contract (render nothing / tinted initial tile).
+- License/IP → reference patterns only; no copied content or design from external sites.
+
+### Rollout (each step independently shippable)
+
+1. Phase 0 (foundation + pure functions) — one PR.
+2. Phase 1 (Heroes screen) — one or two PRs.
+3. Phase 2 (Patch Notes focus & highlights) — one or two PRs.
+4. Phase 3 (polish) — final PR.
+
+### Open questions
+
+- Spotlight header (1.2) dismissible/collapsible vs always-on?
+- Compare tray (1.6) in-scope or separate item?
+- Ambient theming (1.4) on grid selection state too?
+- User-adjustable scrim strength setting?
+- Should future emblems/battle-spell patch data get its own focus rendering, or reuse the item portrait path?
 
 ---
 

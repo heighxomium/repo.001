@@ -2,6 +2,7 @@ package com.mlbb.plus.ui.screens
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Pure JVM tests for [dominantArgb]; the asset decoder itself needs a device and is CI/device-checked. */
@@ -34,9 +35,9 @@ class HeroPaletteTest {
         val r = (dominant ushr 16) and 0xFF
         val g = (dominant ushr 8) and 0xFF
         val b = dominant and 0xFF
-        assertEquals(0xF0..0xF2, r)
-        assertEquals(0x10..0x12, g)
-        assertEquals(0x10..0x12, b)
+        assertTrue(r in 0xF0..0xF2)
+        assertTrue(g in 0x10..0x12)
+        assertTrue(b in 0x10..0x12)
     }
 
     @Test

@@ -293,11 +293,11 @@ class LiveSweepTests(unittest.TestCase):
     def test_missing_configuration_is_reported_not_guessed(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaises(probe.LiveTestFailure) as caught:
             probe.Config.from_env()
-        self.assertIn("SUPABASE_PUBLISHABLE_KEY", str(caught.exception))
+        self.assertIn("SB_PKEY", str(caught.exception))
 
     def test_the_shared_test_password_configures_both_accounts(self):
         environment = {
-            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "SB_PKEY": "sb_publishable_test",
             "TEST_APPROVED_EMAIL": "approved@example.test",
             "TEST_UNAPPROVED_EMAIL": "other@example.test",
             "TEST_PASSWORD": "shared-secret",
@@ -310,7 +310,7 @@ class LiveSweepTests(unittest.TestCase):
 
     def test_a_per_account_password_wins_over_the_shared_one(self):
         environment = {
-            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "SB_PKEY": "sb_publishable_test",
             "TEST_APPROVED_EMAIL": "approved@example.test",
             "TEST_APPROVED_PASSWORD": "specific",
             "TEST_PASSWORD": "shared-secret",
@@ -319,17 +319,17 @@ class LiveSweepTests(unittest.TestCase):
             self.assertEqual(probe.Config.from_env().approved_password, "specific")
 
     def test_the_origin_defaults_like_the_publisher_but_the_key_never_does(self):
-        with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
+        with patch.dict(os.environ, {"SB_PKEY": "sb_publishable_test"}, clear=True):
             self.assertEqual(probe.Config.from_env().origin, probe.DEFAULT_ORIGIN)
-        with patch.dict(os.environ, {"SUPABASE_URL": ""}, clear=True), \
+        with patch.dict(os.environ, {"SB_URL": ""}, clear=True), \
                 self.assertRaises(probe.LiveTestFailure):
             probe.Config.from_env()
 
     def test_a_missing_account_skips_by_default_and_fails_when_required(self):
         """P2.09: the publish workflow must not accept "no account" as a green sweep."""
-        with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
+        with patch.dict(os.environ, {"SB_PKEY": "sb_publishable_test"}, clear=True):
             self.assertEqual(probe.live_probe(), 0)
-        with patch.dict(os.environ, {"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+        with patch.dict(os.environ, {"SB_PKEY": "sb_publishable_test",
                                      "LIVE_SWEEP_STRICT": "1"}, clear=True), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(probe.live_probe(), 1)
@@ -337,7 +337,7 @@ class LiveSweepTests(unittest.TestCase):
 
     def test_a_strict_sweep_refuses_to_skip_the_unapproved_denial(self):
         environment = {
-            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "SB_PKEY": "sb_publishable_test",
             "TEST_APPROVED_EMAIL": "approved@example.test",
             "TEST_PASSWORD": "secret",
             "LIVE_SWEEP_STRICT": "1",
@@ -360,15 +360,15 @@ class LiveSweepTests(unittest.TestCase):
         self.assertNotIn("PASS refusals: the unapproved account was denied", text)
 
     def test_a_plain_http_origin_is_refused(self):
-        with patch.dict(os.environ, {"SUPABASE_URL": "http://project.supabase.co",
-                                     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}), \
+        with patch.dict(os.environ, {"SB_URL": "http://project.supabase.co",
+                                     "SB_PKEY": "sb_publishable_test"}), \
                 self.assertRaises(probe.LiveTestFailure) as caught:
             probe.Config.from_env()
         self.assertIn("HTTPS project origin", str(caught.exception))
 
     def test_without_credentials_the_sweep_skips_instead_of_claiming_a_pass(self):
-        with patch.dict(os.environ, {"SUPABASE_URL": "https://project.supabase.co",
-                                     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}, clear=True):
+        with patch.dict(os.environ, {"SB_URL": "https://project.supabase.co",
+                                     "SB_PKEY": "sb_publishable_test"}, clear=True):
             import io
             buffer = io.StringIO()
             with patch("sys.stdout", buffer):

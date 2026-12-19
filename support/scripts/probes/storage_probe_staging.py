@@ -17,7 +17,7 @@ from .storage_probe_http import ProbeFailure
 
 def staging_probe() -> int:
     """Stage two synthetic files through the real staging code, then remove exactly them."""
-    secret = os.environ.get("SUPABASE_SECRET_KEY", "")
+    secret = os.environ.get("SB_SKEY", "")
     created: list[str] = []
     generation = ""
     try:

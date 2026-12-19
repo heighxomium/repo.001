@@ -40,9 +40,9 @@ def send(method: str, path: str, key: str, body: bytes | None = None) -> tuple[i
 
 def run_publisher(secret: str, publishable: str) -> None:
     if not re.fullmatch(r"sb_secret_[A-Za-z0-9_-]+", secret):
-        raise ProbeFailure("SUPABASE_SECRET_KEY is missing or is not a secret API key.")
+        raise ProbeFailure("SB_SKEY is missing or is not a secret API key.")
     if not re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]+", publishable):
-        raise ProbeFailure("SUPABASE_PUBLISHABLE_KEY is missing or is not a publishable API key.")
+        raise ProbeFailure("SB_PKEY is missing or is not a publishable API key.")
     # Only this process chooses the exact object; never accept user-controlled prefixes.
     name = f"publisher-probe/{secrets.token_hex(16)}.json"
     object_path = f"/storage/v1/object/{BUCKET}/{name}"
@@ -88,7 +88,7 @@ def run_publisher(secret: str, publishable: str) -> None:
 def publisher_probe() -> int:
     """Upload/read/deny/delete one synthetic object with the service key."""
     try:
-        run_publisher(os.environ.get("SUPABASE_SECRET_KEY", ""), os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""))
+        run_publisher(os.environ.get("SB_SKEY", ""), os.environ.get("SB_PKEY", ""))
     except ProbeFailure as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

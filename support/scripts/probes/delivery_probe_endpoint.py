@@ -126,10 +126,10 @@ def run_endpoint(publishable: str) -> list[str]:
 
 def endpoint_probe() -> int:
     """Check the deployed function's refusal shape with a publishable key and no session."""
-    publishable = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+    publishable = os.environ.get("SB_PKEY", "").strip()
     if not PUBLISHABLE_PATTERN.fullmatch(publishable):
         print(
-            "error: SUPABASE_PUBLISHABLE_KEY is missing or is not a publishable key",
+            "error: SB_PKEY is missing or is not a publishable key",
             file=sys.stderr,
         )
         return 2

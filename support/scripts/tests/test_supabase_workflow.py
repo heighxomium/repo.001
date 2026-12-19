@@ -134,7 +134,7 @@ class FunctionDriftTests(unittest.TestCase):
         """Exit 0 is the only pass: 1 (drift) and 2 (could not compare) both fail the job."""
         drift = job_block("function-drift")
         self.assertIn("python3 -m support.scripts.delivery.deploy_private_dataset", drift)
-        self.assertIn("SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}", drift)
+        self.assertIn("SB_SKEY: ${{ secrets.SB_SKEY }}", drift)
         self.assertIn('exit "$status"', drift)
         self.assertNotIn("|| true", drift)
         self.assertIn("::error", drift)

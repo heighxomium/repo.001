@@ -16,7 +16,7 @@ This module is also the CLI (``python3 -m support.scripts publish-private-datase
 
 The expected set is read from ``DatasetStore.kt`` (the client's own manifest) unless
 ``--expected-file`` supplies a newline-separated list. Never pass credentials on the command line:
-``SUPABASE_URL`` and ``SUPABASE_SECRET_KEY`` come from the environment.
+``SB_URL`` and ``SB_SKEY`` come from the environment.
 
 What a successful ``publish`` does NOT do: delete anything, write a public copy, or activate a
 generation whose bytes were not read back from Storage. A failure leaves the previous active
@@ -80,10 +80,10 @@ class Publisher:
         # The project origin is not a secret -- it is baked into the app's build config -- so it
         # defaults to this project's origin instead of being a second thing an operator must set.
         # The secret is the authorization, and it has no default.
-        origin = (origin or os.environ.get("SUPABASE_URL") or DEFAULT_ORIGIN).rstrip("/")
-        secret = secret if secret is not None else os.environ.get("SUPABASE_SECRET_KEY", "")
+        origin = (origin or os.environ.get("SB_URL") or DEFAULT_ORIGIN).rstrip("/")
+        secret = secret if secret is not None else os.environ.get("SB_SKEY", "")
         if not ORIGIN_PATTERN.fullmatch(origin):
-            raise PublishError("SUPABASE_URL must be an HTTPS project origin on supabase.co.")
+            raise PublishError("SB_URL must be an HTTPS project origin on supabase.co.")
         return cls(origin=origin, secret=secret)
 
     def _send(self, method: str, path: str, body: bytes | None = None,
@@ -238,7 +238,7 @@ def publish(
     if not actor or len(actor) > 128:
         raise PublishError("An actor label is required (1-128 characters).")
     if confirm and (publisher is None or not SECRET_PATTERN.fullmatch(publisher.secret)):
-        raise PublishError("SUPABASE_SECRET_KEY is missing or is not a secret API key.")
+        raise PublishError("SB_SKEY is missing or is not a secret API key.")
     built = plan(source, expected, generation)
     if semantic_validator is not None:
         semantic_validator(source.resolve())

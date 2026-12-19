@@ -613,12 +613,12 @@ jobs:
         continue-on-error: true
         if: success() && steps.mode.outputs.publish == 'true'
         env:
-          SUPABASE_URL: ${{ secrets.SB_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SB_SKEY }}
+          SB_URL: ${{ secrets.SB_URL }}
+          SB_SKEY: ${{ secrets.SB_SKEY }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${SUPABASE_SECRET_KEY:-}" ] || [ -z "${SUPABASE_URL:-}" ]; then
+          if [ -z "${SB_SKEY:-}" ] || [ -z "${SB_URL:-}" ]; then
             echo "::warning::SB_URL and/or SB_SKEY are not configured; skipping the dataset publish (the release page entry above is unaffected)."
             exit 0
           fi

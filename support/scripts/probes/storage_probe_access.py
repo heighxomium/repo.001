@@ -44,7 +44,7 @@ class Config:
     @classmethod
     def from_env(cls) -> Config:
         names = (
-            "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "TEST_APPROVED_EMAIL",
+            "SB_URL", "SB_PKEY", "TEST_APPROVED_EMAIL",
             "TEST_APPROVED_PASSWORD", "TEST_UNAPPROVED_EMAIL", "TEST_UNAPPROVED_PASSWORD",
         )
         values = [os.environ.get(name, "").strip() for name in names]
@@ -55,13 +55,13 @@ class Config:
             url = urlsplit(values[0])
             port = url.port
         except ValueError:
-            raise ProbeFailure("SUPABASE_URL must be a valid HTTPS project origin.") from None
+            raise ProbeFailure("SB_URL must be a valid HTTPS project origin.") from None
         if (
             url.scheme != "https" or url.username is not None or url.password is not None
             or port is not None or url.path not in ("", "/") or url.query or url.fragment
             or not re.fullmatch(r"[a-z0-9-]+\.supabase\.co", url.hostname or "")
         ):
-            raise ProbeFailure("SUPABASE_URL must be the HTTPS project origin on supabase.co.")
+            raise ProbeFailure("SB_URL must be the HTTPS project origin on supabase.co.")
         if values[2].casefold() == values[4].casefold():
             raise ProbeFailure("Approved and unapproved test accounts must be different.")
         if not values[1].startswith("sb_publishable_"):

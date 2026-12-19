@@ -31,7 +31,7 @@ def _read_exact(root: Path, entry: dict) -> bytes:
     return data
 
 
-def origin_from_env(name: str = "SUPABASE_URL") -> str:
+def origin_from_env(name: str = "SB_URL") -> str:
     origin = urlsplit(os.environ.get(name, ""))
     if origin.scheme != "https" or not ORIGIN_PATTERN.fullmatch(f"{origin.scheme}://{origin.netloc}"):
         raise PublishError(f"{name} must be an HTTPS project origin on supabase.co.")

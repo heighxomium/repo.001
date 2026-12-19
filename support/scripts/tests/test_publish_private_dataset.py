@@ -181,7 +181,7 @@ class PublishSequenceTests(unittest.TestCase):
             publish.publish(
                 self.root, self.expected, None, actor="test", confirm=True, generation=GENERATION
             )
-        self.assertIn("SUPABASE_SECRET_KEY", str(caught.exception))
+        self.assertIn("SB_SKEY", str(caught.exception))
 
     def test_successful_publish_order_is_file_readback_then_manifest_then_commit_then_activate(self):
         publisher = FakePublisher(epoch=3)
@@ -274,12 +274,12 @@ class PublishSequenceTests(unittest.TestCase):
 
 class CredentialTests(unittest.TestCase):
     def test_secret_validation_and_origin(self):
-        env = {"SUPABASE_URL": "https://abc.supabase.co", "SUPABASE_SECRET_KEY": "sb_secret_x"}
+        env = {"SB_URL": "https://abc.supabase.co", "SB_SKEY": "sb_secret_x"}
         with patch.dict(os.environ, env, clear=False):
             publisher = publish.Publisher.from_env()
             self.assertEqual(publisher.origin, "https://abc.supabase.co")
         for origin in ("http://abc.supabase.co", "https://abc.supabase.co.evil.com", "https://user@abc.supabase.co"):
-            with self.subTest(origin=origin), patch.dict(os.environ, {"SUPABASE_URL": origin}, clear=False), \
+            with self.subTest(origin=origin), patch.dict(os.environ, {"SB_URL": origin}, clear=False), \
                     self.assertRaises(publish.PublishError):
                 publish.Publisher.from_env()
 
@@ -387,7 +387,7 @@ class CliTests(unittest.TestCase):
         # A confirmed publish proves the key; a dry run needs no key at all, which its own test
         # below covers by emptying this. Keep a well-formed dummy here so these tests exercise the
         # command line rather than credential plumbing.
-        patcher = patch.dict(os.environ, {"SUPABASE_SECRET_KEY": "sb_secret_test_only_0000"})
+        patcher = patch.dict(os.environ, {"SB_SKEY": "sb_secret_test_only_0000"})
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -423,14 +423,14 @@ class CliTests(unittest.TestCase):
     def test_a_dry_run_needs_no_key_at_all(self):
         # A dry run authorizes nothing and writes nothing, so requiring a service key for it would
         # be requiring a secret to run a read-only check. It must work with the key empty or absent.
-        for environment in ({"SUPABASE_SECRET_KEY": ""}, {"SUPABASE_SECRET_KEY": "not-a-secret"}):
+        for environment in ({"SB_SKEY": ""}, {"SB_SKEY": "not-a-secret"}):
             with self.subTest(environment=environment), patch.dict(os.environ, environment):
                 code, output = self._dry_run()
                 self.assertEqual(code, 0)
                 self.assertIn("PUBLISH_SUMMARY ", output)
 
     def test_a_confirmed_publish_without_a_key_refuses(self):
-        with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
+        with patch.dict(os.environ, {"SB_SKEY": ""}):
             code, output = self._run(
                 source=self.root,
                 expected_file=self.root / "expected.txt",
@@ -460,7 +460,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("PUBLISH_SUMMARY ", out)
 
-        with patch.dict(os.environ, {"PUBLISH_MODE": "inspect", "SUPABASE_SECRET_KEY": ""}):
+        with patch.dict(os.environ, {"PUBLISH_MODE": "inspect", "SB_SKEY": ""}):
             code, _, err = self._run_capturing_both(skip_semantic_validation=True)
         self.assertEqual(code, 1)
         self.assertIn("FAIL", err)
@@ -520,7 +520,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(fake.calls, [])
 
     def test_inspect_without_a_key_refuses(self):
-        with patch.dict(os.environ, {"SUPABASE_SECRET_KEY": ""}):
+        with patch.dict(os.environ, {"SB_SKEY": ""}):
             code, output = self._run(inspect=True, skip_semantic_validation=True)
         self.assertEqual(code, 1)
         self.assertNotIn("PUBLISH_SUMMARY ", output)

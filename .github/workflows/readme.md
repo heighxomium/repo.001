@@ -26,9 +26,9 @@ Optional: `EXPECTED_CERT_SHA256` — installed-cert SHA-256 pin; defaults to the
 
 | Secret | Required | Scope | Workflow / job | Purpose |
 | --- | --- | --- | --- | --- |
-| `SB_URL` | For backend / publish | Repository | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publish`, `cleanup-test`, `retention` | Supabase project origin URL (mapped to `SUPABASE_URL`) |
-| `SB_SKEY` | For backend / publish | Repository | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publisher-probe`, `publish`, `cleanup-test`, `retention` | Elevated server-side key, never bundle in app (mapped to `SUPABASE_SECRET_KEY`) |
-| `SB_PKEY` | For live probes / publish | Repository | `supabase.yml` → `publisher-probe`, `publish` | Client-facing publishable key (mapped to `SUPABASE_PUBLISHABLE_KEY`) |
+| `SB_URL` | For backend / publish | Repository | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publish`, `cleanup-test`, `retention` | Supabase project origin URL |
+| `SB_SKEY` | For backend / publish | Repository | `release.yml` → `build`; `supabase.yml` → `function-drift`, `publisher-probe`, `publish`, `cleanup-test`, `retention` | Elevated server-side key, never bundle in app |
+| `SB_PKEY` | For live probes / publish | Repository | `supabase.yml` → `publisher-probe`, `publish` | Client-facing publishable key |
 | `TEST_PASSWORD` | For live probes / publish | Repository | `supabase.yml` → `access-test`, `publish` | Shared password for approved and unapproved test accounts |
 | `TEST_UNAPPROVED_EMAIL` | For `publish` | Repository | `supabase.yml` → `publish` | Unapproved account email for strict delivery sweep |
 

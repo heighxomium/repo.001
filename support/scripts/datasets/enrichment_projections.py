@@ -3,7 +3,7 @@ the keys it wants written onto one sidecar record."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 from .enrichment_config import (
@@ -171,13 +171,17 @@ def _pairing_rows(record: Mapping[str, Any], key: str, endpoint: str) -> list[tu
 def project_matchups(
     stats_payload: Mapping[str, Any],
     counters_payload: Mapping[str, Any],
+    *,
+    known_ids: Collection[int] | None = None,
 ) -> dict[str, Any] | None:
     """Project `/stats` (allies) and `/counters` (enemies) into matchup arrays.
 
     Direction is asserted, not assumed: the ally table must be camp_type "1"
     and the enemy table camp_type "0", the positive rows of the enemy table are
     the heroes this hero beats, and the negative rows are the heroes that beat
-    this hero. A payload that does not match that shape fails the stage.
+    this hero. A payload that does not match that shape fails the stage. When
+    ``known_ids`` is given, upstream pairing IDs not yet in the local catalog
+    are dropped with a warning before slicing the top lists and delta map.
     """
     stats_endpoint = "/api/heroes/{id}/stats"
     counters_endpoint = "/api/heroes/{id}/counters"
@@ -196,6 +200,14 @@ def project_matchups(
     allies = _pairing_rows(ally_record, "sub_hero", stats_endpoint)
     beaten = [row for row in _pairing_rows(enemy_record, "sub_hero", counters_endpoint) if row[1] > 0]
     loses_to = [row for row in _pairing_rows(enemy_record, "sub_hero_last", counters_endpoint) if row[1] < 0]
+    if known_ids is not None:
+        allowed = set(known_ids)
+        unknown = sorted({pair_id for pair_id, _ in allies + beaten + loses_to if pair_id not in allowed})
+        if unknown:
+            LOGGER.warning("matchups: hero %d ignored unknown pairing ID(s) not yet in catalog: %s", hero_id, unknown)
+            allies = [row for row in allies if row[0] in allowed]
+            beaten = [row for row in beaten if row[0] in allowed]
+            loses_to = [row for row in loses_to if row[0] in allowed]
     if not beaten or not loses_to:
         raise RoneError(f"{counters_endpoint}: expected both a beaten and a loses-to pairing table")
 

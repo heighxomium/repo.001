@@ -234,12 +234,21 @@ def stage_matchups(
     run where every hero failed aborts.
     """
     generated_at = iso_utc(datetime.now(timezone.utc))
+    document = load_json_document(synergies_path, "synergies document")
+    records = document.get("heroes")
+    if not isinstance(records, list) or not records:
+        raise RoneError("heroes/synergies.json heroes must be a non-empty array")
+    known_ids = set(record_ids(records, "heroes/synergies.json heroes"))
     updates: dict[int, dict[str, Any]] = {}
     unpublished = 0
     failed = 0
     for hero_id in roster_ids:
         try:
-            update = project_matchups(source.hero_stats(hero_id), source.hero_counters(hero_id))
+            update = project_matchups(
+                source.hero_stats(hero_id),
+                source.hero_counters(hero_id),
+                known_ids=known_ids,
+            )
         except RoneError as exc:
             failed += 1
             LOGGER.warning("matchups: hero %d skipped: %s", hero_id, exc)

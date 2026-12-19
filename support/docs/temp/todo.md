@@ -1,6 +1,6 @@
 # MLBB Plus — open work (grouped into major batches)
 
-**Last reviewed:** 2026-12-17
+**Last reviewed:** 2026-12-19
 
 **Rule for this file:** unfinished work only. Completed checkboxes and superseded plans have been removed. Historical decisions and shipped behavior belong in Git history, [`history.md`](history.md), and `support/docs/main/`.
 
@@ -29,6 +29,7 @@
 |---|---|---|---|---|---|
 | **Batch 6** | Ops, secrets & P2 storage retention rollout | Robust · Future-Proof | High (live) | Infra + SQL | Owner / live Supabase |
 | **Batch 8** | Uncommitted product backlog (ideas only) | Flexible · Future-Proof | TBD | Post-Batch 6 | Owner scope decision |
+| **Batch 9** | Heroes & Patch Notes UI/UX overhaul (proposed) | Quality · Flexible | Medium | Phased UI | Owner scope decision |
 
 ---
 
@@ -58,6 +59,25 @@
 - [ ] **Practice goals and journal:** optional player-entered goals and match notes/results, clearly self-reported, local by default, editable/deletable, versioned and covered by data deletion/retention behavior.
 - [ ] **Personal trends and patch watchlist:** only calculate from user-entered records, display denominators/sample size and unknown results, avoid causal or skill claims, and link changes to available patch data.
 - [ ] **Automated match history, live state, highlight capture, draft detection, or build import:** research only. Do not promise or build until an authorized data source, permission model, game/platform policy review, privacy design, and technical feasibility are documented. Do not collect game credentials, scrape, modify the game client, simulate game actions, or access hidden state.
+
+---
+
+## Batch 9 — Heroes & Patch Notes UI/UX overhaul (proposed 2026-12-19)
+
+*Goal: make hero artwork the content, not the decoration, on the Heroes and Patch Notes screens. Builds only on existing infrastructure: 133 bundled 960×540 wallpapers (`app/src/main/assets/heroes/wallpapers/{heroId}.webp`), `Hero.wallpaperPath` (`Models.kt:224`), `HeroWallpaperBackdrop` (`AssetImage.kt`), Coil 3 asset loading. Proposal only — each phase is independently shippable and testable; requires owner scope decision before implementation.*
+
+**Design principles:** art first, chrome second · motion with meaning (grid → detail spatial continuity) · scannability over reading · graceful degradation when a wallpaper is missing · accessibility non-negotiable.
+
+- [ ] **Phase 0 — Foundation (no visual change):** palette extraction from wallpapers cached per hero id (feeds 1.4/2.2); `SharedTransitionLayout` setup with `hero_wallpaper_${id}` / `hero_portrait_${id}` keys; Coil preloading of the visible grid/list window; blurred-wallpaper placeholder while portraits decode (replaces flat color flash).
+- [ ] **Phase 1 — Heroes screen:** wallpaper-first 16:9 grid tiles with name/tier/win-rate overlaid on a bottom scrim (fallback to current portrait tile on missing asset); spotlight header showing the top hero of the *current sort* with giant name + tier + key stats, recomputed on sort/filter change; shared element transition on hero tap into `HeroDetailScreen` plus a wallpaper header there (detail currently uses no wallpaper); ambient accent theming on the detail screen from the hero's dominant wallpaper color; reduce list-row scrim so the wallpaper is visible; compare tray (long-press multi-select → side-by-side) — candidate to split into its own item.
+- [ ] **Phase 2 — Patch Notes screen:** visual at-a-glance carousel of changed-hero wallpaper cards (tap reuses existing `jumpToKey` scroll); buff/debuff scrim tinting (green/red/neutral) derived from existing patch tokens, text badges remain the accessible source of truth; collage header of the 3–4 most prominent patch heroes with version overlay; reading progress indicator + sticky tab row; inline stat diff chips (`+12%` rising / `-5%` falling) with plain-text fallback for unparseable strings.
+- [ ] **Phase 3 — Polish:** card enter/exit motion respecting reduced-motion settings; haptic feedback on tap/selection; accessibility pass (scrim contrast ≥ 4.5:1 in both themes, content descriptions, ≥ 48 dp targets); scroll performance pass (Coil cache hit rates, scrim overdraw).
+
+**Testing:** keep all existing test tags stable or update tests in the same commit (`hero_card_${id}`, `patch_hero_${id}_inspect`, …); new unit tests for spotlight recomputation, carousel jump, buff/debuff tint mapping, diff-chip parsing, palette cache. Run `./gradlew test` + lint per phase.
+
+**Risks:** wallpaper grid overdraw/jank (mitigate: Coil caching, perf pass) · unreadable overlaid text (stronger scrims, contrast pass) · shared-transition issues on configuration change · scope creep on compare tray (time-box/split).
+
+**Open questions:** spotlight header dismissible/collapsible vs always-on · compare tray in-scope or separate · ambient theming on grid selection state · user-adjustable scrim strength setting.
 
 ---
 

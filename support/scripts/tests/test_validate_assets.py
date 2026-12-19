@@ -695,6 +695,9 @@ class ValidateAssetsImageManifestTests(_ValidatorHarness):
         # therefore only valid on a tree with no icons yet, so clear them first:
         # this test is about the manifest envelope, not about orphan detection.
         shutil.rmtree(self.assets_dir / "icons", ignore_errors=True)
+        # The harness also copies the bundled heroes/wallpapers; with no wallpapers
+        # family in the fixture manifest they are hard orphans (check_presentation).
+        shutil.rmtree(self.assets_dir / "heroes" / "wallpapers", ignore_errors=True)
         self._write_manifest()
         self.assert_passes(self.run_validator())
 
@@ -705,6 +708,9 @@ class ValidateAssetsImageManifestTests(_ValidatorHarness):
         # writes and claims. Without this the shipped 816 icons would all count as
         # unclaimed and the test would fail for a reason it is not asserting.
         shutil.rmtree(self.assets_dir / "icons", ignore_errors=True)
+        # The harness also copies the bundled heroes/wallpapers; with no wallpapers
+        # family in the fixture manifest they are hard orphans (check_presentation).
+        shutil.rmtree(self.assets_dir / "heroes" / "wallpapers", ignore_errors=True)
         icon = self.assets_dir / "icons" / "skills" / "901.webp"
         icon.parent.mkdir(parents=True, exist_ok=True)
         blob = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 40

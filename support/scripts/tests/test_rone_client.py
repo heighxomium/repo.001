@@ -113,6 +113,22 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(slept, [3.0])
 
+    def test_429_without_retry_after_backs_off_and_fails_over_to_mirror(self) -> None:
+        calls: list[str] = []
+        slept: list[float] = []
+
+        def transport(url: str, timeout: float) -> bytes:
+            calls.append(url)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(url, 429, "rate limited", {}, io.BytesIO(b""))
+            return json.dumps(envelope([])).encode("utf-8")
+
+        request_json("/api/heroes/122", transport=transport, sleeper=slept.append)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(calls[0].startswith(API_BASES[0] + "/"))
+        self.assertTrue(calls[1].startswith(API_BASES[1] + "/"))
+        self.assertEqual(slept, [5.0])
+
     def test_non_transient_http_error_fails_without_sleeping(self) -> None:
         error = urllib.error.HTTPError(
             "https://arena.fastapicloud.dev/api/heroes/122", 404, "missing", {}, io.BytesIO(b"")

@@ -117,9 +117,13 @@ def decode_json_object(body: bytes, context: str) -> Mapping[str, Any]:
     return payload
 
 
-def _retry_delay(exc: HTTPError) -> float:
-    """Honour Retry-After (seconds or HTTP-date), clamped to the documented maximum."""
-    retry_after = exc.headers.get("Retry-After", "1") if exc.headers else "1"
+def _retry_delay(exc: HTTPError, attempt: int = 0) -> float:
+    """Honour Retry-After (seconds or HTTP-date); default to exponential backoff for 429."""
+    raw = exc.headers.get("Retry-After") if exc.headers else None
+    if raw is None or not str(raw).strip():
+        default = float(min(5 * (2 ** attempt), MAX_RETRY_AFTER_SECONDS)) if exc.code == 429 else 1.0
+        return default
+    retry_after = str(raw).strip()
     try:
         delay = max(0.0, float(retry_after))
     except ValueError:
@@ -188,15 +192,20 @@ def _get_with_retries(
             if exc.code not in (429, 503) or attempt + 1 >= MAX_ATTEMPTS:
                 exc.close()
                 raise RoneError(f"Rone API returned HTTP {exc.code} for {path}") from exc
-            delay = _retry_delay(exc)
+            delay = _retry_delay(exc, attempt)
             if exc.code == 503:
                 alternative = _alternative_base(exc)
                 if alternative is not None:
                     base = alternative
+            elif exc.code == 429:
+                mirror = _failover_base(base)
+                if mirror is not None:
+                    base = mirror
             exc.close()
             LOGGER.warning(
-                "Rone API HTTP %d; retrying in %.1fs (attempt %d/%d)",
+                "Rone API HTTP %d; retrying on %s in %.1fs (attempt %d/%d)",
                 exc.code,
+                base,
                 delay,
                 attempt + 1,
                 MAX_ATTEMPTS,

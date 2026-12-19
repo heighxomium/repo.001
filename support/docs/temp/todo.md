@@ -37,7 +37,6 @@
 
 *Goal: finish live private-dataset publishing configuration and deploy recurring Storage retention safely. Never delete Storage objects by deleting `storage.objects` rows directly.*
 
-- [ ] **Configure dataset-publish Repository secrets (`SB_URL`, `SB_SKEY`):** every post-merge `build` job on PRs `#177`–`#180` logged `SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; skipping the dataset publish` (`build: .github#34`). Release page APK publication is unaffected.
 - [ ] **Review scheduled retention job:** permissions, retirement ordering, quiet-window protection, retry behavior, audit trail, and operator recovery procedure.
 - [ ] **Apply `20261215190000_dataset_retention.sql` to a non-production environment** and verify against the deployed schema and Storage API, including partial failure and activation/retirement race cases.
 - [ ] **Decide rollout/rollback and monitoring ownership:** `environment: private-dataset-publish` has been removed from `release.yml` and `supabase.yml` so all workflows read Repository secrets directly (delete the unused GitHub environment in repository settings once confirmed).

@@ -97,60 +97,37 @@ class HomeLayoutTest {
     }
 
     @Test
-    fun setupCardListsOnlyTheUnmetItems() {
+    fun setupCardShowsTheOverlayRowWhenMissing() {
         setContent {
             HomeSetupCard(
                 overlayGranted = false,
-                batteryUnrestricted = false,
-                onLaunchWidget = {},
-                onBackgroundStartReturned = {}
+                onLaunchWidget = {}
             )
         }
 
         composeRule.onNodeWithTag("home_setup_overlay").assertExists()
-        composeRule.onNodeWithTag("home_setup_battery").assertExists()
         composeRule.onNodeWithTag("home_setup_ready").assertDoesNotExist()
     }
 
     @Test
-    fun setupCardKeepsTheUnmetRowAndDropsTheSatisfiedOne() {
+    fun setupCardDisappearsOnceOverlayIsGranted() {
         setContent {
             HomeSetupCard(
                 overlayGranted = true,
-                batteryUnrestricted = false,
-                onLaunchWidget = {},
-                onBackgroundStartReturned = {}
-            )
-        }
-
-        composeRule.onNodeWithTag("home_setup_overlay").assertDoesNotExist()
-        composeRule.onNodeWithTag("home_setup_battery").assertExists()
-    }
-
-    @Test
-    fun setupCardDisappearsOnceNothingIsMissing() {
-        setContent {
-            HomeSetupCard(
-                overlayGranted = true,
-                batteryUnrestricted = true,
-                onLaunchWidget = {},
-                onBackgroundStartReturned = {}
+                onLaunchWidget = {}
             )
         }
 
         composeRule.onNodeWithTag("home_setup_ready").assertDoesNotExist()
         composeRule.onNodeWithTag("home_setup_overlay").assertDoesNotExist()
-        composeRule.onNodeWithTag("home_setup_battery").assertDoesNotExist()
     }
 
     @Test
-    fun setupCardExposesHeadingAndDistinctFixLabels() {
+    fun setupCardExposesHeadingAndFixLabel() {
         setContent {
             HomeSetupCard(
                 overlayGranted = false,
-                batteryUnrestricted = false,
-                onLaunchWidget = {},
-                onBackgroundStartReturned = {}
+                onLaunchWidget = {}
             )
         }
 
@@ -159,7 +136,6 @@ class HomeLayoutTest {
                 .fetchSemanticsNode().config.contains(SemanticsProperties.Heading)
         )
         composeRule.onNodeWithContentDescription("Fix Allow guide over your game").assertExists()
-        composeRule.onNodeWithContentDescription("Fix Allow running in background").assertExists()
     }
 
     @Test

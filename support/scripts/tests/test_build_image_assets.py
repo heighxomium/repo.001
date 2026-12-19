@@ -462,3 +462,89 @@ class ProducerSelfCheckTests(unittest.TestCase):
         problems = images.verify_manifest(self.assets, document)
         self.assertTrue(problems, "a drifted sha256/byte count must be reported")
         self.assertTrue(any("drifted" in p for p in problems))
+
+
+class WallpaperExtractionTests(unittest.TestCase):
+    """Default-skin landscape wallpapers from /api/heroes/{id}/wallpapers."""
+
+    @staticmethod
+    def _record(record_id, hero_ids, skin_id, pictures):
+        return {
+            "id": record_id,
+            "channel": [{"key": "wallpapers", "title": "Wallpaper"}],
+            "heroid": hero_ids,
+            "skinid": skin_id,
+            "pictures": pictures,
+        }
+
+    def test_normalize_wallpaper_url_preserves_landscape_aspect(self) -> None:
+        raw = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fhero.jpg&h=500&fit=cover"
+        normalized = images.normalize_wallpaper_url(raw, width_px=960, quality=78)
+        self.assertIn("w=960", normalized)
+        self.assertIn("output=webp", normalized)
+        self.assertIn("q=78", normalized)
+        self.assertNotIn("h=", normalized)
+        self.assertNotIn("fit=", normalized)
+
+    def test_selects_only_skin00_and_prefers_1920x1080_regardless_of_order(self) -> None:
+        url_1080 = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fyss-1080.jpg"
+        url_1440 = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fyss-1440.jpg"
+        url_skin01 = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fyss-skin01.jpg"
+        url_global = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fglobal.jpg"
+        page = {
+            "data": {
+                "records": [
+                    self._record(3500261, [1, 2, 30], "/", [{"resolution": "1920x1080", "url": url_global}]),
+                    self._record(3305058, [30], "skin01", [{"resolution": "1920x1080", "url": url_skin01}]),
+                    # 2560x1440 intentionally placed before 1920x1080 to mimic inconsistent ordering
+                    self._record(
+                        3305057,
+                        [30],
+                        "skin00",
+                        [
+                            {"resolution": "2560x1440", "url": url_1440},
+                            {"resolution": "1920x1080", "url": url_1080},
+                        ],
+                    ),
+                ]
+            }
+        }
+        targets = images.extract_wallpapers([page], hero_id=30)
+        self.assertEqual(len(targets), 1)
+        target = targets[0]
+        self.assertEqual(target.family, "wallpapers")
+        self.assertEqual(target.key, 30)
+        self.assertEqual(target.path, "heroes/wallpapers/30.webp")
+        self.assertIn("yss-1080.jpg", target.source_url)
+        self.assertIn("w=960", target.source_url)
+        self.assertIn("output=webp", target.source_url)
+
+    def test_falls_back_to_2560x1440_and_skips_heroes_without_skin00(self) -> None:
+        url_1440 = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fhero-1440.jpg"
+        with_1440 = {"data": {"records": [
+            self._record(1, [42], "skin00", [{"resolution": "2560x1440", "url": url_1440}]),
+        ]}}
+        only_skin02 = {"data": {"records": [
+            self._record(2, [43], "skin02", [{"resolution": "1920x1080", "url": url_1440}]),
+        ]}}
+        self.assertEqual(len(images.extract_wallpapers([with_1440], hero_id=42)), 1)
+        self.assertIn("hero-1440.jpg", images.extract_wallpapers([with_1440], hero_id=42)[0].source_url)
+        self.assertEqual(images.extract_wallpapers([only_skin02], hero_id=43), [])
+
+    def test_collect_targets_skips_failing_hero_wallpaper_without_aborting(self) -> None:
+        url_ok = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fok.jpg"
+
+        class StubSource:
+            def hero_ids(self):
+                return [1, 2]
+
+            def hero_wallpapers(self, hero_id):
+                if hero_id == 1:
+                    raise RoneError("404 not found")
+                return [{"data": {"records": [
+                    WallpaperExtractionTests._record(10, [2], "skin00", [{"resolution": "1920x1080", "url": url_ok}]),
+                ]}}]
+
+        targets = images.collect_targets(StubSource(), ("wallpapers",))  # type: ignore[arg-type]
+        self.assertEqual([t.path for t in targets], ["heroes/wallpapers/2.webp"])
+

@@ -299,18 +299,18 @@ class SupabaseAccessTests(unittest.TestCase):
 
     def test_only_supabase_origin_and_distinct_users(self):
         env = {
-            "SUPABASE_URL": "https://example.supabase.co",
-            "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
+            "SB_URL": "https://example.supabase.co",
+            "SB_PKEY": "sb_publishable_test",
             "TEST_APPROVED_EMAIL": "a@example.com", "TEST_APPROVED_PASSWORD": "one",
             "TEST_UNAPPROVED_EMAIL": "b@example.com", "TEST_UNAPPROVED_PASSWORD": "two",
         }
         with patch.dict("os.environ", env, clear=True):
-            self.assertEqual(probe.Config.from_env().url, env["SUPABASE_URL"])
+            self.assertEqual(probe.Config.from_env().url, env["SB_URL"])
             for bad in (
                 "http://example.supabase.co", "https://example.supabase.co.evil.test",
                 "https://example.supabase.co/path", "https://u@example.supabase.co",
             ):
-                with (self.subTest(url=bad), patch.dict("os.environ", {"SUPABASE_URL": bad}),
+                with (self.subTest(url=bad), patch.dict("os.environ", {"SB_URL": bad}),
                       self.assertRaises(probe.ProbeFailure)):
                     probe.Config.from_env()
             with patch.dict("os.environ", {"TEST_UNAPPROVED_EMAIL": "A@example.com"}), \

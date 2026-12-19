@@ -11,7 +11,6 @@ What stands between a shipped MLBB Plus APK and the commonest attack on a fan ap
 | Applied | enabled by the committed build and shipped in every release |
 | Optional | not declared in the build; see §5 for why it is not, and what to do if a release ever needs it |
 | Deferred | deliberately not implemented; prerequisites are recorded here |
-| Not applicable | pointless for this codebase in its current shape |
 
 | Lane | Tool | Stage | Status | Reference |
 |---|---|---|---|---|
@@ -21,9 +20,8 @@ What stands between a shipped MLBB Plus APK and the commonest attack on a fan ap
 | `rootbeer` | RootBeer | runtime | Applied | `app/src/main/java/com/mlbb/plus/security/RootDetector.kt` |
 | `rasp` | In-app RASP checks | runtime | Applied | `app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt`, `app/src/main/cpp/sentinel.cpp` |
 | `play-integrity` | Play Integrity API | server | Deferred | `app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt`, prerequisites in §6 |
-| `native` | O-MVLL / dProtect | native build | Not applicable | `app/src/main/cpp/sentinel.cpp` is too small to obfuscate — §5 |
 
-Settings shows the three lanes a tester can read off a device — **Play Integrity API** (deferred), **Native .so obfuscation (O-MVLL / dProtect)** (not applicable) and **Resource & asset names** (optional, nothing declared in the build) — next to the live verdicts for signer, root indicators and RASP signals.
+Settings shows the two lanes a tester can read off a device — **Play Integrity API** (deferred) and **Resource & asset names** (optional, nothing declared in the build) — next to the live verdicts for signer, root indicators and RASP signals.
 
 ## 1. R8 / ProGuard — applied
 
@@ -41,7 +39,7 @@ A crash is the one log line a player cannot be asked to reproduce, so a release 
 
 ### Pinning the expected signer
 
-- `BuildConfig.EXPECTED_CERT_SHA256` is the SHA-256 of the certificate the app expects to be **installed** with; it comes from the `EXPECTED_CERT_SHA256` environment variable at build time and defaults to `UNPINNED`. `support/scripts/security/pin_signer.py` resolves it before each release build, in one order: the optional `EXPECTED_CERT_SHA256` secret if set, otherwise the fingerprint of the certificate inside the upload keystore the job just materialised (`KEYSTORE_PATH` + `STORE_PASSWORD` + `KEY_ALIAS`, alias `upload`), otherwise it warns and the build stays `UNPINNED`. The derived value is exported through `$GITHUB_ENV`, so the build steps take it from there and never from the raw secret — a step-level `EXPECTED_CERT_SHA256` would overwrite it with an empty string and silently restore `UNPINNED`. A value that is not 64 hex digits fails the job instead of pinning something no install can match. The keystore secrets *sign*; only this pin arms the check.
+- `BuildConfig.EXPECTED_CERT_SHA256` is the SHA-256 of the certificate the app expects to be **installed** with; it comes from the `EXPECTED_CERT_SHA256` environment variable at build time and defaults to `UNPINNED`. `support/scripts/security/pin_signer.py` resolves it before each release build, in one order: the optional `EXPECTED_CERT_SHA256` secret if set, otherwise the fingerprint of the certificate inside the upload keystore the job just materialised (`P12_PATH` + `PASS` + `ALIAS`, alias `upload`), otherwise it warns and the build stays `UNPINNED`. The derived value is exported through `$GITHUB_ENV`, so the build steps take it from there and never from the raw secret — a step-level `EXPECTED_CERT_SHA256` would overwrite it with an empty string and silently restore `UNPINNED`. A value that is not 64 hex digits fails the job instead of pinning something no install can match. The keystore secrets *sign*; only this pin arms the check.
 - `BuildConfig.INTERNAL_TEST_CERT_SHA256` is derived from the committed `app/keystore/mlbb-test-release.jks`, so a build signed with that key is labelled instead of trusted.
 - Installed certificate ≠ pin → `SignerKind.SIGNING_KEY_MISMATCH` → `IntegrityVerdict.RESIGNED_BUILD` ("Modified copy") and the launch gate (§5) crashes the app before the first frame. Test key → `TEST_SIGNED` ("Test-signed build"). Unpinned → `UPLOAD_KEY` (no claim; with `EXPECTED_CERT_SHA256` set, the hardening step fails such a release).
 - **The pin is the installed certificate, not necessarily the upload key.** This app is distributed by sideloading from the release page, so the upload certificate *is* the installed signer and the CI-derived pin is correct as it stands. Play App Signing would break that: Google re-signs with the app-signing certificate, so the derived pin would mark every legitimate Play install *Modified copy*. There is no per-install branching to fall back on — the pin is one value compiled into native code — so a Play build needs the `EXPECTED_CERT_SHA256` secret set to Google's app-signing fingerprint (Play Console → Setup → App integrity → App signing certificate). Set the secret only for a build that will actually be distributed that way; it always wins over the derived value.
@@ -101,7 +99,7 @@ Limits: the sentinel is code inside the APK. Someone who patches `classes.dex` n
 
 ## 5. Resource and native obfuscation — not in the build
 
-AndResGuard (resource renaming), Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), and O-MVLL / dProtect are **not declared anywhere in the build**. Nothing in this section is required for a release.
+AndResGuard (resource renaming) and Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector) are **not declared anywhere in the build**. Nothing in this section is required for a release.
 
 **Should a packer be added? No.** It buys a few hours of an attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and XOP defaults to killing rooted devices — which contradicts the report-don't-punish design of §2/§3. What a packer cannot do is hide a dataset that ships inside the APK. The account gate decides whether the *running app* shows the data ([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)), but the bytes are on the device and a rebuild can ignore the gate; only not shipping the data would make it private.
 

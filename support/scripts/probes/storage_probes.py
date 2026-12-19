@@ -7,7 +7,7 @@ credential attached.
 
 ``publisher``  upload one synthetic object with the service key, read it back, confirm an
                unsigned-in read is denied, then delete exactly that object. Needs
-               ``SUPABASE_SECRET_KEY`` and ``SUPABASE_PUBLISHABLE_KEY``. Never uploads dataset
+               ``SB_SKEY`` and ``SB_PKEY``. Never uploads dataset
                files and never accepts a caller-supplied bucket, path or project; the project-wide
                secret is not sent in URLs, Authorization headers or logs.
 
@@ -15,12 +15,12 @@ credential attached.
                (``private_dataset_staging.stage``/``.discard``) with no publish: proves the service
                key can write ``datasets/<generation>/``, every byte reads back identical, the
                manifest is written last, nothing is activated, and the exact objects can be
-               removed with the removal independently confirmed. Needs ``SUPABASE_SECRET_KEY``.
+               removed with the removal independently confirmed. Needs ``SB_SKEY``.
 
 ``access``     download ``default/test.txt`` as an approved, an unapproved and an unsigned caller,
                and (with ``TEST_ACCESS_STATE``) re-use one session across a revocation, compare
                cache behaviour. Needs
-               ``SUPABASE_URL``, ``SUPABASE_PUBLISHABLE_KEY`` and both test accounts.
+               ``SB_URL``, ``SB_PKEY`` and both test accounts.
 
 Usage::
 

@@ -3,14 +3,21 @@ package com.mlbb.plus.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -27,10 +35,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
+import com.mlbb.plus.ui.components.AppButton
 import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppMetricPill
 import com.mlbb.plus.ui.components.AppStatusBadge
+import com.mlbb.plus.ui.components.AppTextButton
+import com.mlbb.plus.ui.components.SectionLabel
+import com.mlbb.plus.ui.components.appFilterChipBorder
+import com.mlbb.plus.ui.components.appFilterChipColors
 import com.mlbb.plus.ui.components.appHairlineBorder
+import com.mlbb.plus.ui.icons.AppIcon
+import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
@@ -221,6 +236,119 @@ internal fun ItemGridTile(item: Item, academy: AcademyData, onClick: () -> Unit)
                 maxLines = 1,
                 textAlign = TextAlign.Center
             )
+        }
+    }
+}
+
+/**
+ * Measured-build toggle and category filters in one Material 3 bottom sheet, opened from the
+ * button inside the Items search bar so the list keeps maximum vertical space.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun ItemFiltersSheet(
+    categories: List<String>,
+    categoryCounts: Map<String, Int>,
+    totalCount: Int,
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit,
+    builtOnly: Boolean,
+    builtCount: Int,
+    onBuiltOnlyChange: (Boolean) -> Unit,
+    resultCount: Int,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = AppShapes.Sheet,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AppDimens.Space20)
+                .padding(bottom = AppDimens.Space24),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.items_filter_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                AppTextButton(
+                    onClick = onClear,
+                    modifier = Modifier.testTag("items_filters_clear")
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_clear),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)) {
+                SectionLabel(text = stringResource(R.string.items_filter_usage))
+                FilterChip(
+                    selected = builtOnly,
+                    onClick = { onBuiltOnlyChange(!builtOnly) },
+                    shape = AppShapes.Chip,
+                    label = {
+                        Text(
+                            text = stringResource(R.string.item_in_builds, builtCount),
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+                        )
+                    },
+                    modifier = Modifier
+                        .heightIn(min = AppDimens.TouchTargetMin)
+                        .testTag("items_in_builds_chip"),
+                    leadingIcon = {
+                        if (builtOnly) {
+                            AppIcon(
+                                icon = AppIcons.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    },
+                    colors = appFilterChipColors(),
+                    border = appFilterChipBorder(builtOnly)
+                )
+            }
+
+            val allCategoriesLabel = stringResource(R.string.items_filter_all_categories, totalCount)
+            FilterChipGroup(
+                title = stringResource(R.string.items_filter_category),
+                options = categories,
+                selected = selectedCategory,
+                onSelect = onCategorySelected,
+                textFor = { cat ->
+                    if (cat == "All") allCategoriesLabel else "$cat • ${categoryCounts[cat] ?: 0}"
+                },
+                tagFor = { cat -> "item_category_chip_${cat.lowercase(Locale.ROOT)}" }
+            )
+
+            AppButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("items_filters_show")
+            ) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.items_filter_show_count,
+                        resultCount,
+                        resultCount
+                    )
+                )
+            }
         }
     }
 }

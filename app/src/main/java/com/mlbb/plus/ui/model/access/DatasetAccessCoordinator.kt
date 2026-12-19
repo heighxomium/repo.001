@@ -37,7 +37,9 @@ internal class DatasetAccessCoordinator(
     private val freshMillis: Long = FRESH_MILLIS,
     private val staleMillis: Long = STALE_MILLIS,
     private val recheckIntervalMillis: Long = RECHECK_INTERVAL_MILLIS,
-    private val approvalTtlMillis: Long = APPROVAL_TTL_MILLIS
+    private val approvalTtlMillis: Long = APPROVAL_TTL_MILLIS,
+    private val unavailableRetryInitialMillis: Long = UNAVAILABLE_RETRY_INITIAL_MILLIS,
+    private val unavailableRetryMaxMillis: Long = UNAVAILABLE_RETRY_MAX_MILLIS
 ) {
     companion object {
         /** A verified approval is "fresh" this long; [snapshot] starts a recheck near the end. */
@@ -46,6 +48,10 @@ internal class DatasetAccessCoordinator(
         const val STALE_MILLIS = 60_000L
         /** Background recheck cadence while a protected surface or the widget is active. */
         const val RECHECK_INTERVAL_MILLIS = 30_000L
+        /** First delay after an unavailable result; doubles up to [UNAVAILABLE_RETRY_MAX_MILLIS]. */
+        const val UNAVAILABLE_RETRY_INITIAL_MILLIS = 2_000L
+        /** Maximum delay between automatic retries while the server cannot be reached. */
+        const val UNAVAILABLE_RETRY_MAX_MILLIS = 15_000L
         /**
          * The backend confirms an approval is still valid for this long after its query. A client
          * that has not rechecked inside this window must not present a download as
@@ -65,6 +71,7 @@ internal class DatasetAccessCoordinator(
     private var requestEpoch = 0L
     private var verifiedAt: ClockReading? = null
     private var lastRecheckAt: ClockReading? = null
+    private var unavailableAttempts = 0
     private var inFlight: Job? = null
 
     /** Begin (or replace) a session. Any earlier approval is discarded and the app locks. */
@@ -76,6 +83,7 @@ internal class DatasetAccessCoordinator(
         session = SessionIdentity(userId, requestEpoch)
         verifiedAt = null
         lastRecheckAt = null
+        unavailableAttempts = 0
         _state.value = AccessState.Checking
     }
 
@@ -87,6 +95,7 @@ internal class DatasetAccessCoordinator(
         session = null
         verifiedAt = null
         lastRecheckAt = null
+        unavailableAttempts = 0
         _state.value = AccessState.SignedOut
     }
 
@@ -132,24 +141,29 @@ internal class DatasetAccessCoordinator(
                 if (event.identity != currentSession) return false
                 verifiedAt = now
                 lastRecheckAt = now
+                unavailableAttempts = 0
                 _state.value = AccessState.Approved
             }
             AccessEvent.NotApproved -> {
                 verifiedAt = null
+                unavailableAttempts = 0
                 _state.value = AccessState.Denied(AccessState.DenialReason.NOT_APPROVED)
             }
             AccessEvent.Revoked -> {
                 verifiedAt = null
+                unavailableAttempts = 0
                 _state.value = AccessState.Denied(AccessState.DenialReason.REVOKED)
                 _revocation.value += 1
             }
             AccessEvent.Unauthorized -> {
                 verifiedAt = null
+                unavailableAttempts = 0
                 _state.value = AccessState.SignedOut
             }
             is AccessEvent.Unavailable -> {
                 // A failed check locks but never deletes; the reason is for diagnostics only.
                 verifiedAt = null
+                unavailableAttempts = (unavailableAttempts + 1).coerceAtMost(10)
                 _state.value = AccessState.Unavailable(event.reason)
             }
         }
@@ -220,17 +234,29 @@ internal class DatasetAccessCoordinator(
     }
 
     /**
-     * Recheck loop: one check when due, then one per [recheckIntervalMillis] for as long as the
-     * loop is active. It deliberately does NOT exit when the session ends: the same loop then
-     * covers the next sign-in, and [needsRecheck] keeps it idle while signed out.
+     * Recheck loop: one check when due, then waits [nextDelayMillis] before checking again.
+     * While [AccessState.Unavailable], retries continuously with capped exponential backoff
+     * (`2s → 4s → 8s → 15s`) so transient connectivity drops recover quickly without spinning.
+     * It deliberately does NOT exit when the session ends: the same loop then covers the next
+     * sign-in, and [needsRecheck] keeps it idle while signed out.
      */
     fun startPeriodicRecheck(check: suspend (SessionIdentity) -> AccessEvent): Job {
         return scope.launch {
             while (isActive) {
                 if (needsRecheck()) launchCheck(check)?.join()
-                delay(recheckIntervalMillis)
+                delay(nextDelayMillis())
             }
         }
+    }
+
+    internal fun nextDelayMillis(): Long {
+        if (session == null || _state.value !is AccessState.Unavailable || unavailableAttempts <= 0) {
+            return recheckIntervalMillis
+        }
+        val shift = (unavailableAttempts - 1).coerceIn(0, 6)
+        val backoff = (unavailableRetryInitialMillis * (1L shl shift))
+            .coerceAtMost(unavailableRetryMaxMillis)
+        return backoff.coerceAtMost(recheckIntervalMillis)
     }
 
     /** Clocks and their arithmetic live in one place so a test can substitute them. */

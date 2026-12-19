@@ -73,6 +73,7 @@ MEDIA_FAMILY_DIRS = {
     "emblems": "icons/emblems",
     "equipment": "icons/equipment",
     "items": "items/portraits",
+    "wallpapers": "heroes/wallpapers",
 }
 if manifest_file.is_file():
     manifest = load(manifest_rel)
@@ -129,6 +130,8 @@ if manifest_file.is_file():
     # carry only ids, and the app maps id -> icons/<family>/<id>.webp.
     icon_refs = []
     for h in heroes:
+        if isinstance(h.get("id"), int) and h["id"] > 0:
+            icon_refs.append((f"heroes/wallpapers/{h['id']}.webp", f"{h.get('name')} wallpaper"))
         for skill in (h.get("skills") or []):
             if isinstance(skill, dict) and isinstance(skill.get("skillId"), int) and skill["skillId"] > 0:
                 icon_refs.append((f"icons/skills/{skill['skillId']}.webp",

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -113,6 +114,7 @@ private fun PatchNotesContent(
         listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })
     }
     var collapsedKeys by rememberSaveable(tab.id, stateSaver = collapsedSaver) { mutableStateOf(emptySet()) }
+    var footerExpanded by rememberSaveable(tab.id) { mutableStateOf(false) }
     var requestedFilterId by rememberSaveable(tab.id) { mutableStateOf(PATCH_FILTER_ALL) }
     val activeFilterId = if (state.filterBuckets.any { it.id == requestedFilterId }) requestedFilterId else PATCH_FILTER_ALL
     val activeToken = state.filterBuckets.firstOrNull { it.id == activeFilterId }?.token
@@ -324,10 +326,13 @@ private fun PatchNotesContent(
                 val allCollapsed = heroKeys.all { it in collapsedKeys }
                 Row(
                     modifier = contentMod,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SectionHeader(title = stringResource(R.string.patch_section_hero_changes, visibleHeroes.size))
+                    SectionHeader(
+                        title = stringResource(R.string.patch_section_hero_changes, visibleHeroes.size),
+                        modifier = Modifier.weight(1f)
+                    )
                     if (visibleHeroes.size >= 3) {
                         AppTextButton(
                             onClick = {
@@ -363,6 +368,17 @@ private fun PatchNotesContent(
                     linkHint = if (known != null) inspectHeroText else null,
                     inspectTag = if (known != null) "patch_hero_${ch.heroId}_inspect" else null,
                     onClick = if (known != null) ({ onHeroClick(known.id) }) else null,
+                    backdrop = if (known != null) {
+                        {
+                            HeroWallpaperBackdrop(
+                                hero = known,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(108.dp),
+                                fadeBottom = true
+                            )
+                        }
+                    } else null,
                     expandedContent = {
                         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
                             if (card.resolvedSkills.isNotEmpty()) {
@@ -462,26 +478,14 @@ private fun PatchNotesContent(
             }
         }
 
-        if (tab.kind == PatchTabDescriptor.Kind.CURRENT && data.roamGuideLink.isNotBlank()) {
-            val roamKey = "$tabPrefix:roam-guide"
-            item(key = roamKey, contentType = "card") {
-                PatchCard(
-                    title = stringResource(R.string.patch_card_roam_guide),
-                    body = data.roamGuideLink,
-                    expanded = roamKey !in collapsedKeys,
-                    onToggle = { toggleKey(roamKey) },
-                    modifier = contentMod
-                )
-            }
-        }
-
         if (state.footerLines.isNotEmpty()) {
             item(key = "$tabPrefix:footer", contentType = "footer") {
-                Text(
-                    text = state.footerLines.joinToString("\n"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = contentMod.padding(top = AppDimens.Space4)
+                PatchCard(
+                    title = stringResource(R.string.patch_card_source),
+                    body = state.footerLines.joinToString("\n"),
+                    expanded = footerExpanded,
+                    onToggle = { footerExpanded = !footerExpanded },
+                    modifier = contentMod.testTag("patch_source_card")
                 )
             }
         }

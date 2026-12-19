@@ -34,7 +34,6 @@ import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import com.mlbb.plus.ui.state.DatasetAccessUiState
-import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 
@@ -64,8 +63,6 @@ internal fun SettingsScreen(
     onOpenKnowledgeBase: () -> Unit = {}
 ) {
     val ext = AppTheme.colors
-    // Resume-reactive read for the setup row's summary.
-    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
     val datasetVisible = access?.permitsProtectedContent == true
 
     // The display mode is a persisted preference; the row summary mirrors the card's read.
@@ -86,7 +83,7 @@ internal fun SettingsScreen(
         verdict.isFullyVerified -> ext.success
         else -> ext.info
     }
-    val setupNeedsAttention = !overlayGranted || !batteryUnrestricted
+    val setupNeedsAttention = !overlayGranted
 
     Column(
         modifier = Modifier
@@ -167,11 +164,8 @@ internal fun SettingsScreen(
                     tint = if (setupNeedsAttention) ext.warning else ext.info,
                     title = stringResource(R.string.settings_row_setup_title),
                     summary = stringResource(
-                        when {
-                            !overlayGranted -> R.string.settings_row_setup_summary_overlay_needed
-                            !batteryUnrestricted -> R.string.settings_row_setup_summary_background_blocked
-                            else -> R.string.settings_row_setup_summary_ok
-                        }
+                        if (!overlayGranted) R.string.settings_row_setup_summary_overlay_needed
+                        else R.string.settings_row_setup_summary_ok
                     ),
                     summaryIsWarning = setupNeedsAttention,
                     testTag = "settings_row_setup",

@@ -45,8 +45,8 @@ import com.mlbb.plus.ui.theme.AppTheme
  * One summary card reports what the runtime hardening lanes found on *this* install
  * (RASP debugger/debuggable signals, RootBeer indicators, signing key). The verdict and the
  * build-finding warning stay always visible here; the findings, signer line and remaining
- * lanes from support/docs/main/hardening.md — Play Integrity is deferred, and native .so
- * protection has nothing to protect yet — are sheltered under Settings -> Advanced, so a
+ * lanes from support/docs/main/hardening.md — Play Integrity is deferred, and resource renaming
+ * is optional — are sheltered under Settings -> Advanced, so a
  * clean install sees one line instead of a wall of findings.
  *
  * Nothing here blocks the app: MLBB Plus is an offline fan guide, so the card informs
@@ -223,13 +223,6 @@ internal fun SecurityDetails(
                 status = stringResource(R.string.security_lane_play_integrity_status),
                 tint = ext.warning,
                 detail = stringResource(R.string.security_lane_play_integrity_detail)
-            )
-            HorizontalDivider(color = appDividerColor())
-            HardeningLaneRow(
-                title = stringResource(R.string.security_lane_so_obfuscation_title),
-                status = stringResource(R.string.security_lane_so_obfuscation_status),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                detail = stringResource(R.string.security_lane_so_obfuscation_detail)
             )
             HorizontalDivider(color = appDividerColor())
             HardeningLaneRow(

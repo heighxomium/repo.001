@@ -63,8 +63,8 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         # and builds debug. Nothing in the job may hard-fail over publishing config.
         build = job_text("build")
         self.assertIn("Decide whether this build publishes", build)
-        self.assertIn("RELEASE_KEYSTORE_BASE64", build)
-        self.assertIn("::warning::Publishing was intended but RELEASE_KEYSTORE_BASE64 is not configured", build)
+        self.assertIn("P12", build)
+        self.assertIn("::warning::Publishing was intended but P12 is not configured", build)
         self.assertIn('echo "publish=false" >> "$GITHUB_OUTPUT"', build)
         self.assertLess(build.index("Decide whether this build publishes"),
                         build.index("Build the app"))
@@ -77,7 +77,7 @@ class ReleaseSigningHygieneTests(unittest.TestCase):
         # server hiccup) must never turn a green build red.
         build = job_text("build")
         self.assertEqual(build.count("continue-on-error: true"), 2)
-        self.assertIn('echo "::warning::SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; '
+        self.assertIn('echo "::warning::SB_URL and/or SB_SKEY are not configured; '
                       'skipping the dataset publish', build)
         self.assertNotIn("::error::publish_release is yes but SUPABASE", build)
 

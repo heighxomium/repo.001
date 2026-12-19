@@ -49,7 +49,8 @@ fun AppSearchBar(
     modifier: Modifier = Modifier,
     placeholderRes: Int = R.string.search_hint,
     leadingIcon: ImageVector = AppIcons.MagnifyingGlass,
-    onClear: (() -> Unit)? = null
+    onClear: (() -> Unit)? = null,
+    trailingContent: (@Composable RowScope.() -> Unit)? = null
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     OutlinedTextField(
@@ -73,16 +74,23 @@ fun AppSearchBar(
                 size = AppDimens.IconSizeSmall
             )
         },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
-                    AppIcon(
-                        AppIcons.Xmark,
-                        contentDescription = stringResource(R.string.action_clear_search),
-                        size = AppDimens.IconSizeSmall
-                    )
+        trailingIcon = if (query.isNotEmpty() || trailingContent != null) {
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
+                            AppIcon(
+                                AppIcons.Xmark,
+                                contentDescription = stringResource(R.string.action_clear_search),
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    }
+                    trailingContent?.invoke(this)
                 }
             }
+        } else {
+            null
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -98,18 +106,20 @@ fun AppSearchBar(
     )
 }
 
-/** Keeps result counts readable and actions reachable on narrow screens and at large font sizes. */
+/** Keeps explorer actions reachable on narrow screens and at large font sizes, with an optional result count. */
 @Composable
 fun ExplorerToolbar(
-    resultCount: String,
+    resultCount: String? = null,
     actions: @Composable RowScope.() -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = resultCount,
-            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (!resultCount.isNullOrBlank()) {
+            Text(
+                text = resultCount,
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()

@@ -37,7 +37,6 @@ class HomeScreenInputsTest {
                     overlayGranted = true,
                     overlayRunning = false,
                     onLaunchWidget = {},
-                    onBackgroundStartReturned = {},
                     onOpenGuideSettings = { openedGuideSettings += 1 },
                     liveHeroCount = 133,
                     itemCount = 92,
@@ -52,19 +51,14 @@ class HomeScreenInputsTest {
         composeRule.onNodeWithTag("home_plan_details_toggle").assertDoesNotExist()
 
         composeRule.onNodeWithText("Ready — Roam · Initiator").assertExists()
-        composeRule.onNodeWithTag("home_spotlight_card").assertExists()
-        composeRule.onNodeWithText("Roam").assertExists()
-        composeRule.onNodeWithText("Initiator").assertExists()
+        composeRule.onNodeWithTag("home_spotlight_card").assertDoesNotExist()
         composeRule.onNodeWithTag("home_explore_section").assertExists()
         composeRule.onNodeWithText("133").assertExists()
         composeRule.onNodeWithTag("home_explore_heroes").performScrollTo().performClick()
         assertEquals(1, openedHeroes)
 
-        composeRule.onNodeWithTag("home_spotlight_card").performScrollTo().performClick()
-        assertEquals(1, openedGuideSettings)
-
         composeRule.onNodeWithTag("home_launch_change_guide").performClick()
-        assertEquals(2, openedGuideSettings)
+        assertEquals(1, openedGuideSettings)
     }
 
     @Test
@@ -77,8 +71,7 @@ class HomeScreenInputsTest {
                     patchVersion = "9.9.9",
                     overlayGranted = false,
                     overlayRunning = false,
-                    onLaunchWidget = {},
-                    onBackgroundStartReturned = {}
+                    onLaunchWidget = {}
                 )
             }
         }

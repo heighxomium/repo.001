@@ -161,7 +161,6 @@ internal fun AppNavHost(
                         overlayGranted = uiState.overlayGranted,
                         overlayRunning = uiState.overlayRunning,
                         onLaunchWidget = callbacks.onLaunchWidget,
-                        onBackgroundStartReturned = callbacks.onBackgroundStartReturned,
                         onOpenGuideSettings = { navigator.openFloatingGuideSettings() },
                         liveHeroCount = liveHeroes.size,
                         itemCount = activeItemCount,

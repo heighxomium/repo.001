@@ -34,7 +34,7 @@ Modes
     connector, which cannot be invoked from a shell. Printing is the honest action; pretending
     to deploy from here would be a silent no-op.
 
-Credentials: ``SUPABASE_URL`` (project origin) and ``SUPABASE_SECRET_KEY`` (``sb_secret_...``).
+Credentials: ``SB_URL`` (project origin) and ``SB_SKEY`` (``sb_secret_...``).
 For a read-only check the service key is required because the function's body is not public.
 Neither value is ever printed, logged or placed in a URL: the key travels only in an
 ``Authorization``/``apikey`` header, which is what the Management API expects.
@@ -142,14 +142,14 @@ def digest(body: bytes) -> str:
 
 def credentials() -> tuple[str, str]:
     """Validate and return (origin, secret). Raises without ever echoing either value."""
-    origin = os.environ.get("SUPABASE_URL", "").strip()
-    secret = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
+    origin = os.environ.get("SB_URL", "").strip()
+    secret = os.environ.get("SB_SKEY", "").strip()
     if not origin or not secret:
-        raise DeployError("SUPABASE_URL and SUPABASE_SECRET_KEY are required for this mode")
+        raise DeployError("SB_URL and SB_SKEY are required for this mode")
     if not ORIGIN_PATTERN.fullmatch(origin):
-        raise DeployError("SUPABASE_URL must be the bare project origin (https://<ref>.supabase.co)")
+        raise DeployError("SB_URL must be the bare project origin (https://<ref>.supabase.co)")
     if not SECRET_PATTERN.fullmatch(secret):
-        raise DeployError("SUPABASE_SECRET_KEY must be a server-side sb_secret_... key")
+        raise DeployError("SB_SKEY must be a server-side sb_secret_... key")
     return origin, secret
 
 
@@ -235,8 +235,8 @@ def run(*, build: bool = False, print_body: bool = False, deploy: bool = False) 
             return EXIT_MATCH
         path = bundle()
         print(f"built {path.relative_to(ROOT)} ({path.stat().st_size} bytes)")
-        if not (os.environ.get("SUPABASE_URL", "").strip() and os.environ.get("SUPABASE_SECRET_KEY", "").strip()):
-            print("no SUPABASE_URL/SUPABASE_SECRET_KEY in the environment; the drift check did not run",
+        if not (os.environ.get("SB_URL", "").strip() and os.environ.get("SB_SKEY", "").strip()):
+            print("no SB_URL/SB_SKEY in the environment; the drift check did not run",
                   file=sys.stderr)
             return EXIT_MATCH
         return check(body)

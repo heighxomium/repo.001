@@ -133,57 +133,6 @@ internal fun AutostartCard(onOpen: () -> Unit) {
     }
 }
 
-/** The background-start (battery) status card: same indicator shape as [AutostartCard]. */
-@Composable
-internal fun BackgroundStartCard(allowed: Boolean, onOpen: () -> Unit) {
-    val ext = AppTheme.colors
-    val oemFamily = remember { BackgroundStartSettings.detectedOemFamily() }
-    AppCard(modifier = Modifier.testTag("settings_background_start_card")) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-        ) {
-            val statusTint = if (allowed) ext.success else ext.warning
-            IconTile(
-                icon = if (allowed) AppIcons.CircleCheck else AppIcons.Bolt,
-                size = 40.dp,
-                iconSize = AppDimens.IconSize,
-                tint = statusTint,
-                containerColor = statusTint.copy(alpha = 0.16f)
-            )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppDimens.Space2)) {
-                Text(
-                    text = stringResource(
-                        if (allowed) R.string.settings_background_allowed_title
-                        else R.string.settings_background_blocked_title
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.settings_battery_detail),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        AppButton(
-            onClick = onOpen,
-            modifier = Modifier.testTag("settings_background_start_open_button")
-        ) {
-            Text(
-                text = stringResource(R.string.settings_open_background),
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-        Text(
-            text = stringResource(batteryStepsRes(oemFamily)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
 private fun autostartStepsRes(family: OemFamily?): Int = when (family) {
     OemFamily.XIAOMI -> R.string.settings_autostart_steps_xiaomi
     OemFamily.OPLUS -> R.string.settings_autostart_steps_oplus
@@ -192,14 +141,4 @@ private fun autostartStepsRes(family: OemFamily?): Int = when (family) {
     OemFamily.TRANSSION -> R.string.settings_autostart_steps_transsion
     OemFamily.ASUS -> R.string.settings_autostart_steps_asus
     else -> R.string.settings_autostart_steps
-}
-
-private fun batteryStepsRes(family: OemFamily?): Int = when (family) {
-    OemFamily.XIAOMI -> R.string.settings_battery_steps_xiaomi
-    OemFamily.SAMSUNG -> R.string.settings_battery_steps_samsung
-    OemFamily.OPLUS -> R.string.settings_battery_steps_oplus
-    OemFamily.VIVO -> R.string.settings_battery_steps_vivo
-    OemFamily.HUAWEI, OemFamily.HONOR -> R.string.settings_battery_steps_huawei_honor
-    OemFamily.TRANSSION -> R.string.settings_battery_steps_transsion
-    else -> R.string.settings_battery_steps
 }

@@ -96,7 +96,7 @@ its exit codes and its safety rules in its docstring.
 |---|---|
 | `validate_assets.py` | The asset gate (see the step table). The checks run as a module body, so `validate()` re-runs them in a fresh interpreter for each tree it is pointed at. |
 | `asset_check_state.py`, `check_catalog.py`, `check_relations.py`, `check_guides.py`, `check_dataset_manifest.py`, `check_patches.py`, `check_ranking.py`, `check_academy.py`, `check_presentation.py` | The gate's check family, one module per contract family; the step imports them in contract order so the shared state tree accumulates exactly as before. `check_ranking` owns `RANKING_TIERS`. |
-| `hardening_lanes.py` | `list_lanes()` prints the registry (r8, andresguard, obfuscapk, rootbeer, rasp, play-integrity, native) with stage, status and location; `verify()` inspects a built APK for R8 renaming and a non-debuggable flag. |
+| `hardening_lanes.py` | `list_lanes()` prints the registry (r8, andresguard, obfuscapk, rootbeer, rasp, play-integrity) with stage, status and location; `verify()` inspects a built APK for R8 renaming and a non-debuggable flag. |
 | `hardening_apk.py` | The APK/AAB verification lane: required entries, signer pin, debuggable flag, R8 renaming evidence, bundled-dataset manifest check. |
 
 ### `ci/`

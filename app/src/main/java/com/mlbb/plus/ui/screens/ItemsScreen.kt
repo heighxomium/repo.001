@@ -1,27 +1,18 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,16 +30,14 @@ import com.mlbb.plus.ui.components.AppSearchBar
 import com.mlbb.plus.ui.components.AppTopBar
 import com.mlbb.plus.ui.components.EmptyState
 import com.mlbb.plus.ui.components.ExplorerClearFiltersButton
+import com.mlbb.plus.ui.components.ExplorerFilterButton
 import com.mlbb.plus.ui.components.ExplorerLayoutToggleButton
 import com.mlbb.plus.ui.components.ExplorerSortMenu
 import com.mlbb.plus.ui.components.ExplorerToolbar
-import com.mlbb.plus.ui.components.appFilterChipBorder
-import com.mlbb.plus.ui.components.appFilterChipColors
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.AcademyData
 import com.mlbb.plus.ui.model.Item
 import com.mlbb.plus.ui.theme.AppDimens
-import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
 import java.util.Locale
 
@@ -93,6 +82,7 @@ fun ItemsScreen(
     var builtOnly by rememberSaveable { mutableStateOf(false) }
     var sort by rememberSaveable { mutableStateOf(ItemSort.RECOMMENDED) }
     var layout by rememberSaveable { mutableStateOf(ItemLayout.GRID) }
+    var filtersSheetVisible by rememberSaveable { mutableStateOf(false) }
 
     val activeItems = remember(items) { items.filter { item -> item.isActive } }
     val categories = remember(activeItems) {
@@ -130,6 +120,8 @@ fun ItemsScreen(
     }
 
     val hasFilters = query.isNotBlank() || selectedCat != "All" || builtOnly || sort != ItemSort.RECOMMENDED
+    // Usage and category filters live behind the filter button inside the search bar.
+    val activeFilterCount = (if (selectedCat != "All") 1 else 0) + (if (builtOnly) 1 else 0)
     fun clearFilters() {
         query = ""
         selectedCat = "All"
@@ -164,70 +156,27 @@ fun ItemsScreen(
                 .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space12),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
+            val filterDescription = if (activeFilterCount > 0) {
+                pluralStringResource(R.plurals.items_filter_active_count, activeFilterCount, activeFilterCount)
+            } else {
+                stringResource(R.string.items_filter_title)
+            }
             AppSearchBar(
                 query = query,
                 onQueryChange = { query = it },
                 placeholderRes = R.string.search_items_hint,
-                modifier = Modifier.testTag("items_search_input")
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Measured-build toggle, then the categories with their sizes (counts double as a distribution).
-                FilterChip(
-                    selected = builtOnly,
-                    onClick = { builtOnly = !builtOnly },
-                    shape = CircleShape,
-                    label = {
-                        Text(
-                            text = stringResource(R.string.item_in_builds, builtCount),
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
-                        )
-                    },
-                    modifier = Modifier
-                        .heightIn(min = AppDimens.TouchTargetMin)
-                        .testTag("items_in_builds_chip"),
-                    leadingIcon = {
-                        if (builtOnly) {
-                            AppIcon(
-                                icon = AppIcons.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                size = AppDimens.IconSizeSmall
-                            )
-                        }
-                    },
-                    colors = appFilterChipColors(),
-                    border = appFilterChipBorder(builtOnly)
-                )
-                categories.forEach { cat ->
-                    val selected = selectedCat == cat
-                    val count = if (cat == "All") activeItems.size else categoryCounts[cat] ?: 0
-                    FilterChip(
-                        selected = selected,
-                        onClick = { selectedCat = cat },
-                        shape = CircleShape,
-                        label = {
-                            Text(
-                                text = "$cat • $count",
-                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
-                            )
-                        },
-                        modifier = Modifier
-                            .heightIn(min = AppDimens.TouchTargetMin)
-                            .testTag("item_category_chip_${cat.lowercase(Locale.ROOT)}"),
-                        colors = appFilterChipColors(),
-                        border = appFilterChipBorder(selected)
+                modifier = Modifier.testTag("items_search_input"),
+                trailingContent = {
+                    ExplorerFilterButton(
+                        activeCount = activeFilterCount,
+                        contentDescription = filterDescription,
+                        onClick = { filtersSheetVisible = true },
+                        modifier = Modifier.testTag("items_filters_chip")
                     )
                 }
-            }
+            )
 
-            ExplorerToolbar(resultCount = stringResource(R.string.items_result_count, filtered.size, activeItems.size)) {
+            ExplorerToolbar {
                 if (hasFilters) {
                     ExplorerClearFiltersButton(
                         onClick = ::clearFilters,
@@ -251,6 +200,25 @@ fun ItemsScreen(
                     optionLabelRes = { it.labelRes },
                     onSelect = { sort = it },
                     modifier = Modifier.testTag("items_sort_button")
+                )
+            }
+
+            if (filtersSheetVisible) {
+                ItemFiltersSheet(
+                    categories = categories,
+                    categoryCounts = categoryCounts,
+                    totalCount = activeItems.size,
+                    selectedCategory = selectedCat,
+                    onCategorySelected = { selectedCat = it },
+                    builtOnly = builtOnly,
+                    builtCount = builtCount,
+                    onBuiltOnlyChange = { builtOnly = it },
+                    resultCount = filtered.size,
+                    onClear = {
+                        selectedCat = "All"
+                        builtOnly = false
+                    },
+                    onDismiss = { filtersSheetVisible = false }
                 )
             }
 

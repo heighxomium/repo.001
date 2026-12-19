@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -135,6 +138,7 @@ internal fun PatchCard(
     linkHint: String? = null,
     inspectTag: String? = null,
     onClick: (() -> Unit)? = null,
+    backdrop: (@Composable BoxScope.() -> Unit)? = null,
     expandedContent: (@Composable () -> Unit)? = null
 ) {
     val stateLabel = stringResource(
@@ -143,10 +147,7 @@ internal fun PatchCard(
     val hasBadge = !badgeLabel.isNullOrBlank() && badgeColor != null
     val hasInspect = !linkHint.isNullOrBlank() && onClick != null
 
-    AppCard(
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = AppDimens.Space12, vertical = AppDimens.Space16)
-    ) {
+    val cardBody: @Composable () -> Unit = {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -264,6 +265,28 @@ internal fun PatchCard(
             }
         }
     }
+
+    val padding = PaddingValues(horizontal = AppDimens.Space12, vertical = AppDimens.Space16)
+    if (backdrop != null) {
+        Card(
+            modifier = modifier.fillMaxWidth(),
+            shape = AppShapes.CardLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            border = appHairlineBorder(),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                backdrop()
+                Box(modifier = Modifier.padding(padding)) {
+                    cardBody()
+                }
+            }
+        }
+    } else {
+        AppCard(modifier = modifier, contentPadding = padding) {
+            cardBody()
+        }
+    }
 }
 
 /**
@@ -338,6 +361,7 @@ internal fun PatchHeroPortrait(card: PatchHeroCardModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OverlayCoverageCard(
     shortVersion: String,
@@ -350,29 +374,35 @@ internal fun OverlayCoverageCard(
             color = MaterialTheme.colorScheme.onSurface
         )
         rows.forEach { row ->
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                if (row.laneKey != null) {
-                    LaneIcon(
-                        lane = row.laneKey,
-                        fallbackLetter = row.laneKey.take(1),
-                        modifier = Modifier.size(20.dp)
+                Row(
+                    modifier = Modifier.padding(end = AppDimens.Space8),
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (row.laneKey != null) {
+                        LaneIcon(
+                            lane = row.laneKey,
+                            fallbackLetter = row.laneKey.take(1),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.patch_coverage_row,
+                            row.role,
+                            row.typeCount,
+                            row.patch
+                        ),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = stringResource(
-                        R.string.patch_coverage_row,
-                        row.role,
-                        row.typeCount,
-                        row.patch
-                    ),
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
                 AppStatusBadge(
                     text = if (row.isOlder) {
                         stringResource(R.string.patch_status_older_than, shortVersion)

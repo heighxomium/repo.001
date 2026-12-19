@@ -203,7 +203,7 @@ jobs:
         continue-on-error: true
         run: python3 -m support.scripts.datasets.build_academy_assets
 
-      - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
+      - name: Build image datasets (icons & default hero wallpapers)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: python3 -m support.scripts.datasets.build_image_assets
@@ -230,11 +230,13 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # The icons directory appears only after the first successful image
-          # stage; create it so `git add` never errors on the allow-list below.
-          mkdir -p app/src/main/assets/icons
+          # The icons and wallpapers directories appear only after the first successful
+          # image stage; create them so `git add` never errors on the allow-list below.
+          mkdir -p app/src/main/assets/icons \
+                   app/src/main/assets/heroes/wallpapers
           git add -- app/src/main/assets/icons \
-                    app/src/main/assets/items/portraits
+                    app/src/main/assets/items/portraits \
+                    app/src/main/assets/heroes/wallpapers
           if git diff --cached --quiet; then
             echo "The generated image datasets are unchanged; nothing to commit."
           else
@@ -415,9 +417,6 @@ jobs:
     # service key and needs no repository permission.
     permissions:
       contents: write
-    # Grant the release dataset-publish step access to SUPABASE_URL and SUPABASE_SECRET_KEY
-    # stored in the private-dataset-publish environment (repository secrets remain inherited).
-    environment: private-dataset-publish
 
     steps:
       - name: Checkout repository
@@ -450,15 +449,15 @@ jobs:
         id: mode
         env:
           PUBLISH_INTENDED: ${{ github.event_name == 'push' || inputs.publish_release == 'yes' }}
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          P12: ${{ secrets.P12 }}
         shell: bash
         run: |
           if [ "$PUBLISH_INTENDED" != "true" ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
-            echo "::warning::Publishing was intended but RELEASE_KEYSTORE_BASE64 is not configured; building debug and skipping the release uploads."
+          if [ -z "${P12:-}" ]; then
+            echo "::warning::Publishing was intended but P12 is not configured; building debug and skipping the release uploads."
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -475,23 +474,24 @@ jobs:
       # The committed keystore in app/keystore/ is the public TEST key: it proves a build
       # verifies, and nothing more. A publishable build needs the real upload key, which
       # this repository does not store. This step materialises it from a secret and
-      # exports KEYSTORE_PATH for Gradle. On a publish run the mode step above has already
+      # exports P12_PATH for Gradle. On a publish run the mode step above has already
       # required the secret, so the fallback below only ever applies
       # to a build nobody will publish (the mode step above downgraded it).
       - name: Prepare the release keystore
         if: steps.mode.outputs.publish == 'true'
         env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          P12: ${{ secrets.P12 }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+          if [ -z "${P12:-}" ]; then
             echo "No upload keystore configured; this release build will be test-signed and can never be published."
             exit 0
           fi
           umask 077
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release-upload.jks"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/release-upload.jks" >> "$GITHUB_ENV"
+          printf '%s' "$P12" | base64 -d > "$RUNNER_TEMP/release-upload.p12"
+          chmod 600 "$RUNNER_TEMP/release-upload.p12"
+          echo "P12_PATH=$RUNNER_TEMP/release-upload.p12" >> "$GITHUB_ENV"
           echo "Upload keystore materialised; the release build will use it."
 
       # The pin is compiled into BuildConfig and into libsentinel.so, so it has to be right
@@ -505,8 +505,8 @@ jobs:
         if: steps.mode.outputs.publish == 'true'
         env:
           EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PASS: ${{ secrets.PASS }}
+          ALIAS: ${{ secrets.ALIAS }}
         run: python3 -m support.scripts.security.pin_signer
 
       # The shared toolchain action (JDK, pinned SDK incl. NDK/CMake for the native
@@ -528,9 +528,8 @@ jobs:
           TASKS: ${{ steps.mode.outputs.publish == 'true' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleDebug' }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PASS: ${{ secrets.PASS }}
+          ALIAS: ${{ secrets.ALIAS }}
         run: |
           set -o pipefail
           # `if` is errexit-exempt (this script runs under bash -e), so a failing
@@ -565,6 +564,12 @@ jobs:
             echo "::error::${escaped}"
           done < "$RUNNER_TEMP/gradle-errors.txt"
           exit "$status"
+
+      # Remove the materialised upload keystore once the build finishes so it never
+      # lingers on the runner after signing.
+      - name: Clean up the release keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-upload.p12"
 
       # Only a publish run builds release artifacts (`TASKS` above), so this gate belongs to
       # that case: a debug or downgraded build has no release APK to verify, and the step
@@ -609,13 +614,13 @@ jobs:
         continue-on-error: true
         if: success() && steps.mode.outputs.publish == 'true'
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SB_URL: ${{ secrets.SB_URL }}
+          SB_SKEY: ${{ secrets.SB_SKEY }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${SUPABASE_SECRET_KEY:-}" ] || [ -z "${SUPABASE_URL:-}" ]; then
-            echo "::warning::SUPABASE_URL and/or SUPABASE_SECRET_KEY are not configured; skipping the dataset publish (the release page entry above is unaffected)."
+          if [ -z "${SB_SKEY:-}" ] || [ -z "${SB_URL:-}" ]; then
+            echo "::warning::SB_URL and/or SB_SKEY are not configured; skipping the dataset publish (the release page entry above is unaffected)."
             exit 0
           fi
           PUBLISH_ACTOR="ci:github-actions:${{ github.run_id }}" \

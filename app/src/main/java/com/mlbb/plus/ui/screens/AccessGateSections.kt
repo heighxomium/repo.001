@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -356,9 +357,28 @@ internal fun StatusCard(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = AppDimens.Space8)
         )
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(top = AppDimens.Space8),
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+        if (access.signedIn && access.phase == DatasetAccessUiState.Phase.UNAVAILABLE) {
+            Row(
+                modifier = Modifier.padding(top = AppDimens.Space12),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    strokeWidth = 2.dp,
+                    color = AppTheme.colors.warning
+                )
+                Text(
+                    text = stringResource(R.string.access_state_retrying_auto),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space12),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
         ) {
             // Retry only for a check that finished badly. While CHECKING the check itself is
             // running, so a retry beside the status would be a second signal inviting a

@@ -45,15 +45,15 @@ class Config:
 
     @classmethod
     def from_env(cls) -> Config:
-        if not os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip():
-            raise LiveTestFailure("Missing required configuration: SUPABASE_PUBLISHABLE_KEY.")
-        origin_env = os.environ.get("SUPABASE_URL", "").strip() or DEFAULT_ORIGIN
+        if not os.environ.get("SB_PKEY", "").strip():
+            raise LiveTestFailure("Missing required configuration: SB_PKEY.")
+        origin_env = os.environ.get("SB_URL", "").strip() or DEFAULT_ORIGIN
         parsed = urlsplit(origin_env)
         if parsed.scheme != "https" or not parsed.netloc.endswith(".supabase.co"):
-            raise LiveTestFailure("SUPABASE_URL must be an HTTPS project origin on supabase.co.")
+            raise LiveTestFailure("SB_URL must be an HTTPS project origin on supabase.co.")
         return cls(
             origin=f"{parsed.scheme}://{parsed.netloc}",
-            function_key=os.environ["SUPABASE_PUBLISHABLE_KEY"].strip(),
+            function_key=os.environ["SB_PKEY"].strip(),
             approved_email=os.environ.get("TEST_APPROVED_EMAIL", "").strip(),
             # The same shared test password the access test uses, so one secret configures both.
             approved_password=_password("TEST_APPROVED_PASSWORD"),

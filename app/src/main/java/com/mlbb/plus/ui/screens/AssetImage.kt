@@ -1,5 +1,6 @@
 package com.mlbb.plus.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,10 +24,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.ImageLoader
+import coil3.request.ImageRequest
 import com.mlbb.plus.ui.components.roleColor
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.Item
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * True when [value] is a path into the bundled asset tree, and nothing else.
@@ -70,13 +75,24 @@ private fun AssetPortrait(
     modifier: Modifier,
     contentScale: ContentScale,
     contentDescription: String?,
-    stateKey: Any
+    stateKey: Any,
+    placeholderModel: String? = null
 ) {
     var state by remember(stateKey, model) { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
     if (state is AsyncImagePainter.State.Error) {
         FallbackPortrait(initial = initial, tint = tint, modifier = modifier, contentDescription = contentDescription)
     } else {
         Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            // Wallpaper placeholder behind the portrait until it decodes (Batch 9 item 0.6).
+            // Decorative: cleared from semantics; the portrait carries the description.
+            if (placeholderModel != null && state !is AsyncImagePainter.State.Success) {
+                AsyncImage(
+                    model = placeholderModel,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clearAndSetSemantics {}
+                )
+            }
             AsyncImage(
                 model = model,
                 contentDescription = contentDescription,
@@ -105,7 +121,8 @@ fun HeroImage(
         modifier = modifier,
         contentScale = contentScale,
         contentDescription = contentDescription,
-        stateKey = hero.id
+        stateKey = hero.id,
+        placeholderModel = hero.wallpaperPath?.let { assetModel("", it) }
     )
 }
 
@@ -339,4 +356,21 @@ fun AssetImage(
     contentDescription: String = item.name
 ) {
     ItemImage(item, modifier, contentScale, contentDescription)
+}
+
+/**
+ * Preload bundled asset [models] through Coil's loader, off the main thread (Batch 9 item 0.6).
+ * Used for the visible grid/list window; failures are ignored because AsyncImage remains
+ * the fallback path whenever a preload misses.
+ */
+internal suspend fun preloadAssetModels(context: Context, models: List<String>) {
+    if (models.isEmpty()) return
+    val loader = ImageLoader.Builder(context.applicationContext).build()
+    withContext(Dispatchers.IO) {
+        models.forEach { model ->
+            runCatching {
+                loader.execute(ImageRequest.Builder(context).data(model).build())
+            }
+        }
+    }
 }

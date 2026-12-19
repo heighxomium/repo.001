@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -83,6 +86,7 @@ fun HeroesScreen(
     var sort by rememberSaveable { mutableStateOf(HeroSort.RECOMMENDED) }
     var layout by rememberSaveable { mutableStateOf(HeroLayout.GRID) }
     var filtersSheetVisible by rememberSaveable { mutableStateOf(false) }
+    val gridState = rememberLazyGridListState()
 
     val allHeroes = heroes
 
@@ -130,6 +134,21 @@ fun HeroesScreen(
                 compareBy({ it.tierValue.sortRank }, { -it.winRate })
             )
         }
+    }
+
+    // Preload portraits for the visible grid window (Batch 9 item 0.6); Coil's cache makes
+    // repeat scrolls cheap, and AsyncImage remains the fallback when a preload misses.
+    val gridContext = LocalContext.current
+    LaunchedEffect(gridState.layoutInfo, filtered) {
+        val models = gridState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
+            filtered.getOrNull(info.index)?.let { hero ->
+                assetModel(
+                    hero.image.ifBlank { hero.portrait },
+                    "heroes/portraits/${hero.slug.ifBlank { hero.id.toString() }}.webp"
+                )
+            }
+        }.distinct()
+        preloadAssetModels(gridContext, models)
     }
 
     val hasFilters = query.isNotBlank() || selectedRole != "All" || selectedLane != "All" ||
@@ -314,6 +333,7 @@ fun HeroesScreen(
                 }
             } else {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Adaptive(minSize = 104.dp),
                     contentPadding = PaddingValues(vertical = AppDimens.Space4),
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),

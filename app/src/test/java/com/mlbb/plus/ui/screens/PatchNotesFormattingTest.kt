@@ -5,8 +5,12 @@ import com.mlbb.plus.ui.components.normalizeLaneKey
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.HeroSkill
 import com.mlbb.plus.ui.model.PatchData
+import com.mlbb.plus.ui.model.PatchFocusKind
+import com.mlbb.plus.ui.model.PatchFocusOverride
 import com.mlbb.plus.ui.model.PatchHeroChange
+import com.mlbb.plus.ui.model.PatchItemChange
 import com.mlbb.plus.ui.model.PatchNotesFile
+import com.mlbb.plus.ui.model.parsePatchFocusOverride
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -144,5 +148,101 @@ class PatchNotesFormattingTest {
         )
         assertEquals(listOf("hero_REVAMP", "hero_BUFF"), state.quickJumpGroups.map { it.id })
         assertEquals("EXP", state.heroCards.first().laneKey)
+    }
+
+    private fun focusHeroCard(heroId: Int, vararg tokens: PatchToken, isMeta: Boolean = false): PatchHeroCardModel {
+        val tokenList = tokens.toList().ifEmpty { listOf(PatchToken.CHANGE) }
+        return PatchHeroCardModel(
+            key = "hero:$heroId",
+            change = PatchHeroChange(heroId = heroId, heroName = "Hero $heroId", isMeta = isMeta),
+            hero = null,
+            laneKey = null,
+            tokens = tokenList,
+            primaryToken = tokenList.first(),
+            secondaryToken = tokenList.getOrNull(1),
+            typeLabel = tokenList.first().label,
+            metaLine = "",
+            resolvedSkills = emptyList()
+        )
+    }
+
+    private fun focusItemCard(itemId: Int, vararg tokens: PatchToken): PatchItemCardModel {
+        val tokenList = tokens.toList().ifEmpty { listOf(PatchToken.CHANGE) }
+        return PatchItemCardModel(
+            key = "item:$itemId",
+            change = PatchItemChange(itemId = itemId, itemName = "Item $itemId"),
+            item = null,
+            tokens = tokenList,
+            primaryToken = tokenList.first(),
+            secondaryToken = tokenList.getOrNull(1),
+            typeLabel = tokenList.first().label
+        )
+    }
+
+    @Test
+    fun selectPatchFocusFollowsNewsPriorityAcrossHeroesAndItems() {
+        val revamp = focusHeroCard(94, PatchToken.REVAMP)
+        val newItem = focusItemCard(7001, PatchToken.NEW)
+        val removed = focusHeroCard(5, PatchToken.REMOVED)
+        val metaBuff = focusHeroCard(68, PatchToken.BUFF, isMeta = true)
+        val plainAdjust = focusHeroCard(9, PatchToken.ADJUST)
+
+        // A new item release outranks a hero revamp: selection is generic across entity kinds.
+        assertEquals("item:7001", selectPatchFocus(listOf(revamp), listOf(newItem))?.key)
+        // Revamp outranks removal, and removal outranks a meta buff.
+        assertEquals("hero:94", selectPatchFocus(listOf(revamp, removed), emptyList())?.key)
+        assertEquals("hero:5", selectPatchFocus(listOf(removed, metaBuff), emptyList())?.key)
+        // Meta buff outranks a plain adjustment; a non-meta buff does not.
+        assertEquals("hero:68", selectPatchFocus(listOf(metaBuff, plainAdjust), emptyList())?.key)
+        assertEquals("hero:9", selectPatchFocus(listOf(plainAdjust, focusHeroCard(68, PatchToken.BUFF)), emptyList())?.key)
+        // Ties keep catalogue order, and empty input has no focus.
+        assertEquals("hero:94", selectPatchFocus(listOf(revamp, focusHeroCard(95, PatchToken.REVAMP)), emptyList())?.key)
+        assertNull(selectPatchFocus(emptyList(), emptyList()))
+    }
+
+    @Test
+    fun resolvePatchFocusHonorsValidOverrideAndFallsBackWhenUnknown() {
+        val revamp = focusHeroCard(94, PatchToken.REVAMP)
+        val newHero = focusHeroCard(200, PatchToken.NEW)
+        val heroes = listOf(revamp, newHero)
+        val items = listOf(focusItemCard(7001, PatchToken.ADJUST))
+
+        // A valid pin wins even over a higher-priority automatic candidate.
+        assertEquals("hero:94", resolvePatchFocus(PatchFocusOverride(PatchFocusKind.HERO, 94), heroes, items)?.key)
+        assertEquals("item:7001", resolvePatchFocus(PatchFocusOverride(PatchFocusKind.ITEM, 7001), heroes, items)?.key)
+        // Unknown ids and a null override fall back to the automatic pick.
+        assertEquals("hero:200", resolvePatchFocus(PatchFocusOverride(PatchFocusKind.HERO, 999), heroes, items)?.key)
+        assertEquals("hero:200", resolvePatchFocus(null, heroes, items)?.key)
+    }
+
+    @Test
+    fun parsePatchFocusOverrideDegradesInvalidInputToAutomatic() {
+        assertEquals(PatchFocusOverride(PatchFocusKind.HERO, 94), parsePatchFocusOverride("hero", 94))
+        assertEquals(PatchFocusOverride(PatchFocusKind.ITEM, 7001), parsePatchFocusOverride(" Item ", 7001))
+        assertNull(parsePatchFocusOverride("skin", 94))
+        assertNull(parsePatchFocusOverride("", 94))
+        assertNull(parsePatchFocusOverride("hero", 0))
+        assertNull(parsePatchFocusOverride("hero", -1))
+    }
+
+    @Test
+    fun patchChangeCountsCountsEachCardOncePerDistinctToken() {
+        val heroes = listOf(
+            focusHeroCard(1, PatchToken.BUFF, PatchToken.NERF),
+            focusHeroCard(2, PatchToken.BUFF, PatchToken.BUFF),
+            focusHeroCard(3)
+        )
+        val items = listOf(focusItemCard(7001, PatchToken.NEW), focusItemCard(7002, PatchToken.ADJUST))
+        assertEquals(
+            mapOf(
+                PatchToken.BUFF to 2,
+                PatchToken.NERF to 1,
+                PatchToken.CHANGE to 1,
+                PatchToken.NEW to 1,
+                PatchToken.ADJUST to 1
+            ),
+            patchChangeCounts(heroes, items)
+        )
+        assertEquals(emptyMap(), patchChangeCounts(emptyList(), emptyList()))
     }
 }

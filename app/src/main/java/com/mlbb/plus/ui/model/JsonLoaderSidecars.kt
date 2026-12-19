@@ -41,7 +41,8 @@ internal fun parsePatchData(o: JSONObject): PatchData {
         systemChanges = if (o.has("systemChanges")) o.optJSONArray("systemChanges").toStringList() else emptyList(),
         equipmentChanges = if (o.has("equipmentChanges")) o.optJSONArray("equipmentChanges").toStringList() else emptyList(),
         metaNotes = o.optStr("metaNotes"), warning = o.optStr("warning"),
-        source = o.optStr("source"), roamGuideLink = o.optStr("roamGuideLink"), previousPatch = o.optStr("previousPatch")
+        source = o.optStr("source"), roamGuideLink = o.optStr("roamGuideLink"), previousPatch = o.optStr("previousPatch"),
+        focus = o.optJSONObject("focus")?.let { parsePatchFocusOverride(it.optStr("kind"), it.optInt("id", 0)) }
     )
 }
 

@@ -1,6 +1,7 @@
 package com.mlbb.plus.ui.model
 
 import androidx.compose.runtime.Immutable
+import java.util.Locale
 
 // ---------- ITEM ----------
 
@@ -124,6 +125,23 @@ data class PatchItemChange(
     val changes: List<String> = emptyList()
 )
 
+/** Which entity kind a curator-pinned patch focus refers to. */
+enum class PatchFocusKind { HERO, ITEM }
+
+/** Optional curator pin from patch JSON: `"focus": { "kind": "hero", "id": 94 }`. */
+@Immutable
+data class PatchFocusOverride(val kind: PatchFocusKind, val id: Int)
+
+/** Parses raw override fields; blank/unknown kind or non-positive id degrades to null (automatic selection). */
+fun parsePatchFocusOverride(kindRaw: String, id: Int): PatchFocusOverride? {
+    val kind = when (kindRaw.trim().lowercase(Locale.ROOT)) {
+        "hero" -> PatchFocusKind.HERO
+        "item" -> PatchFocusKind.ITEM
+        else -> return null
+    }
+    return if (id > 0) PatchFocusOverride(kind, id) else null
+}
+
 @Immutable
 data class PatchData(
     val version: String = "",
@@ -143,7 +161,9 @@ data class PatchData(
     // patch_notes.json (flat 2.2.23 layout) also carries these:
     val source: String = "",
     val roamGuideLink: String = "",
-    val previousPatch: String = ""
+    val previousPatch: String = "",
+    // Optional curator pin for the Patch Focus card; null means automatic selection.
+    val focus: PatchFocusOverride? = null
 ) {
     /** True when this block has anything worth a tab (a version, a summary or changes). */
     val hasContent: Boolean get() = version.isNotBlank() || summary.isNotBlank() || heroChanges.isNotEmpty() ||

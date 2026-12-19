@@ -202,6 +202,14 @@ internal fun HeroListRow(hero: Hero, onClick: () -> Unit) {
 
 @Composable
 internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
+    val wallpaper = hero.wallpaperPath
+    if (wallpaper == null) HeroGridPortraitTile(hero, onClick)
+    else HeroGridWallpaperTile(hero, wallpaper, onClick)
+}
+
+/** Portrait-first tile, used when no wallpaper is bundled or the wallpaper fails to decode. */
+@Composable
+internal fun HeroGridPortraitTile(hero: Hero, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()

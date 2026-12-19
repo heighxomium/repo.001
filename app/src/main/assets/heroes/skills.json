@@ -47,7 +47,9 @@
           "description": "Basic Attacks grant 3% extra Attack Speed, stacking up to 7 times. At full stacks, Miya fires 2 extra split arrows that trigger Attack Effects.",
           "name": "Moon Blessing",
           "skillId": 140,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -55,7 +57,10 @@
           "description": "Fires an enhanced arrow dealing Physical Damage and slowing the target. At full Moon Blessing stacks, fires multiple arrows.",
           "name": "Moon Arrow",
           "skillId": 110,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -63,7 +68,10 @@
           "description": "Fires a rain of arrows in a target area, dealing damage and slowing enemies.",
           "name": "Arrow of Eclipse",
           "skillId": 120,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -71,7 +79,10 @@
           "description": "Turns invisible, removes debuffs, gains Movement Speed and full Moon Blessing stacks. Basic Attacks during this state deal bonus damage.",
           "name": "Moonlight Shadow",
           "skillId": 130,
-          "tags": [],
+          "tags": [
+            "Conceal",
+            "Remove CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -122,7 +133,9 @@
           "description": "Recovers 5% Max HP after killing a Minion or Creep, and 20% Max HP after killing a hero.",
           "name": "Bloodthirst",
           "skillId": 240,
-          "tags": [],
+          "tags": [
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -130,7 +143,10 @@
           "description": "Dashes to a target, dealing Physical Damage and slowing them.",
           "name": "Soul Lock",
           "skillId": 210,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -138,7 +154,10 @@
           "description": "Spins his axe for 3 seconds, dealing Physical Damage to nearby enemies and reducing their Healing received.",
           "name": "Cyclone Sweep",
           "skillId": 220,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -146,7 +165,9 @@
           "description": "Slams his axe, dealing massive True Damage to enemies in front. Damage increases against low-HP targets and executes them.",
           "name": "Lethal Counter",
           "skillId": 230,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -195,7 +216,9 @@
           "description": "Reduces enemy Physical Defense by 7 (stacks up to 5) when dealing damage. Reduces damage taken from the target.",
           "name": "Enemy's Bane",
           "skillId": 340,
-          "tags": [],
+          "tags": [
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -203,7 +226,10 @@
           "description": "Summons 5 orbiting swords that deal damage to nearby enemies and reduce their Physical Defense.",
           "name": "Orbiting Swords",
           "skillId": 310,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -211,7 +237,9 @@
           "description": "Dashes forward, dealing damage and reducing cooldowns. Next Basic Attack is enhanced.",
           "name": "Charge",
           "skillId": 320,
-          "tags": [],
+          "tags": [
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -219,7 +247,10 @@
           "description": "Charges to the farthest enemy in range, knocking them airborne and dealing 3 hits of Physical Damage. Guaranteed lockdown on one target.",
           "name": "Triple Sweep",
           "skillId": 330,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -270,7 +301,10 @@
           "description": "Collects Blood Orbs from dead enemies. Each orb permanently increases Max HP and Magic Power.",
           "name": "Blood Ancestry",
           "skillId": 440,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -278,7 +312,10 @@
           "description": "Fires a blood orb that deals Magic Damage. Recasting teleports Alice to the orb.",
           "name": "Flowing Blood",
           "skillId": 410,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -286,7 +323,10 @@
           "description": "Creates a blood circle that immobilizes enemies and deals Magic Damage.",
           "name": "Blood Ode",
           "skillId": 420,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -294,7 +334,10 @@
           "description": "Channels blood that drains HP from nearby enemies and deals Magic Damage over time while gaining Movement Speed.",
           "name": "Blood Flood",
           "skillId": 430,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -342,7 +385,9 @@
           "description": "When taking lethal damage, transforms into Molina, becomes invulnerable, gains Movement Speed and recovers HP. 120s cooldown.",
           "name": "Molina's Gift",
           "skillId": 540,
-          "tags": [],
+          "tags": [
+            "Death Immunity"
+          ],
           "type": "Passive"
         },
         {
@@ -350,7 +395,9 @@
           "description": "Throws a boomerang that deals Magic Damage on the way out and back, slowing enemies.",
           "name": "Magic Boomerang",
           "skillId": 510,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -358,7 +405,10 @@
           "description": "Summons Molina to a target area. Enemies hit are transformed into Molina, slowed and unable to attack for 1.5s.",
           "name": "Molina Smooch",
           "skillId": 520,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Debuff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -366,7 +416,10 @@
           "description": "Calls Molina to crash down in an area 3 times, dealing Magic Damage and slowing enemies.",
           "name": "Molina Blitz",
           "skillId": 530,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -416,7 +469,9 @@
           "description": "Gains a shield after not taking damage for a short time. Gains extra Physical Defense when hit.",
           "name": "Fearless",
           "skillId": 640,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -424,7 +479,10 @@
           "description": "Slams the ground, dealing Physical Damage and slowing enemies in a line.",
           "name": "Attack Wave",
           "skillId": 610,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -432,7 +490,10 @@
           "description": "Charges forward, knocking enemies airborne and dealing damage. Recast to slam them again.",
           "name": "Sacred Hammer",
           "skillId": 620,
-          "tags": [],
+          "tags": [
+            "Charge",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -440,7 +501,10 @@
           "description": "Pulls nearby enemies to himself and knocks them airborne, dealing Physical Damage. One of the strongest AoE CC ultimates in the game.",
           "name": "Implosion",
           "skillId": 630,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -494,7 +558,9 @@
           "description": "Dealing damage to a lone enemy marks them. Alucard deals extra damage to marked targets and gains Movement Speed when chasing them.",
           "name": "Pursuit",
           "skillId": 740,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -502,7 +568,10 @@
           "description": "Leaps to a target, dealing Physical Damage and slowing them.",
           "name": "Groundsplitter",
           "skillId": 710,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -510,7 +579,9 @@
           "description": "Slashes in a circle, dealing Physical Damage to nearby enemies.",
           "name": "Whirling Smash",
           "skillId": 720,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -518,7 +589,10 @@
           "description": "Gains Lifesteal and Physical Attack, then unleashes a wave dealing Physical Damage to enemies in front.",
           "name": "Fission Wave",
           "skillId": 730,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -570,7 +644,10 @@
           "description": "Basic Attacks and skills mark enemies. The 3rd hit deals True Damage and reduces cooldowns.",
           "name": "Combo Hit",
           "skillId": 840,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -578,7 +655,10 @@
           "description": "Spins, dealing Magic Damage and gaining Movement Speed and a shield.",
           "name": "Dance of Death",
           "skillId": 810,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Speed Up"
+          ],
           "type": "Skill 1"
         },
         {
@@ -586,7 +666,9 @@
           "description": "Slashes in an area, dealing Magic Damage.",
           "name": "Dance of Blades",
           "skillId": 820,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -594,7 +676,10 @@
           "description": "Dashes to a target, dealing Magic Damage. Resets cooldown on kill and grants immunity. Execute threshold with True Damage.",
           "name": "Shadow Rush",
           "skillId": 830,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -643,7 +728,9 @@
           "description": "Gains a shield after using a skill. Gains extra Physical Defense when hit.",
           "name": "Tai Chi",
           "skillId": 940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -651,7 +738,10 @@
           "description": "Leaps to a target area, dealing Physical Damage and slowing enemies.",
           "name": "Thousand Pounder",
           "skillId": 910,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -659,7 +749,9 @@
           "description": "Spins, dealing Physical Damage to nearby enemies and marking them.",
           "name": "Blender",
           "skillId": 920,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -667,7 +759,10 @@
           "description": "Spins rapidly, becoming CC-immune, knocking back enemies and pinning them to walls. Can push a target into his team.",
           "name": "Heavy Spin",
           "skillId": 930,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -717,7 +812,9 @@
           "description": "Gains Movement Speed and HP Regen when out of combat.",
           "name": "Wasteland Force",
           "skillId": 1040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -725,7 +822,10 @@
           "description": "Throws a hook that pulls the first enemy hit to Franco, dealing Physical Damage.",
           "name": "Iron Hook",
           "skillId": 1010,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -733,7 +833,9 @@
           "description": "Slams the ground, dealing Physical Damage and slowing enemies.",
           "name": "Brutal Massacre",
           "skillId": 1020,
-          "tags": [],
+          "tags": [
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -741,7 +843,10 @@
           "description": "Suppresses a single target for 1.8s, dealing Physical Damage. Cannot be cleansed by most CC immunity.",
           "name": "Bloody Hunt",
           "skillId": 1030,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -797,7 +902,9 @@
           "description": "Basic Attacks stack Shark Bite. At full stacks, next Basic Attack deals bonus Physical Damage and heals Bane.",
           "name": "Shark Bite",
           "skillId": 1140,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Passive"
         },
         {
@@ -805,7 +912,9 @@
           "description": "Fires a cannon blast, dealing Physical Damage and slowing enemies.",
           "name": "Crab Claw Cannon",
           "skillId": 1110,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -813,7 +922,10 @@
           "description": "Drinks ale, recovering HP and gaining Movement Speed, then deals Physical Damage to nearby enemies.",
           "name": "Ale",
           "skillId": 1120,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -821,7 +933,10 @@
           "description": "Summons a shark wave that deals Physical Damage to enemies in a line and knocks them airborne.",
           "name": "Deadly Catch",
           "skillId": 1130,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -874,7 +989,9 @@
           "description": "Critical strikes increase Bruno's Movement Speed and reduce his skill cooldowns.",
           "name": "Mecha Legs",
           "skillId": 1240,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -882,7 +999,10 @@
           "description": "Kicks a ball that deals Physical Damage and bounces between enemies, dealing Crit Damage.",
           "name": "Volley Shot",
           "skillId": 1210,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -890,7 +1010,10 @@
           "description": "Slides forward, dealing Physical Damage and knocking enemies airborne. Can be used to dodge skills.",
           "name": "Flying Tackle",
           "skillId": 1220,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -898,7 +1021,10 @@
           "description": "Kicks a ball that bounces between enemies, dealing Physical Damage and slowing them. Each bounce increases damage.",
           "name": "Worldie",
           "skillId": 1230,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -951,7 +1077,9 @@
           "description": "After casting a skill, next Basic Attack fires two shots, dealing extra Physical Damage.",
           "name": "Double Shot",
           "skillId": 1340,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Passive"
         },
         {
@@ -959,7 +1087,9 @@
           "description": "Fires a line of bullets, dealing Physical Damage and slowing enemies.",
           "name": "Quick Draw",
           "skillId": 1310,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -967,7 +1097,10 @@
           "description": "Throws a net that deals Physical Damage and immobilizes the first enemy hit.",
           "name": "Heaven's Sword",
           "skillId": 1320,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -975,7 +1108,10 @@
           "description": "Fires grenades in a line, dealing Physical Damage to enemies hit. Can be cast multiple times.",
           "name": "Grenade Bombardment",
           "skillId": 1330,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1023,7 +1159,9 @@
           "description": "Basic Attacks and skills mark enemies. Allies deal extra damage to marked targets.",
           "name": "Deity Penalization",
           "skillId": 1440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1031,7 +1169,10 @@
           "description": "Fires a light orb that deals Magic Damage and slows enemies.",
           "name": "Light of Retribution",
           "skillId": 1410,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1039,7 +1180,10 @@
           "description": "Heals nearby allies and grants them Movement Speed.",
           "name": "Holy Healing",
           "skillId": 1420,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "Speed Up"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1047,7 +1191,10 @@
           "description": "Unleashes holy light in a line, dealing Magic Damage and stunning enemies hit.",
           "name": "Holy Baptism",
           "skillId": 1430,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1097,7 +1244,9 @@
           "description": "Skills apply Superconductor. Next skill on a Superconducted target deals extra Magic Damage.",
           "name": "Superconductor",
           "skillId": 1540,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1105,7 +1254,9 @@
           "description": "Fires lightning in a fan, dealing Magic Damage.",
           "name": "Forked Lightning",
           "skillId": 1510,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1113,7 +1264,10 @@
           "description": "Fires a lightning arrow that deals Magic Damage and stuns the target.",
           "name": "Electric Arrow",
           "skillId": 1520,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1121,7 +1275,9 @@
           "description": "Calls down a thunderstorm, dealing massive Magic Damage to a target and nearby enemies.",
           "name": "Thunder's Wrath",
           "skillId": 1530,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1171,7 +1327,10 @@
           "description": "Every 3rd Basic Attack deals extra Physical Damage and reduces cooldowns.",
           "name": "Dragon Flurry",
           "skillId": 1640,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -1179,7 +1338,10 @@
           "description": "Flips an enemy behind him, dealing Physical Damage and slowing them.",
           "name": "Spear Flip",
           "skillId": 1610,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1187,7 +1349,10 @@
           "description": "Dashes to a target, dealing Physical Damage and reducing their Movement Speed.",
           "name": "Spear Strike",
           "skillId": 1620,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Debuff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1195,7 +1360,10 @@
           "description": "Gains massive Movement Speed, Attack Speed and CC immunity for a short time. Removes debuffs.",
           "name": "Supreme Warrior",
           "skillId": 1630,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1246,7 +1414,9 @@
           "description": "Gains extra damage when flying and when hitting enemies while airborne.",
           "name": "Air Superiority",
           "skillId": 1740,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1254,7 +1424,9 @@
           "description": "Spins, dealing Physical Damage to nearby enemies.",
           "name": "Tornado Strike",
           "skillId": 1710,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1262,7 +1434,9 @@
           "description": "Throws a cable that pulls Fanny to terrain. Can throw two cables to fly. Energy-based.",
           "name": "Steel Cable",
           "skillId": 1720,
-          "tags": [],
+          "tags": [
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1270,7 +1444,10 @@
           "description": "Dashes to a target, dealing massive Physical Damage. Damage increases with the target's missing HP.",
           "name": "Cut Throat",
           "skillId": 1730,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1320,7 +1497,9 @@
           "description": "Gains extra range and Physical Attack as she levels. Basic Attacks deal more damage from farther away.",
           "name": "Malefic Gun",
           "skillId": 1840,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1328,7 +1507,10 @@
           "description": "Fires a bomb that deals Physical Damage to enemies in a line.",
           "name": "Malefic Bomb",
           "skillId": 1810,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1336,7 +1518,10 @@
           "description": "Fires a projectile that deals Physical Damage and slows enemies.",
           "name": "Void Projectile",
           "skillId": 1820,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1344,7 +1529,10 @@
           "description": "Fires a massive energy blast that deals Physical Damage to enemies in a line. Range increases with level.",
           "name": "Destruction Rush",
           "skillId": 1830,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1395,7 +1583,9 @@
           "description": "Gains Rage when dealing or taking damage. At full Rage, enters Enraged state, gaining bonus effects on all skills.",
           "name": "Rage Mode",
           "skillId": 1940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1403,7 +1593,10 @@
           "description": "Jumps to a target area, dealing Physical Damage and slowing enemies. Enraged: Knocks enemies airborne.",
           "name": "Despair Stomp",
           "skillId": 1910,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1411,7 +1604,10 @@
           "description": "Roars, healing himself and nearby allies. Enraged: Heals more and removes debuffs.",
           "name": "Motivation Roar",
           "skillId": 1920,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1419,7 +1615,9 @@
           "description": "Slams the ground 3 times, dealing Physical Damage and knocking enemies airborne. Enraged: Larger AoE and longer knock-up.",
           "name": "Minoan Fury",
           "skillId": 1930,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1469,7 +1667,9 @@
           "description": "Gains Energy when nearby allies are hit. At full Energy, next Basic Attack deals bonus damage and slows.",
           "name": "Noumenon Energy Core",
           "skillId": 2040,
-          "tags": [],
+          "tags": [
+            "Shield"
+          ],
           "type": "Passive"
         },
         {
@@ -1477,7 +1677,10 @@
           "description": "Dashes to a target, dealing Physical Damage and stunning them.",
           "name": "Charge",
           "skillId": 2010,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1485,7 +1688,10 @@
           "description": "Raises a shield that blocks all projectiles and Basic Attacks from the front. Can be held to absorb more.",
           "name": "Guardian's Bulwark",
           "skillId": 2020,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1493,7 +1699,10 @@
           "description": "Charges up, then unleashes a blast that deals Physical Damage and stuns enemies. Longer charge = larger AoE and longer stun.",
           "name": "Noumenon Blast",
           "skillId": 2030,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1548,7 +1757,9 @@
           "description": "Marks enemies with Shadow Marks. Hayabusa deals extra damage to marked targets.",
           "name": "Ninjutsu: Trace of Shadow",
           "skillId": 2140,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1556,7 +1767,10 @@
           "description": "Throws shurikens that deal Physical Damage and slow enemies. Returns to Hayabusa.",
           "name": "Ninjutsu: Phantom Shuriken",
           "skillId": 2110,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1564,7 +1778,10 @@
           "description": "Dashes and leaves a shadow. Can teleport back to the shadow. Recast to teleport to other shadows.",
           "name": "Ninjutsu: Quad Shadow",
           "skillId": 2120,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Summon"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1572,7 +1789,9 @@
           "description": "Becomes untargetable and slashes a target multiple times, dealing Physical Damage. Damage increases with Shadow Marks.",
           "name": "Ougi: Shadow Kill",
           "skillId": 2130,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1626,7 +1845,9 @@
           "description": "Gains Sacred Orbs when dealing damage. Consuming a Sacred Orb causes the next Basic Attack to recover 20 (+3*Hero Level) (+20% Total Physical Attack) HP. [BUFFED in 2.2.23]",
           "name": "Power of Einherjar",
           "skillId": 2260,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1634,7 +1855,10 @@
           "description": "Dashes and slashes, dealing Physical Damage. Consumes Sacred Orbs for bonus damage.",
           "name": "Spirit Combo",
           "skillId": 2299,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Shield"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1642,7 +1866,10 @@
           "description": "Leaps to a target area, dealing Physical Damage and knocking enemies airborne.",
           "name": "Godspeed Strike",
           "skillId": 2298,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1650,7 +1877,10 @@
           "description": "Transforms, gaining a shield, bonus Physical Attack and enhanced Basic Attacks. Cooldown 60-44s (was 44-28s). Enhanced Basic Attacks deal 100-200 (+70% Total Physical Attack) damage. Gains 30 Movement Speed while active. HP Regen on Basic Attacks during Ultimate REMOVED. [ADJUSTED in 2.2.23]",
           "name": "Valkyrie Descent",
           "skillId": 2250,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1699,7 +1929,10 @@
           "description": "Basic Attacks and skills apply Mystic Favor. At full stacks, next skill deals True Damage.",
           "name": "Mystic Favor",
           "skillId": 2340,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Slow"
+          ],
           "type": "Passive"
         },
         {
@@ -1707,7 +1940,9 @@
           "description": "Fires a projectile that deals Magic Damage and stuns the first enemy hit.",
           "name": "Mystic Projectile",
           "skillId": 2310,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1715,7 +1950,9 @@
           "description": "Creates a zone that deals Magic Damage and slows enemies.",
           "name": "Mystic Injunction",
           "skillId": 2320,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1723,7 +1960,9 @@
           "description": "Channels a beam of Magic Damage for 3 seconds, dealing massive damage to enemies in a line.",
           "name": "Mystic Gush",
           "skillId": 2330,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1777,7 +2016,9 @@
           "description": "Enters stealth when in bushes or after not taking damage. Next Basic Attack from stealth deals bonus damage and silences the target.",
           "name": "Assassin Instinct",
           "skillId": 2440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1785,7 +2026,10 @@
           "description": "Dashes forward, dealing Physical Damage. Can be recast to dash again.",
           "name": "Claw Dash",
           "skillId": 2410,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1793,7 +2037,10 @@
           "description": "Throws a smoke bomb that deals Physical Damage, slows enemies and makes Natalia untargetable to Basic Attacks while inside.",
           "name": "Smoke Bomb",
           "skillId": 2420,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1801,7 +2048,9 @@
           "description": "Gains Movement Speed and Attack Speed. Next Basic Attack deals bonus damage and silences.",
           "name": "The Hunt",
           "skillId": 2430,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1853,7 +2102,10 @@
           "description": "Gains a shield and reduces damage when she retrieves her umbrella. Skills gain bonus effects when umbrella is away.",
           "name": "Yin Yang Gathering",
           "skillId": 2540,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "CC"
+          ],
           "type": "Passive"
         },
         {
@@ -1861,7 +2113,10 @@
           "description": "Throws her umbrella, dealing Magic Damage and slowing enemies. Recast to recall it.",
           "name": "Seimei Umbrella Open",
           "skillId": 2510,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1869,7 +2124,10 @@
           "description": "Dashes with her umbrella, dealing Magic Damage and knocking enemies back. Without umbrella, dashes to it.",
           "name": "Rasho Umbrella Flee",
           "skillId": 2520,
-          "tags": [],
+          "tags": [
+            "Remove CC",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1877,7 +2135,10 @@
           "description": "Unleashes her umbrella, dealing Magic Damage and pulling enemies. With umbrella, deals AoE damage and slows.",
           "name": "Yin Yang Overturn",
           "skillId": 2530,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -1927,7 +2188,9 @@
           "description": "Gains Movement Speed after moving a certain distance. Next Basic Attack is enhanced.",
           "name": "Only Fast",
           "skillId": 2640,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -1935,7 +2198,10 @@
           "description": "Dashes and punches 3 times, dealing Physical Damage and knocking enemies airborne on the 3rd hit.",
           "name": "Jeet Kune Do",
           "skillId": 2610,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Mobility"
+          ],
           "type": "Skill 1"
         },
         {
@@ -1943,7 +2209,9 @@
           "description": "Dashes, gaining a shield and becoming immune to CC. Next Basic Attack is enhanced.",
           "name": "Shunpo",
           "skillId": 2620,
-          "tags": [],
+          "tags": [
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -1951,7 +2219,10 @@
           "description": "Kicks a target, dealing Physical Damage and knocking them back. Can kick them into a wall or into his team.",
           "name": "The Way of Dragon",
           "skillId": 2630,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2003,7 +2274,10 @@
           "description": "Enemies hit by Sun and his Doppelgangers take reduced Physical Defense. Sun recovers HP when his Doppelgangers deal damage.",
           "name": "Simian God",
           "skillId": 2740,
-          "tags": [],
+          "tags": [
+            "Debuff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -2011,7 +2285,10 @@
           "description": "Hurls his Golden Staff, dealing Physical Damage to enemies in its path. The staff morphs into a Doppelganger that fights for him.",
           "name": "Endless Variety",
           "skillId": 2710,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2019,7 +2296,10 @@
           "description": "Hurls his Golden Staff, dealing Physical Damage, then conjures a Doppelganger at his location and conceals himself along the staff's path.",
           "name": "Swift Exchange",
           "skillId": 2750,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Summon"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2027,7 +2307,10 @@
           "description": "Commands his Doppelgangers to strike the target with him, dealing Physical Damage and slowing them.",
           "name": "Instantaneous Move",
           "skillId": 2720,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Skill 3"
         },
         {
@@ -2035,7 +2318,9 @@
           "description": "Summons a Doppelganger that inherits his attributes and fights for him.",
           "name": "Clone Techniques",
           "skillId": 2730,
-          "tags": [],
+          "tags": [
+            "Summon"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2085,7 +2370,10 @@
           "description": "Beta marks enemies. Alpha's skills on marked targets deal extra damage and heal Alpha.",
           "name": "Beta, Advance!",
           "skillId": 2840,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Slow"
+          ],
           "type": "Passive"
         },
         {
@@ -2093,7 +2381,10 @@
           "description": "Dashes and slashes, dealing Physical Damage and slowing enemies. Beta follows up.",
           "name": "Rotary Impact",
           "skillId": 2810,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2101,7 +2392,10 @@
           "description": "Slashes in a fan, dealing Physical Damage and healing Alpha.",
           "name": "Force Swing",
           "skillId": 2820,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Heal"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2109,7 +2403,10 @@
           "description": "Dives to a target area, dealing Physical Damage and knocking enemies airborne. Beta slams down for bonus damage.",
           "name": "Spear of Alpha",
           "skillId": 2830,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2159,7 +2456,9 @@
           "description": "Gains Lifesteal and Movement Speed when using skills. Basic Attacks are replaced by scythe sweeps.",
           "name": "Let's Go!",
           "skillId": 2940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2167,7 +2466,10 @@
           "description": "Sweeps her scythe, dealing Physical Damage and slowing enemies.",
           "name": "Be Good!",
           "skillId": 2910,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2175,7 +2477,10 @@
           "description": "Dashes and slashes, dealing Physical Damage and stunning enemies.",
           "name": "Don't Run, Wolf King!",
           "skillId": 2920,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2183,7 +2488,10 @@
           "description": "Hooks enemies in a line, pulling them to Ruby and dealing Physical Damage. Can pull an entire team.",
           "name": "I'm Offended!",
           "skillId": 2930,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2240,7 +2548,9 @@
           "description": "Gains bonus damage when switching weapons. Bow form deals more damage from afar, glaive form deals more damage up close.",
           "name": "Heavenly Vow",
           "skillId": 3040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2248,7 +2558,10 @@
           "description": "Slashes with his glaive, dealing Physical Damage and slowing enemies. Bow form: Fires an arrow.",
           "name": "One-wave Sweep",
           "skillId": 3010,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2256,7 +2569,9 @@
           "description": "Fires a wave that deals Physical Damage. Glaive form: Dashes and slashes.",
           "name": "Blood Flood",
           "skillId": 3020,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2264,7 +2579,10 @@
           "description": "Fires a volley of arrows across the entire map, dealing Physical Damage to all enemies hit and revealing them.",
           "name": "Mountain Shocker",
           "skillId": 3030,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2314,7 +2632,9 @@
           "description": "Basic Attacks pierce through enemies, dealing Physical Damage to all enemies hit. Gains Attack Speed when hitting enemies.",
           "name": "Spear of Quiescence",
           "skillId": 3140,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2322,7 +2642,10 @@
           "description": "Blinks a short distance, gaining Attack Speed and bonus damage on Basic Attacks.",
           "name": "Abyss Walker",
           "skillId": 3110,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2330,7 +2653,10 @@
           "description": "Throws a spear that deals Physical Damage and knocks enemies back. If they hit a wall, they are stunned.",
           "name": "Spear of Death",
           "skillId": 3120,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2338,7 +2664,10 @@
           "description": "Throws a spear across the map, dealing Physical Damage to all enemies hit.",
           "name": "Spear of Destruction",
           "skillId": 3130,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "Teleport"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2387,7 +2716,9 @@
           "description": "Gains a shield when HP drops below 30%. Shield scales with Max HP.",
           "name": "Electro-airbag",
           "skillId": 3240,
-          "tags": [],
+          "tags": [
+            "Shield"
+          ],
           "type": "Passive"
         },
         {
@@ -2395,7 +2726,10 @@
           "description": "Slams the ground, dealing Physical Damage and slowing enemies.",
           "name": "Deadly Pincers",
           "skillId": 3210,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2403,7 +2737,10 @@
           "description": "Fires rays that deal Magic Damage and slow enemies.",
           "name": "Electromag Rays",
           "skillId": 3220,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2411,7 +2748,10 @@
           "description": "Transforms into a car, gaining Movement Speed. Can carry an ally. Crashing into enemies deals Physical Damage and stuns them.",
           "name": "Rapid Touchdown",
           "skillId": 3230,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2459,7 +2799,9 @@
           "description": "Reduces cooldowns when dealing damage with skills.",
           "name": "Starlit Hourglass",
           "skillId": 3340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2467,7 +2809,9 @@
           "description": "Fires a shockwave that deals Magic Damage to enemies in a line.",
           "name": "Stardust Shock",
           "skillId": 3310,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2475,7 +2819,9 @@
           "description": "Summons orbs that orbit Cyclops, dealing Magic Damage to nearby enemies and gaining Movement Speed.",
           "name": "Planets Attack",
           "skillId": 3320,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2483,7 +2829,10 @@
           "description": "Fires a sphere that tracks a target, dealing Magic Damage and immobilizing them.",
           "name": "Star Power Lockdown",
           "skillId": 3330,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2533,7 +2882,9 @@
           "description": "Basic Attacks and skills charge Moonlight. At full charge, next Basic Attack heals Estes and nearby allies.",
           "name": "Scripture of the Moon Elf",
           "skillId": 3440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2541,7 +2892,10 @@
           "description": "Heals a target ally and links to them, healing them over time.",
           "name": "Moonlight Immersion",
           "skillId": 3410,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2549,7 +2903,10 @@
           "description": "Creates a zone that slows enemies and heals allies inside.",
           "name": "Domain of Moon Goddess",
           "skillId": 3420,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2557,7 +2914,10 @@
           "description": "Heals all nearby allies for a large amount and grants them Movement Speed. One of the strongest healing ultimates.",
           "name": "Blessing of Moon Goddess",
           "skillId": 3430,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2608,7 +2968,10 @@
           "description": "Regenerates HP when in bushes. Gains a shield when entering bushes.",
           "name": "Blessing of Wilderness",
           "skillId": 3540,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "AOE"
+          ],
           "type": "Passive"
         },
         {
@@ -2616,7 +2979,10 @@
           "description": "Charges forward, dealing Physical Damage and slowing enemies.",
           "name": "Combat Ritual",
           "skillId": 3510,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2624,7 +2990,10 @@
           "description": "Slashes 3 times, dealing Physical Damage. Each slash marks the target.",
           "name": "Art of Hunting",
           "skillId": 3520,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2632,7 +3001,10 @@
           "description": "Slams the ground, dealing Physical Damage to enemies in an area. Damage increases with marks.",
           "name": "Power of the Wilderness",
           "skillId": 3530,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2680,7 +3052,9 @@
           "description": "Gains Frost Energy when dealing damage. At full energy, next skill freezes enemies.",
           "name": "Pride of Ice",
           "skillId": 3640,
-          "tags": [],
+          "tags": [
+            "Death Immunity"
+          ],
           "type": "Passive"
         },
         {
@@ -2688,7 +3062,10 @@
           "description": "Fires a frost blast that deals Magic Damage and slows enemies.",
           "name": "Frost Shock",
           "skillId": 3610,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2696,7 +3073,10 @@
           "description": "Freezes enemies in a target area, dealing Magic Damage and immobilizing them.",
           "name": "Bitter Frost",
           "skillId": 3620,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2704,7 +3084,10 @@
           "description": "Summons a glacier that deals massive Magic Damage to enemies in an area and slows them.",
           "name": "Coldness Destroy",
           "skillId": 3630,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2756,7 +3139,10 @@
           "description": "Gains Bravery when dealing damage. At full Bravery, next skill is enhanced.",
           "name": "Homeland Defender",
           "skillId": 3740,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Shield"
+          ],
           "type": "Passive"
         },
         {
@@ -2764,7 +3150,9 @@
           "description": "Throws blades that deal Physical Damage and slow enemies. Heavy form: Dashes and slashes.",
           "name": "Justice Blades",
           "skillId": 3710,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2772,7 +3160,10 @@
           "description": "Dashes to a target, dealing Physical Damage. Heavy form: Spins and slashes.",
           "name": "Jungle Warrior",
           "skillId": 3720,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2780,7 +3171,10 @@
           "description": "Slashes in an area, dealing Physical Damage. Enters Heavy Sword form, gaining bonus damage and CC immunity.",
           "name": "Raging Slash",
           "skillId": 3730,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2828,7 +3222,9 @@
           "description": "Skills apply Nether Snare. Enemies with full stacks take extra Magic Damage.",
           "name": "Nether Snare",
           "skillId": 3840,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -2836,7 +3232,10 @@
           "description": "Fires a claw that deals Magic Damage and terrifies enemies.",
           "name": "Deathly Grasp",
           "skillId": 3810,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2844,7 +3243,9 @@
           "description": "Creates a zone that deals Magic Damage and slows enemies.",
           "name": "Cursed Oath",
           "skillId": 3820,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2852,7 +3253,10 @@
           "description": "Summons a giant Eternal Guard that fights for Vexana, dealing Magic Damage and knocking enemies airborne.",
           "name": "Eternal Guard",
           "skillId": 3830,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "Damage"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2906,7 +3310,9 @@
           "description": "Human form: Basic Attacks slow enemies. Wolf form: Basic Attacks deal extra damage to low-HP enemies.",
           "name": "Full Moon Curse",
           "skillId": 3940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2914,7 +3320,10 @@
           "description": "Human: Fires a shot that deals Physical Damage. Wolf: Pounces to a target, dealing Physical Damage.",
           "name": "Full Bore / Lycan Pounce",
           "skillId": 3910,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Debuff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -2922,7 +3331,9 @@
           "description": "Human: Gains Movement Speed and Attack Speed. Wolf: Howls, gaining Attack Speed and Movement Speed.",
           "name": "Hunter's Steps / Bloodthirsty Howl",
           "skillId": 3920,
-          "tags": [],
+          "tags": [
+            "Speed Up"
+          ],
           "type": "Skill 2"
         },
         {
@@ -2930,7 +3341,10 @@
           "description": "Transforms between human and wolf forms, gaining bonus effects. Wolf form gains CC immunity on transform.",
           "name": "Wolf Transformation",
           "skillId": 3930,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -2984,7 +3398,9 @@
           "description": "Basic Attacks and skills apply Lightwheel Mark. At full stacks, marks explode for True Damage based on target's Max HP.",
           "name": "Lightwheel Mark",
           "skillId": 4040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -2992,7 +3408,10 @@
           "description": "Throws a lightwheel that deals Physical Damage and slows enemies. Base Physical Attack bonus 90%->20%, Sustained 20%->10% in 2.2.23. Visual and collision improved.",
           "name": "Spinning Lightwheel",
           "skillId": 4010,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3000,7 +3419,10 @@
           "description": "Dashes, dealing Physical Damage. Now detects nearby enemy heroes throughout the dash. If no heroes, detects creeps/minions at dash end. [BUFFED in 2.2.23]",
           "name": "Phantom Step",
           "skillId": 4020,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3008,7 +3430,10 @@
           "description": "Gains Attack Speed and Movement Speed, and fires Lightwheels rapidly. Base Damage per Lightwheel 40->50, Move Speed 20%->30% in 2.2.23. [BUFFED]",
           "name": "Speedy Lightwheel",
           "skillId": 4030,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3058,7 +3483,10 @@
           "description": "Gains Physical Defense from lost HP. Basic Attacks heal Gatotkaca.",
           "name": "Steel Bones",
           "skillId": 4140,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -3066,7 +3494,10 @@
           "description": "Slams the ground, dealing Physical Damage and slowing enemies.",
           "name": "Blast Iron Fist",
           "skillId": 4110,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3074,7 +3505,10 @@
           "description": "Taunts nearby enemies, dealing Physical Damage and gaining a shield.",
           "name": "Unbreakable",
           "skillId": 4120,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3082,7 +3516,10 @@
           "description": "Leaps to a target area, dealing Physical Damage and knocking enemies airborne. Can engage from long range.",
           "name": "Avatar of the Guardian",
           "skillId": 4130,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3133,7 +3570,9 @@
           "description": "Basic Attacks deal extra Magic Damage. Skills reduce enemy Magic Defense.",
           "name": "Magic Master",
           "skillId": 4240,
-          "tags": [],
+          "tags": [
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -3141,7 +3580,10 @@
           "description": "Throws 3 cards that deal Magic Damage. Each card reduces enemy Magic Defense.",
           "name": "Poker Trick",
           "skillId": 4210,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3149,7 +3591,10 @@
           "description": "Blinks to a target area, leaving a hat. Recast to blink back to the hat.",
           "name": "Space Escape",
           "skillId": 4220,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Speed Up"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3157,7 +3602,10 @@
           "description": "Fires a magic ring that deals Magic Damage over time. After a delay, explodes for bonus damage based on damage dealt during the ring.",
           "name": "Deadly Magic",
           "skillId": 4230,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3210,7 +3658,9 @@
           "description": "Gains bonus damage when moving. Basic Attacks while moving deal extra Physical Damage.",
           "name": "Jungle Heart",
           "skillId": 4340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3218,7 +3668,10 @@
           "description": "Fires arrows while moving, dealing Physical Damage to enemies in a line.",
           "name": "Strafe",
           "skillId": 4310,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Debuff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3226,7 +3679,10 @@
           "description": "Commands Leo to charge, dealing Physical Damage and knocking enemies back.",
           "name": "Force of the Queen",
           "skillId": 4320,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3234,7 +3690,10 @@
           "description": "Gains Attack Speed and Movement Speed, and fires multiple arrows that deal Physical Damage to enemies in an area.",
           "name": "Heavy Crossbow",
           "skillId": 4330,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3287,7 +3746,9 @@
           "description": "Gains bonus Physical Defense and HP Regen when near walls. Gains a shield when using skills near walls.",
           "name": "Earthen Fortress",
           "skillId": 4440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3295,7 +3756,10 @@
           "description": "Charges up, gaining Movement Speed and a shield. Release to slam the ground, dealing Physical Damage.",
           "name": "Power of Nature",
           "skillId": 4410,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3303,7 +3767,10 @@
           "description": "Creates a wall that blocks enemy movement. Can trap enemies.",
           "name": "Guardian's Barrier",
           "skillId": 4420,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3311,7 +3778,10 @@
           "description": "Charges forward, dealing Physical Damage and knocking enemies airborne. Can be steered.",
           "name": "Wild Charge",
           "skillId": 4430,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3364,7 +3834,9 @@
           "description": "Gains bonus damage when HP is low. Basic Attacks deal extra damage.",
           "name": "Warmonger",
           "skillId": 4540,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3372,7 +3844,10 @@
           "description": "Throws a demonic hand that pulls the first enemy hit to Argus, dealing Physical Damage.",
           "name": "Demonic Grip",
           "skillId": 4510,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Debuff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3380,7 +3855,10 @@
           "description": "Slashes, dealing Physical Damage and slowing enemies.",
           "name": "Meteoric Sword",
           "skillId": 4520,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3388,7 +3866,10 @@
           "description": "Becomes immune to death for 5 seconds, gaining Movement Speed and Attack Speed. Cannot die during this time.",
           "name": "Eternal Evil",
           "skillId": 4530,
-          "tags": [],
+          "tags": [
+            "Death Immunity",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3438,7 +3919,9 @@
           "description": "Basic Attacks and skills leave a sound wave that deals Magic Damage.",
           "name": "Lakeshore Ambience",
           "skillId": 4640,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3446,7 +3929,10 @@
           "description": "Fires a sound wave that deals Magic Damage and slows enemies.",
           "name": "Avian Authority",
           "skillId": 4610,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3454,7 +3940,10 @@
           "description": "Fires a ball that deals Magic Damage and immobilizes enemies.",
           "name": "Blue Nova",
           "skillId": 4620,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3462,7 +3951,9 @@
           "description": "Channels, dealing Magic Damage to nearby enemies and slowing them. Gains a shield while channeling.",
           "name": "Swan Song",
           "skillId": 4630,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3511,7 +4002,9 @@
           "description": "Dashing through enemies marks them. Next Basic Attack on a marked target deals extra damage.",
           "name": "Soul Cutter",
           "skillId": 4740,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3519,7 +4012,10 @@
           "description": "Dashes to a target, dealing Physical Damage. Resets if it hits a marked target.",
           "name": "Puncture",
           "skillId": 4710,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3527,7 +4023,10 @@
           "description": "Dashes and slashes in an area, dealing Physical Damage and becoming untargetable.",
           "name": "Thorned Rose",
           "skillId": 4720,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3535,7 +4034,10 @@
           "description": "Dashes forward, dealing massive Physical Damage to enemies in a line and becoming untargetable.",
           "name": "Phantom Execution",
           "skillId": 4730,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3583,7 +4085,9 @@
           "description": "Upon death, becomes an egg that can move and deal damage. Revives after a short time.",
           "name": "Young Again",
           "skillId": 4840,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3591,7 +4095,10 @@
           "description": "Throws a bomb that deals Magic Damage after a delay. Can be thrown multiple times.",
           "name": "Time Bomb",
           "skillId": 4810,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3599,7 +4106,10 @@
           "description": "Pulls enemies in an area to the center, dealing Magic Damage and slowing them.",
           "name": "Reverse Time",
           "skillId": 4820,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3607,7 +4117,10 @@
           "description": "Grants nearby allies CC immunity and a shield, and removes debuffs. Hard-counters all CC ultimates.",
           "name": "Time Journey",
           "skillId": 4830,
-          "tags": [],
+          "tags": [
+            "CC Immune",
+            "Speed Up"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3657,7 +4170,9 @@
           "description": "Gains Max HP from Mana. Gains HP Regen when HP is low.",
           "name": "Thickened Blood",
           "skillId": 4940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3665,7 +4180,10 @@
           "description": "Fires an energy ball that deals Magic Damage and stuns the first enemy hit.",
           "name": "Law and Order",
           "skillId": 4910,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3673,7 +4191,10 @@
           "description": "Creates a ring that deals Magic Damage to nearby enemies and slows them. Drains Mana while active.",
           "name": "Ring of Punishment",
           "skillId": 4920,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Debuff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3681,7 +4202,10 @@
           "description": "Creates a path that heals Hylos and allies on it and slows enemies. Gains Movement Speed on the path.",
           "name": "Glorious Pathway",
           "skillId": 4930,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Heal"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3734,7 +4258,9 @@
           "description": "Upon death, Zhask summons a frenzied Nightmaric Spawn that fights until it falls.",
           "name": "Decimation Summon",
           "skillId": 5050,
-          "tags": [],
+          "tags": [
+            "Summon"
+          ],
           "type": "Passive"
         },
         {
@@ -3742,7 +4268,9 @@
           "description": "Summons a Nightmaric Spawn at the target location that attacks nearby enemies with Death Rays.",
           "name": "Nightmaric Spawn",
           "skillId": 5010,
-          "tags": [],
+          "tags": [
+            "Summon"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3750,7 +4278,10 @@
           "description": "Summons a mind eater that deals Magic Damage and slows enemies.",
           "name": "Mind Eater",
           "skillId": 5020,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3758,7 +4289,10 @@
           "description": "Releases a swarm of Hive Clones that explode on contact, dealing Magic Damage and slowing enemies. They burrow and ambush passersby if they find no target.",
           "name": "Hive Clones",
           "skillId": 5030,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "Damage"
+          ],
           "type": "Skill 3"
         },
         {
@@ -3766,7 +4300,10 @@
           "description": "Enhances Nightmaric Spawn, making it larger and more powerful. Spawn deals massive Magic Damage.",
           "name": "Dominator's Descent",
           "skillId": 5040,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3816,7 +4353,9 @@
           "description": "Gains bonus damage when enemies are silenced. Basic Attacks silence targets.",
           "name": "Race Advantage",
           "skillId": 5140,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3824,7 +4363,10 @@
           "description": "Dashes to a target, dealing Physical Damage and silencing them.",
           "name": "Shadow Raid",
           "skillId": 5110,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3832,7 +4374,9 @@
           "description": "Fires stingers that deal Physical Damage. Each stinger applies silence.",
           "name": "Deadly Stinger",
           "skillId": 5120,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3840,7 +4384,10 @@
           "description": "Blinds the entire map for all enemies, reducing their vision. Gains Movement Speed and Attack Speed.",
           "name": "Dark Night Falls",
           "skillId": 5130,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Debuff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -3950,7 +4497,9 @@
           "description": "Gains bonus Crit Chance and Physical Attack when not taking damage. Next Basic Attack after moving deals bonus damage and has increased range.",
           "name": "Lethal Shot",
           "skillId": 5340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -3958,7 +4507,9 @@
           "description": "Turns invisible, gaining Movement Speed. Next Basic Attack deals bonus damage.",
           "name": "Master of Camouflage",
           "skillId": 5310,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -3966,7 +4517,10 @@
           "description": "Throws a grenade that deals Physical Damage and knocks enemies back.",
           "name": "Tactical Grenade",
           "skillId": 5320,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -3974,7 +4528,9 @@
           "description": "Snipes a target 4 times, dealing Physical Damage. Can be cancelled. Damage increases with target's missing HP.",
           "name": "Ultimate Snipe",
           "skillId": 5330,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4025,7 +4581,9 @@
           "description": "Basic Attacks apply Mecha Suppression. At full stacks, next Basic Attack deals bonus damage.",
           "name": "Mecha Suppression",
           "skillId": 5440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -4033,7 +4591,9 @@
           "description": "Fires missiles that deal Physical Damage to enemies in a line.",
           "name": "Smart Missiles",
           "skillId": 5410,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4041,7 +4601,10 @@
           "description": "Throws a target (ally or enemy) to a location. Thrown enemies take Physical Damage and are stunned.",
           "name": "Ejector",
           "skillId": 5420,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4049,7 +4612,10 @@
           "description": "Charges forward, dealing Physical Damage and knocking enemies airborne. Gains CC immunity.",
           "name": "Unstoppable Force",
           "skillId": 5430,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4101,7 +4667,9 @@
           "description": "Gains Movement Speed when near allies. Basic Attacks and skills apply Smart Heart, healing allies.",
           "name": "Smart Heart",
           "skillId": 5540,
-          "tags": [],
+          "tags": [
+            "Speed Up"
+          ],
           "type": "Passive"
         },
         {
@@ -4109,7 +4677,10 @@
           "description": "Fires love waves that deal Magic Damage to enemies and heal allies hit.",
           "name": "Love Waves",
           "skillId": 5510,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4117,7 +4688,10 @@
           "description": "Throws a string that deals Magic Damage and slows the first enemy hit. If they stay, they are rooted.",
           "name": "Puppet-on-a-String",
           "skillId": 5520,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4125,7 +4699,10 @@
           "description": "Attaches to an ally anywhere on the map, granting them a shield and healing them. Can cast Love Waves while attached.",
           "name": "Heartguard",
           "skillId": 5530,
-          "tags": [],
+          "tags": [
+            "Attach",
+            "Shield"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4180,7 +4757,10 @@
           "description": "Each skill stack increases Gusion's Basic Attack damage. At full stacks, next Basic Attack deals bonus damage.",
           "name": "Dagger Specialist",
           "skillId": 5640,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -4188,7 +4768,10 @@
           "description": "Throws a dagger that deals Magic Damage and marks the target. Recast to dash to the target.",
           "name": "Sword Spike",
           "skillId": 5610,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Mobility"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4196,7 +4779,10 @@
           "description": "Throws 5 daggers in a fan, dealing Magic Damage. Recast to recall them, dealing damage again.",
           "name": "Shadowblade Slaughter",
           "skillId": 5620,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4204,7 +4790,10 @@
           "description": "Resets cooldowns of Skill 1 and Skill 2, gains Movement Speed and throws 5 extra daggers.",
           "name": "Incandescence",
           "skillId": 5630,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4255,7 +4844,10 @@
           "description": "Skills apply Ashing. At full stacks, enemies explode, dealing Magic Damage and slowing them.",
           "name": "Ashing",
           "skillId": 5740,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -4263,7 +4855,10 @@
           "description": "Throws a fireball that deals Magic Damage and slows enemies. Can be charged for more damage.",
           "name": "Burst Fireball",
           "skillId": 5710,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4271,7 +4866,10 @@
           "description": "Unleashes a torrent of flames that deals Magic Damage and knocks enemies back.",
           "name": "Searing Torrent",
           "skillId": 5720,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4279,7 +4877,10 @@
           "description": "Gains CC immunity, bonus Magic Power and Movement Speed. Enhances Burst Fireball and Searing Torrent.",
           "name": "Vengeance Flame",
           "skillId": 5730,
-          "tags": [],
+          "tags": [
+            "Remove CC",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4335,7 +4936,9 @@
           "description": "Gains Attack Speed when using skills. At full stacks, next Basic Attack deals bonus damage.",
           "name": "Ashura's Wrath",
           "skillId": 5840,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -4343,7 +4946,10 @@
           "description": "Slashes in an area, dealing Physical Damage and pulling enemies.",
           "name": "Ashura Aura",
           "skillId": 5810,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4351,7 +4957,10 @@
           "description": "Spins, dealing Physical Damage to nearby enemies and gaining CC immunity.",
           "name": "Mortal Coil",
           "skillId": 5820,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4359,7 +4968,10 @@
           "description": "Dashes to a target, dealing Physical Damage. Executes if target HP is low. Resets on kill.",
           "name": "Decimation",
           "skillId": 5830,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4408,7 +5020,9 @@
           "description": "Taking damage grants Radiance stacks. Each stack regenerates HP. At full stacks, gains bonus shield.",
           "name": "Radiance",
           "skillId": 5940,
-          "tags": [],
+          "tags": [
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -4416,7 +5030,10 @@
           "description": "Slashes in a line, dealing Physical Damage and slowing enemies.",
           "name": "Ionic Edge",
           "skillId": 5910,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4424,7 +5041,10 @@
           "description": "Gains a shield and Movement Speed. Removes debuffs.",
           "name": "Transcendent Ward",
           "skillId": 5920,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Shield"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4432,7 +5052,10 @@
           "description": "Gains bonus Radiance and heals over time. Deals Physical Damage to nearby enemies.",
           "name": "Consecration",
           "skillId": 5930,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Speed Up"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4484,7 +5107,9 @@
           "description": "Gains a shield when HP is full. Gains bonus Physical Attack when shield is active.",
           "name": "Ninjutsu: Equinox",
           "skillId": 6040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -4492,7 +5117,10 @@
           "description": "Basic Attacks bounce to nearby enemies, dealing Physical Damage. Drains Mana while active.",
           "name": "Ninjutsu: Petal Barrage",
           "skillId": 6010,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4500,7 +5128,9 @@
           "description": "Throws a scroll that deals Physical Damage and slows enemies. Recovers Mana on hit.",
           "name": "Ninjutsu: Soul Scroll",
           "skillId": 6020,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4508,7 +5138,10 @@
           "description": "Throws a flower that deals Physical Damage and immobilizes the first enemy hit. Bounces to nearby enemies.",
           "name": "Forbidden Jutsu: Higanbana",
           "skillId": 6030,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4560,7 +5193,9 @@
           "description": "Gains bonus Magic Power when dealing damage. Skills apply Trouble Maker stacks.",
           "name": "Trouble Maker",
           "skillId": 6140,
-          "tags": [],
+          "tags": [
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -4568,7 +5203,10 @@
           "description": "Fires a shockwave that deals Magic Damage and slows enemies.",
           "name": "Starmoon Shockwave",
           "skillId": 6110,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4576,7 +5214,10 @@
           "description": "Summons a crescent moon that enhances Chang'e's skills and grants her a shield.",
           "name": "Crescent Moon",
           "skillId": 6120,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Shield"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4584,7 +5225,9 @@
           "description": "Rains meteors in a target area, dealing massive Magic Damage to enemies hit.",
           "name": "Meteor Shower",
           "skillId": 6130,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4633,7 +5276,9 @@
           "description": "Basic Attacks deal extra Magic Damage. Every 6 seconds, next Basic Attack deals bonus damage and slows.",
           "name": "Wrath of Sanction",
           "skillId": 6240,
-          "tags": [],
+          "tags": [
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -4641,7 +5286,10 @@
           "description": "Throws a ring that deals Magic Damage and slows enemies. Ring returns to Kaja. Damage increased in 2.2.23.",
           "name": "Ring of Order",
           "skillId": 6210,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4649,7 +5297,10 @@
           "description": "Dashes, dealing Magic Damage and leaving a bomb. Next Basic Attacks after dash deal 60-90 (+40% Total Physical Attack) extra Magic Damage (was 30-45 +30%). [BUFFED in 2.2.23]",
           "name": "Lightning Bomb",
           "skillId": 6220,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4657,7 +5308,9 @@
           "description": "Suppresses a target, dealing Magic Damage and dragging them. Cannot be cleansed. One of the strongest single-target CC ultimates.",
           "name": "Divine Judgment",
           "skillId": 6230,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4708,7 +5361,9 @@
           "description": "Elven form: Skills apply Symbiosis. Abyssal form: Basic Attacks deal extra Magic Damage.",
           "name": "Symbiosis",
           "skillId": 6340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -4716,7 +5371,10 @@
           "description": "Elven: Fires an arrow that deals Magic Damage and stuns. Longer range = longer stun. Abyssal: Places a trap that reveals enemies.",
           "name": "Abyssal Arrow / Abyssal Trap",
           "skillId": 6310,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4724,7 +5382,10 @@
           "description": "Elven: Dashes, dealing Magic Damage. Abyssal: Deals Magic Damage and heals Selena.",
           "name": "Primal Darkness / Soul Eater",
           "skillId": 6320,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Speed Up"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4732,7 +5393,10 @@
           "description": "Switches between Elven and Abyssal forms, gaining bonus effects.",
           "name": "Blessing of the Moon God / Garotte",
           "skillId": 6330,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Speed Up"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4785,7 +5449,9 @@
           "description": "Gains bonus Physical Defense from Contract stacks. Basic Attacks deal extra damage.",
           "name": "Contract: Transform",
           "skillId": 6440,
-          "tags": [],
+          "tags": [
+            "Shield"
+          ],
           "type": "Passive"
         },
         {
@@ -4793,7 +5459,10 @@
           "description": "Next Basic Attack deals massive Physical Damage. Damage increases with Soul Steal stacks. Physical Attack Bonus 90%->110% in early game. [BUFFED in 2.2.23]",
           "name": "Contract: Soul Steal",
           "skillId": 6410,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4801,7 +5470,10 @@
           "description": "Gains a shield and deals Physical Damage to nearby enemies. Shield explodes for bonus damage.",
           "name": "Contract: Explosion",
           "skillId": 6420,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4809,7 +5481,10 @@
           "description": "Reveals all enemies, then flies to a target, dealing Physical Damage and knocking them airborne.",
           "name": "Contract: Chase Fate",
           "skillId": 6430,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4859,7 +5534,9 @@
           "description": "Dexter fights alongside Claude, dealing Physical Damage. Dexter copies Claude's Basic Attacks.",
           "name": "Battle Side by Side",
           "skillId": 6540,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -4867,7 +5544,10 @@
           "description": "Steals Movement Speed and Attack Speed from enemies in an area, dealing Physical Damage.",
           "name": "Art of Thievery",
           "skillId": 6510,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4875,7 +5555,10 @@
           "description": "Dashes, leaving a mirror image. Recast to teleport back to the image.",
           "name": "Battle Mirror Image",
           "skillId": 6520,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Summon"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4883,7 +5566,10 @@
           "description": "Spins, firing rapidly at nearby enemies, dealing Physical Damage. Gains a shield while spinning.",
           "name": "Blazing Duet",
           "skillId": 6530,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Shield"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -4931,7 +5617,10 @@
           "description": "Gains bonus Movement Speed when dealing damage. Skills gain bonus effects at max level.",
           "name": "Windtalk",
           "skillId": 6640,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Speed Up"
+          ],
           "type": "Passive"
         },
         {
@@ -4939,7 +5628,9 @@
           "description": "Fires a wind blade that deals Magic Damage and slows enemies. Enhanced: Deals more damage and knocks back.",
           "name": "Wind Blade",
           "skillId": 6610,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -4947,7 +5638,10 @@
           "description": "Creates a windstorm that deals Magic Damage and knocks enemies airborne.",
           "name": "Windblow",
           "skillId": 6620,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -4955,7 +5649,10 @@
           "description": "Summons a massive windstorm that deals Magic Damage to enemies in an area. Enhanced: Deals more damage and pulls enemies.",
           "name": "Windstorm",
           "skillId": 6630,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5007,7 +5704,9 @@
           "description": "Gains bonus damage when HP is low. Basic Attacks deal extra damage to low-HP enemies.",
           "name": "The Oath Keeper",
           "skillId": 6740,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -5015,7 +5714,10 @@
           "description": "Charges forward, dealing Physical Damage and slowing enemies. Mounted: Dashes and slashes.",
           "name": "Momentum",
           "skillId": 6710,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5023,7 +5725,10 @@
           "description": "Slashes in an area, dealing Physical Damage. Mounted: Deals more damage and knocks enemies airborne.",
           "name": "Decimation Assault",
           "skillId": 6720,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5031,7 +5736,10 @@
           "description": "Summons Barbiel, gaining Movement Speed and enhanced skills. Mounted Leomord is faster and stronger.",
           "name": "Phantom Steed",
           "skillId": 6730,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "Morph"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5140,7 +5848,9 @@
           "description": "Gains bonus damage when enemies are marked. Basic Attacks deal extra damage to marked targets.",
           "name": "Ame no Habakiri",
           "skillId": 6940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -5148,7 +5858,9 @@
           "description": "Summons a demon that deals Physical Damage and steals enemy buffs. Heals Hanzo.",
           "name": "Ninjutsu: Demon Feast",
           "skillId": 6910,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5156,7 +5868,10 @@
           "description": "Fires a soul reap that deals Physical Damage and slows enemies.",
           "name": "Ninjutsu: Soul Reap",
           "skillId": 6920,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5164,7 +5879,10 @@
           "description": "Transforms into demon form, gaining Movement Speed and enhanced Basic Attacks. Demon can assassinate enemies while Hanzo's body stays safe.",
           "name": "Kinjutsu: Pinnacle Ninja",
           "skillId": 6930,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5213,7 +5931,9 @@
           "description": "Basic Attacks and skills apply Deadly Thorns. Enemies who attack Belerick take reflected damage and are slowed.",
           "name": "Deadly Thorns",
           "skillId": 7040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -5221,7 +5941,10 @@
           "description": "Throws a seed that deals Magic Damage and slows enemies. Seed grows into a vine that roots enemies.",
           "name": "Ancient Seed",
           "skillId": 7010,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5229,7 +5952,10 @@
           "description": "Heals Belerick and nearby allies. Gains a shield.",
           "name": "Flower of Life",
           "skillId": 7020,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Heal"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5237,7 +5963,10 @@
           "description": "Roots enemies in an area, dealing Magic Damage. Belerick gains bonus Physical Defense.",
           "name": "Wrath of Dryad",
           "skillId": 7030,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5287,7 +6016,9 @@
           "description": "Basic Attacks deal Magic Damage. Gains bonus Magic Power from Physical Attack items.",
           "name": "Chemist's Instinct",
           "skillId": 7180,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -5295,7 +6026,10 @@
           "description": "Sprays chemicals that deal Magic Damage to enemies in a line. Can be aimed while moving.",
           "name": "Energy Transformation",
           "skillId": 7110,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5303,7 +6037,10 @@
           "description": "Throws a chemical that deals Magic Damage and slows enemies.",
           "name": "Chemical Refinement",
           "skillId": 7120,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5311,7 +6048,10 @@
           "description": "Charges a massive blast that deals Magic Damage to enemies in a line.",
           "name": "Maximum Charge",
           "skillId": 7130,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5365,7 +6105,9 @@
           "description": "Basic Attacks and skills apply Scorch. Enemies with Scorch take extra damage.",
           "name": "Grand Lord Lava",
           "skillId": 7240,
-          "tags": [],
+          "tags": [
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -5373,7 +6115,10 @@
           "description": "Throws scythes that deal Physical Damage and slow enemies. Recast to recall them.",
           "name": "Molten Scythes",
           "skillId": 7210,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5381,7 +6126,10 @@
           "description": "Jumps to a target area, dealing Physical Damage and slowing enemies.",
           "name": "Chasm Trample",
           "skillId": 7220,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5389,7 +6137,10 @@
           "description": "Gains bonus Physical Attack, Lifesteal and Movement Speed. Deals Physical Damage to nearby enemies and heals Thamuz.",
           "name": "Cauterant Inferno",
           "skillId": 7230,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5440,7 +6191,9 @@
           "description": "Gains bonus Magic Power when dealing damage. Skills reduce cooldowns.",
           "name": "Key Insight",
           "skillId": 7340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -5448,7 +6201,9 @@
           "description": "Fires a fission blast that deals Magic Damage to enemies in an area.",
           "name": "Synchro Fission",
           "skillId": 7310,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5456,7 +6211,10 @@
           "description": "Dashes, dealing Magic Damage and gaining a shield. Reduces cooldown of Synchro Fission.",
           "name": "Chrono Dash",
           "skillId": 7320,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5464,7 +6222,10 @@
           "description": "Creates a zone that reduces cooldowns of Harith's skills. Harith can dash repeatedly inside the zone.",
           "name": "Zaman Force",
           "skillId": 7330,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5514,7 +6275,10 @@
           "description": "Gains a shield when using skills. Basic Attacks deal extra damage.",
           "name": "Courageous Shield",
           "skillId": 7440,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -5522,7 +6286,10 @@
           "description": "Throws a spear that deals Physical Damage and pulls enemies.",
           "name": "Spear of Glory",
           "skillId": 7410,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5530,7 +6297,10 @@
           "description": "Dashes, dealing Physical Damage and knocking enemies airborne.",
           "name": "Shield Assault",
           "skillId": 7420,
-          "tags": [],
+          "tags": [
+            "Reduce DMG",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5538,7 +6308,10 @@
           "description": "Creates a zone that prevents enemies from dashing and deals Physical Damage. Hard-counters dash heroes like Fanny, Lancelot, Hayabusa.",
           "name": "King's Calling",
           "skillId": 7430,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5587,7 +6360,9 @@
           "description": "Gains bonus Magic Power when near enemies. Basic Attacks deal extra Magic Damage.",
           "name": "Thalassophobia",
           "skillId": 7540,
-          "tags": [],
+          "tags": [
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -5595,7 +6370,10 @@
           "description": "Turns into a wave, gaining Movement Speed and CC immunity. Can crash into enemies, dealing Magic Damage.",
           "name": "Ocean Ode",
           "skillId": 7510,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5603,7 +6381,10 @@
           "description": "Summons a wave that deals Magic Damage and knocks enemies airborne.",
           "name": "Breath of the Ocean",
           "skillId": 7520,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5611,7 +6392,10 @@
           "description": "Unleashes waves that deal massive Magic Damage to enemies in an area.",
           "name": "Rough Waves",
           "skillId": 7530,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Invincible"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5661,7 +6445,9 @@
           "description": "Gains bonus Magic Power when enemies die nearby. Basic Attacks deal extra Magic Damage.",
           "name": "Vicious Retrieval",
           "skillId": 7640,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -5669,7 +6455,10 @@
           "description": "Dashes, dealing Magic Damage and gaining a shield.",
           "name": "Shadow Stampede",
           "skillId": 7610,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5677,7 +6466,10 @@
           "description": "Fires ghosts that deal Magic Damage to enemies in an area.",
           "name": "Ghost Bursters",
           "skillId": 7620,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Burst"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5685,7 +6477,10 @@
           "description": "Creates an altar that revives allies who die inside it. Allies revive with HP and gain Movement Speed.",
           "name": "Cult Altar",
           "skillId": 7630,
-          "tags": [],
+          "tags": [
+            "Death Immunity",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5736,7 +6531,10 @@
           "description": "Basic Attacks stack Chivalry Fist. At full stacks, next Basic Attack deals bonus damage and knocks enemies back.",
           "name": "Chivalry Fist",
           "skillId": 7740,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -5744,7 +6542,10 @@
           "description": "Fires a fist wind that deals Physical Damage and slows enemies.",
           "name": "Fist Wind",
           "skillId": 7710,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5752,7 +6553,10 @@
           "description": "Dashes, creating a wall that blocks enemy movement. Enemies hit are stunned.",
           "name": "Fist Break",
           "skillId": 7720,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5760,7 +6564,10 @@
           "description": "Unleashes a flurry of punches that deal Physical Damage to enemies in front. Damage increases if enemies are against a wall.",
           "name": "Fist Crack",
           "skillId": 7730,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5809,7 +6616,10 @@
           "description": "Gains bonus Physical Defense when using skills. Basic Attacks heal Khufra.",
           "name": "Spell Curse",
           "skillId": 7840,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -5817,7 +6627,10 @@
           "description": "Dashes to a target area, dealing Physical Damage and knocking enemies airborne.",
           "name": "Tyrant's Revenge",
           "skillId": 7810,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5825,7 +6638,10 @@
           "description": "Turns into a ball, gaining Movement Speed and bouncing. Enemies who dash into the ball are knocked up and take damage. Hard-counters all dashes.",
           "name": "Bouncing Ball",
           "skillId": 7820,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5833,7 +6649,10 @@
           "description": "Slams the ground, dealing Physical Damage and knocking enemies airborne. If enemies hit a wall, they take bonus damage and are stunned.",
           "name": "Tyrant's Rage",
           "skillId": 7830,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5884,7 +6703,10 @@
           "description": "Granger has 6 bullets. The last bullet deals Crit Damage. Gains bonus Physical Attack from items.",
           "name": "Caprice",
           "skillId": 7940,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -5892,7 +6714,9 @@
           "description": "Fires 6 bullets in a line, dealing Physical Damage. Last bullet crits.",
           "name": "Rhapsody",
           "skillId": 7910,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -5900,7 +6724,10 @@
           "description": "Dashes, gaining Movement Speed. Next Basic Attack is enhanced.",
           "name": "Rondo",
           "skillId": 7920,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -5908,7 +6735,10 @@
           "description": "Fires 3 super bullets that deal massive Physical Damage to enemies hit. Each bullet slows enemies.",
           "name": "Death Sonata",
           "skillId": 7930,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -5997,7 +6827,10 @@
           "description": "Steals enemy shields and converts them into her own shield. Basic Attacks deal Magic Damage.",
           "name": "Starmoon Shield",
           "skillId": 8140,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Shield"
+          ],
           "type": "Passive"
         },
         {
@@ -6005,7 +6838,10 @@
           "description": "Gains a shield and deals Magic Damage to nearby enemies. Shield scales with Max HP.",
           "name": "Frostmoon Shield",
           "skillId": 8110,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6013,7 +6849,10 @@
           "description": "Dashes, dealing Magic Damage and gaining a shield. Can be recast to dash again.",
           "name": "Starmoon Casket",
           "skillId": 8120,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6021,7 +6860,10 @@
           "description": "Leaps to a target area, dealing Magic Damage and slowing enemies. Gains a massive shield.",
           "name": "Falling Starmoon",
           "skillId": 8130,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6069,7 +6911,9 @@
           "description": "Gains bonus Physical Defense and HP from items. Basic Attacks deal extra damage.",
           "name": "Body of Smith",
           "skillId": 8240,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -6077,7 +6921,10 @@
           "description": "Slams his hammer, dealing Physical Damage and slowing enemies.",
           "name": "Revenge Strike",
           "skillId": 8210,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Speed Up"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6085,7 +6932,10 @@
           "description": "Slashes in a line, dealing Physical Damage. Can be cast 3 times, each time dealing more damage.",
           "name": "Execution Strike",
           "skillId": 8220,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6093,7 +6943,10 @@
           "description": "Leaps to a target area, dealing massive Physical Damage and slowing enemies. Enemies in the center take more damage.",
           "name": "Penalty Zone",
           "skillId": 8230,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6141,7 +6994,9 @@
           "description": "X.Borg wears Firaga Armor that grants him a shield. When armor breaks, X.Borg gains Movement Speed.",
           "name": "Firaga Armor",
           "skillId": 8340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -6149,7 +7004,9 @@
           "description": "Fires missiles that deal Physical Damage and burn enemies.",
           "name": "Fire Missiles",
           "skillId": 8310,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6157,7 +7014,9 @@
           "description": "Stabs the ground, dealing Physical Damage and pulling enemies.",
           "name": "Fire Stake",
           "skillId": 8320,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6165,7 +7024,10 @@
           "description": "Self-destructs, dealing massive Physical Damage to nearby enemies. X.Borg survives with low HP and gains bonus damage.",
           "name": "Last Insanity",
           "skillId": 8330,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6217,7 +7079,9 @@
           "description": "Gains bonus Lightness when on walls. Can run on walls, gaining Movement Speed and Lightness.",
           "name": "Cloud Walker",
           "skillId": 8440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -6225,7 +7089,10 @@
           "description": "Leaps to a wall, gaining Lightness. Can jump between walls.",
           "name": "Finch Poise",
           "skillId": 8410,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6233,7 +7100,10 @@
           "description": "Dashes to a target, dealing Physical Damage. Damage increases with Lightness.",
           "name": "Defiant Sword",
           "skillId": 8420,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6241,7 +7111,10 @@
           "description": "Leaps into the air, becoming untargetable, then slams down, dealing massive Physical Damage to enemies in an area.",
           "name": "Tempest of Blades",
           "skillId": 8430,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6293,7 +7166,10 @@
           "description": "Basic Attacks reduce enemy Physical Defense. At full stacks, next skill deals bonus damage.",
           "name": "Wrath of the Abyss",
           "skillId": 8540,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -6301,7 +7177,10 @@
           "description": "Dashes, dealing Physical Damage and slowing enemies.",
           "name": "Spectre Step",
           "skillId": 8510,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6309,7 +7188,10 @@
           "description": "Slashes in a line, dealing Physical Damage and reducing enemy Physical Defense.",
           "name": "Abysm Strike",
           "skillId": 8520,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6317,7 +7199,10 @@
           "description": "Dashes to a target, dealing massive Physical Damage. Damage increases with target's missing HP.",
           "name": "The Destruction",
           "skillId": 8530,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6367,7 +7252,10 @@
           "description": "Shadow Energy deals extra Magic Damage when it hits the same target multiple times.",
           "name": "Angry Gloom",
           "skillId": 8640,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Speed Up"
+          ],
           "type": "Passive"
         },
         {
@@ -6375,7 +7263,10 @@
           "description": "Throws a Shadow Energy ball that deals Magic Damage and slows enemies. Ball explodes on hit.",
           "name": "Magic Shockwave",
           "skillId": 8610,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6383,7 +7274,10 @@
           "description": "Throws 5 Shadow Energy balls that deal Magic Damage. Balls can be detonated by Magic Shockwave.",
           "name": "Shadow Energy",
           "skillId": 8620,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6391,7 +7285,10 @@
           "description": "Returns to a previous location, restoring HP and Mana. Can escape any dive.",
           "name": "Black Shoe",
           "skillId": 8630,
-          "tags": [],
+          "tags": [
+            "Heal",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6441,7 +7338,10 @@
           "description": "Basic Attacks and skills apply Baxia Mark, reducing enemy Healing and Shield effects.",
           "name": "Baxia Mark",
           "skillId": 8740,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -6449,7 +7349,10 @@
           "description": "Turns into a shield, gaining Movement Speed and rolling. Crashing into enemies deals Physical Damage and knocks them airborne.",
           "name": "Baxia-Shield Unity",
           "skillId": 8710,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6457,7 +7360,10 @@
           "description": "Throws a shield that deals Physical Damage and slows enemies. Shield returns to Baxia.",
           "name": "Shield of Spirit",
           "skillId": 8720,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6465,7 +7371,10 @@
           "description": "Gains bonus Movement Speed and Physical Defense. Deals Physical Damage to nearby enemies and reduces their healing.",
           "name": "Tortoise's Puissance",
           "skillId": 8730,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6519,7 +7428,9 @@
           "description": "Has 3 HP bars. Gains bonus Physical Attack and Movement Speed as HP bars are lost. Basic Attack bonus damage reduced 30%->15% in 2.2.23. [NERFED]",
           "name": "Ancient Strength",
           "skillId": 8840,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -6527,7 +7438,9 @@
           "description": "Roars, dealing Physical Damage and slowing enemies. Gains Movement Speed.",
           "name": "Howl Shock",
           "skillId": 8810,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6535,7 +7448,10 @@
           "description": "Unleashes wild power, dealing Physical Damage and gaining bonus Attack Speed. HP Threshold effect no longer stacks in 2.2.23. [NERFED]",
           "name": "Wild Power",
           "skillId": 8820,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6543,7 +7459,9 @@
           "description": "Slams the ground, dealing Physical Damage and knocking enemies airborne. Damage increases with missing HP.",
           "name": "Thunderclap",
           "skillId": 8830,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6593,7 +7511,10 @@
           "description": "Reveals Weaknesses on enemies. Hitting all Weaknesses unlocks Crossbow of Tang.",
           "name": "Tiger Pace",
           "skillId": 8940,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Mobility"
+          ],
           "type": "Passive"
         },
         {
@@ -6601,7 +7522,10 @@
           "description": "Throws a swallow that deals Physical Damage and reveals enemies.",
           "name": "Swallow's Path",
           "skillId": 8910,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6609,7 +7533,10 @@
           "description": "Removes debuffs, gains Movement Speed and dashes. Can be used to dodge CC.",
           "name": "Needles in Flowers",
           "skillId": 8920,
-          "tags": [],
+          "tags": [
+            "Remove CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6617,7 +7544,9 @@
           "description": "Unleashes a barrage of arrows that deal Physical Damage to enemies. Can only be used after hitting all Weaknesses.",
           "name": "Crossbow of Tang",
           "skillId": 8930,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6669,7 +7598,10 @@
           "description": "Basic Attacks and skills apply Knightess' Resolve. At full stacks, next skill deals bonus Magic Damage.",
           "name": "Knightess' Resolve",
           "skillId": 9040,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -6677,7 +7609,10 @@
           "description": "Dashes, dealing Magic Damage and stunning enemies.",
           "name": "Cometic Lance",
           "skillId": 9010,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6685,7 +7620,10 @@
           "description": "Spins, dealing Magic Damage and pulling enemies.",
           "name": "Spiral Strangling",
           "skillId": 9020,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Shield"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6693,7 +7631,10 @@
           "description": "Creates a circle that traps enemies inside. Silvanna gains bonus Magic Power and Lifesteal inside the circle.",
           "name": "Imperial Justice",
           "skillId": 9030,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6797,7 +7738,10 @@
           "description": "Gains bonus Magic Power when near allies. Basic Attacks steal HP.",
           "name": "Vampire Pact",
           "skillId": 9240,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -6805,7 +7749,10 @@
           "description": "Throws a flower that deals Magic Damage and slows enemies.",
           "name": "Crimson Flower",
           "skillId": 9210,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Heal"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6813,7 +7760,10 @@
           "description": "Dashes, dealing Magic Damage and gaining a shield.",
           "name": "Bloodbath",
           "skillId": 9220,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6821,7 +7771,9 @@
           "description": "Binds enemies together, dealing Magic Damage. Linked enemies share damage and CC. One of the strongest AoE control ultimates.",
           "name": "Curse of Blood",
           "skillId": 9230,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6869,7 +7821,10 @@
           "description": "Basic Attacks and skills apply Frigid Breath. Enemies with full stacks are frozen.",
           "name": "Frigid Breath",
           "skillId": 9340,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Debuff"
+          ],
           "type": "Passive"
         },
         {
@@ -6877,7 +7832,9 @@
           "description": "Slams the ground, dealing Magic Damage and slowing enemies. Base Damage 115-300 -> 90-260, Cooldown 4.5s -> 5.0s in 2.2.23. [NERFED]",
           "name": "Annihilate",
           "skillId": 9310,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6885,7 +7842,10 @@
           "description": "Dashes, dealing Magic Damage and knocking enemies airborne. Can carry an ally.",
           "name": "Perfect Match",
           "skillId": 9320,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6893,7 +7853,10 @@
           "description": "Grabs nearby enemies, pulling them together and dealing Magic Damage. One of the strongest AoE CC ultimates.",
           "name": "Fatal Links",
           "skillId": 9330,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -6946,7 +7909,9 @@
           "description": "Kupa recovers HP while out of combat. When Kupa is down, Popol can pray to bring him back. Kupa's consecutive attacks empower Popol's next Basic Attack.",
           "name": "We Are Friends",
           "skillId": 9450,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -6954,7 +7919,10 @@
           "description": "Throws a spear at the target while commanding Kupa to lunge and bite, dealing Physical Damage. In Alpha Wolf Form, Kupa stuns the target.",
           "name": "Bite 'em, Kupa!",
           "skillId": 9410,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -6962,7 +7930,10 @@
           "description": "Calls Kupa back, gaining a shield and dealing Physical Damage to nearby enemies. Popol can ride Kupa to move rapidly.",
           "name": "Kupa, Help!",
           "skillId": 9420,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Shield"
+          ],
           "type": "Skill 2"
         },
         {
@@ -6970,7 +7941,10 @@
           "description": "Sets a trap that detonates when stepped on, dealing Magic Damage, immobilizing the enemy and creating a slowing frost zone.",
           "name": "Popol's Surprise",
           "skillId": 9430,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "CC"
+          ],
           "type": "Skill 3"
         },
         {
@@ -6978,7 +7952,9 @@
           "description": "Popol and Kupa enter the Enraged state, gaining Attack and Movement Speed. Kupa transforms into Alpha Wolf Form with bonus HP and enhanced skills.",
           "name": "We Are Angry!",
           "skillId": 9440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7032,7 +8008,9 @@
           "description": "Basic Attacks and skills apply Cursing Touch. Enemies with full stacks take extra damage and Yu Zhong heals.",
           "name": "Cursing Touch",
           "skillId": 9550,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -7040,7 +8018,9 @@
           "description": "Sweeps his tail, dealing Physical Damage and slowing enemies.",
           "name": "Dragon Tail",
           "skillId": 9510,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7048,7 +8028,10 @@
           "description": "Grabs enemies, dealing Physical Damage and pulling them.",
           "name": "Soul Grip",
           "skillId": 9520,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7056,7 +8039,10 @@
           "description": "Leaps to the target area and dashes once more, dealing Physical Damage and knocking enemies airborne.",
           "name": "Furious Dive",
           "skillId": 9530,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 3"
         },
         {
@@ -7064,7 +8050,10 @@
           "description": "Transforms into a Black Dragon, gaining Movement Speed, CC immunity and enhanced skills. Can fly over terrain.",
           "name": "Black Dragon Form",
           "skillId": 9540,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7112,7 +8101,10 @@
           "description": "Skills apply Yin or Yang marks. Enemies with both marks take extra Magic Damage and are pulled together.",
           "name": "Duality",
           "skillId": 9650,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Passive"
         },
         {
@@ -7120,7 +8112,9 @@
           "description": "Fires a Yin-Yang blast that deals Magic Damage. Applies Yin or Yang mark.",
           "name": "Dispersion",
           "skillId": 9620,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7128,7 +8122,10 @@
           "description": "Creates a Yin-Yang circle that deals Magic Damage and pulls enemies.",
           "name": "Rotation",
           "skillId": 9630,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7136,7 +8133,9 @@
           "description": "Creates a teleport circle that moves Luo Yi and nearby allies to a target location. Can teleport an entire team across the map.",
           "name": "Diversion",
           "skillId": 9640,
-          "tags": [],
+          "tags": [
+            "Teleport"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7187,7 +8186,10 @@
           "description": "Gains bonus damage when dashing. Basic Attacks after dashing deal extra Physical Damage.",
           "name": "Elapsed Daytime",
           "skillId": 9740,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -7195,7 +8197,10 @@
           "description": "Dashes, dealing Physical Damage. Can be held to charge for more damage.",
           "name": "Shadow Slash",
           "skillId": 9710,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Mobility"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7203,7 +8208,10 @@
           "description": "Dashes, becoming immune to CC and dealing Physical Damage. Counters enemy CC.",
           "name": "An Eye for An Eye",
           "skillId": 9720,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7211,7 +8219,10 @@
           "description": "Dashes forward, dealing massive Physical Damage to enemies in a line. Gains CC immunity.",
           "name": "Alecto: Final Blow",
           "skillId": 9730,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7262,7 +8273,10 @@
           "description": "Gains Movement Speed when moving. Next Basic Attack after moving deals bonus damage and slows.",
           "name": "Sand Walk",
           "skillId": 9840,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -7270,7 +8284,9 @@
           "description": "Spins, dealing Physical Damage to nearby enemies. Can be held to charge for more damage.",
           "name": "Desert Tornado",
           "skillId": 9810,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7278,7 +8294,10 @@
           "description": "Creates a sand guard that heals Khaleed and reduces damage taken.",
           "name": "Quicksand Guard",
           "skillId": 9820,
-          "tags": [],
+          "tags": [
+            "Reduce DMG",
+            "Heal"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7286,7 +8305,10 @@
           "description": "Dashes to a target area, dealing Physical Damage and knocking enemies airborne.",
           "name": "Raging Sandstorm",
           "skillId": 9830,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7336,7 +8358,9 @@
           "description": "Detona grows when Barats deals damage. Larger Detona deals more damage and has more HP.",
           "name": "Big Guy",
           "skillId": 9940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -7344,7 +8368,9 @@
           "description": "Detona spits acid that deals Physical Damage and slows enemies.",
           "name": "So-Called Teamwork",
           "skillId": 9910,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7352,7 +8378,10 @@
           "description": "Fires missiles that deal Physical Damage to enemies in a line.",
           "name": "Missile Expert",
           "skillId": 9920,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7360,7 +8389,10 @@
           "description": "Detona eats a target, dealing Physical Damage. Can spit them out or swallow them.",
           "name": "Detona's Welcome",
           "skillId": 309930,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7413,7 +8445,9 @@
           "description": "Basic Attacks and skills apply Abyss Mark. Enemies with full marks take extra Physical Damage.",
           "name": "Abyss Corrosion",
           "skillId": 10040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -7421,7 +8455,10 @@
           "description": "Fires a shockwave that deals Physical Damage and slows enemies. Damage increases with Abyss Marks.",
           "name": "Abyss Impact",
           "skillId": 10010,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7429,7 +8466,10 @@
           "description": "Dashes, dealing Physical Damage and slowing enemies. Gains Movement Speed.",
           "name": "Corrosive Strike",
           "skillId": 10020,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7437,7 +8477,10 @@
           "description": "Fires a massive blast that deals Physical Damage to enemies in a line. Damage increases with Abyss Marks and target's missing HP.",
           "name": "Torn-Apart Memory",
           "skillId": 10030,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7485,7 +8528,9 @@
           "description": "Gains Galactic Power when dealing damage. At full power, next skill deals bonus Magic Damage.",
           "name": "Galactic Power",
           "skillId": 10140,
-          "tags": [],
+          "tags": [
+            "Shield"
+          ],
           "type": "Passive"
         },
         {
@@ -7493,7 +8538,10 @@
           "description": "Fires a void blast that deals Magic Damage and slows enemies.",
           "name": "Void Blast",
           "skillId": 10110,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7501,7 +8549,10 @@
           "description": "Creates a crystal that deals Magic Damage and slows enemies in an area.",
           "name": "Void Crystal",
           "skillId": 10120,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7509,7 +8560,10 @@
           "description": "Creates a starfield that deals massive Magic Damage to enemies inside. Can tap to deal damage in different areas.",
           "name": "Real World Manipulation",
           "skillId": 10130,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7559,7 +8613,10 @@
           "description": "Gains Movement Speed when near allies. Basic Attacks deal extra Magic Damage.",
           "name": "Ancestral Guidance",
           "skillId": 10240,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Speed Up"
+          ],
           "type": "Passive"
         },
         {
@@ -7567,7 +8624,9 @@
           "description": "Dashes, dealing Magic Damage to enemies. Can be recast to dash again.",
           "name": "Soul Bloom",
           "skillId": 10210,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7575,7 +8634,10 @@
           "description": "Dashes to an ally, granting them a shield and Movement Speed. Can be recast to dash again.",
           "name": "Guiding Wind",
           "skillId": 10220,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Shield"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7583,7 +8645,10 @@
           "description": "Flies to a target, dealing Magic Damage. Can carry an ally with her. Ally can choose to dash with Mathilda.",
           "name": "Circling Eagle",
           "skillId": 10230,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Shield"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7634,7 +8699,10 @@
           "description": "Gains Champ Stance stacks when dealing damage. At full stacks, next skill is enhanced.",
           "name": "Champ Stance",
           "skillId": 10340,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -7642,7 +8710,10 @@
           "description": "Punches, dealing Physical Damage and gaining a shield. Enhanced: Deals more damage and knocks back.",
           "name": "Heavy Left Punch",
           "skillId": 10310,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Shield"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7650,7 +8721,10 @@
           "description": "Dashes, dealing Physical Damage. Enhanced: Dashes farther and deals more damage.",
           "name": "Jab",
           "skillId": 10320,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7658,7 +8732,10 @@
           "description": "Uppercut that deals massive Physical Damage and knocks enemies airborne. Enhanced: Deals more damage and knocks back farther.",
           "name": "Knockout Strike",
           "skillId": 10330,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7711,7 +8788,10 @@
           "description": "Basic Attacks and skills apply Goo. Enemies with full Goo are slowed and take extra damage.",
           "name": "Stick, Stick",
           "skillId": 10440,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -7719,7 +8799,10 @@
           "description": "Slams, dealing Magic Damage and slowing enemies.",
           "name": "Slam, Slam",
           "skillId": 10410,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7727,7 +8810,10 @@
           "description": "Dashes, dealing Magic Damage. Damage Growth 9->12 per level, Total Magic Power Bonus 45%->35% in 2.2.23. [ADJUSTED]",
           "name": "Pass, Pass",
           "skillId": 10420,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7735,7 +8821,10 @@
           "description": "Splits into Goos and attaches to a target, dealing Magic Damage. Damage 400-650 -> 350-500 base, 80%->70% Total Magic Power in 2.2.23. [NERFED]",
           "name": "Grab, Grab",
           "skillId": 10430,
-          "tags": [],
+          "tags": [
+            "Attach",
+            "Heal"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7847,7 +8936,9 @@
           "description": "Gains Demonic Force when enemies dash nearby. At full stacks, next skill deals bonus damage.",
           "name": "Demonic Force",
           "skillId": 10640,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -7855,7 +8946,10 @@
           "description": "Fires an eye that deals Physical Damage and slows enemies.",
           "name": "Astaros Eye",
           "skillId": 10610,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7863,7 +8957,10 @@
           "description": "Dashes to a target, dealing Physical Damage. If target dashed recently, deals bonus damage.",
           "name": "Malefic Terror",
           "skillId": 10620,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7871,7 +8968,10 @@
           "description": "Leaps to a target area, dealing Physical Damage and knocking enemies airborne. Can be cast when enemies dash.",
           "name": "Demonic Intuition",
           "skillId": 10630,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -7923,7 +9023,9 @@
           "description": "Basic Attacks deal Magic Damage. Gains bonus Magic Power from Physical Attack items.",
           "name": "Theory of Everything",
           "skillId": 10740,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -7931,7 +9033,9 @@
           "description": "Fires a blast that deals Magic Damage and slows enemies.",
           "name": "Superposition",
           "skillId": 10710,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -7939,7 +9043,9 @@
           "description": "Creates a spacetime rift that deals Magic Damage and pulls enemies.",
           "name": "Interference",
           "skillId": 10720,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -7947,7 +9053,10 @@
           "description": "Summons a spacetime clone that copies Natan's Basic Attacks and skills. Clone deals Magic Damage.",
           "name": "Entropy",
           "skillId": 10730,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8003,7 +9112,9 @@
           "description": "Gains bonus Physical Attack when dealing damage. Stacks up to 5 times.",
           "name": "Fighting Spirit",
           "skillId": 10840,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8011,7 +9122,10 @@
           "description": "Charges forward, dealing Physical Damage and slowing enemies.",
           "name": "Aulus, Charge!",
           "skillId": 10810,
-          "tags": [],
+          "tags": [
+            "Speed Up",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8019,7 +9133,10 @@
           "description": "Slashes in an area, dealing Physical Damage.",
           "name": "The Power of Axe",
           "skillId": 10820,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8027,7 +9144,9 @@
           "description": "Gains bonus Physical Attack and Movement Speed. Enhanced Basic Attacks deal bonus damage.",
           "name": "Undying Fury",
           "skillId": 10830,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8079,7 +9198,9 @@
           "description": "Gains bonus damage when invisible. Basic Attacks deal extra Magic Damage.",
           "name": "Invisible Armor",
           "skillId": 10940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8087,7 +9208,10 @@
           "description": "Throws blades that deal Magic Damage. Can be recast to recall them.",
           "name": "Slayer Blades",
           "skillId": 10910,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8095,7 +9219,9 @@
           "description": "Turns invisible, gaining Movement Speed. Next Basic Attack deals bonus damage.",
           "name": "Demonic Force",
           "skillId": 10920,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8103,7 +9229,9 @@
           "description": "Unleashes a barrage of blades that deal massive Magic Damage to enemies in an area.",
           "name": "Endless Blades",
           "skillId": 10930,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8156,7 +9284,10 @@
           "description": "Gains bonus Magic Power when dealing damage to enemies. Basic Attacks deal extra Magic Damage.",
           "name": "Primal Force",
           "skillId": 11040,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -8164,7 +9295,10 @@
           "description": "Fires a blast that deals Magic Damage and terrifies enemies.",
           "name": "Terrify",
           "skillId": 11010,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8172,7 +9306,10 @@
           "description": "Dashes, dealing Magic Damage and gaining a shield.",
           "name": "Shadow Strike",
           "skillId": 11020,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8180,7 +9317,10 @@
           "description": "Steals an enemy hero's ultimate, gaining their ultimate and bonus effects. Can steal any ultimate in the game.",
           "name": "I Am You",
           "skillId": 11030,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8232,7 +9372,9 @@
           "description": "Gains bonus Physical Attack when HP is low. Basic Attacks deal extra damage.",
           "name": "Overload",
           "skillId": 11140,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8240,7 +9382,10 @@
           "description": "Slams the ground, dealing Physical Damage and knocking enemies airborne. Marksman form: Fires a blast.",
           "name": "Earth Shatter",
           "skillId": 11110,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8248,7 +9393,10 @@
           "description": "Dashes, dealing Physical Damage. Marksman form: Dashes and fires.",
           "name": "Onward",
           "skillId": 11120,
-          "tags": [],
+          "tags": [
+            "Charge",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8256,7 +9404,10 @@
           "description": "Transforms between Phylax and Edith forms. Phylax: Tank form, Edith: Marksman form with enhanced Basic Attacks.",
           "name": "Primal Wrath",
           "skillId": 11130,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8304,7 +9455,9 @@
           "description": "Gains Dew when dealing damage. At full Dew, next skill heals allies.",
           "name": "Dew",
           "skillId": 11240,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8312,7 +9465,10 @@
           "description": "Throws a seed that deals Magic Damage and slows enemies. Seed grows into a flower that heals allies.",
           "name": "Sow",
           "skillId": 11225,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Heal"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8320,7 +9476,10 @@
           "description": "Throws a seed that deals Magic Damage and heals allies.",
           "name": "Energy Seed",
           "skillId": 11215,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8328,7 +9487,9 @@
           "description": "Heals all allies globally, granting them a shield and Movement Speed. One of the strongest global healing ultimates.",
           "name": "Bloom",
           "skillId": 11235,
-          "tags": [],
+          "tags": [
+            "Heal"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8380,7 +9541,9 @@
           "description": "Gains bonus damage when HP is low. Basic Attacks deal extra damage.",
           "name": "Leave It To Me",
           "skillId": 11340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8388,7 +9551,10 @@
           "description": "Charges, dealing Physical Damage and slowing enemies.",
           "name": "Charged Punch",
           "skillId": 11310,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Speed Up"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8396,7 +9562,10 @@
           "description": "Dashes, dealing Physical Damage and knocking enemies back.",
           "name": "Instant Blast",
           "skillId": 11320,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8404,7 +9573,10 @@
           "description": "Traps a target in a domain, dealing Physical Damage. Inside the domain, Yin deals bonus damage and Lieh deals massive damage.",
           "name": "My Turn",
           "skillId": 11330,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8457,7 +9629,9 @@
           "description": "Basic Attacks deal extra damage to dolls. Dolls copy Melissa's Basic Attacks.",
           "name": "Doll Buster",
           "skillId": 11440,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8465,7 +9639,10 @@
           "description": "Throws a doll that deals Physical Damage. Now removes a Movement Speed effect (from boots) when triggered (was 30% slow). [BUFFED in 2.2.23]",
           "name": "Falling!",
           "skillId": 11410,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8473,7 +9650,10 @@
           "description": "Dashes, dealing Physical Damage. Now detects minions/creeps after the dash. [BUFFED in 2.2.23]",
           "name": "Eyes on You!",
           "skillId": 11420,
-          "tags": [],
+          "tags": [
+            "Debuff",
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8481,7 +9661,10 @@
           "description": "Summons Muddles that deal Physical Damage and slow enemies. Dolls link to enemies, dealing bonus damage.",
           "name": "Go! Muddles!",
           "skillId": 11430,
-          "tags": [],
+          "tags": [
+            "Summon",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8532,7 +9715,10 @@
           "description": "Gains bonus Magic Power when dealing damage. Skills gain bonus effects at max level.",
           "name": "Transcendence",
           "skillId": 11540,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -8540,7 +9726,10 @@
           "description": "Fires a beam that deals Magic Damage. Physical Attack Bonus 60%->75% in 2.2.23. [BUFFED]",
           "name": "Infinite Extension",
           "skillId": 11510,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8548,7 +9737,9 @@
           "description": "Creates a field that deals Magic Damage and slows enemies. Physical Attack Bonus 30%->50% in 2.2.23. [BUFFED]",
           "name": "Mystic Field",
           "skillId": 11520,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8556,7 +9747,10 @@
           "description": "Fires a massive beam across the map, dealing massive Magic Damage to all enemies hit.",
           "name": "Dawning Light",
           "skillId": 11530,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8606,7 +9800,9 @@
           "description": "Skills gain bonus effects when chained. Enhanced skills deal more damage and have bonus effects.",
           "name": "Smith's Legacy",
           "skillId": 11640,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8614,7 +9810,10 @@
           "description": "Throws a scythe that deals Magic Damage. Enhanced: Deals more damage and pulls enemies.",
           "name": "Scythe",
           "skillId": 11610,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Slow"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8622,7 +9821,10 @@
           "description": "Dashes, dealing Magic Damage. Enhanced: Dashes farther and deals more damage.",
           "name": "Sword",
           "skillId": 11620,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8630,7 +9832,10 @@
           "description": "Throws a chain that deals Magic Damage and immobilizes enemies. Enhanced: Deals more damage and stuns longer.",
           "name": "Chain",
           "skillId": 11630,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Damage"
+          ],
           "type": "Skill 3"
         }
       ]
@@ -8684,7 +9889,10 @@
           "description": "Gains bonus Physical Defense when using skills. Basic Attacks deal extra damage.",
           "name": "Crystalline Armor",
           "skillId": 11740,
-          "tags": [],
+          "tags": [
+            "Buff",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -8692,7 +9900,9 @@
           "description": "Thrusts his sword, dealing Physical Damage and slowing enemies. His next Basic Attack gains extra range and bonus damage.",
           "name": "Piercing Strike",
           "skillId": 11710,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8700,7 +9910,10 @@
           "description": "Dashes, dealing Physical Damage and knocking enemies airborne.",
           "name": "Brave Assault",
           "skillId": 11720,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8708,7 +9921,10 @@
           "description": "Deals Physical Damage to nearby enemies and taunts them. Hitting an enemy grants bonus defenses and reduces the cooldowns of Piercing Strike and Brave Assault. Costs 1 Combo Point.",
           "name": "Energy Eruption",
           "skillId": 11730,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 3"
         },
         {
@@ -8716,7 +9932,10 @@
           "description": "Slams, dealing massive Physical Damage. Damage increases with Fredrinn's missing HP.",
           "name": "Appraiser's Wrath",
           "skillId": 11750,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8764,7 +9983,10 @@
           "description": "Gains bonus damage when using skills in rhythm. Basic Attacks deal extra damage.",
           "name": "Humph, Joy's Angry!",
           "skillId": 11840,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Speed Up"
+          ],
           "type": "Passive"
         },
         {
@@ -8772,7 +9994,9 @@
           "description": "Dashes, dealing Physical Damage. Can be recast to dash again.",
           "name": "Meow, Rhythm Joy!",
           "skillId": 11810,
-          "tags": [],
+          "tags": [
+            "Summon"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8780,7 +10004,10 @@
           "description": "Throws a crystal that deals Physical Damage and slows enemies.",
           "name": "Look, Leonin Crystal!",
           "skillId": 11820,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8788,7 +10015,10 @@
           "description": "Unleashes a barrage of beats that deal massive Physical Damage to enemies in an area.",
           "name": "Ha, Electrifying Beats!",
           "skillId": 11830,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Speed Up"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8840,7 +10070,9 @@
           "description": "Basic Attacks and skills apply Star Shatter. Enemies with full stacks take extra Magic Damage.",
           "name": "Star Shatter",
           "skillId": 11940,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8848,7 +10080,10 @@
           "description": "Fires a meteor that deals Magic Damage and slows enemies. Can be charged for more damage.",
           "name": "Astral Meteor",
           "skillId": 11910,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8856,7 +10091,10 @@
           "description": "Teleports to a target area, dealing Magic Damage.",
           "name": "Astral Recall",
           "skillId": 11920,
-          "tags": [],
+          "tags": [
+            "Burst",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8864,7 +10102,9 @@
           "description": "Fires a massive sphere that deals massive Magic Damage to all enemies hit and reveals them.",
           "name": "Astral Sphere",
           "skillId": 11930,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8915,7 +10155,9 @@
           "description": "Basic Attacks and skills apply Demon Gaze. Enemies with full stacks are marked.",
           "name": "Demon Gaze",
           "skillId": 12040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -8923,7 +10165,10 @@
           "description": "Dashes, dealing Physical Damage. If target is marked, deals bonus damage and resets cooldown.",
           "name": "Dauntless Strike",
           "skillId": 12010,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -8931,7 +10176,10 @@
           "description": "Slashes, dealing Physical Damage and marking enemies.",
           "name": "Vengeance",
           "skillId": 12020,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -8939,7 +10187,10 @@
           "description": "Slashes in an area, dealing massive Physical Damage. Damage increases with target's missing HP.",
           "name": "Final Slash",
           "skillId": 12030,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -8989,7 +10240,10 @@
           "description": "Basic Attacks pierce through enemies, dealing Physical Damage to all enemies hit.",
           "name": "Arc Light",
           "skillId": 12140,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Heal"
+          ],
           "type": "Passive"
         },
         {
@@ -8997,7 +10251,9 @@
           "description": "Fires a blast that deals Physical Damage and slows enemies. Heals Ixia.",
           "name": "Siphon",
           "skillId": 12110,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9005,7 +10261,9 @@
           "description": "Fires a beam that deals Physical Damage to enemies in a line.",
           "name": "Arc Light",
           "skillId": 12120,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9013,7 +10271,9 @@
           "description": "Unleashes a barrage of Arc Light that deals massive Physical Damage to enemies in an area.",
           "name": "Full Barrage",
           "skillId": 12130,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9066,7 +10326,9 @@
           "description": "Skills create rifts. Enemies in rifts take extra Physical Damage.",
           "name": "Dimensional Rift",
           "skillId": 12240,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Passive"
         },
         {
@@ -9074,7 +10336,9 @@
           "description": "Dashes, dealing Physical Damage and creating a rift.",
           "name": "Expansion",
           "skillId": 12210,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9082,7 +10346,9 @@
           "description": "Slashes, dealing Physical Damage and creating a rift.",
           "name": "Gauge",
           "skillId": 12220,
-          "tags": [],
+          "tags": [
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9090,7 +10356,9 @@
           "description": "Creates a massive rift that deals massive Physical Damage and pulls enemies together.",
           "name": "Fracture",
           "skillId": 12230,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9139,7 +10407,9 @@
           "description": "Gains bonus Movement Speed when dealing damage. Basic Attacks deal extra damage.",
           "name": "Performer's Delight",
           "skillId": 12340,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9147,7 +10417,9 @@
           "description": "Throws a yo-yo that deals Physical Damage and bounces between enemies.",
           "name": "Yo-Yo Blitz",
           "skillId": 12310,
-          "tags": [],
+          "tags": [
+            "Burst"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9155,7 +10427,9 @@
           "description": "Bounces to a target, dealing Physical Damage and slowing enemies.",
           "name": "Buoyant Bounce",
           "skillId": 12320,
-          "tags": [],
+          "tags": [
+            "Mobility"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9163,7 +10437,10 @@
           "description": "Unleashes a barrage of yo-yos that deal massive Physical Damage to enemies in an area.",
           "name": "Curtain Call",
           "skillId": 12330,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Slow"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9272,7 +10549,9 @@
           "description": "Skills apply Crimson Beacon. Enemies with full stacks are lifted and take extra Magic Damage.",
           "name": "Crimson Beacon",
           "skillId": 12540,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9280,7 +10559,10 @@
           "description": "Fires a grace that deals Magic Damage and slows enemies.",
           "name": "Fluttering Grace",
           "skillId": 12550,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Buff"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9288,7 +10570,10 @@
           "description": "Summons lanterns that deal Magic Damage and lift enemies.",
           "name": "Lantern Flurry",
           "skillId": 12510,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9296,7 +10581,10 @@
           "description": "Unleashes a massive beacon that deals massive Magic Damage to enemies in an area and lifts them.",
           "name": "Crimson Beacon",
           "skillId": 12530,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9351,7 +10639,9 @@
           "description": "Gains bonus damage when switching masks. Basic Attacks deal extra damage.",
           "name": "Transient Immortal",
           "skillId": 12670,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9359,7 +10649,10 @@
           "description": "Dashes, dealing Physical Damage. Immortal form: Dashes farther, Mortal form: Deals more damage.",
           "name": "Blade Surge",
           "skillId": 12610,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9367,7 +10660,10 @@
           "description": "Slashes, dealing Physical Damage. Immortal form: Gains a shield, Mortal form: Deals more damage.",
           "name": "Soul Sever",
           "skillId": 12630,
-          "tags": [],
+          "tags": [
+            "AOE",
+            "Burst"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9375,7 +10671,10 @@
           "description": "Unleashes a massive slash that deals massive Physical Damage to enemies in an area.",
           "name": "Mortal Coil",
           "skillId": 12650,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Debuff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9429,7 +10728,9 @@
           "description": "Switches between Light and Shadow forms. Light form: Bonus damage, Shadow form: Bonus sustain.",
           "name": "Light and Shadow",
           "skillId": 12740,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9437,7 +10738,10 @@
           "description": "Dashes, dealing Physical Damage. Damage 100-300 -> 120-320 in 2.2.23. [BUFFED]",
           "name": "Flash Slash",
           "skillId": 12710,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "CC"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9445,7 +10749,10 @@
           "description": "Slashes, dealing Physical Damage. Damage 150-350 -> 180-380 in 2.2.23. [BUFFED]",
           "name": "Shadow Slash",
           "skillId": 12720,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Buff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9453,7 +10760,10 @@
           "description": "Transforms, gaining bonus Physical Attack and enhanced skills.",
           "name": "Blade of Light and Shadow",
           "skillId": 12730,
-          "tags": [],
+          "tags": [
+            "Morph",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9506,7 +10816,9 @@
           "description": "Gains bonus HP when dealing damage. Basic Attacks heal allies.",
           "name": "Tide Serpent",
           "skillId": 12890,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9514,7 +10826,9 @@
           "description": "Dashes, dealing Physical Damage and slowing enemies.",
           "name": "Surge Strike",
           "skillId": 12810,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9522,7 +10836,10 @@
           "description": "Summons a tidal wave that deals Physical Damage and knocks enemies airborne.",
           "name": "Tidal Fury",
           "skillId": 12820,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "CC"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9530,7 +10847,9 @@
           "description": "Heals nearby allies and grants them Movement Speed. Deals Physical Damage to enemies.",
           "name": "Tide Serpent's Wrath",
           "skillId": 12830,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9580,7 +10899,10 @@
           "description": "Gains bonus Magic Power when dealing damage. Skills gain bonus effects at max level.",
           "name": "Celestial Empress",
           "skillId": 12940,
-          "tags": [],
+          "tags": [
+            "Shield",
+            "CC"
+          ],
           "type": "Passive"
         },
         {
@@ -9588,7 +10910,9 @@
           "description": "Fires a celestial blast that deals Magic Damage and slows enemies.",
           "name": "Celestial Wrath",
           "skillId": 12910,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9596,7 +10920,10 @@
           "description": "Summons a phoenix that deals Magic Damage and knocks enemies airborne.",
           "name": "Empress' Decree",
           "skillId": 12920,
-          "tags": [],
+          "tags": [
+            "Slow",
+            "Debuff"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9604,7 +10931,10 @@
           "description": "Summons a massive phoenix that deals massive Magic Damage to enemies in an area.",
           "name": "Phoenix Descent",
           "skillId": 12930,
-          "tags": [],
+          "tags": [
+            "CC",
+            "AOE"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9656,7 +10986,9 @@
           "description": "Gains bonus Physical Attack when in shadows. Basic Attacks deal extra damage.",
           "name": "Dark Sovereign",
           "skillId": 13040,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9664,7 +10996,10 @@
           "description": "Fires a shadow burst that deals Physical Damage and slows enemies.",
           "name": "Shadow Burst",
           "skillId": 13010,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9672,7 +11007,9 @@
           "description": "Summons shadows that deal Physical Damage and reveal enemies.",
           "name": "Dark Reign",
           "skillId": 13020,
-          "tags": [],
+          "tags": [
+            "Speed Up"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9680,7 +11017,10 @@
           "description": "Unleashes a massive shadow blast that deals massive Physical Damage to enemies in an area.",
           "name": "Sovereign's Wrath",
           "skillId": 13030,
-          "tags": [],
+          "tags": [
+            "CC",
+            "Mobility"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9737,7 +11077,9 @@
           "description": "Gains bonus Physical Attack when HP is low. Basic Attacks deal extra damage.",
           "name": "Dawnbringer",
           "skillId": 13140,
-          "tags": [],
+          "tags": [
+            "Buff"
+          ],
           "type": "Passive"
         },
         {
@@ -9745,7 +11087,9 @@
           "description": "Dashes, dealing Physical Damage and slowing enemies.",
           "name": "Dawn Strike",
           "skillId": 13110,
-          "tags": [],
+          "tags": [
+            "Damage"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9753,7 +11097,10 @@
           "description": "Slashes, dealing Physical Damage and knocking enemies airborne.",
           "name": "Dawn Break",
           "skillId": 13120,
-          "tags": [],
+          "tags": [
+            "Mobility",
+            "Damage"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9761,7 +11108,10 @@
           "description": "Dashes to a target, dealing massive Physical Damage. Damage increases with target's missing HP.",
           "name": "Dawn's Judgment",
           "skillId": 13130,
-          "tags": [],
+          "tags": [
+            "Damage",
+            "Buff"
+          ],
           "type": "Ultimate"
         }
       ]
@@ -9814,7 +11164,9 @@
           "description": "Gains bonus HP when near allies. Basic Attacks heal allies.",
           "name": "Guardian of Dawn",
           "skillId": 13240,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Passive"
         },
         {
@@ -9822,7 +11174,9 @@
           "description": "Fires a light that deals Magic Damage and heals allies.",
           "name": "Guardian's Light",
           "skillId": 13210,
-          "tags": [],
+          "tags": [
+            "AOE"
+          ],
           "type": "Skill 1"
         },
         {
@@ -9830,7 +11184,9 @@
           "description": "Grants a shield to an ally and heals them.",
           "name": "Dawn's Blessing",
           "skillId": 13220,
-          "tags": [],
+          "tags": [
+            "Speed Up"
+          ],
           "type": "Skill 2"
         },
         {
@@ -9838,7 +11194,9 @@
           "description": "Grants a massive shield to all nearby allies and heals them. One of the strongest team shields.",
           "name": "Dawn's Guardian",
           "skillId": 13230,
-          "tags": [],
+          "tags": [
+            "CC"
+          ],
           "type": "Ultimate"
         }
       ]

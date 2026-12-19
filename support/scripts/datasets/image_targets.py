@@ -282,6 +282,24 @@ def extract_items(
     return targets
 
 
+def _is_default_wallpaper_skin(skin_id: Any) -> bool:
+    """True for a hero's default skin (`skin00` or Chinese `...默认`, e.g. hero 133)."""
+    if not isinstance(skin_id, str):
+        return False
+    cleaned = skin_id.strip()
+    return cleaned.lower() == "skin00" or cleaned.endswith("默认")
+
+
+def _single_positive_hero_id(raw_hero_ids: Any) -> int | None:
+    """Return the sole positive hero id (ignoring zero padding), or None for multi-hero art."""
+    if not isinstance(raw_hero_ids, list):
+        return None
+    if any(not isinstance(item, int) or isinstance(item, bool) or item < 0 for item in raw_hero_ids):
+        return None
+    positive = [item for item in raw_hero_ids if item > 0]
+    return positive[0] if len(positive) == 1 else None
+
+
 def extract_wallpapers(
     pages: Iterable[Mapping[str, Any]],
     *,
@@ -289,35 +307,37 @@ def extract_wallpapers(
 ) -> list[IconTarget]:
     """/api/heroes/{id}/wallpapers → default-skin landscape art (`heroes/wallpapers/{heroId}.webp`).
 
-    Filters out the shared multi-hero banner (`skinid == "/"` / `len(heroid) > 1`) and any
-    non-default skin (`skinid != "skin00"`). Selects the landscape image by `resolution`
-    because upstream `pictures[]` ordering is inconsistent.
+    Unwraps each record's `data` object (matching the live Rone API envelope), filters out
+    shared multi-hero banners (`skinid == "/"` / multiple non-zero `heroid` entries) and any
+    non-default skin (`skinid != "skin00"` and not ending with `"默认"`). Selects the
+    landscape image by `resolution` because upstream `pictures[]` ordering is inconsistent.
     """
     targets: list[IconTarget] = []
     seen_heroes: set[int] = set()
     for page in pages:
-        for record in _records_of(page, "/api/heroes/{id}/wallpapers"):
-            skin_id = record.get("skinid")
-            if not isinstance(skin_id, str) or skin_id.strip().lower() != "skin00":
+        for index, record in enumerate(_records_of(page, "/api/heroes/{id}/wallpapers"), start=1):
+            try:
+                data = _data_of(record, f"/api/heroes/{{id}}/wallpapers: records[{index}]")
+            except RoneError as exc:
+                LOGGER.warning("hero %s wallpaper record[%d] skipped (%s)", hero_id, index, exc)
                 continue
-            hero_ids = record.get("heroid")
-            if not isinstance(hero_ids, list) or len(hero_ids) != 1:
+            if not _is_default_wallpaper_skin(data.get("skinid")):
                 continue
-            raw_hero_id = hero_ids[0]
-            if not isinstance(raw_hero_id, int) or isinstance(raw_hero_id, bool) or raw_hero_id <= 0:
+            raw_hero_id = _single_positive_hero_id(data.get("heroid"))
+            if raw_hero_id is None:
                 continue
             if hero_id is not None and raw_hero_id != hero_id:
                 continue
             if raw_hero_id in seen_heroes:
                 continue
-            raw_url = _select_wallpaper_picture(record.get("pictures"))
+            raw_url = _select_wallpaper_picture(data.get("pictures"))
             if raw_url is None:
-                LOGGER.warning("hero %d default wallpaper (skin00) has no landscape image", raw_hero_id)
+                LOGGER.warning("hero %d default wallpaper has no landscape image", raw_hero_id)
                 continue
             try:
                 normalized_url = normalize_wallpaper_url(raw_url)
             except RoneError as exc:
-                LOGGER.warning("hero %d default wallpaper (skin00) URL skipped (%s)", raw_hero_id, exc)
+                LOGGER.warning("hero %d default wallpaper URL skipped (%s)", raw_hero_id, exc)
                 continue
             seen_heroes.add(raw_hero_id)
             targets.append(
@@ -329,7 +349,7 @@ def extract_wallpapers(
                 )
             )
     if hero_id is not None and hero_id not in seen_heroes and pages:
-        LOGGER.warning("hero %d published no default wallpaper (skin00)", hero_id)
+        LOGGER.warning("hero %d published no default wallpaper (skin00/默认)", hero_id)
     return targets
 
 

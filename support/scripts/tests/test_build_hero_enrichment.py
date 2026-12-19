@@ -282,6 +282,16 @@ class SkillsProjectionTests(unittest.TestCase):
         self.assertEqual(update["skills"][0]["skillId"], 12299)
         self.assertEqual(update["skillOrder"], [3, 1, 2])
 
+    def test_empty_upstream_skilltag_preserves_existing_tags(self) -> None:
+        payload = detail_payload()
+        for skill in payload["data"]["records"][0]["data"]["hero"]["data"]["heroskilllist"][0]["skilllist"]:
+            skill["skilltag"] = []
+        existing = [dict(skill, tags=["Buff", "AOE"] if idx == 1 else []) for idx, skill in enumerate(NOLAN_SKILLS)]
+        update = project_skills(payload, existing)
+        self.assertIsNotNone(update)
+        self.assertEqual(update["skills"][1]["tags"], ["Buff", "AOE"])
+        self.assertEqual(update["skills"][0]["tags"], [])
+
 
 class CombosProjectionTests(unittest.TestCase):
     def test_projects_titles_descriptions_and_skill_sequences(self) -> None:

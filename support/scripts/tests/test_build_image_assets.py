@@ -471,10 +471,12 @@ class WallpaperExtractionTests(unittest.TestCase):
     def _record(record_id, hero_ids, skin_id, pictures):
         return {
             "id": record_id,
-            "channel": [{"key": "wallpapers", "title": "Wallpaper"}],
-            "heroid": hero_ids,
-            "skinid": skin_id,
-            "pictures": pictures,
+            "data": {
+                "channel": [{"key": "wallpapers", "title": "Wallpaper"}],
+                "heroid": hero_ids,
+                "skinid": skin_id,
+                "pictures": pictures,
+            },
         }
 
     def test_normalize_wallpaper_url_preserves_landscape_aspect(self) -> None:
@@ -571,4 +573,46 @@ class WallpaperExtractionTests(unittest.TestCase):
 
         targets = images.collect_targets(StubSource(), ("wallpapers",))  # type: ignore[arg-type]
         self.assertEqual([t.path for t in targets], ["heroes/wallpapers/3.webp"])
+
+    def test_accepts_chinese_default_skin_label_and_zero_padded_single_hero(self) -> None:
+        url_133 = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fhirara-default.jpg"
+        url_duo = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fduo.jpg"
+        page = {
+            "data": {
+                "records": [
+                    self._record(
+                        1, [133, 112, 0, 0, 0, 0], "彼良良默认", [{"resolution": "1920x1080", "url": url_duo}],
+                    ),
+                    self._record(2, [133, 0, 0, 0, 0, 0], "彼良良默认", [{"resolution": "1920x1080", "url": url_133}]),
+                    self._record(3, [133], "壁纸1", [{"resolution": "1920x1080", "url": url_duo}]),
+                ]
+            }
+        }
+        targets = images.extract_wallpapers([page], hero_id=133)
+        self.assertEqual([t.path for t in targets], ["heroes/wallpapers/133.webp"])
+        self.assertIn("hirara-default.jpg", targets[0].source_url)
+
+    def test_skips_record_missing_data_wrapper_without_dropping_siblings(self) -> None:
+        url_ok = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fok.jpg"
+        page = {
+            "data": {
+                "records": [
+                    {"id": 1, "heroid": [5], "skinid": "skin00", "pictures": []},
+                    self._record(2, [5], "skin00", [{"resolution": "1920x1080", "url": url_ok}]),
+                ]
+            }
+        }
+        targets = images.extract_wallpapers([page], hero_id=5)
+        self.assertEqual([t.path for t in targets], ["heroes/wallpapers/5.webp"])
+
+    def test_live_source_requests_desktop_wallpapers_with_page_size_50(self) -> None:
+        calls: list[tuple[str, dict]] = []
+
+        def fake_fetch(path: str, params: dict, *, base_url: str):
+            calls.append((path, params))
+            return []
+
+        source = images.LiveSource(fetcher=fake_fetch, sleeper=lambda _: None)
+        source.hero_wallpapers(133)
+        self.assertEqual(calls, [("/api/heroes/133/wallpapers", {"device": "desktop", "size": 50})])
 

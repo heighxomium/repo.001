@@ -114,7 +114,8 @@ def project_skills(payload: Mapping[str, Any], existing_skills: Sequence[Mapping
         entry = dict(current)
         entry["skillId"] = meta["skillId"]
         entry["cdCost"] = meta["cdCost"]
-        entry["tags"] = meta["tags"]
+        if meta["tags"] or not entry.get("tags"):
+            entry["tags"] = meta["tags"]
         skills.append(entry)
     update: dict[str, Any] = {"id": hero_id, "skills": skills}
     if skill_order:

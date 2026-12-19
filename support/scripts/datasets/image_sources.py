@@ -86,7 +86,7 @@ class LiveSource:
         return self._pages(f"/api/heroes/{hero_id}")
 
     def hero_wallpapers(self, hero_id: int) -> list[Mapping[str, Any]]:
-        return self._pages(f"/api/heroes/{hero_id}/wallpapers")
+        return self._pages(f"/api/heroes/{hero_id}/wallpapers", {"device": "desktop", "size": 50})
 
     def spells(self) -> list[Mapping[str, Any]]:
         return self._pages("/api/academy/spells")

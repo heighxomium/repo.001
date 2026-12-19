@@ -136,6 +136,8 @@ internal data class PatchNotesUiState(
     val summaryBody: String,
     val warningBody: String,
     val highlights: List<String>,
+    /** First-card lead story from the [PatchHighlightKind] hierarchy; null when none ranks. */
+    val highlight: PatchHighlightModel?,
     val heroCards: List<PatchHeroCardModel>,
     val itemCards: List<PatchItemCardModel>,
     val filterBuckets: List<PatchFilterBucket>,
@@ -438,6 +440,13 @@ internal fun buildPatchNotesUiState(
         }
     }
 
+    val highlight = buildPatchHighlight(
+        tab = tab,
+        heroCards = heroCards,
+        itemCards = itemCards,
+        highlights = data.highlights
+    )
+
     return PatchNotesUiState(
         tab = tab,
         summaryKey = "$tabPrefix:summary",
@@ -445,6 +454,7 @@ internal fun buildPatchNotesUiState(
         summaryBody = data.summary,
         warningBody = data.warning,
         highlights = data.highlights,
+        highlight = highlight,
         heroCards = heroCards,
         itemCards = itemCards,
         filterBuckets = filterBuckets,

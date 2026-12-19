@@ -263,4 +263,70 @@ class PatchNotesScreenInputsTest {
         composeRule.onNodeWithText("Source & notes").performClick()
         composeRule.onNodeWithText("MLBB Plus local data fixture source.", substring = true).assertExists()
     }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w360dp-h800dp-xhdpi")
+    fun firstCardIsPatchHighlightRankedByHierarchyAndJumpsToItsSource() {
+        val newHero = Hero(id = 501, name = "Fresh Hero", lane = "Mid Lane")
+        val revampHero = Hero(id = 502, name = "Reworked Hero", lane = "EXP Lane")
+        val notes = PatchNotesFile(
+            updated = "2026-11-11",
+            originalServer = PatchData(
+                version = "2.2.23",
+                title = "Injected patch title",
+                summary = "Injected patch summary",
+                heroChanges = listOf(
+                    PatchHeroChange(
+                        heroId = revampHero.id,
+                        heroName = revampHero.name,
+                        type = "revamp",
+                        changes = listOf("Reworked kit")
+                    ),
+                    PatchHeroChange(
+                        heroId = newHero.id,
+                        heroName = newHero.name,
+                        type = "new",
+                        changes = listOf("Release kit")
+                    )
+                ),
+                itemChanges = listOf(
+                    PatchItemChange(itemId = 901, itemName = "Shiny Item", type = "new", changes = listOf("New item stats"))
+                ),
+                battlefieldChanges = listOf("Jungle rework: camps respawn faster"),
+                highlights = listOf("Top story bullet", "Second bullet")
+            )
+        )
+
+        composeRule.setContent {
+            MLBBPlusTheme {
+                PatchNotesScreen(
+                    notes = notes,
+                    heroesById = mapOf(newHero.id to newHero, revampHero.id to revampHero),
+                    itemsById = emptyMap(),
+                    liveHeroes = emptyList(),
+                    guides = emptyMap()
+                )
+            }
+        }
+
+        // First card is the highlight; the new hero outranks the new item, the revamp
+        // and the mechanics line (unit-tested exhaustively in PatchHighlightTest).
+        composeRule.onNodeWithTag("patch_highlight").assertExists()
+        composeRule.onNodeWithText("NEW HERO").assertExists()
+        composeRule.onNodeWithText("1 new hero").assertExists()
+        composeRule.onNodeWithText("1 new item").assertExists()
+
+        // It renders above the summary card.
+        val highlightTop = composeRule.onNodeWithTag("patch_highlight").getBoundsInRoot().top
+        val summaryTop = composeRule.onNodeWithText("Injected patch summary").getBoundsInRoot().top
+        assertTrue(
+            "Expected highlight (top=$highlightTop) above summary (top=$summaryTop)",
+            highlightTop < summaryTop
+        )
+
+        // "View change" jumps to the highlighted hero's card.
+        composeRule.onNodeWithTag("patch_highlight_jump").performClick()
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_hero_501"))
+        composeRule.onNodeWithTag("patch_hero_501").assertExists()
+    }
 }

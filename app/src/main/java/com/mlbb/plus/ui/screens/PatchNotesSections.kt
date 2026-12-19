@@ -338,6 +338,7 @@ internal fun PatchHeroPortrait(card: PatchHeroCardModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OverlayCoverageCard(
     shortVersion: String,
@@ -350,29 +351,35 @@ internal fun OverlayCoverageCard(
             color = MaterialTheme.colorScheme.onSurface
         )
         rows.forEach { row ->
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                if (row.laneKey != null) {
-                    LaneIcon(
-                        lane = row.laneKey,
-                        fallbackLetter = row.laneKey.take(1),
-                        modifier = Modifier.size(20.dp)
+                Row(
+                    modifier = Modifier.padding(end = AppDimens.Space8),
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (row.laneKey != null) {
+                        LaneIcon(
+                            lane = row.laneKey,
+                            fallbackLetter = row.laneKey.take(1),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.patch_coverage_row,
+                            row.role,
+                            row.typeCount,
+                            row.patch
+                        ),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = stringResource(
-                        R.string.patch_coverage_row,
-                        row.role,
-                        row.typeCount,
-                        row.patch
-                    ),
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
                 AppStatusBadge(
                     text = if (row.isOlder) {
                         stringResource(R.string.patch_status_older_than, shortVersion)

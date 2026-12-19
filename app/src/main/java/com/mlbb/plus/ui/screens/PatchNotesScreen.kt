@@ -325,10 +325,13 @@ private fun PatchNotesContent(
                 val allCollapsed = heroKeys.all { it in collapsedKeys }
                 Row(
                     modifier = contentMod,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SectionHeader(title = stringResource(R.string.patch_section_hero_changes, visibleHeroes.size))
+                    SectionHeader(
+                        title = stringResource(R.string.patch_section_hero_changes, visibleHeroes.size),
+                        modifier = Modifier.weight(1f)
+                    )
                     if (visibleHeroes.size >= 3) {
                         AppTextButton(
                             onClick = {

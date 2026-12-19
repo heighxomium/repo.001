@@ -113,6 +113,7 @@ private fun PatchNotesContent(
         listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })
     }
     var collapsedKeys by rememberSaveable(tab.id, stateSaver = collapsedSaver) { mutableStateOf(emptySet()) }
+    var footerExpanded by rememberSaveable(tab.id) { mutableStateOf(false) }
     var requestedFilterId by rememberSaveable(tab.id) { mutableStateOf(PATCH_FILTER_ALL) }
     val activeFilterId = if (state.filterBuckets.any { it.id == requestedFilterId }) requestedFilterId else PATCH_FILTER_ALL
     val activeToken = state.filterBuckets.firstOrNull { it.id == activeFilterId }?.token
@@ -462,26 +463,14 @@ private fun PatchNotesContent(
             }
         }
 
-        if (tab.kind == PatchTabDescriptor.Kind.CURRENT && data.roamGuideLink.isNotBlank()) {
-            val roamKey = "$tabPrefix:roam-guide"
-            item(key = roamKey, contentType = "card") {
-                PatchCard(
-                    title = stringResource(R.string.patch_card_roam_guide),
-                    body = data.roamGuideLink,
-                    expanded = roamKey !in collapsedKeys,
-                    onToggle = { toggleKey(roamKey) },
-                    modifier = contentMod
-                )
-            }
-        }
-
         if (state.footerLines.isNotEmpty()) {
             item(key = "$tabPrefix:footer", contentType = "footer") {
-                Text(
-                    text = state.footerLines.joinToString("\n"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = contentMod.padding(top = AppDimens.Space4)
+                PatchCard(
+                    title = stringResource(R.string.patch_card_source),
+                    body = state.footerLines.joinToString("\n"),
+                    expanded = footerExpanded,
+                    onToggle = { footerExpanded = !footerExpanded },
+                    modifier = contentMod.testTag("patch_source_card")
                 )
             }
         }

@@ -552,7 +552,7 @@
     <string name="patch_card_equipment">Equipment Changes</string>
     <string name="patch_card_meta_notes">Meta Notes</string>
     <string name="patch_card_meta_by_lane">Meta heroes by lane (%1$s)</string>
-    <string name="patch_card_roam_guide">Roam Guide</string>
+    <string name="patch_card_source">Source &amp; notes</string>
     <string name="patch_subtitle_full">Patch %1$s • %2$s • %3$s</string>
     <string name="patch_subtitle_updated">Updated %1$s • Patch %2$s</string>
     <string name="patch_subtitle_version">Patch %1$s</string>

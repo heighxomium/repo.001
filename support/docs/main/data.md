@@ -105,7 +105,7 @@ Both are read with `readAcademyJson`, which returns an empty table when the file
 
 The Original Server block is then **overlaid with the catalogue manifest** (`catalog/heroes.json`): its `patchChanges[]` ({`id`, `hero`, `type`, `detail`}) are merged into `heroChanges` by hero id (the richer entry wins, result sorted by id), and `version` (minus a `-fixed` suffix), `patchDate`, `season`, `patchName`, `source` and `equipmentPatchChanges` replace the file's values — so the card title shows the patch date, not the snapshot refresh date.
 
-The Patch screen has two tabs: **Original Server** (always) and **Advanced Server** (only while `PatchNotes.advancedServer.hasContent`; the shipped file has no `advancedServer` block, so the tab is absent). "Equipment Changes" comes from `equipmentPatchChanges`; "Meta heroes by lane" from live heroes with `isMeta`; "Overlay guide coverage" counts guide types per lane; "Roam Guide" prints `roamGuideLink`.
+The Patch screen has two tabs: **Original Server** (always) and **Advanced Server** (only while `PatchNotes.advancedServer.hasContent`; the shipped file has no `advancedServer` block, so the tab is absent). "Equipment Changes" comes from `equipmentPatchChanges`; "Meta heroes by lane" from live heroes with `isMeta`; "Overlay guide coverage" counts guide types per lane; `source` and `previousPatch` sit inside the collapsible "Source & notes" card at the bottom (collapsed by default). `roamGuideLink` is still parsed from JSON for backward compatibility but is no longer rendered as a card.
 
 ## 7. Guides (Home panel and overlay)
 

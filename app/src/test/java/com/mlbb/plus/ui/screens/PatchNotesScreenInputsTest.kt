@@ -228,4 +228,39 @@ class PatchNotesScreenInputsTest {
         composeRule.onNodeWithText("Unknown Future Hero").assertExists()
         composeRule.onNodeWithTag("patch_hero_999_inspect").assertDoesNotExist()
     }
+
+    @Test
+    fun roamGuideCardIsRemovedAndSourceFooterIsCollapsedByDefault() {
+        val notes = PatchNotesFile(
+            updated = "2026-11-11",
+            originalServer = PatchData(
+                version = "2.2.23",
+                roamGuideLink = "See roam_guide.json for updated routes.",
+                source = "MLBB Plus local data fixture source.",
+                previousPatch = "2.2.16a"
+            )
+        )
+
+        composeRule.setContent {
+            MLBBPlusTheme {
+                PatchNotesScreen(
+                    notes = notes,
+                    heroesById = emptyMap(),
+                    itemsById = emptyMap(),
+                    liveHeroes = emptyList(),
+                    guides = emptyMap()
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Roam Guide").assertDoesNotExist()
+        composeRule.onNodeWithText("See roam_guide.json for updated routes.").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("patch_notes_list").performScrollToNode(hasTestTag("patch_source_card"))
+        composeRule.onNodeWithText("Source & notes").assertExists()
+        composeRule.onNodeWithText("MLBB Plus local data fixture source.", substring = true).assertDoesNotExist()
+
+        composeRule.onNodeWithText("Source & notes").performClick()
+        composeRule.onNodeWithText("MLBB Plus local data fixture source.", substring = true).assertExists()
+    }
 }

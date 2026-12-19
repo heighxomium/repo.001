@@ -191,26 +191,66 @@ jobs:
       - name: Build hero rankings (all ranks, 7 days)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m support.scripts.datasets.build_hero_rankings
+        run: |
+          set -o pipefail
+          if python3 -m support.scripts.datasets.build_hero_rankings 2>&1 | tee "$RUNNER_TEMP/step.log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          tail -n 20 "$RUNNER_TEMP/step.log" | python3 -c 'import sys; msg = " | ".join(l.strip() for l in sys.stdin if l.strip()).replace("%","%25").replace("\r","%0D")[:1500]; print("::error title=build_hero_rankings failed::" + msg)'
+          exit "$status"
 
       - name: Enrich skills, combos, matchups and trends (per-hero Rone pass)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m support.scripts.datasets.build_hero_enrichment
+        run: |
+          set -o pipefail
+          if python3 -m support.scripts.datasets.build_hero_enrichment 2>&1 | tee "$RUNNER_TEMP/step.log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          tail -n 20 "$RUNNER_TEMP/step.log" | python3 -c 'import sys; msg = " | ".join(l.strip() for l in sys.stdin if l.strip()).replace("%","%25").replace("\r","%0D")[:1500]; print("::error title=build_hero_enrichment failed::" + msg)'
+          exit "$status"
 
       - name: Build Academy datasets (reference tables, equipment, per-hero builds)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m support.scripts.datasets.build_academy_assets
+        run: |
+          set -o pipefail
+          if python3 -m support.scripts.datasets.build_academy_assets 2>&1 | tee "$RUNNER_TEMP/step.log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          tail -n 20 "$RUNNER_TEMP/step.log" | python3 -c 'import sys; msg = " | ".join(l.strip() for l in sys.stdin if l.strip()).replace("%","%25").replace("\r","%0D")[:1500]; print("::error title=build_academy_assets failed::" + msg)'
+          exit "$status"
 
       - name: Build image datasets (icons & default hero wallpapers)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
-        run: python3 -m support.scripts.datasets.build_image_assets
+        run: |
+          set -o pipefail
+          if python3 -m support.scripts.datasets.build_image_assets 2>&1 | tee "$RUNNER_TEMP/step.log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          tail -n 20 "$RUNNER_TEMP/step.log" | python3 -c 'import sys; msg = " | ".join(l.strip() for l in sys.stdin if l.strip()).replace("%","%25").replace("\r","%0D")[:1500]; print("::error title=build_image_assets failed::" + msg)'
+          exit "$status"
 
       - name: Validate bundled assets (after build)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
-        run: python3 -m support.scripts.validation.validate_assets
+        run: |
+          set -o pipefail
+          if python3 -m support.scripts.validation.validate_assets 2>&1 | tee "$RUNNER_TEMP/validate.log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          (grep -E '^FAIL:|failure\(s\)' "$RUNNER_TEMP/validate.log" || tail -n 20 "$RUNNER_TEMP/validate.log") | head -n 20 | python3 -c 'import sys; msg = " | ".join(l.strip() for l in sys.stdin if l.strip()).replace("%","%25").replace("\r","%0D")[:1500]; print("::error title=validate_assets failed::" + msg)'
+          exit "$status"
 
       # The datasets just changed, so the manifest that describes them did too. Regenerate it
       # here, in the stage that owns asset writes, and commit it with them: `build`

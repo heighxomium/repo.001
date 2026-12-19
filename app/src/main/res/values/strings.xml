@@ -455,6 +455,8 @@
     <string name="account_error_confirm_link_unavailable">The email address was confirmed, but the session could not be started. Sign in with your password.</string>
     <string name="account_error_delete_unavailable">The account was not deleted. Nothing was removed. Check your connection and try again.</string>
     <string name="account_error_delete_unauthorized">The session is no longer valid, so the account was not deleted. Sign in again and retry.</string>
+    <string name="access_continue">Continue</string>
+    <string name="access_back_to_email">Change email</string>
     <string name="access_forgot_password">Forgot password?</string>
     <string name="access_welcome_title">Welcome back!</string>
     <string name="access_welcome_subtitle">Glad to see you again — sign in to load the game datasets.</string>

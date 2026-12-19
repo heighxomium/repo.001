@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.state.DatasetAccessUiState
@@ -67,14 +68,22 @@ class GoogleSignInGateTest {
     @Test
     fun googleIsOfferedBesideThePasswordFormRatherThanInsteadOfIt() {
         setGate(signedOut)
-        // The existing form is untouched: this is the guarantee that the hybrid policy holds.
+        // Step 1 shows the email box and Continue beside the Google button.
         composeRule.onNodeWithTag(AccessGateTags.EMAIL).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.CONTINUE).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag(AccessGateTags.GOOGLE_SIGN_IN).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag(AccessGateTags.PASSWORD).assertDoesNotExist()
+
+        // Entering an email and continuing reveals the password step on the same card.
+        composeRule.onNodeWithTag(AccessGateTags.EMAIL).performScrollTo().performTextInput("player@example.test")
+        composeRule.onNodeWithTag(AccessGateTags.CONTINUE).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(AccessGateTags.ENTERED_EMAIL).assertExists()
+        composeRule.onNodeWithTag(AccessGateTags.BACK_TO_EMAIL).assertExists()
         composeRule.onNodeWithTag(AccessGateTags.PASSWORD).assertExists()
         composeRule.onNodeWithTag(AccessGateTags.SUBMIT).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag(AccessGateTags.SIGN_UP).assertExists()
         composeRule.onNodeWithTag(AccessGateTags.FORGOT).assertExists()
-        // And the second path is on the same card, in the same reachable flow.
-        composeRule.onNodeWithTag(AccessGateTags.GOOGLE_SIGN_IN).performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -595,5 +595,11 @@
     <string name="patch_impact_heading">Impact</string>
     <string name="heroes_filter_tier">TIER</string>
     <string name="heroes_filter_lane">LANE</string>
+    <string name="heroes_filter_type">TYPE</string>
+    <string name="heroes_filter_all_types">All Types</string>
+    <plurals name="heroes_filter_active_count">
+        <item quantity="one">Filter heroes (%1$d active)</item>
+        <item quantity="other">Filter heroes (%1$d active)</item>
+    </plurals>
 
 </resources>

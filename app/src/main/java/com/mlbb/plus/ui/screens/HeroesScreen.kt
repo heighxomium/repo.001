@@ -1,7 +1,7 @@
 package com.mlbb.plus.ui.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,18 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +29,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppSearchBar
@@ -44,16 +45,12 @@ import com.mlbb.plus.ui.components.ExplorerClearFiltersButton
 import com.mlbb.plus.ui.components.ExplorerLayoutToggleButton
 import com.mlbb.plus.ui.components.ExplorerSortMenu
 import com.mlbb.plus.ui.components.ExplorerToolbar
-import com.mlbb.plus.ui.components.appAssistChipBorder
-import com.mlbb.plus.ui.components.appFilterChipBorder
-import com.mlbb.plus.ui.components.appFilterChipColors
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.TierBand
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-import java.util.Locale
 
 private enum class HeroSort(@StringRes val labelRes: Int) {
     RECOMMENDED(R.string.hero_sort_recommended),
@@ -149,8 +146,8 @@ fun HeroesScreen(
 
     val hasFilters = query.isNotBlank() || selectedRole != "All" || selectedLane != "All" ||
         selectedTier != "All" || sort != HeroSort.RECOMMENDED
-    // Tier and lane live behind the Filters sheet; the chip shows how many of them are active.
-    val secondaryFilterCount = listOf(selectedTier, selectedLane).count { it != "All" }
+    // Tier, lane, and type all live behind the filter button inside the search bar.
+    val activeFilterCount = listOf(selectedTier, selectedLane, selectedRole).count { it != "All" }
 
     fun clearFilters() {
         query = ""
@@ -187,66 +184,63 @@ fun HeroesScreen(
                 .padding(horizontal = AppDimens.Space16, vertical = AppDimens.Space12),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space8)
         ) {
+            val filterDescription = if (activeFilterCount > 0) {
+                pluralStringResource(R.plurals.heroes_filter_active_count, activeFilterCount, activeFilterCount)
+            } else {
+                stringResource(R.string.heroes_filter_title)
+            }
             AppSearchBar(
                 query = query,
                 onQueryChange = { query = it },
                 placeholderRes = R.string.search_heroes_hint,
-                modifier = Modifier.testTag("heroes_search_input")
-            )
-
-            // One scrolling row: the Filters chip (tier + lane, in a bottom sheet) leads the role chips,
-            // so the filters take one row instead of three.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AssistChip(
-                    onClick = { filtersSheetVisible = true },
-                    shape = CircleShape,
-                    label = {
-                        Text(
-                            text = if (secondaryFilterCount > 0) "Filters • $secondaryFilterCount" else "Filters",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
-                        )
-                    },
-                    leadingIcon = {
-                        AppIcon(
-                            icon = AppIcons.Sliders,
-                            contentDescription = null,
-                            tint = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            size = AppDimens.IconSizeSmall
-                        )
-                    },
-                    modifier = Modifier
-                        .heightIn(min = AppDimens.TouchTargetMin)
-                        .testTag("heroes_filters_chip"),
-                    colors = AssistChipDefaults.assistChipColors(
-                        containerColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainer,
-                        labelColor = if (secondaryFilterCount > 0) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurface
-                    ),
-                    border = appAssistChipBorder(active = secondaryFilterCount > 0)
-                )
-                roles.forEach { role ->
-                    val selected = selectedRole == role
-                    FilterChip(
-                        selected = selected,
-                        onClick = { selectedRole = role },
-                        shape = CircleShape,
-                        label = { Text(role, style = MaterialTheme.typography.labelMedium) },
+                modifier = Modifier.testTag("heroes_search_input"),
+                trailingContent = {
+                    Box(
                         modifier = Modifier
+                            .padding(end = AppDimens.Space4)
                             .heightIn(min = AppDimens.TouchTargetMin)
-                            .testTag("hero_role_chip_${role.lowercase(Locale.ROOT)}"),
-                        colors = appFilterChipColors(),
-                        border = appFilterChipBorder(selected)
-                    )
+                            .widthIn(min = AppDimens.TouchTargetMin)
+                            .clip(CircleShape)
+                            .clickable(onClick = { filtersSheetVisible = true })
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = filterDescription
+                            }
+                            .testTag("heroes_filters_chip"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = AppDimens.Space8),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                        ) {
+                            AppIcon(
+                                icon = AppIcons.Sliders,
+                                contentDescription = null,
+                                tint = if (activeFilterCount > 0) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                size = AppDimens.IconSizeSmall
+                            )
+                            if (activeFilterCount > 0) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = activeFilterCount.toString(),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(
+                                            horizontal = AppDimens.Space6,
+                                            vertical = AppDimens.Space2
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
-            }
+            )
 
             ExplorerToolbar(
                 resultCount = pluralStringResource(
@@ -301,10 +295,14 @@ fun HeroesScreen(
                     lanes = lanes,
                     selectedLane = selectedLane,
                     onLaneSelected = { selectedLane = it },
+                    roles = roles,
+                    selectedRole = selectedRole,
+                    onRoleSelected = { selectedRole = it },
                     resultCount = filtered.size,
                     onClear = {
                         selectedTier = "All"
                         selectedLane = "All"
+                        selectedRole = "All"
                     },
                     onDismiss = { filtersSheetVisible = false }
                 )

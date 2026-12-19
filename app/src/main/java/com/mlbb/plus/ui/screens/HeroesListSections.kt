@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -250,7 +252,8 @@ internal fun HeroGridTile(hero: Hero, onClick: () -> Unit) {
 }
 
 /**
- * Tier and lane filters in one Material 3 bottom sheet, so the list keeps a single chip row.
+ * Tier, lane, and type filters in one Material 3 bottom sheet, opened from the button inside
+ * the Heroes search bar so the list keeps maximum vertical space.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -262,6 +265,9 @@ internal fun HeroFiltersSheet(
     lanes: List<String>,
     selectedLane: String,
     onLaneSelected: (String) -> Unit,
+    roles: List<String>,
+    selectedRole: String,
+    onRoleSelected: (String) -> Unit,
     resultCount: Int,
     onClear: () -> Unit,
     onDismiss: () -> Unit
@@ -274,6 +280,7 @@ internal fun HeroFiltersSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = AppDimens.Space20)
                 .padding(bottom = AppDimens.Space24),
             verticalArrangement = Arrangement.spacedBy(AppDimens.Space16)
@@ -316,6 +323,15 @@ internal fun HeroFiltersSheet(
                 onSelect = onLaneSelected,
                 textFor = { lane -> if (lane == "All") "All Lanes" else lane },
                 tagFor = { lane -> "hero_lane_chip_${lane.lowercase(Locale.ROOT).replace(' ', '_')}" }
+            )
+            val allTypesLabel = stringResource(R.string.heroes_filter_all_types)
+            FilterChipGroup(
+                title = stringResource(R.string.heroes_filter_type),
+                options = roles,
+                selected = selectedRole,
+                onSelect = onRoleSelected,
+                textFor = { role -> if (role == "All") allTypesLabel else role },
+                tagFor = { role -> "hero_role_chip_${role.lowercase(Locale.ROOT)}" }
             )
 
             AppButton(

@@ -49,7 +49,8 @@ fun AppSearchBar(
     modifier: Modifier = Modifier,
     placeholderRes: Int = R.string.search_hint,
     leadingIcon: ImageVector = AppIcons.MagnifyingGlass,
-    onClear: (() -> Unit)? = null
+    onClear: (() -> Unit)? = null,
+    trailingContent: (@Composable RowScope.() -> Unit)? = null
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     OutlinedTextField(
@@ -73,16 +74,23 @@ fun AppSearchBar(
                 size = AppDimens.IconSizeSmall
             )
         },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
-                    AppIcon(
-                        AppIcons.Xmark,
-                        contentDescription = stringResource(R.string.action_clear_search),
-                        size = AppDimens.IconSizeSmall
-                    )
+        trailingIcon = if (query.isNotEmpty() || trailingContent != null) {
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { onQueryChange(""); onClear?.invoke() }) {
+                            AppIcon(
+                                AppIcons.Xmark,
+                                contentDescription = stringResource(R.string.action_clear_search),
+                                size = AppDimens.IconSizeSmall
+                            )
+                        }
+                    }
+                    trailingContent?.invoke(this)
                 }
             }
+        } else {
+            null
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

@@ -1,6 +1,6 @@
 # GitHub Actions Secrets
 
-Configure under **Settings → Secrets and variables → Actions**. Never commit secret values.
+Configure under **Settings → Secrets and variables → Actions**. Never commit secret values. Only the secrets the workflows require to run are listed here; optional, automatic, and retired entries are omitted.
 
 > **Scope rule:** `release.yml` → `build` and `supabase.yml` → `publish`, `cleanup-test`, and `retention` all use **`environment: private-dataset-publish`** (reads environment secrets + repository fallback). Non-environment `supabase.yml` jobs read **Repository** secrets only.
 
@@ -12,7 +12,8 @@ Configure under **Settings → Secrets and variables → Actions**. Never commit
 | `STORE_PASSWORD` | With keystore | Repository | `release.yml` → `build` | Release keystore password |
 | `KEY_ALIAS` | With keystore | Repository | `release.yml` → `build` | Signing key alias inside the keystore |
 | `KEY_PASSWORD` | With keystore | Repository | `release.yml` → `build` | Password for `KEY_ALIAS` |
-| `EXPECTED_CERT_SHA256` | Optional | Repository | `release.yml` → `build` | Installed cert SHA-256 pin (defaults to upload key; set for Play App Signing) |
+
+Optional: `EXPECTED_CERT_SHA256` — installed-cert SHA-256 pin; defaults to the upload key, set it for Play App Signing.
 
 ## Supabase & test accounts
 
@@ -23,13 +24,5 @@ Configure under **Settings → Secrets and variables → Actions**. Never commit
 | `SUPABASE_PUBLISHABLE_KEY` | For live probes / publish | Repository *(or env for `publish`)* | `supabase.yml` → `publisher-probe`, `publish` | Client-facing publishable key |
 | `TEST_PASSWORD` | For live probes / publish | Repository *(or env for `publish`)* | `supabase.yml` → `access-test`, `publish` | Shared password for approved and unapproved test accounts |
 | `TEST_UNAPPROVED_EMAIL` | For `publish` | `private-dataset-publish` *(or Repository)* | `supabase.yml` → `publish` | Unapproved account email for strict delivery sweep |
-
-## Not manual secrets
-
-| Name | Type | Status | Purpose |
-| --- | --- | --- | --- |
-| `DATASET_APPROVED_EMAIL` | Actions variable | Optional | Overrides approved test email in `supabase.yml` → `publish` (defaults to `ph.server@pm.me`) |
-| `github.token` | Built-in token | Automatic | Publishes the GitHub Release in `release.yml` → `build` |
-| `CDN_SYNC_TOKEN` | Secret | Retired | Unused by current workflows |
 
 Links: [setup.md §3](../../support/docs/main/setup.md#3-signing-and-the-signer-pin) · [pipeline.md](../../support/docs/main/pipeline.md)

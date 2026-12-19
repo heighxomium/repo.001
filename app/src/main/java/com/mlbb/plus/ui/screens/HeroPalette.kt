@@ -1,15 +1,11 @@
 package com.mlbb.plus.ui.screens
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
-import coil3.ImageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
 import com.mlbb.plus.ui.model.heroWallpaperPath
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -47,27 +43,24 @@ internal fun dominantArgb(pixels: IntArray): Int? {
 private val paletteCache = ConcurrentHashMap<Int, Int>()
 
 /**
- * Dominant wallpaper color for [heroId], decoded off the main thread through Coil and
- * cached per hero id. Null when the wallpaper is missing or fails to decode, so callers
- * keep their theme fallback (graceful degradation, Batch 9 guardrail).
+ * Dominant wallpaper color for [heroId], decoded off the main thread from the bundled
+ * asset with a bounded sample size, and cached per hero id. Null when the wallpaper is
+ * missing or fails to decode, so callers keep their theme fallback (graceful degradation).
  */
 internal suspend fun loadHeroPalette(context: Context, heroId: Int): Int? {
     paletteCache[heroId]?.let { return it }
     val path = heroWallpaperPath(heroId) ?: return null
     val bitmap = withContext(Dispatchers.IO) {
         runCatching {
-            val loader = ImageLoader.Builder(context.applicationContext).build()
-            val request = ImageRequest.Builder(context)
-                .data("file:///android_asset/$path")
-                .allowHardware(false)
-                .build()
-            val result = loader.execute(request)
-            ((result as? SuccessResult)?.image as? BitmapDrawable)?.bitmap
+            val options = BitmapFactory.Options().apply { inSampleSize = 8 }
+            context.assets.open(path).use { stream -> BitmapFactory.decodeStream(stream, null, options) }
         }.getOrNull()
     } ?: return null
-    val sampled = Bitmap.createScaledBitmap(bitmap, 32, 32, true)
-    val pixels = IntArray(32 * 32)
-    sampled.getPixels(pixels, 0, 32, 0, 0, 32, 32)
+    val width = bitmap.width
+    val height = bitmap.height
+    val pixels = IntArray(width * height)
+    bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+    bitmap.recycle()
     val color = dominantArgb(pixels) ?: return null
     paletteCache[heroId] = color
     return color

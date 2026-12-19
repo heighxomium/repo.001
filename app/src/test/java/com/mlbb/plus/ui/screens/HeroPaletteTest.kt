@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Pure JVM tests for [dominantArgb]; the Coil loader itself needs a device and is CI/device-checked. */
+/** Pure JVM tests for [dominantArgb]; the asset decoder itself needs a device and is CI/device-checked. */
 class HeroPaletteTest {
 
     private fun argb(a: Int, r: Int, g: Int, b: Int): Int =

@@ -91,20 +91,12 @@ LANES: tuple[dict[str, str], ...] = (
         "status": "deferred",
         "where": "app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt",
     },
-    {
-        "id": "native",
-        "tool": "O-MVLL / dProtect",
-        "stage": "native build",
-        "status": "not-applicable",
-        "where": "no C/C++ sources yet; guidance in support/docs/main/hardening.md",
-    },
 )
 
 STATUS_LABELS = {
     "applied": "Applied",
     "optional": "Optional",
     "deferred": "Deferred",
-    "not-applicable": "Not applicable",
 }
 
 # The native sentinel is part of the launch gate (support/docs/main/hardening.md §5): a release

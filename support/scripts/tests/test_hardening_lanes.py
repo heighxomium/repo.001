@@ -69,7 +69,7 @@ class LaneRegistryTests(unittest.TestCase):
         ids = [lane["id"] for lane in hardening.LANES]
         self.assertEqual(len(ids), len(set(ids)), "lane ids must be unique")
         self.assertEqual(
-            ids, ["r8", "andresguard", "obfuscapk", "rootbeer", "rasp", "play-integrity", "native"]
+            ids, ["r8", "andresguard", "obfuscapk", "rootbeer", "rasp", "play-integrity"]
         )
 
     def test_lane_fields_are_valid(self):

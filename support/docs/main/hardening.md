@@ -11,7 +11,6 @@ What stands between a shipped MLBB Plus APK and the commonest attack on a fan ap
 | Applied | enabled by the committed build and shipped in every release |
 | Optional | not declared in the build; see §5 for why it is not, and what to do if a release ever needs it |
 | Deferred | deliberately not implemented; prerequisites are recorded here |
-| Not applicable | pointless for this codebase in its current shape |
 
 | Lane | Tool | Stage | Status | Reference |
 |---|---|---|---|---|
@@ -21,9 +20,8 @@ What stands between a shipped MLBB Plus APK and the commonest attack on a fan ap
 | `rootbeer` | RootBeer | runtime | Applied | `app/src/main/java/com/mlbb/plus/security/RootDetector.kt` |
 | `rasp` | In-app RASP checks | runtime | Applied | `app/src/main/java/com/mlbb/plus/security/IntegritySignals.kt`, `app/src/main/cpp/sentinel.cpp` |
 | `play-integrity` | Play Integrity API | server | Deferred | `app/src/main/java/com/mlbb/plus/security/PlayIntegrity.kt`, prerequisites in §6 |
-| `native` | O-MVLL / dProtect | native build | Not applicable | `app/src/main/cpp/sentinel.cpp` is too small to obfuscate — §5 |
 
-Settings shows the three lanes a tester can read off a device — **Play Integrity API** (deferred), **Native .so obfuscation (O-MVLL / dProtect)** (not applicable) and **Resource & asset names** (optional, nothing declared in the build) — next to the live verdicts for signer, root indicators and RASP signals.
+Settings shows the two lanes a tester can read off a device — **Play Integrity API** (deferred) and **Resource & asset names** (optional, nothing declared in the build) — next to the live verdicts for signer, root indicators and RASP signals.
 
 ## 1. R8 / ProGuard — applied
 
@@ -101,7 +99,7 @@ Limits: the sentinel is code inside the APK. Someone who patches `classes.dex` n
 
 ## 5. Resource and native obfuscation — not in the build
 
-AndResGuard (resource renaming), Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector), and O-MVLL / dProtect are **not declared anywhere in the build**. Nothing in this section is required for a release.
+AndResGuard (resource renaming) and Obfuscapk and its maintained alternatives (LSParanoid, DexCfgObfuscator, XopProtector) are **not declared anywhere in the build**. Nothing in this section is required for a release.
 
 **Should a packer be added? No.** It buys a few hours of an attacker's time, costs a second mapping to maintain, breaks `.aab` delivery, and XOP defaults to killing rooted devices — which contradicts the report-don't-punish design of §2/§3. What a packer cannot do is hide a dataset that ships inside the APK. The account gate decides whether the *running app* shows the data ([`overview.md` §5.4](overview.md#54-access-decides-whether-the-data-is-shown)), but the bytes are on the device and a rebuild can ignore the gate; only not shipping the data would make it private.
 

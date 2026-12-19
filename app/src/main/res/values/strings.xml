@@ -160,9 +160,6 @@
     <string name="security_lane_play_integrity_title">Play Integrity API</string>
     <string name="security_lane_play_integrity_status">DEFERRED</string>
     <string name="security_lane_play_integrity_detail">Needs a Play-distributed install and a backend verdict check. Not applicable until MLBB Plus is on Play, so no client-only stand-in ships.</string>
-    <string name="security_lane_so_obfuscation_title">Native .so obfuscation (O-MVLL / dProtect)</string>
-    <string name="security_lane_so_obfuscation_status">NOT APPLICABLE</string>
-    <string name="security_lane_so_obfuscation_detail">The one native source (the integrity sentinel) is a small parser whose value is where it runs, not how unreadable it is. Worth revisiting if real logic moves into C/C++.</string>
     <string name="security_lane_resource_names_title">Resource &amp; asset names</string>
     <string name="security_lane_resource_names_status">EXTERNAL</string>
     <string name="security_lane_resource_names_detail">R8 renames code and strips resources in release builds. AndResGuard and Obfuscapk run as opt-in post-build steps; see support/docs/main/hardening.md.</string>

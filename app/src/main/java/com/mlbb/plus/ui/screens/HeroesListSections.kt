@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
 import com.mlbb.plus.ui.components.AppButton
-import com.mlbb.plus.ui.components.AppCard
 import com.mlbb.plus.ui.components.AppMetricPill
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.SectionLabel
@@ -102,80 +103,97 @@ internal fun trendPoints(hero: Hero): Float? {
 
 @Composable
 internal fun HeroListRow(hero: Hero, onClick: () -> Unit) {
-    AppCard(
+    val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
+    Card(
         onClick = onClick,
-        contentPadding = PaddingValues(AppDimens.Space12)
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { role = Role.Button },
+        shape = AppShapes.CardLarge,
+        colors = CardDefaults.cardColors(containerColor = surfaceColor),
+        border = appHairlineBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
-        ) {
-            Surface(
-                modifier = Modifier.size(56.dp),
-                shape = AppShapes.Card,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = appHairlineBorder()
+        Box(modifier = Modifier.fillMaxWidth()) {
+            HeroWallpaperBackdrop(
+                hero = hero,
+                modifier = Modifier.matchParentSize(),
+                fadeBottom = false,
+                surfaceColor = surfaceColor
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(AppDimens.Space12),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Space12)
             ) {
-                AssetImage(
-                    hero = hero,
+                Surface(
                     modifier = Modifier.size(56.dp),
-                    contentScale = ContentScale.Crop,
-                    contentDescription = hero.name
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                    shape = AppShapes.Card,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = appHairlineBorder()
                 ) {
-                    Text(
-                        text = hero.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                    AssetImage(
+                        hero = hero,
+                        modifier = Modifier.size(56.dp),
+                        contentScale = ContentScale.Crop,
+                        contentDescription = hero.name
                     )
-                    HeroTierBadge(tier = hero.tierValue)
-                    if (hero.hasTrackedData && hero.compositeRank > 0) {
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Space4)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8)
+                    ) {
                         Text(
-                            text = "#${hero.compositeRank}",
+                            text = hero.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        HeroTierBadge(tier = hero.tierValue)
+                        if (hero.hasTrackedData && hero.compositeRank > 0) {
+                            Text(
+                                text = "#${hero.compositeRank}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    Text(
+                        text = (listOfNotNull(hero.displayRole.takeIf { it.isNotBlank() }) +
+                            (hero.academyLanes.ifEmpty { hero.lanes.ifEmpty { listOf(hero.lane) } }))
+                            .joinToString(" • "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (hero.hasLiveStats) {
+                        MeterRow(
+                            label = stringResource(R.string.rate_label_win),
+                            fraction = hero.winRate,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.hero_card_pick_ban,
+                                percentText(hero.pickRate),
+                                percentText(hero.banRate)
+                            ) +
+                                if (hero.lowSample) stringResource(R.string.hero_card_low_sample_suffix) else "",
                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
-                Text(
-                    text = (listOfNotNull(hero.displayRole.takeIf { it.isNotBlank() }) +
-                        (hero.academyLanes.ifEmpty { hero.lanes.ifEmpty { listOf(hero.lane) } }))
-                        .joinToString(" • "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (hero.hasLiveStats) {
-                    MeterRow(
-                        label = stringResource(R.string.rate_label_win),
-                        fraction = hero.winRate,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.hero_card_pick_ban,
-                            percentText(hero.pickRate),
-                            percentText(hero.banRate)
-                        ) +
-                            if (hero.lowSample) stringResource(R.string.hero_card_low_sample_suffix) else "",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }

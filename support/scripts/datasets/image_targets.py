@@ -15,6 +15,8 @@ from .image_config import (
     FAMILY_EDGE_PX,
     LOGGER,
     PROXY_HOSTS,
+    WALLPAPER_QUALITY,
+    WALLPAPER_WIDTH_PX,
     IconTarget,
 )
 from .image_sources import CapturedSource, LiveSource
@@ -71,6 +73,63 @@ def normalize_icon_url(value: str, edge_px: int) -> str:
     ]
     query.extend([("w", str(edge)), ("h", str(edge)), ("fit", "cover"), ("output", "webp")])
     return urlunparse(parsed._replace(query=urlencode(query)))
+
+
+def normalize_wallpaper_url(
+    value: str,
+    width_px: int = WALLPAPER_WIDTH_PX,
+    quality: int = WALLPAPER_QUALITY,
+) -> str:
+    """Pin wsrv.nl proxy URLs to a landscape-preserving WebP (no square crop)."""
+    url = validated_image_url(value)
+    parsed = urlparse(url)
+    if parsed.hostname not in PROXY_HOSTS:
+        return url
+    width = positive_int(width_px, "wallpaper width")
+    q = positive_int(quality, "wallpaper quality")
+    query = [
+        (key, val)
+        for key, val in parse_qsl(parsed.query, keep_blank_values=True)
+        if key not in {"w", "h", "fit", "output", "q"}
+    ]
+    query.extend([("w", str(width)), ("output", "webp"), ("q", str(q))])
+    return urlunparse(parsed._replace(query=urlencode(query)))
+
+
+_PREFERRED_WALLPAPER_RESOLUTIONS = ("1920x1080", "2560x1440")
+
+
+def _parse_resolution(value: Any) -> tuple[int, int] | None:
+    if not isinstance(value, str):
+        return None
+    parts = value.lower().strip().split("x")
+    if len(parts) != 2 or not all(p.isdigit() for p in parts):
+        return None
+    width, height = int(parts[0]), int(parts[1])
+    return (width, height) if width > 0 and height > 0 else None
+
+
+def _select_wallpaper_picture(pictures: Any) -> str | None:
+    """Pick a landscape wallpaper URL by `resolution`, never array order."""
+    if not isinstance(pictures, list):
+        return None
+    candidates: list[tuple[str, tuple[int, int] | None, str]] = []
+    for entry in pictures:
+        if not isinstance(entry, dict):
+            continue
+        raw_url = _icon_url(entry.get("url"))
+        if raw_url is None:
+            continue
+        raw_res = str(entry.get("resolution") or "").lower().strip()
+        candidates.append((raw_res, _parse_resolution(raw_res), raw_url))
+    for preferred in _PREFERRED_WALLPAPER_RESOLUTIONS:
+        for res_key, _, raw_url in candidates:
+            if res_key == preferred:
+                return raw_url
+    for _, dims, raw_url in candidates:
+        if dims is not None and dims[0] > dims[1]:
+            return raw_url
+    return None
 
 
 def _icon_url(value: Any) -> str | None:
@@ -223,6 +282,52 @@ def extract_items(
     return targets
 
 
+def extract_wallpapers(
+    pages: Iterable[Mapping[str, Any]],
+    *,
+    hero_id: int | None = None,
+) -> list[IconTarget]:
+    """/api/heroes/{id}/wallpapers → default-skin landscape art (`heroes/wallpapers/{heroId}.webp`).
+
+    Filters out the shared multi-hero banner (`skinid == "/"` / `len(heroid) > 1`) and any
+    non-default skin (`skinid != "skin00"`). Selects the landscape image by `resolution`
+    because upstream `pictures[]` ordering is inconsistent.
+    """
+    targets: list[IconTarget] = []
+    seen_heroes: set[int] = set()
+    for page in pages:
+        for record in _records_of(page, "/api/heroes/{id}/wallpapers"):
+            skin_id = record.get("skinid")
+            if not isinstance(skin_id, str) or skin_id.strip().lower() != "skin00":
+                continue
+            hero_ids = record.get("heroid")
+            if not isinstance(hero_ids, list) or len(hero_ids) != 1:
+                continue
+            raw_hero_id = hero_ids[0]
+            if not isinstance(raw_hero_id, int) or isinstance(raw_hero_id, bool) or raw_hero_id <= 0:
+                continue
+            if hero_id is not None and raw_hero_id != hero_id:
+                continue
+            if raw_hero_id in seen_heroes:
+                continue
+            raw_url = _select_wallpaper_picture(record.get("pictures"))
+            if raw_url is None:
+                LOGGER.warning("hero %d default wallpaper (skin00) has no landscape image", raw_hero_id)
+                continue
+            seen_heroes.add(raw_hero_id)
+            targets.append(
+                IconTarget(
+                    family="wallpapers",
+                    key=raw_hero_id,
+                    path=f"{FAMILY_DIRS['wallpapers']}/{raw_hero_id}.webp",
+                    source_url=normalize_wallpaper_url(raw_url),
+                )
+            )
+    if hero_id is not None and hero_id not in seen_heroes and pages:
+        LOGGER.warning("hero %d published no default wallpaper (skin00)", hero_id)
+    return targets
+
+
 _EXTRACTORS: dict[str, Callable[[Iterable[Mapping[str, Any]]], list[IconTarget]]] = {
     "skills": extract_skills,
     "spells": extract_spells,
@@ -257,13 +362,34 @@ def collect_targets(
         "emblems": "roles",
         "equipment": "equipment",
         "items": "equipment",
+        "wallpapers": "wallpapers",
     }
+    hero_id_cache: list[int] | None = None
+
+    def get_hero_ids() -> list[int]:
+        nonlocal hero_id_cache
+        if hero_id_cache is None:
+            hero_id_cache = source.hero_ids()
+        return hero_id_cache
+
+    def fetch_wallpapers() -> list[IconTarget]:
+        results: list[IconTarget] = []
+        for hid in get_hero_ids():
+            try:
+                pages = source.hero_wallpapers(hid)
+            except RoneError as exc:
+                LOGGER.warning("hero %d wallpapers skipped (%s)", hid, exc)
+                continue
+            if pages:
+                results.extend(extract_wallpapers(pages, hero_id=hid))
+        return results
+
     fetches: dict[str, Callable[[], list[Mapping[str, Any]]]] = {
-        "heroes": lambda: [page for hero_id in source.hero_ids() for page in source.hero_detail(hero_id)],
-        "spells": source.spells,
-        "emblems": source.emblems,
-        "roles": source.roles,
-        "equipment": source.equipment,
+        "heroes": lambda: [page for hero_id in get_hero_ids() for page in source.hero_detail(hero_id)],
+        "spells": lambda: source.spells(),
+        "emblems": lambda: source.emblems(),
+        "roles": lambda: source.roles(),
+        "equipment": lambda: source.equipment(),
     }
     # One fetch per source name; the manifest is written with sort_keys, so caching
     # cannot change file order or output bytes.
@@ -276,11 +402,14 @@ def collect_targets(
         return memo[name]
 
     for family in wanted:
-        pages = pages_for(family)
-        if family == "items":
-            family_targets = extract_items(pages, catalog_item_ids or {})
+        if family == "wallpapers":
+            family_targets = fetch_wallpapers()
         else:
-            family_targets = _EXTRACTORS[family](pages)
+            pages = pages_for(family)
+            if family == "items":
+                family_targets = extract_items(pages, catalog_item_ids or {})
+            else:
+                family_targets = _EXTRACTORS[family](pages)
         seen: dict[int, str] = {}
         for target in family_targets:
             previous = seen.get(target.key)

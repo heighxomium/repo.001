@@ -109,6 +109,68 @@ fun HeroImage(
     )
 }
 
+/**
+ * Decorative landscape default-skin wallpaper layer (`heroes/wallpapers/{heroId}.webp`).
+ *
+ * Strictly loads through [assetModel] (`file:///android_asset/…`) and silently renders nothing
+ * when the wallpaper bundle has not been fetched yet or a hero has no default `skin00` file.
+ * Draws directional scrims in [surfaceColor] only after decode succeeds so foreground text
+ * keeps high contrast in both light and dark themes.
+ */
+@Composable
+fun HeroWallpaperBackdrop(
+    hero: Hero,
+    modifier: Modifier = Modifier,
+    fadeBottom: Boolean = false,
+    surfaceColor: Color = MaterialTheme.colorScheme.surfaceContainer
+) {
+    val path = hero.wallpaperPath ?: return
+    val model = remember(hero.id, path) { assetModel("", path) }
+    var state by remember(hero.id, model) {
+        mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty)
+    }
+    if (state is AsyncImagePainter.State.Error) return
+
+    Box(modifier = modifier.clearAndSetSemantics {}) {
+        AsyncImage(
+            model = model,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize(),
+            onState = { state = it }
+        )
+        if (state is AsyncImagePainter.State.Success) {
+            val endAlpha = if (fadeBottom) 0.48f else 0.54f
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            0.0f to surfaceColor,
+                            0.42f to surfaceColor.copy(alpha = 0.88f),
+                            0.74f to surfaceColor.copy(alpha = endAlpha + 0.14f),
+                            1.0f to surfaceColor.copy(alpha = endAlpha)
+                        )
+                    )
+            )
+            if (fadeBottom) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.0f to Color.Transparent,
+                                0.58f to surfaceColor.copy(alpha = 0.25f),
+                                1.0f to surfaceColor
+                            )
+                        )
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun ItemImage(
     item: Item,

@@ -203,7 +203,7 @@ jobs:
         continue-on-error: true
         run: python3 -m support.scripts.datasets.build_academy_assets
 
-      - name: Build image datasets (skill/spell/talent/emblem/equipment icons)
+      - name: Build image datasets (icons & default hero wallpapers)
         if: github.event_name == 'workflow_dispatch' && inputs.update_datasets
         continue-on-error: true
         run: python3 -m support.scripts.datasets.build_image_assets
@@ -230,11 +230,13 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # The icons directory appears only after the first successful image
-          # stage; create it so `git add` never errors on the allow-list below.
-          mkdir -p app/src/main/assets/icons
+          # The icons and wallpapers directories appear only after the first successful
+          # image stage; create them so `git add` never errors on the allow-list below.
+          mkdir -p app/src/main/assets/icons \
+                   app/src/main/assets/heroes/wallpapers
           git add -- app/src/main/assets/icons \
-                    app/src/main/assets/items/portraits
+                    app/src/main/assets/items/portraits \
+                    app/src/main/assets/heroes/wallpapers
           if git diff --cached --quiet; then
             echo "The generated image datasets are unchanged; nothing to commit."
           else

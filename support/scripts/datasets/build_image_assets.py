@@ -18,6 +18,7 @@ Families and their upstream identity:
   icons/emblems/{id}.webp        /api/academy/roles     data.emblem_id + emblem_icon
   icons/equipment/{equipid}.webp /api/academy/equipment equipid + equipicon (Academy id space)
   items/portraits/{catalogId}.webp  same feed, resolved through `catalogId` ONLY
+  heroes/wallpapers/{heroId}.webp /api/heroes/{id}/wallpapers skin00 landscape wallpaper
 
 Two equipment id spaces exist and collide numerically (Academy `2008` is
 Corrosion Scythe; catalogue `2008` is Ice Queen Wand). `AssetImage` reads
@@ -26,8 +27,10 @@ an equipment icon lands in `items/portraits/` only under its verified `catalogId
 (name join + reviewed overrides), while every Academy row also lands under its
 own id in `icons/equipment/`.
 
-Policy: wsrv.nl proxy URLs request a bounded square WebP (`output=webp&w=…&h=…&fit=cover`),
+Policy: wsrv.nl icon proxy URLs request a bounded square WebP (`output=webp&w=…&h=…&fit=cover`),
 so `.webp` files are real WebP at icon resolution rather than full-size PNG/SVG bytes.
+Default-skin hero wallpapers (`skinid == "skin00"`, excluding the shared `"/"` banner and
+non-default skins) request landscape aspect-preserving WebP (`w=960&output=webp&q=78`).
 Bytes still pass a magic-byte check (webp/png/jpeg — raw SVG and HTML are rejected per
 file) and are stored as fetched, so the manifest is hash-stable by construction. A
 per-file failure logs a warning and leaves the previous file untouched — the same
@@ -59,7 +62,13 @@ from .image_config import (
 )
 from .image_download import AllowlistedImageRedirectHandler, build, image_http_get, load_manifest, manifest_path
 from .image_sources import CapturedSource, LiveSource
-from .image_targets import collect_targets, normalize_icon_url, validated_image_url
+from .image_targets import (
+    collect_targets,
+    extract_wallpapers,
+    normalize_icon_url,
+    normalize_wallpaper_url,
+    validated_image_url,
+)
 from .image_verification import manifest_orphans, verify_manifest
 from .rone_client import RoneError
 
@@ -72,12 +81,14 @@ __all__ = [
     "LiveSource",
     "build",
     "collect_targets",
+    "extract_wallpapers",
     "image_http_get",
     "image_size",
     "load_manifest",
     "manifest_orphans",
     "manifest_path",
     "normalize_icon_url",
+    "normalize_wallpaper_url",
     "run",
     "sha256_hex",
     "sniff_image",

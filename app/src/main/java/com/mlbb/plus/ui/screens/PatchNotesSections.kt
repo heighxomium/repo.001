@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -135,6 +138,7 @@ internal fun PatchCard(
     linkHint: String? = null,
     inspectTag: String? = null,
     onClick: (() -> Unit)? = null,
+    backdrop: (@Composable BoxScope.() -> Unit)? = null,
     expandedContent: (@Composable () -> Unit)? = null
 ) {
     val stateLabel = stringResource(
@@ -143,10 +147,7 @@ internal fun PatchCard(
     val hasBadge = !badgeLabel.isNullOrBlank() && badgeColor != null
     val hasInspect = !linkHint.isNullOrBlank() && onClick != null
 
-    AppCard(
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = AppDimens.Space12, vertical = AppDimens.Space16)
-    ) {
+    val cardBody: @Composable () -> Unit = {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -262,6 +263,28 @@ internal fun PatchCard(
                     )
                 }
             }
+        }
+    }
+
+    val padding = PaddingValues(horizontal = AppDimens.Space12, vertical = AppDimens.Space16)
+    if (backdrop != null) {
+        Card(
+            modifier = modifier.fillMaxWidth(),
+            shape = AppShapes.CardLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            border = appHairlineBorder(),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                backdrop()
+                Box(modifier = Modifier.padding(padding)) {
+                    cardBody()
+                }
+            }
+        }
+    } else {
+        AppCard(modifier = modifier, contentPadding = padding) {
+            cardBody()
         }
     }
 }

@@ -22,6 +22,7 @@ FAMILY_DIRS: dict[str, str] = {
     "emblems": "icons/emblems",
     "equipment": "icons/equipment",
     "items": "items/portraits",
+    "wallpapers": "heroes/wallpapers",
 }
 FAMILY_EDGE_PX: dict[str, int] = {
     "skills": 96,
@@ -31,6 +32,8 @@ FAMILY_EDGE_PX: dict[str, int] = {
     "equipment": 128,
     "items": 128,
 }
+WALLPAPER_WIDTH_PX = 960
+WALLPAPER_QUALITY = 78
 ALLOWED_IMAGE_HOSTS = frozenset({"wsrv.nl", "images.weserv.nl", "akmweb.youngjoygame.com"})
 PROXY_HOSTS = frozenset({"wsrv.nl", "images.weserv.nl"})
 STAGES: tuple[str, ...] = ("all", *FAMILY_DIRS)

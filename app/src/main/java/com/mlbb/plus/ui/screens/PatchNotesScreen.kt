@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -367,6 +368,17 @@ private fun PatchNotesContent(
                     linkHint = if (known != null) inspectHeroText else null,
                     inspectTag = if (known != null) "patch_hero_${ch.heroId}_inspect" else null,
                     onClick = if (known != null) ({ onHeroClick(known.id) }) else null,
+                    backdrop = if (known != null) {
+                        {
+                            HeroWallpaperBackdrop(
+                                hero = known,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(108.dp),
+                                fadeBottom = true
+                            )
+                        }
+                    } else null,
                     expandedContent = {
                         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Space10)) {
                             if (card.resolvedSkills.isNotEmpty()) {

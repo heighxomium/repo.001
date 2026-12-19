@@ -37,6 +37,12 @@ class CapturedSource:
     def hero_detail(self, hero_id: int) -> list[Mapping[str, Any]]:
         return [self._read(f"heroes/{hero_id}.json")]
 
+    def hero_wallpapers(self, hero_id: int) -> list[Mapping[str, Any]]:
+        path = self.directory / f"heroes/{hero_id}/wallpapers.json"
+        if not path.is_file():
+            return []
+        return [load_json_document(path, f"heroes/{hero_id}/wallpapers.json")]
+
     def spells(self) -> list[Mapping[str, Any]]:
         return [self._read("academy/spells.json")]
 
@@ -78,6 +84,9 @@ class LiveSource:
 
     def hero_detail(self, hero_id: int) -> list[Mapping[str, Any]]:
         return self._pages(f"/api/heroes/{hero_id}")
+
+    def hero_wallpapers(self, hero_id: int) -> list[Mapping[str, Any]]:
+        return self._pages(f"/api/heroes/{hero_id}/wallpapers")
 
     def spells(self) -> list[Mapping[str, Any]]:
         return self._pages("/api/academy/spells")

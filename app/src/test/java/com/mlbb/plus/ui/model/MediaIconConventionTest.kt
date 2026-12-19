@@ -34,11 +34,15 @@ class MediaIconConventionTest {
         assertEquals("icons/spells/20160.webp", AcademySpell(id = 20160).iconPath)
         assertEquals("icons/talents/63020.webp", AcademyTalent(id = 63020).iconPath)
         assertEquals("icons/emblems/20005.webp", AcademyRole(id = 20005).iconPath)
+        assertEquals("heroes/wallpapers/30.webp", Hero(id = 30, name = "Yi Sun-shin").wallpaperPath)
     }
 
     @Test
     fun unpublishedIdsHaveNoIcon() {
         assertNull(mediaIconPath("skills", 0))
+        assertNull(heroWallpaperPath(0))
+        assertNull(heroWallpaperPath(-1))
+        assertNull(Hero(id = 0, name = "Unknown").wallpaperPath)
         assertNull(HeroSkill().iconPath)
         assertNull(AcademySpell().iconPath)
         assertNull(AcademyTalent().iconPath)

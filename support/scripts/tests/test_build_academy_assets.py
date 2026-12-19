@@ -848,14 +848,15 @@ class ReleasePipelineContractTests(unittest.TestCase):
         expected = self.relative_outputs()
         self.assertEqual(sorted(staged & set(expected)), expected)
         # The media commit (canvas §6) stages the image families alongside the
-        # item portraits the equipment icons refresh.
+        # item portraits and default hero wallpapers.
         self.assertIn("app/src/main/assets/icons", staged)
         self.assertIn("app/src/main/assets/items/portraits", staged)
+        self.assertIn("app/src/main/assets/heroes/wallpapers", staged)
         # Staging is an allow-list: every staged path must exist in the bundled assets
         # so a typo cannot make the commit step fail (`git add` errors on missing
-        # paths). icons/ is the one exception: the image stage creates it on its first
-        # successful run (the commit step mkdir -p's it so `git add` never errors).
-        for path in staged - {"app/src/main/assets/icons"}:
+        # paths). icons/ and heroes/wallpapers/ are created on their first successful
+        # image run (the commit step mkdir -p's them so `git add` never errors).
+        for path in staged - {"app/src/main/assets/icons", "app/src/main/assets/heroes/wallpapers"}:
             self.assertTrue((academy.ROOT / path).exists(), path)
 
     def test_kotlin_manifest_downloads_every_file_the_producer_writes(self):

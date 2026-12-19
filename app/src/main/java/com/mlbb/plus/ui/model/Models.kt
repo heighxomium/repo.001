@@ -46,6 +46,10 @@ object RoleTypes {
  *  falls back to its tinted tile. Produced by support/scripts/datasets/build_image_assets.py. */
 fun mediaIconPath(family: String, id: Int): String? = if (id > 0) "icons/$family/$id.webp" else null
 
+/** Default-skin landscape hero wallpaper (`heroes/wallpapers/{heroId}.webp`), or null when
+ *  the hero id is unpublished. Optional like icon families: absent files fall back cleanly. */
+fun heroWallpaperPath(heroId: Int): String? = if (heroId > 0) "heroes/wallpapers/$heroId.webp" else null
+
 @Immutable
 data class HeroSkill(
     val name: String = "",
@@ -216,6 +220,8 @@ data class Hero(
         }.distinct()
     // True when the hero has the rich profile (skills / build / counters), not just a name + lane.
     val hasFullProfile: Boolean get() = skills.isNotEmpty() && (coreItems.isNotEmpty() || skills.size >= 3)
+    /** Bundled default-skin landscape wallpaper; null when the hero id is unpublished. */
+    val wallpaperPath: String? get() = heroWallpaperPath(id)
     val displayRole: String get() = if (secondaryRole != null) "$role / $secondaryRole" else role
 }
 

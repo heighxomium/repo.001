@@ -1,7 +1,5 @@
 package com.mlbb.plus.ui.screens
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,10 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mlbb.plus.R
-import com.mlbb.plus.ui.BackgroundStartSettings
 import com.mlbb.plus.ui.components.AppTextButton
 import com.mlbb.plus.ui.components.IconTile
-import com.mlbb.plus.ui.components.appDividerColor
 import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.components.appHairlineColor
 import com.mlbb.plus.ui.icons.AppIcon
@@ -189,24 +183,14 @@ private fun HomeChoiceSegment(
 @Composable
 internal fun HomeSetupCard(
     overlayGranted: Boolean,
-    batteryUnrestricted: Boolean,
     onLaunchWidget: () -> Unit,
-    onBackgroundStartReturned: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ext = AppTheme.colors
-    val context = LocalContext.current
-    // Fires when the player returns from the autostart / battery settings screen the row opens.
-    val backgroundStartLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { onBackgroundStartReturned() }
-
-    val overlayPending = !overlayGranted
-    val batteryPending = !batteryUnrestricted
 
     // When everything is ready, the pinned launch action already says so. Avoid spending the
     // first viewport on a second success message; keep this card for actionable setup only.
-    if (!overlayPending && !batteryPending) return
+    if (overlayGranted) return
 
     val border = appHairlineBorder()
 
@@ -244,33 +228,14 @@ internal fun HomeSetupCard(
                 }
             }
 
-            if (overlayPending) {
-                HomeSetupRow(
-                    // The launch handler already routes a missing permission to the guided setup
-                    // screen, which is the one place that walks through 'Display over other apps'.
-                    icon = AppIcons.MobileScreenButton,
-                    labelRes = R.string.home_setup_overlay,
-                    onAction = onLaunchWidget,
-                    tag = "home_setup_overlay"
-                )
-            }
-
-            if (overlayPending && batteryPending) {
-                HorizontalDivider(color = appDividerColor())
-            }
-
-            if (batteryPending) {
-                HomeSetupRow(
-                    icon = AppIcons.Bolt,
-                    labelRes = R.string.home_setup_battery,
-                    onAction = {
-                        BackgroundStartSettings.launchBackgroundStart(context) { intent ->
-                            backgroundStartLauncher.launch(intent)
-                        }
-                    },
-                    tag = "home_setup_battery"
-                )
-            }
+            HomeSetupRow(
+                // The launch handler already routes a missing permission to the guided setup
+                // screen, which is the one place that walks through 'Display over other apps'.
+                icon = AppIcons.MobileScreenButton,
+                labelRes = R.string.home_setup_overlay,
+                onAction = onLaunchWidget,
+                tag = "home_setup_overlay"
+            )
         }
     }
 }

@@ -7,58 +7,32 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
-import android.os.PowerManager
 import android.provider.Settings
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.Locale
 
 /**
- * Deep-links to the device's background-autostart / battery-optimization settings.
+ * Deep-links to the device's OEM **Autostart / auto-launch** settings.
  *
- * Why: OEM battery managers (MIUI/HyperOS, ColorOS/Realme UI/OxygenOS, FuntouchOS/OriginOS,
- * EMUI/HarmonyOS, MagicOS, One UI, HiOS/XOS, ZenUI, Flyme) kill foreground services — the
- * floating guide — unless the player separately enables "Autostart" / "Allow background
- * activity" / "Never sleeping apps" for this app. There is no public API to read or flip
- * those vendor switches, so the setup cards deep-link the player to the best accessible
- * screen instead.
- *
- * Two deep-link chains, because on MIUI/HyperOS (and several other ROMs) the switches live
- * on separate screens: [resolveAutostart] / [launchAutostart] open the vendor **Autostart /
- * auto-launch** page, [resolveBackgroundStart] / [launchBackgroundStart] open the vendor
- * **Background autostart / battery** page.
+ * Why: OEM managers (MIUI/HyperOS, ColorOS/Realme UI/OxygenOS, FuntouchOS/OriginOS,
+ * EMUI/HarmonyOS, MagicOS, HiOS/XOS, ZenUI, Flyme) own the auto-launch switch. There is no
+ * public API to read or flip those vendor switches, so the setup card deep-links the player
+ * to the best accessible screen instead.
  *
  * Robustness guarantees:
  *  1. **Device-first ordering:** [detectedOemFamily] inspects `Build.MANUFACTURER` and
- *     `Build.BRAND` (covering sub-brands like Redmi/POCO/BlackShark, realme/OnePlus, iQOO,
- *     Tecno/Infinix/itel) and moves that OEM's probes ahead of the rest without dropping
- *     fallbacks (helpful on rebrands or custom ROMs).
- *  2. **Pre-flight launchability check:** [isActivityInfoLaunchable] verifies the resolved
- *     activity is enabled, its application is enabled, `exported == true`, and any required
- *     permission is either absent or held — skipping signature-protected ColorOS/EMUI pages
- *     before attempting to start them.
- *  3. **Ordered launch cascade:** [launchAutostart] / [launchBackgroundStart] iterate
- *     through every launchable candidate, falling through from a runtime-blocked OEM screen
- *     to the next OEM screen, then Android's battery-optimization list (background chain
- *     only), and finally the app's own details page ([Settings.ACTION_APPLICATION_DETAILS_SETTINGS]).
- *
- * Play-policy note: the direct request dialog
- * [Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS] is deliberately NOT used.
- * That permission is restricted by Google Play (only core-function apps qualify);
- * redirecting the player to system settings achieves the same result without it.
+ *     `Build.BRAND` so matching OEM screens are probed first.
+ *  2. **Launchability check:** [isActivityInfoLaunchable] verifies the resolved activity is
+ *     enabled, its host app is enabled, it is exported, and no unheld permission guards it
+ *     (skipping ColorOS/MIUI components that throw `SecurityException` on newer builds).
+ *  3. **Ordered launch cascade:** [launchAutostart] iterates launchable candidates; if an
+ *     OEM screen throws synchronously (e.g. `SecurityException`), it automatically falls
+ *     through to the next OEM screen and finally the app's own details page
+ *     ([Settings.ACTION_APPLICATION_DETAILS_SETTINGS]).
  *
  * Android 11+ package visibility: resolving the vendor components and implicit actions
  * requires matching `<queries>` entries in AndroidManifest.xml — without them
  * `resolveActivity` returns null for OEM packages and every device falls through to the
- * generic battery/app-info page.
+ * generic app-info page.
  */
 
 /** OEM family used to prioritize deep-link probes and tailor manual fallback copy. */
@@ -79,7 +53,7 @@ enum class OemFamily {
 /** One resolved settings screen, so the UI can tailor its instructions. */
 data class BackgroundStartScreen(
     val intent: Intent,
-    /** True when the probe matched a vendor autostart/battery screen. */
+    /** True when the probe matched a vendor autostart screen. */
     val isOemAutostartScreen: Boolean
 )
 
@@ -135,19 +109,7 @@ object BackgroundStartSettings {
     ): List<Intent> =
         orderProbesForDevice(autostartProbes, manufacturer, brand).map { it.toIntent(context = null) }
 
-    /** The background-activity/battery probe intents in preference order (visible for tests). */
-    internal fun backgroundStartIntents(
-        context: Context? = null,
-        manufacturer: String = Build.MANUFACTURER,
-        brand: String = Build.BRAND
-    ): List<Intent> =
-        orderProbesForDevice(backgroundStartProbes, manufacturer, brand).map { it.toIntent(context) }
-
-    /** Android's battery-optimization list (settings redirect, Play-safe). */
-    internal fun batteryOptimizationListIntent(): Intent =
-        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-
-    /** Terminal fallback: this app's own details page (battery + permissions). */
+    /** Terminal fallback: this app's own details page (permissions). */
     internal fun appDetailsIntent(context: Context): Intent = Intent(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
         Uri.fromParts("package", context.packageName, null)
@@ -159,20 +121,7 @@ object BackgroundStartSettings {
      * autostart switch). Always non-empty.
      */
     fun autostartCandidates(context: Context): List<BackgroundStartScreen> =
-        collectCandidates(context, autostartIntents(), ::isLaunchableByPackageManager, withBatteryFallback = false)
-
-    /**
-     * Ordered **background activity / battery** candidates for this device: every launchable
-     * vendor screen, then Android's battery-optimization list if launchable, ending with the
-     * app's details page. Always non-empty.
-     */
-    fun backgroundStartCandidates(context: Context): List<BackgroundStartScreen> =
-        collectCandidates(
-            context,
-            backgroundStartIntents(context),
-            ::isLaunchableByPackageManager,
-            withBatteryFallback = true
-        )
+        collectCandidates(context, autostartIntents(), ::isLaunchableByPackageManager)
 
     /**
      * Picks the best **autostart** screen for this device: the first vendor autostart
@@ -183,14 +132,6 @@ object BackgroundStartSettings {
         autostartCandidates(context).first()
 
     /**
-     * Picks the best **background activity / battery** screen: the first vendor screen
-     * that resolves and is launchable, else Android's battery-optimization list, else the
-     * app's details page. The returned intent is always safe to attempt.
-     */
-    fun resolveBackgroundStart(context: Context): BackgroundStartScreen =
-        backgroundStartCandidates(context).first()
-
-    /**
      * Launches the first **autostart** candidate that does not throw synchronously, falling
      * through every remaining OEM screen down to App info.
      */
@@ -198,16 +139,6 @@ object BackgroundStartSettings {
         context: Context,
         launch: (Intent) -> Unit = { context.startActivity(it) }
     ): BackgroundStartScreen = launchFirst(autostartCandidates(context), launch)
-
-    /**
-     * Launches the first **background activity / battery** candidate that does not throw
-     * synchronously, falling through remaining OEM screens, Android's battery list, and
-     * App info.
-     */
-    fun launchBackgroundStart(
-        context: Context,
-        launch: (Intent) -> Unit = { context.startActivity(it) }
-    ): BackgroundStartScreen = launchFirst(backgroundStartCandidates(context), launch)
 
     internal fun launchFirst(
         candidates: List<BackgroundStartScreen>,
@@ -227,26 +158,18 @@ object BackgroundStartSettings {
     internal fun pick(
         context: Context,
         probes: List<Intent>,
-        isResolvable: (Context, Intent) -> Boolean,
-        withBatteryFallback: Boolean
+        isResolvable: (Context, Intent) -> Boolean
     ): BackgroundStartScreen =
-        collectCandidates(context, probes, isResolvable, withBatteryFallback).first()
+        collectCandidates(context, probes, isResolvable).first()
 
     internal fun collectCandidates(
         context: Context,
         probes: List<Intent>,
-        isResolvable: (Context, Intent) -> Boolean,
-        withBatteryFallback: Boolean
+        isResolvable: (Context, Intent) -> Boolean
     ): List<BackgroundStartScreen> = buildList {
         for (intent in probes) {
             if (isResolvable(context, intent)) {
                 add(BackgroundStartScreen(intent, isOemAutostartScreen = true))
-            }
-        }
-        if (withBatteryFallback) {
-            val battery = batteryOptimizationListIntent()
-            if (isResolvable(context, battery)) {
-                add(BackgroundStartScreen(battery, isOemAutostartScreen = false))
             }
         }
         // Terminal fallback: system settings handles this action on every build,
@@ -293,42 +216,4 @@ object BackgroundStartSettings {
             }
         }.getOrNull()
     }
-
-    /**
-     * Whether the app is exempt from standard battery optimizations. Note this
-     * reads the platform whitelist only — vendor autostart switches are invisible
-     * to public APIs — so the UI treats it as a hint, not a guarantee.
-     */
-    fun isIgnoringBatteryOptimizations(context: Context): Boolean {
-        val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        return power?.isIgnoringBatteryOptimizations(context.packageName) ?: false
-    }
-}
-
-/**
- * Reactive Compose state wrapper around
- * [BackgroundStartSettings.isIgnoringBatteryOptimizations].
- *
- * The plain function is a snapshot: a composable that calls it during composition
- * would keep a stale value after the player returns from the autostart / battery
- * screen (nothing else marks the UI dirty). This recomputes on every `ON_RESUME` —
- * which is exactly when the player lands back in the app after toggling the
- * switch. The activity result is delivered before `ON_RESUME`, so the resumed
- * read already sees the change. The injected [read] exists for tests.
- */
-@Composable
-fun rememberIgnoringBatteryOptimizations(
-    read: (Context) -> Boolean = BackgroundStartSettings::isIgnoringBatteryOptimizations
-): Boolean {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var resumeTick by remember { mutableIntStateOf(0) }
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) resumeTick += 1
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    return remember(resumeTick, context) { read(context) }
 }

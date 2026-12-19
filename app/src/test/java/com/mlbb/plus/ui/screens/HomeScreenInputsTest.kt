@@ -37,7 +37,6 @@ class HomeScreenInputsTest {
                     overlayGranted = true,
                     overlayRunning = false,
                     onLaunchWidget = {},
-                    onBackgroundStartReturned = {},
                     onOpenGuideSettings = { openedGuideSettings += 1 },
                     liveHeroCount = 133,
                     itemCount = 92,
@@ -77,8 +76,7 @@ class HomeScreenInputsTest {
                     patchVersion = "9.9.9",
                     overlayGranted = false,
                     overlayRunning = false,
-                    onLaunchWidget = {},
-                    onBackgroundStartReturned = {}
+                    onLaunchWidget = {}
                 )
             }
         }

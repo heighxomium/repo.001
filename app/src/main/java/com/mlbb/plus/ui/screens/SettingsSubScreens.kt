@@ -50,7 +50,6 @@ import com.mlbb.plus.ui.model.GuideFile
 import com.mlbb.plus.ui.model.Hero
 import com.mlbb.plus.ui.model.RoleTypes
 import com.mlbb.plus.ui.state.DatasetAccessUiState
-import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppTheme
 
@@ -230,7 +229,6 @@ internal fun SetupDiagnosticsScreen(
     onBack: () -> Unit
 ) {
     val ext = AppTheme.colors
-    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
     SettingsSubScreen(titleRes = R.string.settings_row_setup_title, onBack = onBack) {
         SectionLabel(stringResource(R.string.settings_permissions_section))
         SettingsListRow(
@@ -247,13 +245,10 @@ internal fun SetupDiagnosticsScreen(
         )
         SettingsListRow(
             icon = AppIcons.Bolt,
-            tint = if (batteryUnrestricted) ext.success else ext.warning,
+            tint = ext.info,
             title = stringResource(R.string.settings_row_startup_title),
-            summary = stringResource(
-                if (batteryUnrestricted) R.string.settings_status_background_on
-                else R.string.settings_background_blocked_title
-            ),
-            summaryIsWarning = !batteryUnrestricted,
+            summary = stringResource(R.string.settings_row_startup_summary),
+            summaryIsWarning = false,
             testTag = "settings_setup_row_startup",
             onClick = onOpenGuidedSetup
         )
@@ -284,7 +279,6 @@ internal fun FloatingGuideSetupScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
     // Declared here so the launcher stays registered for the screen's whole life, which is
     // exactly while its buttons can fire.
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -313,14 +307,6 @@ internal fun FloatingGuideSetupScreen(
                 permissionLauncher.launch(intent)
             }
         })
-        BackgroundStartCard(
-            allowed = batteryUnrestricted,
-            onOpen = {
-                BackgroundStartSettings.launchBackgroundStart(context) { intent ->
-                    permissionLauncher.launch(intent)
-                }
-            }
-        )
         AppButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.settings_setup_done))
         }

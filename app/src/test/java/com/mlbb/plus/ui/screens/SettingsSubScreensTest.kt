@@ -163,10 +163,9 @@ class SettingsSubScreensTest {
             }
         }
 
-        // All three permission hand-offs on the one guided screen.
+        // Overlay and autostart hand-offs on the one guided screen.
         composeRule.onNodeWithTag("settings_overlay_card").assertExists()
         composeRule.onNodeWithTag("settings_autostart_card").performScrollTo().assertExists()
-        composeRule.onNodeWithTag("settings_background_start_card").performScrollTo().assertExists()
 
         composeRule.onNodeWithText("Done").performScrollTo().performClick()
         assertEquals(1, back)

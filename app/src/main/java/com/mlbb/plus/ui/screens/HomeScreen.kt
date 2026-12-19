@@ -49,7 +49,6 @@ import com.mlbb.plus.ui.components.appHairlineBorder
 import com.mlbb.plus.ui.components.screenBackground
 import com.mlbb.plus.ui.icons.AppIcon
 import com.mlbb.plus.ui.icons.AppIcons
-import com.mlbb.plus.ui.rememberIgnoringBatteryOptimizations
 import com.mlbb.plus.ui.theme.AppDimens
 import com.mlbb.plus.ui.theme.AppShapes
 import com.mlbb.plus.ui.theme.AppTheme
@@ -69,7 +68,6 @@ fun HomeScreen(
     overlayGranted: Boolean,
     overlayRunning: Boolean,
     onLaunchWidget: () -> Unit,
-    onBackgroundStartReturned: () -> Unit,
     onOpenGuideSettings: (() -> Unit)? = null,
     liveHeroCount: Int = 0,
     itemCount: Int = 0,
@@ -78,10 +76,6 @@ fun HomeScreen(
     onOpenPatchNotes: (() -> Unit)? = null,
     onOpenKnowledgeBase: (() -> Unit)? = null
 ) {
-    // Resume-reactive: recomputes when the player returns from the system settings screen, so a
-    // satisfied setup row disappears without leaving and re-entering Home.
-    val batteryUnrestricted = rememberIgnoringBatteryOptimizations()
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -121,9 +115,7 @@ fun HomeScreen(
                     )
                     HomeSetupCard(
                         overlayGranted = overlayGranted,
-                        batteryUnrestricted = batteryUnrestricted,
-                        onLaunchWidget = onLaunchWidget,
-                        onBackgroundStartReturned = onBackgroundStartReturned
+                        onLaunchWidget = onLaunchWidget
                     )
                     HomeExploreSection(
                         liveHeroCount = liveHeroCount,

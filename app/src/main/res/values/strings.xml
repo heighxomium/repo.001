@@ -44,7 +44,7 @@
     <string name="state_no_items_message">No active items match your current search or filters.</string>
     <string name="snackbar_overlay_running">Guide running — switch to your game</string>
     <string name="snackbar_permission_needed">Allow “Display over other apps” for MLBB Plus, then return here.</string>
-    <string name="snackbar_background_start_returned">Back from settings — if “Background autostart” / “No battery restrictions” is on for MLBB Plus, the floating guide can keep running over your game.</string>
+    <string name="snackbar_background_start_returned">Back from settings — if “Autostart” is on for MLBB Plus, the floating guide can keep running over your game.</string>
 
     <!-- Hero detail: tab labels (HeroDetailTab) -->
     <string name="hero_tab_overview">Overview</string>
@@ -191,15 +191,6 @@
     <string name="settings_autostart_steps_huawei_honor">Under App launch, switch MLBB Plus to ‘Manage manually’ and enable Auto-launch, Secondary launch, and Run in background.</string>
     <string name="settings_autostart_steps_transsion">Open Phone Master / Auto-start management, enable MLBB Plus, and set Battery usage to Unrestricted in App info.</string>
     <string name="settings_autostart_steps_asus">In Mobile Manager → Auto-start Manager, allow MLBB Plus, then return here.</string>
-    <string name="settings_battery_detail">Your phone\'s battery manager may stop the guide while you are in-game unless unrestricted background activity is allowed.</string>
-    <string name="settings_open_background">Open background settings</string>
-    <string name="settings_battery_steps">On the next screen, set battery usage to ‘Unrestricted’ or ‘No restrictions’ for MLBB Plus, then return to this app.</string>
-    <string name="settings_battery_steps_xiaomi">On Battery details / Battery saver for MLBB Plus, select ‘No restrictions’ (or enable ‘Background autostart’), then return here.</string>
-    <string name="settings_battery_steps_samsung">In Never sleeping apps, tap + to add MLBB Plus (or open Battery in App info and select ‘Unrestricted’), then return here.</string>
-    <string name="settings_battery_steps_oplus">Under Battery / Power management, allow background activity for MLBB Plus (or pick ‘Don\'t optimize’ / ‘Allow background activity’ in App info).</string>
-    <string name="settings_battery_steps_vivo">Under Background power consumption management, allow high background power usage for MLBB Plus, then return here.</string>
-    <string name="settings_battery_steps_huawei_honor">Under Battery → App launch, manage MLBB Plus manually and keep ‘Run in background’ enabled.</string>
-    <string name="settings_battery_steps_transsion">In App info → Battery (or Phone Master → Power saving), allow MLBB Plus to run unrestricted in the background.</string>
     <string name="settings_kb_title">Help &amp; Knowledge Base</string>
     <string name="settings_kb_subtitle">Meta, hero tiers, rotation, CC matrix, battle spell CDs &amp; objective timers</string>
     <string name="settings_diagnostics_title">Copy diagnostics</string>
@@ -261,26 +252,23 @@
     <string name="settings_row_setup_title">Setup &amp; diagnostics</string>
     <string name="settings_row_setup_summary_ok">Permissions healthy · support and diagnostics</string>
     <string name="settings_row_setup_summary_overlay_needed">Floating guide permission needed</string>
-    <string name="settings_row_setup_summary_background_blocked">Background start may be blocked</string>
-    <string name="settings_row_startup_title">Startup permissions</string>
+    <string name="settings_row_startup_title">Autostart permissions</string>
+    <string name="settings_row_startup_summary">Manual check — managed by your phone</string>
     <string name="settings_status_overlay_on">Overlay allowed</string>
     <string name="settings_status_overlay_needed">Overlay permission needed</string>
-    <string name="settings_status_background_on">Background start allowed</string>
     <string name="settings_overlay_allowed_title">Permission is enabled</string>
     <string name="settings_overlay_allowed_body">The floating guide is allowed to appear over other apps.</string>
     <string name="settings_overlay_needed_title">Permission is needed</string>
     <string name="settings_overlay_needed_body">Android needs your permission before the guide can appear over Mobile Legends.</string>
     <string name="settings_overlay_manage">Manage Android permission</string>
     <string name="settings_overlay_open">Open Android settings</string>
-    <string name="settings_background_allowed_title">Background start is allowed</string>
-    <string name="settings_background_blocked_title">Background start may be blocked</string>
     <string name="settings_account_signed_in">Signed in</string>
     <string name="settings_setup_title">Floating guide setup</string>
-    <string name="settings_setup_intro">The floating guide appears over Mobile Legends, which takes two Android permissions. Apps cannot grant these themselves: each step below opens the right Android screen, and you return here afterwards.</string>
+    <string name="settings_setup_intro">The floating guide appears over Mobile Legends, which takes overlay permission (plus your phone\'s autostart switch on some devices). Apps cannot grant these themselves: each step below opens the right screen, and you return here afterwards.</string>
     <string name="settings_setup_ready">Overlay permission is allowed — return and launch the guide whenever you are ready.</string>
     <string name="settings_setup_done">Done</string>
     <string name="settings_setup_review_title">Guided permission setup</string>
-    <string name="settings_setup_review_summary">Step-by-step for the overlay and background permissions</string>
+    <string name="settings_setup_review_summary">Step-by-step for overlay and autostart permissions</string>
     <string name="notif_access_locked_title">MLBB Plus is locked</string>
     <string name="notif_access_locked_text">Sign in and reconnect to use the floating guide.</string>
     <!-- Shared layout / sort chrome (HeroesScreen, ItemsScreen) -->
@@ -314,7 +302,6 @@
     <string name="home_setup_title">Finish setup</string>
     <string name="home_setup_subtitle">Needed for the floating guide</string>
     <string name="home_setup_overlay">Allow guide over your game</string>
-    <string name="home_setup_battery">Allow running in background</string>
     <string name="home_setup_fix">Fix</string>
     <string name="home_setup_fix_named">Fix %1$s</string>
     <string name="home_win">WIN</string>

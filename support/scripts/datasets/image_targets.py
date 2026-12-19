@@ -314,13 +314,18 @@ def extract_wallpapers(
             if raw_url is None:
                 LOGGER.warning("hero %d default wallpaper (skin00) has no landscape image", raw_hero_id)
                 continue
+            try:
+                normalized_url = normalize_wallpaper_url(raw_url)
+            except RoneError as exc:
+                LOGGER.warning("hero %d default wallpaper (skin00) URL skipped (%s)", raw_hero_id, exc)
+                continue
             seen_heroes.add(raw_hero_id)
             targets.append(
                 IconTarget(
                     family="wallpapers",
                     key=raw_hero_id,
                     path=f"{FAMILY_DIRS['wallpapers']}/{raw_hero_id}.webp",
-                    source_url=normalize_wallpaper_url(raw_url),
+                    source_url=normalized_url,
                 )
             )
     if hero_id is not None and hero_id not in seen_heroes and pages:
@@ -377,11 +382,11 @@ def collect_targets(
         for hid in get_hero_ids():
             try:
                 pages = source.hero_wallpapers(hid)
+                if pages:
+                    results.extend(extract_wallpapers(pages, hero_id=hid))
             except RoneError as exc:
                 LOGGER.warning("hero %d wallpapers skipped (%s)", hid, exc)
                 continue
-            if pages:
-                results.extend(extract_wallpapers(pages, hero_id=hid))
         return results
 
     # One fetch per source name; the manifest is written with sort_keys, so caching

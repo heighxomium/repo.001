@@ -548,3 +548,27 @@ class WallpaperExtractionTests(unittest.TestCase):
         targets = images.collect_targets(StubSource(), ("wallpapers",))  # type: ignore[arg-type]
         self.assertEqual([t.path for t in targets], ["heroes/wallpapers/2.webp"])
 
+    def test_collect_targets_skips_malformed_or_disallowed_wallpaper_payload(self) -> None:
+        url_ok = "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fok.jpg"
+        url_bad_host = "https://untrusted.example/hero.jpg"
+
+        class StubSource:
+            def hero_ids(self):
+                return [1, 2, 3]
+
+            def hero_wallpapers(self, hero_id):
+                if hero_id == 1:
+                    return [{"data": {"records": None}}]
+                if hero_id == 2:
+                    return [{"data": {"records": [
+                        WallpaperExtractionTests._record(
+                            20, [2], "skin00", [{"resolution": "1920x1080", "url": url_bad_host}],
+                        ),
+                    ]}}]
+                return [{"data": {"records": [
+                    WallpaperExtractionTests._record(30, [3], "skin00", [{"resolution": "1920x1080", "url": url_ok}]),
+                ]}}]
+
+        targets = images.collect_targets(StubSource(), ("wallpapers",))  # type: ignore[arg-type]
+        self.assertEqual([t.path for t in targets], ["heroes/wallpapers/3.webp"])
+
